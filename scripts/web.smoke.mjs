@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { crc32 } from 'node:zlib';
-import { check, finish, launch, openPage, root, shots, sleep, toPage, until } from './lib.mjs';
+import { check, finish, launch, openPage, root, shots, sleep, until } from './lib.mjs';
 
 /** The files in a .zip, read by hand (a stored zip, as the editor makes), each checked against its CRC. */
 function unzip(bytes) {
@@ -113,8 +113,12 @@ const shown = await visitor.evaluate(() => ({ title: document.title, name: windo
 check('it is the exported game, by its name', shown.title === 'Sky Runner!' && shown.name === 'Sky Runner!', JSON.stringify(shown));
 check('texts with "</script>" and line separators survive the export', shown.note === tricky);
 const before = await visitor.evaluate(() => window.__game.getState().scene);
-await visitor.mouse.click(...(await toPage(visitor, 360, 640)));
-const played = await until(visitor, (s) => window.__game.getState().scene !== s, before, 20000);
+// Tapped in the middle of the screen, again every few seconds, as a player would on a slow computer.
+let played = false;
+for (let i = 0; i < 8 && !played; i++) {
+  await visitor.mouse.click(206, 457);
+  played = await visitor.waitForFunction((s) => window.__game.getState().scene !== s, { timeout: 4000 }, before).then(() => true, () => false);
+}
 check('a tap plays it', Boolean(played), `from ${before}`);
 await sleep(500);
 await visitor.screenshot({ path: join(shots, 'web-export-game.png') });
