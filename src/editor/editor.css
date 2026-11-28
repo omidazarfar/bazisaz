@@ -2329,3 +2329,13 @@ ol.rule-then li::before {
 .behavior-head .value-row {
   align-items: end;
 }
+
+/* Export dialog: the web part (made here at once), set apart from the Android part below it. */
+.export-web {
+  padding-bottom: 14px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.export-web .block {
+  margin: 4px 0 2px;
+}

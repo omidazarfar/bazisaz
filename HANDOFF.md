@@ -82,11 +82,13 @@ owner's request, a36f448: no visible changes outside the item.)
   stress scene stays in budget with several effects.
 - [x] **5. Lights that cast shadows** (DONE 2026-11-28; CI green, the owner asked for item 6; notes below the list; lights already cast sharp shadows as far as their reach since 2026-11-19, so this adds length and soft edges): the existing lights cast soft shadows from a chosen group, with a shadow
   length setting; stress budget with several lights and casters.
-- [~] **6. Gamepad, text input, phone tilt** (built 2026-11-28 by Claude in a cloud session, waiting for the owner's OK; notes below the list): a gamepad works like the controls without setup, plus a trigger
+- [x] **6. Gamepad, text input, phone tilt** (DONE 2026-11-28; CI green, the owner asked for item 7; notes below the list): a gamepad works like the controls without setup, plus a trigger
   for its buttons; a text input object (Persian and English, RTL) into a text variable, with a confirm trigger;
   tilt as a steer option and a number in rules.
-- [ ] **7. Export for the web:** a .zip with index.html and everything, next to Android in the export dialog;
+- [~] **7. Export for the web** (built 2026-11-28 by Claude in a cloud session, waiting for the owner's OK; notes below the list): a .zip with index.html and everything, next to Android in the export dialog;
   tested from a local web server in headless Chrome.
+
+All seven are built. After the owner's OK on item 7 there is no next item: ask the owner what comes next.
 
 ### Item 1 progress (tween any number, 2026-11-27)
 
@@ -138,6 +140,25 @@ owner's request, a36f448: no visible changes outside the item.)
   another part, keep all, refusals, offered in rules). GUIDE-fa «زیرقانون و مقدار چند بخشی». Pictures:
   `node scripts/look/subrules.mjs` → scripts/look/out/subrules-editor.png, subrules-open-editor.png,
   parts-editor.png, subrules-game.png.
+
+### Item 7 progress (export for the web, 2026-11-28)
+
+- Made in the editor, in the browser: no server, no Android Studio, works with the editor opened as a plain file.
+  src/editor/webExport.ts: the player page (dist/index.html) is built INTO the editor (`import.meta.glob(
+  '/dist/index.html', ?raw)`, so `npm run build` must build the player first, which it does; the editor grew from
+  3.1 to 4.7 MB). `webPage` puts the game in front of the player's script exactly like server/index.mjs
+  `playerWith` (escapes `<`, U+2028, U+2029). `zip` writes a stored (uncompressed) zip by hand, UTF-8 names, a
+  fixed date so the same game gives the same bytes; checked with Python's zipfile and `unzip -t`. The zip holds
+  only index.html: pictures, sounds and fonts are already inside it as data. Name: `webFileName` (Latin slug of
+  the game's name, else the app id's last part, + `-web.zip`).
+- ExportDialog: title «خروجی», a «برای وب» section first (button `data-save-web`, then a note on itch.io settings),
+  then «برای اندروید» as before. The top-bar button is now «خروجی (اندروید و وب)» (`data-open-export`).
+- The exported page shows the "Made with" note like the APK; ads do nothing in a browser (ads.ts).
+- Test: scripts/web.smoke.mjs (in `npm test` and the CI matrix): the editor saves the zip (CDP download), the
+  test unzips it by hand checking CRCs, serves the folder over http, opens it as a visitor (nothing injected),
+  checks the game, its name, a text with `</script>` and U+2028, a tap that starts play, no other requests, no
+  errors. Pictures: test-output/web-export-dialog.png and web-export-game.png; the zip itself is left there too.
+- Not done: compression (the zip is 1.6 MB, fine for itch.io's limits), a custom icon for the page.
 
 ### Item 6 progress (gamepad, text input, phone tilt, 2026-11-28)
 
@@ -985,6 +1006,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-28 — Claude (cloud session), roadmap item 7: export for the web (owner: "مرحله ۷ شروع")
+
+- Item 6's CI run was green; the owner asked for item 7, taken as item 6's OK. Built item 7 (notes under THE PLAN NOW).
 
 ### 2026-11-28 — Claude (cloud session), roadmap item 6: gamepad, text input, phone tilt (owner: "مرحله بعدی")
 

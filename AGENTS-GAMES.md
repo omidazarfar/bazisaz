@@ -3,7 +3,7 @@
 You are asked to make a mobile game. Bazisaz plays games written as **one JSON file**: no code, just
 data — scenes, objects with ready-made behaviors, and rules of the form "when this happens, do that".
 You write (or start from) that file, check it, play it headlessly, look at pictures of it, and hand it
-to the owner, who opens it in the Bazisaz editor, tries it on a phone and exports an Android app.
+to the owner, who opens it in the Bazisaz editor, tries it on a phone and exports an Android app or a web .zip (for itch.io).
 
 Everything here is driven by one tool, `scripts/game.mjs`. The complete, commented reference of the file
 format is **`src/format/types.ts`** — read it when this guide does not say enough; it is the source of truth.

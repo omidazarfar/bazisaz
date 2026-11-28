@@ -344,7 +344,7 @@ await click('توقف');
 check('stopping returns to editing', (await gameState(page)).mode === 'edit');
 
 // ── Export dialog, opened as a plain file ──────────────────────────────────
-await click('خروجی اندروید', '.topbar');
+await click('خروجی (اندروید و وب)', '.topbar');
 await page.waitForSelector('.modal .field-error');
 check('without the local server, the export dialog says how to start it', (await page.$eval('.modal', (m) => m.textContent)).includes('npm start'));
 await click('بستن', '.modal');

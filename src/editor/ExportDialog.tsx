@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { GameProject } from '../format/types';
 import { paddedImage, squareImage } from './images';
+import { canExportWeb, webExport, webFileName } from './webExport';
 
 /** Launcher icon sizes in pixels per Android screen density; must match server/index.mjs. */
 const DENSITIES = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 } as const;
@@ -72,12 +73,34 @@ export function ExportDialog({ project, onClose }: { project: GameProject; onClo
   };
 
   const building = job?.status === 'queued' || job?.status === 'building';
+  /** The web export (item 7): made here, at once, and saved as a file. */
+  const [webDone, setWebDone] = useState<string | null>(null);
+  const saveWeb = () => {
+    const name = webFileName(project);
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(webExport(project));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    setWebDone(name);
+  };
   const ready = typeof health === 'object' && health.problems.length === 0;
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="export-title">
       <div className="modal-box">
-        <h2 id="export-title">خروجی اندروید</h2>
+        <h2 id="export-title">خروجی</h2>
+        <section className="export-web" data-export-web>
+          <h3>برای وب (itch.io یا هر سایتی)</h3>
+          <p>یک فایل zip با یک index.html که بازی را اجرا می‌کند. همین فایل را در itch.io بارگذاری کن (نوع پروژه: HTML)، یا روی هر سایتی بگذار. اندروید استودیو لازم نیست.</p>
+          {canExportWeb() ? (
+            <button type="button" className="block" data-save-web onClick={saveWeb}>ساختن فایل zip برای وب</button>
+          ) : (
+            <p className="field-error">این ویرایشگر بدون فایل بازی ساخته شده است. دستور <bdi dir="ltr">npm run build</bdi> را اجرا کن و ویرایشگر را دوباره باز کن.</p>
+          )}
+          {webDone && <p className="export-step" aria-live="polite">ذخیره شد: <bdi dir="ltr">{webDone}</bdi>. در itch.io، «Kind of project» را HTML بگذار و «This file will be played in the browser» را تیک بزن.</p>}
+        </section>
+        <h3>برای اندروید (APK و AAB)</h3>
         <dl className="facts">
           <dt>نام بازی</dt>
           <dd><bdi>{project.meta.name}</bdi></dd>

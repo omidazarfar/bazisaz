@@ -336,7 +336,7 @@ export function App({ saved }: { saved: GameProject | null }) {
           <button type="button" className={phoneOn ? 'btn btn-live' : 'btn'} title="بازی را روی گوشی خودت امتحان کن" onClick={openPhone}>
             {phoneOn ? (phones.length ? `● روی گوشی · ${Math.min(...phones.map((p) => p.fps)).toLocaleString('fa-IR')} FPS` : '● روی گوشی') : 'امتحان روی گوشی'}
           </button>
-          <button type="button" className="block block-small" onClick={() => setDialog('export')}>خروجی اندروید</button>
+          <button type="button" className="block block-small" data-open-export onClick={() => setDialog('export')}>خروجی (اندروید و وب)</button>
         </div>
       </header>
 
