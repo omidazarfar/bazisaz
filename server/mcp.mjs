@@ -1,0 +1,677 @@
+#!/usr/bin/env node
+// Bazisaz's MCP server: an AI agent (Claude, Codex, ChatGPT, Cursor...) makes games with Bazisaz's own tools,
+// without reading engine code and without writing code. Setup: docs/agents/README.md.
+//
+//   node server/mcp.mjs --games <folder>      (or BAZISAZ_GAMES=<folder>; default: the engine's games/ folder)
+//
+// Talks MCP over stdio (the official SDK). Needs `npm install` and `npm run build`: the tools use the built editor
+// and player in headless Chrome (scripts/gametools.mjs, the same as scripts/game.mjs), so there is one engine.
+//
+// HARD LIMIT: the tools only read and change games: the .json files in the games folder (server/games-folder.mjs
+// refuses every other path), plus the web .zip and MISSING.md there. No tool runs a command, writes code or
+// touches the engine. Every change is checked, and refused if it would stop the game from running.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { root } from '../scripts/browser.mjs';
+import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
+import { GamesFolder, Refused } from './games-folder.mjs';
+
+const argv = process.argv.slice(2);
+const gamesArg = argv.includes('--games') ? argv[argv.indexOf('--games') + 1] : process.env.BAZISAZ_GAMES;
+const folder = new GamesFolder(gamesArg || resolve(root, 'games'));
+const catalogue = JSON.parse(readFileSync(resolve(root, 'docs/agents/catalogue.json'), 'utf8'));
+const engine = new Engine();
+const log = (...a) => console.error('[bazisaz-mcp]', ...a);
+
+// ── The open game ─────────────────────────────────────────────────────────────────────────────────────────
+/** { name, project, history: [{ label, project }], problems: string[] | null, written: mtime of our last write } */
+let open = null;
+const HISTORY = 50;
+
+function need() {
+  if (!open) throw new Refused('No game is open. Use open_game (a game in the folder, see list_games) or create_game first.');
+  // The owner (or another program) may have changed the file since: the next change starts from what is there now.
+  const modified = folder.modified(open.name);
+  if (modified && modified !== open.written) {
+    open.project = JSON.parse(folder.read(open.name));
+    open.written = modified;
+    open.problems = null;
+    open.reloaded = true;
+  }
+  return open;
+}
+function write(game) {
+  folder.write(game.name, JSON.stringify(game.project, null, 1));
+  game.written = folder.modified(game.name);
+}
+function openProject(name, project) {
+  open = { name, project, history: [], problems: null, written: 0 };
+  write(open);
+}
+async function problemsOf(game) {
+  if (!game.problems) {
+    const result = await engine.agent('check', game.project);
+    if (result.error) throw new Error(result.error);
+    game.problems = result.problems;
+  }
+  return game.problems;
+}
+const list = (items, max = 8) => items.slice(0, max).map((p) => `- ${p}`).join('\n') + (items.length > max ? `\n- … and ${items.length - max} more` : '');
+
+/**
+ * Makes a change to the open game and keeps it only if the game still runs: `mutate(draft)` changes a copy (or
+ * gives `{ project }`) and says what it did. A change that adds a problem is refused, with the check's own words
+ * (where, what, how to fix). Kept changes are written to the file at once and can be undone.
+ */
+async function change(label, mutate) {
+  const game = need();
+  const reloaded = game.reloaded;
+  game.reloaded = false;
+  const draft = structuredClone(game.project);
+  const made = await mutate(draft);
+  const project = made?.project ?? draft;
+  const said = typeof made === 'string' ? made : made?.said ?? label;
+  const before = await problemsOf(game);
+  const result = await engine.agent('check', project);
+  if (result.error) throw new Error(result.error);
+  const added = result.problems.filter((p) => !before.includes(p));
+  if (added.length) {
+    return refused(`Refused; the game is as it was. After this change it would not run:\n${list(added)}`);
+  }
+  game.history.push({ label, project: game.project });
+  if (game.history.length > HISTORY) game.history.shift();
+  game.project = project;
+  game.problems = result.problems;
+  write(game);
+  const lines = [`${said}.${reloaded ? ' (The file had been changed outside since the last call; this change was made to what is in it now.)' : ''}`];
+  lines.push(result.problems.length ? `It still has problems from before:\n${list(result.problems)}` : 'The game runs.');
+  if (result.warnings.length) lines.push(`The editor warns:\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 5)}`);
+  return text(lines.join('\n'));
+}
+
+// ── Finding things in the open game ───────────────────────────────────────────────────────────────────────
+function sceneIn(project, which) {
+  const scene = sceneOf(project, which);
+  if (!scene) throw new Refused(`No scene "${which}". The scenes (id "name"): ${project.scenes.map((s) => `${s.id} "${s.name}"`).join(', ')}.`);
+  return scene;
+}
+function itemIn(items, id, what, scene) {
+  const i = items.findIndex((x) => x.id === id);
+  if (i < 0) throw new Refused(`No ${what} "${id}" in scene "${scene.id}". Its ${what}s: ${items.map((x) => x.id).join(', ') || 'none'}.`);
+  return i;
+}
+/** Every id in a scene (objects, prefabs, rules and sub-rules): ids are unique in a scene. */
+function idsOf(scene) {
+  const ids = new Set();
+  const walk = (rules) => rules?.forEach((r) => (ids.add(r.id), walk(r.sub)));
+  for (const o of [...scene.objects, ...scene.prefabs]) ids.add(o.id);
+  walk(scene.rules);
+  return ids;
+}
+const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function freshId(taken, wanted, prefix) {
+  let base = slug(wanted ?? '') || prefix;
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
+}
+function plain(value, what) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Refused(`${what} must be a JSON object.`);
+  return value;
+}
+/** Each field given replaces that field; null removes it. An id is not changed here (remove and add instead). */
+function merge(target, changes, what) {
+  plain(changes, '`changes`');
+  if ('id' in changes && changes.id !== target.id) throw new Refused(`The id of ${what} cannot be changed (rules name it by id). Change its "name", or remove it and add a new one.`);
+  for (const [k, v] of Object.entries(changes)) {
+    if (v === null && k !== 'condition' && k !== 'background' && k !== 'music') delete target[k];
+    else target[k] = v;
+  }
+  return Object.keys(changes).filter((k) => k !== 'id');
+}
+
+// ── Short descriptions for the summary ────────────────────────────────────────────────────────────────────
+const brief = (v) => {
+  if (v === null || v === undefined) return String(v);
+  if (typeof v !== 'object') return typeof v === 'string' ? v : String(v);
+  if (Array.isArray(v)) return `[${v.map(brief).join(',')}]`.slice(0, 40);
+  if ('formula' in v) return `{${v.formula}}`;
+  if (v.by) return v.by === 'id' ? v.id : v.by === 'tag' ? `#${v.tag}` : v.by;
+  return '{…}';
+};
+const args = (block, skip = ['type']) => Object.entries(block).filter(([k]) => !skip.includes(k)).map(([k, v]) => `${k}=${brief(v)}`).join(', ');
+const call = (block) => `${block.type}(${args(block)})`.slice(0, 90);
+const cond = (c) => (c ? `${c.check ? `question ${c.check}` : c.touching ? `touching ${brief(c.touching)}` : `${c.of ? `${brief(c.of)}.` : ''}${c.name} ${c.op} ${brief(c.value)}`}` : '');
+function ruleLine(r, indent = '  ') {
+  const ifs = [r.condition, ...(r.also ?? [])].filter(Boolean).map(cond);
+  let s = `${indent}${r.id}: ${r.when ? `when ${call(r.when)}` : '(sub-rule)'}${ifs.length ? ` if ${ifs.join(' and ')}` : ''} → ${r.then.map(call).join('; ') || 'nothing'}`;
+  if (r.otherwise?.length) s += ` | otherwise → ${r.otherwise.map(call).join('; ')}`;
+  const subs = (r.sub ?? []).map((x) => ruleLine(x, `${indent}    `));
+  return [s, ...subs].join('\n');
+}
+function objectLine(o) {
+  const v = o.visual ?? {};
+  const look = v.kind === 'image' ? `image ${v.asset}` : v.kind === 'text' ? `text "${String(v.text).slice(0, 30)}"` : `${v.kind ?? '?'}${v.color ? ` ${v.color}` : ''}`;
+  const extra = [o.tags?.length ? `tags ${o.tags.join(',')}` : '', o.behaviors?.length ? `behaviors ${o.behaviors.map((b) => b.type).join(',')}` : '', o.visible === false ? 'hidden' : '', o.screen ? `screen ${o.screen}` : ''].filter(Boolean);
+  return `  - ${o.id} "${o.name}": ${look}, ${o.width}×${o.height} at (${o.x}, ${o.y})${extra.length ? `; ${extra.join('; ')}` : ''}`;
+}
+function summary(project, which) {
+  const m = project.meta;
+  const lines = [`"${m.name}": ${m.orientation}, ${m.width}×${m.height}, font ${m.fontFamily}; starts in scene "${project.startScene}"; ${project.scenes.length} scene(s).`];
+  const vals = project.variables.map((v) => `${v.name}=${v.initial}${v.saved ? ' (saved)' : ''}${v.item ? ' (bag item)' : ''}`);
+  lines.push(`Number values: ${vals.join(', ') || 'none'}`);
+  if (project.textVariables?.length) lines.push(`Text values: ${project.textVariables.map((v) => `${v.name}="${v.initial}"`).join(', ')}`);
+  if (project.lists?.length) lines.push(`Lists: ${project.lists.map((l) => `${l.name} (${l.kind}, ${l.initial.length})`).join(', ')}`);
+  if (project.customBehaviors?.length) lines.push(`Custom behaviors: ${project.customBehaviors.map((b) => b.id).join(', ')}`);
+  const scenes = which ? [sceneIn(project, which)] : project.scenes;
+  const objectCount = project.scenes.reduce((n, s) => n + s.objects.length, 0);
+  for (const s of scenes) {
+    lines.push('', `Scene ${s.id} "${s.name}": ${s.width}×${s.height}, gravity ${s.gravity}, music ${s.music ?? 'none'}${s.sky ? `, sky ${s.sky}` : ''}; ${s.objects.length} objects, ${s.prefabs.length} prefabs, ${s.rules.length} rules`);
+    // The whole game in detail while it is small; a big one scene at a time (game_summary with `scene`).
+    if (!which && objectCount > 60) {
+      lines.push(`  objects: ${s.objects.map((o) => o.id).join(', ')}`);
+      if (s.prefabs.length) lines.push(`  prefabs: ${s.prefabs.map((o) => o.id).join(', ')}`);
+      continue;
+    }
+    if (s.objects.length) lines.push(' objects:', ...s.objects.map(objectLine));
+    if (s.prefabs.length) lines.push(' prefabs (copied during play by spawn and spawners):', ...s.prefabs.map(objectLine));
+    const groups = new Map();
+    for (const r of s.rules) groups.set(r.group ?? '', [...(groups.get(r.group ?? '') ?? []), r]);
+    for (const [group, rules] of groups) lines.push(group ? ` rules in group "${group}":` : ' rules:', ...rules.map((r) => ruleLine(r)));
+  }
+  if (!which && objectCount > 60) lines.push('', 'A big game: call game_summary with `scene` for one scene in detail.');
+  return lines.join('\n');
+}
+
+// ── The catalogue ─────────────────────────────────────────────────────────────────────────────────────────
+const KINDS = [['trigger', catalogue.triggers, 'type'], ['action', catalogue.actions, 'type'], ['behavior', catalogue.behaviors, 'type'], ['visual', catalogue.visuals, 'kind'], ['amount', catalogue.amounts, 'kind'], ['part of a project', catalogue.structure, 'name'], ['reference', catalogue.references, 'name']];
+const names = (i) => KINDS[i][1].map((b) => b[KINDS[i][2]]);
+function searchCatalogue({ search, block }) {
+  if (block) {
+    const want = String(block).replace(/^(trigger|action|behavior|visual|amount)\s+/i, '');
+    for (const [kind, items, key] of KINDS) {
+      const found = items.find((b) => b[key] === want) ?? items.find((b) => String(b[key]).toLowerCase() === want.toLowerCase());
+      if (found) return `${kind} ${found[key]}:\n${JSON.stringify(found, null, 1)}`;
+    }
+    if (/^condition$/i.test(want)) return `condition:\n${JSON.stringify(catalogue.condition, null, 1)}`;
+    if (/^formula$/i.test(want)) return `formula:\n${JSON.stringify(catalogue.formula, null, 1)}`;
+    if (catalogue.lists[want]) return `${want}:\n${JSON.stringify(catalogue.lists[want])}`;
+    throw new Refused(`No block "${block}". Search for it with \`search\`, or call search_catalogue with nothing for every name.`);
+  }
+  if (!search) {
+    return [
+      'Every block (call again with `block` for its fields and an example, or `search` to find one by what it does):',
+      ...KINDS.slice(0, 5).map(([kind], i) => `${kind}s: ${names(i).join(', ')}`),
+      'condition: a rule\'s "if" (block "condition"); formula: {"formula": "…"} in any amount (block "formula").',
+      `parts of a project: ${names(5).join(', ')}; references: ${names(6).join(', ')}`,
+      `lists of words: ${Object.keys(catalogue.lists).join(', ')} (block "<list>", such as "music")`,
+    ].join('\n');
+  }
+  const words = String(search).toLowerCase().split(/\W+/).filter((w) => w.length > 1);
+  const scored = [];
+  for (const [kind, items, key] of KINDS.slice(0, 5)) {
+    for (const b of items) {
+      const name = String(b[key]).toLowerCase();
+      const hay = `${b.purpose ?? ''} ${(b.fields ?? []).map((f) => `${f.name} ${f.about ?? ''}`).join(' ')}`.toLowerCase();
+      const score = words.reduce((n, w) => n + (name === w ? 10 : name.includes(w) ? 5 : 0) + (hay.includes(w) ? 1 : 0), 0);
+      if (score) scored.push([score, `${kind} ${b[key]}: ${b.purpose}`]);
+    }
+  }
+  scored.sort((a, b) => b[0] - a[0]);
+  return scored.length ? `Best matches (call again with \`block\` for one's fields and example):\n${scored.slice(0, 15).map((s) => `- ${s[1]}`).join('\n')}` : `Nothing about "${search}". Call search_catalogue with nothing for every block's name.`;
+}
+
+// ── JSON schemas from the catalogue ───────────────────────────────────────────────────────────────────────
+function typeSchema(type) {
+  const t = type.replace(/\s+/g, ' ').trim();
+  if (t === 'string') return { type: 'string' };
+  if (t === 'number') return { type: 'number' };
+  if (t === 'boolean') return { type: 'boolean' };
+  if (t.endsWith('[]')) return { type: 'array' };
+  const words = t.split('|').map((x) => x.trim());
+  if (words.every((w) => /^'[^']*'$/.test(w))) return { type: 'string', enum: words.map((w) => w.slice(1, -1)) };
+  return {};
+}
+const SPECIAL = {
+  visual: { type: 'object', properties: { kind: { type: 'string', enum: names(3) } }, required: ['kind'], description: 'How it looks: one of the visuals, with its fields (search_catalogue with block "<kind>"). A library picture: use_picture gives the visual to use.' },
+  behaviors: { type: 'array', items: { type: 'object', properties: { type: { type: 'string', enum: names(2) } }, required: ['type'] }, description: 'Ready-made behaviors, each with its fields (search_catalogue with block "<type>").' },
+  when: { type: 'object', properties: { type: { type: 'string', enum: names(0) } }, required: ['type'], description: 'The trigger, with its fields (search_catalogue with block "<type>").' },
+  then: { type: 'array', items: { type: 'object', properties: { type: { type: 'string', enum: names(1) } }, required: ['type'] }, description: 'The actions, in order, each with its fields (search_catalogue with block "<type>").' },
+  condition: { description: `${catalogue.condition.purpose} null: always. Fields: search_catalogue with block "condition".` },
+};
+SPECIAL.otherwise = { ...SPECIAL.then, description: 'Done instead of `then` when the trigger happened but a condition did not hold.' };
+function shapeOf(name, { skip = [] } = {}) {
+  const part = catalogue.structure.find((s) => s.name === name);
+  const properties = {};
+  for (const f of part.fields) {
+    if (skip.includes(f.name)) continue;
+    const special = SPECIAL[f.name];
+    properties[f.name] = special ?? { ...typeSchema(f.type), description: `${f.about ? `${f.about} ` : ''}(${f.type}${f.required ? '' : ', optional'})` };
+  }
+  return { type: 'object', description: part.about?.replace(/^"|"$/g, ''), properties };
+}
+const SCENE_ID = { type: 'string', description: 'The scene: its id (or its name).' };
+const CHANGES = (what) => ({ type: 'object', description: `The fields of the ${what} to change, with their new values; each replaces that field whole (a list or a visual too: give all of it); null removes an optional field. Its id cannot be changed.` });
+const obj = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+const objectShape = shapeOf('GameObject');
+objectShape.description = `${objectShape.description ?? 'Something in a scene.'} Left out: id from the name, name from the id, x and y the middle of the scene, width and height 100, visible true, tags and behaviors empty. Positions are of its middle, in the scene's pixels (y down).`;
+const ruleShape = shapeOf('Rule');
+ruleShape.description = 'A rule: when `when` happens, if `condition` (and each of `also`) holds, do `then`, else `otherwise`. Left out: id (r1, r2…), condition null, then []. Every block and its fields: search_catalogue.';
+const sceneShape = shapeOf('Scene', { skip: ['objects', 'prefabs', 'rules'] });
+sceneShape.description = 'A level or screen. Left out: id from the name, the game\'s width and height, no background picture, no music, gravity 2400.';
+const valueShape = obj({
+  name: { type: 'string', description: 'Its name, used in rules and in texts as {name}. Dots join names that belong together: player.hp.' },
+  kind: { type: 'string', enum: ['number', 'text', 'list'], description: 'A number (default), a text, or a list.' },
+  initial: { description: 'Its value when the game starts: a number, a text, or a list of numbers or texts. Left out: 0, "" or [].' },
+  saved: { type: 'boolean', description: 'Kept on the phone between plays (a best score). Numbers and texts.' },
+  listKind: { type: 'string', enum: ['number', 'text'], description: 'For a list: what it holds (default number).' },
+  item: { type: 'object', description: 'For a number: shown in the bag as a thing the player carries, { "asset": "<picture id>" }.' },
+}, ['name']);
+
+// ── The tools ─────────────────────────────────────────────────────────────────────────────────────────────
+const text = (t) => ({ content: [{ type: 'text', text: t }] });
+const refused = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
+const READ = { readOnlyHint: true };
+const tools = [];
+function tool(name, description, inputSchema, run, annotations = {}) {
+  tools.push({ name, description, inputSchema: { type: 'object', additionalProperties: false, ...inputSchema }, annotations, run });
+}
+function forItems(kind, listKey, label) {
+  tool(`add_${kind}`, `Adds ${label} to a scene. Refused (nothing changes) if the game would not run after it, with what to fix.`,
+    { properties: { scene: SCENE_ID, [kind]: objectShape }, required: ['scene', kind] },
+    ({ scene: which, [kind]: given }) => change(`add ${kind}`, (p) => {
+      const scene = sceneIn(p, which);
+      const g = plain(given, `\`${kind}\``);
+      const id = g.id ?? freshId(idsOf(scene), g.name, kind);
+      if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id, or change_${kind} to change it.`);
+      const o = { id, name: g.name ?? id, x: scene.width / 2, y: scene.height / 2, width: 100, height: 100, visible: true, tags: [], behaviors: [], ...g };
+      scene[listKey].push(o);
+      return `Added ${kind} "${o.id}" to scene "${scene.id}"`;
+    }));
+  tool(`change_${kind}`, `Changes fields of ${label}. Refused if the game would not run after it.`,
+    { properties: { scene: SCENE_ID, id: { type: 'string' }, changes: CHANGES(kind) }, required: ['scene', 'id', 'changes'] },
+    ({ scene: which, id, changes }) => change(`change ${kind}`, (p) => {
+      const scene = sceneIn(p, which);
+      const o = scene[listKey][itemIn(scene[listKey], id, kind, scene)];
+      return `Changed ${merge(o, changes, `${kind} "${id}"`).join(', ')} of ${kind} "${id}"`;
+    }));
+  tool(`remove_${kind}`, `Removes ${label}. Refused while a rule or behavior still names it (remove or change those first).`,
+    { properties: { scene: SCENE_ID, id: { type: 'string' } }, required: ['scene', 'id'] },
+    ({ scene: which, id }) => change(`remove ${kind}`, (p) => {
+      const scene = sceneIn(p, which);
+      scene[listKey].splice(itemIn(scene[listKey], id, kind, scene), 1);
+      return `Removed ${kind} "${id}" from scene "${scene.id}"`;
+    }), { destructiveHint: true });
+}
+
+tool('list_games', 'The games in the games folder (the only folder these tools use), newest first, and which is open.', { properties: {} }, () => {
+  const games = folder.games();
+  return text(games.length ? `Games in the folder:\n${games.map((g) => `- ${g.name}${open?.name === g.name ? '  (open)' : ''}  ${Math.round(g.size / 1024)} KB, changed ${new Date(g.modified).toISOString().slice(0, 16).replace('T', ' ')}`).join('\n')}` : 'The games folder has no games yet. create_game makes one.');
+}, READ);
+
+tool('create_game', `Makes a new game in the games folder and opens it. \`from\`: "blank" (one empty scene, a score) or a finished game of a genre to change, which is much faster than starting blank: ${GENRES.join(', ')}. Each genre game has a start screen, levels, win and game-over screens, music, a pause menu and on-screen controls, already tested.`,
+  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' } }, required: ['name'] },
+  async ({ name, from = 'blank', title }) => {
+    folder.path(name);
+    if (folder.exists(name)) throw new Refused(`There is already a game "${name}" in the folder. Open it with open_game, or pick another name.`);
+    const project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
+    project.meta.name = title || name.replace(/\.json$/i, '');
+    openProject(name.replace(/\.json$/i, ''), project);
+    return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}`);
+  });
+
+tool('open_game', 'Opens a game of the games folder; the next tools work on it. Gives its summary.', { properties: { name: { type: 'string' } }, required: ['name'] }, ({ name }) => {
+  let project;
+  try {
+    project = JSON.parse(folder.read(name));
+  } catch (error) {
+    if (error instanceof Refused) throw error;
+    throw new Refused(`"${name}" is not a Bazisaz game (not JSON: ${error.message}).`);
+  }
+  if (!Array.isArray(project?.scenes) || !project.meta) throw new Refused(`"${name}" is not a Bazisaz game (it has no scenes and meta).`);
+  open = { name: name.replace(/\.json$/i, ''), project, history: [], problems: null, written: folder.modified(name) };
+  return text(`Opened "${open.name}".\n\n${summary(project)}`);
+}, READ);
+
+tool('save_game', 'Every change is written to the game\'s file at once; this saves a copy under a new name (`as`) and opens the copy.', { properties: { as: { type: 'string', description: 'The new file name.' } }, required: ['as'] }, ({ as }) => {
+  const game = need();
+  folder.path(as);
+  if (folder.exists(as)) throw new Refused(`There is already a game "${as}". Pick another name.`);
+  openProject(as.replace(/\.json$/i, ''), structuredClone(game.project));
+  return text(`Saved a copy as "${open.name}" and opened it ("${game.name}" is kept as it was).`);
+});
+
+tool('game_summary', 'The open game in short: its values, and each scene\'s objects, prefabs and rules (one line each). With `scene`, that scene only.', { properties: { scene: SCENE_ID } }, ({ scene }) => text(summary(need().project, scene)), READ);
+
+tool('get_details', 'The full JSON of one thing in the open game, to read before changing it: the game\'s settings, a scene\'s settings, an object, a prefab, a rule, or a value.',
+  { properties: { kind: { type: 'string', enum: ['settings', 'scene', 'object', 'prefab', 'rule', 'value'] }, scene: SCENE_ID, id: { type: 'string', description: 'The object\'s, prefab\'s or rule\'s id, or the value\'s name.' } }, required: ['kind'] },
+  ({ kind, scene: which, id }) => {
+    const p = need().project;
+    if (kind === 'settings') return text(JSON.stringify({ meta: p.meta, startScene: p.startScene, sound: p.sound }, null, 1));
+    if (kind === 'value') {
+      const v = p.variables.find((x) => x.name === id) ?? p.textVariables?.find((x) => x.name === id) ?? p.lists?.find((x) => x.name === id);
+      if (!v) throw new Refused(`No value "${id}". Values: ${[...p.variables, ...(p.textVariables ?? []), ...(p.lists ?? [])].map((x) => x.name).join(', ')}.`);
+      return text(JSON.stringify(v, null, 1));
+    }
+    if (!which) throw new Refused('Which scene? Give `scene`.');
+    const scene = sceneIn(p, which);
+    if (kind === 'scene') return text(JSON.stringify({ ...scene, objects: `${scene.objects.length} (game_summary)`, prefabs: `${scene.prefabs.length}`, rules: `${scene.rules.length}` }, null, 1));
+    const key = { object: 'objects', prefab: 'prefabs', rule: 'rules' }[kind];
+    const find = (rules) => rules.flatMap((r) => [r, ...find(r.sub ?? [])]);
+    const items = kind === 'rule' ? find(scene.rules) : scene[key];
+    return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
+  }, READ);
+
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition; which scene it starts in; sound on or off.',
+  { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
+  ({ meta, startScene, sound }) => change('change settings', (p) => {
+    const done = [];
+    if (meta) done.push(...merge(p.meta, meta, 'the game'));
+    if (startScene !== undefined) {
+      p.startScene = sceneOf(p, startScene)?.id ?? startScene;
+      done.push('startScene');
+    }
+    if (sound !== undefined) {
+      p.sound = Boolean(sound);
+      done.push('sound');
+    }
+    return `Changed ${done.join(', ') || 'nothing'}`;
+  }));
+
+tool('add_scene', 'Adds a scene (a level or a screen), empty or as a copy of another; by default at the end (nextScene goes to the scene after).',
+  { properties: { scene: sceneShape, copyOf: { ...SCENE_ID, description: 'Start as a copy of this scene (its objects, prefabs and rules).' }, after: { ...SCENE_ID, description: 'Put it after this scene.' } }, required: ['scene'] },
+  ({ scene: given, copyOf, after }) => change('add scene', (p) => {
+    const s = { ...(copyOf ? structuredClone(sceneIn(p, copyOf)) : {}), ...plain(given, '`scene`') };
+    s.name = s.name ?? s.id ?? `Scene ${p.scenes.length + 1}`;
+    s.id = given.id ?? freshId(new Set(p.scenes.map((x) => x.id)), s.name, 'scene');
+    if (p.scenes.some((x) => x.id === s.id)) throw new Refused(`There is already a scene "${s.id}". Give another id.`);
+    Object.assign(s, { width: s.width ?? p.meta.width, height: s.height ?? p.meta.height, background: s.background ?? null, music: s.music ?? null, gravity: s.gravity ?? 2400, objects: s.objects ?? [], prefabs: s.prefabs ?? [], rules: s.rules ?? [] });
+    const at = after ? p.scenes.indexOf(sceneIn(p, after)) + 1 : p.scenes.length;
+    p.scenes.splice(at, 0, s);
+    return `Added scene "${s.id}" ("${s.name}")${copyOf ? ` as a copy of "${copyOf}"` : ''}, number ${at + 1} of ${p.scenes.length}`;
+  }));
+tool('change_scene', 'Changes a scene\'s settings (name, size, background, music, gravity, sky, weather, look…; its objects and rules have their own tools).',
+  { properties: { scene: SCENE_ID, changes: CHANGES('scene') }, required: ['scene', 'changes'] },
+  ({ scene: which, changes }) => change('change scene', (p) => {
+    const s = sceneIn(p, which);
+    for (const k of ['objects', 'prefabs', 'rules']) if (k in plain(changes, '`changes`')) throw new Refused(`A scene's ${k} are changed with add_/change_/remove_${k.slice(0, -1)}, not change_scene.`);
+    return `Changed ${merge(s, changes, `scene "${s.id}"`).join(', ')} of scene "${s.id}"`;
+  }));
+tool('remove_scene', 'Removes a scene. Refused while a rule goes to it or the game starts in it.', { properties: { scene: SCENE_ID }, required: ['scene'] },
+  ({ scene: which }) => change('remove scene', (p) => {
+    const s = sceneIn(p, which);
+    p.scenes.splice(p.scenes.indexOf(s), 1);
+    return `Removed scene "${s.id}"`;
+  }), { destructiveHint: true });
+
+forItems('object', 'objects', 'an object (something in the scene: a player, an enemy, ground, a button, a text…)');
+forItems('prefab', 'prefabs', 'a prefab (a template that spawn and spawners copy during play: a bullet, a coin, an enemy wave)');
+
+tool('add_value', 'Adds one of the game\'s values (shared by every scene): a number (score, lives…), a text, or a list.', { properties: valueShape.properties, required: ['name'] },
+  ({ name, kind = 'number', initial, saved, listKind, item }) => change('add value', (p) => {
+    const all = [...p.variables, ...(p.textVariables ?? []), ...(p.lists ?? [])];
+    if (all.some((v) => v.name === name)) throw new Refused(`There is already a value "${name}". change_value changes it.`);
+    if (kind === 'text') (p.textVariables ??= []).push({ name, initial: String(initial ?? ''), saved: Boolean(saved) });
+    else if (kind === 'list') (p.lists ??= []).push({ name, kind: listKind ?? 'number', initial: Array.isArray(initial) ? initial : [] });
+    else p.variables.push({ name, initial: Number(initial ?? 0), saved: Boolean(saved), ...(item ? { item } : {}) });
+    return `Added the ${kind} value "${name}"`;
+  }));
+tool('change_value', 'Changes a value: its starting value, whether it is saved, its bag picture… (renaming it is refused while rules use the old name).',
+  { properties: { name: { type: 'string' }, changes: CHANGES('value') }, required: ['name', 'changes'] },
+  ({ name, changes }) => change('change value', (p) => {
+    const v = p.variables.find((x) => x.name === name) ?? p.textVariables?.find((x) => x.name === name) ?? p.lists?.find((x) => x.name === name);
+    if (!v) throw new Refused(`No value "${name}". Values: ${[...p.variables, ...(p.textVariables ?? []), ...(p.lists ?? [])].map((x) => x.name).join(', ')}.`);
+    plain(changes, '`changes`');
+    for (const [k, x] of Object.entries(changes)) if (x === null) delete v[k]; else v[k] = x;
+    return `Changed ${Object.keys(changes).join(', ')} of value "${name}"`;
+  }));
+tool('remove_value', 'Removes a value. Refused while a rule or text uses it.', { properties: { name: { type: 'string' } }, required: ['name'] },
+  ({ name }) => change('remove value', (p) => {
+    for (const key of ['variables', 'textVariables', 'lists']) {
+      const i = p[key]?.findIndex((x) => x.name === name) ?? -1;
+      if (i >= 0) {
+        p[key].splice(i, 1);
+        return `Removed value "${name}"`;
+      }
+    }
+    throw new Refused(`No value "${name}".`);
+  }), { destructiveHint: true });
+
+tool('add_rule', 'Adds a rule to a scene: when <trigger> [if <condition>] then <actions> [otherwise <actions>]. Every trigger, action and condition, with its fields and an example: search_catalogue. Refused, with what to fix, if the game would not run after it.',
+  { properties: { scene: SCENE_ID, rule: ruleShape }, required: ['scene', 'rule'] },
+  ({ scene: which, rule }) => change('add rule', (p) => {
+    const scene = sceneIn(p, which);
+    const taken = idsOf(scene);
+    const g = plain(rule, '`rule`');
+    let id = g.id;
+    for (let n = scene.rules.length + 1; !id; n++) if (!taken.has(`r${n}`)) id = `r${n}`;
+    if (taken.has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}". Give another id, or change_rule.`);
+    const r = { id, ...g, condition: g.condition ?? null, then: g.then ?? [] };
+    scene.rules.push(r);
+    return `Added rule "${r.id}" to scene "${scene.id}"${r.group ? ` in group "${r.group}"` : ''}`;
+  }));
+tool('change_rule', 'Changes fields of a rule (its when, condition, then, otherwise, sub-rules, group, note). Refused if the game would not run after it.',
+  { properties: { scene: SCENE_ID, id: { type: 'string' }, changes: CHANGES('rule') }, required: ['scene', 'id', 'changes'] },
+  ({ scene: which, id, changes }) => change('change rule', (p) => {
+    const scene = sceneIn(p, which);
+    return `Changed ${merge(scene.rules[itemIn(scene.rules, id, 'rule', scene)], changes, `rule "${id}"`).join(', ')} of rule "${id}"`;
+  }));
+tool('remove_rule', 'Removes a rule (a top-level rule of the scene, by its id), with its sub-rules.', { properties: { scene: SCENE_ID, id: { type: 'string' } }, required: ['scene', 'id'] },
+  ({ scene: which, id }) => change('remove rule', (p) => {
+    const scene = sceneIn(p, which);
+    scene.rules.splice(itemIn(scene.rules, id, 'rule', scene), 1);
+    return `Removed rule "${id}"`;
+  }), { destructiveHint: true });
+
+tool('group_rules', 'Puts rules in a rule group (a folder in the editor\'s rules list, such as "Weapons"; give a game of more than ~15 rules groups). An empty group takes them out of their group.',
+  { properties: { scene: SCENE_ID, group: { type: 'string' }, rules: { type: 'array', items: { type: 'string' }, description: 'The rules\' ids.' } }, required: ['scene', 'group', 'rules'] },
+  ({ scene: which, group, rules }) => change('group rules', (p) => {
+    const scene = sceneIn(p, which);
+    for (const id of rules) {
+      const r = scene.rules[itemIn(scene.rules, id, 'rule', scene)];
+      if (group) r.group = group;
+      else delete r.group;
+    }
+    return group ? `Put ${rules.length} rule(s) in group "${group}"` : `Took ${rules.length} rule(s) out of their group`;
+  }));
+tool('rename_group', 'Renames a rule group: every rule in it moves to the new name.', { properties: { scene: SCENE_ID, group: { type: 'string' }, to: { type: 'string' } }, required: ['scene', 'group', 'to'] },
+  ({ scene: which, group, to }) => change('rename group', (p) => {
+    const rules = sceneIn(p, which).rules.filter((r) => r.group === group);
+    if (!rules.length) throw new Refused(`No rule group "${group}". Groups: ${[...new Set(sceneIn(p, which).rules.map((r) => r.group).filter(Boolean))].join(', ') || 'none'}.`);
+    for (const r of rules) r.group = to;
+    return `Renamed group "${group}" to "${to}" (${rules.length} rules)`;
+  }));
+tool('remove_group', 'Removes a rule group: its rules stay, out of any group, or with `alsoRules` are removed too.',
+  { properties: { scene: SCENE_ID, group: { type: 'string' }, alsoRules: { type: 'boolean' } }, required: ['scene', 'group'] },
+  ({ scene: which, group, alsoRules }) => change('remove group', (p) => {
+    const scene = sceneIn(p, which);
+    const n = scene.rules.filter((r) => r.group === group).length;
+    if (!n) throw new Refused(`No rule group "${group}".`);
+    if (alsoRules) scene.rules = scene.rules.filter((r) => r.group !== group);
+    else for (const r of scene.rules) if (r.group === group) delete r.group;
+    return alsoRules ? `Removed group "${group}" and its ${n} rules` : `Removed group "${group}"; its ${n} rules are kept`;
+  }), { destructiveHint: true });
+
+tool('library', 'The picture library (characters, enemies, items, ground, buttons, panels…) and the ready-made parts (score, hearts, pause menu, on-screen buttons, start screen…). `search` narrows the pictures.',
+  { properties: { what: { type: 'string', enum: ['pictures', 'parts', 'both'], description: 'Default both.' }, search: { type: 'string' } } },
+  async ({ what = 'both', search }) => {
+    const lib = await engine.agent('library');
+    const lines = [];
+    if (what !== 'parts') {
+      const w = search?.toLowerCase();
+      const pics = lib.pictures.filter((p) => !w || `${p.id} ${p.category} ${p.name}`.toLowerCase().includes(w));
+      lines.push(`PICTURES (id, natural size, category, animated) — use_picture stores one in the game:`, ...pics.map((p) => `${p.id}  ${p.width}x${p.height}  ${p.category}${p.animated ? '  animated' : ''}`));
+    }
+    if (what !== 'pictures') lines.push('', 'PARTS (id: title — what it adds; in Persian, for the owner) — add_part adds one:', ...lib.parts.map((p) => `${p.id}: ${p.title} — ${p.about}`));
+    return text(lines.join('\n'));
+  }, READ);
+
+tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
+  { properties: { picture: { type: 'string', description: 'A picture id from library.' } }, required: ['picture'] },
+  async ({ picture }) => {
+    let info;
+    const result = await change('use picture', async (p) => {
+      const made = await engine.agent('picture', p, picture);
+      if (made.error) throw new Refused(`${made.error}. See library (what: "pictures").`);
+      info = made;
+      return { project: made.project, said: `Stored picture "${picture}"` };
+    });
+    if (result.isError || !info) return result;
+    result.content[0].text += `\nIts natural size is ${info.width}x${info.height}. Give an object this visual:\n${JSON.stringify(info.visual)}`;
+    return result;
+  });
+
+tool('add_part', 'Adds a ready-made part to a scene (objects, rules and values that work together: score, hearts, pause menu, on-screen buttons, start screen…), around a point. Its rules go in a group named after it.',
+  { properties: { scene: SCENE_ID, part: { type: 'string', description: 'A part id from library.' }, x: { type: 'number' }, y: { type: 'number' } }, required: ['scene', 'part'] },
+  ({ scene: which, part, x, y }) => change('add part', async (p) => {
+    const scene = sceneIn(p, which);
+    const made = await engine.agent('part', p, scene.id, part, x === undefined || y === undefined ? undefined : { x, y });
+    if (made.error) throw new Refused(`${made.error}. See library (what: "parts").`);
+    const after = sceneOf(made.project, scene.id);
+    return { project: made.project, said: `Added part "${part}" to scene "${scene.id}": ${after.objects.length - scene.objects.length} objects, ${after.prefabs.length - scene.prefabs.length} prefabs, ${after.rules.length - scene.rules.length} rules, ${made.project.variables.length - p.variables.length} values${made.note ? `. Note for the owner (Persian): ${made.note}` : ''}` };
+  }));
+
+tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), and what the editor warns about.', { properties: {} }, async () => {
+  const game = need();
+  const result = await engine.agent('check', game.project);
+  game.problems = result.problems;
+  if (result.problems.length) return refused(`It cannot run:\n${list(result.problems, 30)}`);
+  return text(result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.');
+}, READ);
+
+tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through.',
+  {
+    properties: {
+      seconds: { type: 'number', minimum: 0.1, maximum: 60, description: 'How long to play (default 10, at most 60).' },
+      scene: { ...SCENE_ID, description: 'Start in this scene instead of the start scene.' },
+      hold: { type: 'array', items: { type: 'string' }, description: 'Keys held all along, by code: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyA…' },
+      tapEvery: { type: 'number', minimum: 0.05, description: 'Tap every this many seconds.' },
+      tapAt: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'], description: 'Where the taps are, in the scene\'s pixels (default: anywhere).' },
+    },
+  },
+  async ({ seconds = 10, scene, hold = [], tapEvery = 0, tapAt }) => {
+    const game = need();
+    if (scene) sceneIn(game.project, scene);
+    const report = await engine.run(game.project, { seconds: Math.min(60, Math.max(0.1, Number(seconds) || 10)), scene, hold, tapEvery, tap: tapAt ? [tapAt.x, tapAt.y] : null });
+    if (report.refused) return refused(`It does not start: ${report.refused}`);
+    const lines = report.log.length > 80 ? [...report.log.slice(0, 40), `   … ${report.log.length - 80} more …`, ...report.log.slice(-40)] : report.log;
+    return text([...lines, `End: ${JSON.stringify(report.end)}`, ...(report.errors.length ? [`Errors in the page:\n${list(report.errors, 5)}`] : [])].join('\n'));
+  }, READ);
+
+tool('take_pictures', 'Pictures of scenes of the open game as a player sees them, after a moment of play. LOOK at them: they show what the check cannot (things off screen, overlapping, too small, unreadable).',
+  {
+    properties: {
+      scene: { ...SCENE_ID, description: 'One scene (default: every scene, at most 8).' },
+      seconds: { type: 'number', minimum: 0, maximum: 20, description: 'Seconds of play before the picture (default 2).' },
+      phone: { type: 'string', enum: ['design', 'tall', 'both'], description: 'A phone of the design\'s shape (default), a tall phone (more seen around the design), or both.' },
+    },
+  },
+  async ({ scene, seconds = 2, phone = 'design' }) => {
+    const game = need();
+    const ids = scene ? [sceneIn(game.project, scene).id] : game.project.scenes.slice(0, 8).map((s) => s.id);
+    const shots = await engine.shots(game.project, { scenes: ids, seconds: Math.min(20, Math.max(0, Number(seconds) || 0)), shapes: phone === 'both' ? ['design', 'tall'] : [phone] });
+    const content = [];
+    for (const s of shots) {
+      content.push({ type: 'text', text: `Scene ${s.scene} "${s.name}", ${s.shape} phone${s.png ? '' : `: does not start: ${s.refused}`}${s.errors.length ? `; errors: ${s.errors.slice(0, 3).join(' | ')}` : ''}` });
+      if (s.png) content.push({ type: 'image', data: s.png.toString('base64'), mimeType: 'image/png' });
+    }
+    if (!scene && game.project.scenes.length > 8) content.push({ type: 'text', text: `(${game.project.scenes.length - 8} more scenes: ask for them by \`scene\`.)` });
+    return { content };
+  }, READ);
+
+tool('make_levels', 'Makes harder levels after a level, as the editor\'s level maker does (more and faster enemies, wider gaps…), chained with the next-level rules.',
+  { properties: { scene: SCENE_ID, count: { type: 'integer', minimum: 1, maximum: 10 }, seed: { type: 'integer', description: 'Another number gives other levels.' } }, required: ['scene', 'count'] },
+  ({ scene: which, count, seed = 7 }) => change('make levels', async (p) => {
+    const made = await engine.agent('levels', p, sceneIn(p, which).id, count, seed);
+    if (made.error) throw new Refused(made.error);
+    return { project: made.project, said: `Made ${count} level(s) after "${which}": ${made.project.scenes.length} scenes now.\n${made.changes.map((c) => `  ${c}`).join('\n')}` };
+  }));
+
+tool('export_web', 'Exports the open game for the web: a .zip with one index.html that plays it (for itch.io or any web server), written to the games folder.', { properties: {} }, async () => {
+  const game = need();
+  const problems = await problemsOf(game);
+  if (problems.length) return refused(`It cannot run, so it is not exported:\n${list(problems)}`);
+  const made = await engine.agent('web', game.project);
+  if (made.error) throw new Error(made.error);
+  const bytes = Buffer.from(made.base64, 'base64');
+  const path = folder.write(made.name.replace(/\.zip$/i, ''), bytes, '.zip');
+  return text(`Wrote ${made.name} (${Math.round(bytes.length / 1024)} KB) to the games folder: ${path}. On itch.io: "Kind of project" HTML, and tick "This file will be played in the browser".`);
+});
+
+tool('search_catalogue', 'The catalogue of everything a game is made of: every trigger, action, condition, behavior, visual and amount, with its fields (type, allowed values, ranges, defaults, required), one JSON example and related blocks. With nothing: every name. `search`: blocks that do something ("follow the player"). `block`: one block in full.',
+  { properties: { search: { type: 'string' }, block: { type: 'string', description: 'A block\'s type or kind, such as "setVariable", "chase", "tap", "rect", or "condition", "formula", "music".' } } },
+  (input) => text(searchCatalogue(input)), READ);
+
+tool('report_missing', 'Reports something Bazisaz could not do that the game needed (a block, a field, a tool), and what you did instead. It is written to MISSING.md in the games folder for the owner to choose from. Do this instead of giving up or faking it.',
+  { properties: { wanted: { type: 'string', description: 'What the game needed and Bazisaz has no way to do.' }, didInstead: { type: 'string', description: 'What you did instead (or "nothing yet").' } }, required: ['wanted', 'didInstead'] },
+  ({ wanted, didInstead }) => {
+    const fresh = !folder.exists('MISSING', '.md');
+    const head = fresh ? '# Missing in Bazisaz\n\nWhat AI agents wanted while making games and could not do with Bazisaz\'s tools, for the owner to choose from. Written by the MCP tool report_missing.\n' : '';
+    folder.append('MISSING', `${head}\n## ${new Date().toISOString().slice(0, 16).replace('T', ' ')}${open ? ` — ${open.name}` : ''}\n\n- Wanted: ${String(wanted).trim()}\n- Did instead: ${String(didInstead).trim()}\n`);
+    return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
+  });
+
+tool('undo', 'Undoes the last changes to the open game (default one), in this session.', { properties: { steps: { type: 'integer', minimum: 1, maximum: HISTORY } } }, ({ steps = 1 }) => {
+  const game = need();
+  if (!game.history.length) throw new Refused('Nothing to undo: no change has been made to this game since it was opened.');
+  const undone = [];
+  for (let i = 0; i < steps && game.history.length; i++) {
+    const last = game.history.pop();
+    game.project = last.project;
+    undone.push(last.label);
+  }
+  game.problems = null;
+  write(game);
+  return text(`Undid: ${undone.join(', ')}. ${game.history.length} more change(s) can be undone.`);
+});
+
+// ── The server ────────────────────────────────────────────────────────────────────────────────────────────
+const server = new Server(
+  { name: 'bazisaz', version: '1.0.0' },
+  {
+    capabilities: { tools: {} },
+    instructions: [
+      'Bazisaz makes mobile games from data, not code: scenes with objects (each with ready-made behaviors) and rules (when <trigger> if <condition> then <actions>).',
+      'These tools only read and change the games in one games folder. The loop: create_game (start from the nearest genre; it is far faster than blank) or open_game → game_summary → search_catalogue for the blocks you need → add/change objects, values and rules (each change is checked and refused with how to fix it if it would break the game) → check_game → run_game → take_pictures and LOOK at them → fix → repeat.',
+      'Games are in English. When Bazisaz cannot do something the game needs, use report_missing and do your best with what there is.',
+    ].join('\n'),
+  },
+);
+server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map(({ run, ...t }) => t) }));
+
+// One call at a time (they share the open game and the browser); the browser is closed after ten idle minutes.
+let queue = Promise.resolve();
+let idle = null;
+server.setRequestHandler(CallToolRequestSchema, (request) => {
+  const job = queue.then(async () => {
+    clearTimeout(idle);
+    const t = tools.find((x) => x.name === request.params.name);
+    if (!t) return refused(`No tool "${request.params.name}". The tools: ${tools.map((x) => x.name).join(', ')}.`);
+    try {
+      return await t.run(request.params.arguments ?? {});
+    } catch (error) {
+      if (error instanceof Refused) return refused(error.message);
+      log(error);
+      return refused(`Something went wrong in Bazisaz's tools: ${error?.message ?? error}. If it happens again, tell the owner.`);
+    } finally {
+      idle = setTimeout(() => void engine.close(), 10 * 60 * 1000);
+      idle.unref();
+    }
+  });
+  queue = job.catch(() => {});
+  return job;
+});
+
+const transport = new StdioServerTransport();
+const stop = async () => {
+  await engine.close();
+  process.exit(0);
+};
+transport.onclose = stop;
+process.stdin.on('end', stop);
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+await server.connect(transport);
+log(`ready; games folder: ${folder.root}`);

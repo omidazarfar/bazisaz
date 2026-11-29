@@ -1,0 +1,40 @@
+// Headless Chrome for the tests and for the agents' tools (scripts/game.mjs, server/mcp.mjs). Writes nothing.
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import puppeteer from 'puppeteer-core';
+
+export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+// TIME_SCALE=3 (set on GitHub's computers, which run the games slower than this laptop): every pause and
+// every "wait at most" lasts three times as long. Nothing is checked against the clock itself.
+export const TIME_SCALE = Number(process.env.TIME_SCALE ?? 1) || 1;
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms * TIME_SCALE));
+
+export function launch() {
+  return puppeteer.launch({
+    // Set CHROME_PATH if Chrome is installed somewhere else.
+    executablePath: process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/usr/bin/google-chrome'),
+    headless: true,
+    args: [
+      '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
+      // LOW_MEMORY=1: slower, but leaves room for other programs (pages share one renderer, a smaller JS heap).
+      ...(process.env.LOW_MEMORY ? ['--renderer-process-limit=1', '--disable-extensions', '--disable-background-networking', '--disable-component-update', '--js-flags=--max-old-space-size=512'] : []),
+    ],
+  });
+}
+
+/** Opens a page and collects any errors it logs. */
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false } = {}) {
+  const page = await browser.newPage();
+  await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
+  // Headless Chrome runs slowly; the player would drop its costly effects, which the tests check.
+  if (!adaptiveGraphics) await page.evaluateOnNewDocument(() => (window.__LIGHTEN__ = false));
+  // The checks work in the design's own coordinates: the screen is not filled unless a check asks for it.
+  if (!fill) await page.evaluateOnNewDocument(() => (window.__FILL__ = false));
+  await page.goto(url);
+  return { page, errors };
+}

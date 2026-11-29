@@ -69,7 +69,7 @@ push, check CI, update this file, STOP and report in Finglish (what was added, h
 tested), and wait for the owner's OK. Nothing outside the phase; missing engine features go to MISSING.md for the
 owner; games English, editor Persian, a GUIDE-fa section for what the owner sees (phases 2 and 3).
 
-- [x] **Phase 1: a block catalogue made from the code** (done 2026-11-29, waiting for the owner's OK).
+- [x] **Phase 1: a block catalogue made from the code** (done 2026-11-29; the owner said OK).
   `docs/agents/catalogue.md` (readable) and `catalogue.json` (for tools): every trigger (31), action (82), behavior
   (32), visual (9), amount (7), the condition, and the project's parts, each with purpose, fields (type,
   required, allowed values, editor range, value when absent, editor label), one example, related blocks.
@@ -92,7 +92,34 @@ owner; games English, editor Persian, a GUIDE-fa section for what the owner sees
   files still open. The editor's warnings (issues.ts) have English `en` with a fix; agentApi.check gives those
   (`text`, with `fa` the Persian). Small fixes found on the way: a rule without `condition` crashed the check
   (ruleConditions skips undefined); a question rule (`asked`) is no longer warned of as "does nothing".
-- [ ] Phase 2: an MCP server (server/mcp.mjs, stdio, official SDK), tools from the catalogue, works without the editor.
+- [x] **Phase 2: an MCP server** (done 2026-11-29, waiting for the owner's OK). **server/mcp.mjs** (official SDK
+  @modelcontextprotocol/sdk 1.32.2, low-level `Server` so the schemas are plain JSON Schema; stdio; `npm run mcp --
+  --games <folder>`, else BAZISAZ_GAMES, else the engine's `games/`, git-ignored). Setup for Claude Code, Claude
+  desktop, Codex and Cursor in **docs/agents/README.md**; a Persian section «وصل کردن ایجنت با ابزارهای خود
+  بازی‌ساز (MCP)» in GUIDE-fa.md; AGENTS-GAMES.md points to it.
+  36 tools: list/create (blank or a genre)/open/save-as a game; game_summary (one line per object and rule),
+  get_details (one thing's JSON); change_settings; add/change/remove scene, object, prefab, value (number, text,
+  list), rule; group_rules, rename_group, remove_group; library, use_picture, add_part; check_game, run_game,
+  take_pictures (MCP image content), make_levels, export_web (.zip into the games folder), search_catalogue (reads
+  catalogue.json: every name / search by words / one block in full), report_missing (appends to **MISSING.md in
+  the games folder**, not the engine's: the hard limit), undo (50 steps, per session). Schemas from the catalogue
+  (enums of every trigger, action, behavior and visual type; the structure's fields and notes).
+  How a change works (`change()` in mcp.mjs): it is made on a copy, the editor's strict check runs, and it is
+  refused if it adds a problem that was not there before (so an already broken game can still be fixed), with
+  the check's own words; else it is written to the file at once and goes on the undo list. Ids cannot be changed
+  (remove and add). If the file changed on disk since the last write (the owner saved it), it is read again first.
+  One call at a time; Chrome is closed after 10 idle minutes.
+  **The hard limit** is in **server/games-folder.mjs**: a game is a plain file name (letters, digits, space, - _ .
+  ( ); no folder, "..", drive, slash or device name); a file that is a link to elsewhere is refused and not listed.
+  No tool takes a path, runs a command or writes code.
+  One engine: game.mjs's Chrome work moved to **scripts/gametools.mjs** (`Engine`: agent calls, genre, run,
+  shots; `blankGame`), used by game.mjs (same output as before) and mcp.mjs; launch/openPage moved to
+  **scripts/browser.mjs** (lib.mjs re-exports them; browser.mjs writes nothing, lib.mjs makes test-output/).
+  agentApi gained `web(project)` (the web .zip in base64, from webExport.ts's webPage + zip).
+  Test: **scripts/mcp.smoke.mjs** (npm test, CI matrix): an MCP client builds a game with the tools alone, a bad
+  change / a removal that breaks a rule / an unknown block are refused with the fix and leave the file as it was,
+  undo, a hand change is kept, a genre game, and the hard limit (10 bad names, open outside, save outside, a link
+  out of the folder (Linux only; Windows needs rights to make links), nothing written outside).
 - [ ] Phase 3: live link to the game open in the editor (one undo step per change, «هوش مصنوعی: …», a switch).
 - [ ] Phase 4: learning material (MCP resources and prompts: start here, 15+ tested recipes, the quality bar).
 - [ ] Phase 5: the agent exam (a fresh agent with only the MCP tools makes 3 games; fix what stuck it; EXAM.md).
@@ -902,9 +929,11 @@ look:
 
 ## Current state (keep this up to date)
 
-- Updated 2026-11-29 by Claude: agent-friendly Phase 1 done (see THE PLAN NOW): the block catalogue in docs/agents/,
-  made and checked from the code, and check messages that say where, what and how to fix. Waiting for the owner's
-  OK before Phase 2 (the MCP server).
+- Updated 2026-11-29 by Claude: agent-friendly Phase 2 done (see THE PLAN NOW): the MCP server (server/mcp.mjs),
+  its setup in docs/agents/README.md, scripts/mcp.smoke.mjs. Waiting for the owner's OK before Phase 3 (the live
+  link to the open editor).
+- Phase 1 (2026-11-29): the block catalogue in docs/agents/, made and checked from the code, and check messages
+  that say where, what and how to fix.
 
 - Updated 2026-11-29 by Claude: the seven GDevelop additions are built (item 7, web export, works but its OK was
   put off by the owner). Physics now steps a fixed 1/120 s with the leftover carried to the next frame and moving
@@ -1100,6 +1129,17 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-29 (night, later) — Claude, agent-friendly Phase 2: the MCP server
+
+- Asked: the owner said OK to Phase 1; Phase 2 only.
+- Added: server/mcp.mjs, server/games-folder.mjs, scripts/gametools.mjs, scripts/browser.mjs,
+  scripts/mcp.smoke.mjs (npm test, CI matrix); `npm run mcp`; @modelcontextprotocol/sdk in dependencies;
+  agentApi.web; games/ in .gitignore. Docs: docs/agents/README.md (setup), GUIDE-fa.md (Persian section),
+  AGENTS-GAMES.md (pointer).
+- Changed: scripts/game.mjs uses gametools.mjs (same commands and output); lib.mjs re-exports browser.mjs.
+- Tested locally: tsc, build, mcp.smoke (42 PASS), agent.smoke, catalogue.smoke, web.smoke, fixtures.smoke all
+  pass. The rest on CI (see below).
 
 ### 2026-11-29 (night) — Claude, agent-friendly Phase 1: the block catalogue and better errors
 

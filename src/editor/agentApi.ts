@@ -14,6 +14,7 @@ import { findIssues, sceneName } from './issues';
 import { DEFAULT_LEVEL_OPTIONS, generateLevels } from './levelgen';
 import { groupPartRules, RECIPES } from './recipes';
 import { SPRITES } from './sprites';
+import { canExportWeb, webFileName, webPage, zip } from './webExport';
 
 export interface AgentApi {
   blank: () => GameProject;
@@ -36,6 +37,8 @@ export interface AgentApi {
   importAtlas: (project: GameProject, sheetSrc: string, atlasText: string, prefix: string) => Promise<{ project: GameProject; keys: Record<string, string>; animations: Animations; visual: Visual }>;
   /** `count` harder levels made after a scene, as the editor's level maker makes them. */
   levels: (project: GameProject, sceneId: string, count: number, seed?: number) => { project: GameProject; changes: string[] };
+  /** The web export (the editor's «ساختن فایل zip برای وب»): its file name and the .zip, in base64. */
+  web: (project: GameProject) => { name: string; base64: string };
 }
 
 export const agentApi: AgentApi = {
@@ -76,5 +79,12 @@ export const agentApi: AgentApi = {
   levels: (project, sceneId, count, seed = 7) => {
     const made = generateLevels(project, sceneId, { ...DEFAULT_LEVEL_OPTIONS, count, seed });
     return { project: made.project, changes: made.changes };
+  },
+  web: (project) => {
+    if (!canExportWeb()) throw new Error('This editor was built without the player: run `npm run build` in the engine folder');
+    const bytes = zip([{ name: 'index.html', data: new TextEncoder().encode(webPage(project)) }]);
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return { name: webFileName(project), base64: btoa(text) };
   },
 };

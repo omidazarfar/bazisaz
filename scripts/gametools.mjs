@@ -1,0 +1,205 @@
+// What the agents' tools do with a game, shared by the command line (scripts/game.mjs) and the MCP server
+// (server/mcp.mjs): the built editor's agent calls (src/editor/agentApi.ts), a genre game made as the editor makes
+// it, a headless play that says what happened, and pictures of scenes. One engine: the built player and editor,
+// in headless Chrome. Nothing here reads or writes a file other than the built pages.
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launch, openPage, root, sleep } from './browser.mjs';
+
+export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
+export const PLAYER = resolve(root, 'dist/index.html');
+export const EDITOR = resolve(root, 'dist-editor/editor.html');
+export const isBuilt = () => existsSync(PLAYER) && existsSync(EDITOR);
+export const NOT_BUILT = 'The player or editor is not built yet: run `npm run build` in the engine folder first.';
+
+/** The smallest game that runs: one empty scene with gravity, a score, and its sizes. Objects and rules are the agent's. */
+export function blankGame(name) {
+  return {
+    formatVersion: 3,
+    lists: [],
+    meta: { name, orientation: 'portrait', width: 720, height: 1280, background: '#8fd3f4', fontFamily: 'Fredoka', transition: 'fade' },
+    app: { appId: `com.example.${name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'game'}`, versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: true,
+    assets: {},
+    variables: [{ name: 'score', initial: 0, saved: false }],
+    scenes: [{ id: 'level-1', name: 'Level 1', width: 720, height: 1280, background: null, music: 'music:happy', gravity: 2400, sky: 'day', objects: [], prefabs: [], rules: [] }],
+    startScene: 'level-1',
+  };
+}
+
+export const sceneOf = (project, which) => project.scenes.find((s) => s.id === which || s.name === which);
+
+/** Taps through the words a character says, until there are none and the clock has passed `seconds`. */
+async function settle(page, seconds) {
+  for (let i = 0; i < 200; i++) {
+    const [talking, time] = await page.evaluate(() => {
+      const g = window.__game;
+      if (g.dialogue) g.tap();
+      return [Boolean(g.dialogue), g.getState().time];
+    });
+    if (!talking && time >= seconds) return;
+    await sleep(150);
+  }
+}
+
+/** Opens the player with a game; `refused` is the player's own reason when the game does not start. */
+async function startPlayer(browser, project, viewport, fill = false) {
+  const { page, errors } = await openPage(browser, pathToFileURL(PLAYER).href, { project, fill, viewport: { ...viewport, deviceScaleFactor: 1 } });
+  const started = await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 60000 }).then(() => true, () => false);
+  const refused = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
+  return { page, errors, ok: started && !refused, refused: refused ?? (started ? null : 'it did not start within a minute') };
+}
+
+/**
+ * Headless Chrome with the built editor open, started at the first call and kept for the next ones (the MCP
+ * server keeps one for its whole life; the command line one per command). `close()` ends it.
+ */
+export class Engine {
+  #browser = null;
+  #editor = null;
+
+  async #start() {
+    if (!isBuilt()) throw new Error(NOT_BUILT);
+    if (!this.#browser || !this.#browser.connected) {
+      this.#browser = await launch();
+      this.#editor = null;
+    }
+    return this.#browser;
+  }
+
+  async #openEditor() {
+    const browser = await this.#start();
+    const { page, errors } = await openPage(browser, pathToFileURL(EDITOR).href, { viewport: { width: 1440, height: 900 } });
+    await page.waitForFunction(() => window.__game && window.__editor, { timeout: 60000 });
+    return { page, errors };
+  }
+
+  /** The editor, headless, with nothing open: for its checks and its agent calls. */
+  async editor() {
+    if (!this.#editor || this.#editor.page.isClosed() || !this.#browser?.connected) this.#editor = await this.#openEditor();
+    return this.#editor.page;
+  }
+
+  /** One of the editor's agent calls (src/editor/agentApi.ts); one that throws (an unknown id) gives `{ error }`. */
+  async agent(name, ...input) {
+    const page = await this.editor();
+    return page.evaluate(async ({ name, input }) => {
+      try {
+        return await window.__editor.agent[name](...input);
+      } catch (error) {
+        return { error: String(error?.message ?? error) };
+      }
+    }, { name, input });
+  }
+
+  /** A finished game of a genre, made by the editor's own genre helper in a fresh editor. */
+  async genre(kind) {
+    if (!GENRES.includes(kind)) throw new Error(`No such genre "${kind}". The genres are: ${GENRES.join(', ')} (or "blank").`);
+    const { page } = await this.#openEditor();
+    try {
+      const click = (t) => page.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === t || b.textContent.includes(t))?.click(), t);
+      await click('بازی جدید');
+      await sleep(150);
+      await click('بله، بازی خالی');
+      await sleep(300);
+      await page.click('[data-library="objects"]');
+      await page.click('[data-library-tab="genre"]');
+      await page.click(`[data-genre="${kind}"]`);
+      await page.waitForFunction(() => !document.querySelector('.modal'), { timeout: 60000 });
+      return await page.evaluate(() => window.__editor.getState().project);
+    } finally {
+      await page.close();
+    }
+  }
+
+  /**
+   * Plays a game without a screen, sixty steps a second on the game's own clock (the same result however slow the
+   * computer is), and says what happened: `{ refused }` if it does not start, else `{ log, end, errors }`.
+   * plan: { seconds, scene?, hold: key codes held all along, tap: [x, y] | null, tapEvery: seconds (0: none) }.
+   */
+  async run(project, plan) {
+    const browser = await this.#start();
+    const scene = plan.scene ? sceneOf(project, plan.scene) : null;
+    const played = await startPlayer(browser, scene ? { ...project, startScene: scene.id } : project, { width: 360, height: 640 });
+    try {
+      if (!played.ok) return { refused: played.refused };
+      const report = await played.page.evaluate((plan) => {
+        const g = window.__game;
+        g.app.ticker.stop();
+        const sceneName = (id) => g.project.scenes.find((s) => s.id === id)?.name ?? id;
+        const key = (code, down) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code, bubbles: true }));
+        const log = [];
+        let last = g.getState();
+        log.push(`0.0 s  starts in "${sceneName(last.scene)}"  ${JSON.stringify(last.variables)}`);
+        for (const k of plan.hold) key(k, true);
+        let nextTap = plan.tapEvery || Infinity;
+        for (let step = 0; step < plan.seconds * 60; step++) {
+          const time = step / 60;
+          if (g.dialogue && step % 20 === 0) g.tap();
+          if (plan.tapEvery && time >= nextTap) {
+            nextTap += plan.tapEvery;
+            if (plan.tap) g.tap(plan.tap[0], plan.tap[1]);
+            else g.tap();
+          }
+          g.advance(1 / 60);
+          const now = g.getState();
+          if (now.scene !== last.scene) log.push(`${time.toFixed(1)} s  goes to "${sceneName(now.scene)}"`);
+          for (const [name, value] of Object.entries(now.variables)) {
+            if (last.variables[name] !== value) log.push(`${time.toFixed(1)} s  ${name}: ${last.variables[name]} -> ${value}`);
+          }
+          last = now;
+        }
+        for (const k of plan.hold) key(k, false);
+        // How many of each group are left, and where the players are (by the group the genre games give them).
+        const alive = g.entities.filter((e) => e.alive);
+        const groups = {};
+        for (const e of alive) for (const t of e.def.tags) groups[t] = (groups[t] ?? 0) + 1;
+        const players = alive.filter((e) => e.def.tags.includes('بازیکن')).map((e) => ({ name: e.def.name, x: Math.round(e.x), y: Math.round(e.y) }));
+        return { log, end: { scene: sceneName(last.scene), sceneTime: +last.time.toFixed(2), variables: last.variables, groups, players } };
+      }, { seconds: plan.seconds, hold: plan.hold ?? [], tap: plan.tap ?? null, tapEvery: plan.tapEvery ?? 0 });
+      return { ...report, errors: played.errors };
+    } finally {
+      await played.page.close();
+    }
+  }
+
+  /**
+   * Pictures of scenes (every scene, or the ids given), on a phone of the design's shape and on a tall phone, after
+   * `seconds` of play: [{ scene, name, shape, png (a Buffer) | null, refused?, errors }].
+   */
+  async shots(project, { scenes = null, seconds = 2, shapes = ['design', 'tall'] } = {}) {
+    const browser = await this.#start();
+    const portrait = project.meta.height >= project.meta.width;
+    const sizes = {
+      design: [portrait ? { width: 360, height: Math.round((360 * project.meta.height) / project.meta.width) } : { width: Math.round((360 * project.meta.width) / project.meta.height), height: 360 }, false],
+      tall: [portrait ? { width: 390, height: 844 } : { width: 844, height: 390 }, true],
+    };
+    const out = [];
+    for (const [index, scene] of project.scenes.entries()) {
+      if (scenes && !scenes.includes(scene.id)) continue;
+      for (const shape of shapes) {
+        const played = await startPlayer(browser, { ...project, startScene: scene.id }, ...sizes[shape]);
+        try {
+          if (!played.ok) {
+            out.push({ index, scene: scene.id, name: scene.name, shape, png: null, refused: played.refused, errors: played.errors });
+            break;
+          }
+          await settle(played.page, seconds);
+          out.push({ index, scene: scene.id, name: scene.name, shape, png: Buffer.from(await played.page.screenshot()), errors: played.errors });
+        } finally {
+          await played.page.close();
+        }
+      }
+    }
+    return out;
+  }
+
+  async close() {
+    const browser = this.#browser;
+    this.#browser = null;
+    this.#editor = null;
+    await browser?.close().catch(() => {});
+  }
+}

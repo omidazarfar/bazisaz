@@ -1,0 +1,160 @@
+// The MCP server for AI agents (server/mcp.mjs, Phase 2 of the agent plan), tested as an agent would use it: an
+// MCP client over stdio builds a small game with the tools alone (create, objects, values, rules, a library
+// picture, a part, check, run, pictures, harder levels, the web export, undo), a bad change is refused with how
+// to fix it, and the hard limit holds: no path outside the games folder is read or written. Needs `npm run build`.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { check, finish, root, shots } from './lib.mjs';
+
+const work = resolve(shots, 'mcp');
+rmSync(work, { recursive: true, force: true });
+const games = resolve(work, 'games');
+mkdirSync(games, { recursive: true });
+// Something just outside the games folder that the tools must never reach.
+writeFileSync(resolve(work, 'outside.json'), JSON.stringify({ secret: true }));
+const outsideBefore = readdirSync(work).sort().join(',');
+
+const transport = new StdioClientTransport({ command: process.execPath, args: [resolve(root, 'server/mcp.mjs'), '--games', games], env: process.env, stderr: 'pipe' });
+let serverLog = '';
+transport.stderr?.on('data', (d) => (serverLog += d));
+const client = new Client({ name: 'mcp-smoke', version: '1.0.0' });
+await client.connect(transport);
+const call = async (name, args = {}) => {
+  const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 10 * 60 * 1000 });
+  return { ok: !r.isError, text: r.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n'), images: r.content.filter((c) => c.type === 'image') };
+};
+const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), 'utf8'));
+
+try {
+  // ── The tools an agent sees ─────────────────────────────────────────────
+  const { tools } = await client.listTools();
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo'];
+  const have = tools.map((t) => t.name);
+  check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
+  check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write|read/.test(n)) && tools.every((t) => !JSON.stringify(t.inputSchema).match(/"(path|file|dir|folder|command|code)"/)));
+  const rule = tools.find((t) => t.name === 'add_rule').inputSchema.properties.rule.properties;
+  check('the schemas come from the catalogue: every trigger and action type is offered', rule.when.properties.type.enum.includes('tapObject') && rule.then.items.properties.type.enum.includes('setVariable') && rule.then.items.properties.type.enum.length >= 80);
+
+  // ── The catalogue ───────────────────────────────────────────────────────
+  let r = await call('search_catalogue');
+  check('search_catalogue with nothing: every block\'s name', r.ok && r.text.includes('setVariable') && r.text.includes('chase') && r.text.includes('tapObject'), r.text.slice(0, 300));
+  r = await call('search_catalogue', { search: 'chase the player' });
+  check('search_catalogue finds blocks by what they do', r.ok && r.text.includes('behavior chase'), r.text.slice(0, 400));
+  r = await call('search_catalogue', { block: 'setVariable' });
+  check('search_catalogue gives a block in full: fields and an example', r.ok && r.text.includes('"example"') && r.text.includes('"op"'), r.text.slice(0, 300));
+
+  // ── Hard limit: nothing outside the games folder ────────────────────────
+  const escapes = ['../escape', '..\\escape', resolve(work, 'abs'), '/tmp/abs', 'C:\\Windows\\x', 'sub/game', 'NUL', 'con.json', '.hidden', 'a..b'];
+  const refusedAll = [];
+  for (const name of escapes) refusedAll.push(!(await call('create_game', { name })).ok);
+  check('hard limit: create_game refuses names with "..", a drive, a slash, a folder or a device', refusedAll.every(Boolean), escapes.filter((_, i) => !refusedAll[i]).join(' '));
+  r = await call('open_game', { name: '../outside' });
+  let r2 = await call('open_game', { name: resolve(root, 'package.json') });
+  check('hard limit: open_game cannot read a file outside the folder (the engine\'s own files neither)', !r.ok && !r2.ok && !r.text.includes('secret') && r.text.includes('games folder'), `${r.text} | ${r2.text}`);
+  let linked = false;
+  try {
+    symlinkSync(resolve(work, 'outside.json'), resolve(games, 'link.json'));
+    linked = true;
+  } catch {}
+  if (linked) {
+    r = await call('open_game', { name: 'link' });
+    const listed = await call('list_games');
+    check('hard limit: a link in the folder to a file outside is not opened, nor listed', !r.ok && !r.text.includes('secret') && !listed.text.includes('link'), `${r.text} | ${listed.text}`);
+    rmSync(resolve(games, 'link.json'));
+  } else check('hard limit: (this computer cannot make links; the link check runs on GitHub)', true);
+
+  // ── Building a small game with the tools ────────────────────────────────
+  r = await call('game_summary');
+  check('a tool on the open game says how to open one first', !r.ok && r.text.includes('open_game'), r.text);
+  r = await call('create_game', { name: 'mini', from: 'blank', title: 'Mini Catch' });
+  check('create_game: a blank game in the folder, opened', r.ok && existsSync(resolve(games, 'mini.json')) && file('mini').meta.name === 'Mini Catch', r.text.slice(0, 300));
+  r = await call('create_game', { name: 'mini' });
+  check('create_game does not overwrite a game', !r.ok && r.text.includes('already'), r.text);
+  r = await call('add_value', { name: 'lives', initial: 3 });
+  check('add_value: a number value', r.ok && file('mini').variables.some((v) => v.name === 'lives' && v.initial === 3), r.text);
+  r = await call('use_picture', { picture: 'knight' });
+  const visual = JSON.parse(r.text.split('\n').find((l) => l.startsWith('{')) ?? 'null');
+  check('use_picture: a library picture stored, and the visual to use', r.ok && visual?.asset && Boolean(file('mini').assets[visual.asset]), r.text.slice(0, 300));
+  r = await call('add_object', { scene: 'Level 1', object: { name: 'Player', x: 360, y: 1000, width: 120, height: 130, visual, tags: ['player'] } });
+  check('add_object: by the scene\'s name, with an id made from its name', r.ok && file('mini').scenes[0].objects.some((o) => o.id === 'player' && o.visible === true), r.text);
+  r = await call('add_object', { scene: 'level-1', object: { id: 'coin', name: 'Coin', x: 200, y: 400, width: 60, height: 60, visual: { kind: 'ellipse', color: '#ffd54f' }, tags: ['coin'] } });
+  check('add_object: a second object', r.ok && r.text.includes('The game runs'), r.text);
+  r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'every', seconds: 1 }, then: [{ type: 'setVariable', name: 'score', op: 'add', amount: 1 }], group: 'Score' } });
+  check('add_rule: an id given (r1), in a group', r.ok && file('mini').scenes[0].rules[0]?.id === 'r1' && file('mini').scenes[0].rules[0].group === 'Score', r.text);
+  r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'tapObject', target: { by: 'id', id: 'coin' } }, then: [{ type: 'destroy', target: 'first' }] } });
+  check('add_rule: a second rule', r.ok, r.text);
+
+  // A change that would break the game is refused, says how to fix it, and changes nothing.
+  const before = readFileSync(resolve(games, 'mini.json'), 'utf8');
+  r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'tap' }, then: [{ type: 'setVariable', name: 'scroe', op: 'add', amount: 1 }] } });
+  check('a bad change is refused with where, what and how to fix it', !r.ok && r.text.includes('Refused') && r.text.includes('Did you mean "score"?') && r.text.includes('Fix:'), r.text);
+  r2 = await call('remove_object', { scene: 'level-1', id: 'coin' });
+  const r3 = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'tap' }, then: [{ type: 'moveTowards', target: 'first' }] } });
+  check('a removal that breaks a rule, and a block Bazisaz does not have, are refused too', !r2.ok && r2.text.includes('missing object "coin"') && !r3.ok && r3.text.includes('Did you mean "moveTo"'), `${r2.text} | ${r3.text}`);
+  check('a refused change leaves the file as it was', readFileSync(resolve(games, 'mini.json'), 'utf8') === before);
+
+  r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { x: 500 } });
+  check('change_object: a field changed', r.ok && file('mini').scenes[0].objects.find((o) => o.id === 'coin').x === 500, r.text);
+  r = await call('undo');
+  check('undo: the last change undone, in the file too', r.ok && file('mini').scenes[0].objects.find((o) => o.id === 'coin').x === 200, r.text);
+  r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { id: 'gold' } });
+  check('an id cannot be changed: it says what to do instead', !r.ok && r.text.includes('remove it and add'), r.text);
+
+  r = await call('game_summary');
+  check('game_summary: values, objects and rules in short', r.ok && r.text.includes('lives=3') && r.text.includes('player "Player"') && r.text.includes('r1: when every(seconds=1)') && r.text.includes('group "Score"'), r.text);
+  r = await call('get_details', { kind: 'rule', scene: 'level-1', id: 'r2' });
+  check('get_details: a rule\'s full JSON', r.ok && JSON.parse(r.text).when.type === 'tapObject', r.text);
+
+  r = await call('check_game');
+  check('check_game: it runs', r.ok && r.text.includes('It runs'), r.text);
+  r = await call('run_game', { seconds: 3 });
+  check('run_game: says what happened (the score counts up each second)', r.ok && r.text.includes('score: 0 -> 1') && r.text.includes('score: 2 -> 3') && r.text.includes('End:'), r.text);
+  r = await call('take_pictures', { seconds: 0.5 });
+  const pic = r.images[0];
+  check('take_pictures: a picture of the scene, as an image', r.ok && pic?.mimeType === 'image/png' && Buffer.from(pic.data, 'base64').length > 2000 && pic.data.startsWith('iVBOR'), r.text);
+  if (pic) writeFileSync(resolve(shots, 'mcp-mini.png'), Buffer.from(pic.data, 'base64'));
+
+  r = await call('add_part', { scene: 'level-1', part: 'pause-menu' });
+  check('add_part: the pause menu, with its rules in a group', r.ok && file('mini').scenes[0].objects.length > 4 && file('mini').scenes[0].rules.some((x) => x.group && x.group !== 'Score'), r.text.slice(0, 300));
+  r = await call('add_scene', { scene: { name: 'Game over', background: '#222222' } });
+  check('add_scene: a scene with an id from its name', r.ok && file('mini').scenes.some((s) => s.id === 'game-over' && s.width === 720), r.text);
+  r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'variable', name: 'score', op: '>=', value: 30 }, then: [{ type: 'goToScene', scene: 'game-over' }] } });
+  check('a rule that goes to the new scene', r.ok, r.text);
+  r = await call('remove_scene', { scene: 'game-over' });
+  check('remove_scene is refused while a rule goes to it', !r.ok && r.text.includes('game-over'), r.text);
+  r = await call('make_levels', { scene: 'level-1', count: 1 });
+  check('make_levels: a harder level after the first', r.ok && file('mini').scenes.length === 3, r.text.slice(0, 400));
+
+  r = await call('export_web');
+  const zip = readdirSync(games).find((f) => f.endsWith('.zip'));
+  check('export_web: a .zip in the games folder', r.ok && zip === 'mini-catch-web.zip' && readFileSync(resolve(games, zip)).subarray(0, 2).toString() === 'PK', r.text);
+  r = await call('report_missing', { wanted: 'A rope swing the player can grab', didInstead: 'Used a moving platform' });
+  check('report_missing: written to MISSING.md in the games folder', r.ok && readFileSync(resolve(games, 'MISSING.md'), 'utf8').includes('A rope swing') && readFileSync(resolve(games, 'MISSING.md'), 'utf8').includes('mini'), r.text);
+
+  // The owner changes the file by hand: the next change starts from what is in it.
+  const byHand = file('mini');
+  byHand.meta.name = 'Renamed by hand';
+  writeFileSync(resolve(games, 'mini.json'), JSON.stringify(byHand));
+  r = await call('change_settings', { meta: { background: '#123456' } });
+  check('a change after the file was changed by hand keeps the hand change', r.ok && file('mini').meta.name === 'Renamed by hand' && file('mini').meta.background === '#123456' && r.text.includes('changed outside'), r.text);
+
+  r = await call('save_game', { as: 'mini-copy' });
+  const listed = await call('list_games');
+  check('save_game: a copy under a new name, opened; list_games shows both', r.ok && existsSync(resolve(games, 'mini-copy.json')) && listed.text.includes('mini-copy  (open)') && listed.text.includes('- mini '), listed.text);
+  r = await call('save_game', { as: '../mini-escape' });
+  check('hard limit: save_game cannot write outside the folder', !r.ok && !existsSync(resolve(work, 'mini-escape.json')), r.text);
+
+  // A genre game, as the editor's genre helper makes it.
+  r = await call('create_game', { name: 'plat', from: 'platform' });
+  check('create_game from a genre: the finished platform game', r.ok && file('plat').scenes.length >= 4, r.text.slice(0, 300));
+  r = await call('check_game');
+  check('the genre game passes the check', r.ok, r.text.slice(0, 600));
+
+  check('hard limit: nothing was written outside the games folder', readdirSync(work).sort().join(',') === outsideBefore && JSON.parse(readFileSync(resolve(work, 'outside.json'), 'utf8')).secret === true, readdirSync(work).join(','));
+} finally {
+  await client.close();
+}
+if (serverLog.includes('Error')) console.log(`Server log:\n${serverLog.slice(-2000)}`);
+finish();

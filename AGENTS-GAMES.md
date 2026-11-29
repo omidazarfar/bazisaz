@@ -11,6 +11,10 @@ defaults, one example and related blocks) is in **`docs/agents/catalogue.md`**, 
 for tools. It is made from the engine code (`npm run catalogue`), so it is never out of date: read it instead of
 the engine code when this guide does not say enough.
 
+**If your program speaks MCP** (Claude Code, Claude desktop, Codex, Cursor…), use Bazisaz's MCP server instead of
+the command line: the same tools, plus a change-by-change check, undo and a catalogue search, on the games in one
+folder. Setup and the tools: **`docs/agents/README.md`**. The model and advice below hold for both.
+
 ## 1. Setup (once)
 
 ```sh

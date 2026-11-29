@@ -16,3 +16,4 @@ scripts/bots/games/
 scripts/bots/out/
 ci-output/
 examples/night-survivors/v1.json
+games/
