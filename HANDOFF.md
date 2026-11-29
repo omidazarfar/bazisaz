@@ -1066,8 +1066,9 @@ say so in the log.
   running (a left-over headless Chrome had made it read 9 ms).
 - CI: pushes cancel each other; run 121 (on 4f851f5): every suite but stress.smoke passed (stress: rules 6.95 ms on a
   slow runner; CI has failed stress on slow runners since 2026-11-28, before these changes, and locally it is as
-  before). Run 123 (all bots, on a56ea76): all 9 suites PASS (stress too); bots 14 of 16 won so far, tower-levels
-  lost as always (Game over, no errors), bricks-levels was still running at the end of the session.
+  before). Run 123 (all bots, on a56ea76): all 9 suites PASS (stress too); bots 14 of 16 won, tower-levels
+  lost as always (Game over, no errors); bricks-levels ran out of its 60 minutes on level 2 with all 3 lives
+  (score 540, no errors), the known slow-runner flake.
 - Not done: the ready-made pause menu still uses hidden objects in a group, not a screen over the game (gap 9), so
   in the editor it still shows faded over a scene; changing it would touch every genre game.
 
