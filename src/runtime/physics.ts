@@ -38,6 +38,12 @@ const STOP_SPEED = 25;
 const STOP_TIME = 0.4;
 /** A slung object that has not come back after this long is brought back anyway. */
 const LONGEST_FLIGHT = 10;
+/**
+ * The world always moves on by steps of exactly this long, whatever the frame rate: Box2D gives a different
+ * flight or tower for steps of a different length, so a throw on a slow phone (or a busy test computer) would
+ * land elsewhere than the same throw on a fast one. What is left of a frame waits for the next.
+ */
+const FIXED_STEP = 1 / 120;
 
 /** What the game's objects look like to the physics: enough to build a body and to keep it in step. */
 export interface Thing {
@@ -99,6 +105,12 @@ interface Rec<T> {
   /** For noticing it come to rest: whether it has been moving, and for how long it has been nearly still. */
   moved: boolean;
   still: number;
+  /**
+   * A moving thing where it was before the last step and where that step left it, in the game's terms. Between
+   * steps it is shown part of the way from one to the other, so it glides even when a frame is not a whole number of steps.
+   */
+  before: { x: number; y: number; angle: number } | null;
+  after: { x: number; y: number; angle: number } | null;
 }
 
 interface JointRec<T> {
@@ -179,11 +191,35 @@ export class Physics<T extends Thing> {
     this.world.on('end-contact', (contact) => this.passing.delete(contact));
   }
 
+  /** Time given to the world that it has not yet moved on by: less than one step. */
+  private left = 0;
+
   /**
-   * Moves the world on by one step. `things` are all the game's objects; new
-   * ones are given bodies and the bodies of removed ones are taken away.
+   * Moves the world on by `dt`, in steps of exactly FIXED_STEP (none, one or several), then shows each moving
+   * thing between where the last step found and left it, by how much of a step is left over. `things` are all
+   * the game's objects; new ones are given bodies and the bodies of removed ones are taken away.
    */
   step(things: T[], dt: number, gravity: number): void {
+    this.left += dt;
+    // A wobble in the frame time could leave a step a hair short: it is taken now rather than a frame late.
+    while (this.left > FIXED_STEP * 0.999) {
+      this.left -= FIXED_STEP;
+      this.stepOnce(things, FIXED_STEP, gravity);
+    }
+    const part = Math.min(1, Math.max(0, this.left / FIXED_STEP));
+    for (const rec of this.recs.values()) {
+      const { thing: t, before: a, after: b } = rec;
+      if (!a || !b || rec.held || rec.ready || !t.alive) continue;
+      // Moved by something else since the step (a rule, a jump): left where that put it, for the next step to take.
+      if (Math.abs(t.x - rec.x) > 0.01 || Math.abs(t.y - rec.y) > 0.01 || Math.abs(t.angle - rec.angle) > 1e-4) continue;
+      t.x = rec.x = a.x + (b.x - a.x) * part;
+      t.y = rec.y = a.y + (b.y - a.y) * part;
+      t.angle = rec.angle = a.angle + (b.angle - a.angle) * part;
+    }
+  }
+
+  /** One step of the world, FIXED_STEP long. */
+  private stepOnce(things: T[], dt: number, gravity: number): void {
     // What happened since the rules last looked (a throw, a cut) is kept for them; the step adds to it.
     this.snapped.push(...this.cuts.splice(0));
     this.gravity = gravity / M;
@@ -220,6 +256,12 @@ export class Physics<T extends Thing> {
     this.drivePedals();
 
     this.world.setGravity({ x: 0, y: this.gravity });
+    // Where each moving thing is before the step, once the game has had its say, to be shown from there.
+    for (const rec of this.recs.values()) {
+      if (rec.role !== 'moving') continue;
+      const p = rec.body.getPosition();
+      rec.before = { x: p.x * M - rec.thing.width / 2, y: p.y * M - rec.thing.height / 2, angle: rec.body.getAngle() };
+    }
     this.world.step(dt, 8, 3);
     this.breakJoints(dt);
 
@@ -231,6 +273,7 @@ export class Physics<T extends Thing> {
         t.x = p.x * M - t.width / 2;
         t.y = p.y * M - t.height / 2;
         t.angle = rec.body.getAngle();
+        rec.after = { x: t.x, y: t.y, angle: t.angle };
         t.vx = v.x * M;
         t.vy = v.y * M;
         this.noticeRest(rec, dt);
@@ -490,7 +533,7 @@ export class Physics<T extends Thing> {
     });
     const rec: Rec<T> = {
       thing: t, body, role, physics, x: t.x, y: t.y, angle: t.angle, vx: waits ? 0 : t.vx, vy: waits ? 0 : t.vy, width: t.width, height: t.height,
-      held: null, ignore: null, thrown: null, home: waits ? { x: t.x + t.width / 2, y: t.y + t.height / 2 } : null, ready: waits, moved: false, still: 0,
+      held: null, ignore: null, thrown: null, home: waits ? { x: t.x + t.width / 2, y: t.y + t.height / 2 } : null, ready: waits, moved: false, still: 0, before: null, after: null,
     };
     if (waits) t.vx = t.vy = 0;
     body.setUserData(rec);
