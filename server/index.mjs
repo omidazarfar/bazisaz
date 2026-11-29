@@ -357,6 +357,85 @@ function stopPhoneServer() {
   phone.reports.clear();
 }
 
+// ── The AI agent's live link (Phase 3 of the agent plan) ────────────────────
+// An agent's MCP tools (server/mcp.mjs) post a request here; the editor open in the browser asks for the next one
+// (POST /api/agent/next, held until there is one), does it (src/editor/agentLink.tsx) and posts the answer back,
+// which goes to the agent. Every post must be JSON, so other websites cannot send them (browsers ask first).
+
+const agent = {
+  /** The editor's question waiting for a request: { res, timer }. */
+  waiting: null,
+  /** When the editor last asked, and whether the owner lets the agent work. */
+  editorAt: 0,
+  allowed: false,
+  /** When the agent last asked something. */
+  agentAt: 0,
+  queue: [],
+  pending: new Map(),
+  next: 1,
+};
+const EDITOR_HOLD_MS = 20000;
+const OFF = 'The owner has switched the AI agent off in the editor («اجازه به هوش مصنوعی»). Nothing was changed. Ask the owner to switch it on, or work on a game file instead (open_game).';
+const REPLY_MS = 30000;
+
+function handOver() {
+  if (!agent.waiting || !agent.queue.length || !agent.allowed) return;
+  const { res, timer } = agent.waiting;
+  clearTimeout(timer);
+  agent.waiting = null;
+  const request = agent.queue.shift();
+  send(res, 200, { request, agentAgo: Date.now() - agent.agentAt });
+}
+
+function editorAsks(req, res, allowed) {
+  agent.editorAt = Date.now();
+  agent.allowed = allowed;
+  // Switched off: what the agent was waiting for is refused now, not after a timeout.
+  if (!allowed) for (const request of agent.queue.splice(0)) agent.pending.get(request.id)?.({ refused: OFF });
+  if (agent.waiting) {
+    clearTimeout(agent.waiting.timer);
+    send(agent.waiting.res, 200, { agentAgo: Date.now() - agent.agentAt });
+  }
+  const timer = setTimeout(() => {
+    if (agent.waiting?.res !== res) return;
+    agent.waiting = null;
+    agent.editorAt = Date.now();
+    send(res, 200, { agentAgo: agent.agentAt ? Date.now() - agent.agentAt : null });
+  }, EDITOR_HOLD_MS);
+  agent.waiting = { res, timer };
+  // The editor was closed or reloaded: its question is not answered any more.
+  req.on('close', () => {
+    if (agent.waiting?.res === res) {
+      clearTimeout(timer);
+      agent.waiting = null;
+    }
+  });
+  handOver();
+}
+
+/** An agent's request, answered when the editor has done it (or refused at once when no editor will). */
+function agentAsks(body) {
+  agent.agentAt = Date.now();
+  const editorThere = agent.waiting || Date.now() - agent.editorAt < 5000;
+  if (!editorThere) return Promise.resolve({ status: 409, body: { error: 'The editor is not open. The owner opens it at this computer\'s http://localhost:' + PORT + ' (after `npm start` in the engine folder); then try again.' } });
+  if (!agent.allowed) return Promise.resolve({ status: 403, body: { error: OFF } });
+  const id = String(agent.next++);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      agent.pending.delete(id);
+      agent.queue = agent.queue.filter((r) => r.id !== id);
+      resolve({ status: 504, body: { error: 'The editor did not answer in time (is its tab open and awake?). Nothing may have changed; ask for the game again before going on.' } });
+    }, REPLY_MS);
+    agent.pending.set(id, (reply) => {
+      clearTimeout(timer);
+      agent.pending.delete(id);
+      resolve({ status: 200, body: reply });
+    });
+    agent.queue.push({ ...body, id });
+    handOver();
+  });
+}
+
 // ── HTTP ───────────────────────────────────────────────────────────────────
 
 function send(res, status, body, headers = {}) {
@@ -426,6 +505,19 @@ const server = createServer(async (req, res) => {
     if (route === 'POST /api/phone/stop') {
       stopPhoneServer();
       return send(res, 200, { ok: true });
+    }
+
+    if (route === 'POST /api/agent/next' || route === 'POST /api/agent/reply' || route === 'POST /api/agent/request') {
+      if (!String(req.headers['content-type']).startsWith('application/json')) return send(res, 415, { error: 'JSON لازم است.' });
+      const body = JSON.parse((await readBody(req)) || '{}');
+      if (route === 'POST /api/agent/next') return editorAsks(req, res, body.allowed === true);
+      if (route === 'POST /api/agent/reply') {
+        agent.pending.get(String(body.id))?.(body.reply ?? {});
+        return send(res, 200, { ok: true });
+      }
+      if (!['get', 'set', 'undo'].includes(body.kind)) return send(res, 400, { error: 'kind: get, set or undo.' });
+      const answer = await agentAsks({ kind: body.kind, ...(body.kind === 'set' ? { project: body.project, label: String(body.label ?? '') } : {}) });
+      return send(res, answer.status, answer.body);
     }
 
     const status = /^GET \/api\/export\/([a-z0-9-]+)$/.exec(route);

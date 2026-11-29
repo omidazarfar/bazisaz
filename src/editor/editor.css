@@ -2187,6 +2187,34 @@ ol.rule-then li::before {
   font-weight: 700;
 }
 
+/* The AI agent link (agentLink.tsx): the switch, and what a connected agent just did. */
+.agent-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.agent-link label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.agent-link.agent-on {
+  border-color: var(--mint);
+}
+.agent-status {
+  color: var(--mint-hi);
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
 /* ── The pixel painter and the sprite-sheet cutter ─────────────────────── */
 .dialog-actions {
   display: flex;

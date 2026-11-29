@@ -30,9 +30,11 @@ node server/mcp.mjs --games "<the games folder>"     # or: npm run mcp -- --game
 
 The agent's program starts it for you (see below); you never run it by hand. `--games` is the folder the agent may
 use; it is made if it is not there. Without it: `BAZISAZ_GAMES`, else the engine's own `games/` folder (not in git).
+`--editor http://localhost:<port>`: where the editor's local server is, for `open_editor` (default port 5180).
 
 **The hard limit.** The tools only read and change games: the `.json` files in the games folder, plus the web
-`.zip` and `MISSING.md` they write there. A game is named by a plain file name (no folders, `..`, drive or slash); a
+`.zip` and `MISSING.md` they write there, and the game open in the editor (through the local server, on this computer
+only). A game is named by a plain file name (no folders, `..`, drive or slash); a
 file in the folder that is a link to elsewhere is not used. No tool runs a command, writes code or changes the
 engine or editor. `scripts/mcp.smoke.mjs` tests it.
 
@@ -90,6 +92,7 @@ Then ask the agent: "With the bazisaz tools, make me a game about …". Some too
 
 | Tool | What it does |
 |---|---|
+| `open_editor` | work on the game open in the owner's editor, live (below) |
 | `list_games`, `create_game`, `open_game`, `save_game` | the games in the folder; a new one, blank or from a finished genre game (platform, adventure, shooter, puzzle, physics, rescue, tower, bricks, runner, hopper); open one; save a copy |
 | `game_summary`, `get_details` | the open game in short (values, each scene's objects, prefabs and rules, one line each); one thing's full JSON |
 | `change_settings` | name, screen, background, font, start scene, sound |
@@ -106,6 +109,23 @@ The open game is written to its file after every change, so the owner can open i
 («باز کردن فایل»). Every change is checked first: one that would stop the game from running is refused, with
 where, what and how to fix it, and nothing changes. If the file is changed outside (the owner saved it from the
 editor), the next change starts from what is in it.
+
+### Live, in the open editor
+
+When the owner runs the editor from the local server (`npm start`, then http://localhost:5180 in the browser),
+`open_editor` makes the tools work on the game open there instead of a file:
+
+- every change appears in the editor at once, as ONE undo step whose words are «هوش مصنوعی: …» (on the undo
+  button), and the top bar shows «🤖 وصل است: …», what the agent just did;
+- the owner can change things by hand between the agent's calls: each call starts from what the editor has then;
+- `undo` is the editor's own undo, and only while the last step there is the agent's;
+- the owner's switch «اجازه به هوش مصنوعی» in the top bar stops the agent: every request is refused until it is on
+  again (it is on unless the owner turned it off; the editor remembers it).
+
+The MCP server reaches the editor through the local server (`POST /api/agent/request` in server/index.mjs, which
+the editor's `src/editor/agentLink.tsx` asks for the next request). `--editor <url>` (or `BAZISAZ_EDITOR`) sets
+where it is when not at http://127.0.0.1:5180; only this computer is allowed. Nothing is written to the games folder
+while working in the editor; `save_game` saves a copy there.
 
 The tools are the same engine as `scripts/game.mjs` (shared in `scripts/gametools.mjs`) and the editor's
 `src/editor/agentApi.ts`; there is no second engine.

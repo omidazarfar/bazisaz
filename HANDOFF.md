@@ -92,7 +92,7 @@ owner; games English, editor Persian, a GUIDE-fa section for what the owner sees
   files still open. The editor's warnings (issues.ts) have English `en` with a fix; agentApi.check gives those
   (`text`, with `fa` the Persian). Small fixes found on the way: a rule without `condition` crashed the check
   (ruleConditions skips undefined); a question rule (`asked`) is no longer warned of as "does nothing".
-- [x] **Phase 2: an MCP server** (done 2026-11-29, waiting for the owner's OK). **server/mcp.mjs** (official SDK
+- [x] **Phase 2: an MCP server** (done 2026-11-29; the owner said OK). **server/mcp.mjs** (official SDK
   @modelcontextprotocol/sdk 1.32.2, low-level `Server` so the schemas are plain JSON Schema; stdio; `npm run mcp --
   --games <folder>`, else BAZISAZ_GAMES, else the engine's `games/`, git-ignored). Setup for Claude Code, Claude
   desktop, Codex and Cursor in **docs/agents/README.md**; a Persian section «وصل کردن ایجنت با ابزارهای خود
@@ -120,7 +120,30 @@ owner; games English, editor Persian, a GUIDE-fa section for what the owner sees
   change / a removal that breaks a rule / an unknown block are refused with the fix and leave the file as it was,
   undo, a hand change is kept, a genre game, and the hard limit (10 bad names, open outside, save outside, a link
   out of the folder (Linux only; Windows needs rights to make links), nothing written outside).
-- [ ] Phase 3: live link to the game open in the editor (one undo step per change, «هوش مصنوعی: …», a switch).
+- [x] **Phase 3: live link to the game open in the editor** (done 2026-11-29, waiting for the owner's OK).
+  New MCP tool **open_editor** (37 tools now): the open game becomes "the game open in the editor"; every call
+  first gets the editor's game (so the owner's hand changes are seen; "changed since" is noted when it differs from
+  what the agent last saw), every kept change is sent as `set` with Persian words (PERSIAN in mcp.mjs: «صحنه اضافه
+  شد», «قانون عوض شد»…), `undo` is the editor's own undo, one agent step at a time. Nothing is written to the
+  games folder then. `--editor <url>` / BAZISAZ_EDITOR, default http://127.0.0.1:5180; only localhost is accepted.
+  The way there: **server/index.mjs** relays (POST /api/agent/request from the MCP server; POST /api/agent/next,
+  the editor's question held up to 20 s; POST /api/agent/reply). All JSON posts (no other website can send them).
+  409 when no editor has asked in 5 s, 403 when the switch is off (queued requests are refused at once when it goes
+  off), 504 after 30 s without an answer.
+  The editor: **src/editor/agentLink.tsx** (`useAgentLink`, `AgentBadge`; answers get/set/undo; not on file://).
+  A change is one undo step: the reducer's `change` takes `label`, never merged; **state.ts `stepLabel(project)`**
+  (a WeakMap from the project a step made to its words) shows them on the undo/redo buttons' titles (`data-undo`,
+  `data-redo`). syncTemplates runs on an agent's game as on any change (the editor sends back the game it put in
+  when that differs). Agent undo is refused unless the step on top is «هوش مصنوعی: …». The top bar's switch
+  «اجازه به هوش مصنوعی» (`data-agent-allow`, kept in localStorage `agent-allowed`, on unless turned off) and
+  «🤖 وصل است: <what it did>» (`data-agent-status`, for a minute after the agent's last request). Shown when the
+  local server answers or a request came. `window.__editor.agentRequest` answers a request directly (tests).
+  Tests: mcp.smoke (the whole way: local server on port 5197, the editor in Chrome from it, MCP --editor: no server
+  / no editor messages, a change appears as one step with the words and the status, a bad change leaves the editor
+  alone, the owner's Delete is seen, the agent cannot undo the owner's step but can its own, the switch off refuses
+  and on works, no page errors; photo test-output/mcp-editor-live.png); editor.smoke "agent link" section (through
+  agentRequest; photo test-output/editor-agent.png). GUIDE-fa: «دیدن کار ایجنت به‌صورت زنده در ویرایشگر».
+  docs/agents/README.md: "Live, in the open editor". The local server has no favicon.ico (a 404 in the console).
 - [ ] Phase 4: learning material (MCP resources and prompts: start here, 15+ tested recipes, the quality bar).
 - [ ] Phase 5: the agent exam (a fresh agent with only the MCP tools makes 3 games; fix what stuck it; EXAM.md).
 
@@ -929,9 +952,10 @@ look:
 
 ## Current state (keep this up to date)
 
-- Updated 2026-11-29 by Claude: agent-friendly Phase 2 done (see THE PLAN NOW): the MCP server (server/mcp.mjs),
-  its setup in docs/agents/README.md, scripts/mcp.smoke.mjs. Waiting for the owner's OK before Phase 3 (the live
-  link to the open editor).
+- Updated 2026-11-29 by Claude: agent-friendly Phase 3 done (see THE PLAN NOW): MCP open_editor, the local server's
+  relay, the editor's agent link with one undo step per change and the switch. Waiting for the owner's OK before
+  Phase 4 (learning material for agents).
+- Phase 2 (2026-11-29): the MCP server (server/mcp.mjs), its setup in docs/agents/README.md, scripts/mcp.smoke.mjs.
 - Phase 1 (2026-11-29): the block catalogue in docs/agents/, made and checked from the code, and check messages
   that say where, what and how to fix.
 
@@ -1129,6 +1153,15 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-29 (night, late) — Claude, agent-friendly Phase 3: the live link to the open editor
+
+- Asked: the owner said OK to Phase 2; Phase 3 only.
+- Added: src/editor/agentLink.tsx; MCP tool open_editor and the editor path of need/write/undo in server/mcp.mjs;
+  the /api/agent/* relay in server/index.mjs; undo-step words (state.ts stepLabel); the top bar's switch and status
+  (App.tsx, editor.css); tests in mcp.smoke and editor.smoke; docs (README, GUIDE-fa).
+- Tested locally: tsc, build, mcp.smoke (all PASS, the live part included), server.smoke, the new editor.smoke
+  section alone (and the phone-width check after it: no sideways scroll). The whole editor.smoke on CI (see below).
 
 ### 2026-11-29 (night, later) — Claude, agent-friendly Phase 2: the MCP server
 

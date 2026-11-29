@@ -23,7 +23,8 @@ export interface EditorState {
 }
 
 export type EditorAction =
-  | { type: 'change'; project: GameProject; key: string; select?: string | string[] | null }
+  /** `label`: the words of this undo step, shown on the undo and redo buttons (an AI agent's changes have them). */
+  | { type: 'change'; project: GameProject; key: string; select?: string | string[] | null; label?: string }
   | { type: 'undo' }
   | { type: 'redo' }
   | { type: 'select'; ids: string[] }
@@ -32,6 +33,10 @@ export type EditorAction =
   | { type: 'open'; project: GameProject };
 
 const HISTORY_LIMIT = 100;
+
+/** The words of an undo step, by the project it made: only steps that have words (an AI agent's changes). */
+const stepLabels = new WeakMap<GameProject, string>();
+export const stepLabel = (project: GameProject | undefined): string | undefined => (project ? stepLabels.get(project) : undefined);
 /** Changes to the same setting within this time count as one undo step. */
 const MERGE_WINDOW_MS = 800;
 
@@ -47,7 +52,8 @@ export function reducer(state: EditorState, action: EditorAction): EditorState {
   switch (action.type) {
     case 'change': {
       const now = Date.now();
-      const merge = state.lastChange?.key === action.key && now - state.lastChange.at < MERGE_WINDOW_MS;
+      const merge = !action.label && state.lastChange?.key === action.key && now - state.lastChange.at < MERGE_WINDOW_MS;
+      if (action.label) stepLabels.set(action.project, action.label);
       return settle({
         ...state,
         project: action.project,

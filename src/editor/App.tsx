@@ -22,8 +22,9 @@ import { Preview } from './Preview';
 import { Rules } from './Rules';
 import { DEFAULT_LEVEL_OPTIONS, generateLevels } from './levelgen';
 import { Tutor, Welcome } from './Tutor';
+import { AgentBadge, useAgentLink, type AgentReply, type AgentRequest } from './agentLink';
 import {
-  copyObjects, duplicateObjects, getScene, initialState, newId, pasteObjects, reducer, removeObjects, saveProject, syncTemplates, updateScene,
+  copyObjects, duplicateObjects, getScene, initialState, newId, pasteObjects, reducer, removeObjects, saveProject, stepLabel, syncTemplates, updateScene,
   type Clipboard, type EditorState,
 } from './state';
 
@@ -36,6 +37,8 @@ declare global {
       makeLevels: (count: number, seed?: number) => void;
       /** For agents and tools (scripts/game.mjs); see AGENTS-GAMES.md. */
       agent: AgentApi;
+      /** For tests: answers an AI agent's request as one from the local server would be (src/editor/agentLink.tsx). */
+      agentRequest: (request: AgentRequest) => AgentReply;
     };
   }
 }
@@ -50,6 +53,16 @@ const ZOOM_STEPS = [0.1, 0.15, 0.25, 0.35, 0.5, 0.75, 1, 1.5, 2, 3];
 
 export function App({ saved }: { saved: GameProject | null }) {
   const [state, dispatch] = useReducer(reducer, saved, initialState);
+  // An AI agent's changes (through the local server): each one undo step with its words.
+  const agentLink = useAgentLink(
+    state,
+    (next, label) => {
+      const put = syncTemplates(state.project, next);
+      dispatch({ type: 'change', project: put, key: `agent.${Date.now()}`, label });
+      return put;
+    },
+    () => dispatch({ type: 'undo' }),
+  );
   const { project, selection, selected } = state;
   const [tab, setTab] = useState<Tab>('object');
   /** Not playing, playing from the start of the game, or playing just the scene being edited. */
@@ -185,6 +198,7 @@ export function App({ saved }: { saved: GameProject | null }) {
       // For the tests and bots: the next levels of the scene being edited (or of another), made as the dialog makes them.
       makeLevels: (count: number, seed = 7, sceneId = state.sceneId) => open(generateLevels(state.project, sceneId, { ...DEFAULT_LEVEL_OPTIONS, count, seed }).project),
       agent: agentApi,
+      agentRequest: agentLink.answer,
     };
   });
   // A note about what was just done stays long enough to be read, then goes.
@@ -328,8 +342,9 @@ export function App({ saved }: { saved: GameProject | null }) {
         </div>
         <div className="topbar-actions">
           {!savedOk && <span className="notice">ذخیره در این مرورگر ممکن نیست؛ «ذخیره‌ی فایل» را بزن.</span>}
-          <button type="button" className="btn" title="Ctrl+Z" disabled={state.past.length === 0} onClick={() => dispatch({ type: 'undo' })}>یک قدم به عقب</button>
-          <button type="button" className="btn" title="Ctrl+Y" disabled={state.future.length === 0} onClick={() => dispatch({ type: 'redo' })}>یک قدم به جلو</button>
+          <AgentBadge link={agentLink} />
+          <button type="button" className="btn" data-undo title={stepLabel(project) ? `Ctrl+Z · ${stepLabel(project)}` : 'Ctrl+Z'} disabled={state.past.length === 0} onClick={() => dispatch({ type: 'undo' })}>یک قدم به عقب</button>
+          <button type="button" className="btn" data-redo title={stepLabel(state.future[0]) ? `Ctrl+Y · ${stepLabel(state.future[0])}` : 'Ctrl+Y'} disabled={state.future.length === 0} onClick={() => dispatch({ type: 'redo' })}>یک قدم به جلو</button>
           {confirmingNew ? (
             <span className="confirm">
               بازی فعلی کنار برود؟

@@ -3,12 +3,14 @@
 // without reading engine code and without writing code. Setup: docs/agents/README.md.
 //
 //   node server/mcp.mjs --games <folder>      (or BAZISAZ_GAMES=<folder>; default: the engine's games/ folder)
+//                       [--editor http://localhost:5180]   the local server of the editor (npm start), for open_editor
 //
 // Talks MCP over stdio (the official SDK). Needs `npm install` and `npm run build`: the tools use the built editor
 // and player in headless Chrome (scripts/gametools.mjs, the same as scripts/game.mjs), so there is one engine.
 //
 // HARD LIMIT: the tools only read and change games: the .json files in the games folder (server/games-folder.mjs
-// refuses every other path), plus the web .zip and MISSING.md there. No tool runs a command, writes code or
+// refuses every other path), plus the web .zip and MISSING.md there, and the game open in the editor (open_editor,
+// through the local server on this computer only). No tool runs a command, writes code or
 // touches the engine. Every change is checked, and refused if it would stop the game from running.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -26,13 +28,63 @@ const catalogue = JSON.parse(readFileSync(resolve(root, 'docs/agents/catalogue.j
 const engine = new Engine();
 const log = (...a) => console.error('[bazisaz-mcp]', ...a);
 
+// The editor's local server: on this computer only (the agent never reaches anything on the network through it).
+const editorUrl = (() => {
+  const given = argv.includes('--editor') ? argv[argv.indexOf('--editor') + 1] : process.env.BAZISAZ_EDITOR ?? 'http://127.0.0.1:5180';
+  const url = new URL(given);
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) || url.protocol !== 'http:') throw new Error(`--editor must be the local server on this computer (http://localhost:<port>), not ${given}`);
+  return url.origin;
+})();
+
+/** Asks the editor open in the browser, through the local server (server/index.mjs → src/editor/agentLink.tsx). */
+async function editorCall(body) {
+  let response;
+  try {
+    response = await fetch(`${editorUrl}/api/agent/request`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(60000) });
+  } catch {
+    throw new Refused(`The editor's local server is not running (${editorUrl}). The owner starts it with \`npm start\` (or \`npm run server\`) in the engine folder and opens the editor in the browser; until then, work on a game file (open_game, create_game).`);
+  }
+  const reply = await response.json().catch(() => ({ error: `The local server at ${editorUrl} gave no answer the tools understand (an older version? the owner runs \`npm run build\` and starts it again).` }));
+  if (!response.ok || reply.error) throw new Refused(reply.error ?? `The local server said ${response.status}.`);
+  if (reply.refused) throw new Refused(reply.refused);
+  return reply;
+}
+
+/** The words of an undo step in the editor (after «هوش مصنوعی: »), by the tools' own names for their changes. */
+const PERSIAN = {
+  'add scene': 'صحنه اضافه شد', 'change scene': 'صحنه عوض شد', 'remove scene': 'صحنه حذف شد',
+  'add object': 'شیء اضافه شد', 'change object': 'شیء عوض شد', 'remove object': 'شیء حذف شد',
+  'add prefab': 'چیزی که حین بازی ساخته می‌شود اضافه شد', 'change prefab': 'چیزی که حین بازی ساخته می‌شود عوض شد', 'remove prefab': 'چیزی که حین بازی ساخته می‌شود حذف شد',
+  'add value': 'مقدار اضافه شد', 'change value': 'مقدار عوض شد', 'remove value': 'مقدار حذف شد',
+  'add rule': 'قانون اضافه شد', 'change rule': 'قانون عوض شد', 'remove rule': 'قانون حذف شد',
+  'group rules': 'قانون‌ها در گروه رفتند', 'rename group': 'نام گروه عوض شد', 'remove group': 'گروه حذف شد',
+  'use picture': 'عکس از کتابخانه آمد', 'add part': 'تکه‌ی آماده اضافه شد', 'make levels': 'مرحله‌های بعدی ساخته شد',
+  'change settings': 'تنظیمات بازی عوض شد',
+};
+
 // ── The open game ─────────────────────────────────────────────────────────────────────────────────────────
-/** { name, project, history: [{ label, project }], problems: string[] | null, written: mtime of our last write } */
+/**
+ * { name, project, history: [{ label, project }], problems: string[] | null, written: mtime of our last write }; the
+ * game open in the editor has `editor: true` and `seen`: the game as last seen there, as JSON.
+ */
 let open = null;
 const HISTORY = 50;
+const EDITOR_NAME = 'the game open in the editor';
 
-function need() {
-  if (!open) throw new Refused('No game is open. Use open_game (a game in the folder, see list_games) or create_game first.');
+async function need() {
+  if (!open) throw new Refused('No game is open. Use open_game (a game in the folder, see list_games), create_game, or open_editor first.');
+  if (open.editor) {
+    // The owner may have changed it by hand since: every call starts from what the editor has now.
+    const { project } = await editorCall({ kind: 'get' });
+    const json = JSON.stringify(project);
+    if (json !== open.seen) {
+      open.project = project;
+      open.seen = json;
+      open.problems = null;
+      open.reloaded = true;
+    }
+    return open;
+  }
   // The owner (or another program) may have changed the file since: the next change starts from what is there now.
   const modified = folder.modified(open.name);
   if (modified && modified !== open.written) {
@@ -43,13 +95,20 @@ function need() {
   }
   return open;
 }
-function write(game) {
-  folder.write(game.name, JSON.stringify(game.project, null, 1));
+/** Puts a changed game in its place: in the editor as one undo step with its words, or into its file. */
+async function write(game, project, label) {
+  if (game.editor) {
+    const reply = await editorCall({ kind: 'set', project, label: PERSIAN[label] ?? label });
+    game.seen = JSON.stringify(reply.project ?? project);
+    return reply.project ?? project;
+  }
+  folder.write(game.name, JSON.stringify(project, null, 1));
   game.written = folder.modified(game.name);
+  return project;
 }
-function openProject(name, project) {
+async function openProject(name, project) {
   open = { name, project, history: [], problems: null, written: 0 };
-  write(open);
+  await write(open, project);
 }
 async function problemsOf(game) {
   if (!game.problems) {
@@ -67,7 +126,7 @@ const list = (items, max = 8) => items.slice(0, max).map((p) => `- ${p}`).join('
  * (where, what, how to fix). Kept changes are written to the file at once and can be undone.
  */
 async function change(label, mutate) {
-  const game = need();
+  const game = await need();
   const reloaded = game.reloaded;
   game.reloaded = false;
   const draft = structuredClone(game.project);
@@ -81,12 +140,13 @@ async function change(label, mutate) {
   if (added.length) {
     return refused(`Refused; the game is as it was. After this change it would not run:\n${list(added)}`);
   }
+  const put = await write(game, project, label);
   game.history.push({ label, project: game.project });
   if (game.history.length > HISTORY) game.history.shift();
-  game.project = project;
+  game.project = put;
   game.problems = result.problems;
-  write(game);
-  const lines = [`${said}.${reloaded ? ' (The file had been changed outside since the last call; this change was made to what is in it now.)' : ''}`];
+  const outside = game.editor ? 'The owner had changed the game in the editor since the last call; this change was made to the game as it is now.' : 'The file had been changed outside since the last call; this change was made to what is in it now.';
+  const lines = [`${said}${game.editor ? ', in the editor (one undo step there)' : ''}.${reloaded ? ` (${outside})` : ''}`];
   lines.push(result.problems.length ? `It still has problems from before:\n${list(result.problems)}` : 'The game runs.');
   if (result.warnings.length) lines.push(`The editor warns:\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 5)}`);
   return text(lines.join('\n'));
@@ -318,7 +378,7 @@ tool('create_game', `Makes a new game in the games folder and opens it. \`from\`
     if (folder.exists(name)) throw new Refused(`There is already a game "${name}" in the folder. Open it with open_game, or pick another name.`);
     const project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
     project.meta.name = title || name.replace(/\.json$/i, '');
-    openProject(name.replace(/\.json$/i, ''), project);
+    await openProject(name.replace(/\.json$/i, ''), project);
     return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}`);
   });
 
@@ -335,20 +395,26 @@ tool('open_game', 'Opens a game of the games folder; the next tools work on it. 
   return text(`Opened "${open.name}".\n\n${summary(project)}`);
 }, READ);
 
-tool('save_game', 'Every change is written to the game\'s file at once; this saves a copy under a new name (`as`) and opens the copy.', { properties: { as: { type: 'string', description: 'The new file name.' } }, required: ['as'] }, ({ as }) => {
-  const game = need();
+tool('open_editor', `Works on the game open in the owner's editor, live: the owner watches every change appear at once, each one undo step there («هوش مصنوعی: …»), and can change things by hand between your calls (each call starts from what the editor has then). Needs the editor running from the local server on this computer (npm start, ${editorUrl}) and the owner's switch «اجازه به هوش مصنوعی» on.`, { properties: {} }, async () => {
+  const { project } = await editorCall({ kind: 'get' });
+  open = { name: EDITOR_NAME, editor: true, project, seen: JSON.stringify(project), history: [], problems: null, written: 0 };
+  return text(`Opened ${EDITOR_NAME}, live. Every change now appears in the owner's editor.\n\n${summary(project)}`);
+}, READ);
+
+tool('save_game', 'Every change is written to the game\'s file (or the editor) at once; this saves a copy under a new name (`as`) in the games folder and opens the copy.', { properties: { as: { type: 'string', description: 'The new file name.' } }, required: ['as'] }, async ({ as }) => {
+  const game = await need();
   folder.path(as);
   if (folder.exists(as)) throw new Refused(`There is already a game "${as}". Pick another name.`);
-  openProject(as.replace(/\.json$/i, ''), structuredClone(game.project));
+  await openProject(as.replace(/\.json$/i, ''), structuredClone(game.project));
   return text(`Saved a copy as "${open.name}" and opened it ("${game.name}" is kept as it was).`);
 });
 
-tool('game_summary', 'The open game in short: its values, and each scene\'s objects, prefabs and rules (one line each). With `scene`, that scene only.', { properties: { scene: SCENE_ID } }, ({ scene }) => text(summary(need().project, scene)), READ);
+tool('game_summary', 'The open game in short: its values, and each scene\'s objects, prefabs and rules (one line each). With `scene`, that scene only.', { properties: { scene: SCENE_ID } }, async ({ scene }) => text(summary((await need()).project, scene)), READ);
 
 tool('get_details', 'The full JSON of one thing in the open game, to read before changing it: the game\'s settings, a scene\'s settings, an object, a prefab, a rule, or a value.',
   { properties: { kind: { type: 'string', enum: ['settings', 'scene', 'object', 'prefab', 'rule', 'value'] }, scene: SCENE_ID, id: { type: 'string', description: 'The object\'s, prefab\'s or rule\'s id, or the value\'s name.' } }, required: ['kind'] },
-  ({ kind, scene: which, id }) => {
-    const p = need().project;
+  async ({ kind, scene: which, id }) => {
+    const p = (await need()).project;
     if (kind === 'settings') return text(JSON.stringify({ meta: p.meta, startScene: p.startScene, sound: p.sound }, null, 1));
     if (kind === 'value') {
       const v = p.variables.find((x) => x.name === id) ?? p.textVariables?.find((x) => x.name === id) ?? p.lists?.find((x) => x.name === id);
@@ -534,7 +600,7 @@ tool('add_part', 'Adds a ready-made part to a scene (objects, rules and values t
   }));
 
 tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), and what the editor warns about.', { properties: {} }, async () => {
-  const game = need();
+  const game = await need();
   const result = await engine.agent('check', game.project);
   game.problems = result.problems;
   if (result.problems.length) return refused(`It cannot run:\n${list(result.problems, 30)}`);
@@ -552,7 +618,7 @@ tool('run_game', 'Plays the open game without a screen, on its own clock, and sa
     },
   },
   async ({ seconds = 10, scene, hold = [], tapEvery = 0, tapAt }) => {
-    const game = need();
+    const game = await need();
     if (scene) sceneIn(game.project, scene);
     const report = await engine.run(game.project, { seconds: Math.min(60, Math.max(0.1, Number(seconds) || 10)), scene, hold, tapEvery, tap: tapAt ? [tapAt.x, tapAt.y] : null });
     if (report.refused) return refused(`It does not start: ${report.refused}`);
@@ -569,7 +635,7 @@ tool('take_pictures', 'Pictures of scenes of the open game as a player sees them
     },
   },
   async ({ scene, seconds = 2, phone = 'design' }) => {
-    const game = need();
+    const game = await need();
     const ids = scene ? [sceneIn(game.project, scene).id] : game.project.scenes.slice(0, 8).map((s) => s.id);
     const shots = await engine.shots(game.project, { scenes: ids, seconds: Math.min(20, Math.max(0, Number(seconds) || 0)), shapes: phone === 'both' ? ['design', 'tall'] : [phone] });
     const content = [];
@@ -590,7 +656,7 @@ tool('make_levels', 'Makes harder levels after a level, as the editor\'s level m
   }));
 
 tool('export_web', 'Exports the open game for the web: a .zip with one index.html that plays it (for itch.io or any web server), written to the games folder.', { properties: {} }, async () => {
-  const game = need();
+  const game = await need();
   const problems = await problemsOf(game);
   if (problems.length) return refused(`It cannot run, so it is not exported:\n${list(problems)}`);
   const made = await engine.agent('web', game.project);
@@ -613,8 +679,25 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('undo', 'Undoes the last changes to the open game (default one), in this session.', { properties: { steps: { type: 'integer', minimum: 1, maximum: HISTORY } } }, ({ steps = 1 }) => {
-  const game = need();
+tool('undo', 'Undoes the last changes to the open game (default one), in this session. In the editor: its own undo, only while the last step there is the agent\'s.', { properties: { steps: { type: 'integer', minimum: 1, maximum: HISTORY } } }, async ({ steps = 1 }) => {
+  const game = await need();
+  if (game.editor) {
+    const undone = [];
+    for (let i = 0; i < steps; i++) {
+      try {
+        const reply = await editorCall({ kind: 'undo' });
+        undone.push(reply.label);
+        game.project = reply.project;
+        game.seen = JSON.stringify(reply.project);
+      } catch (error) {
+        if (!undone.length) throw error;
+        break;
+      }
+    }
+    game.history.splice(-undone.length);
+    game.problems = null;
+    return text(`Undid in the editor: ${undone.join(', ')}.`);
+  }
   if (!game.history.length) throw new Refused('Nothing to undo: no change has been made to this game since it was opened.');
   const undone = [];
   for (let i = 0; i < steps && game.history.length; i++) {
@@ -623,7 +706,7 @@ tool('undo', 'Undoes the last changes to the open game (default one), in this se
     undone.push(last.label);
   }
   game.problems = null;
-  write(game);
+  await write(game, game.project);
   return text(`Undid: ${undone.join(', ')}. ${game.history.length} more change(s) can be undone.`);
 });
 

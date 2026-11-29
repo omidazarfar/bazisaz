@@ -1,12 +1,15 @@
 // The MCP server for AI agents (server/mcp.mjs, Phase 2 of the agent plan), tested as an agent would use it: an
 // MCP client over stdio builds a small game with the tools alone (create, objects, values, rules, a library
 // picture, a part, check, run, pictures, harder levels, the web export, undo), a bad change is refused with how
-// to fix it, and the hard limit holds: no path outside the games folder is read or written. Needs `npm run build`.
+// to fix it, and the hard limit holds: no path outside the games folder is read or written. Then (Phase 3) the live
+// link: the local server (server/index.mjs) and the editor open in Chrome from it, the agent's changes appearing there
+// as one undo step each, the owner's own changes seen by the agent, and the owner's switch. Needs `npm run build`.
+import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-import { check, finish, root, shots } from './lib.mjs';
+import { check, finish, launch, openPage, root, shots, sleep, until } from './lib.mjs';
 
 const work = resolve(shots, 'mcp');
 rmSync(work, { recursive: true, force: true });
@@ -16,7 +19,8 @@ mkdirSync(games, { recursive: true });
 writeFileSync(resolve(work, 'outside.json'), JSON.stringify({ secret: true }));
 const outsideBefore = readdirSync(work).sort().join(',');
 
-const transport = new StdioClientTransport({ command: process.execPath, args: [resolve(root, 'server/mcp.mjs'), '--games', games], env: process.env, stderr: 'pipe' });
+const EDITOR_PORT = 5197;
+const transport = new StdioClientTransport({ command: process.execPath, args: [resolve(root, 'server/mcp.mjs'), '--games', games, '--editor', `http://127.0.0.1:${EDITOR_PORT}`], env: process.env, stderr: 'pipe' });
 let serverLog = '';
 transport.stderr?.on('data', (d) => (serverLog += d));
 const client = new Client({ name: 'mcp-smoke', version: '1.0.0' });
@@ -30,7 +34,7 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
   check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write|read/.test(n)) && tools.every((t) => !JSON.stringify(t.inputSchema).match(/"(path|file|dir|folder|command|code)"/)));
@@ -151,6 +155,81 @@ try {
   check('create_game from a genre: the finished platform game', r.ok && file('plat').scenes.length >= 4, r.text.slice(0, 300));
   r = await call('check_game');
   check('the genre game passes the check', r.ok, r.text.slice(0, 600));
+
+  // ── The live link to the open editor (Phase 3) ──────────────────────────
+  r = await call('open_editor');
+  check('open_editor with no local server: says how to start it, changes nothing', !r.ok && r.text.includes('npm start'), r.text);
+  const local = spawn(process.execPath, ['server/index.mjs'], { cwd: root, env: { ...process.env, PORT: String(EDITOR_PORT), PHONE_PORT: String(EDITOR_PORT - 1) }, stdio: 'ignore' });
+  let browser = null;
+  try {
+    for (let i = 0; i < 100; i++) {
+      const up = await fetch(`http://127.0.0.1:${EDITOR_PORT}/`).then((x) => x.ok, () => false);
+      if (up) break;
+      await sleep(200);
+    }
+    r = await call('open_editor');
+    check('open_editor while no editor is open: says to open it', !r.ok && r.text.includes('not open'), r.text);
+    browser = await launch();
+    const { page, errors } = await openPage(browser, `http://127.0.0.1:${EDITOR_PORT}/`, { viewport: { width: 1500, height: 950 } });
+    // The local server has no tab icon: that one missing file is not the editor's error.
+    const missing = [];
+    page.on('response', (x) => x.status() >= 400 && !x.url().endsWith('/favicon.ico') && missing.push(`${x.status()} ${x.url()}`));
+    await until(page, () => window.__editor, null, 30000);
+    await page.evaluate((p) => window.__editor.open(p), file('mini'));
+    await until(page, () => document.querySelector('[data-agent-allow]'), null, 15000);
+    const ed = () => page.evaluate(() => {
+      const s = window.__editor.getState();
+      const objects = s.project.scenes.find((x) => x.id === 'level-1').objects;
+      return { ids: objects.map((o) => o.id), coin: objects.find((o) => o.id === 'coin')?.x, past: s.past.length, undo: document.querySelector('[data-undo]').title, status: document.querySelector('[data-agent-status]')?.textContent ?? '' };
+    });
+    r = await call('open_editor');
+    check('open_editor: the game open in the editor, live', r.ok && r.text.includes('Renamed by hand') && r.text.includes('coin "Coin"'), r.text.slice(0, 300));
+    let before = await ed();
+    r = await call('add_object', { scene: 'level-1', object: { id: 'star', name: 'Star', x: 520, y: 300, width: 90, height: 90, visual: { kind: 'ellipse', color: '#fff176' } } });
+    await sleep(300);
+    let now = await ed();
+    check('an agent\'s change appears in the editor at once, as ONE undo step with Persian words', r.ok && r.text.includes('in the editor') && now.ids.includes('star') && now.past === before.past + 1 && now.undo.includes('هوش مصنوعی: شیء اضافه شد'), `${r.text} | ${JSON.stringify(now)}`);
+    check('the editor shows that an agent is connected and what it just did', now.status.includes('وصل') && now.status.includes('شیء اضافه شد'), now.status);
+    await page.screenshot({ path: resolve(shots, 'mcp-editor-live.png') });
+    check('nothing is written to the games folder while working in the editor', !file('mini').scenes[0].objects.some((o) => o.id === 'star'));
+    r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'tap' }, then: [{ type: 'destroy', target: { by: 'id', id: 'starr' } }] } });
+    await sleep(200);
+    check('a bad change is refused and the editor is left as it was', !r.ok && r.text.includes('Did you mean "star"?') && (await ed()).past === now.past, r.text);
+
+    // The owner deletes the star by hand: the agent sees it, and cannot undo the owner's step.
+    await page.evaluate(() => [...document.querySelectorAll('.object-list .row')].find((x) => x.querySelector('.row-name').textContent === 'Star')?.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    await sleep(150);
+    await page.keyboard.press('Delete');
+    await sleep(200);
+    r = await call('game_summary', { scene: 'level-1' });
+    check('the owner\'s own change in the editor is seen by the agent on its next call', !(await ed()).ids.includes('star') && r.ok && !r.text.includes('star "Star"') && r.text.includes('coin "Coin"'), r.text.slice(0, 400));
+    r = await call('undo');
+    check('undo is refused when the last step in the editor is the owner\'s', !r.ok && r.text.includes('not the agent'), r.text);
+    r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { x: 600 } });
+    await sleep(200);
+    const moved = (await ed()).coin;
+    r2 = await call('undo');
+    await sleep(200);
+    check('the agent\'s own step is undone in the editor', r.ok && moved === 600 && r2.ok && (await ed()).coin === 200, `${moved} ${r2.text}`);
+
+    // The owner switches the agent off: refused, nothing changes; on again: it works.
+    await page.click('[data-agent-allow]');
+    await sleep(400);
+    before = await ed();
+    r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { x: 650 } });
+    await sleep(200);
+    check('switched off in the editor: the agent is refused and nothing changes', !r.ok && r.text.includes('switched the AI agent off') && (await ed()).coin === 200 && (await ed()).past === before.past, r.text);
+    await page.click('[data-agent-allow]');
+    await sleep(400);
+    r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { x: 650 } });
+    await sleep(200);
+    check('switched on again: the change goes in', r.ok && (await ed()).coin === 650, r.text);
+    const real = errors.filter((e) => !e.startsWith('Failed to load resource')).concat(missing);
+    check('the editor had no errors', real.length === 0, real.slice(0, 3).join(' | '));
+  } finally {
+    await browser?.close();
+    local.kill();
+  }
 
   check('hard limit: nothing was written outside the games folder', readdirSync(work).sort().join(',') === outsideBefore && JSON.parse(readFileSync(resolve(work, 'outside.json'), 'utf8')).secret === true, readdirSync(work).join(','));
 } finally {

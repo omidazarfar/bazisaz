@@ -2311,6 +2311,49 @@ check('puzzle: the board is shuffled', board(lv[1]) !== board(lv[0]));
   check('rule groups: an open rule puts itself in a group', grouped.group === 'Shop', JSON.stringify(grouped));
 }
 
+// ── An AI agent's live link (Phase 3 of the agent plan) ────────────────────
+// Its requests answered as the local server hands them over (mcp.smoke tests the whole way, server and all).
+{
+  const ask = (request) => page.evaluate((r) => window.__editor.agentRequest(r), request);
+  const look = () => page.evaluate(() => ({ undo: document.querySelector('[data-undo]').title, redo: document.querySelector('[data-redo]').title, status: document.querySelector('[data-agent-status]')?.textContent ?? '' }));
+  const start = await editor();
+  const next = structuredClone(start.project);
+  next.scenes.find((s) => s.id === start.sceneId).objects.push({ id: 'agent-box', name: 'Agent box', x: 120, y: 120, width: 80, height: 80, visual: { kind: 'rect', color: '#ff00ff' }, tags: [], visible: true, behaviors: [] });
+  let reply = await ask({ id: 't1', kind: 'set', project: next, label: 'شیء اضافه شد' });
+  await sleep(200);
+  let st = await editor();
+  let words = await look();
+  check('agent link: a change goes in as ONE undo step, with «هوش مصنوعی: …» on the undo button', reply.ok && Boolean(await object('agent-box')) && st.past.length === start.past.length + 1 && words.undo.includes('هوش مصنوعی: شیء اضافه شد'), JSON.stringify(words));
+  check('agent link: the editor shows the agent is connected and what it did', words.status.includes('وصل است') && words.status.includes('شیء اضافه شد'), words.status);
+  await page.screenshot({ path: `${shots}/editor-agent.png` });
+  reply = await ask({ id: 't2', kind: 'get' });
+  check('agent link: the agent gets the game as it is now', reply.project.scenes.find((s) => s.id === start.sceneId).objects.some((o) => o.id === 'agent-box'));
+  reply = await ask({ id: 't3', kind: 'undo' });
+  await sleep(200);
+  words = await look();
+  check('agent link: the agent\'s own step is undone; redo has its words', reply.ok && !(await object('agent-box')) && words.redo.includes('هوش مصنوعی: شیء اضافه شد'), reply.label ?? reply.refused);
+  await page.click('[data-redo]');
+  await sleep(150);
+  await page.click('[data-undo]');
+  await sleep(150);
+  await ask({ id: 't4', kind: 'set', project: next, label: 'شیء اضافه شد' });
+  await sleep(150);
+  await page.click('[data-undo]');
+  await sleep(150);
+  reply = await ask({ id: 't5', kind: 'undo' });
+  check('agent link: after the owner\'s own step, the agent cannot undo it', Boolean(reply.refused) && (await editor()).past.length === start.past.length, JSON.stringify(reply));
+  await page.click('[data-agent-allow]');
+  await sleep(150);
+  st = await editor();
+  reply = await ask({ id: 't6', kind: 'set', project: next, label: 'شیء اضافه شد' });
+  await sleep(150);
+  const got = await ask({ id: 't7', kind: 'get' });
+  check('agent link: switched off, every request is refused and nothing changes', Boolean(reply.refused) && Boolean(got.refused) && !got.project && (await editor()).past.length === st.past.length && !(await object('agent-box')), JSON.stringify(reply));
+  await page.click('[data-agent-allow]');
+  await sleep(150);
+  check('agent link: the switch is remembered on', await page.evaluate(() => document.querySelector('[data-agent-allow]').checked && localStorage.getItem('agent-allowed') === '1'));
+}
+
 // ── Narrow screen ──────────────────────────────────────────────────────────
 await page.setViewport({ width: 390, height: 844 });
 await sleep(300);
