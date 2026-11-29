@@ -145,7 +145,7 @@ export const ACTION_GROUPS = withRest<Action['type']>([
   { title: 'امتیاز و مقدارها', types: ['setVariable', 'setTextVariable', 'resetVariables', 'recordScore', 'achieve'] },
   { title: 'گفت‌وگو', types: ['say'] },
   { title: 'کوله‌پشتی', types: ['give', 'take'] },
-  { title: 'اشیا', types: ['destroy', 'spawn', 'shoot', 'show', 'hide', 'damage'] },
+  { title: 'اشیا', types: ['destroy', 'spawn', 'shoot', 'show', 'hide', 'damage', 'setBehavior'] },
   { title: 'حرکت دادن', types: ['checkpoint', 'respawn', 'moveTo', 'glide', 'tween', 'moveBy', 'moveRandom', 'push', 'jump', 'turn'] },
   { title: 'فیزیک واقعی', types: ['kick', 'spin', 'blast', 'cut', 'setPhysics'] },
   { title: 'ظاهر', types: ['setColor', 'setImage', 'setText', 'resize', 'setOpacity', 'flash', 'layer', 'setLook', 'setDarkness', 'setEffect'] },

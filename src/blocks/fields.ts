@@ -64,6 +64,10 @@ export type Field = {
   | { kind: 'anyValue' }
   /** One of the settings of the visual effect named by the block's `kind` (item 4). */
   | { kind: 'effectSetting' }
+  /** A kind of behavior (gap 1). */
+  | { kind: 'behaviorType' }
+  /** One of the number settings of the behavior named by the block's `behavior` (gap 1). */
+  | { kind: 'behaviorSetting' }
 );
 
 /** What a new block can look at to start with values that already work. */

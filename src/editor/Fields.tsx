@@ -1,6 +1,8 @@
 import { effectSettings, type EffectKind } from '../format/effects';
 import { useState, type ReactNode } from 'react';
 import { formulaNames, formulaProblem } from '../runtime/formula';
+import { behaviorBlocks } from '../blocks/registry';
+import { behaviorNumberSettings } from '../blocks/actions/setBehavior';
 import type { Amount, Comparison, Place, Ref, Spot } from '../format/types';
 import { playEffect } from '../runtime/sound';
 import { SOUND_NAMES } from '../format/types';
@@ -142,7 +144,8 @@ interface Props {
   ctx: Context;
   /** What "first" and "second" mean for the rule these fields belong to, if anything. */
   subjects?: { first?: string; second?: string };
-  onChange: (key: string, value: unknown) => void;
+  /** `more`: other keys of the block changed in the same step, when one choice decides another (a behavior and its setting). */
+  onChange: (key: string, value: unknown, more?: Record<string, unknown>) => void;
 }
 
 // A reference is edited as one pick list, so it travels through the <select> as a string.
@@ -365,6 +368,17 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             // The settings of the effect the block names (item 4): another kind of effect, another list.
             const kind = value.kind as EffectKind;
             const options = effectSettings(kind).map((s) => ({ value: s.key, label: s.label }));
+            if (!options.some((o) => o.value === v)) options.unshift({ value: String(v ?? ''), label: 'انتخاب کن…' });
+            return <Select {...common} value={String(v ?? '')} options={options} onChange={set} />;
+          }
+          case 'behaviorType': {
+            // Every behavior there is, by its Persian name (gap 1); the custom ones are changed through their own values.
+            const options = [...behaviorBlocks.values()].filter((b) => b.type !== 'custom').map((b) => ({ value: b.type, label: b.editor.title }));
+            // A setting of the behavior chosen comes with it, in the same step, so the block is right at once.
+            return <Select {...common} value={String(v ?? '')} options={options} onChange={(next) => onChange(field.key, next, { setting: behaviorNumberSettings(next)[0]?.key ?? '' })} />;
+          }
+          case 'behaviorSetting': {
+            const options = behaviorNumberSettings(String(value.behavior ?? '')).map((f) => ({ value: f.key, label: f.label }));
             if (!options.some((o) => o.value === v)) options.unshift({ value: String(v ?? ''), label: 'انتخاب کن…' });
             return <Select {...common} value={String(v ?? '')} options={options} onChange={set} />;
           }

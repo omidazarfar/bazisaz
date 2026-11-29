@@ -3219,7 +3219,7 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
-// ── 13w. Lab 33: formulas, and actions whose numbers are amounts (gaps 2 and 3) ──
+// ── 13g1. Lab 37: formulas, and actions whose numbers are amounts (gaps 2 and 3) ──
 {
   const box = (id, x, extra = {}) => ({ id, name: id, x, y: 300, width: 100, height: 100, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
   const F = (formula) => ({ formula });
@@ -3227,7 +3227,7 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   const names = ['lvl', 'might', 'dmg', 'fns', 'cmp', 'objf', 'rnd', 'zero', 'up.wand', 'parts', 'delay', 'waited'];
   const project = {
     formatVersion: 3,
-    meta: { name: 'Lab33', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    meta: { name: 'Lab37', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
     app: { appId: 'com.example.labthirtythree', versionCode: 1, versionName: '1.0', icon: null },
     ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
     sound: false, assets: {},
@@ -3284,7 +3284,7 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   check('amounts in actions: shoot (count from a formula, speed from a value), spawn several', later.shots === 4 && later.shotSpeed === 3 && later.copies === 3, s);
   check('amounts in actions: resize, damage, move to', later.width === 150 && later.health === 14 && later.moverX === 300, s);
   check('amounts in actions: wait for a value\'s seconds', early.waited === 0 && later.waited === 1, `${early.waited} then ${later.waited}`);
-  check('lab 33: no errors in the page', errors.length === 0, errors.join(' | '));
+  check('lab 37: no errors in the page', errors.length === 0, errors.join(' | '));
   await page.close();
   // A formula that cannot be read, or that names a value the game does not have, is refused with a readable message.
   for (const [formula, words] of [['(1 +', 'ends too soon'], ['nope + 1', 'missing variable "nope"'], ['lvl ^ 2', 'which a formula cannot hold']]) {
@@ -3298,12 +3298,12 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   }
 }
 
-// ── 13x. Lab 34: timers whose time comes from a value or a formula (gap 5) ──
+// ── 13g2. Lab 38: timers whose time comes from a value or a formula (gap 5) ──
 {
   const box = (id, x, cd) => ({ id, name: id, x, y: 300, width: 100, height: 100, visual: { kind: 'rect', color: '#4fc3f7' }, tags: ['ticker'], visible: true, behaviors: [], values: { cd, n: 0 } });
   const project = {
     formatVersion: 3,
-    meta: { name: 'Lab34', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    meta: { name: 'Lab38', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
     app: { appId: 'com.example.labthirtyfour', versionCode: 1, versionName: '1.0', icon: null },
     ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
     sound: false, assets: {},
@@ -3338,8 +3338,73 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   const second = await run(3, 1.5);
   check('timers: the value changed, the time between changes with it (1.5 s: 2 more in 3 s)', second.ticks === 8, JSON.stringify(second));
   check('timers: "each object, every" its own value\'s seconds (0.25 s and 1 s over 6 s)', first.fast === 12 && second.fast === 24 && second.slow === 6, JSON.stringify([first, second]));
-  check('lab 34: no errors in the page', errors.length === 0, errors.join(' | '));
+  check('lab 38: no errors in the page', errors.length === 0, errors.join(' | '));
   await page.close();
+}
+
+// ── 13g3. Lab 39: changing a behavior's setting during play (gap 1) ──
+{
+  const box = (id, x, extra = {}) => ({ id, name: id, x, y: 300, width: 60, height: 60, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab39', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labthirtyfive', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: [{ name: 'lvl', initial: 3, saved: false }],
+    textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0,
+      prefabs: [box('runner', 0, { tags: ['runner'], behaviors: [{ type: 'mover', vx: 100, vy: 0, speedVariable: '', atEdge: 'nothing' }] })],
+      objects: [
+        box('hero', 300, { tags: ['hero'], behaviors: [{ type: 'steer', speed: 100, control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false }] }),
+        box('pad', 100, { y: 900, tags: ['pad'] }),
+        box('moon', 0, { tags: ['moon'], behaviors: [{ type: 'attach', targetTag: 'pad', offsetX: 0, offsetY: -100 }] }),
+      ],
+      rules: [
+        { id: 'go', when: { type: 'start' }, condition: null, then: [
+          { type: 'spawn', prefab: 'runner', at: { by: 'id', id: 'pad' } },
+          { type: 'spawn', prefab: 'runner', at: { by: 'id', id: 'hero' } },
+          { type: 'setBehavior', target: { by: 'tag', tag: 'hero' }, behavior: 'steer', setting: 'speed', op: 'multiply', amount: 2 },
+          { type: 'setBehavior', target: { by: 'tag', tag: 'hero' }, behavior: 'steer', setting: 'face', op: 'set', amount: 1 },
+          { type: 'setBehavior', target: { by: 'tag', tag: 'moon' }, behavior: 'attach', setting: 'offsetX', op: 'set', amount: { formula: 'lvl * 50' } },
+        ] },
+        // Only the runner made on the pad is sped up: the other, from the same template, keeps its speed.
+        { id: 'fast', when: { type: 'after', seconds: 0.1 }, condition: null, then: [{ type: 'setBehavior', target: { by: 'tag', tag: 'runner', spot: { is: 'on', tag: 'pad' } }, behavior: 'mover', setting: 'vx', op: 'add', amount: 200 }] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+  });
+  const state = await page.evaluate(() => {
+    const g = window.__game;
+    for (let i = 0; i < 40; i++) g.advance(1 / 60);
+    const one = (id) => g.entities.find((e) => e.def.id === id);
+    const b = (e, type) => e.def.behaviors.find((x) => x.type === type);
+    const runners = g.entities.filter((e) => e.def.tags.includes('runner')).map((e) => b(e, 'mover').vx).sort((x, y) => x - y);
+    const prefab = g.scene.prefabs.find((p) => p.id === 'runner');
+    const pad = one('pad');
+    return { speed: b(one('hero'), 'steer').speed, face: b(one('hero'), 'steer').face, offsetX: b(one('moon'), 'attach').offsetX, moonX: one('moon').x - pad.x, runners, prefabVx: prefab.behaviors.find((x) => x.type === 'mover').vx, sceneSpeed: g.scene.objects.find((o) => o.id === 'hero').behaviors[0].speed };
+  });
+  const s = JSON.stringify(state);
+  check('behavior settings: a number set by a rule (steer speed × 2), a yes/no set to 1', state.speed === 200 && state.face === true, s);
+  check('behavior settings: from a formula, and it takes effect (a stuck-on thing moves to its new place)', state.offsetX === 150 && state.moonX === 150, s);
+  check('behavior settings: only that object changes, not its kin from the same template, nor the scene or template', state.runners.join() === '100,300' && state.prefabVx === 100 && state.sceneSpeed === 100, s);
+  check('lab 39: no errors in the page', errors.length === 0, errors.join(' | '));
+  await page.close();
+  const bad = structuredClone(project);
+  bad.scenes[0].rules[0].then[2].setting = 'nothing';
+  const opened = await openPage(browser, url, { project: bad });
+  await opened.page.waitForSelector('.load-error', { timeout: 15000 });
+  const message = await opened.page.$eval('.load-error', (el) => el.textContent);
+  check('behavior settings: a setting the behavior does not have is refused', message.includes('not one of its number settings'), message.replace(/\n/g, ' '));
+  await opened.page.close();
 }
 
 // ── 14. A broken project is refused with a readable message ───────────────

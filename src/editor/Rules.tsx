@@ -153,8 +153,8 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
                     value={action as unknown as Record<string, unknown>}
                     ctx={ctx}
                     subjects={subjects}
-                    onChange={(key, value) =>
-                      isNewPicture(value) ? void setActionPicture(which, index, action, key, value) : setAction(which, index, { ...action, [key]: value } as Action, key)
+                    onChange={(key, value, more) =>
+                      isNewPicture(value) ? void setActionPicture(which, index, action, key, value) : setAction(which, index, { ...action, [key]: value, ...more } as Action, key)
                     }
                   />
                 </div>

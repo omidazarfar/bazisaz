@@ -34,6 +34,7 @@ import { moveTo } from './actions/moveTo';
 import { glide } from './actions/glide';
 import { tween } from './actions/tween';
 import { setEffect } from './actions/setEffect';
+import { setBehavior } from './actions/setBehavior';
 import { moveBy } from './actions/moveBy';
 import { moveRandom } from './actions/moveRandom';
 import { push } from './actions/push';
@@ -154,6 +155,7 @@ const blocks = [
   tween,
   // Visual effects on anything (item 4).
   setEffect,
+  setBehavior,
   // Real physics.
   kick, spin, cut, setPhysics,
   // Values and score.

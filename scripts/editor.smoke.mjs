@@ -2186,6 +2186,26 @@ check('puzzle: the board is shuffled', board(lv[1]) !== board(lv[0]));
   check('amounts: a game with a formula has nothing that stops it', problems.length === 0, problems.join(' | '));
 }
 
+// ── Changing a behavior's setting (gap 1 of Night Survivors) ────────────────
+{
+  await freshGame();
+  await click('قانون‌ها', '.tabs');
+  const ruleId = await newRule('start');
+  await addAction(ruleId, 'setBehavior');
+  const within = `article.rule[data-rule="${ruleId}"]`;
+  await selectByLabel('کدام رفتار', 'chase', within);
+  const action = (await scene()).rules.find((r) => r.id === ruleId).then[0];
+  const settings = await page.evaluate((within) => {
+    const label = [...document.querySelectorAll(`${within} label`)].find((l) => l.textContent.trim().startsWith('کدام تنظیمش'));
+    const select = label?.control ?? label?.querySelector('select') ?? label?.parentElement?.querySelector('select');
+    return [...(select?.options ?? [])].map((o) => o.value);
+  }, within);
+  check('behavior settings: choosing a behavior offers its number settings and picks the first', action.behavior === 'chase' && settings.includes('speed') && settings.includes(action.setting) && !settings.includes('targetTag'), JSON.stringify({ action, settings }));
+  await click('بستن', within);
+  const said = await page.$eval(`.rule-closed[data-rule="${ruleId}"]`, (el) => el.textContent);
+  check('behavior settings: the closed rule says which setting of which behavior', said.includes('رفتار') && said.includes('ضرب'), said);
+}
+
 // ── Narrow screen ──────────────────────────────────────────────────────────
 await page.setViewport({ width: 390, height: 844 });
 await sleep(300);
