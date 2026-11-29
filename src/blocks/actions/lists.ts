@@ -13,6 +13,12 @@ declare module '../../format/types' {
     listGet: { type: 'listGet'; list: string; at: Amount; into: string };
     listCount: { type: 'listCount'; list: string; into: string };
     forEach: { type: 'forEach'; list: string; into: string; name: string };
+    /** Puts a number or a text in place of item `at` (gap 7 of Night Survivors). */
+    listSet: { type: 'listSet'; list: string; at: Amount; value: Amount; text: string };
+    /** Puts a list's items in a random order (gap 6): its first few are then a few different ones at random. */
+    listShuffle: { type: 'listShuffle'; list: string };
+    /** Runs a function `times` times, the round's number (from 1) put into `into` first (gap 6): a loop. */
+    repeat: { type: 'repeat'; times: Amount; into: string; name: string };
   }
 }
 
@@ -106,7 +112,7 @@ export const listGet = actionBlock({
   },
   run: (game, action, context) => {
     const i = Math.round(game.amount(action.at, context)) - 1;
-    game.putItem(action.into, game.list(action.list)[i], game.listIsText(action.list));
+    game.putItem(game.nameOf(action.into, context), game.list(action.list)[i], game.listIsText(action.list));
   },
 });
 
@@ -125,8 +131,8 @@ export const listCount = actionBlock({
     needList(a.list);
     needVariable(a.into);
   },
-  run: (game, action) => {
-    game.putItem(action.into, game.list(action.list).length, false);
+  run: (game, action, context) => {
+    game.putItem(game.nameOf(action.into, context), game.list(action.list).length, false);
   },
 });
 
@@ -150,7 +156,88 @@ export const forEach = actionBlock({
     // A copy: the function may change the list as it goes.
     const text = game.listIsText(action.list);
     for (const item of [...game.list(action.list)]) {
-      game.putItem(action.into, item, text);
+      game.putItem(game.nameOf(action.into, context), item, text);
+      game.callFunction(action.name, [], context);
+    }
+  },
+});
+
+export const listSet = actionBlock({
+  type: 'listSet',
+  still: true,
+  editor: {
+    title: 'عوض کردن یک چیزِ فهرست',
+    short: 'چیز شماره‌ی چندمِ یک فهرست را با یک عدد یا متن تازه عوض می‌کند؛ مثلاً سطح ارتقای شماره‌ی ۳.',
+    available: hasLists,
+    make: (ctx) => ({ type: 'listSet', list: firstList(ctx), at: 1, value: 1, text: '' }),
+    fields: [
+      LIST,
+      { key: 'at', label: 'شماره‌ی چندم', hint: 'از ۱ شمرده می‌شود. شماره‌ای بعد از آخرِ فهرست، فهرست را تا آن‌جا با صفر (یا متن خالی) بلند می‌کند.', kind: 'amount' },
+      { key: 'value', label: 'چه عددی (فهرست عددی)', kind: 'amount' },
+      { key: 'text', label: 'چه متنی (فهرست متنی)', hint: 'می‌تواند مقدارها را با {نام} نشان دهد.', kind: 'text' },
+    ],
+  },
+  sentence: (a, { project, who }) => {
+    const text = project.lists?.find((l) => l.name === a.list)?.kind === 'text';
+    return `چیز شماره‌ی ${amountText(a.at, who)} فهرست ${a.list || '؟'} را ${text ? `«${a.text}»` : amountText(a.value, who)} کن`;
+  },
+  check: (a, { needList }) => needList(a.list),
+  run: (game, action, context) => {
+    const text = game.listIsText(action.list);
+    const i = Math.round(game.amount(action.at, context)) - 1;
+    if (i < 0 || i > 10000) return;
+    const items = game.list(action.list);
+    while (items.length < i) items.push(text ? '' : 0);
+    items[i] = text ? fillTemplate(action.text, game.variables, new Map(), game.textVariables) : game.amount(action.value, context);
+    game.valuesChanged = true;
+  },
+});
+
+export const listShuffle = actionBlock({
+  type: 'listShuffle',
+  still: true,
+  editor: {
+    title: 'بُر زدن فهرست',
+    short: 'چیزهای یک فهرست را به ترتیبی تصادفی می‌چیند؛ مثل بُر زدن دسته‌ی کارت. بعدش چند تای اولش چند چیزِ متفاوتِ تصادفی‌اند.',
+    available: hasLists,
+    make: (ctx) => ({ type: 'listShuffle', list: firstList(ctx) }),
+    fields: [LIST],
+  },
+  sentence: (a) => `فهرست ${a.list || '؟'} را بُر بزن`,
+  check: (a, { needList }) => needList(a.list),
+  run: (game, action) => {
+    const items = game.list(action.list);
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    game.valuesChanged = true;
+  },
+});
+
+export const repeat = actionBlock({
+  type: 'repeat',
+  still: true,
+  editor: {
+    title: 'چند بار اجرای تابع',
+    short: 'یک «تابع» خودت را چند بار پشت‌سرهم اجرا می‌کند؛ هر بار شماره‌ی آن دور (از ۱) را اول در یک مقدار می‌گذارد. مثل «برای هر ارتقا از ۱ تا ۱۰».',
+    available: (ctx) => namesOf(ctx.scene, 'called').length > 0 && ctx.project.variables.length > 0,
+    make: (ctx) => ({ type: 'repeat', times: 3, into: ctx.project.variables[0]?.name ?? '', name: namesOf(ctx.scene, 'called')[0] ?? '' }),
+    fields: [
+      { key: 'times', label: 'چند بار', hint: 'تا ۱۰۰۰ بار.', kind: 'amount' },
+      { key: 'into', label: 'شماره‌ی دور را در کدام مقدار بگذارد', kind: 'variable' },
+      { key: 'name', label: 'کدام تابع را اجرا کند', kind: 'function' },
+    ],
+  },
+  sentence: (a, { who }) => `${amountText(a.times, who)} بار، با شماره‌ی دور در ${a.into || '؟'}، تابع «${a.name || '؟'}» را اجرا کن`,
+  check: (a, { needVariable, say, scene }) => {
+    needVariable(a.into);
+    if (!scene.rules.some((r) => r.when.type === 'called' && r.when.name === a.name)) say(`calls function "${a.name}", which no rule of the scene is.`);
+  },
+  run: (game, action, context) => {
+    const times = Math.max(0, Math.min(1000, Math.round(game.amount(action.times, context))));
+    for (let round = 1; round <= times; round++) {
+      game.putItem(game.nameOf(action.into, context), round, false);
       game.callFunction(action.name, [], context);
     }
   },

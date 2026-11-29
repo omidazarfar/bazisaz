@@ -213,6 +213,8 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
   // Things the player carries are numbers too (how many they have), and are said as such.
   const variableOptions = project.variables.map((v) => ({ value: v.name, label: v.item ? `${v.name} (تعداد در کوله‌پشتی)` : v.name }));
   const itemOptions = project.variables.filter((v) => v.item).map((v) => ({ value: v.name, label: v.name }));
+  // Groups whose parts are numbered (lvl.1, lvl.2…), which a rule can name by a number (gap 7).
+  const numberedGroups = [...new Set(project.variables.map((x) => x.name.match(/^(.+)\.\d+$/)?.[1]).filter((g): g is string => Boolean(g)))];
 
   /** A number field that can be switched to an amount: the field, and a small link under it. */
   const withAmountSwitch = (key: string, control: ReactNode, toAmount: () => void) => (
@@ -319,10 +321,19 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             );
           case 'textVariable':
             return <Select {...common} value={String(v)} options={(project.textVariables ?? []).map(x => ({ value: x.name, label: x.name }))} onChange={set} />;
-          case 'variable':
+          case 'variable': {
+            // A group of numbered parts (gap 7), lvl.1, lvl.2…, can be named by a number: lvl[pick].
+            const current = String(v ?? '');
+            const numbered = current.match(/^([A-Za-z_][A-Za-z0-9_.]*)\[([^\]]*)\]$/);
+            const options = [...(field.optional ? [{ value: '', label: 'هیچ' }] : []), ...variableOptions, ...numberedGroups.map((g) => ({ value: `${g}[1]`, label: `${g}[…] (یکی از ${g}.1، ${g}.2… به شماره)` }))];
+            if (numbered && !options.some((o) => o.value === current)) options.push({ value: current, label: `${numbered[1]}[${numbered[2]}]` });
             return (
-              <Select {...common} value={v as string} options={[...(field.optional ? [{ value: '', label: 'هیچ' }] : []), ...variableOptions]} onChange={set} />
+              <div key={field.key} className="control-group" data-variable-field={field.key}>
+                <Select {...common} value={current} options={options} onChange={set} />
+                {numbered && <TextField label="کدام شماره (عدد یا فرمول)" dir="ltr" value={numbered[2]} onChange={(inner) => set(`${numbered[1]}[${inner}]`)} />}
+              </div>
             );
+          }
           case 'amount':
             return amountControl(field.key, field.label, v as Amount, set, field.hint);
           case 'scene':

@@ -127,7 +127,7 @@ import { steer } from './behaviors/steer';
 import { followFinger } from './behaviors/followFinger';
 import { draggable } from './behaviors/draggable';
 import { call } from './actions/call';
-import { forEach, listAdd, listCount, listGet, listRemove } from './actions/lists';
+import { forEach, listAdd, listCount, listGet, listRemove, listSet, listShuffle, repeat } from './actions/lists';
 import { asked } from './triggers/asked';
 import { called } from './triggers/called';
 import { layout } from './behaviors/layout';
@@ -175,7 +175,7 @@ const blocks = [
   // Bag; words; waiting.
   give, take, say, wait,
   // Functions and lists (Phase 4).
-  call, listAdd, listRemove, listGet, listCount, forEach,
+  call, listAdd, listRemove, listGet, listCount, forEach, listSet, listShuffle, repeat,
 ] as const;
 export const ACTION_BLOCKS = blocks as unknown as readonly ActionBlock[];
 

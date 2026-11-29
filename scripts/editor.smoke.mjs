@@ -2206,6 +2206,35 @@ check('puzzle: the board is shuffled', board(lv[1]) !== board(lv[0]));
   check('behavior settings: the closed rule says which setting of which behavior', said.includes('رفتار') && said.includes('ضرب'), said);
 }
 
+// ── Values by number, lists and loops (gaps 6 and 7 of Night Survivors) ──────
+{
+  await freshGame();
+  await click('بازی', '.tabs');
+  for (const name of ['lvl.1', 'lvl.2']) {
+    await page.click('input[aria-label="نام مقدار تازه"]', { clickCount: 3 });
+    await page.type('input[aria-label="نام مقدار تازه"]', name);
+    await page.keyboard.press('Enter');
+    await sleep(200);
+  }
+  await click('قانون‌ها', '.tabs');
+  const ruleId = await newRule('start');
+  await addAction(ruleId, 'setVariable');
+  const within = `article.rule[data-rule="${ruleId}"]`;
+  const offered = await page.evaluate((within) => [...document.querySelectorAll(`${within} select option`)].map((o) => o.value), within);
+  check('values by number: a group of numbered values is offered as "lvl[…]"', offered.includes('lvl[1]'), offered.join(' | '));
+  await selectByLabel('کدام مقدار', 'lvl[1]', within);
+  const index = `${within} [data-variable-field] input[dir="ltr"]`;
+  await page.click(index);
+  await page.keyboard.press('End');
+  await page.keyboard.press('Backspace');
+  await page.type(index, '1 + 1');
+  await sleep(150);
+  const action = (await scene()).rules.find((r) => r.id === ruleId).then[0];
+  check('values by number: the number is typed under it, and kept in the name', action.name === 'lvl[1 + 1]', JSON.stringify(action));
+  const problems = await page.evaluate(() => window.__editor.agent.check(window.__editor.getState().project).problems);
+  check('values by number: such a rule has nothing that stops the game', problems.length === 0, problems.join(' | '));
+}
+
 // ── Narrow screen ──────────────────────────────────────────────────────────
 await page.setViewport({ width: 390, height: 844 });
 await sleep(300);

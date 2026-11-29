@@ -3407,6 +3407,64 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await opened.page.close();
 }
 
+// ── 13g4. Lab 40: values by number, setting and shuffling a list, loops (gaps 6 and 7) ──
+{
+  const set = (name, amount) => ({ type: 'setVariable', name, op: 'set', amount });
+  const add = (name, amount) => ({ type: 'setVariable', name, op: 'add', amount });
+  const nums = ['pick', 'i', 'total', 'ok', 'read', 'c1', 'c2', 'c3', 'n', 'sq.1', 'sq.2', 'sq.3', 'sq.4', 'sq.5', 'lvl.1', 'lvl.2', 'lvl.3', 'lvl.4', 'lvl.5'];
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab40', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labforty', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: nums.map((name) => ({ name, initial: name === 'pick' ? 3 : name === 'lvl.1' ? 7 : 0, saved: false })),
+    textVariables: [{ name: 'word', initial: '', saved: false }],
+    lists: [{ name: 'deck', kind: 'number', initial: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }, { name: 'levels', kind: 'number', initial: [0, 0] }, { name: 'names', kind: 'text', initial: ['a'] }],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0, prefabs: [], objects: [],
+      rules: [
+        { id: 'go', when: { type: 'start' }, condition: null, then: [
+          add('lvl[pick]', 2),
+          set('read', { formula: 'lvl[pick] * 10 + lvl[1] + lvl[pick - 1]' }),
+          { type: 'listSet', list: 'levels', at: 4, value: { variable: 'lvl[pick]' }, text: '' },
+          { type: 'listSet', list: 'names', at: 2, value: 0, text: 'b{pick}' },
+          { type: 'listShuffle', list: 'deck' },
+          { type: 'listGet', list: 'deck', at: 1, into: 'c1' },
+          { type: 'listGet', list: 'deck', at: 2, into: 'c2' },
+          { type: 'listGet', list: 'deck', at: 3, into: 'c3' },
+          { type: 'repeat', times: { formula: 'pick + 2' }, into: 'i', name: 'square' },
+        ], sub: [{ id: 'go.ok', condition: { name: 'lvl[pick]', op: '==', value: 2 }, then: [set('ok', 1)] }] },
+        { id: 'square', when: { type: 'called', name: 'square' }, condition: null, then: [add('total', { variable: 'i' }), set('sq[i]', { formula: 'i * i' })] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  const s = await page.evaluate(() => {
+    const g = window.__game;
+    const st = g.getState();
+    return { ...st.variables, levels: st.lists.levels, names: st.lists.names, deck: st.lists.deck };
+  });
+  const j = JSON.stringify(s);
+  check('values by number: "lvl[pick]" is lvl.3 in changing a value, a condition and a formula', s['lvl.3'] === 2 && s.ok === 1 && s.read === 27, j);
+  check('lists: an item set by its number, the list grown to reach it; a text one with a value in it', s.levels.join() === '0,0,0,2' && s.names.join() === 'a,b3', j);
+  check('lists: shuffled, the first three are three different items, none lost', new Set([s.c1, s.c2, s.c3]).size === 3 && [...s.deck].sort((a, b) => a - b).join() === '1,2,3,4,5,6,7,8,9,10', j);
+  check('loops: a function run "pick + 2" times, the round in a value, setting values by number', s.total === 15 && s['sq.5'] === 25 && s['sq.2'] === 4, j);
+  check('lab 40: no errors in the page', errors.length === 0, errors.join(' | '));
+  await page.close();
+  for (const [name, words] of [['nope[pick]', 'no values "nope.1"'], ['lvl[pick +]', 'ends too soon']]) {
+    const bad = structuredClone(project);
+    bad.scenes[0].rules[0].then[0].name = name;
+    const opened = await openPage(browser, url, { project: bad });
+    await opened.page.waitForSelector('.load-error', { timeout: 15000 });
+    const message = await opened.page.$eval('.load-error', (el) => el.textContent);
+    check(`values by number: "${name}" is refused, saying why`, message.includes(words), message.replace(/\n/g, ' '));
+    await opened.page.close();
+  }
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

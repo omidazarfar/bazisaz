@@ -1,7 +1,7 @@
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorCheckKit, CheckKit } from '../blocks/types';
 import { OLDEST_FORMAT } from './migrate';
-import { formulaNames, formulaProblem } from '../runtime/formula';
+import { formulaGroups, formulaNames, formulaProblem } from '../runtime/formula';
 import { EFFECT_PLACES, effectProblems } from './effects';
 import { FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
 
@@ -72,7 +72,20 @@ export function validateProject(project: GameProject): string[] {
     if (!texts.has(name)) say(`${where} uses missing text variable "${name}".`);
     if (typeof text !== 'string') say(`${where} needs a text value.`);
   };
+  // A group of numbered parts (gap 7), "lvl" when lvl.1, lvl.2… are values: a name "lvl[pick]" reads one of them.
+  const hasGroup = (group: string) => [...variables].some((v) => v.startsWith(`${group}.`));
   const needVariable = (name: string, where: string) => {
+    if (name.includes('[')) {
+      const groups = [...name.matchAll(/([A-Za-z_][A-Za-z0-9_.]*)\[([^\]]*)\]/g)];
+      if (!groups.length || name.replace(/[A-Za-z_][A-Za-z0-9_.]*\[[^\]]*\]/g, '').replace(/^\.[A-Za-z0-9_.]*$/, '') !== '') say(`${where} uses "${name}", which is not a value's name nor a group with a number in brackets.`);
+      for (const [, group, inner] of groups) {
+        if (!hasGroup(group)) say(`${where} uses "${name}", but the game has no values "${group}.1", "${group}.2"….`);
+        const problem = formulaProblem(inner);
+        if (problem) say(`${where} uses "${name}", whose number "${inner}" ${problem}.`);
+        else for (const value of formulaNames(inner)) if (!variables.has(value)) say(`${where} uses missing variable "${value}".`);
+      }
+      return;
+    }
     if (!variables.has(name)) say(`${where} uses missing variable "${name}".`);
   };
   const items = new Set(project.variables.filter((v) => v.item).map((v) => v.name));
@@ -268,7 +281,10 @@ export function validateProject(project: GameProject): string[] {
       for (const formula of formulasIn(rule)) {
         const problem = formulaProblem(formula);
         if (problem) say(`${where}: ${name} has a formula "${formula}" that ${problem}.`);
-        else for (const value of formulaNames(formula)) needVariable(value, `${where}: ${name}`);
+        else {
+          for (const value of formulaNames(formula)) needVariable(value, `${where}: ${name}`);
+          for (const group of formulaGroups(formula)) if (!hasGroup(group)) say(`${where}: ${name} has a formula "${formula}" that numbers parts of "${group}", but the game has no values "${group}.1", "${group}.2"….`);
+        }
       }
     }
   }

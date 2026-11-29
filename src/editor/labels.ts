@@ -153,7 +153,7 @@ export const ACTION_GROUPS = withRest<Action['type']>([
   { title: 'صحنه و جریان بازی', types: ['goToScene', 'nextScene', 'restartScene', 'saveGame', 'loadGame', 'send', 'wait', 'pause', 'resume', 'setGravity', 'zoom'] },
   { title: 'جورچین و منطق', types: ['setValue', 'shuffle', 'swap', 'settle', 'slideAll', 'step'] },
   { title: 'تبلیغ', types: ['showAd', 'showRewardedAd'] },
-  { title: 'تابع و فهرست خودت', types: ['call', 'listAdd', 'listRemove', 'listGet', 'listCount', 'forEach'] },
+  { title: 'تابع و فهرست خودت', types: ['call', 'repeat', 'listAdd', 'listRemove', 'listGet', 'listSet', 'listCount', 'listShuffle', 'forEach'] },
 ], ACTION_BLOCKS);
 
 const NEEDS_PREFAB = 'اول در فهرست «چیزهایی که حین بازی ساخته می‌شوند» یک شیء بساز.';

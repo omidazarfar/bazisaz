@@ -138,6 +138,9 @@ touched; the one tapped). Otherwise `{ "by": "id", "id": "..." }` or `{ "by": "t
 `src/runtime/formula.ts`). These action numbers take amounts too: `damage.amount`, `shoot.count/speed/direction/spread`,
 `spawn.count`, `resize.width/height`, `moveTo.x/y`, `moveBy.dx/dy`, `kick`/`push` `vx/vy`, `turn.degrees`,
 `setOpacity.opacity`, `wait.seconds`, `spin.speed`, `glide.x/y`, `burst.count`, `setGravity.amount`, `tween.amount/seconds`.
+Values by number: a part of a name may be a number (`lvl.1`, `lvl.2`), and a name `lvl[pick]` (in `setVariable.name`, a
+condition's `name`, `{ variable }`, list actions' `into`, and formulas) is `lvl.3` when pick is 3. Lists: `listSet` (`list`,
+`at`, `value` or `text`), `listShuffle` (`list`); loops: `repeat` (`times`, `into`, `name` of a function).
 `setBehavior` (`target`, `behavior`: a behavior type, `setting`: one of its number or yes/no fields, `op`: set/add/multiply,
 `amount`) changes a behavior's setting on those objects only (their own copy), e.g. a hero's `steer.speed` after an upgrade.
 The triggers `every` and `eachEvery` take an amount for `seconds` too (worked out again each step; in `eachEvery`,

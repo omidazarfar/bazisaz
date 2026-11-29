@@ -140,10 +140,11 @@ export interface ListVariable {
 /**
  * A name of a game value, a text value, a list or an object's own value: Latin letters, digits or _, not
  * starting with a digit; or several such parts joined by dots, for a value with named parts (item 2 of the
- * 2026-11-27 roadmap): player.stats.hp is the part hp of the part stats of player. Every value is still one
+ * 2026-11-27 roadmap): player.stats.hp is the part hp of the part stats of player. A part after the first may be a
+ * number (lvl.1, lvl.2…), which a rule can name by a number: lvl[pick]. Every value is still one
  * number (or text, or list) under its whole name; the parts only group them.
  */
-export const VALUE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
+export const VALUE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/;
 
 /** The groups a name with parts is in: "player.stats.hp" is in "player" and "player.stats". */
 export const nameGroups = (name: string): string[] => name.split('.').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('.'));

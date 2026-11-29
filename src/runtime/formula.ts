@@ -9,6 +9,7 @@
  * - `first.<name>` and `second.<name>`: a value of the objects the rule is about (`first.hp`), or one of their
  *   own numbers: `x`, `y`, `width`, `height`, `angle` (degrees), `opacity`, `scale`;
  * - `self.<name>`, the same for the object a custom behavior runs for;
+ * - `name[n]`: the part numbered n of a value with parts (gap 7): `lvl[pick]` is `lvl.3` when pick is 3;
  * - functions: `min(a, b, …)`, `max(a, b, …)`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `random(a, b)` (a whole
  *   number from a to b, both included), `pick(a, b, …)` (one of them at random), `clamp(x, low, high)`.
  * A value the game does not have counts as 0; dividing by 0 gives 0.
@@ -25,6 +26,7 @@ export interface FormulaScope {
 type Node =
   | { k: 'num'; v: number }
   | { k: 'name'; name: string }
+  | { k: 'part'; name: string; index: Node }
   | { k: 'obj'; who: 'first' | 'second' | 'self'; name: string }
   | { k: 'neg'; a: Node }
   | { k: 'bin'; op: string; a: Node; b: Node }
@@ -53,7 +55,7 @@ export class FormulaError extends Error {}
 
 /** Reads formula text into a tree; throws FormulaError when it cannot. */
 function parse(source: string): Node {
-  const tokens = source.match(/\s*(\d+\.?\d*|\.\d+|[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*|<=|>=|==|!=|[-+*/%(),<>])/gy);
+  const tokens = source.match(/\s*(\d+\.?\d*|\.\d+|[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)*|<=|>=|==|!=|[-+*/%(),<>[\]])/gy);
   const joined = (tokens ?? []).join('').replace(/\s/g, '');
   if (!tokens || joined !== source.replace(/\s/g, '')) {
     const at = joined.length;
@@ -129,6 +131,12 @@ function parse(source: string): Node {
         if (args.length < fn.min || args.length > fn.max) throw new FormulaError(`gives ${t}(…) ${args.length} number(s)`);
         return { k: 'call', fn: t, args };
       }
+      if (peek() === '[') {
+        take('[');
+        const index = comparison();
+        take(']');
+        return { k: 'part', name: t, index };
+      }
       const [head, ...rest] = t.split('.');
       if ((head === 'first' || head === 'second' || head === 'self') && rest.length) return { k: 'obj', who: head, name: rest.join('.') };
       return { k: 'name', name: t };
@@ -166,17 +174,33 @@ export function formulaProblem(source: string): string | null {
   }
 }
 
+/** The groups a formula takes numbered parts of (`lvl` in `lvl[pick]`). */
+export function formulaGroups(source: string): string[] {
+  const parts = new Set<string>();
+  collect(source, new Set(), parts);
+  return [...parts];
+}
+
 /** The game values a formula names (not first./second./self.), for checks and for "is this value used". */
 export function formulaNames(source: string): string[] {
+  const names = new Set<string>();
+  collect(source, names, new Set());
+  return [...names];
+}
+
+function collect(source: string, names: Set<string>, parts: Set<string>): void {
   let t: Node;
   try {
     t = tree(source);
   } catch {
-    return [];
+    return;
   }
-  const names = new Set<string>();
   const walk = (n: Node): void => {
     if (n.k === 'name') names.add(n.name);
+    else if (n.k === 'part') {
+      parts.add(n.name);
+      walk(n.index);
+    }
     else if (n.k === 'neg') walk(n.a);
     else if (n.k === 'bin') {
       walk(n.a);
@@ -184,7 +208,14 @@ export function formulaNames(source: string): string[] {
     } else if (n.k === 'call') n.args.forEach(walk);
   };
   walk(t);
-  return [...names];
+}
+
+/**
+ * A name with a numbered part worked out (gap 7): `lvl[pick]` is `lvl.3` when pick is 3. `index` works out the
+ * formula between the brackets. A name without brackets comes back as it is.
+ */
+export function resolveName(name: string, index: (formula: string) => number): string {
+  return name.includes('[') ? name.replace(/\[([^\]]+)\]/g, (_, inner: string) => `.${Math.round(index(inner))}`) : name;
 }
 
 /** Works a formula out; a formula that cannot be read gives 0 (the checks say what is wrong with it). */
@@ -201,6 +232,8 @@ export function evaluate(source: string, scope: FormulaScope): number {
         return n.v;
       case 'name':
         return scope.value(n.name) ?? 0;
+      case 'part':
+        return scope.value(`${n.name}.${Math.round(run(n.index))}`) ?? 0;
       case 'obj':
         return scope.objectValue(n.who, n.name) ?? 0;
       case 'neg':

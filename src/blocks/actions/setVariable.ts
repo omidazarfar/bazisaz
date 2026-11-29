@@ -37,7 +37,9 @@ export const setVariable = actionBlock({
     if (typeof a.amount === 'object' && 'variable' in a.amount) needVariable(a.amount.variable);
   },
   run: (game, action, context) => {
-    const old = game.variables.get(action.name) ?? 0;
+    // A numbered part (gap 7): "lvl[pick]" is lvl.3 when pick is 3.
+    const name = game.nameOf(action.name, context);
+    const old = game.variables.get(name) ?? 0;
     const amount = game.amount(action.amount, context);
     const value =
       action.op === 'set' ? amount
@@ -46,6 +48,6 @@ export const setVariable = actionBlock({
       : action.op === 'multiply' ? old * amount
       : action.op === 'divide' ? (amount === 0 ? old : old / amount)
       : Math.max(old, amount);
-    game.setValueOf(action.name, value);
+    game.setValueOf(name, value);
   },
 });

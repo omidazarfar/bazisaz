@@ -54,7 +54,7 @@ import { clamp } from './math';
 import { contains, cornersOf, terrainTop, test } from './geometry';
 import { Contacts } from './contacts';
 import { stepTweens, type PropTween } from './tweens';
-import { evaluate } from './formula';
+import { evaluate, resolveName } from './formula';
 import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
@@ -3863,9 +3863,14 @@ export class Game {
     e.animApplied = null;
   }
 
+  /** A value's name with any numbered part worked out (gap 7): `lvl[pick]` is `lvl.3` when pick is 3. */
+  nameOf(name: string, context: Context = {}): string {
+    return resolveName(name, (formula) => this.amount({ formula }, context));
+  }
+
   amount(amount: Amount, context: Context = {}): number {
     if (typeof amount === 'number') return amount;
-    if ('variable' in amount) return this.variables.get(amount.variable) ?? 0;
+    if ('variable' in amount) return this.variables.get(this.nameOf(amount.variable, context)) ?? 0;
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
     if ('sensor' in amount) return Math.round((amount.sensor === 'tiltX' ? this.tilt.x : this.tilt.y) * 100) / 100;
@@ -3969,7 +3974,7 @@ export class Game {
   private holds(condition: Condition, context: Context): boolean {
     if (condition.check !== undefined) return this.ask(condition, context) === (condition.answer ?? true);
     const than = this.amount(condition.value, context);
-    if (condition.of === undefined) return this.compare(condition.name, condition.op, than);
+    if (condition.of === undefined) return this.compare(this.nameOf(condition.name, context), condition.op, than);
     const subject = this.targets(condition.of, context)[0];
     return subject !== undefined && test(subject.values.get(condition.name) ?? 0, condition.op, than);
   }
