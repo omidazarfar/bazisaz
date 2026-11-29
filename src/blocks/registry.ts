@@ -35,6 +35,7 @@ import { glide } from './actions/glide';
 import { tween } from './actions/tween';
 import { setEffect } from './actions/setEffect';
 import { setBehavior } from './actions/setBehavior';
+import { closeScreen, openScreen } from './actions/screens';
 import { moveBy } from './actions/moveBy';
 import { moveRandom } from './actions/moveRandom';
 import { push } from './actions/push';
@@ -156,6 +157,8 @@ const blocks = [
   // Visual effects on anything (item 4).
   setEffect,
   setBehavior,
+  // Screens over the game (gap 9).
+  openScreen, closeScreen,
   // Real physics.
   kick, spin, cut, setPhysics,
   // Values and score.

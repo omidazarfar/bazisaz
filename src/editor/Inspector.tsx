@@ -247,6 +247,17 @@ export function Inspector({ editor }: { editor: Editor }) {
           value={object.locked ?? false}
           onChange={(locked) => update('locked', ({ locked: _old, ...o }) => (locked ? { ...o, locked } : o))}
         />
+        {list === 'objects' && (
+          // A screen over the game (gap 9): the object waits hidden until a rule opens that screen.
+          <TextField
+            label="روی کدام صفحه‌ی روی بازی است"
+            hint="مثلاً levelup برای پنجره‌ی انتخاب ارتقا. خالی یعنی خود بازی. اشیای یک صفحه تا وقتی قانونی «باز کردن یک صفحه روی بازی» را انجام ندهد پنهان‌اند، و در ویرایشگر فقط وقتی همان صفحه بالای صحنه انتخاب شده دیده می‌شوند."
+            dir="ltr"
+            value={object.screen ?? ''}
+            list={[...new Set(scene.objects.map((o) => o.screen).filter((s): s is string => Boolean(s)))]}
+            onChange={(text) => update('screen', ({ screen: _old, ...o }) => (text.trim() ? { ...o, screen: text.trim() } : o))}
+          />
+        )}
         {list === 'objects' && <TemplateTools editor={editor} object={object} />}
       </header>
 

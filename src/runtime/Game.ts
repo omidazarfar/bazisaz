@@ -81,6 +81,8 @@ export interface EditView {
   grid: number;
   /** With the paint tool, the kind of cell painted: a key of the map's kinds, or "." to rub cells out. */
   brush?: string;
+  /** The screen over the game being edited (gap 9): only its objects are drawn and picked; "" is the game itself. */
+  screen?: string;
 }
 
 export interface GameOptions {
@@ -671,6 +673,30 @@ export class Game {
   propTweens: PropTween[] = [];
   tweenEnds: { entity: Entity | null; label: string }[] = [];
   paused = false;
+  /** The screen over the game being edited (gap 9); "" is the game itself. */
+  editScreen = '';
+  /** Screens over the game that are open now (gap 9), and whether each paused the game. */
+  openScreens = new Map<string, boolean>();
+
+  /** Edit mode: whether an object belongs to the screen being edited. */
+  private onEditScreen(e: Entity): boolean {
+    return (e.def.screen ?? '') === this.editScreen;
+  }
+
+  /** Shows a screen over the game (gap 9): every object of it, made visible; the game paused if asked. */
+  openScreen(name: string, pause: boolean): void {
+    for (const e of this.entities) if (e.alive && e.def.screen === name && e.def.visible) e.visible = true;
+    this.openScreens.set(name, pause || (this.openScreens.get(name) ?? false));
+    if (pause) this.paused = true;
+  }
+
+  /** Hides a screen over the game again; if it paused the game and no other open screen does, the game goes on. */
+  closeScreen(name: string): void {
+    for (const e of this.entities) if (e.def.screen === name) e.visible = false;
+    const paused = this.openScreens.get(name);
+    this.openScreens.delete(name);
+    if (paused && ![...this.openScreens.values()].some(Boolean)) this.paused = false;
+  }
   soundOn = true;
   private fade: { phase: 'out' | 'in'; left: number } | null = null;
   /** Bodies that came down onto something during this step, for the "land" trigger. */
@@ -1247,6 +1273,10 @@ export class Game {
 
   /** Edit mode: changes the zoom, the tool or the grid. Zooming keeps the middle of the view where it is. */
   setView(view: Partial<EditView>): void {
+    if (view.screen !== undefined && view.screen !== this.editScreen) {
+      this.editScreen = view.screen;
+      for (const e of this.entities) this.syncView(e);
+    }
     if (view.tool) this.tool = view.tool;
     if (view.grid !== undefined) this.grid = view.grid;
     if (view.brush !== undefined) this.brush = view.brush;
@@ -1501,6 +1531,7 @@ export class Game {
     this.flights = [];
     this.bagDrag = null;
     this.tweens = [];
+    this.openScreens.clear();
     this.propTweens = [];
     this.tweenEnds = [];
     // Entrances (pop, slide, fade) start now that the old scene's tweens are gone.
@@ -1688,7 +1719,8 @@ export class Game {
       vx,
       vy,
       jumpsLeft: jumper?.maxJumps ?? 0,
-      visible: def.visible,
+      // An object of a screen over the game (gap 9) waits hidden until that screen opens.
+      visible: def.visible && !def.screen,
       alive: true,
       seen: false,
       homeX: x,
@@ -2197,8 +2229,9 @@ export class Game {
     view.rotation = e.angle;
     const opacity = e.opacity * e.fade;
     if (this.mode.kind === 'edit') {
-      view.visible = true;
-      view.alpha = e.visible ? opacity : HIDDEN_ALPHA_IN_EDITOR;
+      // Only the objects of the screen being edited (gap 9); a screen's own objects look as they will when it opens.
+      view.visible = this.onEditScreen(e);
+      view.alpha = e.visible || (e.def.screen && e.def.visible) ? opacity : HIDDEN_ALPHA_IN_EDITOR;
     } else {
       view.visible = e.visible;
       // Blinks while it cannot be hurt again.
@@ -4654,7 +4687,7 @@ export class Game {
     }
 
     // A locked object is looked through, so a background never gets in the way.
-    const entity = this.topmostAt(screen, (e) => !e.def.locked);
+    const entity = this.topmostAt(screen, (e) => !e.def.locked && this.onEditScreen(e));
     if (!entity) {
       this.editDrag = { kind: 'marquee', from: screen, to: screen, add: ev.shiftKey };
       return;
@@ -4757,7 +4790,7 @@ export class Game {
         if (!d.add) this.options.onPick?.(null, false);
       } else {
         const covered = this.entities.filter((e) => {
-          if (e.def.locked || !this.scene.objects.includes(e.def)) return false;
+          if (e.def.locked || !this.scene.objects.includes(e.def) || !this.onEditScreen(e)) return false;
           const a = this.inSpaceOf(e, d.from);
           const b = this.inSpaceOf(e, d.to);
           const box = this.boxOf(e);

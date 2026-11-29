@@ -283,6 +283,11 @@ export interface GameObject {
   rotation?: number;
   /** Editor only: the object cannot be picked or moved by clicking in the scene, like a background that should stay put. */
   locked?: boolean;
+  /**
+   * The screen over the game this object belongs to (gap 9 of Night Survivors), such as "levelup": hidden until
+   * the action openScreen shows that screen, and in the editor drawn only while that screen is being edited.
+   */
+  screen?: string;
   /** 1 is solid, 0 invisible. */
   opacity?: number;
   /**

@@ -126,6 +126,15 @@ export function App({ saved }: { saved: GameProject | null }) {
     paint: (brush) => setView((v) => (brush === null ? { ...v, tool: 'select' } : { ...v, tool: 'paint', brush })),
   };
   // The paint tool only paints a selected tile map; with anything else selected it is put down.
+  // The screens over the game of this scene (gap 9); picking an object of one shows that screen on the canvas.
+  const screens = [...new Set(scene.objects.map((o) => o.screen).filter((s): s is string => Boolean(s)))];
+  const pickedScreen = selected.length === 1 ? scene.objects.find((o) => o.id === selected[0])?.screen ?? '' : null;
+  useEffect(() => {
+    if (pickedScreen !== null && pickedScreen !== (view.screen ?? '')) setView((v) => ({ ...v, screen: pickedScreen }));
+  }, [pickedScreen]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (view.screen && !screens.includes(view.screen)) setView((v) => ({ ...v, screen: '' }));
+  }, [scene.id, screens.join('|')]); // eslint-disable-line react-hooks/exhaustive-deps
   const paintable = selected.length === 1 && scene.objects.some((o) => o.id === selected[0] && o.visual.kind === 'tiles');
   useEffect(() => {
     if (!paintable && view.tool === 'paint') setView((v) => ({ ...v, tool: 'select' }));
@@ -361,6 +370,16 @@ export function App({ saved }: { saved: GameProject | null }) {
               <button type="button" className="chip" title="کل دنیای این صحنه را نشان بده" onClick={() => game.current?.fitWorld()}>کل دنیا</button>
               <button type="button" className="chip" title="همان اندازه‌ای که بازیکن می‌بیند" disabled={view.zoom === 1} onClick={() => setView({ ...view, zoom: 1 })}>اندازه‌ی گوشی</button>
             </div>
+            {screens.length > 0 && (
+              // Screens over the game (gap 9): one at a time on the canvas, so they do not pile up on the game.
+              <label className="grid-pick">
+                صفحه
+                <select aria-label="صفحه‌ی روی بازی" data-edit-screen value={view.screen ?? ''} onChange={(e) => setView({ ...view, screen: e.target.value })}>
+                  <option value="">خود بازی</option>
+                  {screens.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </label>
+            )}
             <label className="grid-pick">
               شبکه
               <select aria-label="شبکه" value={view.grid} onChange={(e) => setView({ ...view, grid: Number(e.target.value) })}>

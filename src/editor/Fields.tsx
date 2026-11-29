@@ -382,6 +382,13 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             if (!options.some((o) => o.value === v)) options.unshift({ value: String(v ?? ''), label: 'انتخاب کن…' });
             return <Select {...common} value={String(v ?? '')} options={options} onChange={set} />;
           }
+          case 'screen': {
+            // The screens over the game that objects of this scene belong to (gap 9).
+            const screens = [...new Set(scene.objects.map((o) => o.screen).filter((x): x is string => Boolean(x)))];
+            const options = screens.map((s) => ({ value: s, label: s }));
+            if (!options.some((o) => o.value === v)) options.unshift({ value: String(v ?? ''), label: v ? String(v) : 'هنوز صفحه‌ای نیست' });
+            return <Select {...common} value={String(v ?? '')} options={options} onChange={set} />;
+          }
           case 'behaviorType': {
             // Every behavior there is, by its Persian name (gap 1); the custom ones are changed through their own values.
             const options = [...behaviorBlocks.values()].filter((b) => b.type !== 'custom').map((b) => ({ value: b.type, label: b.editor.title }));

@@ -3535,6 +3535,57 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
+// ── 13g6. Lab 42: screens over the game (gap 9) ──
+{
+  const box = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 200, height: 120, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab42', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortytwo', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: [{ name: 'closed', initial: 0, saved: false }],
+    textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0, prefabs: [],
+      objects: [
+        box('mover', 0, 1000, { behaviors: [{ type: 'mover', vx: 100, vy: 0, speedVariable: '', atEdge: 'nothing' }] }),
+        box('panel', 160, 300, { fixed: true, screen: 'shop', width: 400, height: 500 }),
+        box('closer', 260, 600, { fixed: true, screen: 'shop', tags: ['closer'] }),
+      ],
+      rules: [
+        { id: 'open', when: { type: 'after', seconds: 0.5 }, condition: null, then: [{ type: 'openScreen', screen: 'shop', pause: true }] },
+        { id: 'close', when: { type: 'tapObject', target: { by: 'tag', tag: 'closer' } }, condition: null, then: [{ type: 'closeScreen', screen: 'shop' }, { type: 'setVariable', name: 'closed', op: 'add', amount: 1 }] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+  });
+  const look = (frames) => page.evaluate((n) => {
+    const g = window.__game;
+    for (let i = 0; i < n; i++) g.advance(1 / 60);
+    const one = (id) => g.entities.find((e) => e.def.id === id);
+    return { panel: one('panel').visible, closer: one('closer').visible, paused: g.paused, x: Math.round(one('mover').x), closed: g.variables.get('closed') };
+  }, frames);
+  const before = await look(6);
+  const opened = await look(40);
+  const still = await look(30);
+  await page.mouse.click(...(await toPage(page, 360, 660)));
+  const after = await look(10);
+  const s = JSON.stringify({ before, opened, still, after });
+  check('screens: a screen\'s objects wait hidden until it opens', !before.panel && !before.closer && !before.paused, s);
+  check('screens: opened, they show and the game behind stops', opened.panel && opened.closer && opened.paused && still.x === opened.x, s);
+  check('screens: a tap on one of them closes it, and the game goes on', after.closed === 1 && !after.panel && !after.paused && after.x > still.x, s);
+  check('lab 42: no errors in the page', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

@@ -141,6 +141,9 @@ touched; the one tapped). Otherwise `{ "by": "id", "id": "..." }` or `{ "by": "t
 Values by number: a part of a name may be a number (`lvl.1`, `lvl.2`), and a name `lvl[pick]` (in `setVariable.name`, a
 condition's `name`, `{ variable }`, list actions' `into`, and formulas) is `lvl.3` when pick is 3. Lists: `listSet` (`list`,
 `at`, `value` or `text`), `listShuffle` (`list`); loops: `repeat` (`times`, `into`, `name` of a function).
+Screens over the game: an object's `screen` (e.g. `"levelup"`) keeps it hidden until `openScreen` (`screen`, `pause`)
+shows every object of that screen (pausing the game if asked; taps still act); `closeScreen` (`screen`) hides them and
+lets the game go on. Use it for level-up choices, shops and inventories during play.
 `setBehavior` (`target`, `behavior`: a behavior type, `setting`: one of its number or yes/no fields, `op`: set/add/multiply,
 `amount`) changes a behavior's setting on those objects only (their own copy), e.g. a hero's `steer.speed` after an upgrade.
 The triggers `every` and `eachEvery` take an amount for `seconds` too (worked out again each step; in `eachEvery`,

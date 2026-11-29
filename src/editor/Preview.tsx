@@ -111,7 +111,7 @@ export function Preview(props: Props) {
   useEffect(() => {
     if (ready) gameRef.current?.setView(view);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.zoom, view.tool, view.grid, view.brush, ready]);
+  }, [view.zoom, view.tool, view.grid, view.brush, view.screen, ready]);
 
   return <div ref={mountRef} className="phone-screen" />;
 }

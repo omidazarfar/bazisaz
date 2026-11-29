@@ -2235,6 +2235,33 @@ check('puzzle: the board is shuffled', board(lv[1]) !== board(lv[0]));
   check('values by number: such a rule has nothing that stops the game', problems.length === 0, problems.join(' | '));
 }
 
+// ── Screens over the game (gap 9 of Night Survivors) ───────────────────────
+{
+  await freshGame();
+  await page.evaluate(() => {
+    const p = window.__editor.getState().project;
+    const box = (id, x, screen) => ({ id, name: id, x, y: 400, width: 200, height: 120, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], fixed: true, ...(screen ? { screen } : {}) });
+    const scenes = p.scenes.map((s, i) => (i ? s : { ...s, objects: [...s.objects, box('hero', 100), box('card', 300, 'levelup')] }));
+    window.__editor.open({ ...p, scenes });
+  });
+  await sleep(300);
+  const drawn = () => page.evaluate(() => Object.fromEntries(window.__game.entities.filter((e) => ['hero', 'card'].includes(e.def.id)).map((e) => [e.def.id, e.view.visible])));
+  const onGame = await drawn();
+  const picker = await page.$('select[data-edit-screen]');
+  check('screens: the editor offers the screens over the game, and draws only the game itself to start with', Boolean(picker) && onGame.hero === true && onGame.card === false, JSON.stringify(onGame));
+  await page.select('select[data-edit-screen]', 'levelup');
+  await sleep(200);
+  const onScreen = await drawn();
+  check('screens: with a screen chosen, only its objects are drawn', onScreen.hero === false && onScreen.card === true, JSON.stringify(onScreen));
+  await page.select('select[data-edit-screen]', '');
+  await sleep(150);
+  await click('قانون‌ها', '.tabs');
+  const ruleId = await newRule('start');
+  await addAction(ruleId, 'openScreen');
+  const action = (await scene()).rules.find((r) => r.id === ruleId).then[0];
+  check('screens: "open a screen over the game" starts on the scene\'s screen, pausing the game', action.type === 'openScreen' && action.screen === 'levelup' && action.pause === true, JSON.stringify(action));
+}
+
 // ── Narrow screen ──────────────────────────────────────────────────────────
 await page.setViewport({ width: 390, height: 844 });
 await sleep(300);
