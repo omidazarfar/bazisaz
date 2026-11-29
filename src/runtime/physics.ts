@@ -107,7 +107,7 @@ interface Rec<T> {
   still: number;
   /**
    * A moving thing where it was before the last step and where that step left it, in the game's terms. Between
-   * steps it is shown part of the way from one to the other, so it glides even when a frame is not a whole number of steps.
+   * steps it is shown carried on the same way, so it glides even when a frame is not a whole number of steps.
    */
   before: { x: number; y: number; angle: number } | null;
   after: { x: number; y: number; angle: number } | null;
@@ -196,8 +196,9 @@ export class Physics<T extends Thing> {
 
   /**
    * Moves the world on by `dt`, in steps of exactly FIXED_STEP (none, one or several), then shows each moving
-   * thing between where the last step found and left it, by how much of a step is left over. `things` are all
-   * the game's objects; new ones are given bodies and the bodies of removed ones are taken away.
+   * thing where it is after the last step, carried on at its speed for the time left over (none at a steady 60
+   * frames a second, so then it is exactly where the world has it). `things` are all the game's objects; new
+   * ones are given bodies and the bodies of removed ones are taken away.
    */
   step(things: T[], dt: number, gravity: number): void {
     // New things have bodies at once, so a rule can set one going in the frame it appears, even a frame too short for a step.
@@ -213,15 +214,16 @@ export class Physics<T extends Thing> {
       this.left -= FIXED_STEP;
       this.stepOnce(things, FIXED_STEP, gravity);
     }
-    const part = Math.min(1, Math.max(0, this.left / FIXED_STEP));
+    const ahead = Math.max(0, this.left) / FIXED_STEP;
     for (const rec of this.recs.values()) {
       const { thing: t, before: a, after: b } = rec;
       if (!a || !b || rec.held || rec.ready || !t.alive) continue;
       // Moved by something else since the step (a rule, a jump): left where that put it, for the next step to take.
       if (Math.abs(t.x - rec.x) > 0.01 || Math.abs(t.y - rec.y) > 0.01 || Math.abs(t.angle - rec.angle) > 1e-4) continue;
-      t.x = rec.x = a.x + (b.x - a.x) * part;
-      t.y = rec.y = a.y + (b.y - a.y) * part;
-      t.angle = rec.angle = a.angle + (b.angle - a.angle) * part;
+      // The way the last step went, carried on for the part of a step left over.
+      t.x = rec.x = b.x + (b.x - a.x) * ahead;
+      t.y = rec.y = b.y + (b.y - a.y) * ahead;
+      t.angle = rec.angle = b.angle + (b.angle - a.angle) * ahead;
     }
   }
 
