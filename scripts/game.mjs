@@ -118,7 +118,7 @@ async function cmdCheck() {
     process.exit(1);
   }
   if (result.warnings.length) {
-    console.log('It runs. The editor warns (in Persian, as the owner sees it):');
+    console.log('It runs. The editor warns (the owner sees the same in Persian):');
     for (const w of result.warnings) console.log(`  - [${w.scene}] ${w.text}`);
   } else console.log('It runs, and the editor has no warnings.');
 }

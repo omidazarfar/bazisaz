@@ -20,15 +20,21 @@ export type { EffectKind, EffectPlace, VisualEffect } from './effects';
 /** 3: `lists` (Phase 4). See src/format/migrate.ts for how older projects are brought up to date. */
 export const FORMAT_VERSION = 3;
 
+/** A whole game, one JSON file: its settings, its pictures and sounds, its values, its scenes and the scene it opens with. */
 export interface GameProject {
+  /** Always 3 (FORMAT_VERSION) for a new game; a file of an older format is brought up to date when it is opened. */
   formatVersion: typeof FORMAT_VERSION;
+  /** Its name, screen shape and size, background colour and font. */
   meta: GameMeta;
+  /** What Android needs to know: the package id and versions. */
   app: AppSettings;
+  /** AdMob settings; leave ads off unless asked. */
   ads: AdSettings;
   /** Whether the built-in sound effects play. */
   sound: boolean;
   /** Images and sounds used by the game, keyed by asset id. */
   assets: Record<string, Asset>;
+  /** The game's number values (score, lives…), shared by every scene. */
   variables: Variable[];
   /** Named text shared by scenes; shown with {name}, like a score. */
   textVariables?: { name: string; initial: string; saved: boolean }[];
@@ -36,11 +42,13 @@ export interface GameProject {
   lists: ListVariable[];
   /** Behaviors the user made from rules (item 3 of the 2026-11-27 roadmap), usable on objects of any scene. */
   customBehaviors?: CustomBehavior[];
+  /** Levels and screens, in order (nextScene goes from one to the next). */
   scenes: Scene[];
   /** Id of the scene the game opens with. */
   startScene: string;
 }
 
+/** The game's name, screen shape (portrait or landscape), design size, background colour and font. */
 export interface GameMeta {
   /** Name shown to the player and used as the app name on export. */
   name: string;
@@ -84,6 +92,7 @@ export interface AdSettings {
 
 export type Asset = ImageAsset | SoundAsset;
 
+/** A picture the game uses, kept under its asset id in `assets`. */
 export interface ImageAsset {
   type: 'image';
   /** A URL or a data: URL. */
@@ -149,6 +158,7 @@ export const VALUE_NAME = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)*$/;
 /** The groups a name with parts is in: "player.stats.hp" is in "player" and "player.stats". */
 export const nameGroups = (name: string): string[] => name.split('.').slice(0, -1).map((_, i, parts) => parts.slice(0, i + 1).join('.'));
 
+/** One of the game's number values, such as score or lives. {name} in a text shows it; rules read and change it. */
 export interface Variable {
   /** See VALUE_NAME. */
   name: string;
@@ -168,6 +178,7 @@ export interface ItemLook {
   asset: string;
 }
 
+/** A level or a screen of the game (title, play, game over): its world's size, look, gravity and music; its objects, its prefabs and its rules. */
 export interface Scene {
   id: string;
   name: string;
@@ -245,6 +256,7 @@ export type Look = (typeof LOOKS)[number];
 export const BUILTIN_MUSIC = ['music:happy', 'music:adventure', 'music:calm', 'music:tense', 'music:mystery', 'music:dungeon', 'music:orbit', 'music:forest'] as const;
 export const isBuiltinMusic = (id: string | null | undefined): boolean => (BUILTIN_MUSIC as readonly string[]).includes(id ?? '');
 
+/** A thing in a scene, or a prefab to copy during play: where it is, its size, how it looks (`visual`), the groups it belongs to (`tags`) and what it does by itself (`behaviors`). Its id is unique in the whole project. */
 export interface GameObject {
   id: string;
   /** Label shown in the editor's object list. Never shown to players. */
@@ -326,6 +338,11 @@ export interface GameObject {
   behaviors: Behavior[];
 }
 
+/**
+ * Ground drawn as a hilly surface across the object's box: `heights` are how far down the surface is at evenly spaced points.
+ * @example
+ * {"kind":"terrain","color":"#5d8c3a","heights":[0.3,0.2,0.4,0.25]}
+ */
 export interface TerrainVisual {
   kind: 'terrain';
   color: string;
@@ -338,6 +355,10 @@ export type Visual = TerrainVisual | RectVisual | EllipseVisual | ImageVisual | 
  * A box the player types into (item 6 of the 2026-11-27 roadmap): a name, an answer, a code. What is typed goes into
  * a text value as it is typed; Persian runs right to left on its own. The trigger "the player confirms what they
  * typed" fires on Enter (or the phone keyboard's go button).
+ */
+/**
+ * @example
+ * {"kind":"input","variable":"playerName","placeholder":"Your name","size":40,"color":"#000000","background":"#ffffff","maxLength":12}
  */
 export interface InputVisual {
   kind: 'input';
@@ -358,6 +379,10 @@ export interface InputVisual {
  * the places in the order they were picked up. Laid out across the object if
  * it is wider than tall, otherwise down it. Tapping a thing fires `useItem`.
  */
+/**
+ * @example
+ * {"kind":"bag","slots":4}
+ */
 export interface BagVisual {
   kind: 'bag';
   /** How many places it has; things beyond them wait until one is free. */
@@ -369,6 +394,10 @@ export interface BagVisual {
  * block during play; side-by-side cells of one kind are joined into one long
  * block so that a big level stays light on a weak phone. The object's width
  * and height are the grid's: columns × cell and rows × cell.
+ */
+/**
+ * @example
+ * {"kind":"tiles","cell":64,"rows":["....","#..#","####"],"kinds":{"#":{"name":"Ground","color":"#6d4c41","tags":["ground"],"style":"grass"}}}
  */
 export interface TilesVisual {
   kind: 'tiles';
@@ -411,6 +440,10 @@ export interface TileKind {
 export const EMPTY_TILE = '.';
 
 /** A bar that fills in proportion to a variable, such as health or progress. The object's size is the full bar. */
+/**
+ * @example
+ * {"kind":"bar","variable":"lives","max":3,"color":"#43a047","back":"#1b3a4b"}
+ */
 export interface BarVisual {
   kind: 'bar';
   variable: string;
@@ -423,6 +456,11 @@ export interface BarVisual {
   back: string;
 }
 
+/**
+ * A box in a colour, with round corners (`radius`), shading and an outline if wanted.
+ * @example
+ * {"kind":"rect","color":"#43a047","radius":12,"shade":true}
+ */
 export interface RectVisual {
   kind: 'rect';
   color: string;
@@ -433,6 +471,11 @@ export interface RectVisual {
   outline?: string | null;
 }
 
+/**
+ * An ellipse in a colour (a circle in a square box).
+ * @example
+ * {"kind":"ellipse","color":"#ffd54a","outline":"#b8860b"}
+ */
 export interface EllipseVisual {
   kind: 'ellipse';
   color: string;
@@ -440,6 +483,11 @@ export interface EllipseVisual {
   outline?: string | null;
 }
 
+/**
+ * A picture (an image asset), animated if wanted: frames in turn, and poses for moving, being in the air and being hurt.
+ * @example
+ * {"kind":"image","asset":"hero","flip":true}
+ */
 export interface ImageVisual {
   kind: 'image';
   /** Key into GameProject.assets. */
@@ -473,6 +521,11 @@ export interface ImageVisual {
   slice?: { left: number; top: number; right: number; bottom: number };
 }
 
+/**
+ * Words on the screen; {name} in them shows a value as the game runs. The object's x is the start, middle or end of the letters by `align`; its y their top. Its width and height are 0.
+ * @example
+ * {"kind":"text","text":"Score {score}","color":"#ffffff","size":48,"align":"center","outline":"#000000"}
+ */
 export interface TextVisual {
   kind: 'text';
   /** May contain {variable} names, replaced with their values while the game runs. */
@@ -500,6 +553,7 @@ export interface TextVisual {
  * (Real physics, joints and bodies ignore it: they are what the object is.)
  */
 export interface StateGate {
+  /** Works only while the object's own value `state` is one of these numbers; absent: always. */
   onlyIn?: number[];
 }
 
@@ -685,6 +739,10 @@ export interface FieldBehavior {
  * spring: they are pulled back to the distance they started at, with a bounce.
  * weld: they stay stuck together as one.
  */
+/**
+ * @example
+ * {"type":"joint","kind":"hinge","targetTag":"anchor","at":"self","motor":0}
+ */
 export interface JointBehavior {
   type: 'joint';
   /**
@@ -723,6 +781,10 @@ export interface JointBehavior {
 }
 
 /** Gives the object weight and makes it stop at objects of one group. */
+/**
+ * @example
+ * {"type":"body","gravity":true,"solidTag":"ground","bounce":0,"edges":"none","oneWay":false}
+ */
 export interface BodyBehavior {
   type: 'body';
   /** Whether the scene's gravity pulls it down. */
@@ -755,6 +817,10 @@ export interface BodyBehavior {
 }
 
 /** Jumps. Needs a body, or it would never come down. */
+/**
+ * @example
+ * {"type":"jumper","jumpSpeed":1100,"maxJumps":2,"on":"tap","buttonTag":"","variable":true}
+ */
 export interface JumperBehavior {
   type: 'jumper';
   jumpSpeed: number;
@@ -768,6 +834,10 @@ export interface JumperBehavior {
 }
 
 /** Moves left and right. */
+/**
+ * @example
+ * {"type":"walker","speed":320,"control":"buttons","leftTag":"leftButton","rightTag":"rightButton","ease":0}
+ */
 export interface WalkerBehavior {
   type: 'walker';
   speed: number;
@@ -787,6 +857,10 @@ export interface FollowFingerBehavior {
 }
 
 /** Moves at a steady speed, like a bullet, a falling item or scrolling scenery. */
+/**
+ * @example
+ * {"type":"mover","vx":0,"vy":400,"speedVariable":"","atEdge":"remove"}
+ */
 export interface MoverBehavior {
   type: 'mover';
   /** Pixels per second; negative is left or up. */
@@ -807,6 +881,10 @@ export interface PatrolBehavior {
 }
 
 /** Moves toward the nearest object of a group. */
+/**
+ * @example
+ * {"type":"chase","targetTag":"player","speed":150,"spread":40}
+ */
 export interface ChaseBehavior {
   type: 'chase';
   /** Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. */
@@ -831,6 +909,10 @@ export interface ChaseBehavior {
 }
 
 /** Moves in any direction under the player's control, for games seen from above. With a body, walls stop it. */
+/**
+ * @example
+ * {"type":"steer","speed":320,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":true}
+ */
 export interface SteerBehavior {
   type: 'steer';
   speed: number;
@@ -857,6 +939,10 @@ export interface SteerBehavior {
  * dash: a quick burst the way it faces, on a button of `dashTag` (or Shift or X).
  * climbTag: climbs objects of this group (ladders, vines) with up and down (the jump button and `poundTag`'s button, or the arrows).
  * pound: in the air, a button of `poundTag` (or the down arrow) drives it straight down hard; the landing shakes the ground.
+ */
+/**
+ * @example
+ * {"type":"moves","wallJump":true,"dash":true,"dashTag":"dashButton","climbTag":"ladder","pound":false,"poundTag":""}
  */
 export interface MovesBehavior {
   type: 'moves';
@@ -896,6 +982,10 @@ export interface AnimateBehavior {
 }
 
 /** Turns toward the nearest object of a group as it flies, like a homing missile, keeping its speed. Picture pointing up. */
+/**
+ * @example
+ * {"type":"homing","targetTag":"enemy","turn":180}
+ */
 export interface HomingBehavior {
   type: 'homing';
   targetTag: string;
@@ -904,6 +994,10 @@ export interface HomingBehavior {
 }
 
 /** Travels from one marker object to the next: every object of a group, in the order of their names. */
+/**
+ * @example
+ * {"type":"route","tag":"waypoint","speed":200,"end":"loop"}
+ */
 export interface RouteBehavior {
   type: 'route';
   tag: string;
@@ -1018,6 +1112,10 @@ export interface WaveBehavior {
 }
 
 /** Stays stuck to the nearest object of a group, at a fixed offset: a health bar, a hat, a weapon. */
+/**
+ * @example
+ * {"type":"attach","targetTag":"player","offsetX":0,"offsetY":-40}
+ */
 export interface AttachBehavior {
   type: 'attach';
   targetTag: string;
@@ -1055,7 +1153,7 @@ export const ruleActions = (rule: Rule | SubRule): Action[] =>
 
 /** Every condition of a rule and of its sub-rules. */
 export const ruleConditions = (rule: Rule | SubRule): Condition[] =>
-  ruleTree(rule).flatMap((r) => [r.condition, ...(r.also ?? [])].filter((c): c is Condition => c !== null));
+  ruleTree(rule).flatMap((r) => [r.condition, ...(r.also ?? [])].filter((c): c is Condition => c !== null && c !== undefined));
 
 /**
  * The rule with each list of actions (`then`, `otherwise`) of it and of its sub-rules, at every depth, changed
@@ -1135,15 +1233,23 @@ export interface Spot {
 }
 
 export type Trigger =
+  /** Fires once, the moment the scene starts. */
   | { type: 'start' }
+  /** Fires each time the player taps the screen, anywhere but on an on-screen button. */
   | { type: 'tap' }
+  /** Fires each time the player taps an object of `target`, like a button. That object is "first". */
   | { type: 'tapObject'; target: Ref }
   /**
    * Fires once when an object of `a` starts touching an object of `b`. With
    * `from`, only a touch from that side counts: "above" is `a` coming down
    * onto `b`'s top (jumping on an enemy); "side" is any other touch.
    */
+  /**
+   * @example
+   * {"type":"touch","a":{"by":"tag","tag":"player"},"b":{"by":"tag","tag":"coin"}}
+   */
   | { type: 'touch'; a: Ref; b: Ref; from?: 'above' | 'side' }
+  /** Fires again and again, every `seconds`. An Amount, worked out again each time: a cooldown that upgrades make shorter. */
   | { type: 'every'; seconds: Amount }
   /** Fires once, `seconds` after the scene starts. */
   | { type: 'after'; seconds: number }
@@ -1151,6 +1257,7 @@ export type Trigger =
   | { type: 'offscreen'; target: Ref }
   /** Fires at the moment the comparison becomes true. */
   | { type: 'textEquals'; name: string; text: string }
+  /** Fires at the moment one of the game's number values comes to pass the test, such as the score reaching 10. */
   | { type: 'variable'; name: string; op: Comparison; value: number }
   /** Fires when a finger slides across the screen in a direction. */
   | { type: 'swipe'; direction: 'left' | 'right' | 'up' | 'down' }
@@ -1172,11 +1279,19 @@ export type Trigger =
    * object in the line; that object is "first". With an empty `name`, being
    * side by side is enough.
    */
+  /**
+   * @example
+   * {"type":"line","target":{"by":"tag","tag":"gem"},"name":"kind","length":3,"diagonal":false}
+   */
   | { type: 'line'; target: Ref; name: string; length: number; diagonal: boolean }
   /**
    * Fires once when an object of `a` comes within `distance` of an object of
    * `b`, centre to centre; with `leave`, when it goes farther away than that
    * instead. `a`'s object is "first", `b`'s "second".
+   */
+  /**
+   * @example
+   * {"type":"near","a":{"by":"tag","tag":"enemy"},"b":{"by":"tag","tag":"player"},"distance":250}
    */
   | { type: 'near'; a: Ref; b: Ref; distance: number; leave?: boolean }
   /** Every `seconds`, for each object of a group on its own clock, counted from when that object appeared. That object is "first". */
@@ -1185,6 +1300,10 @@ export type Trigger =
    * Fires when an object with physics crashes into another at `speed` pixels
    * per second or more, measured head-on. A gentle touch, or resting on it,
    * does not count. `a`'s object is "first", `b`'s "second".
+   */
+  /**
+   * @example
+   * {"type":"hit","a":{"by":"tag","tag":"enemy"},"b":{"by":"tag","tag":"ground"},"speed":600}
    */
   | { type: 'hit'; a: Ref; b: Ref; speed: number }
   /**
@@ -1209,7 +1328,21 @@ export type Trigger =
   | { type: 'useItemOn'; item: string; target: Ref }
   | MoreTriggers[keyof MoreTriggers];
 
+/**
+ * A test that decides whether a rule runs: one of the game's values (`name` `op` `value`), one of an object's own values (with `of`), whether an object is touching a group (`touching`), or a yes/no question of the game's own (`check`, a rule with the trigger `asked`).
+ * @example A game value
+ * {"name":"lives","op":">","value":0}
+ * @example An object's own value (here: the object the trigger was about)
+ * {"name":"open","op":"==","value":1,"of":"first"}
+ * @example Touching a group right now
+ * {"name":"","op":"==","value":1,"of":{"by":"tag","tag":"player"},"touching":"enemy"}
+ * @example Not touching (answer false)
+ * {"name":"","op":"==","value":1,"of":{"by":"tag","tag":"player"},"touching":"ground","answer":false}
+ * @example A question (a rule "asked" with that name answers it)
+ * {"name":"","op":"==","value":1,"check":"alive"}
+ */
 export interface Condition {
+  /** The value tested: one of the game's values, or with `of` one of the object's own values. Unused ("") with `check` or `touching`. */
   name: string;
   op: Comparison;
   /** A number, another variable, or a random number rolled each time. */
@@ -1228,6 +1361,7 @@ export interface Condition {
    * (gap 8 of Night Survivors): "while an enemy touches the player". `name`, `op` and `value` are then not used.
    */
   touching?: string;
+  /** The numbers given to the question's inputs (in1–in3 of its rule `asked`), with `check`. */
   a1?: Amount;
   a2?: Amount;
   a3?: Amount;
@@ -1243,15 +1377,47 @@ export type Target = 'first' | 'second' | Ref;
 /** A fixed number, the current value of a variable, or a whole number picked at random between two limits. */
 /** A number, a variable's value, a random whole number in a range, or how many objects of a group there are right now. */
 export type Amount =
+  /**
+   * A fixed number.
+   * @example
+   * 5
+   */
   | number
+  /**
+   * The value one of the game's number values has now.
+   * @example
+   * {"variable":"score"}
+   */
   | { variable: string }
+  /**
+   * A whole number picked at random between the two limits (both may come), each time it is used.
+   * @example
+   * {"random":[1,6]}
+   */
   | { random: [number, number] }
+  /**
+   * How many objects of a group there are right now; with `where`, only those whose own value passes the test.
+   * @example
+   * {"count":"enemy"}
+   */
   | { count: string; where?: ValueCheck }
   /** One of an object's own values. */
+  /**
+   * @example
+   * {"value":"open","of":"first"}
+   */
   | { value: string; of: Target }
   /** How far the phone is tilted (item 6), from -1 to 1: to the left and right (x), or toward and away (y). */
+  /**
+   * @example
+   * {"sensor":"tiltX"}
+   */
   | { sensor: 'tiltX' | 'tiltY' }
-  /** Worked out from values, e.g. "(6 + 3 * up.wand) * might" (src/runtime/formula.ts says what it may hold). */
+  /** Worked out from values, e.g. "(6 + 3 * up.wand) * might": the names of the game's values, `first.`/`second.`/`self.` values of the rule's objects, numbers, + - * / %, comparisons (1 or 0) and functions such as min, max, round and random (src/runtime/formula.ts). */
+  /**
+   * @example
+   * {"formula":"score * 2 + lives"}
+   */
   | { formula: string };
 
 /** Where something is created: on an object, or where the screen was last touched. */
@@ -1259,7 +1425,7 @@ export type Amount =
 export type Place = Target | 'tap' | 'offscreen';
 
 export type Action =
-  /** set, add, subtract, multiply or divide; "max" keeps the larger of the old value and the amount (a best score). Dividing by zero changes nothing. */
+  /** Changes one of the game's number values: set, add, subtract, multiply or divide; "max" keeps the larger of the old value and the amount (a best score). Dividing by zero changes nothing. */
   | { type: 'setVariable'; name: string; op: 'set' | 'add' | 'subtract' | 'max' | 'multiply' | 'divide'; amount: Amount }
   /** Paints a shape or text in another colour, or tints a picture. */
   | { type: 'setColor'; target: Target; color: string }
@@ -1267,6 +1433,11 @@ export type Action =
   | { type: 'setImage'; target: Target; asset: string }
   /** Changes what a text says; {variable} names work as in the editor. */
   | { type: 'setTextVariable'; name: string; text: string }
+  /**
+   * Changes what a text object says; {name} in it shows a value.
+   * @example
+   * {"type":"setText","target":{"by":"id","id":"scoreText"},"text":"Best {best}"}
+   */
   | { type: 'setText'; target: Target; text: string }
   /** Changes an object's size, and so the room it takes up, keeping its middle where it is. */
   | { type: 'resize'; target: Target; width: Amount; height: Amount }
@@ -1284,12 +1455,20 @@ export type Action =
   | { type: 'zoom'; amount: number; seconds: number }
   /** Puts every variable that is not saved back to its starting value. */
   | { type: 'resetVariables' }
+  /**
+   * Removes objects from the game for good: a coin picked up, a shot that hit.
+   * @example
+   * {"type":"destroy","target":"second"}
+   */
   | { type: 'destroy'; target: Target }
   /** Creates a prefab at the position of another object. */
   /** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot. */
   | { type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount; limit?: number }
+  /** Shows objects that were hidden; they touch things again. */
   | { type: 'show'; target: Target }
+  /** Hides objects; a hidden object touches nothing until it is shown. */
   | { type: 'hide'; target: Target }
+  /** Puts an object at a point at once: the x and y of its top-left corner (of its anchor, for text), as the object's own x and y are given. */
   | { type: 'moveTo'; target: Target; x: Amount; y: Amount }
   /** Moves an object by a distance from where it is now. */
   | { type: 'moveBy'; target: Target; dx: Amount; dy: Amount }
@@ -1309,6 +1488,7 @@ export type Action =
   | { type: 'setPhysics'; target: Target; kind: 'moving' | 'still' }
   /** Throws every object with physics within `radius` of a place away from it, harder the closer it is, like a bomb. */
   | { type: 'blast'; at: Target; strength: number; radius: number }
+  /** Makes objects with the jumper behavior jump now, at their jump speed, whether on the ground or not. */
   | { type: 'jump'; target: Target }
   /**
    * With `arriveAt`, a door into a room: in the new scene, the objects of group
@@ -1320,6 +1500,7 @@ export type Action =
   | { type: 'nextScene' }
   /** Sends a message to the rules of the scene that wait for it (trigger `message`). */
   | { type: 'send'; name: string }
+  /** Starts this scene again from the beginning. The game's values keep what they have (resetVariables puts them back). */
   | { type: 'restartScene' }
   /** `sound` is one of the built-in SOUND_NAMES or the id of a sound asset. */
   | { type: 'playSound'; sound: string; volume?: number }
@@ -1332,6 +1513,10 @@ export type Action =
    * Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right).
    * spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the
    * nearest object of `aimTag`. The prefab's picture should point up; it is turned to fly the way it goes.
+   */
+  /**
+   * @example
+   * {"type":"shoot","from":{"by":"id","id":"player"},"prefab":"bullet","pattern":"spread","count":3,"direction":-90,"spread":40,"speed":700,"aimTag":""}
    */
   | { type: 'shoot'; from: Target; prefab: string; pattern: 'single' | 'spread' | 'ring' | 'aimed'; count: Amount; direction: Amount; spread: Amount; speed: Amount; aimTag: string }
   /** The view jumps in a little closer and settles back, for the weight of a big hit. `amount` 1.1 is 10% closer. */
@@ -1372,6 +1557,7 @@ export type Action =
   | { type: 'achieve'; name: string }
   /** Puts a variable's value on the device's list of best scores. Variables named top1, top2 and top3 show the list. */
   | { type: 'recordScore'; variable: string }
+  /** Lets the game go on after `pause`. */
   | { type: 'resume' }
   /** Offers a rewarded ad; the "reward" trigger fires if the player watches it through. */
   | { type: 'showRewardedAd' }
@@ -1406,11 +1592,19 @@ export type Action =
    * one. If anything moved, a new piece made from `prefab` appears on a free
    * cell. This is the move of the game 2048.
    */
+  /**
+   * @example
+   * {"type":"slideAll","target":{"by":"tag","tag":"tile"},"direction":"left","boardTag":"board","mergeBy":"level","prefab":"bullet"}
+   */
   | { type: 'slideAll'; target: Ref; direction: 'left' | 'right' | 'up' | 'down'; boardTag: string; mergeBy: string; prefab: string }
   /**
    * Moves an object one cell over, unless an object of `blockTag` is in the way
    * or the cell is outside the world. An object of `pushTag` in the way is
    * pushed one cell on, if the cell beyond it is free.
+   */
+  /**
+   * @example
+   * {"type":"step","target":{"by":"id","id":"player"},"direction":"right","blockTag":"ground","pushTag":"enemy"}
    */
   | { type: 'step'; target: Target; direction: 'left' | 'right' | 'up' | 'down'; blockTag: string; pushTag: string }
   /** Shows a full-screen ad, if ads are on. */

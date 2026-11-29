@@ -2,6 +2,7 @@ import type { Field } from '../fields';
 import { firstRef, TARGET } from '../fields';
 import { amountText } from '../say';
 import { actionBlock } from '../types';
+import { namesHint } from '../../format/hints';
 // The behaviors' own descriptions: read only inside functions, once every block is loaded (the registry imports this file too).
 import { behaviorBlocks } from '../registry';
 
@@ -10,6 +11,7 @@ import { behaviorBlocks } from '../registry';
 // template keep theirs.
 declare module '../../format/types' {
   interface MoreActions {
+    /** Changes a number (or yes/no) setting of one of an object's behaviors during play, such as a hero's `steer` speed after an upgrade. Only those objects change: they get their own copy of their behaviors. */
     setBehavior: {
       type: 'setBehavior';
       target: Target;
@@ -54,9 +56,9 @@ export const setBehavior = actionBlock({
     const n = amountText(a.amount, who);
     return a.op === 'set' ? `${what} را برابر ${n} بگذار` : a.op === 'add' ? `${what} را ${n} تا زیاد کن` : `${what} را در ${n} ضرب کن`;
   },
-  check: (a, { say }) => {
-    if (!behaviorBlocks.has(a.behavior as never)) say(`changes behavior "${a.behavior}", which there is no such behavior.`);
-    else if (!behaviorNumberSettings(a.behavior).some((f) => f.key === a.setting)) say(`changes "${a.setting}" of behavior "${a.behavior}", which is not one of its number settings.`);
+  check: (a, { say, hint }) => {
+    if (!behaviorBlocks.has(a.behavior as never)) say(`changes behavior "${a.behavior}", which there is no such behavior.${hint('behavior', a.behavior)} Fix: use one of these types.`);
+    else if (!behaviorNumberSettings(a.behavior).some((f) => f.key === a.setting)) say(`changes "${a.setting}" of behavior "${a.behavior}", which is not one of its number settings.${namesHint('Its number settings', a.setting, behaviorNumberSettings(a.behavior).map((f) => f.key))} Fix: use one of these.`);
   },
   run: (game, a, context) => {
     const field = behaviorNumberSettings(a.behavior).find((f) => f.key === a.setting);

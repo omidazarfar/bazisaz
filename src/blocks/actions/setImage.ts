@@ -10,8 +10,8 @@ export const setImage = actionBlock({
     fields: [TARGET, { key: 'asset', label: 'عکس تازه', kind: 'image' }],
   },
   sentence: (a, { who }) => `عکس ${who(a.target)} را عوض کن`,
-  check: (a, { project, say }) => {
-    if (a.asset !== '' && project.assets[a.asset]?.type !== 'image') say(`shows missing image "${a.asset}".`);
+  check: (a, { project, say, hint }) => {
+    if (a.asset !== '' && project.assets[a.asset]?.type !== 'image') say(`shows missing image "${a.asset}".${hint('image', a.asset)} Fix: store a library picture or use one of these.`);
   },
   run: (game, action, context) => {
     if (game.project.assets[action.asset]?.type !== 'image') return;

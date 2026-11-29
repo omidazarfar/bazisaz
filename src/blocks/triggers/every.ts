@@ -11,7 +11,7 @@ export const every = triggerBlock({
   },
   sentence: (w) => `هر ${amountText(w.seconds)} ثانیه`,
   check: (w, { say }) => {
-    if (typeof w.seconds === 'number' && !(w.seconds > 0)) say('needs a time above zero.');
+    if (typeof w.seconds === 'number' && !(w.seconds > 0)) say('needs a time above zero. Fix: give it "seconds" above 0, e.g. 1.');
   },
   fired: (game, w, rule, { dt }) => {
     // A time from a value or formula (gap 5) is worked out again every step, so it can change as the game goes.

@@ -5,6 +5,7 @@
  * kind; a rule can change a setting during play. How each is drawn is in src/runtime/effects.ts; this file is plain
  * data so the format, the checks and the editor can read it.
  */
+import { namesHint } from './hints';
 
 /** Where in a scene an effect is: on everything the player sees, or on one layer of it. */
 export const EFFECT_PLACES = ['all', 'sky', 'world', 'screen'] as const;
@@ -90,20 +91,20 @@ export function settingOf(effect: VisualEffect, key: string): number | string | 
 /** Problems with a list of effects, for the checks. */
 export function effectProblems(effects: unknown, where: string): string[] {
   if (effects === undefined) return [];
-  if (!Array.isArray(effects)) return [`${where}: effects must be a list.`];
+  if (!Array.isArray(effects)) return [`${where}: effects must be a list. Fix: e.g. "effects": [{"kind": "glow"}].`];
   const problems: string[] = [];
   const seen = new Set<string>();
   for (const e of effects as VisualEffect[]) {
     if (!e || !(EFFECT_KINDS as string[]).includes(e.kind)) {
-      problems.push(`${where}: an effect of a kind Bazisaz does not have ("${String(e?.kind)}").`);
+      problems.push(`${where}: an effect of a kind Bazisaz does not have ("${String(e?.kind)}").${namesHint('The kinds', String(e?.kind), EFFECT_KINDS)} Fix: use one of these.`);
       continue;
     }
-    if (seen.has(e.kind)) problems.push(`${where}: the effect "${e.kind}" is there twice.`);
+    if (seen.has(e.kind)) problems.push(`${where}: the effect "${e.kind}" is there twice. Fix: keep one of each kind.`);
     seen.add(e.kind);
     const known = new Set(effectSettings(e.kind).map((s) => s.key));
     for (const [key, value] of Object.entries(e.settings ?? {})) {
-      if (!known.has(key)) problems.push(`${where}: the effect "${e.kind}" has no setting "${key}".`);
-      else if (typeof value !== 'number' && typeof value !== 'string') problems.push(`${where}: the setting "${key}" of "${e.kind}" must be a number or a colour.`);
+      if (!known.has(key)) problems.push(`${where}: the effect "${e.kind}" has no setting "${key}".${namesHint('Its settings', key, known)} Fix: use one of these.`);
+      else if (typeof value !== 'number' && typeof value !== 'string') problems.push(`${where}: the setting "${key}" of "${e.kind}" must be a number or a colour. Fix: e.g. 0.5 or "#ff0000".`);
     }
   }
   return problems;

@@ -2,10 +2,12 @@ import { EFFECT_KINDS, EFFECT_PLACE_LABEL, EFFECTS, effectSettings, type EffectK
 import { amountText } from '../say';
 import { fa, firstRef } from '../fields';
 import { actionBlock } from '../types';
+import { namesHint } from '../../format/hints';
 
 // Visual effects on anything (item 4 of the 2026-11-27 roadmap): see src/format/effects.ts and src/runtime/effects.ts.
 declare module '../../format/types' {
   interface MoreActions {
+    /** Changes a setting of a visual effect during play, on an object, a layer or the whole scene, at once or over `seconds`; the effect is put there if it was not. */
     setEffect: {
       type: 'setEffect';
       /** On an object (`target`), or on everything the player sees, or on one layer of the scene. */
@@ -54,8 +56,8 @@ export const setEffect = actionBlock({
     return `«${label}»ِ ${effect} را ${to} کن${a.seconds ? ` (نرم، در ${fa(a.seconds)} ثانیه)` : ''}`;
   },
   check: (a, { say, checkRef, needVariable }) => {
-    if (!(EFFECT_KINDS as string[]).includes(a.kind)) return say(`changes an effect of a kind Bazisaz does not have ("${a.kind}").`);
-    if (!effectSettings(a.kind).some((s) => s.key === a.setting)) say(`changes the setting "${a.setting}", which the effect "${a.kind}" does not have.`);
+    if (!(EFFECT_KINDS as string[]).includes(a.kind)) return say(`changes an effect of a kind Bazisaz does not have ("${a.kind}").${namesHint('The kinds', a.kind, EFFECT_KINDS)} Fix: use one of these.`);
+    if (!effectSettings(a.kind).some((s) => s.key === a.setting)) say(`changes the setting "${a.setting}", which the effect "${a.kind}" does not have.${namesHint('Its settings', a.setting, ['on', ...effectSettings(a.kind).map((s) => s.key)])} Fix: use one of these.`);
     if (a.place === 'object') checkRef(a.target);
     if (typeof a.amount === 'object' && 'variable' in a.amount) needVariable(a.amount.variable);
   },

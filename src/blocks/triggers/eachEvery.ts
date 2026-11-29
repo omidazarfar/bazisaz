@@ -19,7 +19,7 @@ export const eachEvery = triggerBlock({
   sentence: (w, { scene }) => `هر ${amountText(w.seconds)} ثانیه، برای هر ${describeRef(scene, w.target)} جدا`,
   subjects: () => ({ first: 'همان که ساعتش رسید' }),
   check: (w, { say }) => {
-    if (typeof w.seconds === 'number' && !(w.seconds > 0)) say('needs a time above zero.');
+    if (typeof w.seconds === 'number' && !(w.seconds > 0)) say('needs a time above zero. Fix: give it "seconds" above 0, e.g. 1.');
   },
   fired: (game, w, rule, { dt }) => {
     const seconds = w.seconds;

@@ -15,12 +15,12 @@ export const playSound = actionBlock({
     const own = project.assets[a.sound];
     return `صدای «${own?.type === 'sound' ? own.name : (SOUND_LABEL[a.sound as keyof typeof SOUND_LABEL] ?? a.sound)}» را پخش کن${a.volume !== undefined && a.volume !== 100 ? ` با بلندی ${fa(a.volume)}٪` : ''}`;
   },
-  check: (a, { project, say }) => {
+  check: (a, { project, say, hint }) => {
     if (a.volume !== undefined && !(Number.isFinite(a.volume) && a.volume >= 0 && a.volume <= 100)) {
-      say('needs a sound volume between 0 and 100.');
+      say('needs a sound volume between 0 and 100. Fix: e.g. "volume": 80, or leave it out for full.');
     }
     if (!(SOUND_NAMES as readonly string[]).includes(a.sound) && project.assets[a.sound]?.type !== 'sound') {
-      say(`plays missing sound "${a.sound}".`);
+      say(`plays missing sound "${a.sound}".${hint('sound', a.sound)} Fix: use one of these.`);
     }
   },
   run: (game, action) => {

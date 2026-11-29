@@ -50,6 +50,9 @@ const FUNCTIONS: Record<string, { min: number; max: number; run: (args: number[]
   pick: { min: 1, max: 99, run: (a) => a[Math.floor(Math.random() * a.length)] },
 };
 
+/** The functions a formula may call (the block catalogue lists them). */
+export const FORMULA_FUNCTIONS = Object.keys(FUNCTIONS);
+
 /** A formula that cannot be read, with what is wrong in plain words. */
 export class FormulaError extends Error {}
 
@@ -117,7 +120,7 @@ function parse(source: string): Node {
     if (/^[A-Za-z_]/.test(t)) {
       if (peek() === '(') {
         const fn = FUNCTIONS[t];
-        if (!fn) throw new FormulaError(`uses "${t}(…)", which is not one of its functions`);
+        if (!fn) throw new FormulaError(`uses "${t}(…)", which is not one of its functions (${Object.keys(FUNCTIONS).join(', ')})`);
         take('(');
         const args: Node[] = [];
         if (peek() !== ')') {
@@ -128,7 +131,7 @@ function parse(source: string): Node {
           }
         }
         take(')');
-        if (args.length < fn.min || args.length > fn.max) throw new FormulaError(`gives ${t}(…) ${args.length} number(s)`);
+        if (args.length < fn.min || args.length > fn.max) throw new FormulaError(`gives ${t}(…) ${args.length} number(s), where it takes ${fn.min === fn.max ? fn.min : `${fn.min} or more`}`);
         return { k: 'call', fn: t, args };
       }
       if (peek() === '[') {

@@ -8,12 +8,25 @@ import { actionBlock } from '../types';
 // They share this file as they share their fields. Items are numbered from 1.
 declare module '../../format/types' {
   interface MoreActions {
+    /**
+     * Puts a number (`value`) or, in a list of text, a text (`text`) at the end or the start of a list.
+     * @example
+     * {"type":"listAdd","list":"names","value":0,"text":"Cleo","at":"end"}
+     */
     listAdd: { type: 'listAdd'; list: string; value: Amount; text: string; at?: 'end' | 'start' };
+    /** Takes the first, the last, item number `at`, or every item out of a list. */
     listRemove: { type: 'listRemove'; list: string; which: 'first' | 'last' | 'at' | 'all'; at?: Amount };
+    /** Puts item number `at` of a list (counted from 1) into a value; an item that is not there gives 0 or empty text. */
     listGet: { type: 'listGet'; list: string; at: Amount; into: string };
+    /** Puts how many items a list has into a number value. */
     listCount: { type: 'listCount'; list: string; into: string };
+    /** For each item of a list in turn, puts it into `into` and runs a function (`name`, a rule with the trigger `called`). */
     forEach: { type: 'forEach'; list: string; into: string; name: string };
     /** Puts a number or a text in place of item `at` (gap 7 of Night Survivors). */
+    /**
+     * @example
+     * {"type":"listSet","list":"deck","at":2,"value":7,"text":""}
+     */
     listSet: { type: 'listSet'; list: string; at: Amount; value: Amount; text: string };
     /** Puts a list's items in a random order (gap 6): its first few are then a few different ones at random. */
     listShuffle: { type: 'listShuffle'; list: string };
@@ -106,9 +119,9 @@ export const listGet = actionBlock({
     fields: [LIST, { key: 'at', label: 'شماره‌ی چندم', hint: 'از ۱ شمرده می‌شود. شماره‌ای که در فهرست نیست صفر (یا متن خالی) می‌دهد.', kind: 'amount' }, INTO],
   },
   sentence: (a, { who }) => `چیز شماره‌ی ${amountText(a.at, who)} فهرست ${a.list || '؟'} را در ${a.into || '؟'} بگذار`,
-  check: (a, { needList, say, project }) => {
+  check: (a, { needList, say, project, hint }) => {
     needList(a.list);
-    if (!isValue(project, a.into)) say(`puts a list item into "${a.into}", which is not one of the game's values.`);
+    if (!isValue(project, a.into)) say(`puts a list item into "${a.into}", which is not one of the game's values.${hint('value', a.into)} Fix: add a value of that name (a text value for a list of text), or use one of these.`);
   },
   run: (game, action, context) => {
     const i = Math.round(game.amount(action.at, context)) - 1;
@@ -147,10 +160,10 @@ export const forEach = actionBlock({
     fields: [LIST, INTO, { key: 'name', label: 'کدام تابع را اجرا کند', kind: 'function' }],
   },
   sentence: (a) => `برای هر چیزِ فهرست ${a.list || '؟'}: آن را در ${a.into || '؟'} بگذار و تابع «${a.name || '؟'}» را اجرا کن`,
-  check: (a, { needList, say, project, scene }) => {
+  check: (a, { needList, say, project, scene, hint }) => {
     needList(a.list);
-    if (!isValue(project, a.into)) say(`puts each list item into "${a.into}", which is not one of the game's values.`);
-    if (!scene.rules.some((r) => r.when.type === 'called' && r.when.name === a.name)) say(`calls function "${a.name}", which no rule of the scene is.`);
+    if (!isValue(project, a.into)) say(`puts each list item into "${a.into}", which is not one of the game's values.${hint('value', a.into)} Fix: add a value of that name (a text value for a list of text), or use one of these.`);
+    if (!scene.rules.some((r) => r.when.type === 'called' && r.when.name === a.name)) say(`calls function "${a.name}", which no rule of the scene is.${hint('function', a.name)} Fix: add a rule {"when": {"type": "called", "name": "${a.name}"}, ...}, or use one of these.`);
   },
   run: (game, action, context) => {
     // A copy: the function may change the list as it goes.
@@ -230,9 +243,9 @@ export const repeat = actionBlock({
     ],
   },
   sentence: (a, { who }) => `${amountText(a.times, who)} بار، با شماره‌ی دور در ${a.into || '؟'}، تابع «${a.name || '؟'}» را اجرا کن`,
-  check: (a, { needVariable, say, scene }) => {
+  check: (a, { needVariable, say, scene, hint }) => {
     needVariable(a.into);
-    if (!scene.rules.some((r) => r.when.type === 'called' && r.when.name === a.name)) say(`calls function "${a.name}", which no rule of the scene is.`);
+    if (!scene.rules.some((r) => r.when.type === 'called' && r.when.name === a.name)) say(`calls function "${a.name}", which no rule of the scene is.${hint('function', a.name)} Fix: add a rule {"when": {"type": "called", "name": "${a.name}"}, ...}, or use one of these.`);
   },
   run: (game, action, context) => {
     const times = Math.max(0, Math.min(1000, Math.round(game.amount(action.times, context))));

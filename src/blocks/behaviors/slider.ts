@@ -8,6 +8,11 @@ import { behaviorBlock } from '../types';
 // sounds or the music are. It starts where that value is.
 declare module '../../format/types' {
   interface MoreBehaviors {
+    /**
+     * Makes this object a slider knob that the finger moves along an object of `trackTag`: it sets a game value from `min` to `max`, or the volume of the sounds or the music.
+     * @example
+     * {"type":"slider","trackTag":"track","sets":"value","variable":"score","min":0,"max":100}
+     */
     slider: { type: 'slider'; trackTag: string; sets: 'value' | 'effects' | 'music'; variable: string; min: number; max: number };
   }
 }
@@ -37,7 +42,7 @@ export const slider = behaviorBlock({
   },
   sentence: (b) => `دستگیره‌ای روی ${group(b.trackTag)} که ${b.sets === 'effects' ? 'بلندی صداها' : b.sets === 'music' ? 'بلندی موسیقی' : `مقدار ${b.variable || '؟'}`} را تنظیم می‌کند`,
   check: (b, { object, say, needVariable }) => {
-    if (!b.trackTag) say(`"${object.id}" is a slider knob with no track.`);
+    if (!b.trackTag) say(`"${object.id}" is a slider knob with no track. Fix: set "trackTag" to the group of the track it slides on.`);
     if (b.sets === 'value') needVariable(b.variable);
   },
   step: (game, e, b) => {

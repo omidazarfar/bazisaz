@@ -7,6 +7,7 @@ import { EASE_OPTIONS } from './glide';
 // Tween any number (roadmap item 1, 2026-11-27): see src/runtime/tweens.ts.
 declare module '../../format/types' {
   interface MoreActions {
+    /** Changes a number smoothly over `seconds`, to or by `amount`, with an easing: an object's x, y, width, height, angle, opacity or scale, one of its own values, or a game value. Once, a few times or for ever, and there and back if wanted (`yoyo`). */
     tween: {
       type: 'tween';
       target: Target;
@@ -79,9 +80,9 @@ export const tween = actionBlock({
     return `${what} ${how} (در ${amountText(a.seconds, who)} ثانیه${a.yoyo ? '، رفت و برگشت' : ''}${times})`;
   },
   check: (a, { say, needVariable }) => {
-    if (typeof a.seconds === 'number' && !(a.seconds > 0)) say('has a tween that takes no time.');
+    if (typeof a.seconds === 'number' && !(a.seconds > 0)) say('has a tween that takes no time. Fix: give it "seconds" above 0, e.g. 0.5.');
     if (a.property === 'variable') needVariable(a.variable ?? '');
-    if (a.property === 'value' && !a.value) say('has a tween of an object value with no value named.');
+    if (a.property === 'value' && !a.value) say('has a tween of an object value with no value named. Fix: set "value" to the name of one of the object\'s own values.');
     if (typeof a.amount === 'object' && 'variable' in a.amount) needVariable(a.amount.variable);
   },
   run: (game, a, context) => {

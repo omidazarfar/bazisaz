@@ -13,8 +13,8 @@ export const goToScene = actionBlock({
     ],
   },
   sentence: (a, { project }) => `به صحنه‌ی «${project.scenes.find((s) => s.id === a.scene)?.name ?? '؟'}» برو${a.arriveAt ? ` و کنار «${a.arriveAt}» برس` : ''}`,
-  check: (a, { hasScene, say }) => {
-    if (!hasScene(a.scene)) say(`goes to missing scene "${a.scene}".`);
+  check: (a, { hasScene, say, hint }) => {
+    if (!hasScene(a.scene)) say(`goes to missing scene "${a.scene}".${hint('scene', a.scene)} Fix: use one of these scene ids (not the scene's name).`);
   },
   run: (game, action) => {
     game.nextScene = action.scene;

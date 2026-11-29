@@ -4,6 +4,11 @@ import { triggerBlock } from '../types';
 // A yes/no question the user makes (Phase 4): its conditions are the answer. A rule's condition "ask …" asks it.
 declare module '../../format/types' {
   interface MoreTriggers {
+    /**
+     * A yes/no question: its own conditions are the answer (yes when every one holds), asked by a condition `check` in other rules. Its actions are never done.
+     * @example
+     * {"type":"asked","name":"ready","in1":""}
+     */
     asked: { type: 'asked'; name: string; in1?: string; in2?: string; in3?: string };
   }
 }
@@ -21,7 +26,7 @@ export const asked = triggerBlock({
   sentence: (w) => `وقتی پرسیده می‌شود «${w.name || '؟'}»${inputs(w) ? ` (ورودی‌ها: ${inputs(w)})` : ''}؛ جواب «بله» است اگر شرط‌ها درست باشند`,
   subjects: () => ({ first: 'همان «اولی» در قانونی که پرسید', second: 'همان «دومی» در قانونی که پرسید' }),
   check: (w, { say, needVariable }) => {
-    if (!w.name) say('is a question with no name.');
+    if (!w.name) say('is a question with no name. Fix: give it a "name", which a condition {"check": "<name>"} asks.');
     for (const v of [w.in1, w.in2, w.in3]) if (v) needVariable(v);
   },
   fired: () => [],

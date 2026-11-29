@@ -11,7 +11,7 @@ export const wait = actionBlock({
   },
   sentence: (a, { who }) => `${amountText(a.seconds, who)} ثانیه صبر کن`,
   check: (a, { say }) => {
-    if (typeof a.seconds === 'number' && !(a.seconds > 0)) say('waits for no time.');
+    if (typeof a.seconds === 'number' && !(a.seconds > 0)) say('waits for no time. Fix: give it "seconds" above 0, e.g. 1.');
   },
   // The rest of the rule's actions run after the wait.
   takesRest: true,

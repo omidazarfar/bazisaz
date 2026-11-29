@@ -21,7 +21,7 @@ export const effect = actionBlock({
   editor,
   sentence: (a, { who }) => `${who(a.target)}: ${editor.fields.flatMap((f) => (f.kind === 'choice' ? f.options : [])).find((o) => o.value === a.kind)?.label ?? ''}`,
   check: (a, { say }) => {
-    if (!(a.seconds > 0)) say('has an effect that takes no time.');
+    if (!(a.seconds > 0)) say('has an effect that takes no time. Fix: give it "seconds" above 0, e.g. 0.3.');
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {

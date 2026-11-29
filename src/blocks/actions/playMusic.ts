@@ -15,8 +15,8 @@ export const playMusic = actionBlock({
     return own?.type === 'sound' ? `موسیقی «${own.name}» را پخش کن` : 'موسیقی را قطع کن';
   },
   // An empty music is silence, which plays fine.
-  check: (a, { project, say }) => {
-    if (a.music !== '' && project.assets[a.music]?.type !== 'sound' && !isBuiltinMusic(a.music)) say(`plays missing music "${a.music}".`);
+  check: (a, { project, say, hint }) => {
+    if (a.music !== '' && project.assets[a.music]?.type !== 'sound' && !isBuiltinMusic(a.music)) say(`plays missing music "${a.music}".${hint('music', a.music)} Fix: use one of these, or "" to stop the music.`);
   },
   run: (game, action) => {
     if (action.music !== '' && game.project.assets[action.music]?.type !== 'sound') return;

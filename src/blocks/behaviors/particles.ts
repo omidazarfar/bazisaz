@@ -55,7 +55,7 @@ export const particles = behaviorBlock({
   },
   check: (b, { object, say }) => {
     if (b.onGroundMove !== undefined && typeof b.onGroundMove !== 'boolean')
-      say(`"${object.id}" needs a boolean for moving ground particles.`);
+      say(`"${object.id}" needs a boolean for moving ground particles. Fix: "onGroundMove": true or false.`);
   },
   step: (game, e, b, frame) => {
     const { dt } = frame;

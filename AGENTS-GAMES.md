@@ -5,8 +5,11 @@ data — scenes, objects with ready-made behaviors, and rules of the form "when 
 You write (or start from) that file, check it, play it headlessly, look at pictures of it, and hand it
 to the owner, who opens it in the Bazisaz editor, tries it on a phone and exports an Android app or a web .zip (for itch.io).
 
-Everything here is driven by one tool, `scripts/game.mjs`. The complete, commented reference of the file
-format is **`src/format/types.ts`** — read it when this guide does not say enough; it is the source of truth.
+Everything here is driven by one tool, `scripts/game.mjs`. **Every block a game is made of** (each trigger,
+condition, action, behavior, visual and amount, with its fields, their types, allowed values, ranges and
+defaults, one example and related blocks) is in **`docs/agents/catalogue.md`**, and in `docs/agents/catalogue.json`
+for tools. It is made from the engine code (`npm run catalogue`), so it is never out of date: read it instead of
+the engine code when this guide does not say enough.
 
 ## 1. Setup (once)
 
@@ -214,7 +217,10 @@ Useful parts: `score`, `best`, `hearts`, `timer`, `pause-menu`, `controls` (left
 
 ## 7. Before you hand it over
 
-1. `check` says **It runs**. Read every warning; fix the ones that are true.
+1. `check` says **It runs**. Read every warning; fix the ones that are true. Every problem and warning says where it
+   is (scene, object, rule, `then[0]`), what is wrong and how to fix it, with the right names when a name is wrong
+   ("Did you mean \"score\"?"). `check` is strict: a field a block does not have (a typo), a missing field it needs and
+   a word that is not one of a field's choices are problems too.
 2. `run` it, scripted roughly the way a player would play (hold arrows, tap). The log shows every
    variable change and scene change: the score goes up, lives go down when they should, you reach the
    win scene and the game-over scene. Errors in the page fail the run.

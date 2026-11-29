@@ -58,7 +58,46 @@ other did. **It is the single source of truth for "where are we".**
 - They will test on a real phone themselves later; nothing has been tried on a
   phone yet.
 
-## THE PLAN NOW: a medium-sized sample game to find the engine's gaps (owner's task, 2026-11-29)
+## THE PLAN NOW: make Bazisaz "AI-agent friendly" (owner's 5-phase plan, 2026-11-29)
+
+Goal: any AI agent (Claude, Codex, ChatGPT, Cursor…) that knows nothing about the project can connect, learn how
+Bazisaz works by itself and build a good game with Bazisaz's own tools, without reading engine code or writing
+code; the owner watches it in the open editor and goes on by hand. **Hard limit:** the agent tools only read and
+change GAMES (project files, the game open in the editor), never engine/editor code, shell commands or files
+outside the games folder they are given; tested. **ONE phase per session**: after each, build, npm test, commit,
+push, check CI, update this file, STOP and report in Finglish (what was added, how to try it step by step, what was
+tested), and wait for the owner's OK. Nothing outside the phase; missing engine features go to MISSING.md for the
+owner; games English, editor Persian, a GUIDE-fa section for what the owner sees (phases 2 and 3).
+
+- [x] **Phase 1: a block catalogue made from the code** (done 2026-11-29, waiting for the owner's OK).
+  `docs/agents/catalogue.md` (readable) and `catalogue.json` (for tools): every trigger (31), action (82), behavior
+  (32), visual (9), amount (7), the condition, and the project's parts, each with purpose, fields (type,
+  required, allowed values, editor range, value when absent, editor label), one example, related blocks.
+  Made by `npm run catalogue` (scripts/catalogue.mjs → scripts/catalogue/build.mjs, which loads the registry,
+  labels and validate through Vite in Node, no build or browser; scripts/catalogue/parse-types.mjs reads the
+  /** */ notes and shapes of src/format/types.ts and the block files). Also writes **src/format/blockShapes.ts**
+  (each block's fields, required ones, allowed words) for the strict checks. A block's purpose = the note on
+  its type; its example = its `@example` in that note, else editor `make()` (an @example is needed when make()
+  leaves a required name empty or a and b the same). Test: **scripts/catalogue.smoke.mjs** (first in npm test,
+  in CI): out of date / no purpose / no example / an example failing the strict checks → FAIL; the messages
+  below; no false alarms on examples/ and the fixtures. All 10 genre games pass the strict check too (checked
+  by hand with `game.mjs new` + `check`).
+  Better errors: every message of validate.ts, of the blocks' own checks, of effects.ts and formula.ts says
+  where (scene id and name, object, `rule "r1" (when tap)`, `then[0]`, `behaviors[1]`), what, and "Fix: …",
+  with the right names and "Did you mean" (src/format/hints.ts: `closest`, `namesHint`; CheckKit and
+  BehaviorCheckKit have `hint(kind, wrong)`). Always now: a trigger/action/behavior/visual type Bazisaz does not
+  have, and missing lists (objects, tags, behaviors, rule when/then) that would have crashed the check.
+  `validateProject(p, { strict: true })` (agentApi.check, so `game.mjs check`) also refuses unknown fields,
+  missing required ones and words outside a field's choices; the editor and player do not use strict, so old
+  files still open. The editor's warnings (issues.ts) have English `en` with a fix; agentApi.check gives those
+  (`text`, with `fa` the Persian). Small fixes found on the way: a rule without `condition` crashed the check
+  (ruleConditions skips undefined); a question rule (`asked`) is no longer warned of as "does nothing".
+- [ ] Phase 2: an MCP server (server/mcp.mjs, stdio, official SDK), tools from the catalogue, works without the editor.
+- [ ] Phase 3: live link to the game open in the editor (one undo step per change, «هوش مصنوعی: …», a switch).
+- [ ] Phase 4: learning material (MCP resources and prompts: start here, 15+ tested recipes, the quality bar).
+- [ ] Phase 5: the agent exam (a fresh agent with only the MCP tools makes 3 games; fix what stuck it; EXAM.md).
+
+## DONE: a medium-sized sample game to find the engine's gaps (owner's task, 2026-11-29)
 
 Phase 1 (done 2026-11-29, waiting for the owner): **Night Survivors**, a Vampire Survivors–style game, built with
 the engine as it is (no engine change) by a script, as an agent makes a game: `examples/night-survivors.json`,
@@ -95,8 +134,7 @@ an editor test, a GUIDE-fa entry and AGENTS-GAMES notes, one commit each; then t
 The labs added by this session are 37 to 42 (the cloud session's items 3–6 took 33 to 36). Not a format version
 change: every addition is optional.
 
-**Next:** the owner tries the new game and the new blocks; item 7 (web export) still waits for its OK ("7 is not
-for now").
+The owner then gave the agent-friendly plan above. Item 7 (web export) still waits for its OK ("7 is not for now").
 
 ## DONE (but for item 7's OK): seven additions after a comparison with GDevelop (owner's roadmap, 2026-11-27)
 
@@ -864,6 +902,10 @@ look:
 
 ## Current state (keep this up to date)
 
+- Updated 2026-11-29 by Claude: agent-friendly Phase 1 done (see THE PLAN NOW): the block catalogue in docs/agents/,
+  made and checked from the code, and check messages that say where, what and how to fix. Waiting for the owner's
+  OK before Phase 2 (the MCP server).
+
 - Updated 2026-11-29 by Claude: the seven GDevelop additions are built (item 7, web export, works but its OK was
   put off by the owner). Physics now steps a fixed 1/120 s with the leftover carried to the next frame and moving
   things shown in between (d02fe8f, d89e504), so a throw lands the same at any frame rate; the physics bot won
@@ -1028,6 +1070,10 @@ say so in the log.
 - Fixed (screen-stuck) objects use screen coordinates, not world coordinates.
 - A new library picture: add it to `ART_SPRITES` in `art.ts`, with a unique
   `id`. Existing projects keep the PNGs already stored in their assets.
+- **A new block needs a /** */ note on its type** (its purpose, for the agents' catalogue; first sentence = the
+  one-line purpose) and, if the editor's make() leaves a required name empty, an `@example` line in that note
+  with the JSON; then `npm run catalogue` and commit docs/agents/ and src/format/blockShapes.ts.
+  scripts/catalogue.smoke.mjs fails until then. A check message says where, what, and "Fix: …" (use `hint`).
 - A new block (behavior, trigger or action): one file in `src/blocks/behaviors/`, `triggers/` or `actions/`
   (copy a similar one): its data, added from the file to `MoreBehaviors`/`MoreTriggers`/`MoreActions` with
   `declare module '../../format/types' { interface MoreActions { name: { type: 'name'; … } } }` (no import
@@ -1054,6 +1100,19 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-29 (night) — Claude, agent-friendly Phase 1: the block catalogue and better errors
+
+- Asked: the owner's 5-phase plan to make Bazisaz usable by any AI agent; Phase 1 only.
+- Added: scripts/catalogue.mjs, scripts/catalogue/{build,parse-types}.mjs, scripts/catalogue.smoke.mjs (npm test,
+  CI matrix), docs/agents/{README,catalogue}.md + catalogue.json, src/format/{hints,blockShapes}.ts; `npm run
+  catalogue`. /** */ notes and @examples for the blocks that had none (types.ts and 11 block files);
+  formula.ts exports FORMULA_FUNCTIONS and lists them in its errors.
+- Changed: validate.ts rewritten message by message (same checks, plus unknown types, crash guards and the strict
+  mode); every block check message; effects.ts messages; issues.ts English warnings; agentApi.check strict with
+  English warnings; game.mjs check heading; AGENTS-GAMES.md points to the catalogue.
+- Tested locally: tsc, build, catalogue.smoke (35 PASS), fixtures.smoke, agent.smoke all pass; strict check of
+  all 10 genre games: no problems. The rest on CI (see below).
 
 ### 2026-11-29 (later) — Claude, every Night Survivors gap fixed (owner: "do all gaps")
 

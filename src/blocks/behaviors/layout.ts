@@ -6,6 +6,11 @@ import { behaviorBlock } from '../types';
 // this object (a panel), with a gap between them, as the scene starts. With anchors, menus fit any phone.
 declare module '../../format/types' {
   interface MoreBehaviors {
+    /**
+     * Lays the objects of group `tag` out in the middle of this object (a panel), in a row or a column with even gaps: menu buttons, level choices.
+     * @example
+     * {"type":"layout","tag":"menuButton","direction":"column","gap":24}
+     */
     layout: { type: 'layout'; tag: string; direction: 'row' | 'column'; gap: number };
   }
 }
@@ -24,7 +29,7 @@ export const layout = behaviorBlock({
   },
   sentence: (b) => `اشیای ${group(b.tag)} را ${b.direction === 'row' ? 'کنار هم' : 'زیر هم'} وسط خودش می‌چیند، با فاصله‌ی ${fa(b.gap)}`,
   check: (b, { object, say }) => {
-    if (!b.tag) say(`"${object.id}" lays out no group.`);
+    if (!b.tag) say(`"${object.id}" lays out no group. Fix: set "tag" to the group of the objects to lay out, e.g. "menuButton".`);
   },
   step: (game, e, b) => {
     // Once, as the scene starts (its first step); the things then stay where they were put.

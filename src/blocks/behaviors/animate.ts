@@ -25,6 +25,6 @@ export const animate = behaviorBlock({
   },
   check: (b, { object, say }) => {
     if (!Array.isArray(b.keys) || b.keys.length === 0 || !b.keys.every((k) => [k.t, k.x, k.y, k.angle, k.scale, k.opacity].every(Number.isFinite) && k.t >= 0))
-      say(`"${object.id}" has an animation without proper keys.`);
+      say(`"${object.id}" has an animation without proper keys. Fix: "keys" is a list of {"t", "x", "y", "angle", "scale", "opacity"} numbers, t from 0 up.`);
   },
 });

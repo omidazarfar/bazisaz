@@ -12,7 +12,7 @@ export const flash = actionBlock({
   },
   sentence: (a, { who }) => `${who(a.target)} را یک لحظه بدرخشان`,
   check: (a, { say }) => {
-    if (!(a.seconds > 0)) say(`has a flash that takes no time.`);
+    if (!(a.seconds > 0)) say('has a flash that takes no time. Fix: give it "seconds" above 0, e.g. 0.2.');
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {

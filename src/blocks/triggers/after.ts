@@ -11,7 +11,7 @@ export const after = triggerBlock({
   },
   sentence: (w) => `${fa(w.seconds)} ثانیه بعد از شروع صحنه`,
   check: (w, { say }) => {
-    if (!(w.seconds > 0)) say('needs a time above zero.');
+    if (!(w.seconds > 0)) say('needs a time above zero. Fix: give it "seconds" above 0, e.g. 2.');
   },
   fired: (game, w, rule) => {
     if (game.time < w.seconds || game.ruleDone.has(rule.id)) return [];

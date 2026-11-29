@@ -5,6 +5,11 @@ import { triggerBlock } from '../types';
 // scene, at once, about the same objects as that rule.
 declare module '../../format/types' {
   interface MoreTriggers {
+    /**
+     * A function: its actions run, at once, whenever an action `call` names it. `in1`–`in3` are game values filled first with the numbers the call gives (`a1`–`a3`).
+     * @example
+     * {"type":"called","name":"addPoints","in1":"pick"}
+     */
     called: { type: 'called'; name: string; in1?: string; in2?: string; in3?: string };
   }
 }
@@ -23,7 +28,7 @@ export const called = triggerBlock({
   sentence: (w) => `وقتی تابع «${w.name || '؟'}» اجرا می‌شود${inputs(w) ? ` (ورودی‌ها: ${inputs(w)})` : ''}`,
   subjects: () => ({ first: 'همان «اولی» در قانونی که تابع را اجرا کرد', second: 'همان «دومی» در قانونی که تابع را اجرا کرد' }),
   check: (w, { say, needVariable }) => {
-    if (!w.name) say('is a function with no name.');
+    if (!w.name) say('is a function with no name. Fix: give it a "name", which the action call names.');
     for (const v of [w.in1, w.in2, w.in3]) if (v) needVariable(v);
   },
   // Never by itself: only when called (Game.callFunction).

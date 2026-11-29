@@ -19,9 +19,9 @@ export const spawn = actionBlock({
     ],
   },
   sentence: (a, { scene, who }) => `یک «${scene.prefabs.find((p) => p.id === a.prefab)?.name ?? '؟'}» روی ${who(a.at)} بساز`,
-  check: (a, { checkRef, hasPrefab, say }) => {
+  check: (a, { checkRef, hasPrefab, say, hint }) => {
     checkRef(a.at);
-    if (!hasPrefab(a.prefab)) say(`creates missing prefab "${a.prefab}".`);
+    if (!hasPrefab(a.prefab)) say(`creates missing prefab "${a.prefab}".${hint('prefab', a.prefab)} Fix: add an object with that id to the scene's "prefabs" (not its "objects"), or use one of these.`);
   },
   run: (game, action, context) => {
     // How many (gap 2): each made on its own, so "one at random" of a group picks again for each.

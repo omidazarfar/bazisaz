@@ -1,120 +1,234 @@
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
-import type { BehaviorCheckKit, CheckKit } from '../blocks/types';
+import type { BehaviorCheckKit, CheckKit, HintKind } from '../blocks/types';
 import { OLDEST_FORMAT } from './migrate';
 import { formulaGroups, formulaNames, formulaProblem } from '../runtime/formula';
+import { BLOCK_SHAPES, type BlockShape } from './blockShapes';
 import { EFFECT_PLACES, effectProblems } from './effects';
-import { FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
+import { closest, namesHint } from './hints';
+import { BUILTIN_MUSIC, FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, SOUND_NAMES, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
 
 const VARIABLE_NAME = VALUE_NAME;
 export const APP_ID = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 
+/** Where to read about every block, said when a block is not one Bazisaz has. */
+const CATALOGUE = 'docs/agents/catalogue.md';
+
+export interface ValidateOptions {
+  /**
+   * Also refuse what the game would only quietly get wrong (for AI agents writing a file by hand, `agentApi.check`):
+   * a field a block, an object or a rule does not have (a typo), a field it must have, a word that is not one of a
+   * field's choices. The editor and the player leave these out, so that a game an older editor saved still opens.
+   */
+  strict?: boolean;
+}
+
 /**
  * Checks the parts of a project that would otherwise fail at an unhelpful
  * moment during play: missing scenes, dangling references, duplicate ids.
- * Returns a list of problems; an empty list means the project can run.
+ * Returns a list of problems; an empty list means the project can run. Each
+ * says where it is (scene, object, rule), what is wrong, and how to fix it,
+ * with the names that would be right when a name is wrong.
  */
-export function validateProject(project: GameProject): string[] {
+export function validateProject(project: GameProject, options: ValidateOptions = {}): string[] {
   const problems: string[] = [];
   const say = (text: string) => problems.push(text);
+  const strict = options.strict === true;
 
+  if (project === null || typeof project !== 'object') return ['The file is not a game: it must be a JSON object (a project). See docs/agents/catalogue.md, "The project".'];
   if (project.formatVersion !== FORMAT_VERSION) {
     const v = project.formatVersion as unknown;
-    const why = typeof v === 'number' && v > FORMAT_VERSION ? ' It was made with a newer Bazisaz.' : '';
+    const why = typeof v === 'number' && v > FORMAT_VERSION ? ' It was made with a newer Bazisaz. Fix: open it with a newer Bazisaz, or remake it.' : ` Fix: write "formatVersion": ${FORMAT_VERSION} for a new game.`;
     say(`formatVersion is ${String(v)}; this runtime reads version ${FORMAT_VERSION} (and older ones from ${OLDEST_FORMAT}, made current first).${why}`);
     return problems; // Nothing below can be trusted on another version's shape.
   }
+  // The parts everything below reads: without them a check would fail with a message nobody could act on.
+  for (const key of ['variables', 'scenes'] as const) {
+    if (!Array.isArray(project[key])) say(`The project has no list "${key}". Fix: add "${key}": [] (see ${CATALOGUE}, "The project").`);
+  }
+  if (!project.meta || typeof project.meta !== 'object') say('The project has no "meta". Fix: add it, e.g. "meta": {"name": "My Game", "orientation": "portrait", "width": 720, "height": 1280, "background": "#8fd3f4", "fontFamily": "Fredoka"}.');
+  if (!project.app || typeof project.app !== 'object') say('The project has no "app". Fix: add "app": {"appId": "com.example.mygame", "versionCode": 1, "versionName": "1.0", "icon": null}.');
+  if (!project.assets || typeof project.assets !== 'object') say('The project has no "assets". Fix: add "assets": {} (pictures and sounds by id).');
+  if (problems.length) return problems;
+  for (const scene of project.scenes) {
+    if (!scene || typeof scene !== 'object') {
+      say('One of the scenes is not an object. Fix: each scene is {"id", "name", "width", "height", "background", "music", "gravity", "objects": [], "prefabs": [], "rules": []}.');
+      continue;
+    }
+    const where = `scene "${scene.id}"`;
+    for (const key of ['objects', 'prefabs', 'rules'] as const) {
+      if (!Array.isArray(scene[key])) say(`${where} has no list "${key}". Fix: add "${key}": [] to it.`);
+    }
+    for (const obj of [...(Array.isArray(scene.objects) ? scene.objects : []), ...(Array.isArray(scene.prefabs) ? scene.prefabs : [])]) {
+      if (!obj || typeof obj !== 'object') {
+        say(`${where}: one of its objects is not an object. Fix: each is {"id", "name", "x", "y", "width", "height", "visual", "tags": [], "visible": true, "behaviors": []}.`);
+        continue;
+      }
+      for (const key of ['tags', 'behaviors'] as const) if (!Array.isArray(obj[key])) say(`${where}: object "${obj.id}" has no list "${key}". Fix: add "${key}": [] to it.`);
+      if (!obj.visual || typeof obj.visual !== 'object') say(`${where}: object "${obj.id}" has no "visual". Fix: give it one, e.g. "visual": {"kind": "rect", "color": "#43a047"} (${CATALOGUE}, Visuals).`);
+    }
+    for (const rule of Array.isArray(scene.rules) ? scene.rules : []) {
+      if (!rule || typeof rule !== 'object' || !rule.when || typeof rule.when !== 'object' || !Array.isArray(rule.then)) {
+        say(`${where}: rule "${rule?.id}" needs a "when" (a trigger) and a "then" (a list of actions). Fix: write it as {"id": "...", "when": {"type": "tap"}, "condition": null, "then": [...]}.`);
+      }
+    }
+  }
+  if (problems.length) return problems;
+
   if (!(project.meta.width > 0) || !(project.meta.height > 0)) {
-    say('meta.width and meta.height must be positive numbers.');
+    say('meta.width and meta.height must be positive numbers. Fix: 720 and 1280 for a portrait phone game, 1280 and 720 for landscape.');
   }
   if (!APP_ID.test(project.app.appId)) {
-    say(`app.appId "${project.app.appId}" is not a valid package name (example: com.example.mygame).`);
+    say(`app.appId "${project.app.appId}" is not a valid package name: lower-case words joined by dots. Fix: something like "com.example.mygame".`);
   }
 
   const variables = new Set<string>();
   for (const v of project.variables) {
-    if (!VARIABLE_NAME.test(v.name)) say(`Variable name "${v.name}" must be Latin letters, digits or _, or such parts joined by dots.`);
-    if (variables.has(v.name)) say(`Variable "${v.name}" is defined more than once.`);
+    if (!VARIABLE_NAME.test(v.name)) say(`Variable name "${v.name}" must be Latin letters, digits or _, or such parts joined by dots. Fix: a name like "score", "maxHp" or "player.hp".`);
+    if (variables.has(v.name)) say(`Variable "${v.name}" is defined more than once. Fix: keep one of them in project.variables.`);
     variables.add(v.name);
   }
   const texts = new Set<string>();
   if (project.textVariables !== undefined && !Array.isArray(project.textVariables)) {
-    say('textVariables must be a list.');
+    say('textVariables must be a list. Fix: "textVariables": [{"name": "playerName", "initial": "", "saved": false}], or leave it out.');
     return problems;
   }
   for (const v of project.textVariables ?? []) {
     if (!v || typeof v.name !== 'string' || !VARIABLE_NAME.test(v.name) || typeof v.initial !== 'string' || typeof v.saved !== 'boolean') {
-      say('A text variable needs a valid name, initial text and a save setting.');
+      say(`A text variable (${JSON.stringify(v)}) needs a valid name, initial text and a save setting. Fix: write it as {"name": "playerName", "initial": "", "saved": false}.`);
       continue;
     }
-    if (variables.has(v.name) || texts.has(v.name)) say(`Variable "${v.name}" is defined more than once.`);
+    if (variables.has(v.name) || texts.has(v.name)) say(`Variable "${v.name}" is defined more than once (as a number value and a text value, or twice). Fix: rename or remove one.`);
     texts.add(v.name);
   }
   // Lists (format 3): a name like a variable's, numbers or text, and items of that kind.
   const listNames = new Set<string>();
   if (!Array.isArray(project.lists)) {
-    say('lists must be a list.');
+    say('lists must be a list. Fix: write "lists": [] when the game has none.');
     return problems;
   }
   for (const l of project.lists) {
     if (!l || typeof l.name !== 'string' || !VARIABLE_NAME.test(l.name) || (l.kind !== 'number' && l.kind !== 'text') || !Array.isArray(l.initial)) {
-      say('A list needs a valid name, a kind (number or text) and its starting items.');
+      say(`A list (${JSON.stringify(l)}) needs a valid name, a kind (number or text) and its starting items. Fix: write it as {"name": "deck", "kind": "number", "initial": [1, 2, 3]}.`);
       continue;
     }
-    if (listNames.has(l.name) || variables.has(l.name) || texts.has(l.name)) say(`"${l.name}" is defined more than once.`);
-    if (l.initial.some((item) => typeof item !== (l.kind === 'number' ? 'number' : 'string'))) say(`List "${l.name}" starts with an item that is not ${l.kind === 'number' ? 'a number' : 'text'}.`);
+    if (listNames.has(l.name) || variables.has(l.name) || texts.has(l.name)) say(`"${l.name}" is defined more than once (as a list and as a value, or twice). Fix: rename or remove one.`);
+    if (l.initial.some((item) => typeof item !== (l.kind === 'number' ? 'number' : 'string'))) say(`List "${l.name}" starts with an item that is not ${l.kind === 'number' ? 'a number' : 'text'}. Fix: make every item of "initial" ${l.kind === 'number' ? 'a number' : 'a text in quotes'}, or change its "kind".`);
     listNames.add(l.name);
   }
   // Values with parts (item 2): "player.hp" makes "player" a group of values, which is then not a value itself.
   const allNames = [...variables, ...texts, ...listNames];
   const groups = new Set(allNames.flatMap(nameGroups));
-  for (const n of allNames) if (groups.has(n)) say(`"${n}" is a value and also the group of other values (${n}.…).`);
+  for (const n of allNames) if (groups.has(n)) say(`"${n}" is a value and also the group of other values (${n}.…). Fix: rename the value "${n}" (e.g. "${n}.value") or the others.`);
+  const missingVariable = (name: string, where: string) =>
+    `${where} uses missing variable "${name}".${namesHint("The game's number values", name, variables)} Fix: add {"name": "${name}", "initial": 0, "saved": false} to project.variables, or use one of these.`;
   const checkText = (name: string, text: string, where: string) => {
-    if (!texts.has(name)) say(`${where} uses missing text variable "${name}".`);
-    if (typeof text !== 'string') say(`${where} needs a text value.`);
+    if (!texts.has(name)) say(`${where} uses missing text variable "${name}".${namesHint("The game's text values", name, texts)} Fix: add {"name": "${name}", "initial": "", "saved": false} to project.textVariables, or use one of these.`);
+    if (typeof text !== 'string') say(`${where} needs a text value. Fix: give it a text in quotes.`);
   };
   // A group of numbered parts (gap 7), "lvl" when lvl.1, lvl.2… are values: a name "lvl[pick]" reads one of them.
   const hasGroup = (group: string) => [...variables].some((v) => v.startsWith(`${group}.`));
+  const numbered = () => [...new Set([...variables].filter((v) => /\.\d+$/.test(v)).map((v) => v.replace(/\.\d+$/, '')))];
+  const noGroup = (group: string) => ` Fix: add values "${group}.1", "${group}.2"… to project.variables.${namesHint('Groups of numbered values the game has', group, numbered())}`;
   const needVariable = (name: string, where: string) => {
+    if (typeof name !== 'string') {
+      say(`${where} names a value with ${JSON.stringify(name)}, which is not a name. Fix: write the value's name in quotes, e.g. "score".`);
+      return;
+    }
     if (name.includes('[')) {
       const groups = [...name.matchAll(/([A-Za-z_][A-Za-z0-9_.]*)\[([^\]]*)\]/g)];
-      if (!groups.length || name.replace(/[A-Za-z_][A-Za-z0-9_.]*\[[^\]]*\]/g, '').replace(/^\.[A-Za-z0-9_.]*$/, '') !== '') say(`${where} uses "${name}", which is not a value's name nor a group with a number in brackets.`);
+      if (!groups.length || name.replace(/[A-Za-z_][A-Za-z0-9_.]*\[[^\]]*\]/g, '').replace(/^\.[A-Za-z0-9_.]*$/, '') !== '') say(`${where} uses "${name}", which is not a value's name nor a group with a number in brackets. Fix: a name like "score", or "lvl[pick]" for lvl.1, lvl.2….`);
       for (const [, group, inner] of groups) {
-        if (!hasGroup(group)) say(`${where} uses "${name}", but the game has no values "${group}.1", "${group}.2"….`);
+        if (!hasGroup(group)) say(`${where} uses "${name}", but the game has no values "${group}.1", "${group}.2"….${noGroup(group)}`);
         const problem = formulaProblem(inner);
-        if (problem) say(`${where} uses "${name}", whose number "${inner}" ${problem}.`);
-        else for (const value of formulaNames(inner)) if (!variables.has(value)) say(`${where} uses missing variable "${value}".`);
+        if (problem) say(`${where} uses "${name}", whose number "${inner}" ${problem}. Fix: the part in brackets is a formula, e.g. "lvl[pick]" or "lvl[pick + 1]".`);
+        else for (const value of formulaNames(inner)) if (!variables.has(value)) say(missingVariable(value, where));
       }
       return;
     }
-    if (!variables.has(name)) say(`${where} uses missing variable "${name}".`);
+    if (!variables.has(name)) say(missingVariable(name, where));
   };
+  const imageIds = Object.entries(project.assets).filter(([, a]) => a?.type === 'image').map(([id]) => id);
+  const soundIds = Object.entries(project.assets).filter(([, a]) => a?.type === 'sound').map(([id]) => id);
+  const missingImage = (asset: string, where: string) =>
+    `${where} uses missing image "${asset}".${namesHint("The game's pictures (image assets)", asset, imageIds)} Fix: store a library picture or add an image asset with that id, or use one of these.`;
   const items = new Set(project.variables.filter((v) => v.item).map((v) => v.name));
   for (const v of project.variables) {
-    if (v.item && project.assets[v.item.asset]?.type !== 'image') say(`Item "${v.name}" uses missing image "${v.item.asset}".`);
+    if (v.item && project.assets[v.item.asset]?.type !== 'image') say(missingImage(v.item.asset, `Item "${v.name}"`));
   }
   const needItem = (name: string, where: string) => {
-    if (!items.has(name)) say(`${where} uses "${name}", which is not a thing the player can carry.`);
+    if (!items.has(name)) say(`${where} uses "${name}", which is not a thing the player can carry.${namesHint('The things the player can carry', name, items)} Fix: give the value "${name}" an "item": {"asset": "<image id>"} in project.variables, or use one of these.`);
   };
 
   const sceneIds = new Set<string>();
   for (const scene of project.scenes) {
-    if (sceneIds.has(scene.id)) say(`Scene id "${scene.id}" is used more than once.`);
+    if (sceneIds.has(scene.id)) say(`Scene id "${scene.id}" is used more than once. Fix: give each scene its own id.`);
     sceneIds.add(scene.id);
   }
-  if (!sceneIds.has(project.startScene)) say(`startScene "${project.startScene}" is not one of the scenes.`);
+  if (!sceneIds.has(project.startScene)) say(`startScene "${project.startScene}" is not one of the scenes.${namesHint("The game's scenes", project.startScene, sceneIds)} Fix: set startScene to the id of the first scene.`);
+  const customIds = new Set((Array.isArray(project.customBehaviors) ? project.customBehaviors : []).map((b) => b?.id).filter((id): id is string => typeof id === 'string'));
+
+  /** The right names for a wrong one, of each kind a block can name, as seen from one scene. */
+  const hintIn = (scene: Scene) => (kind: HintKind, wrong: string): string => {
+    const named = (type: string) => scene.rules.flatMap((r) => (r.when.type === type && 'name' in r.when ? [String(r.when.name)] : []));
+    switch (kind) {
+      case 'object': return namesHint("The scene's objects", wrong, [...scene.objects, ...scene.prefabs].map((o) => o.id));
+      case 'prefab': return namesHint("The scene's prefabs", wrong, scene.prefabs.map((p) => p.id));
+      case 'scene': return namesHint("The game's scenes", wrong, sceneIds);
+      case 'variable': return namesHint("The game's number values", wrong, variables);
+      case 'text': return namesHint("The game's text values", wrong, texts);
+      case 'value': return namesHint("The game's values", wrong, [...variables, ...texts]);
+      case 'list': return namesHint("The game's lists", wrong, listNames);
+      case 'item': return namesHint('The things the player can carry', wrong, items);
+      case 'image': return namesHint("The game's pictures (image assets)", wrong, imageIds);
+      case 'sound': return namesHint('The sounds', wrong, [...SOUND_NAMES, ...soundIds]);
+      case 'music': return namesHint('The music', wrong, [...BUILTIN_MUSIC, ...soundIds]);
+      case 'function': return namesHint("The scene's functions (rules with the trigger called)", wrong, named('called'));
+      case 'question': return namesHint("The scene's questions (rules with the trigger asked)", wrong, named('asked'));
+      case 'message': return namesHint('The messages its rules wait for', wrong, named('message'));
+      case 'screen': return namesHint("The scene's screens over the game (its objects' screen)", wrong, scene.objects.map((o) => o.screen ?? ''));
+      case 'behavior': return namesHint('The behaviors', wrong, [...behaviorBlocks.keys()]);
+      case 'customBehavior': return namesHint("The game's custom behaviors", wrong, customIds);
+    }
+  };
+
+  /** Strict: a block, object or rule with a field it does not have, without one it must have, or a word not among a field's choices. */
+  const shape = (what: string, value: unknown, known: BlockShape | undefined, where: string) => {
+    if (!strict || !known || value === null || typeof value !== 'object') return;
+    const fieldNames = () => known.fields.map((f) => (known.required.includes(f) ? `${f} (required)` : f)).join(', ');
+    for (const key of Object.keys(value)) {
+      if (key === 'type' || key === 'kind' || known.fields.includes(key)) continue;
+      const near = closest(key, known.fields);
+      say(`${where}: ${what} has a field "${key}" that it does not have.${near.length ? ` Did you mean "${near[0]}"?` : ''} Its fields: ${fieldNames()}. Fix: rename or remove "${key}".`);
+    }
+    for (const key of known.required) {
+      if (!(key in value)) say(`${where}: ${what} has no "${key}", which it needs. Its fields: ${fieldNames()}. Fix: add "${key}" (${CATALOGUE} has an example).`);
+    }
+    for (const [key, words] of Object.entries(known.choices)) {
+      const given = (value as Record<string, unknown>)[key];
+      if (given !== undefined && !words.includes(given as string)) say(`${where}: ${what} has "${key}": ${JSON.stringify(given)}, which is not one of its choices.${namesHint('Its choices', String(given), words)} Fix: use one of these.`);
+    }
+  };
+  /** A block of a type Bazisaz does not have: always refused, as the game would stop at it. */
+  const unknownBlock = (category: 'trigger' | 'action' | 'behavior', type: unknown, where: string) => {
+    const types = Object.keys(BLOCK_SHAPES[category]);
+    const near = closest(String(type), types);
+    say(`${where}: there is no ${category} of type ${JSON.stringify(type)} in Bazisaz.${near.length ? ` Did you mean ${near.map((n) => `"${n}"`).join(' or ')}?` : ''} Fix: use one of the ${types.length} ${category}s in ${CATALOGUE}.`);
+  };
 
   for (const scene of project.scenes) {
-    const where = `scene "${scene.id}"`;
+    const where = `scene "${scene.id}"${scene.name && scene.name !== scene.id ? ` ("${scene.name}")` : ''}`;
+    const hint = hintIn(scene);
+    shape('the scene', scene, BLOCK_SHAPES.structure.scene, where);
     if (scene.music !== null && project.assets[scene.music]?.type !== 'sound' && !isBuiltinMusic(scene.music)) {
-      say(`${where}: its music "${scene.music}" is missing.`);
+      say(`${where}: its music "${scene.music}" is missing.${hint('music', String(scene.music))} Fix: use one of these, or null for none.`);
     }
     if (scene.width < project.meta.width || scene.height < project.meta.height) {
-      say(`${where}: the world cannot be smaller than the screen.`);
+      say(`${where}: the world (${scene.width}×${scene.height}) cannot be smaller than the screen (${project.meta.width}×${project.meta.height}). Fix: make the scene's width and height at least the screen's.`);
     }
     if (scene.effects !== undefined) {
-      if (typeof scene.effects !== 'object' || scene.effects === null) say(`${where}: effects must be places with lists of effects.`);
+      if (typeof scene.effects !== 'object' || scene.effects === null) say(`${where}: effects must be places with lists of effects. Fix: write "effects": {"all": [{"kind": "bloom"}]}, or leave it out.`);
       else for (const [place, list] of Object.entries(scene.effects)) {
-        if (!(EFFECT_PLACES as readonly string[]).includes(place)) say(`${where}: effects on "${place}", which is not a place in a scene (all, sky, world, screen).`);
+        if (!(EFFECT_PLACES as readonly string[]).includes(place)) say(`${where}: effects on "${place}", which is not a place in a scene.${namesHint('The places', place, EFFECT_PLACES)} Fix: use one of these.`);
         else effectProblems(list, `${where}: ${place}`).forEach(say);
       }
     }
@@ -122,22 +236,27 @@ export function validateProject(project: GameProject): string[] {
     const prefabIds = new Set(scene.prefabs.map((p) => p.id));
 
     const checkObject = (obj: GameObject) => {
-      if (ids.has(obj.id)) say(`${where}: id "${obj.id}" is used more than once.`);
+      const it = `${where}: "${obj.id}"`;
+      if (ids.has(obj.id)) say(`${where}: id "${obj.id}" is used more than once. Fix: give each object and prefab of the scene its own id.`);
       ids.add(obj.id);
+      shape(`object "${obj.id}"`, obj, BLOCK_SHAPES.structure.object, where);
+      const visualShape = BLOCK_SHAPES.visual[obj.visual.kind];
+      if (!visualShape) say(`${it} has a visual of kind ${JSON.stringify(obj.visual.kind)}, which Bazisaz does not have.${namesHint('The kinds', String(obj.visual.kind), Object.keys(BLOCK_SHAPES.visual))} Fix: use one of these (${CATALOGUE}, Visuals).`);
+      else shape(`the visual (${obj.visual.kind}) of "${obj.id}"`, obj.visual, visualShape, where);
       if (obj.visual.kind === 'image') {
         for (const asset of [obj.visual.asset, ...(obj.visual.frames ?? [])]) {
-          if (project.assets[asset]?.type !== 'image') say(`${where}: "${obj.id}" uses missing image "${asset}".`);
+          if (project.assets[asset]?.type !== 'image') say(missingImage(asset, it));
         }
       }
       if (obj.visual.kind === 'image') {
         for (const asset of [...(obj.visual.moveFrames ?? []), ...(obj.visual.airFrames ?? []), ...(obj.visual.hurtFrames ?? [])]) {
-          if (project.assets[asset]?.type !== 'image') say(`${where}: "${obj.id}" uses missing image "${asset}".`);
+          if (project.assets[asset]?.type !== 'image') say(missingImage(asset, it));
         }
       }
       if (obj.visual.kind === 'terrain') {
         const h = obj.visual.heights;
         if (!Array.isArray(h) || h.length < 2 || h.length > 129 || !h.every(y => Number.isFinite(y) && y >= 0 && y <= 0.95))
-          say(`${where}: terrain "${obj.id}" needs 2–129 heights from 0 to 0.95.`);
+          say(`${where}: terrain "${obj.id}" needs 2–129 heights from 0 to 0.95. Fix: e.g. "heights": [0.3, 0.2, 0.4].`);
       }
       if (obj.visual.kind === 'bar') {
         needVariable(obj.visual.variable, `${where}: bar "${obj.id}"`);
@@ -145,37 +264,43 @@ export function validateProject(project: GameProject): string[] {
       }
       // A text-input box (item 6) fills a text value.
       if (obj.visual.kind === 'input') {
-        if (!texts.has(obj.visual.variable)) say(`${where}: text input "${obj.id}" fills text value "${obj.visual.variable}", which the game does not have.`);
-        if (!(obj.visual.size > 0)) say(`${where}: text input "${obj.id}" needs a letter size above zero.`);
+        if (!texts.has(obj.visual.variable)) say(`${where}: text input "${obj.id}" fills text value "${obj.visual.variable}", which the game does not have.${namesHint("The game's text values", obj.visual.variable, texts)} Fix: add {"name": "${obj.visual.variable}", "initial": "", "saved": false} to project.textVariables, or use one of these.`);
+        if (!(obj.visual.size > 0)) say(`${where}: text input "${obj.id}" needs a letter size above zero. Fix: e.g. "size": 40.`);
       }
-      if (obj.visual.kind === 'bag' && !(obj.visual.slots >= 1)) say(`${where}: bag "${obj.id}" needs at least one place.`);
+      if (obj.visual.kind === 'bag' && !(obj.visual.slots >= 1)) say(`${where}: bag "${obj.id}" needs at least one place. Fix: e.g. "slots": 4.`);
       if (obj.visual.kind === 'tiles') {
         const tiles = obj.visual;
-        if (!(tiles.cell > 0)) say(`${where}: tile map "${obj.id}" needs a cell size above zero.`);
-        if (!Array.isArray(tiles.rows) || tiles.rows.some((r) => typeof r !== 'string')) say(`${where}: tile map "${obj.id}" has broken rows.`);
+        if (!(tiles.cell > 0)) say(`${where}: tile map "${obj.id}" needs a cell size above zero. Fix: e.g. "cell": 64.`);
+        if (!Array.isArray(tiles.rows) || tiles.rows.some((r) => typeof r !== 'string')) say(`${where}: tile map "${obj.id}" has broken rows. Fix: "rows" is a list of texts, one per row, e.g. ["....", "####"].`);
         for (const [key, kind] of Object.entries(tiles.kinds ?? {})) {
-          if (key.length !== 1 || key === '.') say(`${where}: tile map "${obj.id}" names a kind "${key}"; kinds are one character other than ".".`);
-          if (kind.asset && project.assets[kind.asset]?.type !== 'image') say(`${where}: tile map "${obj.id}" uses missing image "${kind.asset}".`);
-          for (const asset of kind.autotile ?? []) if (asset && project.assets[asset]?.type !== 'image') say(`${where}: tile map "${obj.id}" uses missing image "${asset}".`);
+          if (key.length !== 1 || key === '.') say(`${where}: tile map "${obj.id}" names a kind "${key}"; kinds are one character other than ".". Fix: use one letter or sign, such as "#".`);
+          if (kind.asset && project.assets[kind.asset]?.type !== 'image') say(missingImage(kind.asset, `${where}: tile map "${obj.id}"`));
+          for (const asset of kind.autotile ?? []) if (asset && project.assets[asset]?.type !== 'image') say(missingImage(asset, `${where}: tile map "${obj.id}"`));
         }
       }
       if (obj.behaviors.some((b) => b.type === 'scrollImage') && obj.visual.kind !== 'image') {
-        say(`${where}: "${obj.id}" scrolls its image but has no image.`);
+        say(`${it} scrolls its image but has no image. Fix: give it an image visual, or remove the behavior scrollImage.`);
       }
       // Visual effects (item 4): kinds Bazisaz has, one of each, settings they have.
-      effectProblems(obj.effects, `${where}: "${obj.id}"`).forEach(say);
+      effectProblems(obj.effects, it).forEach(say);
       const types = new Set(obj.behaviors.map((b) => b.type));
-      if (types.has('jumper') && !types.has('body') && !types.has('physics')) say(`${where}: "${obj.id}" jumps but has no body.`);
-      if (types.has('body') && types.has('physics')) say(`${where}: "${obj.id}" has both a body and real physics; it can have only one.`);
+      if (types.has('jumper') && !types.has('body') && !types.has('physics')) say(`${it} jumps but has no body. Fix: add a behavior {"type": "body", "gravity": true, "solidTag": "<the ground's group>", "bounce": 0, "edges": "none", "oneWay": false} to it.`);
+      if (types.has('body') && types.has('physics')) say(`${it} has both a body and real physics; it can have only one. Fix: remove one of the behaviors body and physics.`);
       // Every behavior is a block in its own file (src/blocks/behaviors/), which checks itself.
       const kit: BehaviorCheckKit = {
         project,
         object: obj,
         say: (problem) => say(`${where}: ${problem}`),
-        needVariable: (variable) => needVariable(variable, `${where}: "${obj.id}"`),
+        needVariable: (variable) => needVariable(variable, it),
         hasPrefab: (id) => prefabIds.has(id),
+        hint,
       };
-      for (const b of obj.behaviors) behaviorBlocks.get(b.type)?.check?.(b as never, kit);
+      obj.behaviors.forEach((b, i) => {
+        const block = behaviorBlocks.get(b?.type);
+        if (!block) return unknownBlock('behavior', b?.type, `${it}, behaviors[${i}]`);
+        shape(`behavior ${b.type}`, b, BLOCK_SHAPES.behavior[b.type], `${it}, behaviors[${i}]`);
+        block.check?.(b as never, kit);
+      });
     };
     scene.objects.forEach(checkObject);
     scene.prefabs.forEach(checkObject);
@@ -185,24 +310,24 @@ export function validateProject(project: GameProject): string[] {
 
   // Custom behaviors (item 3): a name, settings with names like values', and rules about "this object" and groups.
   const made = project.customBehaviors;
-  if (made !== undefined && !Array.isArray(made)) say('customBehaviors must be a list.');
+  if (made !== undefined && !Array.isArray(made)) say('customBehaviors must be a list. Fix: write "customBehaviors": [...], or leave it out.');
   const madeIds = new Set<string>();
   for (const behavior of Array.isArray(made) ? made : []) {
     if (!behavior || typeof behavior.id !== 'string' || typeof behavior.name !== 'string' || !Array.isArray(behavior.settings) || !Array.isArray(behavior.rules)) {
-      say('A custom behavior needs an id, a name, a list of settings and a list of rules.');
+      say('A custom behavior needs an id, a name, a list of settings and a list of rules. Fix: write it as {"id": "bob", "name": "Bob", "settings": [{"name": "height", "initial": 20}], "rules": []}.');
       continue;
     }
     const where = `custom behavior "${behavior.id}"`;
-    if (madeIds.has(behavior.id)) say(`Custom behavior id "${behavior.id}" is used more than once.`);
+    if (madeIds.has(behavior.id)) say(`Custom behavior id "${behavior.id}" is used more than once. Fix: give each custom behavior its own id.`);
     madeIds.add(behavior.id);
-    if (!behavior.name.trim()) say(`${where} has no name.`);
+    if (!behavior.name.trim()) say(`${where} has no name. Fix: give it a "name", shown in the editor.`);
     const settingNames = new Set<string>();
     for (const setting of behavior.settings) {
       if (!setting || typeof setting.name !== 'string' || !VALUE_NAME.test(setting.name) || typeof setting.initial !== 'number' || !Number.isFinite(setting.initial)) {
-        say(`${where}: a setting needs a name of Latin letters, digits or _ and a starting number.`);
+        say(`${where}: a setting needs a name of Latin letters, digits or _ and a starting number. Fix: write it as {"name": "speed", "initial": 100}.`);
         continue;
       }
-      if (settingNames.has(setting.name)) say(`${where}: the setting "${setting.name}" is there twice.`);
+      if (settingNames.has(setting.name)) say(`${where}: the setting "${setting.name}" is there twice. Fix: keep one.`);
       settingNames.add(setting.name);
     }
     // Its rules are checked against every scene that has an object with it (or the start scene, if none yet).
@@ -220,17 +345,19 @@ export function validateProject(project: GameProject): string[] {
    * duplicate ids, and what every block checks itself.
    */
   function checkRules(rules: Rule[], scene: Scene, where: string, ids: Set<string>, prefabIds: Set<string>, behavior: string | null): void {
+    const hint = hintIn(scene);
     const checkRef = (ref: Ref | Place, rule: string) => {
-      if (typeof ref !== 'object') return;
-      if (ref.by === 'id' && behavior !== null) say(`${where}: ${rule} names one object ("${ref.id}"); a behavior's rules name "this object" or groups.`);
-      else if (ref.by === 'id' && !ids.has(ref.id)) say(`${where}: ${rule} refers to missing object "${ref.id}".`);
-      if (ref.by === 'self' && behavior === null) say(`${where}: ${rule} says "this object", which only a custom behavior's rules can.`);
+      if (typeof ref !== 'object' || ref === null) return;
+      if (ref.by === 'id' && behavior !== null) say(`${where}: ${rule} names one object ("${ref.id}"); a behavior's rules name "this object" or groups. Fix: use {"by": "self"} or {"by": "tag", "tag": "<group>"}.`);
+      else if (ref.by === 'id' && !ids.has(ref.id)) say(`${where}: ${rule} refers to missing object "${ref.id}".${hint('object', ref.id)} Fix: use one of these ids, or a group: {"by": "tag", "tag": "<group>"}.`);
+      if (ref.by === 'self' && behavior === null) say(`${where}: ${rule} says "this object", which only a custom behavior's rules can. Fix: use "first", "second", {"by": "id", "id": …} or {"by": "tag", "tag": …}.`);
+      if (ref.by !== 'id' && ref.by !== 'tag' && ref.by !== 'self') say(`${where}: ${rule} has a reference ${JSON.stringify(ref)} that is not one. Fix: {"by": "id", "id": "<object id>"} or {"by": "tag", "tag": "<group>"}.`);
     };
     const ruleIds = new Set(rules.map((r) => r.id));
     for (const rule of rules) {
-      const name = `rule "${rule.id}"`;
+      const name = `rule "${rule.id}" (when ${rule.when.type})`;
       if (behavior !== null && (rule.when.type === 'called' || rule.when.type === 'asked')) {
-        say(`${where}: ${name} is a function or a question; those belong to a scene's rules, not a behavior's.`);
+        say(`${where}: ${name} is a function or a question; those belong to a scene's rules, not a behavior's. Fix: move it to the scene's rules.`);
       }
       const w = rule.when;
       // What every block checks with; a problem is said after where the rule is.
@@ -238,40 +365,58 @@ export function validateProject(project: GameProject): string[] {
         project,
         scene,
         needList: (list) => {
-          if (!listNames.has(list)) say(`${where}: ${name} uses list "${list}", which the game does not have.`);
+          if (!listNames.has(list)) say(`${where}: ${name} uses list "${list}", which the game does not have.${hint('list', list)} Fix: add {"name": "${list}", "kind": "number", "initial": []} to project.lists, or use one of these.`);
         },
         say: (problem) => say(`${where}: ${name} ${problem}`),
         checkRef: (ref) => checkRef(ref, name),
         needVariable: (variable) => needVariable(variable, `${where}: ${name}`),
         needItem: (item) => needItem(item, `${where}: ${name}`),
-        checkText: (text, value) => checkText(text, value, where),
+        checkText: (text, value) => checkText(text, value, `${where}: ${name}`),
         hasPrefab: (id) => prefabIds.has(id),
         hasScene: (id) => sceneIds.has(id),
+        hint,
       };
-      if ('target' in w) checkRef(w.target, name);
       // Every trigger is a block in its own file (src/blocks/triggers/), which checks itself.
-      triggerBlocks.get(w.type)?.check?.(w as never, kit);
+      const trigger = triggerBlocks.get(w.type);
+      if (!trigger) unknownBlock('trigger', w.type, `${where}: rule "${rule.id}"`);
+      else {
+        if ('target' in w) checkRef(w.target, name);
+        shape(`its trigger (${w.type})`, w, BLOCK_SHAPES.trigger[w.type], `${where}: rule "${rule.id}"`);
+        trigger.check?.(w as never, kit);
+      }
       // Sub-rules (item 2): each a rule without a trigger, with its own id, conditions and actions.
       const badSub = (s: SubRule): boolean =>
         !s || typeof s.id !== 'string' || !Array.isArray(s.then) || (s.sub !== undefined && (!Array.isArray(s.sub) || s.sub.some(badSub)));
       if (rule.sub !== undefined && (!Array.isArray(rule.sub) || rule.sub.some(badSub))) {
-        say(`${where}: ${name} has a sub-rule without an id or a list of actions.`);
+        say(`${where}: ${name} has a sub-rule without an id or a list of actions. Fix: each sub-rule is {"id": "...", "condition": {...}, "then": [...]}.`);
         continue;
       }
       for (const r of ruleTree(rule)) {
-        if (r !== rule && ruleIds.has(r.id)) say(`${where}: ${name} has a sub-rule "${r.id}" whose id is used twice.`);
+        if (r !== rule && ruleIds.has(r.id)) say(`${where}: ${name} has a sub-rule "${r.id}" whose id is used twice. Fix: give it an id of its own.`);
         ruleIds.add(r.id);
+        const at = r === rule ? `${where}: rule "${rule.id}"` : `${where}: rule "${rule.id}", sub-rule "${r.id}"`;
+        shape(r === rule ? 'the rule' : 'the sub-rule', r, r === rule ? BLOCK_SHAPES.structure.rule : BLOCK_SHAPES.structure.subRule, at);
+        // Each action, said by where it is in the rule (then[0], otherwise[1]).
+        for (const list of ['then', 'otherwise'] as const) {
+          (r[list] ?? []).forEach((a, i) => {
+            if (!actionBlocks.get(a?.type)) return unknownBlock('action', a?.type, `${at}, ${list}[${i}]`);
+            shape(`action ${a.type}`, a, BLOCK_SHAPES.action[a.type], `${at}, ${list}[${i}]`);
+          });
+        }
+        [r.condition, ...(r.also ?? [])].forEach((c, i) => {
+          if (c) shape('the condition', c, BLOCK_SHAPES.structure.condition, `${at}, ${i === 0 ? 'condition' : `also[${i - 1}]`}`);
+        });
       }
       for (const condition of ruleConditions(rule)) {
         const amounts = [condition.value, condition.a1, condition.a2, condition.a3];
         if (condition.touching !== undefined) {
           // Touching (gap 8): an object and a group.
           if (condition.of !== undefined) checkRef(condition.of, name);
-          if (!condition.touching) say(`${where}: ${name} asks whether something touches a group, but names no group.`);
+          if (!condition.touching) say(`${where}: ${name} asks whether something touches a group, but names no group. Fix: set "touching" to a group's name, e.g. "enemy".`);
         } else if (condition.check !== undefined) {
           // A question the user made: some rule of the scene must answer it.
           if (!scene.rules.some((r) => r.when.type === 'asked' && r.when.name === condition.check)) {
-            say(`${where}: ${name} asks "${condition.check}", which no rule of the scene answers.`);
+            say(`${where}: ${name} asks "${condition.check}", which no rule of the scene answers.${hint('question', condition.check)} Fix: add a rule {"when": {"type": "asked", "name": "${condition.check}"}, ...} whose conditions are the answer, or ask one of these.`);
           }
         } else if (condition.of === undefined) needVariable(condition.name, `${where}: ${name}`);
         // A condition about an object's own value names no game variable.
@@ -279,18 +424,20 @@ export function validateProject(project: GameProject): string[] {
       }
 
       for (const a of ruleActions(rule)) {
+        const block = actionBlocks.get(a?.type);
+        if (!block) continue; // Said above, where it is.
         if ('target' in a) checkRef(a.target, name);
         // Blocks in their own files (src/blocks/) check themselves.
-        actionBlocks.get(a.type)?.check?.(a as never, kit);
+        block.check?.(a as never, kit);
         // An empty picture or music is "not chosen yet" (or, for music, silence), which plays fine.
       }
       // Formulas (gap 3), wherever an amount is: they must read, and name only values the game has.
       for (const formula of formulasIn(rule)) {
         const problem = formulaProblem(formula);
-        if (problem) say(`${where}: ${name} has a formula "${formula}" that ${problem}.`);
+        if (problem) say(`${where}: ${name} has a formula "${formula}" that ${problem}. Fix: write it like "(score + 2) * 3" (${CATALOGUE}, Amounts and formulas).`);
         else {
           for (const value of formulaNames(formula)) needVariable(value, `${where}: ${name}`);
-          for (const group of formulaGroups(formula)) if (!hasGroup(group)) say(`${where}: ${name} has a formula "${formula}" that numbers parts of "${group}", but the game has no values "${group}.1", "${group}.2"….`);
+          for (const group of formulaGroups(formula)) if (!hasGroup(group)) say(`${where}: ${name} has a formula "${formula}" that numbers parts of "${group}", but the game has no values "${group}.1", "${group}.2"….${noGroup(group)}`);
         }
       }
     }

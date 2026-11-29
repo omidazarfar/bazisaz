@@ -5,7 +5,17 @@ import { actionBlock } from '../types';
 // pausing the game if asked (taps still work), and closing it hides them and lets the game go on.
 declare module '../../format/types' {
   interface MoreActions {
+    /**
+     * Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play. With `pause`, the game waits behind it; taps still act.
+     * @example
+     * {"type":"openScreen","screen":"levelup","pause":true}
+     */
     openScreen: { type: 'openScreen'; screen: string; pause: boolean };
+    /**
+     * Hides a screen over the game again; a game paused for it goes on.
+     * @example
+     * {"type":"closeScreen","screen":"levelup"}
+     */
     closeScreen: { type: 'closeScreen'; screen: string };
   }
 }
@@ -26,8 +36,8 @@ export const openScreen = actionBlock({
     ],
   },
   sentence: (a) => `صفحه‌ی «${a.screen || '؟'}» را روی بازی باز کن${a.pause ? ' و بازی را نگه دار' : ''}`,
-  check: (a, { say, scene }) => {
-    if (!screensOf(scene.objects).includes(a.screen)) say(`opens screen "${a.screen}", which no object of the scene belongs to.`);
+  check: (a, { say, scene, hint }) => {
+    if (!screensOf(scene.objects).includes(a.screen)) say(`opens screen "${a.screen}", which no object of the scene belongs to.${hint('screen', a.screen)} Fix: give the objects of that screen "screen": "${a.screen}", or open one of these.`);
   },
   run: (game, a) => game.openScreen(a.screen, a.pause),
 });
@@ -43,8 +53,8 @@ export const closeScreen = actionBlock({
     fields: [{ key: 'screen', label: 'کدام صفحه', kind: 'screen' }],
   },
   sentence: (a) => `صفحه‌ی «${a.screen || '؟'}» را ببند`,
-  check: (a, { say, scene }) => {
-    if (!screensOf(scene.objects).includes(a.screen)) say(`closes screen "${a.screen}", which no object of the scene belongs to.`);
+  check: (a, { say, scene, hint }) => {
+    if (!screensOf(scene.objects).includes(a.screen)) say(`closes screen "${a.screen}", which no object of the scene belongs to.${hint('screen', a.screen)} Fix: close one of these.`);
   },
   run: (game, a) => game.closeScreen(a.screen),
 });

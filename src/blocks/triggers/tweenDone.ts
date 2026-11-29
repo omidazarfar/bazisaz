@@ -5,6 +5,11 @@ import { triggerBlock } from '../types';
 // "A tween finished" (roadmap item 1): when the last round of a tween of any number on an object ends.
 declare module '../../format/types' {
   interface MoreTriggers {
+    /**
+     * Fires when a `tween` of an object of `target` has finished (after its last round). That object is "first". With `label`, only the tween of that label counts.
+     * @example
+     * {"type":"tweenDone","target":{"by":"id","id":"coin"},"label":""}
+     */
     tweenDone: { type: 'tweenDone'; target: Ref; label?: string };
   }
 }

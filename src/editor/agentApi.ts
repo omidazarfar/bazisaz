@@ -17,8 +17,12 @@ import { SPRITES } from './sprites';
 
 export interface AgentApi {
   blank: () => GameProject;
-  /** What would stop the game from running (problems), and what the editor warns about (in Persian). */
-  check: (project: GameProject) => { problems: string[]; warnings: { scene: string; text: string }[] };
+  /**
+   * What would stop the game from running (problems: the strict checks, which also refuse a field a block does not
+   * have, a missing one it needs, a word not among its choices), and what the editor warns about. Each says where,
+   * what is wrong and how to fix it, in English; a warning has the owner's Persian words too (`fa`).
+   */
+  check: (project: GameProject) => { problems: string[]; warnings: { scene: string; text: string; fa: string }[] };
   /** The pictures (with their size and whether they are animated) and the ready-made parts. */
   library: () => {
     pictures: { id: string; name: string; category: string; width: number; height: number; animated: boolean }[];
@@ -39,9 +43,9 @@ export const agentApi: AgentApi = {
   check: (given) => {
     // A project of an older format is checked as the editor would open it: made current first.
     const project = migrate(given);
-    const problems = validateProject(project);
+    const problems = validateProject(project, { strict: true });
     // The warnings need a game that runs; they are not looked for while it would not.
-    const warnings = problems.length ? [] : findIssues(project).map((i) => ({ scene: sceneName(project, i), text: i.text }));
+    const warnings = problems.length ? [] : findIssues(project).map((i) => ({ scene: sceneName(project, i), text: i.en, fa: i.text }));
     return { problems, warnings };
   },
   /** A Tiled level put into a scene (the editor's "+ مرحله از Tiled"); `images`: tileset pictures by file name. */

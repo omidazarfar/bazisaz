@@ -29,7 +29,7 @@ export const glide = actionBlock({
   },
   sentence: (a, { who }) => `${who(a.target)} را نرم به نقطه‌ی (${amountText(a.x, who)}، ${amountText(a.y, who)}) ببر`,
   check: (a, { say }) => {
-    if (!(a.seconds > 0)) say(`has an effect that takes no time.`);
+    if (!(a.seconds > 0)) say('has a glide that takes no time. Fix: give it "seconds" above 0, e.g. 0.5 (or use moveTo to move at once).');
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {

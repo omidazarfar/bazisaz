@@ -21,13 +21,13 @@ export const spawner = behaviorBlock({
     const names = b.prefabs.map((id) => `«${scene.prefabs.find((p) => p.id === id)?.name ?? '؟'}»`).join(' یا ');
     return `هر ${fa(b.minInterval)} تا ${fa(b.maxInterval)} ثانیه یک ${names} می‌سازد`;
   },
-  check: (b, { object, say, hasPrefab }) => {
-    if (b.prefabs.length === 0) say(`spawner "${object.id}" has nothing to create.`);
+  check: (b, { object, say, hasPrefab, hint }) => {
+    if (b.prefabs.length === 0) say(`spawner "${object.id}" has nothing to create. Fix: put prefab ids in "prefabs".${hint('prefab', '')}`);
     for (const id of b.prefabs) {
-      if (!hasPrefab(id)) say(`spawner "${object.id}" refers to missing prefab "${id}".`);
+      if (!hasPrefab(id)) say(`spawner "${object.id}" refers to missing prefab "${id}".${hint('prefab', id)} Fix: add an object with that id to the scene's "prefabs", or use one of these.`);
     }
     if (!(b.minInterval > 0) || b.maxInterval < b.minInterval) {
-      say(`spawner "${object.id}" needs 0 < minInterval <= maxInterval.`);
+      say(`spawner "${object.id}" needs 0 < minInterval <= maxInterval (now ${b.minInterval} and ${b.maxInterval}). Fix: e.g. "minInterval": 1, "maxInterval": 2.`);
     }
   },
   step: (game, e, b, frame) => {

@@ -69,6 +69,6 @@ export const physics = behaviorBlock({
     return parts.join('، ');
   },
   check: (b, { object, say }) => {
-    if (!(b.weight > 0)) say(`"${object.id}" needs a weight above zero.`);
+    if (!(b.weight > 0)) say(`"${object.id}" needs a weight above zero. Fix: e.g. "weight": 1.`);
   },
 });

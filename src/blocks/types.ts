@@ -18,6 +18,9 @@ export interface SentenceKit {
   who: (target: Place) => string;
 }
 
+/** The kinds of name a check can say the right ones of, when a block names one that is not there. */
+export type HintKind = 'object' | 'prefab' | 'scene' | 'variable' | 'text' | 'value' | 'list' | 'item' | 'image' | 'sound' | 'music' | 'function' | 'question' | 'message' | 'screen' | 'behavior' | 'customBehavior';
+
 /** What a check may need: the project, a way to report a problem (said after where it is), and the common checks. */
 export interface CheckKit {
   project: GameProject;
@@ -36,6 +39,11 @@ export interface CheckKit {
   /** Whether the rule's scene has this prefab; whether the game has this scene. */
   hasPrefab: (id: string) => boolean;
   hasScene: (id: string) => boolean;
+  /**
+   * Said after a wrong name, for whoever must fix it: the nearest right names and all of them, as
+   * « Did you mean "bullet"? The scene's prefabs: "bullet", "coin".» A problem then says how to fix it.
+   */
+  hint: (kind: HintKind, wrong: string) => string;
 }
 
 export interface ActionBlock<T extends Action['type'] = Action['type']> {
@@ -122,6 +130,8 @@ export interface BehaviorCheckKit {
   needVariable: (name: string) => void;
   /** Whether the object's scene has this prefab. */
   hasPrefab: (id: string) => boolean;
+  /** As CheckKit's: the right names for a wrong one. */
+  hint: (kind: HintKind, wrong: string) => string;
 }
 
 export interface BehaviorBlock<T extends Behavior['type'] = Behavior['type']> {

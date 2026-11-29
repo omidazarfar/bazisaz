@@ -9,8 +9,8 @@ export const loadGame = actionBlock({
     fields: [{ key: 'scene', label: 'اگر چیزی ذخیره نشده، برو به', kind: 'scene' }],
   },
   sentence: (a, { project }) => `بازی ذخیره‌شده را ادامه بده (اگر نبود، به صحنه‌ی «${project.scenes.find((s) => s.id === a.scene)?.name ?? '؟'}» برو)`,
-  check: (a, { hasScene, say }) => {
-    if (!hasScene(a.scene)) say(`goes to missing scene "${a.scene}".`);
+  check: (a, { hasScene, say, hint }) => {
+    if (!hasScene(a.scene)) say(`goes to missing scene "${a.scene}".${hint('scene', a.scene)} Fix: use one of these scene ids (not the scene's name).`);
   },
   run: (game, action) => {
     let saved: { scene?: string; values?: Record<string, unknown> } | null = null;
