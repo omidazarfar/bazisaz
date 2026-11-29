@@ -692,7 +692,7 @@ check('the memory part adds twelve cards in six pairs, each with its own kind', 
 await click('قانون‌ها', '.tabs');
 const ruleTexts = await page.$$eval('.rule-closed', (rules) => rules.map((r) => r.textContent));
 check('rules about values read as sentences', ruleTexts.some((t) => t.includes('open') && t.includes('فقط اگر')), ruleTexts[1]);
-await page.click('.rule-closed:nth-of-type(2)');
+await page.evaluate(() => document.querySelectorAll('.rules .rule-closed')[1].click());
 await click('+ شرط روی مقدار یک شیء', '.rules');
 const twoConditions = (await scene()).rules.find((r) => r.also?.length === 1);
 check('a rule can be given a second condition, on an object\'s own value', twoConditions?.also[0].of === 'first', JSON.stringify(twoConditions?.also));
@@ -757,7 +757,7 @@ check('a picture can be set back to plain animation', (await object((await edito
 await selectByLabel('کدام عکس دیده شود', 'mark');
 check('and to follow one of the object\'s values', (await object((await editor()).selection)).visual.frameBy === 'mark');
 await click('قانون‌ها', '.tabs');
-await page.click('.rule-closed:nth-of-type(2)');
+await page.evaluate(() => document.querySelectorAll('.rules .rule-closed')[1].click());
 await sleep(150);
 await selectByLabel('و جایشان', 'home', 'article.rule');
 await tick('فقط یکی از آن‌ها، به‌تصادف');

@@ -192,6 +192,20 @@ export async function addClockwork(p: GameProject, sceneId: string, x: number, y
   return { project: addAll(pod.project, sceneId, parts), select: crank.object.id, pod: pod.object.id, rackTop, rackX };
 }
 
+/**
+ * The rules a part added, put in a group named after the part (gap 4 of Night Survivors), so a scene's own rules
+ * and a part's keep apart in the rules list. Rules that already have a group keep it.
+ */
+export function groupPartRules(before: GameProject, after: GameProject, title: string): GameProject {
+  return {
+    ...after,
+    scenes: after.scenes.map((s) => {
+      const old = new Set(before.scenes.find((b) => b.id === s.id)?.rules.map((r) => r.id) ?? []);
+      return { ...s, rules: s.rules.map((r) => (old.has(r.id) || r.group ? r : { ...r, group: title })) };
+    }),
+  };
+}
+
 export const RECIPES: Recipe[] = [
   {
     id: 'cutout', title: 'آدمک تکه‌تکه‌ی متحرک',

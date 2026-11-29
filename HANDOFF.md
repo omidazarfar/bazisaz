@@ -90,6 +90,7 @@ an editor test, a GUIDE-fa entry and AGENTS-GAMES notes, one commit each; then t
 | 11 crowds | `chase.spread` (grid per step, Game.crowdNear) | Lab 41 |
 | 12 bar max | bar `maxVariable` | Inspector; validate |
 | small | pause-menu part's "Menu" falls back to the start scene | recipes.ts |
+| 4b part rules | a part's new rules go in a group named after it (`groupPartRules`, library and agent `part`) | recipes.ts |
 
 The labs added by this session are 37 to 42 (the cloud session's items 3–6 took 33 to 36). Not a format version
 change: every addition is optional.
@@ -1053,6 +1054,21 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-29 (later) — Claude, every Night Survivors gap fixed (owner: "do all gaps")
+
+- One commit per gap (see the table under THE PLAN NOW); labs 37–42, editor.smoke sections for formulas, behavior
+  settings, values by number, screens, rule groups. Night Survivors made again (`build.mjs`; `build-v1.mjs` kept):
+  54 rules / 81 with sub-rules (was 199), 12 prefabs (was 27). Bot PASS (3 min, 10 level-ups, Give up, buys Might).
+  perf: 4.1 ms a frame with 326 enemies (crowd spread grid made cheaper: number keys, no lists).
+- Verified locally: each new lab, the whole editor.smoke (361 PASS; two `.rule-closed:nth-of-type(2)` clicks
+  changed to "the second card", as a part's rules are now in a group), stress.smoke 3.7–3.9 ms with nothing else
+  running (a left-over headless Chrome had made it read 9 ms).
+- CI: pushes cancel each other; run 121 (on 4f851f5): every suite but stress.smoke passed (stress: rules 6.95 ms on a
+  slow runner; CI has failed stress on slow runners since 2026-11-28, before these changes, and locally it is as
+  before). A full CI run with all bots is the first thing to check next.
+- Not done: the ready-made pause menu still uses hidden objects in a group, not a screen over the game (gap 9), so
+  in the editor it still shows faded over a scene; changing it would touch every genre game.
 
 ### 2026-11-29 — Claude, a sample medium game to find the gaps (owner's pasted task), and fixed-step physics
 

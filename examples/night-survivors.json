@@ -3794,7 +3794,7 @@
      "locked": true
     },
     {
-     "id": "obj-1stjt7",
+     "id": "obj-1vjflo",
      "name": "دکمه‌ی مکث",
      "x": 600,
      "y": 30,
@@ -3810,7 +3810,7 @@
      "fixed": true
     },
     {
-     "id": "obj-x56xku",
+     "id": "obj-tqifjg",
      "name": "پرده‌ی تیره",
      "x": 0,
      "y": 0,
@@ -3830,7 +3830,7 @@
      "opacity": 0.6
     },
     {
-     "id": "obj-p370f8",
+     "id": "obj-3i9zn2",
      "name": "صفحه‌ی منو",
      "x": 100,
      "y": 270,
@@ -3849,7 +3849,7 @@
      "locked": true
     },
     {
-     "id": "obj-4fbvtf",
+     "id": "obj-v1k3xe",
      "name": "نوشته‌ی مکث",
      "x": 360,
      "y": 320,
@@ -3873,7 +3873,7 @@
      "locked": true
     },
     {
-     "id": "obj-0sao7s",
+     "id": "obj-t1qpzp",
      "name": "دکمه‌ی ادامه",
      "x": 190,
      "y": 415,
@@ -3892,7 +3892,7 @@
      "locked": true
     },
     {
-     "id": "obj-iryygi",
+     "id": "obj-brb80v",
      "name": "نوشته‌ی دکمه‌ی ادامه",
      "x": 360,
      "y": 440,
@@ -3916,7 +3916,7 @@
      "locked": true
     },
     {
-     "id": "obj-crmhwu",
+     "id": "obj-zaaoh1",
      "name": "دکمه‌ی از نو",
      "x": 190,
      "y": 545,
@@ -3935,7 +3935,7 @@
      "locked": true
     },
     {
-     "id": "obj-oe46ck",
+     "id": "obj-4kcvc5",
      "name": "نوشته‌ی دکمه‌ی از نو",
      "x": 360,
      "y": 570,
@@ -3959,8 +3959,8 @@
      "locked": true
     },
     {
-     "id": "obj-s3e71v",
-     "name": "دکمه‌ی صدا",
+     "id": "obj-90vjv5",
+     "name": "دکمه‌ی منو",
      "x": 190,
      "y": 675,
      "width": 340,
@@ -3978,10 +3978,53 @@
      "locked": true
     },
     {
-     "id": "obj-94i2ye",
-     "name": "نوشته‌ی دکمه‌ی صدا",
+     "id": "obj-gvmv97",
+     "name": "نوشته‌ی دکمه‌ی منو",
      "x": 360,
      "y": 700,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Menu",
+      "color": "#ffffff",
+      "size": 46,
+      "weight": "bold",
+      "outline": "#1b3a4b",
+      "shadow": true
+     },
+     "tags": [
+      "منوی مکث"
+     ],
+     "visible": false,
+     "behaviors": [],
+     "fixed": true,
+     "locked": true
+    },
+    {
+     "id": "obj-4q6xfx",
+     "name": "دکمه‌ی صدا",
+     "x": 190,
+     "y": 805,
+     "width": 340,
+     "height": 110,
+     "visual": {
+      "kind": "image",
+      "asset": "art-btn-wide"
+     },
+     "tags": [
+      "منوی مکث"
+     ],
+     "visible": false,
+     "behaviors": [],
+     "fixed": true,
+     "locked": true
+    },
+    {
+     "id": "obj-4ouutj",
+     "name": "نوشته‌ی دکمه‌ی صدا",
+     "x": 360,
+     "y": 830,
      "width": 0,
      "height": 0,
      "visual": {
@@ -5754,12 +5797,12 @@
      "note": "What follows from the levels: Might, Haste, the aura's size, the stars shown"
     },
     {
-     "id": "rule-f0c3uu",
+     "id": "rule-hn4ul2",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-1stjt7"
+       "id": "obj-1vjflo"
       }
      },
      "condition": null,
@@ -5778,15 +5821,16 @@
       {
        "type": "pause"
       }
-     ]
+     ],
+     "group": "منوی مکث کامل"
     },
     {
-     "id": "rule-9qbbzu",
+     "id": "rule-inyeat",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-0sao7s"
+       "id": "obj-t1qpzp"
       }
      },
      "condition": null,
@@ -5805,15 +5849,16 @@
       {
        "type": "resume"
       }
-     ]
+     ],
+     "group": "منوی مکث کامل"
     },
     {
-     "id": "rule-m9dfyj",
+     "id": "rule-wg4lgl",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-crmhwu"
+       "id": "obj-zaaoh1"
       }
      },
      "condition": null,
@@ -5828,15 +5873,41 @@
       {
        "type": "restartScene"
       }
-     ]
+     ],
+     "group": "منوی مکث کامل"
     },
     {
-     "id": "rule-4m7ycl",
+     "id": "rule-f6wnzt",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-s3e71v"
+       "id": "obj-90vjv5"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "resume"
+      },
+      {
+       "type": "goToScene",
+       "scene": "title"
+      }
+     ],
+     "group": "منوی مکث کامل"
+    },
+    {
+     "id": "rule-x2dr0y",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "id",
+       "id": "obj-4q6xfx"
       }
      },
      "condition": {
@@ -5859,7 +5930,7 @@
        "type": "setText",
        "target": {
         "by": "id",
-        "id": "obj-94i2ye"
+        "id": "obj-4ouutj"
        },
        "text": "Sound: off"
       }
@@ -5879,7 +5950,7 @@
        "type": "setText",
        "target": {
         "by": "id",
-        "id": "obj-94i2ye"
+        "id": "obj-4ouutj"
        },
        "text": "Sound: on"
       },
@@ -5887,10 +5958,11 @@
        "type": "playSound",
        "sound": "click"
       }
-     ]
+     ],
+     "group": "منوی مکث کامل"
     },
     {
-     "id": "rule-qv0uty",
+     "id": "rule-qwd3h3",
      "when": {
       "type": "start"
      },
@@ -5914,11 +5986,12 @@
        "type": "setText",
        "target": {
         "by": "id",
-        "id": "obj-94i2ye"
+        "id": "obj-4ouutj"
        },
        "text": "Sound: off"
       }
-     ]
+     ],
+     "group": "منوی مکث کامل"
     }
    ]
   },

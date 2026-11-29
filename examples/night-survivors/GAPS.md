@@ -15,13 +15,13 @@ again with what the engine has now: `build.mjs` is the new game, `build-v1.mjs` 
 
 | | first version | now |
 |---|---|---|
-| Rules (with sub-rules) | 48 (199) | 53 (80) |
-| Actions in rules | 449 | about 210 |
+| Rules (with sub-rules) | 48 (199) | 54 (81), counting the pause menu's "Menu" and "Give up" |
+| Actions in rules | 449 | 232 |
 | Prefabs | 27 | 12 |
 | Values | 66 | 44 |
-| Objects placed | 223 | 213 |
-| Play scene's rules list in the editor | 28 screens, one flat list | 4 groups that fold, with notes and a search |
-| `build.mjs` | 458 lines | ~400 lines |
+| Objects placed | 223 | 215 |
+| Play scene's rules list in the editor | 28 screens, one flat list | 13 screens with every group open, 1 folded; notes and a search |
+| `build.mjs` | 458 lines | 405 lines |
 
 | Gap | Fixed by | In the new game |
 |---|---|---|
@@ -37,6 +37,7 @@ again with what the engine has now: `build.mjs` is the new game, `build-v1.mjs` 
 | 10. Spawning off the view | `spawn` at `offscreen` | no gates around the hero |
 | 11. Crowds | `chase.spread` | enemies spread round the hero |
 | 12. Bar maximum | bar `maxVariable` | health and XP bars without percentage values |
+| 4b. A part's rules | a ready-made part's rules go in a group named after it | the pause menu's rules in «منوی مکث کامل» |
 | 13. Smaller ones | `random(a, b)` in formulas; `spawn.limit`; the pause menu's "Menu" goes to the first scene | at most 150 gems lie about; the pause menu goes back to the title |
 
 Not changed: a picture chosen by a value was already possible (an image's `frames` with `frameBy`), so it was not
@@ -44,9 +45,13 @@ a gap; the tap ignored in a scene's first 0.3 s only matters to test bots in a s
 
 What playing the new game showed: with enemies spreading round the hero and coming from just off the view, the
 game is harder than the first version, whose enemies queued behind the hero. The bot that walked a square died
-in under two minutes; it now steers away from the enemies close by and toward gems, as a player would. With that bot the new game was played for 3 minutes twice (10 level-ups each, no errors); the run with "Give up" (a pause-menu button added so a strong hero can end a run) and the shop purchase was still being checked when the session ended.
+in under two minutes; it now steers away from the enemies close by and toward gems, as a player would. A strong hero also no longer died standing still, so the pause menu got a "Give up" button that ends the run and keeps the gold. `bot.mjs` on the new game: PASS (3 minutes, 10 level-ups, 302 kills, Give up, Might bought for 30 gold, no errors).
 
-The 300-enemy measurement (`perf.mjs`) has not been run again on the new version yet.
+300 enemies (`perf.mjs`, new game): the logic takes **4.1 ms a frame** with 326 enemies chasing (3.3 ms in the first
+version). The extra is the crowd keeping apart (gap 11): 6.4 ms at first, 4.1 ms once its grid used number keys and
+no lists. Drawing: 106 ms a frame in headless Chrome's software graphics, as before; it must be measured on a phone.
+The editor's rules list for the play scene, every group open: 10,590 px, 13 screens (28 before); with the groups
+folded, one screen.
 
 ## The size of the game
 

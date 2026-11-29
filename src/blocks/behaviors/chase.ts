@@ -43,16 +43,22 @@ export const chase = behaviorBlock({
     if (spread > 0) {
       const [cx, cy] = [e.x + e.width / 2, e.y + e.height / 2];
       let [px, py] = [0, 0];
-      for (const o of game.crowdNear(e, spread)) {
-        const [ox, oy] = [cx - (o.x + o.width / 2), cy - (o.y + o.height / 2)];
-        const d = Math.hypot(ox, oy);
-        if (d >= spread) continue;
-        // Two exactly on top of each other part in a direction of their own.
-        const [ux, uy] = d > 0.01 ? [ox / d, oy / d] : [Math.cos(e.age * 7 + cx), Math.sin(e.age * 7 + cy)];
+      game.forCrowdNear(e, spread, (o) => {
+        const ox = cx - (o.x + o.width / 2);
+        const oy = cy - (o.y + o.height / 2);
+        const d2 = ox * ox + oy * oy;
+        if (d2 >= spread * spread) return;
+        const d = Math.sqrt(d2);
         const push = 1 - d / spread;
-        px += ux * push;
-        py += uy * push;
-      }
+        // Two exactly on top of each other part in a direction of their own.
+        if (d > 0.01) {
+          px += (ox / d) * push;
+          py += (oy / d) * push;
+        } else {
+          px += Math.cos(e.age * 7 + cx) * push;
+          py += Math.sin(e.age * 7 + cy) * push;
+        }
+      });
       e.vx += px * b.speed;
       e.vy += py * b.speed;
       const fast = Math.hypot(e.vx, e.vy);

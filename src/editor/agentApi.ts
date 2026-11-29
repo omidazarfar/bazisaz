@@ -12,7 +12,7 @@ import { blank } from '../templates';
 import { character } from './games';
 import { findIssues, sceneName } from './issues';
 import { DEFAULT_LEVEL_OPTIONS, generateLevels } from './levelgen';
-import { RECIPES } from './recipes';
+import { groupPartRules, RECIPES } from './recipes';
 import { SPRITES } from './sprites';
 
 export interface AgentApi {
@@ -67,7 +67,7 @@ export const agentApi: AgentApi = {
     const scene = project.scenes.find((s) => s.id === sceneId);
     if (!scene) throw new Error(`No scene "${sceneId}"`);
     const made = await recipe.apply(project, sceneId, at ?? { x: project.meta.width / 2, y: project.meta.height / 2 });
-    return { project: made.project, note: made.note ?? '' };
+    return { project: groupPartRules(project, made.project, recipe.title), note: made.note ?? '' };
   },
   levels: (project, sceneId, count, seed = 7) => {
     const made = generateLevels(project, sceneId, { ...DEFAULT_LEVEL_OPTIONS, count, seed });

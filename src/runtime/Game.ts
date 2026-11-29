@@ -503,6 +503,8 @@ const MAX_PARTICLES = 400;
 const LOST_DISTANCE = 2000;
 /** The size of a cell of the grid that keeps a crowd of chasers apart. */
 const CROWD_CELL = 100;
+/** A cell of that grid as one number (cells from -50000 to 50000 each way). */
+const crowdKey = (x: number, y: number) => (x + 50000) * 100003 + (y + 50000);
 const HIDDEN_ALPHA_IN_EDITOR = 0.35;
 /** A finger must travel this far, this quickly, to count as a swipe rather than a tap. */
 const SWIPE_DISTANCE = 60;
@@ -5136,33 +5138,35 @@ export class Game {
   }
 
   /**
-   * The others near an object that keep apart from their kind while chasing (gap 11): chasers with a `spread`,
-   * found through a grid made once a step, so a crowd of hundreds costs little.
+   * Calls `visit` for each of the others near an object that keep apart from their kind while chasing (gap 11):
+   * chasers with a `spread`, found through a grid made once a step, so a crowd of hundreds costs little.
    */
-  crowdNear(e: Entity, radius: number): Entity[] {
+  forCrowdNear(e: Entity, radius: number, visit: (other: Entity) => void): void {
     if (this.crowdStamp !== this.time || !this.crowdGrid) {
       this.crowdStamp = this.time;
       this.crowdGrid = new Map();
       for (const o of this.entities) {
-        if (!o.alive || !o.visible || !o.def.behaviors.some((b) => b.type === 'chase' && (b.spread ?? 0) > 0)) continue;
-        const key = `${Math.floor((o.x + o.width / 2) / CROWD_CELL)},${Math.floor((o.y + o.height / 2) / CROWD_CELL)}`;
+        if (!o.alive || !o.visible) continue;
+        let spreads = false;
+        for (const b of o.def.behaviors) if (b.type === 'chase' && (b.spread ?? 0) > 0) spreads = true;
+        if (!spreads) continue;
+        const key = crowdKey(Math.floor((o.x + o.width / 2) / CROWD_CELL), Math.floor((o.y + o.height / 2) / CROWD_CELL));
         const cell = this.crowdGrid.get(key);
         if (cell) cell.push(o);
         else this.crowdGrid.set(key, [o]);
       }
     }
-    const [cx, cy] = [e.x + e.width / 2, e.y + e.height / 2];
     const reach = Math.ceil(radius / CROWD_CELL);
-    const [gx, gy] = [Math.floor(cx / CROWD_CELL), Math.floor(cy / CROWD_CELL)];
-    const near: Entity[] = [];
+    const gx = Math.floor((e.x + e.width / 2) / CROWD_CELL);
+    const gy = Math.floor((e.y + e.height / 2) / CROWD_CELL);
     for (let x = gx - reach; x <= gx + reach; x++) {
       for (let y = gy - reach; y <= gy + reach; y++) {
-        for (const o of this.crowdGrid.get(`${x},${y}`) ?? []) if (o !== e) near.push(o);
+        const cell = this.crowdGrid.get(crowdKey(x, y));
+        if (cell) for (const o of cell) if (o !== e) visit(o);
       }
     }
-    return near;
   }
-  private crowdGrid: Map<string, Entity[]> | null = null;
+  private crowdGrid: Map<number, Entity[]> | null = null;
   private crowdStamp = -1;
 
   boxOf(e: Entity): Box {

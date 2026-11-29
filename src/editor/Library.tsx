@@ -8,7 +8,7 @@ import { PixelEditor } from './PixelEditor';
 import { PLAYER, PRESETS } from './presets';
 import { SheetCutter } from './SheetCutter';
 import { GAMES } from './games';
-import { RECIPES } from './recipes';
+import { groupPartRules, RECIPES } from './recipes';
 import { SPRITE_CATEGORIES, SPRITES, spriteUrl, useSprite, type Sprite } from './sprites';
 import { addObject, freeSpot, makeObject, newId, newTileMap, updateObject, type ObjectList as ListName } from './state';
 
@@ -205,8 +205,9 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
 
   const addPart = (id: string) =>
     run(async () => {
-      const result = await RECIPES.find((r) => r.id === id)!.apply(project, scene.id, editor.viewCentre());
-      const added = change(result.project, `part.${id}.${newId('x')}`, result.select);
+      const recipe = RECIPES.find((r) => r.id === id)!;
+      const result = await recipe.apply(project, scene.id, editor.viewCentre());
+      const added = change(groupPartRules(project, result.project, recipe.title), `part.${id}.${newId('x')}`, result.select);
       if (added && result.note) props.onNote(result.note);
       onClose();
     });
