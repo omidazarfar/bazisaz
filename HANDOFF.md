@@ -1188,7 +1188,9 @@ say so in the log.
   (`npm run learning`), scripts/learning.smoke.mjs (npm test, CI); read_guide, resources and prompts in mcp.mjs.
 - Fixed: add_object's position words and default (top-left); run_game's tapping through say (gametools.mjs).
 - Tested locally: tsc, learning.smoke (all 17 recipes built through the tools and played: PASS), mcp.smoke,
-  agent.smoke all pass. CI below.
+  agent.smoke all pass. CI run 128 on 3ee1b0a: 11 of 12 suites PASS (learning.smoke 4 min, mcp.smoke, editor.smoke…);
+  stress.smoke failed on its step timings only again (9.67 / 9.80 / 10.19 ms, budget 8): the known slow-runner
+  flake (runs 125, 126; it passed in 127). The player is not changed by this phase. Worth its own look.
 
 ### 2026-11-29 (night, late) — Claude, agent-friendly Phase 3: the live link to the open editor
 
