@@ -1139,7 +1139,11 @@ say so in the log.
   AGENTS-GAMES.md (pointer).
 - Changed: scripts/game.mjs uses gametools.mjs (same commands and output); lib.mjs re-exports browser.mjs.
 - Tested locally: tsc, build, mcp.smoke (42 PASS), agent.smoke, catalogue.smoke, web.smoke, fixtures.smoke all
-  pass. The rest on CI (see below).
+  pass. CI run 125 on 66d445b: 10 of 11 suites PASS (mcp.smoke 1 min, agent.smoke, editor.smoke, smoke, web…);
+  stress.smoke FAILED on its step timings only (effects 9.36 ms, lights 9.31 ms; budget 8 ms). Run 126 (same
+  commit, by hand): stress failed again (8.55 / 10.79 / 9.73 ms). Not this change: the player is unchanged, and
+  locally the lights check fails the same (12–13 ms) with the old lib.mjs of 0605b0f too. A timing flake known
+  since 2026-11-28 that now fails more often; worth its own look (outside this phase, not touched).
 
 ### 2026-11-29 (night) — Claude, agent-friendly Phase 1: the block catalogue and better errors
 
