@@ -138,6 +138,8 @@ touched; the one tapped). Otherwise `{ "by": "id", "id": "..." }` or `{ "by": "t
 `src/runtime/formula.ts`). These action numbers take amounts too: `damage.amount`, `shoot.count/speed/direction/spread`,
 `spawn.count`, `resize.width/height`, `moveTo.x/y`, `moveBy.dx/dy`, `kick`/`push` `vx/vy`, `turn.degrees`,
 `setOpacity.opacity`, `wait.seconds`, `spin.speed`, `glide.x/y`, `burst.count`, `setGravity.amount`, `tween.amount/seconds`.
+The triggers `every` and `eachEvery` take an amount for `seconds` too (worked out again each step; in `eachEvery`,
+`first.<value>` is each object's own, with a clock of its own): a cooldown that upgrades shorten.
 **Conditions**: `{ "name": "lives", "op": ">", "value": 0 }` (a variable, or an object's value with `of`).
 
 ## 4. Coordinates and the screen

@@ -1130,7 +1130,7 @@ export type Trigger =
    * onto `b`'s top (jumping on an enemy); "side" is any other touch.
    */
   | { type: 'touch'; a: Ref; b: Ref; from?: 'above' | 'side' }
-  | { type: 'every'; seconds: number }
+  | { type: 'every'; seconds: Amount }
   /** Fires once, `seconds` after the scene starts. */
   | { type: 'after'; seconds: number }
   /** Fires when an object that was on screen has completely left it. */
@@ -1166,7 +1166,7 @@ export type Trigger =
    */
   | { type: 'near'; a: Ref; b: Ref; distance: number; leave?: boolean }
   /** Every `seconds`, for each object of a group on its own clock, counted from when that object appeared. That object is "first". */
-  | { type: 'eachEvery'; target: Ref; seconds: number }
+  | { type: 'eachEvery'; target: Ref; seconds: Amount }
   /**
    * Fires when an object with physics crashes into another at `speed` pixels
    * per second or more, measured head-on. A gentle touch, or resting on it,

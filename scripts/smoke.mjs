@@ -3298,6 +3298,50 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   }
 }
 
+// ── 13x. Lab 34: timers whose time comes from a value or a formula (gap 5) ──
+{
+  const box = (id, x, cd) => ({ id, name: id, x, y: 300, width: 100, height: 100, visual: { kind: 'rect', color: '#4fc3f7' }, tags: ['ticker'], visible: true, behaviors: [], values: { cd, n: 0 } });
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab34', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labthirtyfour', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: [{ name: 'cd', initial: 0.5, saved: false }, { name: 'ticks', initial: 0, saved: false }],
+    textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0, prefabs: [],
+      objects: [box('fast', 100, 0.25), box('slow', 400, 1)],
+      rules: [
+        { id: 'tick', when: { type: 'every', seconds: { variable: 'cd' } }, condition: null, then: [{ type: 'setVariable', name: 'ticks', op: 'add', amount: 1 }] },
+        { id: 'each', when: { type: 'eachEvery', target: { by: 'tag', tag: 'ticker' }, seconds: { formula: 'first.cd' } }, condition: null, then: [{ type: 'setValue', target: 'first', name: 'n', op: 'add', amount: 1 }] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+  });
+  const run = (seconds, cd) => page.evaluate(([n, cd]) => {
+    const g = window.__game;
+    if (cd != null) g.setValueOf('cd', cd);
+    for (let i = 0; i < n; i++) g.advance(1 / 60);
+    const one = (id) => g.entities.find((e) => e.def.id === id);
+    return { ticks: g.variables.get('ticks'), fast: one('fast').values.get('n'), slow: one('slow').values.get('n') };
+  }, [Math.round(seconds * 60), cd]);
+  const first = await run(3.01);
+  check('timers: "every" a value\'s seconds (0.5 s: 6 times in 3 s)', first.ticks === 6, JSON.stringify(first));
+  const second = await run(3, 1.5);
+  check('timers: the value changed, the time between changes with it (1.5 s: 2 more in 3 s)', second.ticks === 8, JSON.stringify(second));
+  check('timers: "each object, every" its own value\'s seconds (0.25 s and 1 s over 6 s)', first.fast === 12 && second.fast === 24 && second.slow === 6, JSON.stringify([first, second]));
+  check('lab 34: no errors in the page', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

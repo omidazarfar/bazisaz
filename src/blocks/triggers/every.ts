@@ -1,4 +1,4 @@
-import { fa } from '../fields';
+import { amountText } from '../say';
 import { triggerBlock } from '../types';
 
 export const every = triggerBlock({
@@ -7,15 +7,17 @@ export const every = triggerBlock({
     title: 'هر چند ثانیه یک بار',
     short: 'پشت‌سرهم، با فاصله‌ی ثابت.',
     make: () => ({ type: 'every', seconds: 1 }),
-    fields: [{ key: 'seconds', label: 'هر چند ثانیه', kind: 'number' }],
+    fields: [{ key: 'seconds', label: 'هر چند ثانیه', hint: 'می‌تواند از یک مقدار یا فرمول بیاید؛ مثل زمان آماده شدن یک سلاح که با ارتقا کم می‌شود. هر بار که می‌رسد دوباره حساب می‌شود.', kind: 'number', amount: true }],
   },
-  sentence: (w) => `هر ${fa(w.seconds)} ثانیه`,
+  sentence: (w) => `هر ${amountText(w.seconds)} ثانیه`,
   check: (w, { say }) => {
-    if (!(w.seconds > 0)) say('needs a time above zero.');
+    if (typeof w.seconds === 'number' && !(w.seconds > 0)) say('needs a time above zero.');
   },
   fired: (game, w, rule, { dt }) => {
+    // A time from a value or formula (gap 5) is worked out again every step, so it can change as the game goes.
+    const seconds = typeof w.seconds === 'number' ? w.seconds : Math.max(0.02, game.amount(w.seconds));
     const clock = (game.ruleClock.get(rule.id) ?? 0) + dt;
-    game.ruleClock.set(rule.id, clock >= w.seconds ? clock - w.seconds : clock);
-    return clock >= w.seconds ? [{}] : [];
+    game.ruleClock.set(rule.id, clock >= seconds ? Math.min(clock - seconds, seconds) : clock);
+    return clock >= seconds ? [{}] : [];
   },
 });

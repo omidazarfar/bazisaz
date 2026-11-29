@@ -100,7 +100,7 @@ function faster(scene: Scene, f: number): Scene {
   // Timed attacks (an enemy firing every few seconds) come sooner; the player's own timed shots are left alone.
   const rule = (r: Rule): Rule => {
     const w = r.when;
-    if ((w.type !== 'every' && w.type !== 'eachEvery') || !r.then.some((a) => a.type === 'spawn' || a.type === 'shoot')) return r;
+    if ((w.type !== 'every' && w.type !== 'eachEvery') || typeof w.seconds !== 'number' || !r.then.some((a) => a.type === 'spawn' || a.type === 'shoot')) return r;
     if (w.type === 'eachEvery' && w.target.by === 'tag' && w.target.tag === PLAYER) return r;
     return { ...r, when: { ...w, seconds: +(w.seconds / f).toFixed(2) } };
   };
