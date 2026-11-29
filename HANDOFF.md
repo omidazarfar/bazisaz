@@ -1112,7 +1112,9 @@ say so in the log.
   mode); every block check message; effects.ts messages; issues.ts English warnings; agentApi.check strict with
   English warnings; game.mjs check heading; AGENTS-GAMES.md points to the catalogue.
 - Tested locally: tsc, build, catalogue.smoke (35 PASS), fixtures.smoke, agent.smoke all pass; strict check of
-  all 10 genre games: no problems. The rest on CI (see below).
+  all 10 genre games: no problems. CI run 124 on d5bcc70: all 10 suites PASS (catalogue.smoke new; smoke,
+  editor.smoke, agent.smoke, stress.smoke too). Bots not run: the change is in the checks' words and the agent's
+  strict check, not in play.
 
 ### 2026-11-29 (later) — Claude, every Night Survivors gap fixed (owner: "do all gaps")
 
