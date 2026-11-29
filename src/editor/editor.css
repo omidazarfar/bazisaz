@@ -1270,6 +1270,56 @@ a.block {
   gap: 8px;
 }
 
+/* A long list of rules (gap 4 of Night Survivors): a search, groups that fold, notes, folded sub-rules. */
+.rules-search {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(10, 15, 34, 0.55);
+  color: inherit;
+  font: inherit;
+}
+
+.rule-group {
+  display: grid;
+  gap: 10px;
+  padding-inline-start: 8px;
+  border-inline-start: 3px solid #ffd54a;
+}
+
+.rule-group-head {
+  text-align: start;
+  font: 400 20px/1.2 Lalezar, Vazirmatn, sans-serif;
+  color: #ffd54a;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 2px 0;
+}
+
+.rule-group-head small {
+  font: 400 13px Vazirmatn, sans-serif;
+  color: var(--text-soft);
+}
+
+.rule-note {
+  font-size: 13px;
+  color: #ffd54a;
+}
+
+.rule-meta {
+  display: grid;
+  gap: 8px;
+}
+
+.rule-subs-toggle {
+  justify-self: start;
+  margin-top: -8px;
+  margin-inline-start: 26px;
+  font-size: 13px;
+}
+
 .stage-hint {
   max-width: 46ch;
   text-align: center;

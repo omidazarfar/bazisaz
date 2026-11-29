@@ -1099,6 +1099,10 @@ export interface Rule {
   otherwise?: Action[];
   /** Sub-rules, in order: looked at after `then`, only when the conditions held (not with `otherwise`). */
   sub?: SubRule[];
+  /** Editor only (gap 4 of Night Survivors): the group (folder) the rule is shown in, such as "Weapons". */
+  group?: string;
+  /** Editor only (gap 4): a note on what the rule is for, shown with it. */
+  note?: string;
 }
 
 /** One object by id, or every object of a group. */

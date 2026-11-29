@@ -57,6 +57,9 @@ project
 │  └─ rules[]     when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub <rules without a trigger>]
 ```
 
+**Groups and notes:** a rule may have `group` (a folder name, e.g. "Weapons") and `note` (what it is for): the editor
+shows rules under their groups, which fold, and finds them by a search. Give a game of more than ~15 rules groups.
+
 **Sub-rules:** a rule may have `sub`, a list of rules without `when` (each `{ id, condition, also?, then,
 otherwise?, sub? }`). They are looked at only when the rule's trigger happened and its conditions held, right
 after its actions, about the same "first" and "second". Use them instead of several rules with the same trigger

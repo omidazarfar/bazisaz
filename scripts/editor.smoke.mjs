@@ -2262,6 +2262,55 @@ check('puzzle: the board is shuffled', board(lv[1]) !== board(lv[0]));
   check('screens: "open a screen over the game" starts on the scene\'s screen, pausing the game', action.type === 'openScreen' && action.screen === 'levelup' && action.pause === true, JSON.stringify(action));
 }
 
+// ── A long list of rules: groups, notes, search, folded sub-rules (gap 4 of Night Survivors) ──
+{
+  await freshGame();
+  await page.evaluate(() => {
+    const p = window.__editor.getState().project;
+    const rule = (id, extra = {}) => ({ id, when: { type: 'start' }, condition: null, then: [{ type: 'shake', strength: 5 }], ...extra });
+    const rules = [
+      rule('g-a'), rule('g-b', { note: 'the clock' }),
+      rule('g-wand', { group: 'Weapons', note: 'fires the wand' }), rule('g-ring', { group: 'Weapons', sub: [{ id: 'g-ring.1', condition: null, then: [{ type: 'shake', strength: 9 }] }] }),
+      rule('g-gold', { group: 'Shop' }),
+    ];
+    const scenes = p.scenes.map((s, i) => (i ? s : { ...s, rules }));
+    window.__editor.open({ ...p, scenes });
+  });
+  await sleep(300);
+  await click('قانون‌ها', '.tabs');
+  const seen = () => page.evaluate(() => [...document.querySelectorAll('.rules .rule-closed:not([data-sub])')].map((r) => r.dataset.rule));
+  const layout = await page.evaluate(() => ({
+    groups: [...document.querySelectorAll('[data-rule-group]')].map((g) => `${g.dataset.ruleGroup}:${g.querySelectorAll('.rule-closed:not([data-sub])').length}`),
+    note: document.querySelector('.rule-closed[data-rule="g-b"] .rule-note')?.textContent ?? '',
+  }));
+  check('rule groups: rules without a group first, then each group under its heading', layout.groups.join() === 'Weapons:2,Shop:1' && (await seen()).join() === 'g-a,g-b,g-wand,g-ring,g-gold' && layout.note.includes('the clock'), JSON.stringify(layout));
+  await page.click('[data-rule-group="Weapons"] .rule-group-head');
+  await sleep(150);
+  check('rule groups: a group folds away under its heading', (await seen()).join() === 'g-a,g-b,g-gold', (await seen()).join());
+  await page.click('[data-rule-group="Weapons"] .rule-group-head');
+  await sleep(150);
+  await page.type('[data-rules-search]', 'wand');
+  await sleep(200);
+  check('rule search: finds rules by their words and notes', (await seen()).join() === 'g-wand', (await seen()).join());
+  await page.click('[data-rules-search]');
+  await page.keyboard.down('Control');
+  await page.keyboard.press('KeyA');
+  await page.keyboard.up('Control');
+  await page.keyboard.press('Backspace');
+  await sleep(150);
+  await page.click('[data-fold-subs="g-ring"]');
+  await sleep(150);
+  const subsShut = await page.$('.rule-subs[data-subs-of="g-ring"]');
+  check('sub-rules fold away under their rule', subsShut === null);
+  await page.click('.rule-closed[data-rule="g-a"]');
+  await sleep(150);
+  await page.type('article.rule[data-rule="g-a"] [data-rule-group-field] input', 'Shop');
+  await page.keyboard.press('Enter');
+  await sleep(200);
+  const grouped = (await scene()).rules.find((r) => r.id === 'g-a');
+  check('rule groups: an open rule puts itself in a group', grouped.group === 'Shop', JSON.stringify(grouped));
+}
+
 // ── Narrow screen ──────────────────────────────────────────────────────────
 await page.setViewport({ width: 390, height: 844 });
 await sleep(300);

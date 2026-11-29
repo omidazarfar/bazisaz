@@ -4,7 +4,7 @@ import { NumberField, TextField } from './controls';
 import type { Editor } from './editor';
 import { Fields, isNewPicture, type NewPicture } from './Fields';
 import { useSprite } from './sprites';
-import { ACTION_GROUPS, ACTIONS, COMMON_ACTIONS, COMMON_TRIGGERS, CHECK_CONDITION_FIELDS, TOUCH_CONDITION_FIELDS, CONDITION_FIELDS, OBJECT_CONDITION_FIELDS, TRIGGER_GROUPS, TRIGGERS, whyNot, type Context } from './labels';
+import { ACTION_GROUPS, ACTIONS, COMMON_ACTIONS, COMMON_TRIGGERS, CHECK_CONDITION_FIELDS, TOUCH_CONDITION_FIELDS, CONDITION_FIELDS, OBJECT_CONDITION_FIELDS, TRIGGER_GROUPS, TRIGGERS, fa, whyNot, type Context } from './labels';
 import { PickButton, type PickGroup } from './Pick';
 import { actionSentence, conditionSentence, subjectsOf, triggerSentence } from './sentences';
 import { allTags, changeRule, moveRuleIn, moveRuleOut, newBehavior, newId, removeBehavior, updateBehavior, updateScene, valueNames, withNewIds } from './state';
@@ -56,11 +56,32 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
   const [asking, setAsking] = useState<string | null>(null);
   /** The rule whose "otherwise" part was opened while it has no actions yet. */
   const [askingElse, setAskingElse] = useState<string | null>(null);
+  /** Gap 4: words to find rules by, folded groups ("g:name") and rules whose sub-rules are folded ("r:id"). */
+  const [query, setQuery] = useState('');
+  const [folded, setFolded] = useState<Set<string>>(() => new Set());
+  const fold = (key: string) => setFolded((f) => {
+    const next = new Set(f);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    return next;
+  });
+  /** All a rule says, its sub-rules' too, with its note and group: what a search looks through. */
+  const words = (rule: Rule): string => {
+    const subjects = subjectsOf(scene, rule.when);
+    const of = (r: RuleNode): string[] => [
+      ...[r.condition, ...(r.also ?? [])].filter((c): c is Condition => c !== null).map((c) => conditionSentence(scene, c, subjects)),
+      ...[...r.then, ...(r.otherwise ?? [])].map((a) => actionSentence(project, scene, a, subjects)),
+      ...(r.sub ?? []).flatMap(of),
+    ];
+    return [triggerSentence(scene, rule.when), rule.group ?? '', rule.note ?? '', ...of(rule)].join(' ').toLowerCase();
+  };
 
   const setRules = (next: Rule[], key: string) => change(putRules(project, () => next), key);
   /** A rule or a sub-rule (item 2), at any depth, replaced by this one. */
   const setRule = (rule: RuleNode, key: string) =>
     setRules(changeRule(rules, rule.id, () => [rule]), `${rule.id}.${key}`);
+
+  const groupNames = [...new Set(rules.map((r) => r.group).filter((g): g is string => Boolean(g)))];
 
   const addRule = (type: Trigger['type']) => {
     const rule: Rule = { id: newId('rule'), when: TRIGGERS[type].make(ctx), condition: null, then: [] };
@@ -190,6 +211,7 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
               {conditions.length > 0 && rule.otherwise && rule.otherwise.length > 0 && (
                 <span className="rule-else">وگرنه: {rule.otherwise.map((a) => actionSentence(project, scene, a, subjects)).join('، ')}</span>
               )}
+              {isTop && top.note && <span className="rule-note">✎ {top.note}</span>}
             </button>
         ) : (
           <article key={rule.id} className={isTop ? 'rule' : 'rule rule-sub'} data-rule={rule.id} data-sub={isTop ? undefined : ''} aria-label={name}>
@@ -330,6 +352,14 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
               )}
             </div>
 
+            {isTop && (
+              <div className="rule-meta">
+                {/* Put in a group when the name is finished (Enter, or leaving the field): it moves under that heading then. */}
+                <GroupField value={top.group ?? ''} names={groupNames} onDone={(text) => { const { group: _g, ...rest } = top; setRule(text.trim() ? { ...rest, group: text.trim() } : rest, 'group'); }} />
+                <TextField label="یادداشت" hint="این قانون برای چیست؛ در جمله‌ی بسته‌اش هم دیده می‌شود." value={top.note ?? ''} onChange={(text) => { const { note: _n, ...rest } = top; setRule(text ? { ...rest, note: text } : rest, 'note'); }} />
+              </div>
+            )}
+
             <div className="rule-foot">
               <button type="button" className="chip" onClick={() => setOpen(null)}>بستن</button>
               <button
@@ -353,7 +383,12 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
         return (
           <Fragment key={rule.id}>
             {view}
-            {rule.sub && rule.sub.length > 0 && <div className="rule-subs" data-subs-of={rule.id}>{rule.sub.map((s, i) => drawRule(s, [...place, i + 1], top))}</div>}
+            {rule.sub && rule.sub.length > 0 && (
+              <button type="button" className="link rule-subs-toggle" data-fold-subs={rule.id} onClick={() => fold(`r:${rule.id}`)}>
+                {folded.has(`r:${rule.id}`) ? `▸ ${fa(rule.sub.length)} زیرقانون (باز کن)` : `▾ ${fa(rule.sub.length)} زیرقانون (جمع کن)`}
+              </button>
+            )}
+            {rule.sub && rule.sub.length > 0 && !folded.has(`r:${rule.id}`) && <div className="rule-subs" data-subs-of={rule.id}>{rule.sub.map((s, i) => drawRule(s, [...place, i + 1], top))}</div>}
           </Fragment>
         );
   };
@@ -400,7 +435,34 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
         </p>
       )}
 
-      {rules.map((rule, number) => drawRule(rule, [number + 1], rule))}
+      {rules.length > 4 && (
+        <input type="search" className="rules-search" data-rules-search placeholder="جستجو در قانون‌ها: مثلاً سکه، امتیاز، یا نام یک گروه" aria-label="جستجو در قانون‌ها" value={query} onChange={(e) => setQuery(e.target.value)} />
+      )}
+      {(() => {
+        // Gap 4: a long list in groups that fold, and found by its words.
+        const q = query.trim().toLowerCase();
+        const shown = rules.map((rule, i) => ({ rule, i })).filter(({ rule }) => !q || words(rule).includes(q));
+        if (q && shown.length === 0) return <p className="empty">هیچ قانونی با «{query}» پیدا نشد.</p>;
+        const loose = shown.filter(({ rule }) => !rule.group);
+        const groups = [...new Set(shown.map(({ rule }) => rule.group).filter((g): g is string => Boolean(g)))];
+        return (
+          <>
+            {loose.map(({ rule, i }) => drawRule(rule, [i + 1], rule))}
+            {groups.map((g) => {
+              const inGroup = shown.filter(({ rule }) => rule.group === g);
+              const shut = folded.has(`g:${g}`) && !q;
+              return (
+                <section key={`g:${g}`} className="rule-group" data-rule-group={g}>
+                  <button type="button" className="rule-group-head" aria-expanded={!shut} onClick={() => fold(`g:${g}`)}>
+                    {shut ? '▸' : '▾'} {g} <small>({fa(inGroup.length)} قانون)</small>
+                  </button>
+                  {!shut && inGroup.map(({ rule, i }) => drawRule(rule, [i + 1], rule))}
+                </section>
+              );
+            })}
+          </>
+        );
+      })()}
 
       <PickButton label="قانون تازه" title="قانون تازه با چه اتفاقی شروع شود؟" about="بعد از انتخاب اتفاق، کارهایی را که باید انجام شوند اضافه می‌کنی." groups={triggerChoices(ctx)} common={COMMON_TRIGGERS} onPick={(type) => addRule(type as Trigger['type'])}>
         + قانون تازه
@@ -481,5 +543,21 @@ function BehaviorHead({ behavior, editor, onRemoved }: { behavior: CustomBehavio
         </button>
       </div>
     </header>
+  );
+}
+
+/** A rule's group (gap 4): typed freely, kept when the name is finished, as the rule then moves under that heading. */
+function GroupField({ value, names, onDone }: { value: string; names: string[]; onDone: (text: string) => void }) {
+  const [draft, setDraft] = useState(value);
+  const done = () => {
+    if (draft.trim() !== value) onDone(draft);
+  };
+  return (
+    <label className="control" data-rule-group-field>
+      <span className="control-head">گروه (پوشه)</span>
+      <input type="text" list="rule-group-names" value={draft} onChange={(e) => setDraft(e.target.value)} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') done(); }} />
+      <datalist id="rule-group-names">{names.map((n) => <option key={n} value={n} />)}</datalist>
+      <small className="control-hint">قانون‌های هم‌گروه زیر یک عنوان کنار هم می‌آیند و با هم جمع و باز می‌شوند؛ مثلاً «سلاح‌ها». با Enter ثبت می‌شود. خالی یعنی بدون گروه.</small>
+    </label>
   );
 }
