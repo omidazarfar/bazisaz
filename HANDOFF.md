@@ -58,7 +58,23 @@ other did. **It is the single source of truth for "where are we".**
 - They will test on a real phone themselves later; nothing has been tried on a
   phone yet.
 
-## THE PLAN NOW: seven additions after a comparison with GDevelop (owner's roadmap, 2026-11-27)
+## THE PLAN NOW: a medium-sized sample game to find the engine's gaps (owner's task, 2026-11-29)
+
+Phase 1 (done 2026-11-29, waiting for the owner): **Night Survivors**, a Vampire Survivors–style game, built with
+the engine as it is (no engine change) by a script, as an agent makes a game: `examples/night-survivors.json`,
+made by `node examples/night-survivors/build.mjs` (pictures stored in `examples/night-survivors/art.json` with
+`scripts/game.mjs picture`; the pause menu added with `scripts/game.mjs part`). Everything missing, hard or
+worked around is in **`examples/night-survivors/GAPS.md`**, ranked, with what each cost. Six screens (title,
+character choice, play with a level-up overlay and the pause menu, game over, win, shop); 10-minute runs, waves
+on a timeline, 4 enemy kinds and 2 bosses, 5 weapons and 5 passives with 5 levels, a level-up choice of three,
+gold and a shop kept on the device, a second hero bought in the shop. `node examples/night-survivors/bot.mjs`
+plays it from the title (3 minutes, 12 level-ups, buys Might: PASS); `perf.mjs` measures 300 enemies (logic
+3.3 ms a frame); `editor-look.mjs` photographs it in the editor. Pictures: `examples/night-survivors/shots/`.
+
+**Next:** the owner picks which gaps to fix, ONE per session, like the 7-item roadmap below (now done but for
+item 7's OK, which the owner put off: "7 is not for now").
+
+## DONE (but for item 7's OK): seven additions after a comparison with GDevelop (owner's roadmap, 2026-11-27)
 
 The owner compared Bazisaz with GDevelop and chose these seven. Build only these, in this order, **ONE per
 session**: when one is done, stop, report and wait for the owner's OK before the next, even if asked to keep
@@ -824,6 +840,14 @@ look:
 
 ## Current state (keep this up to date)
 
+- Updated 2026-11-29 by Claude: the seven GDevelop additions are built (item 7, web export, works but its OK was
+  put off by the owner). Physics now steps a fixed 1/120 s with the leftover carried to the next frame and moving
+  things shown in between (d02fe8f, d89e504), so a throw lands the same at any frame rate; the physics bot won
+  6 of 6 on CI afterwards (it was 6 of 10). A sample medium game, Night Survivors, and its gap list are in
+  `examples/night-survivors/` (see THE PLAN NOW). CI on d89e504: every suite passes except stress.smoke, which
+  failed on 2 runs of 3 with "rules" at 6–7 ms a step (4–5 ms on other runs); the same code measured locally is
+  as fast as before the physics change, so it looks like runner variance, but watch it.
+
 - Updated 2026-11-27 by Claude: foundations 1–5 and flagship A–G done as far as the agent can (see THE PLAN
   NOW and the session log); an automated playtest round fixed Sky Quest's level 1 and the menus' backdrop; the
   level maker leaves room to land between two gaps (platform-levels now wins on CI) and keeps brick walls full;
@@ -1006,6 +1030,25 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-29 — Claude, a sample medium game to find the gaps (owner's pasted task), and fixed-step physics
+
+- Fixed-step physics (owner chose "1" after the physics bot investigation): src/runtime/physics.ts steps the world
+  1/120 s at a time (`FIXED_STEP`, `left`), shows moving things between the last two steps (`before`/`after`,
+  skipped when a rule moved one), and makes bodies for new things on every call (a "spin" at the start of a scene
+  found none when the first frame was shorter than a step: smoke Lab 15 on CI). Same pull now lands within 3 px
+  locally (was 30); physics bot 6/6 on CI. stress.smoke on CI failed twice (rules 6–7 ms) and passed once with
+  the same code; locally old and new physics measure the same.
+- Night Survivors (no engine change): examples/night-survivors/ — build.mjs, art.json, bot.mjs, perf.mjs,
+  editor-look.mjs, GAPS.md, shots/; the game examples/night-survivors.json (6 scenes, 223 objects, 27 prefabs,
+  48 rules / 199 with sub-rules / 449 actions, 66 values). Bot PASS (180 s, 12 level-ups, bought Might, no
+  errors). 322 enemies: logic 3.3 ms a frame. The editor's rules list for its play scene is 28 screens long.
+- Top gaps (GAPS.md): rules cannot change a behavior's settings; action numbers cannot be amounts; no formulas;
+  the rules editor does not scale (no folders, names, search, folding); no timers with a changing length; no
+  "pick N different at random"/loops; no values looked up by number; no "is touching" condition; no overlay
+  screens; no spawning around the view.
+- Not done: nothing of the game's balance beyond what the bot needs; the win screen is reached only by killing the
+  second boss at 10:00 (not played by the bot; photographed by `game.mjs shots`).
 
 ### 2026-11-28 — Claude (cloud session), roadmap item 7: export for the web (owner: "مرحله ۷ شروع")
 
