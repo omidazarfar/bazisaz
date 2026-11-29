@@ -3465,6 +3465,76 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   }
 }
 
+// ── 13g5. Lab 41: "is touching", made just off the view, a crowd that spreads, a limit on copies (gaps 8, 10, 11) ──
+{
+  const box = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 60, height: 60, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const add = (name) => ({ type: 'setVariable', name, op: 'add', amount: 1 });
+  const chaser = (id, spread) => box(id, 0, 0, { tags: [id], behaviors: [{ type: 'chase', targetTag: 'goal', speed: 60, spread }] });
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab41', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortyone', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: ['hits', 'apart', 'never'].map((name) => ({ name, initial: 0, saved: false })),
+    textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 3000, height: 3000, background: null, music: null, gravity: 0,
+      prefabs: [box('dot', 0, 0, { width: 20, height: 20, tags: ['dot'] }), box('gem', 0, 0, { width: 10, height: 10, tags: ['gem'] }), chaser('crowd', 70), chaser('heap', 0)],
+      objects: [
+        box('hero', 1500, 1500, { tags: ['player'], behaviors: [{ type: 'camera', lock: 'free', smooth: 0 }] }),
+        box('bat', 1520, 1520, { tags: ['enemy'] }),
+        box('loner', 300, 300, { tags: ['loner'] }),
+        box('goal', 2900, 2900, { tags: ['goal'] }),
+        box('pen', 1000, 1000, { width: 10, height: 10 }),
+      ],
+      rules: [
+        { id: 'go', when: { type: 'start' }, condition: null, then: [
+          { type: 'spawn', prefab: 'dot', at: 'offscreen', count: 30 },
+          { type: 'spawn', prefab: 'gem', at: { by: 'id', id: 'pen' }, count: 10, limit: 4 },
+          { type: 'spawn', prefab: 'crowd', at: { by: 'id', id: 'pen' }, count: 8 },
+          { type: 'spawn', prefab: 'heap', at: { by: 'id', id: 'pen' }, count: 8 },
+        ] },
+        { id: 'touch', when: { type: 'every', seconds: 0.5 }, condition: { of: { by: 'tag', tag: 'player' }, touching: 'enemy', name: '', op: '==', value: 1 }, then: [add('hits')] },
+        { id: 'apart', when: { type: 'every', seconds: 0.5 }, condition: { of: { by: 'id', id: 'loner' }, touching: 'enemy', name: '', op: '==', value: 1, answer: false }, then: [add('apart')] },
+        { id: 'never', when: { type: 'every', seconds: 0.5 }, condition: { of: { by: 'id', id: 'loner' }, touching: 'enemy', name: '', op: '==', value: 1 }, then: [add('never')] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+  });
+  const s = await page.evaluate(() => {
+    const g = window.__game;
+    g.advance(1 / 60);
+    const view = g.viewRect();
+    const dots = g.entities.filter((e) => e.alive && e.def.tags.includes('dot'));
+    const outside = dots.filter((d) => d.x + d.width <= view.x || d.x >= view.x + view.width || d.y + d.height <= view.y || d.y >= view.y + view.height).length;
+    const near = dots.filter((d) => d.x > view.x - 200 && d.x < view.x + view.width + 200 && d.y > view.y - 200 && d.y < view.y + view.height + 200).length;
+    const sides = new Set(dots.map((d) => (d.x + d.width <= view.x ? 'L' : d.x >= view.x + view.width ? 'R' : d.y < view.y ? 'T' : 'B'))).size;
+    for (let i = 0; i < 70; i++) g.advance(1 / 60);
+    const spreadOf = (tag) => {
+      const list = g.entities.filter((e) => e.alive && e.def.tags.includes(tag));
+      let closest = Infinity;
+      for (const a of list) for (const b of list) if (a !== b) closest = Math.min(closest, Math.hypot(a.x - b.x, a.y - b.y));
+      return Math.round(closest);
+    };
+    return { dots: dots.length, outside, near, sides, gems: g.entities.filter((e) => e.alive && e.def.tags.includes('gem')).length, crowd: spreadOf('crowd'), heap: spreadOf('heap'), ...g.getState().variables };
+  });
+  const j = JSON.stringify(s);
+  check('is touching: a rule every half second while the player touches an enemy', s.hits === 2 && s.never === 0 && s.apart === 2, j);
+  check('made just off the view: all outside it, all close to it, on every side', s.dots === 30 && s.outside === 30 && s.near === 30 && s.sides === 4, j);
+  check('a crowd of chasers with a spread keeps apart; without, they stay heaped', s.crowd >= 30 && s.heap <= 1, j);
+  check('at most so many copies: the oldest go to make room', s.gems === 4, j);
+  check('lab 41: no errors in the page', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

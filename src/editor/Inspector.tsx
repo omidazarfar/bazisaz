@@ -416,7 +416,8 @@ export function Inspector({ editor }: { editor: Editor }) {
         {visual.kind === 'bar' && (
           <>
             <Select label="کدام مقدار را نشان بدهد" value={visual.variable} options={project.variables.map((v) => ({ value: v.name, label: v.name }))} onChange={(variable) => setVisual('variable', { variable })} />
-            <NumberField label="با چه عددی پر است" value={visual.max} onChange={(max) => setVisual('max', { max: Math.max(1, max) })} />
+            <Select label="پر بودنش از روی یک مقدار" hint="مثلاً نوار جانی که با maxHp پر است و با بزرگ‌تر شدن آن، بلندتر نمی‌شود اما دیرتر پر می‌شود." value={visual.maxVariable ?? ''} options={[{ value: '', label: 'نه، یک عدد ثابت' }, ...project.variables.map((v) => ({ value: v.name, label: v.name }))]} onChange={(maxVariable) => setVisual('maxVariable', { maxVariable: maxVariable || undefined })} />
+            {!visual.maxVariable && <NumberField label="با چه عددی پر است" value={visual.max} onChange={(max) => setVisual('max', { max: Math.max(1, max) })} />}
             <ColorField label="رنگ بخش خالی" value={visual.back} onChange={(back) => setVisual('back', { back })} />
           </>
         )}

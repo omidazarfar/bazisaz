@@ -91,6 +91,13 @@ export const OBJECT_CONDITION_FIELDS: Field[] = [
 ];
 
 /** A condition that asks a yes/no question the user made (Phase 4). */
+/** "Is touching" (gap 8): an object (or any of a group), a group, and whether it should be touching or not. */
+export const TOUCH_CONDITION_FIELDS: Field[] = [
+  { key: 'of', label: 'کدام شیء', kind: 'target' },
+  { key: 'touching', label: 'به یکی از این گروه بخورد', kind: 'tag' },
+  { key: 'answer', label: 'همین حالا در حال برخورد باشد', hint: 'خاموش یعنی فقط وقتی به هیچ‌کدام نمی‌خورد.', kind: 'bool', fallback: true },
+];
+
 export const CHECK_CONDITION_FIELDS: Field[] = [
   { key: 'check', label: 'کدام پرسش', kind: 'check' },
   { key: 'answer', label: 'جوابش «بله» باشد', hint: 'خاموش یعنی فقط وقتی جواب «نه» است.', kind: 'bool', fallback: true },

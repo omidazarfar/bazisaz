@@ -4,10 +4,10 @@ import { NumberField, TextField } from './controls';
 import type { Editor } from './editor';
 import { Fields, isNewPicture, type NewPicture } from './Fields';
 import { useSprite } from './sprites';
-import { ACTION_GROUPS, ACTIONS, COMMON_ACTIONS, COMMON_TRIGGERS, CHECK_CONDITION_FIELDS, CONDITION_FIELDS, OBJECT_CONDITION_FIELDS, TRIGGER_GROUPS, TRIGGERS, whyNot, type Context } from './labels';
+import { ACTION_GROUPS, ACTIONS, COMMON_ACTIONS, COMMON_TRIGGERS, CHECK_CONDITION_FIELDS, TOUCH_CONDITION_FIELDS, CONDITION_FIELDS, OBJECT_CONDITION_FIELDS, TRIGGER_GROUPS, TRIGGERS, whyNot, type Context } from './labels';
 import { PickButton, type PickGroup } from './Pick';
 import { actionSentence, conditionSentence, subjectsOf, triggerSentence } from './sentences';
-import { changeRule, moveRuleIn, moveRuleOut, newBehavior, newId, removeBehavior, updateBehavior, updateScene, valueNames, withNewIds } from './state';
+import { allTags, changeRule, moveRuleIn, moveRuleOut, newBehavior, newId, removeBehavior, updateBehavior, updateScene, valueNames, withNewIds } from './state';
 import { namesOf } from '../blocks/fields';
 
 type RuleNode = Rule | SubRule;
@@ -232,11 +232,11 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
               {conditions.map((c, i) => (
                 <div key={i} className="action" data-condition={i}>
                   <div className="action-head">
-                    <strong>{c.check !== undefined ? 'پرسش خودت' : c.of === undefined ? 'یک مقدار بازی' : 'مقدار یک شیء'}</strong>
+                    <strong>{c.touching !== undefined ? 'در حال برخورد' : c.check !== undefined ? 'پرسش خودت' : c.of === undefined ? 'یک مقدار بازی' : 'مقدار یک شیء'}</strong>
                     <button type="button" className="link" onClick={() => setConditions(conditions.filter((_, j) => j !== i), `condition.remove.${i}`)}>حذف</button>
                   </div>
                   <Fields
-                    fields={c.check !== undefined ? CHECK_CONDITION_FIELDS : c.of === undefined ? CONDITION_FIELDS : OBJECT_CONDITION_FIELDS}
+                    fields={c.touching !== undefined ? TOUCH_CONDITION_FIELDS : c.check !== undefined ? CHECK_CONDITION_FIELDS : c.of === undefined ? CONDITION_FIELDS : OBJECT_CONDITION_FIELDS}
                     value={c as unknown as Record<string, unknown>}
                     ctx={ctx}
                     subjects={subjects}
@@ -259,6 +259,17 @@ export function Rules({ editor, open, setOpen, rulesOf, setRulesOf }: {
                   }}
                 >
                   + شرط روی مقدار یک شیء
+                </button>
+                <button
+                  type="button"
+                  className="chip"
+                  data-add-touching
+                  onClick={() => {
+                    const of = behavior ? { by: 'self' as const } : subjects.first ? ('first' as const) : scene.objects[0] ? { by: 'id' as const, id: scene.objects[0].id } : { by: 'tag' as const, tag: '' };
+                    setConditions([...conditions, { of, name: '', op: '==', value: 1, touching: allTags(scene)[0] ?? '', answer: true }], `condition.add.${conditions.length}`);
+                  }}
+                >
+                  + شرط «در حال برخورد»
                 </button>
                 {namesOf(scene, 'asked').length > 0 && (
                   <button type="button" className="chip" data-add-check onClick={() => setConditions([...conditions, { name: '', op: '==', value: 1, check: namesOf(scene, 'asked')[0], answer: true }], `condition.add.${conditions.length}`)}>

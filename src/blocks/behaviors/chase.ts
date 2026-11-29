@@ -19,6 +19,7 @@ export const chase = behaviorBlock({
       { ...slider('range', 'فقط از این فاصله نزدیک‌تر', 0, 2000, 10, 'صفر یعنی از هر جای دنیا دنبالش می‌کند. با ۳۰۰، فقط وقتی بازیکن نزدیک‌تر از ۳۰۰ پیکسل بیاید متوجهش می‌شود.'), fallback: 0, advanced: true },
       { key: 'away', label: 'به‌جای دنبال کردن، فرار کند', hint: 'مثل موشی که از گربه دور می‌شود.', kind: 'bool', fallback: false, advanced: true },
       { key: 'avoidTag', label: 'دیوارهای این گروه را دور بزند', hint: 'دشمن به‌جای اینکه مستقیم به دیوار بخورد، راهش را در هزارتو پیدا می‌کند. خالی یعنی مستقیم برود.', kind: 'tag', fallback: '', advanced: true, showIf: (v) => !v.away },
+      { ...slider('spread', 'از هم‌گروه‌هایش فاصله بگیرد', 0, 200, 5, 'برای دسته‌ای از دشمن‌ها که دنبال بازیکن می‌کنند: به‌جای اینکه روی هم جمع شوند، تا این فاصله از هم دور می‌مانند. صفر یعنی نه.', 'پیکسل'), fallback: 0, advanced: true },
       { key: 'sight', label: 'فقط وقتی ببیند', hint: 'اگر دیواری بین آن‌ها باشد، بازیکن را نمی‌بیند و دنبالش نمی‌کند؛ تا جایی که آخرین بار دیدش می‌رود، کمی آنجا می‌گردد و بعد بی‌خیال می‌شود. برای بازی‌های مخفی‌کاری. دیوار همان گروه بالا است، یا گروهی که از آن رد نمی‌شود.', kind: 'bool', fallback: false, advanced: true, showIf: (v) => !v.away },
     ],
   },
@@ -37,5 +38,28 @@ export const chase = behaviorBlock({
     const away = b.away ? -1 : 1;
     e.vx = dx * speed * away;
     e.vy = dy * speed * away;
+    // Kept apart from the others of its kind that chase too (gap 11), pushed off each a little.
+    const spread = b.spread ?? 0;
+    if (spread > 0) {
+      const [cx, cy] = [e.x + e.width / 2, e.y + e.height / 2];
+      let [px, py] = [0, 0];
+      for (const o of game.crowdNear(e, spread)) {
+        const [ox, oy] = [cx - (o.x + o.width / 2), cy - (o.y + o.height / 2)];
+        const d = Math.hypot(ox, oy);
+        if (d >= spread) continue;
+        // Two exactly on top of each other part in a direction of their own.
+        const [ux, uy] = d > 0.01 ? [ox / d, oy / d] : [Math.cos(e.age * 7 + cx), Math.sin(e.age * 7 + cy)];
+        const push = 1 - d / spread;
+        px += ux * push;
+        py += uy * push;
+      }
+      e.vx += px * b.speed;
+      e.vy += py * b.speed;
+      const fast = Math.hypot(e.vx, e.vy);
+      if (fast > b.speed * 1.5) {
+        e.vx *= (b.speed * 1.5) / fast;
+        e.vy *= (b.speed * 1.5) / fast;
+      }
+    }
   },
 });

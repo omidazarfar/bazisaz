@@ -139,7 +139,10 @@ export function validateProject(project: GameProject): string[] {
         if (!Array.isArray(h) || h.length < 2 || h.length > 129 || !h.every(y => Number.isFinite(y) && y >= 0 && y <= 0.95))
           say(`${where}: terrain "${obj.id}" needs 2–129 heights from 0 to 0.95.`);
       }
-      if (obj.visual.kind === 'bar') needVariable(obj.visual.variable, `${where}: bar "${obj.id}"`);
+      if (obj.visual.kind === 'bar') {
+        needVariable(obj.visual.variable, `${where}: bar "${obj.id}"`);
+        if (obj.visual.maxVariable) needVariable(obj.visual.maxVariable, `${where}: bar "${obj.id}"`);
+      }
       // A text-input box (item 6) fills a text value.
       if (obj.visual.kind === 'input') {
         if (!texts.has(obj.visual.variable)) say(`${where}: text input "${obj.id}" fills text value "${obj.visual.variable}", which the game does not have.`);
@@ -261,7 +264,11 @@ export function validateProject(project: GameProject): string[] {
       }
       for (const condition of ruleConditions(rule)) {
         const amounts = [condition.value, condition.a1, condition.a2, condition.a3];
-        if (condition.check !== undefined) {
+        if (condition.touching !== undefined) {
+          // Touching (gap 8): an object and a group.
+          if (condition.of !== undefined) checkRef(condition.of, name);
+          if (!condition.touching) say(`${where}: ${name} asks whether something touches a group, but names no group.`);
+        } else if (condition.check !== undefined) {
           // A question the user made: some rule of the scene must answer it.
           if (!scene.rules.some((r) => r.when.type === 'asked' && r.when.name === condition.check)) {
             say(`${where}: ${name} asks "${condition.check}", which no rule of the scene answers.`);

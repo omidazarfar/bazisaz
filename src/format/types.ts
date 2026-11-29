@@ -411,6 +411,8 @@ export interface BarVisual {
   variable: string;
   /** The value at which the bar is full. */
   max: number;
+  /** Full at this game value instead of `max` (gap 12 of Night Survivors): a health bar full at maxHp. */
+  maxVariable?: string;
   color: string;
   /** Color of the empty part. */
   back: string;
@@ -802,6 +804,8 @@ export interface PatrolBehavior {
 /** Moves toward the nearest object of a group. */
 export interface ChaseBehavior {
   type: 'chase';
+  /** Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. */
+  spread?: number;
   targetTag: string;
   speed: number;
   /** Follows in both directions, or only sideways, or only up and down (like the other bat in a tennis game). */
@@ -1208,8 +1212,13 @@ export interface Condition {
    * answer (Phase 4). `name`, `op` and `value` are then not used. Its inputs are a1–a3.
    */
   check?: string;
-  /** The answer that lets the rule run: yes (the default) or no. */
+  /** The answer that lets the rule run: yes (the default) or no. With `touching`: touching (yes) or not (no). */
   answer?: boolean;
+  /**
+   * Whether `of` (one object, or any of a group) is touching (overlapping) an object of this group right now
+   * (gap 8 of Night Survivors): "while an enemy touches the player". `name`, `op` and `value` are then not used.
+   */
+  touching?: string;
   a1?: Amount;
   a2?: Amount;
   a3?: Amount;
@@ -1237,7 +1246,8 @@ export type Amount =
   | { formula: string };
 
 /** Where something is created: on an object, or where the screen was last touched. */
-export type Place = Target | 'tap';
+/** `offscreen`: a random spot just outside what the camera sees, all around it (gap 10 of Night Survivors). */
+export type Place = Target | 'tap' | 'offscreen';
 
 export type Action =
   /** set, add, subtract, multiply or divide; "max" keeps the larger of the old value and the amount (a best score). Dividing by zero changes nothing. */
@@ -1268,7 +1278,7 @@ export type Action =
   | { type: 'destroy'; target: Target }
   /** Creates a prefab at the position of another object. */
   /** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot. */
-  | { type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount }
+  | { type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount; limit?: number }
   | { type: 'show'; target: Target }
   | { type: 'hide'; target: Target }
   | { type: 'moveTo'; target: Target; x: Amount; y: Amount }

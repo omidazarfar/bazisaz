@@ -27,7 +27,7 @@ export function triggerSentence(scene: Scene, w: Trigger): string {
 
 export function actionSentence(project: GameProject, scene: Scene, a: Action, subjects: Subjects): string {
   const who = (target: Place) =>
-    target === 'tap' ? 'جایی که لمس شد' : target === 'first' ? (subjects.first ?? 'همان شیء') : target === 'second' ? (subjects.second ?? 'همان شیء دوم') : describeRef(scene, target);
+    target === 'tap' ? 'جایی که لمس شد' : target === 'offscreen' ? 'یک جای تصادفی کمی بیرون از صفحه' : target === 'first' ? (subjects.first ?? 'همان شیء') : target === 'second' ? (subjects.second ?? 'همان شیء دوم') : describeRef(scene, target);
   // Every action is a block in its own file (src/blocks/actions/), which says itself.
   return actionBlocks.get(a.type)?.sentence(a as never, { project, scene, who }) ?? '';
 }
@@ -53,10 +53,13 @@ export function describeObject(scene: Scene, object: GameObject, project?: GameP
 /** One of a rule's conditions, as the words that follow "only if". */
 export function conditionSentence(scene: Scene, c: Condition, subjects: Subjects): string {
   const who = (target: Place) =>
-    target === 'tap' ? 'جای لمس' : target === 'first' ? (subjects.first ?? 'همان شیء') : target === 'second' ? (subjects.second ?? 'همان شیء دوم') : describeRef(scene, target);
+    target === 'tap' ? 'جای لمس' : target === 'offscreen' ? 'بیرون از صفحه' : target === 'first' ? (subjects.first ?? 'همان شیء') : target === 'second' ? (subjects.second ?? 'همان شیء دوم') : describeRef(scene, target);
   if (c.check !== undefined) {
     const given = [c.a1, c.a2, c.a3].filter((x) => x !== undefined).map((x) => amountText(x!, who));
     return `جواب پرسش «${c.check || '؟'}»${given.length ? ` (با ${given.join('، ')})` : ''} «${c.answer === false ? 'نه' : 'بله'}» باشد`;
+  }
+  if (c.touching !== undefined) {
+    return `${who(c.of ?? 'first')} ${c.answer === false ? 'به هیچ‌کدام از' : 'به یکی از'} گروه «${c.touching || '؟'}» ${c.answer === false ? 'نخورد' : 'بخورد'}`;
   }
   const left = c.of === undefined ? c.name : `${c.name}ِ ${who(c.of)}`;
   return `${left} ${OP_WORD[c.op]} ${amountText(c.value, who)} باشد`;

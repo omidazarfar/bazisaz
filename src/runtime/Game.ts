@@ -499,6 +499,8 @@ const FADE_IN = 0.2;
 const MAX_PARTICLES = 400;
 /** An object that wandered this far beyond the view without ever being seen is removed. */
 const LOST_DISTANCE = 2000;
+/** The size of a cell of the grid that keeps a crowd of chasers apart. */
+const CROWD_CELL = 100;
 const HIDDEN_ALPHA_IN_EDITOR = 0.35;
 /** A finger must travel this far, this quickly, to count as a swipe rather than a tap. */
 const SWIPE_DISTANCE = 60;
@@ -3973,6 +3975,12 @@ export class Game {
   /** Whether a rule's condition holds, for the objects this firing of the rule is about. */
   private holds(condition: Condition, context: Context): boolean {
     if (condition.check !== undefined) return this.ask(condition, context) === (condition.answer ?? true);
+    if (condition.touching !== undefined) {
+      // Touching now (gap 8): any of the objects named overlaps one of the group.
+      const tag = condition.touching;
+      const touching = this.targets(condition.of ?? 'first', context).some((e) => e.alive && e.visible && this.occupants(tag, e, e).some((o) => o.visible));
+      return touching === (condition.answer ?? true);
+    }
     const than = this.amount(condition.value, context);
     if (condition.of === undefined) return this.compare(this.nameOf(condition.name, context), condition.op, than);
     const subject = this.targets(condition.of, context)[0];
@@ -4954,8 +4962,10 @@ export class Game {
       const v = e.def.visual;
       if (v.kind === 'bar') {
         // While editing, a bar is shown mostly full so both of its colours can be seen.
-        const value = this.mode.kind === 'edit' ? v.max * 0.7 : (this.variables.get(v.variable) ?? 0);
-        const part = Math.min(1, Math.max(0, value / (v.max || 1)));
+        // Full at a value (gap 12), or at its own number.
+        const max = v.maxVariable ? (this.variables.get(v.maxVariable) ?? v.max) : v.max;
+        const value = this.mode.kind === 'edit' ? max * 0.7 : (this.variables.get(v.variable) ?? 0);
+        const part = Math.min(1, Math.max(0, value / (max || 1)));
         const { width, height } = e.def;
         const g = (e.view as Graphics).clear().roundRect(0, 0, width, height, height / 2).fill(v.back);
         if (part > 0) g.roundRect(0, 0, Math.max(height, width * part), height, height / 2).fill(e.color ?? v.color);
@@ -5087,6 +5097,41 @@ export class Game {
   }
 
   /** The area an object covers, in its own space. Text is measured; everything else uses its own size. */
+  /** What the camera sees of the world now, in world units. */
+  viewRect(): Box {
+    return { x: this.camera.x, y: this.camera.y, width: this.view.width / this.z, height: this.view.height / this.z };
+  }
+
+  /**
+   * The others near an object that keep apart from their kind while chasing (gap 11): chasers with a `spread`,
+   * found through a grid made once a step, so a crowd of hundreds costs little.
+   */
+  crowdNear(e: Entity, radius: number): Entity[] {
+    if (this.crowdStamp !== this.time || !this.crowdGrid) {
+      this.crowdStamp = this.time;
+      this.crowdGrid = new Map();
+      for (const o of this.entities) {
+        if (!o.alive || !o.visible || !o.def.behaviors.some((b) => b.type === 'chase' && (b.spread ?? 0) > 0)) continue;
+        const key = `${Math.floor((o.x + o.width / 2) / CROWD_CELL)},${Math.floor((o.y + o.height / 2) / CROWD_CELL)}`;
+        const cell = this.crowdGrid.get(key);
+        if (cell) cell.push(o);
+        else this.crowdGrid.set(key, [o]);
+      }
+    }
+    const [cx, cy] = [e.x + e.width / 2, e.y + e.height / 2];
+    const reach = Math.ceil(radius / CROWD_CELL);
+    const [gx, gy] = [Math.floor(cx / CROWD_CELL), Math.floor(cy / CROWD_CELL)];
+    const near: Entity[] = [];
+    for (let x = gx - reach; x <= gx + reach; x++) {
+      for (let y = gy - reach; y <= gy + reach; y++) {
+        for (const o of this.crowdGrid.get(`${x},${y}`) ?? []) if (o !== e) near.push(o);
+      }
+    }
+    return near;
+  }
+  private crowdGrid: Map<string, Entity[]> | null = null;
+  private crowdStamp = -1;
+
   boxOf(e: Entity): Box {
     if (e.def.visual.kind !== 'text') return { x: e.x, y: e.y, width: e.width, height: e.height };
     const b = e.view.getLocalBounds();

@@ -13,6 +13,7 @@ export const spawn = actionBlock({
     fields: [
       { key: 'prefab', label: 'چه چیزی', kind: 'prefab' },
       { key: 'at', label: 'کجا', kind: 'place' },
+      { key: 'limit', label: 'حداکثر چند تا از آن با هم', hint: 'اگر این‌قدر از آن در صحنه باشد، قدیمی‌ترینش برداشته می‌شود تا جا برای تازه باز شود؛ مثل الماس‌هایی که برداشته نشده‌اند. صفر یعنی بی‌حد.', kind: 'number', fallback: 0, advanced: true },
       { key: 'count', label: 'چند تا', hint: 'هر کدام جدا، روی همان جا (یا جاهای دیگرِ یک گروه، اگر «یکی به تصادف» باشد).', kind: 'number', amount: true, fallback: 1, advanced: true },
       { key: 'ahead', label: 'جلوی آن، به طرفی که نگاه می‌کند', hint: 'برای ضربه‌ی شمشیر یا شلیک: به‌جای وسط شیء، درست جلویش ساخته می‌شود و به همان طرف نگاه می‌کند.', kind: 'bool', fallback: false, advanced: true, showIf: (v) => v.at !== 'tap' },
     ],
@@ -31,6 +32,29 @@ export const spawn = actionBlock({
 
 function spawnOne(game: Game, action: Action & { type: 'spawn' }, context: Context): void {
     const prefab = game.scene.prefabs.find((p) => p.id === action.prefab)!;
+    // At most so many at once: the oldest goes to make room.
+    if (action.limit && action.limit > 0) {
+      const made = game.entities.filter((e) => e.alive && e.spawned && e.def.id === prefab.id);
+      for (const old of made.slice(0, Math.max(0, made.length - action.limit + 1))) old.alive = false;
+    }
+    if (action.at === 'offscreen') {
+      // Just outside what the camera sees, anywhere around it (gap 10): a point on a ring a little bigger than the view.
+      const view = game.viewRect();
+      const gap = 30;
+      const [w, h] = [view.width + 2 * gap + prefab.width, view.height + 2 * gap + prefab.height];
+      let along = Math.random() * 2 * (w + h);
+      const [left, top] = [view.x - gap - prefab.width / 2, view.y - gap - prefab.height / 2];
+      let [x, y] = [left, top];
+      if (along < w) x += along;
+      else if ((along -= w) < h) [x, y] = [left + w, top + along];
+      else if ((along -= h) < w) [x, y] = [left + w - along, top + h];
+      else [x, y] = [left, top + h - (along - w)];
+      const entity = game.createEntity(prefab, x - prefab.width / 2, y - prefab.height / 2);
+      entity.spawned = true;
+      game.entities.push(entity);
+      game.layerOf(entity).addChild(entity.view);
+      return;
+    }
     if (action.at === 'tap') {
       // Where the screen was last touched, in the space the new object lives in.
       if (!game.lastTap) return;

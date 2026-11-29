@@ -145,7 +145,10 @@ condition's `name`, `{ variable }`, list actions' `into`, and formulas) is `lvl.
 `amount`) changes a behavior's setting on those objects only (their own copy), e.g. a hero's `steer.speed` after an upgrade.
 The triggers `every` and `eachEvery` take an amount for `seconds` too (worked out again each step; in `eachEvery`,
 `first.<value>` is each object's own, with a clock of its own): a cooldown that upgrades shorten.
-**Conditions**: `{ "name": "lives", "op": ">", "value": 0 }` (a variable, or an object's value with `of`).
+**Conditions**: `{ "name": "lives", "op": ">", "value": 0 }` (a variable, or an object's value with `of`). "Is touching now":
+`{ "of": {"by":"tag","tag":"player"}, "touching": "enemy", "name": "", "op": "==", "value": 1 }` (`answer: false` for "not").
+`spawn.at` may be `"offscreen"` (a random spot just outside the camera's view, all around) and `spawn.limit` caps the copies
+(the oldest go). `chase.spread` keeps a crowd of chasers apart. A bar's `maxVariable` makes it full at a value.
 
 ## 4. Coordinates and the screen
 
