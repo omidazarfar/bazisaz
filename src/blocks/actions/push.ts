@@ -7,13 +7,13 @@ export const push = actionBlock({
     title: 'هل دادن شیء',
     about: 'به شیء سرعت می‌دهد. منفی یعنی به چپ یا بالا.',
     make: (ctx) => ({ type: 'push', target: firstRef(ctx), vx: 0, vy: -600 }),
-    fields: [TARGET, { key: 'vx', label: 'سرعت افقی', kind: 'number' }, { key: 'vy', label: 'سرعت عمودی', kind: 'number' }],
+    fields: [TARGET, { key: 'vx', label: 'سرعت افقی', kind: 'number', amount: true }, { key: 'vy', label: 'سرعت عمودی', kind: 'number', amount: true }],
   },
   sentence: (a, { who }) => `${who(a.target)} را هل بده`,
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {
-      e.vx = action.vx;
-      e.vy = action.vy;
+      e.vx = game.amount(action.vx, context);
+      e.vy = game.amount(action.vy, context);
     }
   },
 });

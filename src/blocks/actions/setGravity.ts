@@ -1,4 +1,4 @@
-import { fa } from '../fields';
+import { amountText } from '../say';
 import { actionBlock } from '../types';
 
 export const setGravity = actionBlock({
@@ -7,10 +7,10 @@ export const setGravity = actionBlock({
     title: 'تغییر جاذبه',
     about: 'جاذبه‌ی این صحنه را تا آخر صحنه عوض می‌کند. عدد منفی یعنی همه‌چیز به بالا می‌افتد؛ صفر یعنی بی‌وزنی. جاذبه‌ی معمولی ۲۴۰۰ است.',
     make: () => ({ type: 'setGravity', amount: -2400 }),
-    fields: [{ key: 'amount', label: 'جاذبه', kind: 'number' }],
+    fields: [{ key: 'amount', label: 'جاذبه', kind: 'number', amount: true }],
   },
-  sentence: (a) => `جاذبه را ${fa(a.amount)} کن`,
+  sentence: (a, { who }) => `جاذبه را ${amountText(a.amount, who)} کن`,
   run: (game, action) => {
-    game.gravity = action.amount;
+    game.gravity = game.amount(action.amount);
   },
 });

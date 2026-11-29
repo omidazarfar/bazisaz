@@ -1,3 +1,5 @@
+import type { Action } from '../../format/types';
+import type { Context, Game } from '../../runtime/Game';
 import { firstRef, hasPrefabs } from '../fields';
 import { actionBlock } from '../types';
 
@@ -11,6 +13,7 @@ export const spawn = actionBlock({
     fields: [
       { key: 'prefab', label: 'چه چیزی', kind: 'prefab' },
       { key: 'at', label: 'کجا', kind: 'place' },
+      { key: 'count', label: 'چند تا', hint: 'هر کدام جدا، روی همان جا (یا جاهای دیگرِ یک گروه، اگر «یکی به تصادف» باشد).', kind: 'number', amount: true, fallback: 1, advanced: true },
       { key: 'ahead', label: 'جلوی آن، به طرفی که نگاه می‌کند', hint: 'برای ضربه‌ی شمشیر یا شلیک: به‌جای وسط شیء، درست جلویش ساخته می‌شود و به همان طرف نگاه می‌کند.', kind: 'bool', fallback: false, advanced: true, showIf: (v) => v.at !== 'tap' },
     ],
   },
@@ -20,6 +23,13 @@ export const spawn = actionBlock({
     if (!hasPrefab(a.prefab)) say(`creates missing prefab "${a.prefab}".`);
   },
   run: (game, action, context) => {
+    // How many (gap 2): each made on its own, so "one at random" of a group picks again for each.
+    const count = action.count === undefined ? 1 : Math.max(0, Math.min(500, Math.round(game.amount(action.count, context))));
+    for (let i = 0; i < count; i++) spawnOne(game, action, context);
+  },
+});
+
+function spawnOne(game: Game, action: Action & { type: 'spawn' }, context: Context): void {
     const prefab = game.scene.prefabs.find((p) => p.id === action.prefab)!;
     if (action.at === 'tap') {
       // Where the screen was last touched, in the space the new object lives in.
@@ -45,5 +55,4 @@ export const spawn = actionBlock({
       if (way) entity.angle = at.facing < 0 ? Math.atan2(-way.y, -way.x) : Math.atan2(way.y, way.x);
       game.insertAbove(entity, at);
     }
-  },
-});
+  }

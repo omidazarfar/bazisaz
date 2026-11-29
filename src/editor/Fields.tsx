@@ -1,5 +1,6 @@
 import { effectSettings, type EffectKind } from '../format/effects';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import { formulaNames, formulaProblem } from '../runtime/formula';
 import type { Amount, Comparison, Place, Ref, Spot } from '../format/types';
 import { playEffect } from '../runtime/sound';
 import { SOUND_NAMES } from '../format/types';
@@ -210,6 +211,64 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
   const variableOptions = project.variables.map((v) => ({ value: v.name, label: v.item ? `${v.name} (تعداد در کوله‌پشتی)` : v.name }));
   const itemOptions = project.variables.filter((v) => v.item).map((v) => ({ value: v.name, label: v.name }));
 
+  /** A number field that can be switched to an amount: the field, and a small link under it. */
+  const withAmountSwitch = (key: string, control: ReactNode, toAmount: () => void) => (
+    <div key={key} className="amount-switch">
+      {control}
+      <button type="button" className="link small-link" data-to-amount={key} onClick={toAmount}>ƒ از یک مقدار یا فرمول…</button>
+    </div>
+  );
+  /** The same field as an amount, with a way back to a plain number. */
+  const amountField = (key: string, label: string, amount: Amount, set: (next: unknown) => void, hint?: string) => (
+    <div key={key} className="amount-switch">
+      {amountControl(key, label, amount, set, hint)}
+    </div>
+  );
+  /** An amount: a number, a game value, a random number, a count, an object's value, the tilt, or a formula (gap 3). */
+  const amountControl = (key: string, label: string, amount: Amount, set: (next: unknown) => void, hint?: string) => {
+            const kind = typeof amount === 'number' ? '#' : 'random' in amount ? '?' : 'count' in amount ? '*' : 'value' in amount ? '@' : 'sensor' in amount ? amount.sensor : 'formula' in amount ? 'f' : amount.variable;
+    return (
+      <div key={key} className="control" data-amount={key}>
+        <Select
+          label={label}
+          hint={hint}
+          value={kind}
+          options={[
+            { value: '#', label: 'یک عدد' },
+            { value: 'f', label: 'یک فرمول (حساب با مقدارها)' },
+            { value: '?', label: 'یک عدد تصادفی' },
+            { value: '*', label: 'تعداد اشیای یک گروه' },
+            { value: '@', label: 'مقدار یک شیء' },
+            { value: 'tiltX', label: 'کج شدن گوشی به چپ و راست (۱- تا ۱)' },
+            { value: 'tiltY', label: 'کج شدن گوشی به جلو و عقب (۱- تا ۱)' },
+            ...variableOptions.map((o) => ({ ...o, label: `مقدار ${o.label}` })),
+          ]}
+          onChange={(s) => set(s === 'f' ? { formula: typeof amount === 'number' ? String(amount) : '' } : s === 'tiltX' || s === 'tiltY' ? { sensor: s } : s === '#' ? 1 : s === '?' ? { random: [1, 6] } : s === '*' ? { count: tags[0] ?? '' } : s === '@' ? { value: names[0] ?? 'kind', of: ctx.behavior !== undefined ? { by: 'self' } : subjects?.first ? 'first' : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: tags[0] ?? '' } } : { variable: s })}
+        />
+        {typeof amount === 'object' && 'value' in amount && (
+          <>
+            <Select label="مقدارِ کدام شیء" value={encode(amount.of)} options={refOptions(amount.of, true)} onChange={(s) => set({ ...amount, of: decode(s) })} />
+            <TextField label="کدام مقدارش" value={amount.value} list={names} onChange={(text) => set({ ...amount, value: text.trim() })} />
+          </>
+        )}
+        {typeof amount === 'object' && 'count' in amount && (
+          <>
+            <TextField label="کدام گروه" value={amount.count} list={tags} onChange={(text) => set({ ...amount, count: text.trim() })} />
+            <GroupFilter onlyValues value={{ by: 'tag', tag: amount.count, ...(amount.where ? { where: amount.where } : {}) }} names={names} tags={tags} onChange={(g) => set({ count: g.tag, ...(g.where ? { where: g.where } : {}) })} />
+          </>
+        )}
+        {typeof amount === 'number' && <NumberField label="عدد" value={amount} onChange={set} />}
+        {typeof amount === 'object' && 'formula' in amount && <FormulaField value={amount.formula} known={project.variables.map((x) => x.name)} onChange={(formula: string) => set({ formula })} />}
+        {typeof amount === 'object' && 'random' in amount && (
+          <div className="pair">
+            <NumberField label="از" value={amount.random[0]} onChange={(n) => set({ random: [n, amount.random[1]] })} />
+            <NumberField label="تا" value={amount.random[1]} onChange={(n) => set({ random: [amount.random[0], n] })} />
+          </div>
+        )}
+      </div>
+    );
+  };
+
   return (
     <>
       {fields.map((field) => {
@@ -220,9 +279,11 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
 
         switch (field.kind) {
           case 'slider':
-            return <Slider {...common} unit={field.unit} min={field.min} max={field.max} step={field.step} value={v as number} onChange={set} />;
+            if (field.amount && typeof v === 'object' && v !== null) return amountField(field.key, field.label, v as Amount, set, field.hint);
+            return field.amount ? withAmountSwitch(field.key, <Slider {...common} unit={field.unit} min={field.min} max={field.max} step={field.step} value={v as number} onChange={set} />, () => set({ formula: String(v ?? 0) })) : <Slider {...common} unit={field.unit} min={field.min} max={field.max} step={field.step} value={v as number} onChange={set} />;
           case 'number':
-            return <NumberField {...common} value={v as number} onChange={set} />;
+            if (field.amount && typeof v === 'object' && v !== null) return amountField(field.key, field.label, v as Amount, set, field.hint);
+            return field.amount ? withAmountSwitch(field.key, <NumberField {...common} value={v as number} onChange={set} />, () => set({ formula: String(v ?? 0) })) : <NumberField {...common} value={v as number} onChange={set} />;
           case 'choice':
             return <Choice {...common} value={v as string} options={field.options} onChange={set} />;
           case 'bool':
@@ -259,47 +320,8 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             return (
               <Select {...common} value={v as string} options={[...(field.optional ? [{ value: '', label: 'هیچ' }] : []), ...variableOptions]} onChange={set} />
             );
-          case 'amount': {
-            const amount = v as Amount;
-            const kind = typeof amount === 'number' ? '#' : 'random' in amount ? '?' : 'count' in amount ? '*' : 'value' in amount ? '@' : 'sensor' in amount ? amount.sensor : amount.variable;
-            return (
-              <div key={field.key} className="control">
-                <Select
-                  label={field.label}
-                  value={kind}
-                  options={[
-                    { value: '#', label: 'یک عدد' },
-                    { value: '?', label: 'یک عدد تصادفی' },
-                    { value: '*', label: 'تعداد اشیای یک گروه' },
-                    { value: '@', label: 'مقدار یک شیء' },
-                    { value: 'tiltX', label: 'کج شدن گوشی به چپ و راست (۱- تا ۱)' },
-                    { value: 'tiltY', label: 'کج شدن گوشی به جلو و عقب (۱- تا ۱)' },
-                    ...variableOptions.map((o) => ({ ...o, label: `مقدار ${o.label}` })),
-                  ]}
-                  onChange={(s) => set(s === 'tiltX' || s === 'tiltY' ? { sensor: s } : s === '#' ? 1 : s === '?' ? { random: [1, 6] } : s === '*' ? { count: tags[0] ?? '' } : s === '@' ? { value: names[0] ?? 'kind', of: ctx.behavior !== undefined ? { by: 'self' } : subjects?.first ? 'first' : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: tags[0] ?? '' } } : { variable: s })}
-                />
-                {typeof amount === 'object' && 'value' in amount && (
-                  <>
-                    <Select label="مقدارِ کدام شیء" value={encode(amount.of)} options={refOptions(amount.of, true)} onChange={(s) => set({ ...amount, of: decode(s) })} />
-                    <TextField label="کدام مقدارش" value={amount.value} list={names} onChange={(text) => set({ ...amount, value: text.trim() })} />
-                  </>
-                )}
-                {typeof amount === 'object' && 'count' in amount && (
-                  <>
-                    <TextField label="کدام گروه" value={amount.count} list={tags} onChange={(text) => set({ ...amount, count: text.trim() })} />
-                    <GroupFilter onlyValues value={{ by: 'tag', tag: amount.count, ...(amount.where ? { where: amount.where } : {}) }} names={names} tags={tags} onChange={(g) => set({ count: g.tag, ...(g.where ? { where: g.where } : {}) })} />
-                  </>
-                )}
-                {typeof amount === 'number' && <NumberField label="عدد" value={amount} onChange={set} />}
-                {typeof amount === 'object' && 'random' in amount && (
-                  <div className="pair">
-                    <NumberField label="از" value={amount.random[0]} onChange={(n) => set({ random: [n, amount.random[1]] })} />
-                    <NumberField label="تا" value={amount.random[1]} onChange={(n) => set({ random: [amount.random[0], n] })} />
-                  </div>
-                )}
-              </div>
-            );
-          }
+          case 'amount':
+            return amountControl(field.key, field.label, v as Amount, set, field.hint);
           case 'scene':
             return <Select {...common} value={v as string} options={project.scenes.map((s) => ({ value: s.id, label: s.name }))} onChange={set} />;
           case 'prefab':
@@ -386,6 +408,22 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             );
         }
       })}
+    </>
+  );
+}
+
+/**
+ * A formula (gap 3): typed as text, read as it is typed. What is wrong with it, or the values it names that the
+ * game does not have, is said under it.
+ */
+function FormulaField({ value, onChange, known }: { value: string; onChange: (formula: string) => void; known: string[] }) {
+  const problem = value.trim() === '' ? null : formulaProblem(value);
+  const unknown = problem ? [] : formulaNames(value).filter((n) => !known.includes(n));
+  return (
+    <>
+      <TextField label="فرمول" hint="مثلاً (6 + 3 * level) * might یا max(1, hp / 2). first.hp یعنی مقدار hp ِ شیء اول قانون. تابع‌ها: min max abs round floor ceil sqrt clamp random(a, b) pick(a, b, ...)" dir="ltr" value={value} onChange={onChange} />
+      {problem && <p className="field-error" data-formula-problem>این فرمول خوانده نمی‌شود: {problem}</p>}
+      {unknown.length > 0 && <p className="field-error">این مقدارها در بازی نیستند: {unknown.join('، ')}</p>}
     </>
   );
 }

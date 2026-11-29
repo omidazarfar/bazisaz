@@ -1,6 +1,7 @@
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorCheckKit, CheckKit } from '../blocks/types';
 import { OLDEST_FORMAT } from './migrate';
+import { formulaNames, formulaProblem } from '../runtime/formula';
 import { EFFECT_PLACES, effectProblems } from './effects';
 import { FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
 
@@ -263,6 +264,23 @@ export function validateProject(project: GameProject): string[] {
         actionBlocks.get(a.type)?.check?.(a as never, kit);
         // An empty picture or music is "not chosen yet" (or, for music, silence), which plays fine.
       }
+      // Formulas (gap 3), wherever an amount is: they must read, and name only values the game has.
+      for (const formula of formulasIn(rule)) {
+        const problem = formulaProblem(formula);
+        if (problem) say(`${where}: ${name} has a formula "${formula}" that ${problem}.`);
+        else for (const value of formulaNames(formula)) needVariable(value, `${where}: ${name}`);
+      }
     }
   }
+}
+
+/** Every formula in a rule (its trigger, conditions, actions and sub-rules), however deep in an amount. */
+function formulasIn(part: unknown, into: string[] = []): string[] {
+  if (Array.isArray(part)) part.forEach((inner) => formulasIn(inner, into));
+  else if (part !== null && typeof part === 'object') {
+    const entry = part as Record<string, unknown>;
+    if (typeof entry.formula === 'string' && Object.keys(entry).length === 1) into.push(entry.formula);
+    else Object.values(entry).forEach((inner) => formulasIn(inner, into));
+  }
+  return into;
 }

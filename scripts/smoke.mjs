@@ -3219,6 +3219,85 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
+// ── 13w. Lab 33: formulas, and actions whose numbers are amounts (gaps 2 and 3) ──
+{
+  const box = (id, x, extra = {}) => ({ id, name: id, x, y: 300, width: 100, height: 100, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const F = (formula) => ({ formula });
+  const set = (name, amount) => ({ type: 'setVariable', name, op: 'set', amount });
+  const names = ['lvl', 'might', 'dmg', 'fns', 'cmp', 'objf', 'rnd', 'zero', 'up.wand', 'parts', 'delay', 'waited'];
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab33', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labthirtythree', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: names.map((name) => ({ name, initial: { lvl: 3, might: 1.5, 'up.wand': 4, delay: 0.3 }[name] ?? 0, saved: false })),
+    textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0,
+      prefabs: [box('shot', 0, { width: 10, height: 10, tags: ['shot'], behaviors: [{ type: 'lifetime', seconds: 5 }] }), box('copy', 0, { width: 20, height: 20, tags: ['copy'] })],
+      objects: [box('gun', 100), box('grow', 300), box('target', 500, { health: 20, values: { hp: 5 } }), box('mover', 100, { y: 700 })],
+      rules: [
+        { id: 'go', when: { type: 'start' }, condition: null, then: [
+          set('dmg', F('(6 + 3 * lvl) * might')),
+          set('fns', F('max(1, min(5, 10)) + abs(-2) + round(2.6) + floor(2.6) + ceil(2.2) + sqrt(16) + clamp(9, 0, 4)')),
+          set('cmp', F('7 % 3 + (2 > 1) + (1 == 2) - -1')),
+          set('rnd', F('random(3, 3) + pick(5, 5)')),
+          set('zero', F('lvl / 0')),
+          set('parts', F('up.wand * 10')),
+          { type: 'shoot', from: { by: 'id', id: 'gun' }, prefab: 'shot', pattern: 'ring', count: F('lvl + 1'), direction: 0, spread: 0, speed: { variable: 'lvl' }, aimTag: '' },
+          { type: 'spawn', prefab: 'copy', at: { by: 'id', id: 'gun' }, count: { variable: 'lvl' } },
+          { type: 'resize', target: { by: 'id', id: 'grow' }, width: F('lvl * 50'), height: 80 },
+          { type: 'damage', target: { by: 'id', id: 'target' }, amount: F('lvl * 2') },
+          { type: 'moveTo', target: { by: 'id', id: 'mover' }, x: F('lvl * 100'), y: 700 },
+          { type: 'wait', seconds: { variable: 'delay' } },
+          set('waited', 1),
+        ] },
+        // first.<name>: a value or a number of the object the rule is about.
+        { id: 'obj', when: { type: 'value', target: { by: 'id', id: 'target' }, name: 'hp', op: '>=', value: 1 }, condition: null, then: [set('objf', F('first.hp * 2 + first.width'))] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+  });
+  const read = (frames) => page.evaluate((n) => {
+    const g = window.__game;
+    for (let i = 0; i < n; i++) g.advance(1 / 60);
+    const one = (id) => g.entities.find((e) => e.def.id === id);
+    const s = g.getState();
+    return { ...s.variables, shots: s.entities.filter((e) => e.tags.includes('shot')).length, shotSpeed: Math.round(Math.hypot(g.entities.find((e) => e.def.tags.includes('shot'))?.vx ?? 0, g.entities.find((e) => e.def.tags.includes('shot'))?.vy ?? 0)), copies: s.entities.filter((e) => e.tags.includes('copy')).length, width: one('grow').width, health: one('target').health, moverX: one('mover').x };
+  }, frames);
+  const early = await read(3);
+  const later = await read(30);
+  const s = JSON.stringify(later);
+  check('formulas: arithmetic with values, brackets and parts of names', later.dmg === 22.5 && later.parts === 40, s);
+  check('formulas: min, max, abs, round, floor, ceil, sqrt, clamp', later.fns === 23, s);
+  check('formulas: remainder, comparisons (1 or 0), a minus of a minus', later.cmp === 3, s);
+  check('formulas: random(a, b) and pick(…); dividing by 0 gives 0', later.rnd === 8 && later.zero === 0, s);
+  check('formulas: first.<name> is a value or a number of the rule\'s object', later.objf === 110, s);
+  check('amounts in actions: shoot (count from a formula, speed from a value), spawn several', later.shots === 4 && later.shotSpeed === 3 && later.copies === 3, s);
+  check('amounts in actions: resize, damage, move to', later.width === 150 && later.health === 14 && later.moverX === 300, s);
+  check('amounts in actions: wait for a value\'s seconds', early.waited === 0 && later.waited === 1, `${early.waited} then ${later.waited}`);
+  check('lab 33: no errors in the page', errors.length === 0, errors.join(' | '));
+  await page.close();
+  // A formula that cannot be read, or that names a value the game does not have, is refused with a readable message.
+  for (const [formula, words] of [['(1 +', 'ends too soon'], ['nope + 1', 'missing variable "nope"'], ['lvl ^ 2', 'which a formula cannot hold']]) {
+    const bad = structuredClone(project);
+    bad.scenes[0].rules[0].then[0].amount = F(formula);
+    const opened = await openPage(browser, url, { project: bad });
+    await opened.page.waitForSelector('.load-error', { timeout: 15000 });
+    const message = await opened.page.$eval('.load-error', (el) => el.textContent);
+    check(`formulas: "${formula}" is refused, saying what is wrong`, message.includes(words), message.replace(/\n/g, ' '));
+    await opened.page.close();
+  }
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

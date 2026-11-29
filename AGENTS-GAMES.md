@@ -132,7 +132,12 @@ setImage, setColor, setOpacity, setValue, setGravity, setLook, setDarkness, vibr
 
 **Targets**: in actions `"first"` and `"second"` are the objects the trigger was about (the two that
 touched; the one tapped). Otherwise `{ "by": "id", "id": "..." }` or `{ "by": "tag", "tag": "..." }`.
-**Amounts** are a number, `{ "variable": "score" }`, `{ "random": [1, 6] }` or `{ "count": "group" }`.
+**Amounts** are a number, `{ "variable": "score" }`, `{ "random": [1, 6] }`, `{ "count": "group" }`, `{ "value": "hp",
+"of": "first" }`, or a formula `{ "formula": "(6 + 3 * up.wand) * might" }` (values by name, `first.hp`/`second.x`,
+`+ - * / %`, comparisons giving 1 or 0, `min max abs round floor ceil sqrt clamp random(a,b) pick(a,b,…)`; see
+`src/runtime/formula.ts`). These action numbers take amounts too: `damage.amount`, `shoot.count/speed/direction/spread`,
+`spawn.count`, `resize.width/height`, `moveTo.x/y`, `moveBy.dx/dy`, `kick`/`push` `vx/vy`, `turn.degrees`,
+`setOpacity.opacity`, `wait.seconds`, `spin.speed`, `glide.x/y`, `burst.count`, `setGravity.amount`, `tween.amount/seconds`.
 **Conditions**: `{ "name": "lives", "op": ">", "value": 0 }` (a variable, or an object's value with `of`).
 
 ## 4. Coordinates and the screen

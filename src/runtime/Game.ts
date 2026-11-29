@@ -54,6 +54,7 @@ import { clamp } from './math';
 import { contains, cornersOf, terrainTop, test } from './geometry';
 import { Contacts } from './contacts';
 import { stepTweens, type PropTween } from './tweens';
+import { evaluate } from './formula';
 import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
@@ -3868,6 +3869,25 @@ export class Game {
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
     if ('sensor' in amount) return Math.round((amount.sensor === 'tiltX' ? this.tilt.x : this.tilt.y) * 100) / 100;
+    if ('formula' in amount) {
+      return evaluate(amount.formula, {
+        value: (name) => this.variables.get(name),
+        objectValue: (who, name) => {
+          const e = context[who];
+          if (!e) return undefined;
+          switch (name) {
+            case 'x': return e.x;
+            case 'y': return e.y;
+            case 'width': return e.width;
+            case 'height': return e.height;
+            case 'angle': return (e.angle * 180) / Math.PI;
+            case 'opacity': return e.opacity;
+            case 'scale': return e.scale;
+            default: return e.values.get(name);
+          }
+        },
+      });
+    }
     const [low, high] = [Math.min(...amount.random), Math.max(...amount.random)];
     return Math.floor(low + Math.random() * (high - low + 1));
   }

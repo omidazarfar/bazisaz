@@ -1231,7 +1231,9 @@ export type Amount =
   /** One of an object's own values. */
   | { value: string; of: Target }
   /** How far the phone is tilted (item 6), from -1 to 1: to the left and right (x), or toward and away (y). */
-  | { sensor: 'tiltX' | 'tiltY' };
+  | { sensor: 'tiltX' | 'tiltY' }
+  /** Worked out from values, e.g. "(6 + 3 * up.wand) * might" (src/runtime/formula.ts says what it may hold). */
+  | { formula: string };
 
 /** Where something is created: on an object, or where the screen was last touched. */
 export type Place = Target | 'tap';
@@ -1247,11 +1249,11 @@ export type Action =
   | { type: 'setTextVariable'; name: string; text: string }
   | { type: 'setText'; target: Target; text: string }
   /** Changes an object's size, and so the room it takes up, keeping its middle where it is. */
-  | { type: 'resize'; target: Target; width: number; height: number }
+  | { type: 'resize'; target: Target; width: Amount; height: Amount }
   /** Turns an object to an angle, or by an angle, in degrees clockwise. */
-  | { type: 'turn'; target: Target; op: 'set' | 'add'; degrees: number }
+  | { type: 'turn'; target: Target; op: 'set' | 'add'; degrees: Amount }
   /** 1 is solid, 0 invisible (but still there). */
-  | { type: 'setOpacity'; target: Target; opacity: number }
+  | { type: 'setOpacity'; target: Target; opacity: Amount }
   /** The object glows in a colour for a moment and fades back, as when it is hit. */
   | { type: 'flash'; target: Target; color: string; seconds: number }
   /** Draws an object in front of, or behind, everything else in its layer. */
@@ -1265,22 +1267,22 @@ export type Action =
   | { type: 'destroy'; target: Target }
   /** Creates a prefab at the position of another object. */
   /** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot. */
-  | { type: 'spawn'; prefab: string; at: Place; ahead?: boolean }
+  | { type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount }
   | { type: 'show'; target: Target }
   | { type: 'hide'; target: Target }
-  | { type: 'moveTo'; target: Target; x: number; y: number }
+  | { type: 'moveTo'; target: Target; x: Amount; y: Amount }
   /** Moves an object by a distance from where it is now. */
-  | { type: 'moveBy'; target: Target; dx: number; dy: number }
+  | { type: 'moveBy'; target: Target; dx: Amount; dy: Amount }
   /** Moves an object to a random place on the screen. */
   | { type: 'moveRandom'; target: Target }
   /** Pauses this rule: the actions after it run `seconds` later. */
-  | { type: 'wait'; seconds: number }
+  | { type: 'wait'; seconds: Amount }
   /** Gives a push: sets the speed of an object with a body, in pixels per second. */
-  | { type: 'push'; target: Target; vx: number; vy: number }
+  | { type: 'push'; target: Target; vx: Amount; vy: Amount }
   /** Adds to an object's speed (where "push" replaces it), in pixels per second: a kick, a gust, a shove. */
-  | { type: 'kick'; target: Target; vx: number; vy: number }
+  | { type: 'kick'; target: Target; vx: Amount; vy: Amount }
   /** Sets how fast an object with real physics turns, in degrees per second; negative turns the other way. */
-  | { type: 'spin'; target: Target; speed: number }
+  | { type: 'spin'; target: Target; speed: Amount }
   /** Cuts every joint of an object, as if the rope were cut or the bolt came out. */
   | { type: 'cut'; target: Target }
   /** Makes an object with real physics fall and tumble (moving) or hold firm where it is (still): a bridge giving way, a crate frozen in place. */
@@ -1302,7 +1304,7 @@ export type Action =
   /** `sound` is one of the built-in SOUND_NAMES or the id of a sound asset. */
   | { type: 'playSound'; sound: string; volume?: number }
   /** A puff of small pieces flying out from an object and fading. */
-  | { type: 'burst'; target: Target; color: string; count: number }
+  | { type: 'burst'; target: Target; color: string; count: Amount }
   /** Shakes the whole screen for a moment. */
   /** `axis`: 'side' shakes only left and right (a hit from the side), 'up' only up and down (a heavy landing); absent for every way. */
   | { type: 'shake'; strength: number; axis?: 'both' | 'side' | 'up' }
@@ -1311,7 +1313,7 @@ export type Action =
    * spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the
    * nearest object of `aimTag`. The prefab's picture should point up; it is turned to fly the way it goes.
    */
-  | { type: 'shoot'; from: Target; prefab: string; pattern: 'single' | 'spread' | 'ring' | 'aimed'; count: number; direction: number; spread: number; speed: number; aimTag: string }
+  | { type: 'shoot'; from: Target; prefab: string; pattern: 'single' | 'spread' | 'ring' | 'aimed'; count: Amount; direction: Amount; spread: Amount; speed: Amount; aimTag: string }
   /** The view jumps in a little closer and settles back, for the weight of a big hit. `amount` 1.1 is 10% closer. */
   | { type: 'zoomPunch'; amount: number; seconds: number }
   /** A ring that ripples out over the picture from an object, bending what is behind it, like the air after an explosion. */
@@ -1330,14 +1332,14 @@ export type Action =
   /** The camera glides to an object and stays on it for a while, then goes back to what it follows: for a moment that matters, or a little film between levels. */
   | { type: 'focus'; target: Target; seconds: number }
   /** Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent). */
-  | { type: 'glide'; target: Target; x: number; y: number; seconds: number; ease?: Ease }
+  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: number; ease?: Ease }
   /** Changes the colour treatment of the whole picture for the rest of the scene. */
   | { type: 'setLook'; look: Look }
   /** Makes the scene darker or lighter over `seconds`, for nightfall or a light switch. */
   | { type: 'setDarkness'; amount: number; seconds: number }
   /** Takes hits off an object that has health. */
   /** With `push`, the object is also knocked away from the other object of the rule at that speed. */
-  | { type: 'damage'; target: Target; amount: number; push?: number }
+  | { type: 'damage'; target: Target; amount: Amount; push?: number }
   /** Freezes the game. Only taps still act, so a rule can resume it. */
   | { type: 'pause' }
   /**
@@ -1358,7 +1360,7 @@ export type Action =
   /** Buzzes the phone briefly. Does nothing where there is no vibration motor. */
   | { type: 'vibrate'; ms: number }
   /** Changes the pull of gravity for the rest of the scene; a negative number makes things fall upward. */
-  | { type: 'setGravity'; amount: number }
+  | { type: 'setGravity'; amount: Amount }
   /** Changes one of an object's own values. */
   | { type: 'setValue'; target: Target; name: string; op: 'set' | 'add' | 'subtract' | 'multiply'; amount: Amount }
   /** Makes the objects swap places among themselves at random, like shuffling cards on a table. */

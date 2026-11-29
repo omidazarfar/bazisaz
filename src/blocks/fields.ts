@@ -19,8 +19,9 @@ export type Field = {
   /** Rarely needed: kept behind "more settings" unless it has been changed. */
   advanced?: boolean;
 } & (
-  | { kind: 'slider'; min: number; max: number; step: number; unit?: string }
-  | { kind: 'number' }
+  /** `amount`: the number may also be a game value or a formula (gap 2 of Night Survivors): the field offers it. */
+  | { kind: 'slider'; min: number; max: number; step: number; unit?: string; amount?: boolean }
+  | { kind: 'number'; amount?: boolean }
   | { kind: 'choice'; options: Option[] }
   | { kind: 'bool' }
   | { kind: 'color' }
@@ -86,7 +87,7 @@ export interface Block<T> {
   needsImage?: boolean;
 }
 
-export const slider = (key: string, label: string, min: number, max: number, step: number, hint?: string, unit?: string): Field =>
+export const slider = (key: string, label: string, min: number, max: number, step: number, hint?: string, unit?: string): Field & { kind: 'slider' } =>
   ({ key, label, hint, unit, kind: 'slider', min, max, step });
 export const firstRef = ({ scene, behavior }: Context): Ref =>
   behavior !== undefined ? { by: 'self' } : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: '' };

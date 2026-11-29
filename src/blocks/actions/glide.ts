@@ -1,4 +1,5 @@
-import { fa, firstRef, slider, TARGET } from '../fields';
+import { amountText } from '../say';
+import { firstRef, slider, TARGET } from '../fields';
 import { actionBlock } from '../types';
 
 /** The easing curves, in words (shared with the tween of any number). */
@@ -20,19 +21,19 @@ export const glide = actionBlock({
     make: (ctx) => ({ type: 'glide', target: firstRef(ctx), x: 0, y: 0, seconds: 0.5 }),
     fields: [
       TARGET,
-      { key: 'x', label: 'فاصله از چپ', kind: 'number' },
-      { key: 'y', label: 'فاصله از بالا', kind: 'number' },
+      { key: 'x', label: 'فاصله از چپ', kind: 'number', amount: true },
+      { key: 'y', label: 'فاصله از بالا', kind: 'number', amount: true },
       slider('seconds', 'چقدر طول بکشد', 0.1, 5, 0.1, undefined, 'ثانیه'),
       { key: 'ease', label: 'چطور حرکت کند', kind: 'choice', fallback: 'smooth', options: EASE_OPTIONS },
     ],
   },
-  sentence: (a, { who }) => `${who(a.target)} را نرم به نقطه‌ی (${fa(a.x)}، ${fa(a.y)}) ببر`,
+  sentence: (a, { who }) => `${who(a.target)} را نرم به نقطه‌ی (${amountText(a.x, who)}، ${amountText(a.y, who)}) ببر`,
   check: (a, { say }) => {
     if (!(a.seconds > 0)) say(`has an effect that takes no time.`);
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {
-      game.tweens.push({ entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: action.x, y: action.y }, ease: action.ease });
+      game.tweens.push({ entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
     }
   },
 });

@@ -1,3 +1,4 @@
+import { formulaNames } from '../runtime/formula';
 import { EMPTY_TILE, mapRuleActions, ruleActions, ruleConditions, type Action, type Behavior, type CustomBehavior, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule, type TilesVisual, type Visual } from '../format/types';
 import { validateProject } from '../format/validate';
 import { migrate } from '../format/migrate';
@@ -519,8 +520,19 @@ function rulesUse(rules: Rule[], name: string): boolean {
     (r) =>
       blockNames(triggerBlocks.get(r.when.type)?.editor.fields, r.when, name) ||
       ruleConditions(r).some((c) => c.of === undefined && c.name === name) ||
-      ruleActions(r).some((a) => blockNames(actionBlocks.get(a.type)?.editor.fields, a, name)),
+      ruleActions(r).some((a) => blockNames(actionBlocks.get(a.type)?.editor.fields, a, name)) ||
+      amountsName(r, name),
   );
+}
+
+/** Whether a value is named by any amount in a rule, however deep: `{ variable }` or a formula (gaps 2 and 3). */
+function amountsName(part: unknown, name: string): boolean {
+  if (Array.isArray(part)) return part.some((inner) => amountsName(inner, name));
+  if (part === null || typeof part !== 'object') return false;
+  const entry = part as Record<string, unknown>;
+  if (Object.keys(entry).length === 1 && entry.variable === name) return true;
+  if (Object.keys(entry).length === 1 && typeof entry.formula === 'string') return formulaNames(entry.formula).includes(name);
+  return Object.values(entry).some((inner) => amountsName(inner, name));
 }
 
 /** Every message a rule of a scene sends or waits for, for offering them when one is named. */

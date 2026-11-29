@@ -2153,6 +2153,39 @@ check('puzzle: the board is shuffled', board(lv[1]) !== board(lv[0]));
   check('item 6: a game with a place to type, a gamepad button and tilt has nothing that stops it', problems.length === 0, problems.join(' | '));
 }
 
+// ── Formulas and amounts in actions (gaps 2 and 3 of Night Survivors) ──────────
+{
+  await freshGame();
+  await click('قانون‌ها', '.tabs');
+  const ruleId = await newRule('start');
+  await addAction(ruleId, 'wait');
+  const action = async () => (await scene()).rules.find((r) => r.id === ruleId).then[0];
+  // A plain number field offers "from a value or a formula"; chosen, the field becomes an amount, starting as a formula of its number.
+  await page.click(`article.rule[data-rule="${ruleId}"] [data-to-amount="seconds"]`);
+  await sleep(150);
+  const switched = await action();
+  check('amounts: a number field can become a formula, keeping its number', typeof switched.seconds === 'object' && switched.seconds.formula === String(1), JSON.stringify(switched));
+  const formulaInput = `article.rule[data-rule="${ruleId}"] [data-amount="seconds"] input[dir="ltr"]`;
+  await page.click(formulaInput);
+  await page.keyboard.down('Control');
+  await page.keyboard.press('KeyA');
+  await page.keyboard.up('Control');
+  await page.keyboard.press('Backspace');
+  await page.type(formulaInput, '(2 +');
+  await sleep(150);
+  const problem = await page.$eval(`article.rule[data-rule="${ruleId}"] [data-formula-problem]`, (p) => p.textContent).catch(() => '');
+  check('amounts: a formula that cannot be read says so under it', problem.includes('ends too soon'), problem);
+  await page.type(formulaInput, ' 3) * 0.5');
+  await sleep(150);
+  const typed = await action();
+  check('amounts: the formula typed is kept, and the rule reads it in its sentence', typed.seconds.formula === '(2 + 3) * 0.5', JSON.stringify(typed));
+  await click('بستن', `article.rule[data-rule="${ruleId}"]`);
+  const said = await page.$eval(`.rule-closed[data-rule="${ruleId}"]`, (el) => el.textContent);
+  check('amounts: the closed rule says the formula', said.includes('(2 + 3) * 0.5'), said);
+  const problems = await page.evaluate(() => window.__editor.agent.check(window.__editor.getState().project).problems);
+  check('amounts: a game with a formula has nothing that stops it', problems.length === 0, problems.join(' | '));
+}
+
 // ── Narrow screen ──────────────────────────────────────────────────────────
 await page.setViewport({ width: 390, height: 844 });
 await sleep(300);
