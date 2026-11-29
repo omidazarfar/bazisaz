@@ -9,6 +9,15 @@ Material and tools for an AI agent that makes games with Bazisaz without reading
   required), one small JSON example and related blocks; and the parts of a project (scenes, objects, prefabs,
   values, rules, screens, groups) in short.
 - **`catalogue.json`**: the same, for tools. The MCP tool `search_catalogue` reads it.
+- **`start-here.md`**: read first: how a game is made and the loop (plan, build, check, run, look at pictures, fix).
+- **`recipes.md`** (made from `recipes.json` by `npm run learning`): 17 small working pieces of a game, each the tool
+  calls in order, learned from the genre games and Night Survivors; `scripts/learning.smoke.mjs` builds and plays
+  every one through the MCP tools, so they work as written.
+- **`quality-bar.md`**: what makes a game feel finished.
+
+Through the MCP server: the tool `read_guide` (topic start, quality, recipes or a recipe id), the same as resources
+(`bazisaz://guide/start`, `bazisaz://guide/quality`, `bazisaz://recipes`, `bazisaz://recipes/<id>`), and two
+prompts: `make-game` (an idea → a whole game, the Bazisaz way) and `finish-game` (bring a game up to the quality bar).
 
 ## The MCP server
 
@@ -102,6 +111,7 @@ Then ask the agent: "With the bazisaz tools, make me a game about …". Some too
 | `check_game`, `run_game`, `take_pictures` | what stops it from running; play it headlessly and say what happened; pictures of scenes, as images |
 | `make_levels`, `export_web` | harder levels after a level; the web .zip, written to the games folder |
 | `search_catalogue` | every block, by name or by what it does, with its fields and an example |
+| `read_guide` | start here, the quality bar, the recipes |
 | `report_missing` | something Bazisaz cannot do: written to `MISSING.md` in the games folder for the owner |
 | `undo` | the last changes, in this session |
 

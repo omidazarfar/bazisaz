@@ -120,7 +120,7 @@ owner; games English, editor Persian, a GUIDE-fa section for what the owner sees
   change / a removal that breaks a rule / an unknown block are refused with the fix and leave the file as it was,
   undo, a hand change is kept, a genre game, and the hard limit (10 bad names, open outside, save outside, a link
   out of the folder (Linux only; Windows needs rights to make links), nothing written outside).
-- [x] **Phase 3: live link to the game open in the editor** (done 2026-11-29, waiting for the owner's OK).
+- [x] **Phase 3: live link to the game open in the editor** (done 2026-11-29; the owner said OK).
   New MCP tool **open_editor** (37 tools now): the open game becomes "the game open in the editor"; every call
   first gets the editor's game (so the owner's hand changes are seen; "changed since" is noted when it differs from
   what the agent last saw), every kept change is sent as `set` with Persian words (PERSIAN in mcp.mjs: «صحنه اضافه
@@ -144,7 +144,30 @@ owner; games English, editor Persian, a GUIDE-fa section for what the owner sees
   and on works, no page errors; photo test-output/mcp-editor-live.png); editor.smoke "agent link" section (through
   agentRequest; photo test-output/editor-agent.png). GUIDE-fa: «دیدن کار ایجنت به‌صورت زنده در ویرایشگر».
   docs/agents/README.md: "Live, in the open editor". The local server has no favicon.ico (a 404 in the console).
-- [ ] Phase 4: learning material (MCP resources and prompts: start here, 15+ tested recipes, the quality bar).
+- [x] **Phase 4: learning material for agents** (done 2026-11-29, waiting for the owner's OK).
+  **docs/agents/start-here.md** (the model in short and the loop: plan, start from a genre, look, build, check, run,
+  look at pictures, fix; report_missing; open_editor), **docs/agents/quality-bar.md** (screens and flow, feel, phone
+  readability, groups: what every genre game and Night Survivors have), **docs/agents/recipes.json** → recipes.md
+  (`npm run learning`, scripts/learning.mjs; out of date = test FAIL): 17 recipes, each { id, title, use,
+  learnedFrom (which genre game / Night Survivors), how, calls: the MCP tool calls in order on a blank game, tips,
+  test: run plan + what must happen }. `{"$picture": id}` / `{"$asset": id}` stand for what use_picture gave.
+  Recipes: platform-player, top-down-player, collectible-score, lives-and-game-over, chasing-enemy, shooting,
+  levels, start-screen, game-over-screen, pause-menu, dialogue, key-and-door, timer, boss, shop-and-saving,
+  level-up-choice (openScreen + formulas), functions-and-groups. Learned from the genre games' real rules (the
+  hurt message آسیب + hurt safe time, the reward function, Star Raiders' bolts/boss, Dungeon Escape's key/door and
+  say, Night Survivors' shop/level up/groups); tag names are the parts' Persian groups (بازیکن, زمین…).
+  **server/learning.mjs** serves them: MCP tool **read_guide** (topic start / quality / recipes / a recipe id; 38
+  tools now), resources bazisaz://guide/start, …/quality, bazisaz://recipes, bazisaz://recipes/<id>, prompts
+  **make-game** (idea → a whole game the Bazisaz way) and **finish-game** (to the quality bar); the server's
+  instructions say to read_guide first. AGENTS-GAMES.md and docs/agents/README.md point to all of it.
+  Test: **scripts/learning.smoke.mjs** (npm test, CI matrix): recipes.md up to date, every recipe complete and
+  learned from a named game, the resources and prompts, and EVERY recipe built through the MCP tools as written on
+  a blank game, check_game, run_game with its plan, its expectations met (pictures of each in
+  test-output/learning/).
+  Fixed on the way (agent tools only): add_object's description said x/y is the object's middle; it is the TOP-LEFT
+  corner (default now centres the object). run_game never tapped through `say` in a small game: a tap counts
+  only 150 ms of real time after the words appear and a headless play runs faster than real time; the run now
+  makes the words old enough first (scripts/gametools.mjs).
 - [ ] Phase 5: the agent exam (a fresh agent with only the MCP tools makes 3 games; fix what stuck it; EXAM.md).
 
 ## DONE: a medium-sized sample game to find the engine's gaps (owner's task, 2026-11-29)
@@ -952,9 +975,11 @@ look:
 
 ## Current state (keep this up to date)
 
-- Updated 2026-11-29 by Claude: agent-friendly Phase 3 done (see THE PLAN NOW): MCP open_editor, the local server's
-  relay, the editor's agent link with one undo step per change and the switch. Waiting for the owner's OK before
-  Phase 4 (learning material for agents).
+- Updated 2026-11-29 by Claude: agent-friendly Phase 4 done (see THE PLAN NOW): start here, the quality bar and 17
+  tested recipes for agents, through read_guide, MCP resources and prompts. Waiting for the owner's OK before
+  Phase 5 (the agent exam).
+- Phase 3 (2026-11-29): MCP open_editor, the local server's relay, the editor's agent link with one undo step per
+  change and the switch.
 - Phase 2 (2026-11-29): the MCP server (server/mcp.mjs), its setup in docs/agents/README.md, scripts/mcp.smoke.mjs.
 - Phase 1 (2026-11-29): the block catalogue in docs/agents/, made and checked from the code, and check messages
   that say where, what and how to fix.
@@ -1153,6 +1178,17 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-29 (night, later still) — Claude, agent-friendly Phase 4: learning material for agents
+
+- Asked: the owner said OK to Phase 3; Phase 4 only.
+- How: made all 10 genre games headlessly and read their scenes and rules, and Night Survivors', then wrote the
+  recipes from those patterns, and start-here / quality-bar from what they all have.
+- Added: docs/agents/{start-here,quality-bar}.md, recipes.json + recipes.md, server/learning.mjs, scripts/learning.mjs
+  (`npm run learning`), scripts/learning.smoke.mjs (npm test, CI); read_guide, resources and prompts in mcp.mjs.
+- Fixed: add_object's position words and default (top-left); run_game's tapping through say (gametools.mjs).
+- Tested locally: tsc, learning.smoke (all 17 recipes built through the tools and played: PASS), mcp.smoke,
+  agent.smoke all pass. CI below.
 
 ### 2026-11-29 (night, late) — Claude, agent-friendly Phase 3: the live link to the open editor
 

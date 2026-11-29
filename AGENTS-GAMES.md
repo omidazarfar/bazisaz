@@ -15,6 +15,13 @@ the engine code when this guide does not say enough.
 the command line: the same tools, plus a change-by-change check, undo and a catalogue search, on the games in one
 folder. Setup and the tools: **`docs/agents/README.md`**. The model and advice below hold for both.
 
+**Learn from these first** (made from the genre games and Night Survivors, and tested): **`docs/agents/start-here.md`**
+(the loop: plan, build, check, run, look at pictures, fix), **`docs/agents/recipes.md`** (17 small working pieces:
+player movement, enemies, score, lives and game over, levels, start and game-over screens, pause, dialogue, key and
+door, timer, boss, shop and saving, a level-up screen with formulas, functions and rule groups; each as the tool calls
+in order) and **`docs/agents/quality-bar.md`** (what makes a game feel finished). Through MCP: `read_guide`, the
+resources `bazisaz://guide/…` and `bazisaz://recipes/…`, and the prompts `make-game` and `finish-game`.
+
 ## 1. Setup (once)
 
 ```sh

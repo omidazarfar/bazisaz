@@ -1,0 +1,52 @@
+# Start here: making a game with Bazisaz
+
+Bazisaz makes mobile games from **data, not code**. A game is scenes; a scene has **objects** (each with a look,
+groups and ready-made **behaviors**) and **rules**: *when* something happens, *if* a condition holds, *then* do
+actions. You build it with the bazisaz tools, one checked change at a time; the owner opens it in the Bazisaz
+editor (Persian) and exports it to Android or the web. The games themselves are in English.
+
+## The loop
+
+1. **Plan** in a few lines: the genre, what the player does, how to win and lose, the scenes (start, levels, win,
+   game over), the values (score, lives…). Read the recipes for each piece (`read_guide` with topic `recipes`).
+2. **Start from the nearest genre**: `create_game` with `from` platform, adventure, shooter, puzzle, physics,
+   rescue, tower, bricks, runner or hopper gives a finished, tested game with menus, levels, music and controls.
+   Changing it is far faster and better than starting `blank`. Start blank only for something no genre is close to.
+3. **Look** at it: `game_summary`, then `take_pictures`. Know what is there before changing it.
+4. **Build** with `add_object`, `add_rule`, `add_value`, `add_scene`, `add_part`, `use_picture`… Each change is
+   checked; a change that would break the game is refused with where, what and how to fix it. Read the message
+   and fix that, do not guess. `search_catalogue` gives any block's fields and an example.
+5. **Check** (`check_game`): it must run, and read the editor's warnings (a rule that can never fire, a scene
+   nothing goes to).
+6. **Run** (`run_game`) with the inputs a player would give (`hold` keys, `tapEvery`, `tapAt`): did the score
+   change, did lives go down, did it reach the next scene? The log says what happened, second by second.
+7. **Look at pictures** (`take_pictures`) of every scene you changed and LOOK: is everything on screen, readable,
+   not covered by the score or the buttons, not overlapping, the right size?
+8. **Fix** and go back to 5, until it meets the quality bar (`read_guide` topic `quality`).
+
+## The model in short
+
+- **Coordinates**: design pixels, 720×1280 portrait by default; `x`, `y` is an object's TOP-LEFT corner (for text:
+  the top of the letters, and the start, middle or end by `align`); y grows down. `fixed: true` objects are on the
+  screen (HUD, buttons, menus) and do not move with the camera.
+- **Groups (tags)** connect things: rules and behaviors name groups (`{ "by": "tag", "tag": "سکه" }`), so one rule
+  works for every coin. Use the groups the parts expect: `بازیکن` player, `زمین` ground and walls, `دشمن` enemy,
+  `خطر` hurts, `سکه` coin, `الماس` gem, `پایان` goal. Names the player reads are English.
+- **Prefabs** are templates copied during play by `spawn`, `shoot` and spawner behaviors (bullets, enemies, coins).
+- **Values** are numbers (or texts, or lists) shared by every scene; `{score}` in any text shows one;
+  `saved: true` keeps it on the phone (best score, gold, unlocked levels).
+- In a rule about two things (touch, near), **"first"** is the first one named and **"second"** the other: the
+  coin that was touched is "second".
+- **Parts** (`add_part`) are tested pieces: score, hearts, timer, pause-menu, controls, startscreen, gameover,
+  levels, key-door, dialogue, shop, boss, waves… Prefer them to building the same by hand.
+
+## When something is missing
+
+If the game needs something Bazisaz cannot do, do not fake it or give up: call `report_missing` (what you wanted,
+what you did instead) and build the closest thing that works.
+
+## Working with the owner
+
+With `open_editor` you work on the game open in the owner's editor, live: they see each change as one undo step and
+may change things between your calls. Each call starts from what is in the editor then; never assume your last
+state. If the owner switches you off, stop and say so.

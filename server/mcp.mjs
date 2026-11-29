@@ -16,10 +16,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
+import { guide, qualityBar, recipeBook, startHere, topics } from './learning.mjs';
 
 const argv = process.argv.slice(2);
 const gamesArg = argv.includes('--games') ? argv[argv.indexOf('--games') + 1] : process.env.BAZISAZ_GAMES;
@@ -316,7 +317,7 @@ const SCENE_ID = { type: 'string', description: 'The scene: its id (or its name)
 const CHANGES = (what) => ({ type: 'object', description: `The fields of the ${what} to change, with their new values; each replaces that field whole (a list or a visual too: give all of it); null removes an optional field. Its id cannot be changed.` });
 const obj = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
 const objectShape = shapeOf('GameObject');
-objectShape.description = `${objectShape.description ?? 'Something in a scene.'} Left out: id from the name, name from the id, x and y the middle of the scene, width and height 100, visible true, tags and behaviors empty. Positions are of its middle, in the scene's pixels (y down).`;
+objectShape.description = `${objectShape.description ?? 'Something in a scene.'} Left out: id from the name, name from the id, in the middle of the scene, width and height 100, visible true, tags and behaviors empty. x and y are its TOP-LEFT corner in the scene's pixels (y grows down); for a text, y is the top of the letters and x its start, middle or end by its align. A fixed object (fixed: true) is placed on the screen (0…720, 0…1280) and does not move with the camera.`;
 const ruleShape = shapeOf('Rule');
 ruleShape.description = 'A rule: when `when` happens, if `condition` (and each of `also`) holds, do `then`, else `otherwise`. Left out: id (r1, r2…), condition null, then []. Every block and its fields: search_catalogue.';
 const sceneShape = shapeOf('Scene', { skip: ['objects', 'prefabs', 'rules'] });
@@ -346,7 +347,9 @@ function forItems(kind, listKey, label) {
       const g = plain(given, `\`${kind}\``);
       const id = g.id ?? freshId(idsOf(scene), g.name, kind);
       if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id, or change_${kind} to change it.`);
-      const o = { id, name: g.name ?? id, x: scene.width / 2, y: scene.height / 2, width: 100, height: 100, visible: true, tags: [], behaviors: [], ...g };
+      const w = g.width ?? 100;
+      const h = g.height ?? 100;
+      const o = { id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g };
       scene[listKey].push(o);
       return `Added ${kind} "${o.id}" to scene "${scene.id}"`;
     }));
@@ -679,6 +682,14 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+  { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
+  ({ topic = 'start' }) => {
+    const said = guide(topic);
+    if (!said) throw new Refused(`No topic "${topic}". Topics: ${topics().join(', ')}.`);
+    return text(said);
+  }, READ);
+
 tool('undo', 'Undoes the last changes to the open game (default one), in this session. In the editor: its own undo, only while the last step there is the agent\'s.', { properties: { steps: { type: 'integer', minimum: 1, maximum: HISTORY } } }, async ({ steps = 1 }) => {
   const game = await need();
   if (game.editor) {
@@ -714,15 +725,50 @@ tool('undo', 'Undoes the last changes to the open game (default one), in this se
 const server = new Server(
   { name: 'bazisaz', version: '1.0.0' },
   {
-    capabilities: { tools: {} },
+    capabilities: { tools: {}, resources: {}, prompts: {} },
     instructions: [
       'Bazisaz makes mobile games from data, not code: scenes with objects (each with ready-made behaviors) and rules (when <trigger> if <condition> then <actions>).',
+      'FIRST read the guide: read_guide (topic "start"), then "recipes" for the pieces you need and "quality" before handing over.',
       'These tools only read and change the games in one games folder. The loop: create_game (start from the nearest genre; it is far faster than blank) or open_game → game_summary → search_catalogue for the blocks you need → add/change objects, values and rules (each change is checked and refused with how to fix it if it would break the game) → check_game → run_game → take_pictures and LOOK at them → fix → repeat.',
       'Games are in English. When Bazisaz cannot do something the game needs, use report_missing and do your best with what there is.',
     ].join('\n'),
   },
 );
 server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map(({ run, ...t }) => t) }));
+
+// ── Learning material (server/learning.mjs): resources and prompts ─────────────────────────────────────────
+const RESOURCES = () => [
+  { uri: 'bazisaz://guide/start', name: 'Start here', description: 'Read first: how a Bazisaz game is made and the loop (plan, build, check, run, look at pictures, fix).', topic: 'start' },
+  { uri: 'bazisaz://guide/quality', name: 'The quality bar', description: 'What makes a game feel finished, learned from the genre games.', topic: 'quality' },
+  { uri: 'bazisaz://recipes', name: 'Recipes', description: 'The tested recipes: small working pieces of a game, each as tool calls.', topic: 'recipes' },
+  ...recipeBook().recipes.map((r) => ({ uri: `bazisaz://recipes/${r.id}`, name: `Recipe: ${r.title}`, description: r.use, topic: r.id })),
+];
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: RESOURCES().map(({ topic, ...r }) => ({ ...r, mimeType: 'text/markdown' })) }));
+server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
+  const found = RESOURCES().find((r) => r.uri === request.params.uri);
+  if (!found) throw new Error(`No resource ${request.params.uri}. The resources: ${RESOURCES().map((r) => r.uri).join(', ')}.`);
+  return { contents: [{ uri: found.uri, mimeType: 'text/markdown', text: guide(found.topic) }] };
+});
+const PROMPTS = [
+  {
+    name: 'make-game', description: 'Make a whole game from an idea, the Bazisaz way: plan, start from the nearest genre, build, check, run, look, fix, to the quality bar.',
+    arguments: [{ name: 'idea', description: 'The game, in a sentence or two.', required: true }, { name: 'name', description: 'A file name for it (default: from the idea).', required: false }],
+    text: ({ idea, name }) => `Make this game with the bazisaz tools: ${idea}${name ? ` (file name "${name}")` : ''}.\n\nFollow the guide below. First write a short plan (genre, what the player does, how to win and lose, scenes, values) and pick the nearest genre to start from. Use the recipes (read_guide "recipes") for the pieces you need. After building, run it, take pictures of every scene and look at them, and go through the quality bar (read_guide "quality") before you say it is done. Report anything Bazisaz could not do with report_missing.\n\n${startHere()}`,
+  },
+  {
+    name: 'finish-game', description: 'Bring the open game (or one in the folder) up to the quality bar: screens, feel, phone controls, readability, groups.',
+    arguments: [{ name: 'game', description: 'The game\'s file name, or "editor" for the game open in the editor.', required: true }],
+    text: ({ game }) => `Open ${game === 'editor' ? 'the game open in the editor (open_editor)' : `the game "${game}" (open_game)`}, look at it (game_summary, take_pictures), and bring it up to this quality bar, one checked change at a time; run it and look at pictures again at the end. Say what you changed and what is still missing.\n\n${qualityBar()}`,
+  },
+];
+server.setRequestHandler(ListPromptsRequestSchema, async () => ({ prompts: PROMPTS.map(({ text, ...p }) => p) }));
+server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+  const prompt = PROMPTS.find((p) => p.name === request.params.name);
+  if (!prompt) throw new Error(`No prompt "${request.params.name}". The prompts: ${PROMPTS.map((p) => p.name).join(', ')}.`);
+  const args = request.params.arguments ?? {};
+  for (const a of prompt.arguments) if (a.required && !args[a.name]) throw new Error(`The prompt ${prompt.name} needs "${a.name}".`);
+  return { description: prompt.description, messages: [{ role: 'user', content: { type: 'text', text: prompt.text(args) } }] };
+});
 
 // One call at a time (they share the open game and the browser); the browser is closed after ten idle minutes.
 let queue = Promise.resolve();

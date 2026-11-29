@@ -137,7 +137,13 @@ export class Engine {
         let nextTap = plan.tapEvery || Infinity;
         for (let step = 0; step < plan.seconds * 60; step++) {
           const time = step / 60;
-          if (g.dialogue && step % 20 === 0) g.tap();
+          // Words are tapped through, one line at a time. A tap counts only 150 ms of real time after the words
+          // appear (so a tap meant for the game does not skip them); this play runs faster than real time, so the
+          // words are made old enough first.
+          if (g.dialogue && step % 20 === 0) {
+            g.dialogue.since = -1e9;
+            g.tap();
+          }
           if (plan.tapEvery && time >= nextTap) {
             nextTap += plan.tapEvery;
             if (plan.tap) g.tap(plan.tap[0], plan.tap[1]);
