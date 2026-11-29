@@ -167,22 +167,7 @@
    "saved": false
   },
   {
-   "name": "level",
-   "initial": 0,
-   "saved": false
-  },
-  {
    "name": "xp",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "xpNeed",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "xpPct",
    "initial": 0,
    "saved": false
   },
@@ -197,11 +182,6 @@
    "saved": false
   },
   {
-   "name": "hpPct",
-   "initial": 0,
-   "saved": false
-  },
-  {
    "name": "runGold",
    "initial": 0,
    "saved": false
@@ -212,27 +192,12 @@
    "saved": false
   },
   {
-   "name": "picking",
-   "initial": 0,
-   "saved": false
-  },
-  {
    "name": "pick",
    "initial": 0,
    "saved": false
   },
   {
-   "name": "oldSpeed",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "alive",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "roll",
+   "name": "k",
    "initial": 0,
    "saved": false
   },
@@ -252,21 +217,6 @@
    "saved": false
   },
   {
-   "name": "l1",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "l2",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "l3",
-   "initial": 0,
-   "saved": false
-  },
-  {
    "name": "c1Next",
    "initial": 0,
    "saved": false
@@ -282,32 +232,12 @@
    "saved": false
   },
   {
-   "name": "bad",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "rerolls",
-   "initial": 0,
-   "saved": false
-  },
-  {
    "name": "bossAlive",
    "initial": 0,
    "saved": false
   },
   {
    "name": "bossHp",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "bossMax",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "bossHpPct",
    "initial": 0,
    "saved": false
   },
@@ -322,119 +252,79 @@
    "saved": false
   },
   {
-   "name": "greed",
+   "name": "level",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "xpNeed",
+   "initial": 4,
+   "saved": false
+  },
+  {
+   "name": "bossMax",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "cap",
+   "initial": 320,
+   "saved": false
+  },
+  {
+   "name": "lvl.1",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.2",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.3",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.4",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.5",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.6",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.7",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.8",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.9",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lvl.10",
    "initial": 0,
    "saved": false
   },
   {
    "name": "char",
    "initial": 1,
-   "saved": false
-  },
-  {
-   "name": "up.wand",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.ring",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.aura",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.orbit",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.bolt",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.speed",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.vital",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.magnet",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.might",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "up.haste",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "dmg.wand",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "dmg.ring",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "dmg.aura",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "dmg.orbit",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "dmg.bolt",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "cd.wand",
-   "initial": 1,
-   "saved": false
-  },
-  {
-   "name": "t.wand",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "cd.ring",
-   "initial": 1,
-   "saved": false
-  },
-  {
-   "name": "t.ring",
-   "initial": 0,
-   "saved": false
-  },
-  {
-   "name": "cd.bolt",
-   "initial": 1,
-   "saved": false
-  },
-  {
-   "name": "t.bolt",
-   "initial": 0,
-   "saved": false
+   "saved": true
   },
   {
    "name": "gold",
@@ -553,20 +443,9 @@
    ]
   },
   {
-   "name": "upLvl",
+   "name": "pool",
    "kind": "number",
-   "initial": [
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0,
-    0
-   ]
+   "initial": []
   }
  ],
  "startScene": "title",
@@ -840,7 +719,7 @@
    ],
    "rules": [
     {
-     "id": "r-172",
+     "id": "r-53",
      "when": {
       "type": "tapObject",
       "target": {
@@ -862,7 +741,7 @@
      ]
     },
     {
-     "id": "r-173",
+     "id": "r-54",
      "when": {
       "type": "tapObject",
       "target": {
@@ -1259,7 +1138,7 @@
    ],
    "rules": [
     {
-     "id": "r-175",
+     "id": "r-56",
      "when": {
       "type": "start"
      },
@@ -1267,7 +1146,7 @@
      "then": [],
      "sub": [
       {
-       "id": "s-174",
+       "id": "s-55",
        "condition": {
         "name": "owned2",
         "op": "==",
@@ -1286,7 +1165,7 @@
      ]
     },
     {
-     "id": "r-176",
+     "id": "r-57",
      "when": {
       "type": "tapObject",
       "target": {
@@ -1314,7 +1193,7 @@
      ]
     },
     {
-     "id": "r-177",
+     "id": "r-58",
      "when": {
       "type": "tapObject",
       "target": {
@@ -1357,7 +1236,7 @@
      ]
     },
     {
-     "id": "r-178",
+     "id": "r-59",
      "when": {
       "type": "tapObject",
       "target": {
@@ -1390,8 +1269,8 @@
    "gravity": 0,
    "prefabs": [
     {
-     "id": "pl-c1-s0",
-     "name": "Hero 1 speed 0",
+     "id": "pl-c1",
+     "name": "Hero 1",
      "x": 0,
      "y": 0,
      "width": 80,
@@ -1410,8 +1289,7 @@
       "flip": true
      },
      "tags": [
-      "player",
-      "pc1s0"
+      "player"
      ],
      "visible": true,
      "behaviors": [
@@ -1431,249 +1309,11 @@
        "smooth": 0.12
       }
      ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
+     "hitboxInset": 14
     },
     {
-     "id": "pl-c1-s1",
-     "name": "Hero 1 speed 1",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-knight",
-      "moveFrames": [
-       "art-knight-m1",
-       "art-knight-m2"
-      ],
-      "hurtFrames": [
-       "art-knight-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc1s1"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 285,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c1-s2",
-     "name": "Hero 1 speed 2",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-knight",
-      "moveFrames": [
-       "art-knight-m1",
-       "art-knight-m2"
-      ],
-      "hurtFrames": [
-       "art-knight-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc1s2"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 320,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c1-s3",
-     "name": "Hero 1 speed 3",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-knight",
-      "moveFrames": [
-       "art-knight-m1",
-       "art-knight-m2"
-      ],
-      "hurtFrames": [
-       "art-knight-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc1s3"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 355,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c1-s4",
-     "name": "Hero 1 speed 4",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-knight",
-      "moveFrames": [
-       "art-knight-m1",
-       "art-knight-m2"
-      ],
-      "hurtFrames": [
-       "art-knight-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc1s4"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 390,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c1-s5",
-     "name": "Hero 1 speed 5",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-knight",
-      "moveFrames": [
-       "art-knight-m1",
-       "art-knight-m2"
-      ],
-      "hurtFrames": [
-       "art-knight-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc1s5"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 425,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c2-s0",
-     "name": "Hero 2 speed 0",
+     "id": "pl-c2",
+     "name": "Hero 2",
      "x": 0,
      "y": 0,
      "width": 80,
@@ -1692,8 +1332,7 @@
       "flip": true
      },
      "tags": [
-      "player",
-      "pc2s0"
+      "player"
      ],
      "visible": true,
      "behaviors": [
@@ -1713,245 +1352,7 @@
        "smooth": 0.12
       }
      ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c2-s1",
-     "name": "Hero 2 speed 1",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-cat",
-      "moveFrames": [
-       "art-cat-m1",
-       "art-cat-m2"
-      ],
-      "hurtFrames": [
-       "art-cat-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc2s1"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 285,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c2-s2",
-     "name": "Hero 2 speed 2",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-cat",
-      "moveFrames": [
-       "art-cat-m1",
-       "art-cat-m2"
-      ],
-      "hurtFrames": [
-       "art-cat-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc2s2"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 320,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c2-s3",
-     "name": "Hero 2 speed 3",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-cat",
-      "moveFrames": [
-       "art-cat-m1",
-       "art-cat-m2"
-      ],
-      "hurtFrames": [
-       "art-cat-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc2s3"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 355,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c2-s4",
-     "name": "Hero 2 speed 4",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-cat",
-      "moveFrames": [
-       "art-cat-m1",
-       "art-cat-m2"
-      ],
-      "hurtFrames": [
-       "art-cat-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc2s4"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 390,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
-    },
-    {
-     "id": "pl-c2-s5",
-     "name": "Hero 2 speed 5",
-     "x": 0,
-     "y": 0,
-     "width": 80,
-     "height": 88,
-     "visual": {
-      "kind": "image",
-      "asset": "art-cat",
-      "moveFrames": [
-       "art-cat-m1",
-       "art-cat-m2"
-      ],
-      "hurtFrames": [
-       "art-cat-hurt"
-      ],
-      "fps": 8,
-      "flip": true
-     },
-     "tags": [
-      "player",
-      "pc2s5"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "steer",
-       "speed": 425,
-       "control": "stick",
-       "upTag": "",
-       "downTag": "",
-       "leftTag": "",
-       "rightTag": "",
-       "face": false
-      },
-      {
-       "type": "camera",
-       "lock": "free",
-       "smooth": 0.12
-      }
-     ],
-     "hitboxInset": 14,
-     "values": {
-      "hit": 0
-     }
+     "hitboxInset": 14
     },
     {
      "id": "en-bat",
@@ -1972,7 +1373,8 @@
       {
        "type": "chase",
        "targetTag": "player",
-       "speed": 120
+       "speed": 120,
+       "spread": 46
       }
      ],
      "values": {
@@ -1999,7 +1401,8 @@
       {
        "type": "chase",
        "targetTag": "player",
-       "speed": 85
+       "speed": 85,
+       "spread": 46
       }
      ],
      "values": {
@@ -2026,7 +1429,8 @@
       {
        "type": "chase",
        "targetTag": "player",
-       "speed": 105
+       "speed": 105,
+       "spread": 46
       }
      ],
      "values": {
@@ -2053,7 +1457,8 @@
       {
        "type": "chase",
        "targetTag": "player",
-       "speed": 150
+       "speed": 150,
+       "spread": 46
       }
      ],
      "values": {
@@ -2122,8 +1527,8 @@
      "glow": "#ff5252"
     },
     {
-     "id": "gem-m0",
-     "name": "Gem magnet 0",
+     "id": "gem",
+     "name": "Gem",
      "x": 0,
      "y": 0,
      "width": 30,
@@ -2142,126 +1547,6 @@
        "targetTag": "player",
        "speed": 560,
        "range": 150
-      }
-     ]
-    },
-    {
-     "id": "gem-m1",
-     "name": "Gem magnet 1",
-     "x": 0,
-     "y": 0,
-     "width": 30,
-     "height": 30,
-     "visual": {
-      "kind": "image",
-      "asset": "art-gem"
-     },
-     "tags": [
-      "gem"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "chase",
-       "targetTag": "player",
-       "speed": 560,
-       "range": 210
-      }
-     ]
-    },
-    {
-     "id": "gem-m2",
-     "name": "Gem magnet 2",
-     "x": 0,
-     "y": 0,
-     "width": 30,
-     "height": 30,
-     "visual": {
-      "kind": "image",
-      "asset": "art-gem"
-     },
-     "tags": [
-      "gem"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "chase",
-       "targetTag": "player",
-       "speed": 560,
-       "range": 270
-      }
-     ]
-    },
-    {
-     "id": "gem-m3",
-     "name": "Gem magnet 3",
-     "x": 0,
-     "y": 0,
-     "width": 30,
-     "height": 30,
-     "visual": {
-      "kind": "image",
-      "asset": "art-gem"
-     },
-     "tags": [
-      "gem"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "chase",
-       "targetTag": "player",
-       "speed": 560,
-       "range": 330
-      }
-     ]
-    },
-    {
-     "id": "gem-m4",
-     "name": "Gem magnet 4",
-     "x": 0,
-     "y": 0,
-     "width": 30,
-     "height": 30,
-     "visual": {
-      "kind": "image",
-      "asset": "art-gem"
-     },
-     "tags": [
-      "gem"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "chase",
-       "targetTag": "player",
-       "speed": 560,
-       "range": 390
-      }
-     ]
-    },
-    {
-     "id": "gem-m5",
-     "name": "Gem magnet 5",
-     "x": 0,
-     "y": 0,
-     "width": 30,
-     "height": 30,
-     "visual": {
-      "kind": "image",
-      "asset": "art-gem"
-     },
-     "tags": [
-      "gem"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "chase",
-       "targetTag": "player",
-       "speed": 560,
-       "range": 450
       }
      ]
     },
@@ -3794,208 +3079,8 @@
      "opacity": 0
     },
     {
-     "id": "sp0",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": 756,
-       "offsetY": 337
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp1",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": 333,
-       "offsetY": 760
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp2",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -263,
-       "offsetY": 760
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp3",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -686,
-       "offsetY": 337
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp4",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -686,
-       "offsetY": -259
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp5",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -263,
-       "offsetY": -682
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp6",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": 333,
-       "offsetY": -682
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "sp7",
-     "name": "enemy gate",
-     "x": 0,
-     "y": 0,
-     "width": 10,
-     "height": 10,
-     "visual": {
-      "kind": "rect",
-      "color": "#000000"
-     },
-     "tags": [
-      "spawnpt"
-     ],
-     "visible": true,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": 756,
-       "offsetY": -259
-      }
-     ],
-     "opacity": 0
-    },
-    {
-     "id": "aura1",
-     "name": "aura 1",
+     "id": "aura",
+     "name": "aura",
      "x": 0,
      "y": 0,
      "width": 245,
@@ -4012,108 +3097,8 @@
       {
        "type": "attach",
        "targetTag": "player",
-       "offsetX": -82.5,
-       "offsetY": -78.5
-      }
-     ],
-     "opacity": 0.22
-    },
-    {
-     "id": "aura2",
-     "name": "aura 2",
-     "x": 0,
-     "y": 0,
-     "width": 290,
-     "height": 290,
-     "visual": {
-      "kind": "ellipse",
-      "color": "#b388ff"
-     },
-     "tags": [
-      "aura"
-     ],
-     "visible": false,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -105,
-       "offsetY": -101
-      }
-     ],
-     "opacity": 0.22
-    },
-    {
-     "id": "aura3",
-     "name": "aura 3",
-     "x": 0,
-     "y": 0,
-     "width": 335,
-     "height": 335,
-     "visual": {
-      "kind": "ellipse",
-      "color": "#b388ff"
-     },
-     "tags": [
-      "aura"
-     ],
-     "visible": false,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -127.5,
-       "offsetY": -123.5
-      }
-     ],
-     "opacity": 0.22
-    },
-    {
-     "id": "aura4",
-     "name": "aura 4",
-     "x": 0,
-     "y": 0,
-     "width": 380,
-     "height": 380,
-     "visual": {
-      "kind": "ellipse",
-      "color": "#b388ff"
-     },
-     "tags": [
-      "aura"
-     ],
-     "visible": false,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -150,
-       "offsetY": -146
-      }
-     ],
-     "opacity": 0.22
-    },
-    {
-     "id": "aura5",
-     "name": "aura 5",
-     "x": 0,
-     "y": 0,
-     "width": 425,
-     "height": 425,
-     "visual": {
-      "kind": "ellipse",
-      "color": "#b388ff"
-     },
-     "tags": [
-      "aura"
-     ],
-     "visible": false,
-     "behaviors": [
-      {
-       "type": "attach",
-       "targetTag": "player",
-       "offsetX": -172.5,
-       "offsetY": -168.5
+       "offsetX": -82,
+       "offsetY": -78
       }
      ],
      "opacity": 0.22
@@ -4256,8 +3241,9 @@
      "height": 22,
      "visual": {
       "kind": "bar",
-      "variable": "xpPct",
-      "max": 100,
+      "variable": "xp",
+      "max": 5,
+      "maxVariable": "xpNeed",
       "color": "#4fc3f7",
       "back": "#0d1b2a"
      },
@@ -4275,8 +3261,9 @@
      "height": 24,
      "visual": {
       "kind": "bar",
-      "variable": "hpPct",
+      "variable": "hp",
       "max": 100,
+      "maxVariable": "maxHp",
       "color": "#ef5350",
       "back": "#3e1010"
      },
@@ -4378,8 +3365,9 @@
      "height": 26,
      "visual": {
       "kind": "bar",
-      "variable": "bossHpPct",
-      "max": 100,
+      "variable": "bossHp",
+      "max": 1,
+      "maxVariable": "bossMax",
       "color": "#ff5252",
       "back": "#2a0d0d"
      },
@@ -4425,13 +3413,12 @@
       "color": "#05070f",
       "radius": 0
      },
-     "tags": [
-      "lvlui"
-     ],
-     "visible": false,
+     "tags": [],
+     "visible": true,
      "behaviors": [],
      "fixed": true,
-     "opacity": 0.78
+     "opacity": 0.78,
+     "screen": "levelup"
     },
     {
      "id": "lv-title",
@@ -4449,12 +3436,11 @@
       "weight": "bold",
       "outline": "#000000"
      },
-     "tags": [
-      "lvlui"
-     ],
-     "visible": false,
+     "tags": [],
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "lv-hint",
@@ -4472,12 +3458,11 @@
       "weight": "normal",
       "outline": "#000000"
      },
-     "tags": [
-      "lvlui"
-     ],
-     "visible": false,
+     "tags": [],
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card1-box",
@@ -4493,13 +3478,13 @@
       "outline": "#ffd54a"
      },
      "tags": [
-      "card1",
-      "lvlui"
+      "card1"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
      "fixed": true,
-     "shadow": true
+     "shadow": true,
+     "screen": "levelup"
     },
     {
      "id": "card1-name",
@@ -4518,12 +3503,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card1",
-      "lvlui"
+      "card1"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card1-lvl",
@@ -4542,12 +3527,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card1",
-      "lvlui"
+      "card1"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card1-desc",
@@ -4566,12 +3551,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card1",
-      "lvlui"
+      "card1"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card2-box",
@@ -4587,13 +3572,13 @@
       "outline": "#ffd54a"
      },
      "tags": [
-      "card2",
-      "lvlui"
+      "card2"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
      "fixed": true,
-     "shadow": true
+     "shadow": true,
+     "screen": "levelup"
     },
     {
      "id": "card2-name",
@@ -4612,12 +3597,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card2",
-      "lvlui"
+      "card2"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card2-lvl",
@@ -4636,12 +3621,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card2",
-      "lvlui"
+      "card2"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card2-desc",
@@ -4660,12 +3645,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card2",
-      "lvlui"
+      "card2"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card3-box",
@@ -4681,13 +3666,13 @@
       "outline": "#ffd54a"
      },
      "tags": [
-      "card3",
-      "lvlui"
+      "card3"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
      "fixed": true,
-     "shadow": true
+     "shadow": true,
+     "screen": "levelup"
     },
     {
      "id": "card3-name",
@@ -4706,12 +3691,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card3",
-      "lvlui"
+      "card3"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card3-lvl",
@@ -4730,12 +3715,12 @@
       "outline": "#000000"
      },
      "tags": [
-      "card3",
-      "lvlui"
+      "card3"
      ],
-     "visible": false,
+     "visible": true,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "screen": "levelup"
     },
     {
      "id": "card3-desc",
@@ -4754,15 +3739,62 @@
       "outline": "#000000"
      },
      "tags": [
-      "card3",
-      "lvlui"
+      "card3"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "screen": "levelup"
+    },
+    {
+     "id": "giveup-box",
+     "name": "giveup-box",
+     "x": 210,
+     "y": 925,
+     "width": 300,
+     "height": 70,
+     "visual": {
+      "kind": "rect",
+      "color": "#8e2424",
+      "radius": 22,
+      "outline": "#ffffff"
+     },
+     "tags": [
+      "منوی مکث",
+      "giveup"
      ],
      "visible": false,
      "behaviors": [],
-     "fixed": true
+     "fixed": true,
+     "locked": true
     },
     {
-     "id": "obj-tj8gi4",
+     "id": "giveup-word",
+     "name": "giveup-word",
+     "x": 360,
+     "y": 940,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Give up",
+      "size": 34,
+      "color": "#ffffff",
+      "align": "center",
+      "weight": "bold",
+      "outline": "#000000"
+     },
+     "tags": [
+      "منوی مکث",
+      "giveup"
+     ],
+     "visible": false,
+     "behaviors": [],
+     "fixed": true,
+     "locked": true
+    },
+    {
+     "id": "obj-1stjt7",
      "name": "دکمه‌ی مکث",
      "x": 600,
      "y": 30,
@@ -4778,7 +3810,7 @@
      "fixed": true
     },
     {
-     "id": "obj-5ni3nl",
+     "id": "obj-x56xku",
      "name": "پرده‌ی تیره",
      "x": 0,
      "y": 0,
@@ -4798,7 +3830,7 @@
      "opacity": 0.6
     },
     {
-     "id": "obj-21yipd",
+     "id": "obj-p370f8",
      "name": "صفحه‌ی منو",
      "x": 100,
      "y": 270,
@@ -4817,7 +3849,7 @@
      "locked": true
     },
     {
-     "id": "obj-yl4e7s",
+     "id": "obj-4fbvtf",
      "name": "نوشته‌ی مکث",
      "x": 360,
      "y": 320,
@@ -4841,7 +3873,7 @@
      "locked": true
     },
     {
-     "id": "obj-rbn27s",
+     "id": "obj-0sao7s",
      "name": "دکمه‌ی ادامه",
      "x": 190,
      "y": 415,
@@ -4860,7 +3892,7 @@
      "locked": true
     },
     {
-     "id": "obj-ly919b",
+     "id": "obj-iryygi",
      "name": "نوشته‌ی دکمه‌ی ادامه",
      "x": 360,
      "y": 440,
@@ -4884,7 +3916,7 @@
      "locked": true
     },
     {
-     "id": "obj-dbb7va",
+     "id": "obj-crmhwu",
      "name": "دکمه‌ی از نو",
      "x": 190,
      "y": 545,
@@ -4903,7 +3935,7 @@
      "locked": true
     },
     {
-     "id": "obj-2fid2w",
+     "id": "obj-oe46ck",
      "name": "نوشته‌ی دکمه‌ی از نو",
      "x": 360,
      "y": 570,
@@ -4927,7 +3959,7 @@
      "locked": true
     },
     {
-     "id": "obj-5lzc5g",
+     "id": "obj-s3e71v",
      "name": "دکمه‌ی صدا",
      "x": 190,
      "y": 675,
@@ -4946,7 +3978,7 @@
      "locked": true
     },
     {
-     "id": "obj-zvtocm",
+     "id": "obj-94i2ye",
      "name": "نوشته‌ی دکمه‌ی صدا",
      "x": 360,
      "y": 700,
@@ -4979,162 +4011,15 @@
      "condition": null,
      "then": [
       {
-       "type": "setVariable",
-       "name": "picking",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "xp",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "kills",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "runGold",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "time",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "bossAlive",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "bad",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "rerolls",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "level",
-       "op": "set",
-       "amount": 1
-      },
-      {
-       "type": "setVariable",
-       "name": "xpNeed",
-       "op": "set",
-       "amount": 5
-      },
-      {
-       "type": "setVariable",
-       "name": "up.wand",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.ring",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.aura",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.orbit",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.bolt",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.speed",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.vital",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.magnet",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.might",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "up.haste",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "t.wand",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "t.ring",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "t.bolt",
-       "op": "set",
-       "amount": 0
+       "type": "resetVariables"
       },
       {
        "type": "setVariable",
        "name": "maxHp",
        "op": "set",
        "amount": {
-        "variable": "shop.vital"
+        "formula": "100 + 25 * shop.vital"
        }
-      },
-      {
-       "type": "setVariable",
-       "name": "maxHp",
-       "op": "multiply",
-       "amount": 25
-      },
-      {
-       "type": "setVariable",
-       "name": "maxHp",
-       "op": "add",
-       "amount": 100
       },
       {
        "type": "setVariable",
@@ -5156,13 +4041,13 @@
        "then": [
         {
          "type": "setVariable",
-         "name": "up.wand",
+         "name": "lvl.1",
          "op": "set",
          "amount": 1
         },
         {
          "type": "spawn",
-         "prefab": "pl-c1-s0",
+         "prefab": "pl-c1",
          "at": {
           "by": "id",
           "id": "home"
@@ -5180,13 +4065,13 @@
        "then": [
         {
          "type": "setVariable",
-         "name": "up.ring",
+         "name": "lvl.2",
          "op": "set",
          "amount": 1
         },
         {
          "type": "spawn",
-         "prefab": "pl-c2-s0",
+         "prefab": "pl-c2",
          "at": {
           "by": "id",
           "id": "home"
@@ -5204,2411 +4089,159 @@
         }
        ]
       }
-     ]
+     ],
+     "group": "Run",
+     "note": "A run starts from scratch, with the hero chosen and its weapon"
     },
     {
-     "id": "r-14",
+     "id": "r-7",
      "when": {
-      "type": "called",
-      "name": "recompute"
+      "type": "every",
+      "seconds": 1
      },
      "condition": null,
      "then": [
       {
        "type": "setVariable",
-       "name": "might",
-       "op": "set",
-       "amount": {
-        "variable": "up.might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "might",
-       "op": "add",
-       "amount": {
-        "variable": "shop.might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "might",
-       "op": "multiply",
-       "amount": 0.1
-      },
-      {
-       "type": "setVariable",
-       "name": "might",
+       "name": "time",
        "op": "add",
        "amount": 1
-      },
-      {
-       "type": "setVariable",
-       "name": "haste",
-       "op": "set",
-       "amount": {
-        "variable": "up.haste"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "haste",
-       "op": "multiply",
-       "amount": -0.08
-      },
-      {
-       "type": "setVariable",
-       "name": "haste",
-       "op": "add",
-       "amount": 1
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.wand",
-       "op": "set",
-       "amount": {
-        "variable": "up.wand"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.wand",
-       "op": "multiply",
-       "amount": 3
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.wand",
-       "op": "add",
-       "amount": 6
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.wand",
-       "op": "multiply",
-       "amount": {
-        "variable": "might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.ring",
-       "op": "set",
-       "amount": {
-        "variable": "up.ring"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.ring",
-       "op": "multiply",
-       "amount": 2
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.ring",
-       "op": "add",
-       "amount": 4
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.ring",
-       "op": "multiply",
-       "amount": {
-        "variable": "might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.aura",
-       "op": "set",
-       "amount": {
-        "variable": "up.aura"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.aura",
-       "op": "multiply",
-       "amount": 1.5
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.aura",
-       "op": "add",
-       "amount": 2
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.aura",
-       "op": "multiply",
-       "amount": {
-        "variable": "might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.orbit",
-       "op": "set",
-       "amount": {
-        "variable": "up.orbit"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.orbit",
-       "op": "multiply",
-       "amount": 3
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.orbit",
-       "op": "add",
-       "amount": 5
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.orbit",
-       "op": "multiply",
-       "amount": {
-        "variable": "might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.bolt",
-       "op": "set",
-       "amount": {
-        "variable": "up.bolt"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.bolt",
-       "op": "multiply",
-       "amount": 6
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.bolt",
-       "op": "add",
-       "amount": 12
-      },
-      {
-       "type": "setVariable",
-       "name": "dmg.bolt",
-       "op": "multiply",
-       "amount": {
-        "variable": "might"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.wand",
-       "op": "set",
-       "amount": {
-        "variable": "up.wand"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.wand",
-       "op": "multiply",
-       "amount": -0.1
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.wand",
-       "op": "add",
-       "amount": 1
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.wand",
-       "op": "multiply",
-       "amount": {
-        "variable": "haste"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.ring",
-       "op": "set",
-       "amount": {
-        "variable": "up.ring"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.ring",
-       "op": "multiply",
-       "amount": -0.15
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.ring",
-       "op": "add",
-       "amount": 2.2
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.ring",
-       "op": "multiply",
-       "amount": {
-        "variable": "haste"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.bolt",
-       "op": "set",
-       "amount": {
-        "variable": "up.bolt"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.bolt",
-       "op": "multiply",
-       "amount": -0.3
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.bolt",
-       "op": "add",
-       "amount": 3
-      },
-      {
-       "type": "setVariable",
-       "name": "cd.bolt",
-       "op": "multiply",
-       "amount": {
-        "variable": "haste"
-       }
-      },
-      {
-       "type": "hide",
-       "target": {
-        "by": "tag",
-        "tag": "aura"
-       }
-      },
-      {
-       "type": "hide",
-       "target": {
-        "by": "tag",
-        "tag": "blade"
-       }
       }
      ],
      "sub": [
       {
        "id": "s-5",
        "condition": {
-        "name": "up.aura",
+        "name": "time",
         "op": "==",
-        "value": 1
+        "value": 300
        },
        "then": [
         {
+         "type": "spawn",
+         "prefab": "boss1",
+         "at": "offscreen"
+        },
+        {
+         "type": "setVariable",
+         "name": "bossAlive",
+         "op": "set",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "bossMax",
+         "op": "set",
+         "amount": 900
+        },
+        {
          "type": "show",
          "target": {
-          "by": "id",
-          "id": "aura1"
+          "by": "tag",
+          "tag": "bossui"
          }
+        },
+        {
+         "type": "playSound",
+         "sound": "boom",
+         "volume": 80
+        },
+        {
+         "type": "shake",
+         "strength": 14
         }
        ]
       },
       {
        "id": "s-6",
        "condition": {
-        "name": "up.aura",
+        "name": "time",
         "op": "==",
-        "value": 2
+        "value": 600
        },
        "then": [
         {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "aura2"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-7",
-       "condition": {
-        "name": "up.aura",
-        "op": "==",
-        "value": 3
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "aura3"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-8",
-       "condition": {
-        "name": "up.aura",
-        "op": "==",
-        "value": 4
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "aura4"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-9",
-       "condition": {
-        "name": "up.aura",
-        "op": "==",
-        "value": 5
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "aura5"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-10",
-       "condition": {
-        "name": "up.orbit",
-        "op": ">=",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "blade1"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-11",
-       "condition": {
-        "name": "up.orbit",
-        "op": ">=",
-        "value": 2
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "blade2"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-12",
-       "condition": {
-        "name": "up.orbit",
-        "op": ">=",
-        "value": 3
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "blade3"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-13",
-       "condition": {
-        "name": "up.orbit",
-        "op": ">=",
-        "value": 4
-       },
-       "then": [
-        {
-         "type": "show",
-         "target": {
-          "by": "id",
-          "id": "blade4"
-         }
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "r-36",
-     "when": {
-      "type": "called",
-      "name": "apply",
-      "in1": "pick"
-     },
-     "condition": null,
-     "then": [],
-     "sub": [
-      {
-       "id": "s-15",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.wand",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-16",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 2
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.ring",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-17",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 3
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.aura",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-18",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 4
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.orbit",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-19",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 5
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.bolt",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-30",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 6
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "oldSpeed",
-         "op": "set",
-         "amount": {
-          "variable": "up.speed"
-         }
+         "type": "spawn",
+         "prefab": "boss2",
+         "at": "offscreen"
         },
         {
          "type": "setVariable",
-         "name": "up.speed",
-         "op": "add",
-         "amount": 1
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-20",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 1
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c1-s1",
-           "at": {
-            "by": "tag",
-            "tag": "pc1s0"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc1s0"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 0
-          }
-         ]
-        },
-        {
-         "id": "s-21",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 1
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c1-s2",
-           "at": {
-            "by": "tag",
-            "tag": "pc1s1"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc1s1"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 1
-          }
-         ]
-        },
-        {
-         "id": "s-22",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 1
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c1-s3",
-           "at": {
-            "by": "tag",
-            "tag": "pc1s2"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc1s2"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 2
-          }
-         ]
-        },
-        {
-         "id": "s-23",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 1
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c1-s4",
-           "at": {
-            "by": "tag",
-            "tag": "pc1s3"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc1s3"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 3
-          }
-         ]
-        },
-        {
-         "id": "s-24",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 1
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c1-s5",
-           "at": {
-            "by": "tag",
-            "tag": "pc1s4"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc1s4"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 4
-          }
-         ]
-        },
-        {
-         "id": "s-25",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 2
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c2-s1",
-           "at": {
-            "by": "tag",
-            "tag": "pc2s0"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc2s0"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 0
-          }
-         ]
-        },
-        {
-         "id": "s-26",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 2
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c2-s2",
-           "at": {
-            "by": "tag",
-            "tag": "pc2s1"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc2s1"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 1
-          }
-         ]
-        },
-        {
-         "id": "s-27",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 2
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c2-s3",
-           "at": {
-            "by": "tag",
-            "tag": "pc2s2"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc2s2"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 2
-          }
-         ]
-        },
-        {
-         "id": "s-28",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 2
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c2-s4",
-           "at": {
-            "by": "tag",
-            "tag": "pc2s3"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc2s3"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 3
-          }
-         ]
-        },
-        {
-         "id": "s-29",
-         "condition": {
-          "name": "char",
-          "op": "==",
-          "value": 2
-         },
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "pl-c2-s5",
-           "at": {
-            "by": "tag",
-            "tag": "pc2s4"
-           }
-          },
-          {
-           "type": "destroy",
-           "target": {
-            "by": "tag",
-            "tag": "pc2s4"
-           }
-          }
-         ],
-         "also": [
-          {
-           "name": "oldSpeed",
-           "op": "==",
-           "value": 4
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-31",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 7
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.vital",
-         "op": "add",
-         "amount": 1
-        },
-        {
-         "type": "setVariable",
-         "name": "maxHp",
-         "op": "add",
-         "amount": 20
-        },
-        {
-         "type": "setVariable",
-         "name": "hp",
-         "op": "add",
-         "amount": 20
-        }
-       ]
-      },
-      {
-       "id": "s-32",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 8
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.magnet",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-33",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 9
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.might",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-34",
-       "condition": {
-        "name": "pick",
-        "op": "==",
-        "value": 10
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "up.haste",
-         "op": "add",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-35",
-       "condition": null,
-       "then": [
-        {
-         "type": "call",
-         "name": "recompute"
-        },
-        {
-         "type": "playSound",
-         "sound": "powerup",
-         "volume": 50
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "r-37",
-     "when": {
-      "type": "called",
-      "name": "offer"
-     },
-     "condition": null,
-     "then": [
-      {
-       "type": "listRemove",
-       "list": "upLvl",
-       "which": "all"
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.wand"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.ring"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.aura"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.orbit"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.bolt"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.speed"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.vital"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.magnet"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.might"
-       },
-       "text": ""
-      },
-      {
-       "type": "listAdd",
-       "list": "upLvl",
-       "value": {
-        "variable": "up.haste"
-       },
-       "text": ""
-      },
-      {
-       "type": "setVariable",
-       "name": "rerolls",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "card1",
-       "op": "set",
-       "amount": {
-        "random": [
-         1,
-         10
-        ]
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "card2",
-       "op": "set",
-       "amount": {
-        "random": [
-         1,
-         10
-        ]
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "card3",
-       "op": "set",
-       "amount": {
-        "random": [
-         1,
-         10
-        ]
-       }
-      },
-      {
-       "type": "send",
-       "name": "reroll"
-      }
-     ]
-    },
-    {
-     "id": "r-45",
-     "when": {
-      "type": "message",
-      "name": "reroll"
-     },
-     "condition": null,
-     "then": [
-      {
-       "type": "listGet",
-       "list": "upLvl",
-       "at": {
-        "variable": "card1"
-       },
-       "into": "l1"
-      },
-      {
-       "type": "listGet",
-       "list": "upLvl",
-       "at": {
-        "variable": "card2"
-       },
-       "into": "l2"
-      },
-      {
-       "type": "listGet",
-       "list": "upLvl",
-       "at": {
-        "variable": "card3"
-       },
-       "into": "l3"
-      },
-      {
-       "type": "setVariable",
-       "name": "bad",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "setVariable",
-       "name": "rerolls",
-       "op": "add",
-       "amount": 1
-      }
-     ],
-     "sub": [
-      {
-       "id": "s-38",
-       "condition": {
-        "name": "l1",
-        "op": ">=",
-        "value": 5
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "card1",
-         "op": "set",
-         "amount": {
-          "random": [
-           1,
-           10
-          ]
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bad",
+         "name": "bossAlive",
          "op": "set",
          "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-39",
-       "condition": {
-        "name": "l2",
-        "op": ">=",
-        "value": 5
-       },
-       "then": [
+        },
         {
          "type": "setVariable",
-         "name": "card2",
+         "name": "bossMax",
          "op": "set",
-         "amount": {
-          "random": [
-           1,
-           10
-          ]
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bad",
-         "op": "set",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-40",
-       "condition": {
-        "name": "card2",
-        "op": "==",
-        "value": {
-         "variable": "card1"
-        }
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "card2",
-         "op": "set",
-         "amount": {
-          "random": [
-           1,
-           10
-          ]
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bad",
-         "op": "set",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-41",
-       "condition": {
-        "name": "l3",
-        "op": ">=",
-        "value": 5
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "card3",
-         "op": "set",
-         "amount": {
-          "random": [
-           1,
-           10
-          ]
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bad",
-         "op": "set",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-42",
-       "condition": {
-        "name": "card3",
-        "op": "==",
-        "value": {
-         "variable": "card1"
-        }
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "card3",
-         "op": "set",
-         "amount": {
-          "random": [
-           1,
-           10
-          ]
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bad",
-         "op": "set",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-43",
-       "condition": {
-        "name": "card3",
-        "op": "==",
-        "value": {
-         "variable": "card2"
-        }
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "card3",
-         "op": "set",
-         "amount": {
-          "random": [
-           1,
-           10
-          ]
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bad",
-         "op": "set",
-         "amount": 1
-        }
-       ]
-      },
-      {
-       "id": "s-44",
-       "condition": {
-        "name": "bad",
-        "op": "==",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "send",
-         "name": "reroll"
-        }
-       ],
-       "also": [
-        {
-         "name": "rerolls",
-         "op": "<",
-         "value": 80
-        }
-       ],
-       "otherwise": [
-        {
-         "type": "listGet",
-         "list": "upName",
-         "at": {
-          "variable": "card1"
-         },
-         "into": "c1Name"
-        },
-        {
-         "type": "listGet",
-         "list": "upDesc",
-         "at": {
-          "variable": "card1"
-         },
-         "into": "c1Desc"
-        },
-        {
-         "type": "listGet",
-         "list": "upLvl",
-         "at": {
-          "variable": "card1"
-         },
-         "into": "c1Next"
-        },
-        {
-         "type": "setVariable",
-         "name": "c1Next",
-         "op": "add",
-         "amount": 1
-        },
-        {
-         "type": "listGet",
-         "list": "upName",
-         "at": {
-          "variable": "card2"
-         },
-         "into": "c2Name"
-        },
-        {
-         "type": "listGet",
-         "list": "upDesc",
-         "at": {
-          "variable": "card2"
-         },
-         "into": "c2Desc"
-        },
-        {
-         "type": "listGet",
-         "list": "upLvl",
-         "at": {
-          "variable": "card2"
-         },
-         "into": "c2Next"
-        },
-        {
-         "type": "setVariable",
-         "name": "c2Next",
-         "op": "add",
-         "amount": 1
-        },
-        {
-         "type": "listGet",
-         "list": "upName",
-         "at": {
-          "variable": "card3"
-         },
-         "into": "c3Name"
-        },
-        {
-         "type": "listGet",
-         "list": "upDesc",
-         "at": {
-          "variable": "card3"
-         },
-         "into": "c3Desc"
-        },
-        {
-         "type": "listGet",
-         "list": "upLvl",
-         "at": {
-          "variable": "card3"
-         },
-         "into": "c3Next"
-        },
-        {
-         "type": "setVariable",
-         "name": "c3Next",
-         "op": "add",
-         "amount": 1
+         "amount": 2500
         },
         {
          "type": "show",
          "target": {
           "by": "tag",
-          "tag": "lvlui"
+          "tag": "bossui"
          }
         },
         {
          "type": "playSound",
-         "sound": "win",
-         "volume": 50
+         "sound": "boom",
+         "volume": 80
         },
         {
-         "type": "pause"
+         "type": "shake",
+         "strength": 20
         }
        ]
       }
-     ]
+     ],
+     "group": "Run",
+     "note": "The clock, and a boss at 5:00 and at 10:00"
     },
     {
-     "id": "r-46",
-     "when": {
-      "type": "tapObject",
-      "target": {
-       "by": "tag",
-       "tag": "card1"
-      }
-     },
-     "condition": {
-      "name": "picking",
-      "op": "==",
-      "value": 1
-     },
-     "then": [
-      {
-       "type": "call",
-       "name": "apply",
-       "a1": {
-        "variable": "card1"
-       }
-      },
-      {
-       "type": "hide",
-       "target": {
-        "by": "tag",
-        "tag": "lvlui"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "picking",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "resume"
-      }
-     ]
-    },
-    {
-     "id": "r-47",
-     "when": {
-      "type": "tapObject",
-      "target": {
-       "by": "tag",
-       "tag": "card2"
-      }
-     },
-     "condition": {
-      "name": "picking",
-      "op": "==",
-      "value": 1
-     },
-     "then": [
-      {
-       "type": "call",
-       "name": "apply",
-       "a1": {
-        "variable": "card2"
-       }
-      },
-      {
-       "type": "hide",
-       "target": {
-        "by": "tag",
-        "tag": "lvlui"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "picking",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "resume"
-      }
-     ]
-    },
-    {
-     "id": "r-48",
-     "when": {
-      "type": "tapObject",
-      "target": {
-       "by": "tag",
-       "tag": "card3"
-      }
-     },
-     "condition": {
-      "name": "picking",
-      "op": "==",
-      "value": 1
-     },
-     "then": [
-      {
-       "type": "call",
-       "name": "apply",
-       "a1": {
-        "variable": "card3"
-       }
-      },
-      {
-       "type": "hide",
-       "target": {
-        "by": "tag",
-        "tag": "lvlui"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "picking",
-       "op": "set",
-       "amount": 0
-      },
-      {
-       "type": "resume"
-      }
-     ]
-    },
-    {
-     "id": "r-73",
-     "when": {
-      "type": "every",
-      "seconds": 0.1
-     },
-     "condition": null,
-     "then": [],
-     "sub": [
-      {
-       "id": "s-55",
-       "condition": {
-        "name": "up.wand",
-        "op": ">=",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "t.wand",
-         "op": "add",
-         "amount": 0.1
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-54",
-         "condition": {
-          "name": "t.wand",
-          "op": ">=",
-          "value": {
-           "variable": "cd.wand"
-          }
-         },
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "t.wand",
-           "op": "set",
-           "amount": 0
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-49",
-           "condition": {
-            "name": "up.wand",
-            "op": "==",
-            "value": 1
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "wshot",
-             "pattern": "aimed",
-             "count": 1,
-             "direction": 0,
-             "spread": 20,
-             "speed": 760,
-             "aimTag": "enemy"
-            },
-            {
-             "type": "playSound",
-             "sound": "laser",
-             "volume": 20
-            }
-           ]
-          },
-          {
-           "id": "s-50",
-           "condition": {
-            "name": "up.wand",
-            "op": "==",
-            "value": 2
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "wshot",
-             "pattern": "aimed",
-             "count": 1,
-             "direction": 0,
-             "spread": 20,
-             "speed": 760,
-             "aimTag": "enemy"
-            },
-            {
-             "type": "playSound",
-             "sound": "laser",
-             "volume": 20
-            }
-           ]
-          },
-          {
-           "id": "s-51",
-           "condition": {
-            "name": "up.wand",
-            "op": "==",
-            "value": 3
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "wshot",
-             "pattern": "aimed",
-             "count": 2,
-             "direction": 0,
-             "spread": 20,
-             "speed": 760,
-             "aimTag": "enemy"
-            },
-            {
-             "type": "playSound",
-             "sound": "laser",
-             "volume": 20
-            }
-           ]
-          },
-          {
-           "id": "s-52",
-           "condition": {
-            "name": "up.wand",
-            "op": "==",
-            "value": 4
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "wshot",
-             "pattern": "aimed",
-             "count": 2,
-             "direction": 0,
-             "spread": 20,
-             "speed": 760,
-             "aimTag": "enemy"
-            },
-            {
-             "type": "playSound",
-             "sound": "laser",
-             "volume": 20
-            }
-           ]
-          },
-          {
-           "id": "s-53",
-           "condition": {
-            "name": "up.wand",
-            "op": "==",
-            "value": 5
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "wshot",
-             "pattern": "aimed",
-             "count": 3,
-             "direction": 0,
-             "spread": 20,
-             "speed": 760,
-             "aimTag": "enemy"
-            },
-            {
-             "type": "playSound",
-             "sound": "laser",
-             "volume": 20
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-62",
-       "condition": {
-        "name": "up.ring",
-        "op": ">=",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "t.ring",
-         "op": "add",
-         "amount": 0.1
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-61",
-         "condition": {
-          "name": "t.ring",
-          "op": ">=",
-          "value": {
-           "variable": "cd.ring"
-          }
-         },
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "t.ring",
-           "op": "set",
-           "amount": 0
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-56",
-           "condition": {
-            "name": "up.ring",
-            "op": "==",
-            "value": 1
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "knife",
-             "pattern": "ring",
-             "count": 6,
-             "direction": 0,
-             "spread": 0,
-             "speed": 620,
-             "aimTag": ""
-            }
-           ]
-          },
-          {
-           "id": "s-57",
-           "condition": {
-            "name": "up.ring",
-            "op": "==",
-            "value": 2
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "knife",
-             "pattern": "ring",
-             "count": 8,
-             "direction": 0,
-             "spread": 0,
-             "speed": 620,
-             "aimTag": ""
-            }
-           ]
-          },
-          {
-           "id": "s-58",
-           "condition": {
-            "name": "up.ring",
-            "op": "==",
-            "value": 3
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "knife",
-             "pattern": "ring",
-             "count": 10,
-             "direction": 0,
-             "spread": 0,
-             "speed": 620,
-             "aimTag": ""
-            }
-           ]
-          },
-          {
-           "id": "s-59",
-           "condition": {
-            "name": "up.ring",
-            "op": "==",
-            "value": 4
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "knife",
-             "pattern": "ring",
-             "count": 12,
-             "direction": 0,
-             "spread": 0,
-             "speed": 620,
-             "aimTag": ""
-            }
-           ]
-          },
-          {
-           "id": "s-60",
-           "condition": {
-            "name": "up.ring",
-            "op": "==",
-            "value": 5
-           },
-           "then": [
-            {
-             "type": "shoot",
-             "from": {
-              "by": "tag",
-              "tag": "player"
-             },
-             "prefab": "knife",
-             "pattern": "ring",
-             "count": 14,
-             "direction": 0,
-             "spread": 0,
-             "speed": 620,
-             "aimTag": ""
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-69",
-       "condition": {
-        "name": "up.bolt",
-        "op": ">=",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "t.bolt",
-         "op": "add",
-         "amount": 0.1
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-68",
-         "condition": {
-          "name": "t.bolt",
-          "op": ">=",
-          "value": {
-           "variable": "cd.bolt"
-          }
-         },
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "t.bolt",
-           "op": "set",
-           "amount": 0
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-63",
-           "condition": {
-            "name": "up.bolt",
-            "op": "==",
-            "value": 1
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "playSound",
-             "sound": "boom",
-             "volume": 25
-            }
-           ]
-          },
-          {
-           "id": "s-64",
-           "condition": {
-            "name": "up.bolt",
-            "op": "==",
-            "value": 2
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "playSound",
-             "sound": "boom",
-             "volume": 25
-            }
-           ]
-          },
-          {
-           "id": "s-65",
-           "condition": {
-            "name": "up.bolt",
-            "op": "==",
-            "value": 3
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "playSound",
-             "sound": "boom",
-             "volume": 25
-            }
-           ]
-          },
-          {
-           "id": "s-66",
-           "condition": {
-            "name": "up.bolt",
-            "op": "==",
-            "value": 4
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "playSound",
-             "sound": "boom",
-             "volume": 25
-            }
-           ]
-          },
-          {
-           "id": "s-67",
-           "condition": {
-            "name": "up.bolt",
-            "op": "==",
-            "value": 5
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "spawn",
-             "prefab": "zap",
-             "at": {
-              "by": "tag",
-              "tag": "enemy",
-              "pick": "random"
-             }
-            },
-            {
-             "type": "playSound",
-             "sound": "boom",
-             "volume": 25
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-70",
-       "condition": {
-        "name": "xp",
-        "op": ">=",
-        "value": {
-         "variable": "xpNeed"
-        }
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "picking",
-         "op": "set",
-         "amount": 1
-        },
-        {
-         "type": "setVariable",
-         "name": "level",
-         "op": "add",
-         "amount": 1
-        },
-        {
-         "type": "setVariable",
-         "name": "xp",
-         "op": "subtract",
-         "amount": {
-          "variable": "xpNeed"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "xpNeed",
-         "op": "multiply",
-         "amount": 1.15
-        },
-        {
-         "type": "setVariable",
-         "name": "xpNeed",
-         "op": "add",
-         "amount": 2
-        },
-        {
-         "type": "call",
-         "name": "offer"
-        }
-       ],
-       "also": [
-        {
-         "name": "picking",
-         "op": "==",
-         "value": 0
-        }
-       ]
-      },
-      {
-       "id": "s-71",
-       "condition": null,
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "xpPct",
-         "op": "set",
-         "amount": {
-          "variable": "xp"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "xpPct",
-         "op": "multiply",
-         "amount": 100
-        },
-        {
-         "type": "setVariable",
-         "name": "xpPct",
-         "op": "divide",
-         "amount": {
-          "variable": "xpNeed"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "hpPct",
-         "op": "set",
-         "amount": {
-          "variable": "hp"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "hpPct",
-         "op": "multiply",
-         "amount": 100
-        },
-        {
-         "type": "setVariable",
-         "name": "hpPct",
-         "op": "divide",
-         "amount": {
-          "variable": "maxHp"
-         }
-        }
-       ]
-      },
-      {
-       "id": "s-72",
-       "condition": {
-        "name": "bossAlive",
-        "op": "==",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "bossHp",
-         "op": "set",
-         "amount": {
-          "value": "hp",
-          "of": {
-           "by": "tag",
-           "tag": "boss"
-          }
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bossHpPct",
-         "op": "set",
-         "amount": {
-          "variable": "bossHp"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bossHpPct",
-         "op": "multiply",
-         "amount": 100
-        },
-        {
-         "type": "setVariable",
-         "name": "bossHpPct",
-         "op": "divide",
-         "amount": {
-          "variable": "bossMax"
-         }
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "id": "r-75",
+     "id": "r-8",
      "when": {
       "type": "every",
       "seconds": 0.5
      },
-     "condition": null,
+     "condition": {
+      "of": {
+       "by": "tag",
+       "tag": "player"
+      },
+      "touching": "enemy",
+      "name": "",
+      "op": "==",
+      "value": 1
+     },
      "then": [
       {
-       "type": "setValue",
+       "type": "setVariable",
+       "name": "hp",
+       "op": "subtract",
+       "amount": 3
+      },
+      {
+       "type": "flash",
        "target": {
         "by": "tag",
         "tag": "player"
        },
-       "name": "hit",
-       "op": "set",
-       "amount": 0
+       "color": "#ff1744",
+       "seconds": 0.15
       },
       {
-       "type": "setValue",
-       "target": {
-        "by": "tag",
-        "tag": "player",
-        "spot": {
-         "is": "on",
-         "tag": "enemy"
-        }
-       },
-       "name": "hit",
-       "op": "set",
-       "amount": 1
+       "type": "playSound",
+       "sound": "hit",
+       "volume": 40
       }
      ],
-     "sub": [
-      {
-       "id": "s-74",
-       "condition": {
-        "of": {
-         "by": "tag",
-         "tag": "player"
-        },
-        "name": "hit",
-        "op": "==",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "setVariable",
-         "name": "hp",
-         "op": "subtract",
-         "amount": 4
-        },
-        {
-         "type": "flash",
-         "target": {
-          "by": "tag",
-          "tag": "player"
-         },
-         "color": "#ff1744",
-         "seconds": 0.15
-        },
-        {
-         "type": "playSound",
-         "sound": "hit",
-         "volume": 40
-        }
-       ]
-      }
-     ]
+     "group": "Run",
+     "note": "Hurt while an enemy touches the hero"
     },
     {
-     "id": "r-76",
+     "id": "r-9",
      "when": {
       "type": "variable",
       "name": "hp",
@@ -7625,16 +4258,187 @@
        "type": "goToScene",
        "scene": "over"
       }
-     ]
+     ],
+     "group": "Run"
     },
     {
-     "id": "r-77",
+     "id": "r-10",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "giveup"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "resume"
+      },
+      {
+       "type": "call",
+       "name": "endRun"
+      },
+      {
+       "type": "goToScene",
+       "scene": "over"
+      }
+     ],
+     "group": "Run",
+     "note": "Give up, from the pause menu: the run ends, the gold found is kept"
+    },
+    {
+     "id": "r-11",
+     "when": {
+      "type": "called",
+      "name": "endRun"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "bank",
+       "op": "set",
+       "amount": {
+        "formula": "runGold * (1 + 0.25 * shop.greed)"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "gold",
+       "op": "add",
+       "amount": {
+        "variable": "bank"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "best.time",
+       "op": "max",
+       "amount": {
+        "variable": "time"
+       }
+      }
+     ],
+     "group": "Run",
+     "note": "The gold found, times Greed, is kept for the shop"
+    },
+    {
+     "id": "r-12",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "(1.0 - 0.1 * lvl.1) * haste"
+      }
+     },
+     "condition": {
+      "name": "lvl.1",
+      "op": ">=",
+      "value": 1
+     },
+     "then": [
+      {
+       "type": "shoot",
+       "from": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "prefab": "wshot",
+       "pattern": "aimed",
+       "count": {
+        "formula": "floor((lvl.1 + 1) / 2)"
+       },
+       "direction": 0,
+       "spread": 20,
+       "speed": 760,
+       "aimTag": "enemy"
+      },
+      {
+       "type": "playSound",
+       "sound": "laser",
+       "volume": 20
+      }
+     ],
+     "group": "Weapons",
+     "note": "Magic Wand"
+    },
+    {
+     "id": "r-13",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "(2.2 - 0.15 * lvl.2) * haste"
+      }
+     },
+     "condition": {
+      "name": "lvl.2",
+      "op": ">=",
+      "value": 1
+     },
+     "then": [
+      {
+       "type": "shoot",
+       "from": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "prefab": "knife",
+       "pattern": "ring",
+       "count": {
+        "formula": "4 + 2 * lvl.2"
+       },
+       "direction": 0,
+       "spread": 0,
+       "speed": 620,
+       "aimTag": ""
+      }
+     ],
+     "group": "Weapons",
+     "note": "Knife Ring"
+    },
+    {
+     "id": "r-14",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "(3.0 - 0.3 * lvl.5) * haste"
+      }
+     },
+     "condition": {
+      "name": "lvl.5",
+      "op": ">=",
+      "value": 1
+     },
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "zap",
+       "at": {
+        "by": "tag",
+        "tag": "enemy",
+        "pick": "random"
+       },
+       "count": {
+        "variable": "lvl.5"
+       }
+      },
+      {
+       "type": "playSound",
+       "sound": "boom",
+       "volume": 25
+      }
+     ],
+     "group": "Weapons",
+     "note": "Lightning"
+    },
+    {
+     "id": "r-15",
      "when": {
       "type": "every",
       "seconds": 0.5
      },
      "condition": {
-      "name": "up.aura",
+      "name": "lvl.3",
       "op": ">=",
       "value": 1
      },
@@ -7652,13 +4456,15 @@
        "name": "hp",
        "op": "subtract",
        "amount": {
-        "variable": "dmg.aura"
+        "formula": "(2 + 1.5 * lvl.3) * might"
        }
       }
-     ]
+     ],
+     "group": "Weapons",
+     "note": "Garlic Aura"
     },
     {
-     "id": "r-78",
+     "id": "r-16",
      "when": {
       "type": "touch",
       "a": {
@@ -7678,23 +4484,24 @@
        "name": "hp",
        "op": "subtract",
        "amount": {
-        "variable": "dmg.wand"
+        "formula": "(6 + 3 * lvl.1) * might"
        }
-      },
-      {
-       "type": "destroy",
-       "target": "first"
       },
       {
        "type": "flash",
        "target": "second",
        "color": "#ffffff",
        "seconds": 0.08
+      },
+      {
+       "type": "destroy",
+       "target": "first"
       }
-     ]
+     ],
+     "group": "Weapons"
     },
     {
-     "id": "r-79",
+     "id": "r-17",
      "when": {
       "type": "touch",
       "a": {
@@ -7714,7 +4521,7 @@
        "name": "hp",
        "op": "subtract",
        "amount": {
-        "variable": "dmg.ring"
+        "formula": "(4 + 2 * lvl.2) * might"
        }
       },
       {
@@ -7723,10 +4530,11 @@
        "color": "#ffffff",
        "seconds": 0.08
       }
-     ]
+     ],
+     "group": "Weapons"
     },
     {
-     "id": "r-80",
+     "id": "r-18",
      "when": {
       "type": "touch",
       "a": {
@@ -7746,7 +4554,7 @@
        "name": "hp",
        "op": "subtract",
        "amount": {
-        "variable": "dmg.bolt"
+        "formula": "(12 + 6 * lvl.5) * might"
        }
       },
       {
@@ -7755,10 +4563,11 @@
        "color": "#ffffff",
        "seconds": 0.08
       }
-     ]
+     ],
+     "group": "Weapons"
     },
     {
-     "id": "r-81",
+     "id": "r-19",
      "when": {
       "type": "touch",
       "a": {
@@ -7778,7 +4587,7 @@
        "name": "hp",
        "op": "subtract",
        "amount": {
-        "variable": "dmg.orbit"
+        "formula": "(5 + 3 * lvl.4) * might"
        }
       },
       {
@@ -7787,10 +4596,457 @@
        "color": "#ffffff",
        "seconds": 0.08
       }
-     ]
+     ],
+     "group": "Weapons",
+     "note": "Holy Stars"
     },
     {
-     "id": "r-83",
+     "id": "r-30",
+     "when": {
+      "type": "every",
+      "seconds": 0.5
+     },
+     "condition": {
+      "name": "cap",
+      "op": ">",
+      "value": {
+       "count": "enemy"
+      }
+     },
+     "then": [],
+     "sub": [
+      {
+       "id": "s-20",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 0
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 40)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 60
+        }
+       ]
+      },
+      {
+       "id": "s-21",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 60
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 60)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 20)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 120
+        }
+       ]
+      },
+      {
+       "id": "s-22",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 120
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 75)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 40)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 180
+        }
+       ]
+      },
+      {
+       "id": "s-23",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 180
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 75)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 50)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 20)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 240
+        }
+       ]
+      },
+      {
+       "id": "s-24",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 240
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "1"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 60)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-skel",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 15)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 30)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 300
+        }
+       ]
+      },
+      {
+       "id": "s-25",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 300
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "1"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 75)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-skel",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 30)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 40)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 360
+        }
+       ]
+      },
+      {
+       "id": "s-26",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 360
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "1 + (random(1, 100) <= 50)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "1"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-skel",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 50)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 50)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 420
+        }
+       ]
+      },
+      {
+       "id": "s-27",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 420
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "2"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "1 + (random(1, 100) <= 25)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-skel",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 75)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "0 + (random(1, 100) <= 75)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 480
+        }
+       ]
+      },
+      {
+       "id": "s-28",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 480
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "2 + (random(1, 100) <= 50)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "1 + (random(1, 100) <= 50)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-skel",
+         "at": "offscreen",
+         "count": {
+          "formula": "1"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "1"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 540
+        }
+       ]
+      },
+      {
+       "id": "s-29",
+       "condition": {
+        "name": "time",
+        "op": ">=",
+        "value": 540
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "en-bat",
+         "at": "offscreen",
+         "count": {
+          "formula": "3"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-slime",
+         "at": "offscreen",
+         "count": {
+          "formula": "1 + (random(1, 100) <= 50)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-skel",
+         "at": "offscreen",
+         "count": {
+          "formula": "1 + (random(1, 100) <= 25)"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "en-ghost",
+         "at": "offscreen",
+         "count": {
+          "formula": "1 + (random(1, 100) <= 25)"
+         }
+        }
+       ],
+       "also": [
+        {
+         "name": "time",
+         "op": "<",
+         "value": 100000
+        }
+       ]
+      }
+     ],
+     "group": "Enemies",
+     "note": "Waves, by the minute (at most 320 enemies)"
+    },
+    {
+     "id": "r-32",
      "when": {
       "type": "value",
       "target": {
@@ -7834,7 +5090,7 @@
      ],
      "sub": [
       {
-       "id": "s-82",
+       "id": "s-31",
        "condition": {
         "name": "time",
         "op": ">=",
@@ -7851,10 +5107,12 @@
         }
        ]
       }
-     ]
+     ],
+     "group": "Enemies",
+     "note": "A boss dies (the last one wins the run)"
     },
     {
-     "id": "r-91",
+     "id": "r-33",
      "when": {
       "type": "value",
       "target": {
@@ -7889,113 +5147,36 @@
        "target": "first",
        "color": "#b2ff59",
        "count": 6
+      },
+      {
+       "type": "spawn",
+       "prefab": "gem",
+       "at": "first",
+       "limit": 150
+      },
+      {
+       "type": "setBehavior",
+       "target": {
+        "by": "tag",
+        "tag": "gem"
+       },
+       "behavior": "chase",
+       "setting": "range",
+       "op": "set",
+       "amount": {
+        "formula": "150 + 60 * lvl.8"
+       }
+      },
+      {
+       "type": "destroy",
+       "target": "first"
       }
      ],
-     "sub": [
-      {
-       "id": "s-84",
-       "condition": {
-        "name": "up.magnet",
-        "op": "==",
-        "value": 0
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "gem-m0",
-         "at": "first"
-        }
-       ]
-      },
-      {
-       "id": "s-85",
-       "condition": {
-        "name": "up.magnet",
-        "op": "==",
-        "value": 1
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "gem-m1",
-         "at": "first"
-        }
-       ]
-      },
-      {
-       "id": "s-86",
-       "condition": {
-        "name": "up.magnet",
-        "op": "==",
-        "value": 2
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "gem-m2",
-         "at": "first"
-        }
-       ]
-      },
-      {
-       "id": "s-87",
-       "condition": {
-        "name": "up.magnet",
-        "op": "==",
-        "value": 3
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "gem-m3",
-         "at": "first"
-        }
-       ]
-      },
-      {
-       "id": "s-88",
-       "condition": {
-        "name": "up.magnet",
-        "op": "==",
-        "value": 4
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "gem-m4",
-         "at": "first"
-        }
-       ]
-      },
-      {
-       "id": "s-89",
-       "condition": {
-        "name": "up.magnet",
-        "op": "==",
-        "value": 5
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "gem-m5",
-         "at": "first"
-        }
-       ]
-      },
-      {
-       "id": "s-90",
-       "condition": null,
-       "then": [
-        {
-         "type": "destroy",
-         "target": "first"
-        }
-       ]
-      }
-     ]
+     "group": "Enemies",
+     "note": "An enemy dies: a gem (at most 150 lie about), which Magnet draws from further"
     },
     {
-     "id": "r-92",
+     "id": "r-34",
      "when": {
       "type": "touch",
       "a": {
@@ -8024,1635 +5205,561 @@
        "sound": "coin",
        "volume": 15
       }
-     ]
-    },
-    {
-     "id": "r-95",
-     "when": {
-      "type": "every",
-      "seconds": 1
-     },
-     "condition": null,
-     "then": [
-      {
-       "type": "setVariable",
-       "name": "time",
-       "op": "add",
-       "amount": 1
-      }
      ],
-     "sub": [
-      {
-       "id": "s-93",
-       "condition": {
-        "name": "time",
-        "op": "==",
-        "value": 300
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "boss1",
-         "at": {
-          "by": "tag",
-          "tag": "spawnpt",
-          "pick": "random"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bossAlive",
-         "op": "set",
-         "amount": 1
-        },
-        {
-         "type": "setVariable",
-         "name": "bossMax",
-         "op": "set",
-         "amount": 900
-        },
-        {
-         "type": "show",
-         "target": {
-          "by": "tag",
-          "tag": "bossui"
-         }
-        },
-        {
-         "type": "playSound",
-         "sound": "boom",
-         "volume": 80
-        },
-        {
-         "type": "shake",
-         "strength": 14
-        }
-       ]
-      },
-      {
-       "id": "s-94",
-       "condition": {
-        "name": "time",
-        "op": "==",
-        "value": 600
-       },
-       "then": [
-        {
-         "type": "spawn",
-         "prefab": "boss2",
-         "at": {
-          "by": "tag",
-          "tag": "spawnpt",
-          "pick": "random"
-         }
-        },
-        {
-         "type": "setVariable",
-         "name": "bossAlive",
-         "op": "set",
-         "amount": 1
-        },
-        {
-         "type": "setVariable",
-         "name": "bossMax",
-         "op": "set",
-         "amount": 2500
-        },
-        {
-         "type": "show",
-         "target": {
-          "by": "tag",
-          "tag": "bossui"
-         }
-        },
-        {
-         "type": "playSound",
-         "sound": "boom",
-         "volume": 80
-        },
-        {
-         "type": "shake",
-         "strength": 20
-        }
-       ]
-      }
-     ]
+     "group": "Enemies"
     },
     {
-     "id": "r-170",
+     "id": "r-35",
      "when": {
       "type": "every",
-      "seconds": 0.5
+      "seconds": 0.2
      },
-     "condition": null,
+     "condition": {
+      "name": "bossAlive",
+      "op": "==",
+      "value": 1
+     },
      "then": [
       {
        "type": "setVariable",
-       "name": "alive",
+       "name": "bossHp",
        "op": "set",
        "amount": {
-        "count": "enemy"
+        "value": "hp",
+        "of": {
+         "by": "tag",
+         "tag": "boss"
+        }
        }
       }
      ],
-     "sub": [
-      {
-       "id": "s-98",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 0
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 60
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-97",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-96",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 40
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-bat",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-103",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 60
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 120
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-100",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-99",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 60
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-bat",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-102",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-101",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 20
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-108",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 120
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 180
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-105",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-104",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 75
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-bat",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-107",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-106",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 40
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-115",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 180
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 240
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-110",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-109",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 75
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-bat",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-112",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-111",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-114",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-113",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 20
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-ghost",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-123",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 240
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 300
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-116",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-118",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-117",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 60
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-120",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-119",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 15
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-skel",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-122",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-121",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 30
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-ghost",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-131",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 300
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 360
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-124",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-126",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-125",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 75
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-128",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-127",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 30
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-skel",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-130",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-129",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 40
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-ghost",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-140",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 360
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 420
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-132",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-134",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-133",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-bat",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-135",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-slime",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-137",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-136",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-skel",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-139",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-138",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-ghost",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-149",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 420
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 480
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-141",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          },
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-142",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-slime",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-144",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-143",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 25
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-146",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-145",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 75
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-skel",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-148",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-147",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 75
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-ghost",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-158",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 480
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 540
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-150",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          },
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-152",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-151",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-bat",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-153",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-slime",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-155",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-154",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-156",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-skel",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-157",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-ghost",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "id": "s-169",
-       "condition": {
-        "name": "time",
-        "op": ">=",
-        "value": 540
-       },
-       "then": [],
-       "also": [
-        {
-         "name": "time",
-         "op": "<",
-         "value": 100000
-        },
-        {
-         "name": "alive",
-         "op": "<",
-         "value": 320
-        }
-       ],
-       "sub": [
-        {
-         "id": "s-159",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          },
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          },
-          {
-           "type": "spawn",
-           "prefab": "en-bat",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-160",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-slime",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-162",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-161",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 50
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-slime",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-163",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-skel",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-165",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-164",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 25
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-skel",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        },
-        {
-         "id": "s-166",
-         "condition": null,
-         "then": [
-          {
-           "type": "spawn",
-           "prefab": "en-ghost",
-           "at": {
-            "by": "tag",
-            "tag": "spawnpt",
-            "pick": "random"
-           }
-          }
-         ]
-        },
-        {
-         "id": "s-168",
-         "condition": null,
-         "then": [
-          {
-           "type": "setVariable",
-           "name": "roll",
-           "op": "set",
-           "amount": {
-            "random": [
-             1,
-             100
-            ]
-           }
-          }
-         ],
-         "sub": [
-          {
-           "id": "s-167",
-           "condition": {
-            "name": "roll",
-            "op": "<=",
-            "value": 25
-           },
-           "then": [
-            {
-             "type": "spawn",
-             "prefab": "en-ghost",
-             "at": {
-              "by": "tag",
-              "tag": "spawnpt",
-              "pick": "random"
-             }
-            }
-           ]
-          }
-         ]
-        }
-       ]
-      }
-     ]
+     "group": "Enemies",
+     "note": "The boss bar"
     },
     {
-     "id": "r-171",
+     "id": "r-36",
+     "when": {
+      "type": "every",
+      "seconds": 0.1
+     },
+     "condition": {
+      "name": "xp",
+      "op": ">=",
+      "value": {
+       "variable": "xpNeed"
+      }
+     },
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "level",
+       "op": "add",
+       "amount": 1
+      },
+      {
+       "type": "setVariable",
+       "name": "xp",
+       "op": "subtract",
+       "amount": {
+        "variable": "xpNeed"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "xpNeed",
+       "op": "set",
+       "amount": {
+        "formula": "xpNeed * 1.15 + 2"
+       }
+      },
+      {
+       "type": "call",
+       "name": "offer"
+      }
+     ],
+     "group": "Level up"
+    },
+    {
+     "id": "r-37",
      "when": {
       "type": "called",
-      "name": "endRun"
+      "name": "offer"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "listRemove",
+       "list": "pool",
+       "which": "all"
+      },
+      {
+       "type": "repeat",
+       "times": 10,
+       "into": "k",
+       "name": "consider"
+      },
+      {
+       "type": "listShuffle",
+       "list": "pool"
+      },
+      {
+       "type": "listGet",
+       "list": "pool",
+       "at": 1,
+       "into": "card1"
+      },
+      {
+       "type": "listGet",
+       "list": "upName",
+       "at": {
+        "variable": "card1"
+       },
+       "into": "c1Name"
+      },
+      {
+       "type": "listGet",
+       "list": "upDesc",
+       "at": {
+        "variable": "card1"
+       },
+       "into": "c1Desc"
+      },
+      {
+       "type": "setVariable",
+       "name": "c1Next",
+       "op": "set",
+       "amount": {
+        "formula": "lvl[card1] + 1"
+       }
+      },
+      {
+       "type": "listGet",
+       "list": "pool",
+       "at": 2,
+       "into": "card2"
+      },
+      {
+       "type": "listGet",
+       "list": "upName",
+       "at": {
+        "variable": "card2"
+       },
+       "into": "c2Name"
+      },
+      {
+       "type": "listGet",
+       "list": "upDesc",
+       "at": {
+        "variable": "card2"
+       },
+       "into": "c2Desc"
+      },
+      {
+       "type": "setVariable",
+       "name": "c2Next",
+       "op": "set",
+       "amount": {
+        "formula": "lvl[card2] + 1"
+       }
+      },
+      {
+       "type": "listGet",
+       "list": "pool",
+       "at": 3,
+       "into": "card3"
+      },
+      {
+       "type": "listGet",
+       "list": "upName",
+       "at": {
+        "variable": "card3"
+       },
+       "into": "c3Name"
+      },
+      {
+       "type": "listGet",
+       "list": "upDesc",
+       "at": {
+        "variable": "card3"
+       },
+       "into": "c3Desc"
+      },
+      {
+       "type": "setVariable",
+       "name": "c3Next",
+       "op": "set",
+       "amount": {
+        "formula": "lvl[card3] + 1"
+       }
+      },
+      {
+       "type": "openScreen",
+       "screen": "levelup",
+       "pause": true
+      },
+      {
+       "type": "playSound",
+       "sound": "win",
+       "volume": 50
+      }
+     ],
+     "group": "Level up",
+     "note": "Every upgrade below level 5 goes in the pool; the pool is shuffled; the first three are offered"
+    },
+    {
+     "id": "r-39",
+     "when": {
+      "type": "called",
+      "name": "consider"
+     },
+     "condition": null,
+     "then": [],
+     "sub": [
+      {
+       "id": "s-38",
+       "condition": {
+        "name": "lvl[k]",
+        "op": "<",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "listAdd",
+         "list": "pool",
+         "value": {
+          "variable": "k"
+         },
+         "text": ""
+        }
+       ]
+      }
+     ],
+     "group": "Level up"
+    },
+    {
+     "id": "r-40",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "card1"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "call",
+       "name": "apply",
+       "a1": {
+        "variable": "card1"
+       }
+      },
+      {
+       "type": "closeScreen",
+       "screen": "levelup"
+      }
+     ],
+     "group": "Level up"
+    },
+    {
+     "id": "r-41",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "card2"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "call",
+       "name": "apply",
+       "a1": {
+        "variable": "card2"
+       }
+      },
+      {
+       "type": "closeScreen",
+       "screen": "levelup"
+      }
+     ],
+     "group": "Level up"
+    },
+    {
+     "id": "r-42",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "card3"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "call",
+       "name": "apply",
+       "a1": {
+        "variable": "card3"
+       }
+      },
+      {
+       "type": "closeScreen",
+       "screen": "levelup"
+      }
+     ],
+     "group": "Level up"
+    },
+    {
+     "id": "r-46",
+     "when": {
+      "type": "called",
+      "name": "apply",
+      "in1": "pick"
      },
      "condition": null,
      "then": [
       {
        "type": "setVariable",
-       "name": "greed",
-       "op": "set",
-       "amount": {
-        "variable": "shop.greed"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "greed",
-       "op": "multiply",
-       "amount": 0.25
-      },
-      {
-       "type": "setVariable",
-       "name": "greed",
+       "name": "lvl[pick]",
        "op": "add",
        "amount": 1
-      },
-      {
-       "type": "setVariable",
-       "name": "bank",
-       "op": "set",
-       "amount": {
-        "variable": "runGold"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "bank",
-       "op": "multiply",
-       "amount": {
-        "variable": "greed"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "gold",
-       "op": "add",
-       "amount": {
-        "variable": "bank"
-       }
-      },
-      {
-       "type": "setVariable",
-       "name": "best.time",
-       "op": "max",
-       "amount": {
-        "variable": "time"
-       }
       }
-     ]
+     ],
+     "sub": [
+      {
+       "id": "s-43",
+       "condition": {
+        "name": "pick",
+        "op": "==",
+        "value": 6
+       },
+       "then": [
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "set",
+         "amount": {
+          "formula": "250 + 35 * lvl.6"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s-44",
+       "condition": {
+        "name": "pick",
+        "op": "==",
+        "value": 7
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "maxHp",
+         "op": "add",
+         "amount": 20
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "add",
+         "amount": 20
+        }
+       ]
+      },
+      {
+       "id": "s-45",
+       "condition": null,
+       "then": [
+        {
+         "type": "call",
+         "name": "recompute"
+        },
+        {
+         "type": "playSound",
+         "sound": "powerup",
+         "volume": 50
+        }
+       ]
+      }
+     ],
+     "group": "Level up",
+     "note": "The upgrade chosen goes up a level"
     },
     {
-     "id": "rule-vuxxve",
+     "id": "r-52",
+     "when": {
+      "type": "called",
+      "name": "recompute"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "might",
+       "op": "set",
+       "amount": {
+        "formula": "1 + 0.1 * (lvl.9 + shop.might)"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "haste",
+       "op": "set",
+       "amount": {
+        "formula": "1 - 0.08 * lvl.10"
+       }
+      },
+      {
+       "type": "resize",
+       "target": {
+        "by": "id",
+        "id": "aura"
+       },
+       "width": {
+        "formula": "200 + 45 * lvl.3"
+       },
+       "height": {
+        "formula": "200 + 45 * lvl.3"
+       }
+      },
+      {
+       "type": "setBehavior",
+       "target": {
+        "by": "id",
+        "id": "aura"
+       },
+       "behavior": "attach",
+       "setting": "offsetX",
+       "op": "set",
+       "amount": {
+        "formula": "40 - (200 + 45 * lvl.3) / 2"
+       }
+      },
+      {
+       "type": "setBehavior",
+       "target": {
+        "by": "id",
+        "id": "aura"
+       },
+       "behavior": "attach",
+       "setting": "offsetY",
+       "op": "set",
+       "amount": {
+        "formula": "44 - (200 + 45 * lvl.3) / 2"
+       }
+      },
+      {
+       "type": "hide",
+       "target": {
+        "by": "tag",
+        "tag": "blade"
+       }
+      }
+     ],
+     "sub": [
+      {
+       "id": "s-47",
+       "condition": {
+        "name": "lvl.3",
+        "op": ">=",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "show",
+         "target": {
+          "by": "id",
+          "id": "aura"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s-48",
+       "condition": {
+        "name": "lvl.4",
+        "op": ">=",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "show",
+         "target": {
+          "by": "id",
+          "id": "blade1"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s-49",
+       "condition": {
+        "name": "lvl.4",
+        "op": ">=",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "show",
+         "target": {
+          "by": "id",
+          "id": "blade2"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s-50",
+       "condition": {
+        "name": "lvl.4",
+        "op": ">=",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "show",
+         "target": {
+          "by": "id",
+          "id": "blade3"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s-51",
+       "condition": {
+        "name": "lvl.4",
+        "op": ">=",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "show",
+         "target": {
+          "by": "id",
+          "id": "blade4"
+         }
+        }
+       ]
+      }
+     ],
+     "group": "Level up",
+     "note": "What follows from the levels: Might, Haste, the aura's size, the stars shown"
+    },
+    {
+     "id": "rule-f0c3uu",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-tj8gi4"
+       "id": "obj-1stjt7"
       }
      },
      "condition": null,
@@ -9674,12 +5781,12 @@
      ]
     },
     {
-     "id": "rule-ugydjf",
+     "id": "rule-9qbbzu",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-rbn27s"
+       "id": "obj-0sao7s"
       }
      },
      "condition": null,
@@ -9701,12 +5808,12 @@
      ]
     },
     {
-     "id": "rule-gkbbst",
+     "id": "rule-m9dfyj",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-dbb7va"
+       "id": "obj-crmhwu"
       }
      },
      "condition": null,
@@ -9724,12 +5831,12 @@
      ]
     },
     {
-     "id": "rule-aa3u8l",
+     "id": "rule-4m7ycl",
      "when": {
       "type": "tapObject",
       "target": {
        "by": "id",
-       "id": "obj-5lzc5g"
+       "id": "obj-s3e71v"
       }
      },
      "condition": {
@@ -9752,7 +5859,7 @@
        "type": "setText",
        "target": {
         "by": "id",
-        "id": "obj-zvtocm"
+        "id": "obj-94i2ye"
        },
        "text": "Sound: off"
       }
@@ -9772,7 +5879,7 @@
        "type": "setText",
        "target": {
         "by": "id",
-        "id": "obj-zvtocm"
+        "id": "obj-94i2ye"
        },
        "text": "Sound: on"
       },
@@ -9783,7 +5890,7 @@
      ]
     },
     {
-     "id": "rule-xtaawt",
+     "id": "rule-qv0uty",
      "when": {
       "type": "start"
      },
@@ -9807,7 +5914,7 @@
        "type": "setText",
        "target": {
         "by": "id",
-        "id": "obj-zvtocm"
+        "id": "obj-94i2ye"
        },
        "text": "Sound: off"
       }
@@ -10121,7 +6228,7 @@
    ],
    "rules": [
     {
-     "id": "r-187",
+     "id": "r-68",
      "when": {
       "type": "start"
      },
@@ -10135,7 +6242,7 @@
      ]
     },
     {
-     "id": "r-188",
+     "id": "r-69",
      "when": {
       "type": "tapObject",
       "target": {
@@ -10157,7 +6264,7 @@
      ]
     },
     {
-     "id": "r-189",
+     "id": "r-70",
      "when": {
       "type": "tapObject",
       "target": {
@@ -10179,7 +6286,7 @@
      ]
     },
     {
-     "id": "r-190",
+     "id": "r-71",
      "when": {
       "type": "tapObject",
       "target": {
@@ -10508,7 +6615,7 @@
    ],
    "rules": [
     {
-     "id": "r-191",
+     "id": "r-72",
      "when": {
       "type": "start"
      },
@@ -10522,7 +6629,7 @@
      ]
     },
     {
-     "id": "r-192",
+     "id": "r-73",
      "when": {
       "type": "tapObject",
       "target": {
@@ -10544,7 +6651,7 @@
      ]
     },
     {
-     "id": "r-193",
+     "id": "r-74",
      "when": {
       "type": "tapObject",
       "target": {
@@ -10566,7 +6673,7 @@
      ]
     },
     {
-     "id": "r-194",
+     "id": "r-75",
      "when": {
       "type": "tapObject",
       "target": {
@@ -11163,7 +7270,7 @@
    ],
    "rules": [
     {
-     "id": "r-179",
+     "id": "r-60",
      "when": {
       "type": "start"
      },
@@ -11176,7 +7283,7 @@
      ]
     },
     {
-     "id": "r-180",
+     "id": "r-61",
      "when": {
       "type": "tapObject",
       "target": {
@@ -11246,7 +7353,7 @@
      ]
     },
     {
-     "id": "r-181",
+     "id": "r-62",
      "when": {
       "type": "tapObject",
       "target": {
@@ -11316,7 +7423,7 @@
      ]
     },
     {
-     "id": "r-182",
+     "id": "r-63",
      "when": {
       "type": "tapObject",
       "target": {
@@ -11386,7 +7493,7 @@
      ]
     },
     {
-     "id": "r-184",
+     "id": "r-65",
      "when": {
       "type": "called",
       "name": "prices"
@@ -11456,7 +7563,7 @@
      ],
      "sub": [
       {
-       "id": "s-183",
+       "id": "s-64",
        "condition": {
         "name": "owned2",
         "op": "==",
@@ -11482,7 +7589,7 @@
      ]
     },
     {
-     "id": "r-185",
+     "id": "r-66",
      "when": {
       "type": "tapObject",
       "target": {
@@ -11534,7 +7641,7 @@
      ]
     },
     {
-     "id": "r-186",
+     "id": "r-67",
      "when": {
       "type": "tapObject",
       "target": {

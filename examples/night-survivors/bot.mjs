@@ -1,6 +1,7 @@
-// A bot that plays Night Survivors from the title screen the way a player would: Play, the Knight, walking round
-// in a square with the arrow keys (the weapons fire on their own), taking the first card at each level-up,
-// opening the pause menu once; after three minutes it stands still until it falls, then buys something in the
+// A bot that plays Night Survivors from the title screen the way a player would: Play, the Knight, moving with the
+// arrow keys away from the enemies close by and toward the nearest gem (the weapons fire on their own), taking the
+// first card at each level-up,
+// opening the pause menu once; after three minutes it gives up from the pause menu, then buys something in the
 // shop. It photographs every screen. Run `npm run build` and `node examples/night-survivors/build.mjs` first.
 //   node examples/night-survivors/bot.mjs [--minutes 3]
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -23,7 +24,7 @@ await page.waitForFunction(() => window.__game, { timeout: 60000 });
 
 const state = () => page.evaluate(() => {
   const s = window.__game.getState();
-  return { scene: s.scene, time: s.time, v: s.variables, paused: window.__game.paused, enemies: s.entities.filter((e) => e.tags.includes('enemy')).length, cards: s.entities.some((e) => e.tags.includes('lvlui') && e.visible) };
+  return { scene: s.scene, time: s.time, v: s.variables, paused: window.__game.paused, enemies: s.entities.filter((e) => e.tags.includes('enemy')).length, cards: s.entities.some((e) => e.tags.includes('card1') && e.visible) };
 });
 const tap = async (x, y) => page.mouse.click(...(await toPage(page, x, y)));
 const until = async (test, seconds = 20) => {
@@ -50,16 +51,35 @@ await until((s) => s.scene === 'play');
 await settle();
 log('playing');
 
-// Walk round a square (right, down, left, up), so the gems left behind are picked up on the next lap.
-const KEYS = ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'];
-let leg = 0;
-let legStart = Date.now();
-let held = null;
-const hold = async (key) => {
-  if (held === key) return;
-  if (held) await page.keyboard.up(held);
-  held = key;
-  if (key) await page.keyboard.down(key);
+// Which way to go: away from the enemies close by (the closer, the stronger), toward the nearest gem.
+const way = () => page.evaluate(() => {
+  const g = window.__game;
+  const hero = g.entities.find((e) => e.alive && e.def.tags.includes('player'));
+  if (!hero) return { fx: 0, fy: 0 };
+  const [hx, hy] = [hero.x + hero.width / 2, hero.y + hero.height / 2];
+  let [fx, fy] = [0, 0];
+  let gem = null;
+  let near = 700;
+  for (const e of g.entities) {
+    if (!e.alive) continue;
+    const [dx, dy] = [e.x + e.width / 2 - hx, e.y + e.height / 2 - hy];
+    const d = Math.hypot(dx, dy) || 1;
+    if (e.def.tags.includes('enemy') && d < 420) {
+      fx -= (dx / d) * ((420 - d) / 420) * 2;
+      fy -= (dy / d) * ((420 - d) / 420) * 2;
+    } else if (e.def.tags.includes('gem') && d < near) [gem, near] = [{ dx, dy, d }, d];
+  }
+  if (gem) {
+    fx += (gem.dx / gem.d) * 0.7;
+    fy += (gem.dy / gem.d) * 0.7;
+  }
+  return { fx, fy };
+});
+const held = new Set();
+/** Holds exactly these arrow keys. */
+const hold = async (...keys) => {
+  for (const k of [...held]) if (!keys.includes(k)) { await page.keyboard.up(k); held.delete(k); }
+  for (const k of keys) if (k && !held.has(k)) { await page.keyboard.down(k); held.add(k); }
 };
 let levelUps = 0;
 let paused = false;
@@ -67,15 +87,15 @@ let photographed = { play: false, levelup: false };
 let s = await state();
 while (s.scene === 'play' && s.v.time < minutes * 60) {
   if (s.cards) {
-    await hold(null);
+    await hold();
     if (!photographed.levelup) { await sleep(300); await shot('4-levelup'); photographed.levelup = true; }
     log(`  level ${s.v.level} at ${s.v.time} s: ${s.v.c1Name} / ${s.v.c2Name} / ${s.v.c3Name} → takes ${s.v.c1Name}`);
+    // (Several levels in a row open the choice again at once: the loop just takes the next one.)
     await tap(360, 485);
-    levelUps += 1;
-    await until((x) => !x.cards);
+    await sleep(700);
   } else {
     if (!paused && s.v.time >= 75) {
-      await hold(null);
+      await hold();
       await tap(645, 75);
       await sleep(600);
       await shot('5-pause');
@@ -84,24 +104,27 @@ while (s.scene === 'play' && s.v.time < minutes * 60) {
       await sleep(300);
     }
     if (!photographed.play && s.v.time >= 100) { await shot('3-play'); photographed.play = true; }
-    if (Date.now() - legStart > 1300) { leg = (leg + 1) % 4; legStart = Date.now(); }
-    await hold(KEYS[leg]);
+    const { fx, fy } = await way();
+    await hold(fx > 0.2 ? 'ArrowRight' : fx < -0.2 ? 'ArrowLeft' : null, fy > 0.2 ? 'ArrowDown' : fy < -0.2 ? 'ArrowUp' : null);
   }
   await sleep(150);
   s = await state();
 }
-await hold(null);
+await hold();
 const ran = s.v.time;
+levelUps = s.v.level - 1;
 log(`after ${ran} s of play: level ${s.v.level}, ${levelUps} level-ups, ${s.v.kills} kills, hp ${Math.round(s.v.hp)}, ${s.enemies} enemies, scene ${s.scene}`);
-// Stand still until the enemies win.
-for (let i = 0; i < 4000 && s.scene === 'play'; i++) {
-  // A level reached while waiting still needs a card.
+// Then it gives up, from the pause menu (a level reached just then still needs its card first).
+for (let i = 0; i < 40 && s.scene === 'play'; i++) {
   if (s.cards) {
     await tap(360, 485);
-    levelUps += 1;
-    await until((x) => !x.cards);
+    await sleep(700);
+  } else {
+    await tap(645, 75);
+    await sleep(600);
+    await tap(360, 960);
+    await sleep(800);
   }
-  await sleep(150);
   s = await state();
 }
 await settle();

@@ -71,8 +71,31 @@ gold and a shop kept on the device, a second hero bought in the shop. `node exam
 plays it from the title (3 minutes, 12 level-ups, buys Might: PASS); `perf.mjs` measures 300 enemies (logic
 3.3 ms a frame); `editor-look.mjs` photographs it in the editor. Pictures: `examples/night-survivors/shots/`.
 
-**Next:** the owner picks which gaps to fix, ONE per session, like the 7-item roadmap below (now done but for
-item 7's OK, which the owner put off: "7 is not for now").
+Phase 2 (done 2026-11-29, the owner said "do all gaps"): every gap is fixed in the engine, each with a lab or
+an editor test, a GUIDE-fa entry and AGENTS-GAMES notes, one commit each; then the game was made again with them
+(`build.mjs`; the first version is `build-v1.mjs`). GAPS.md has a before/after table at its top.
+
+| Gap | What was added | Where |
+|---|---|---|
+| 1 behavior settings | action `setBehavior` (own copy of the object's behaviors) | src/blocks/actions/setBehavior.ts; Fields kinds behaviorType/behaviorSetting; Lab 39 |
+| 2 fixed numbers | 17 actions take amounts (`amount: true` fields: "ƒ from a value or a formula"); `spawn.count` | blocks/actions/*; Fields `withAmountSwitch`; Lab 37 |
+| 3 formulas | Amount `{ formula }` (src/runtime/formula.ts: names, first./second./self., name[n], functions) | Game.amount; validate `formulasIn`; Lab 37 |
+| 4 rules editor | Rule `group`/`note`, groups that fold, search, folding sub-rules | Rules.tsx (`GroupField` commits on Enter/blur) |
+| 5 timers | `every`/`eachEvery` seconds as amounts (eachEvery: a clock per object) | blocks/triggers; Lab 38 |
+| 6 random N / loops | `listShuffle`, `repeat` | blocks/actions/lists.ts; Lab 40 |
+| 7 values by number | numbered name parts (`VALUE_NAME` allows `lvl.1`), `lvl[pick]` (Game.nameOf), `listSet` | Lab 40 |
+| 8 is touching | Condition `touching` (+ `answer`) | Game.holds; labels TOUCH_CONDITION_FIELDS; Lab 41 |
+| 9 overlay screens | GameObject `screen`, `openScreen`/`closeScreen`, editor screen picker (EditView.screen) | blocks/actions/screens.ts; Lab 42 |
+| 10 off-view spawning | Place `offscreen`; `spawn.limit` | Game.viewRect; Lab 41 |
+| 11 crowds | `chase.spread` (grid per step, Game.crowdNear) | Lab 41 |
+| 12 bar max | bar `maxVariable` | Inspector; validate |
+| small | pause-menu part's "Menu" falls back to the start scene | recipes.ts |
+
+The labs added by this session are 37 to 42 (the cloud session's items 3–6 took 33 to 36). Not a format version
+change: every addition is optional.
+
+**Next:** the owner tries the new game and the new blocks; item 7 (web export) still waits for its OK ("7 is not
+for now").
 
 ## DONE (but for item 7's OK): seven additions after a comparison with GDevelop (owner's roadmap, 2026-11-27)
 

@@ -824,11 +824,12 @@ export const RECIPES: Recipe[] = [
   {
     id: 'pause-menu',
     title: 'منوی مکث کامل',
-    about: 'دکمه‌ی مکث گوشه‌ی صفحه که روی بازی را تیره می‌کند و یک منو با «ادامه»، «از نو»، روشن و خاموش کردن صدا (که روی گوشی یادش می‌ماند) و (اگر صفحه‌ی مرحله‌ها یا شروع داری) «منو» نشان می‌دهد.',
+    about: 'دکمه‌ی مکث گوشه‌ی صفحه که روی بازی را تیره می‌کند و یک منو با «ادامه»، «از نو»، روشن و خاموش کردن صدا (که روی گوشی یادش می‌ماند) و (اگر صفحه‌ی مرحله‌ها یا شروع داری، یا بازی از صحنه‌ی دیگری شروع می‌شود) «منو» نشان می‌دهد.',
     apply: async (p, s) => {
       const MENU = 'منوی مکث';
       const { width, height } = p.meta;
-      const menuScene = p.scenes.find((x) => x.name === 'Levels') ?? p.scenes.find((x) => x.name === 'Start');
+      // A level select or start screen by its name; otherwise the game's first scene, when it is another (a title).
+      const menuScene = p.scenes.find((x) => x.name === 'Levels') ?? p.scenes.find((x) => x.name === 'Start') ?? (p.startScene !== s ? p.scenes.find((x) => x.id === p.startScene) : undefined);
       const hidden = { fixed: true, visible: false, locked: true, tags: [MENU] };
       const pause = await picture(p, 'btn-pause', 'دکمه‌ی مکث', 90, 90, { x: width - 75, y: 75 }, { fixed: true });
       let project = pause.project;

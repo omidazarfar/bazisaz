@@ -1,7 +1,9 @@
-// Night Survivors: a Vampire Survivors–style game made with Bazisaz as it is (no engine changes), to find out what
-// the engine lacks for a medium-sized game (see GAPS.md next to this file). It writes the game the way an agent
-// would: as one project file, from the library pictures in art.json (stored with `scripts/game.mjs picture`),
-// then adds the ready-made pause menu with `scripts/game.mjs part`.
+// Night Survivors: a Vampire Survivors–style game made with Bazisaz, to find out what the engine lacks for a
+// medium-sized game. The first version (build-v1.mjs) was made with the engine as it was on 2026-11-29 and its gaps
+// are in GAPS.md; this one is the same game made again once those gaps were fixed: formulas, values by number,
+// timers from values, behavior settings changed by rules, a screen over the game, rules in groups.
+// It writes the game the way an agent would: one project file, from the library pictures in art.json (stored with
+// `scripts/game.mjs picture`), then adds the ready-made pause menu with `scripts/game.mjs part`.
 //   node examples/night-survivors/build.mjs      → examples/night-survivors.json
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -42,70 +44,62 @@ const button = (id, x, y, w, h, words, color, tag, size = 44) => [
 ];
 
 // ── The game's values ─────────────────────────────────────────────────────────────────────────
-// The ten upgrades, in the order of the lists upName / upDesc / upLvl (1 to 10).
+// The ten upgrades: their levels are the values lvl.1 to lvl.10, looked up by number as lvl[pick].
 const UPGRADES = [
-  ['wand', 'Magic Wand', 'Bolts fly at the nearest enemy'],
-  ['ring', 'Knife Ring', 'Knives fly out all around'],
-  ['aura', 'Garlic Aura', 'Hurts enemies close to you'],
-  ['orbit', 'Holy Stars', 'Stars circle around you'],
-  ['bolt', 'Lightning', 'Strikes random enemies'],
-  ['speed', 'Swift Boots', 'Move faster'],
-  ['vital', 'Big Heart', '+20 max health, heals 20'],
-  ['magnet', 'Magnet', 'Pick up gems from further'],
-  ['might', 'Might', '+10% damage'],
-  ['haste', 'Haste', 'Weapons fire 8% more often'],
+  ['Magic Wand', 'Bolts fly at the nearest enemy'],
+  ['Knife Ring', 'Knives fly out all around'],
+  ['Garlic Aura', 'Hurts enemies close to you'],
+  ['Holy Stars', 'Stars circle around you'],
+  ['Lightning', 'Strikes random enemies'],
+  ['Swift Boots', 'Move faster'],
+  ['Big Heart', '+20 max health, heals 20'],
+  ['Magnet', 'Pick up gems from further'],
+  ['Might', '+10% damage'],
+  ['Haste', 'Weapons fire 8% more often'],
 ];
-const up = (k) => `up.${UPGRADES[k - 1][0]}`;
+const [WAND, RING, AURA, ORBIT, BOLT, SPEED, VITAL, MAGNET] = [1, 2, 3, 4, 5, 6, 7, 8];
 const num = (name, initial = 0, saved = false) => ({ name, initial, saved });
 const variables = [
-  ...['time', 'kills', 'level', 'xp', 'xpNeed', 'xpPct', 'hp', 'maxHp', 'hpPct', 'runGold', 'bank', 'picking', 'pick', 'oldSpeed', 'alive', 'roll',
-    'card1', 'card2', 'card3', 'l1', 'l2', 'l3', 'c1Next', 'c2Next', 'c3Next', 'bad', 'rerolls', 'bossAlive', 'bossHp', 'bossMax', 'bossHpPct',
-    'might', 'haste', 'greed', 'char'].map((v) => num(v, v === 'char' ? 1 : 0)),
-  ...UPGRADES.map(([key]) => num(`up.${key}`)),
-  ...['wand', 'ring', 'aura', 'orbit', 'bolt'].map((w) => num(`dmg.${w}`)),
-  ...['wand', 'ring', 'bolt'].flatMap((w) => [num(`cd.${w}`, 1), num(`t.${w}`)]),
+  // A run's values start from these each run (resetVariables).
+  ...['time', 'kills', 'xp', 'hp', 'maxHp', 'runGold', 'bank', 'pick', 'k', 'card1', 'card2', 'card3', 'c1Next', 'c2Next', 'c3Next', 'bossAlive', 'bossHp', 'might', 'haste'].map((v) => num(v)),
+  num('level', 1), num('xpNeed', 4), num('bossMax', 1), num('cap', 320),
+  ...UPGRADES.map((_, i) => num(`lvl.${i + 1}`)),
   // Kept on the device between runs.
-  num('gold', 0, true), num('owned2', 0, true), num('best.time', 0, true),
+  num('char', 1, true), num('gold', 0, true), num('owned2', 0, true), num('best.time', 0, true),
   ...['might', 'vital', 'greed'].flatMap((s) => [num(`shop.${s}`, 0, true), num(`price.${s}`, 30)]),
 ];
 const textVariables = ['c1Name', 'c2Name', 'c3Name', 'c1Desc', 'c2Desc', 'c3Desc'].map((name) => ({ name, initial: '', saved: false }));
 const lists = [
-  { name: 'upName', kind: 'text', initial: UPGRADES.map((u) => u[1]) },
-  { name: 'upDesc', kind: 'text', initial: UPGRADES.map((u) => u[2]) },
-  { name: 'upLvl', kind: 'number', initial: UPGRADES.map(() => 0) },
+  { name: 'upName', kind: 'text', initial: UPGRADES.map((u) => u[0]) },
+  { name: 'upDesc', kind: 'text', initial: UPGRADES.map((u) => u[1]) },
+  { name: 'pool', kind: 'number', initial: [] },
 ];
+const F = (formula) => ({ formula });
+/** Damage of a weapon: its own numbers, times Might. */
+const DMG = (base, per, level) => F(`(${base} + ${per} * lvl.${level}) * might`);
 
-// ── Prefabs: players (one per character and speed level), enemies, gems, shots ──────────────────
-const SPEEDS = [250, 285, 320, 355, 390, 425];
+// ── Prefabs: a hero for each character, enemies, bosses, a gem, shots ─────────────────────────────
 const CHARS = [null, 'knight', 'cat'];
-const players = [];
-for (const c of [1, 2]) {
-  for (let s = 0; s < SPEEDS.length; s++) {
-    players.push(obj(`pl-c${c}-s${s}`, 0, 0, 80, 88, hero(CHARS[c]), {
-      name: `Hero ${c} speed ${s}`,
-      tags: ['player', `pc${c}s${s}`],
-      behaviors: [{ type: 'steer', speed: SPEEDS[s], control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false }, { type: 'camera', lock: 'free', smooth: 0.12 }],
-      hitboxInset: 14,
-      values: { hit: 0 },
-    }));
-  }
-}
+const players = [1, 2].map((c) => obj(`pl-c${c}`, 0, 0, 80, 88, hero(CHARS[c]), {
+  name: `Hero ${c}`, tags: ['player'], hitboxInset: 14,
+  behaviors: [{ type: 'steer', speed: 250, control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false }, { type: 'camera', lock: 'free', smooth: 0.12 }],
+}));
 const ENEMIES = {
   bat: { pic: 'bat', w: 72, h: 38, hp: 4, speed: 120 },
   slime: { pic: 'slime', w: 66, h: 48, hp: 10, speed: 85 },
   skel: { pic: 'skeleton', w: 70, h: 70, hp: 26, speed: 105 },
   ghost: { pic: 'ghost', w: 64, h: 70, hp: 15, speed: 150 },
 };
+// A crowd that spreads around the hero rather than heaping up.
 const enemyPrefabs = Object.entries(ENEMIES).map(([key, e]) => obj(`en-${key}`, 0, 0, e.w, e.h, img(e.pic), {
   name: key, tags: ['enemy'], values: { hp: e.hp }, hitboxInset: 6,
-  behaviors: [{ type: 'chase', targetTag: 'player', speed: e.speed }],
+  behaviors: [{ type: 'chase', targetTag: 'player', speed: e.speed, spread: 46 }],
 }));
 const bosses = [
   obj('boss1', 0, 0, 190, 122, img('ufo'), { name: 'Boss 1', tags: ['enemy', 'boss'], values: { hp: 900 }, behaviors: [{ type: 'chase', targetTag: 'player', speed: 85 }], glow: '#ff5252' }),
   obj('boss2', 0, 0, 200, 200, img('spikeball'), { name: 'Boss 2', tags: ['enemy', 'boss'], values: { hp: 2500 }, behaviors: [{ type: 'chase', targetTag: 'player', speed: 95 }, { type: 'rotate', speed: 90 }], glow: '#ff5252' }),
 ];
-// A gem for each magnet level: the range it flies to the player from is a setting, not something a rule can change.
-const gems = [0, 1, 2, 3, 4, 5].map((m) => obj(`gem-m${m}`, 0, 0, 30, 30, img('gem'), { name: `Gem magnet ${m}`, tags: ['gem'], behaviors: [{ type: 'chase', targetTag: 'player', speed: 560, range: 150 + 60 * m }] }));
+const gem = obj('gem', 0, 0, 30, 30, img('gem'), { name: 'Gem', tags: ['gem'], behaviors: [{ type: 'chase', targetTag: 'player', speed: 560, range: 150 }] });
 const shots = [
   obj('wshot', 0, 0, 22, 22, { kind: 'ellipse', color: '#80d8ff', shade: true }, { tags: ['wshot'], glow: '#80d8ff', behaviors: [{ type: 'lifetime', seconds: 1.6 }] }),
   obj('knife', 0, 0, 42, 18, img('bullet'), { tags: ['kshot'], behaviors: [{ type: 'lifetime', seconds: 0.9 }] }),
@@ -124,210 +118,164 @@ for (let i = 0; i < 90; i++) {
   playObjects.push(obj(`decor${i}`, Math.round(rnd() * (W - 200)), Math.round(rnd() * (W - 200)), w, h, img(pic), { name: 'scenery', opacity: 0.8 }));
 }
 playObjects.push(obj('home', W / 2 - 5, W / 2 - 5, 10, 10, { kind: 'rect', color: '#000000' }, { opacity: 0, name: 'start point' }));
-// Where enemies come from: eight points on a ring around the player, just off the screen.
-for (let i = 0; i < 8; i++) {
-  const a = (i * Math.PI) / 4 + Math.PI / 8;
-  playObjects.push(obj(`sp${i}`, 0, 0, 10, 10, { kind: 'rect', color: '#000000' }, { name: 'enemy gate', opacity: 0, tags: ['spawnpt'], behaviors: [{ type: 'attach', targetTag: 'player', offsetX: Math.round(35 + 780 * Math.cos(a)), offsetY: Math.round(39 + 780 * Math.sin(a)) }] }));
-}
-// The aura: one object for each level (a size cannot be changed around the middle of what it is stuck to).
-for (let l = 1; l <= 5; l++) {
-  const d = 200 + 45 * l;
-  playObjects.push(obj(`aura${l}`, 0, 0, d, d, { kind: 'ellipse', color: '#b388ff' }, { name: `aura ${l}`, tags: ['aura'], visible: false, opacity: 0.22, behaviors: [{ type: 'attach', targetTag: 'player', offsetX: 40 - d / 2, offsetY: 44 - d / 2 }] }));
-}
-// Holy stars: a turning pivot on the player, the stars stuck to it at a distance, turning with it.
+// The aura: one object, grown with its level (its place on the hero follows its size).
+playObjects.push(obj('aura', 0, 0, 245, 245, { kind: 'ellipse', color: '#b388ff' }, { name: 'aura', tags: ['aura'], visible: false, opacity: 0.22, behaviors: [{ type: 'attach', targetTag: 'player', offsetX: -82, offsetY: -78 }] }));
+// Holy stars: a turning pivot on the hero, the stars stuck to it at a distance, turning with it.
 playObjects.push(obj('pivot', 0, 0, 20, 20, { kind: 'rect', color: '#000000' }, { name: 'star pivot', opacity: 0, tags: ['pivot'], behaviors: [{ type: 'attach', targetTag: 'player', offsetX: 30, offsetY: 34 }, { type: 'rotate', speed: 220 }] }));
 for (let i = 0; i < 4; i++) {
   const a = (i * Math.PI) / 2;
   playObjects.push(obj(`blade${i + 1}`, 0, 0, 56, 56, img('star'), { name: `star ${i + 1}`, tags: ['blade'], visible: false, behaviors: [{ type: 'attach', targetTag: 'pivot', offsetX: Math.round(170 * Math.cos(a) - 18), offsetY: Math.round(170 * Math.sin(a) - 18), followAngle: true }] }));
 }
-// The HUD.
+// The HUD: bars full at a value.
 playObjects.push(
-  obj('xpbar', 0, 0, 720, 22, { kind: 'bar', variable: 'xpPct', max: 100, color: '#4fc3f7', back: '#0d1b2a' }, { fixed: true }),
-  obj('hpbar', 24, 40, 250, 24, { kind: 'bar', variable: 'hpPct', max: 100, color: '#ef5350', back: '#3e1010' }, { fixed: true }),
+  obj('xpbar', 0, 0, 720, 22, { kind: 'bar', variable: 'xp', max: 5, maxVariable: 'xpNeed', color: '#4fc3f7', back: '#0d1b2a' }, { fixed: true }),
+  obj('hpbar', 24, 40, 250, 24, { kind: 'bar', variable: 'hp', max: 100, maxVariable: 'maxHp', color: '#ef5350', back: '#3e1010' }, { fixed: true }),
   text('lvtext', 24, 72, 'Lv {level}', 34, { align: 'left' }),
   text('clock', 360, 36, '{time:time}', 50),
   text('killtext', 575, 30, 'Kills {kills}', 30, { align: 'right' }),
   text('goldtext', 575, 68, 'Gold {runGold:int}', 30, { align: 'right', color: '#ffd54a' }),
-  obj('bossbar', 110, 140, 500, 26, { kind: 'bar', variable: 'bossHpPct', max: 100, color: '#ff5252', back: '#2a0d0d' }, { fixed: true, visible: false, tags: ['bossui'] }),
+  obj('bossbar', 110, 140, 500, 26, { kind: 'bar', variable: 'bossHp', max: 1, maxVariable: 'bossMax', color: '#ff5252', back: '#2a0d0d' }, { fixed: true, visible: false, tags: ['bossui'] }),
   text('bosstext', 360, 172, 'BOSS', 30, { color: '#ff8a80', o: { visible: false, tags: ['bossui'] } }),
 );
-// The level-up choice, hidden until a level is reached.
-const lvlui = (o) => ({ ...o, visible: false, tags: [...o.tags, 'lvlui'] });
+// The level-up choice: a screen over the game.
+const onScreen = (o) => ({ ...o, screen: 'levelup' });
 playObjects.push(
-  lvlui(rect('lv-dim', 0, 0, 720, 1280, '#05070f', { o: { fixed: true, opacity: 0.78 } })),
-  lvlui(text('lv-title', 360, 220, 'LEVEL UP!', 76, { color: '#ffd54a' })),
-  lvlui(text('lv-hint', 360, 310, 'Choose one', 34, { color: '#cfd8dc', weight: 'normal' })),
+  onScreen(rect('lv-dim', 0, 0, 720, 1280, '#05070f', { o: { fixed: true, opacity: 0.78 } })),
+  onScreen(text('lv-title', 360, 220, 'LEVEL UP!', 76, { color: '#ffd54a' })),
+  onScreen(text('lv-hint', 360, 310, 'Choose one', 34, { color: '#cfd8dc', weight: 'normal' })),
 );
 for (const c of [1, 2, 3]) {
   const y = 380 + (c - 1) * 250;
   playObjects.push(
-    lvlui(rect(`card${c}-box`, 70, y, 580, 210, '#263055', { radius: 28, outline: '#ffd54a', o: { fixed: true, tags: [`card${c}`], shadow: true } })),
-    lvlui(text(`card${c}-name`, 360, y + 34, `{c${c}Name}`, 46, { o: { tags: [`card${c}`] } })),
-    lvlui(text(`card${c}-lvl`, 360, y + 96, `Level {c${c}Next}`, 32, { color: '#ffd54a', o: { tags: [`card${c}`] } })),
-    lvlui(text(`card${c}-desc`, 360, y + 146, `{c${c}Desc}`, 28, { color: '#cfd8dc', weight: 'normal', o: { tags: [`card${c}`] } })),
+    onScreen(rect(`card${c}-box`, 70, y, 580, 210, '#263055', { radius: 28, outline: '#ffd54a', o: { fixed: true, tags: [`card${c}`], shadow: true } })),
+    onScreen(text(`card${c}-name`, 360, y + 34, `{c${c}Name}`, 46, { o: { tags: [`card${c}`] } })),
+    onScreen(text(`card${c}-lvl`, 360, y + 96, `Level {c${c}Next}`, 32, { color: '#ffd54a', o: { tags: [`card${c}`] } })),
+    onScreen(text(`card${c}-desc`, 360, y + 146, `{c${c}Desc}`, 28, { color: '#cfd8dc', weight: 'normal', o: { tags: [`card${c}`] } })),
   );
 }
 
-// ── The play scene's rules ────────────────────────────────────────────────────────────────────────
-const call = (name, a1) => ({ type: 'call', name, ...(a1 !== undefined ? { a1 } : {}) });
-const hp = (tag, dmgVar) => rule({ type: 'touch', a: T(tag), b: T('enemy') }, [{ type: 'setValue', target: 'second', name: 'hp', op: 'subtract', amount: V(dmgVar) }, { type: 'flash', target: 'second', color: '#ffffff', seconds: 0.08 }]);
-const playRules = [];
-
-// Start of a run: every run value from scratch, the starting weapon of the character, the hero.
-playRules.push(rule({ type: 'start' }, [
-  ...['picking', 'xp', 'kills', 'runGold', 'time', 'bossAlive', 'bad', 'rerolls'].map((v) => set(v, 0)),
-  set('level', 1), set('xpNeed', 5),
-  ...UPGRADES.map(([key]) => set(`up.${key}`, 0)),
-  ...['wand', 'ring', 'bolt'].map((w) => set(`t.${w}`, 0)),
-  set('maxHp', V('shop.vital')), mul('maxHp', 25), add('maxHp', 100), set('hp', V('maxHp')),
-], { sub: [
-  sub(C('char', '==', 1), [set('up.wand', 1), { type: 'spawn', prefab: 'pl-c1-s0', at: ID('home') }]),
-  sub(C('char', '==', 2), [set('up.ring', 1), { type: 'spawn', prefab: 'pl-c2-s0', at: ID('home') }]),
-  sub(null, [call('recompute')]),
-] }));
-
-// Everything that follows from the upgrades: damage, cooldowns, the aura and the stars shown. (No formulas: each
-// value is worked out one step at a time.)
-const formula = (name, from, times, plus, then = []) => [set(name, V(from)), mul(name, times), add(name, plus), ...then];
-playRules.push(rule({ type: 'called', name: 'recompute' }, [
-  set('might', V('up.might')), add('might', V('shop.might')), mul('might', 0.1), add('might', 1),
-  set('haste', V('up.haste')), mul('haste', -0.08), add('haste', 1),
-  ...formula('dmg.wand', 'up.wand', 3, 6, [mul('dmg.wand', V('might'))]),
-  ...formula('dmg.ring', 'up.ring', 2, 4, [mul('dmg.ring', V('might'))]),
-  ...formula('dmg.aura', 'up.aura', 1.5, 2, [mul('dmg.aura', V('might'))]),
-  ...formula('dmg.orbit', 'up.orbit', 3, 5, [mul('dmg.orbit', V('might'))]),
-  ...formula('dmg.bolt', 'up.bolt', 6, 12, [mul('dmg.bolt', V('might'))]),
-  ...formula('cd.wand', 'up.wand', -0.1, 1.0, [mul('cd.wand', V('haste'))]),
-  ...formula('cd.ring', 'up.ring', -0.15, 2.2, [mul('cd.ring', V('haste'))]),
-  ...formula('cd.bolt', 'up.bolt', -0.3, 3.0, [mul('cd.bolt', V('haste'))]),
-  { type: 'hide', target: T('aura') }, { type: 'hide', target: T('blade') },
-], { sub: [
-  ...[1, 2, 3, 4, 5].map((l) => sub(C('up.aura', '==', l), [{ type: 'show', target: ID(`aura${l}`) }])),
-  ...[1, 2, 3, 4].map((b) => sub(C('up.orbit', '>=', b), [{ type: 'show', target: ID(`blade${b}`) }])),
-] }));
-
-// A level: the upgrade chosen goes up; Swift Boots swap the hero for a faster copy (a speed cannot be changed by a rule).
-playRules.push(rule({ type: 'called', name: 'apply', in1: 'pick' }, [], { sub: [
-  ...UPGRADES.map(([key], i) => {
-    const k = i + 1;
-    if (key === 'speed') {
-      return sub(C('pick', '==', k), [set('oldSpeed', V('up.speed')), add('up.speed', 1)], { sub: [1, 2].flatMap((c) => [0, 1, 2, 3, 4].map((s) =>
-        sub(C('char', '==', c), [{ type: 'spawn', prefab: `pl-c${c}-s${s + 1}`, at: T(`pc${c}s${s}`) }, { type: 'destroy', target: T(`pc${c}s${s}`) }], { also: [C('oldSpeed', '==', s)] }))) });
-    }
-    if (key === 'vital') return sub(C('pick', '==', k), [add('up.vital', 1), add('maxHp', 20), add('hp', 20)]);
-    return sub(C('pick', '==', k), [add(`up.${key}`, 1)]);
-  }),
-  sub(null, [call('recompute'), sound('powerup', 50)]),
-] }));
-
-// The choice of three: rolled, then rolled again (a step later, by a message) until they are three different
-// upgrades that are not at level 5. There is no "pick N different from a list", and no loops.
-playRules.push(rule({ type: 'called', name: 'offer' }, [
-  { type: 'listRemove', list: 'upLvl', which: 'all' },
-  ...UPGRADES.map(([key]) => ({ type: 'listAdd', list: 'upLvl', value: V(`up.${key}`), text: '' })),
-  set('rerolls', 0),
-  set('card1', { random: [1, 10] }), set('card2', { random: [1, 10] }), set('card3', { random: [1, 10] }),
-  { type: 'send', name: 'reroll' },
-]));
-const reroll = (c) => [set(`card${c}`, { random: [1, 10] }), set('bad', 1)];
-playRules.push(rule({ type: 'message', name: 'reroll' }, [
-  ...[1, 2, 3].map((c) => ({ type: 'listGet', list: 'upLvl', at: V(`card${c}`), into: `l${c}` })),
-  set('bad', 0), add('rerolls', 1),
-], { sub: [
-  sub(C('l1', '>=', 5), reroll(1)),
-  sub(C('l2', '>=', 5), reroll(2)),
-  sub(C('card2', '==', V('card1')), reroll(2)),
-  sub(C('l3', '>=', 5), reroll(3)),
-  sub(C('card3', '==', V('card1')), reroll(3)),
-  sub(C('card3', '==', V('card2')), reroll(3)),
-  sub(C('bad', '==', 1), [{ type: 'send', name: 'reroll' }], {
-    also: [C('rerolls', '<', 80)],
-    otherwise: [
-      ...[1, 2, 3].flatMap((c) => [
-        { type: 'listGet', list: 'upName', at: V(`card${c}`), into: `c${c}Name` },
-        { type: 'listGet', list: 'upDesc', at: V(`card${c}`), into: `c${c}Desc` },
-        { type: 'listGet', list: 'upLvl', at: V(`card${c}`), into: `c${c}Next` }, add(`c${c}Next`, 1),
-      ]),
-      { type: 'show', target: T('lvlui') }, sound('win', 50), { type: 'pause' },
-    ],
-  }),
-] }));
-for (const c of [1, 2, 3]) {
-  playRules.push(rule(tapTag(`card${c}`), [call('apply', V(`card${c}`)), { type: 'hide', target: T('lvlui') }, set('picking', 0), { type: 'resume' }], { condition: C('picking', '==', 1) }));
-}
-
-// Every tenth of a second: weapons on their own clocks, the level-up, the bars.
-const weapon = (key, fire) => sub(C(`up.${key}`, '>=', 1), [add(`t.${key}`, 0.1)], { sub: [
-  sub(C(`t.${key}`, '>=', V(`cd.${key}`)), [set(`t.${key}`, 0)], { sub: [1, 2, 3, 4, 5].map((l) => sub(C(`up.${key}`, '==', l), fire(l))) }),
-] });
-const WAND_COUNT = [0, 1, 1, 2, 2, 3];
-playRules.push(rule({ type: 'every', seconds: 0.1 }, [], { sub: [
-  weapon('wand', (l) => [{ type: 'shoot', from: T('player'), prefab: 'wshot', pattern: 'aimed', count: WAND_COUNT[l], direction: 0, spread: 20, speed: 760, aimTag: 'enemy' }, sound('laser', 20)]),
-  weapon('ring', (l) => [{ type: 'shoot', from: T('player'), prefab: 'knife', pattern: 'ring', count: 4 + 2 * l, direction: 0, spread: 0, speed: 620, aimTag: '' }]),
-  weapon('bolt', (l) => [...Array.from({ length: l }, () => ({ type: 'spawn', prefab: 'zap', at: T('enemy', { pick: 'random' }) })), sound('boom', 25)]),
-  sub(C('xp', '>=', V('xpNeed')), [set('picking', 1), add('level', 1), sub_('xp', V('xpNeed')), mul('xpNeed', 1.15), add('xpNeed', 2), call('offer')], { also: [C('picking', '==', 0)] }),
-  sub(null, [set('xpPct', V('xp')), mul('xpPct', 100), div('xpPct', V('xpNeed')), set('hpPct', V('hp')), mul('hpPct', 100), div('hpPct', V('maxHp'))]),
-  sub(C('bossAlive', '==', 1), [set('bossHp', { value: 'hp', of: T('boss') }), set('bossHpPct', V('bossHp')), mul('bossHpPct', 100), div('bossHpPct', V('bossMax'))]),
-] }));
-
-// Hurt: no condition can ask "is the player touching an enemy", so a value is set on the player when it overlaps one.
-playRules.push(rule({ type: 'every', seconds: 0.5 }, [
-  { type: 'setValue', target: T('player'), name: 'hit', op: 'set', amount: 0 },
-  { type: 'setValue', target: T('player', { spot: { is: 'on', tag: 'enemy' } }), name: 'hit', op: 'set', amount: 1 },
-], { sub: [sub({ of: T('player'), name: 'hit', op: '==', value: 1 }, [sub_('hp', 4), { type: 'flash', target: T('player'), color: '#ff1744', seconds: 0.15 }, sound('hit', 40)])] }));
-playRules.push(rule({ type: 'variable', name: 'hp', op: '<=', value: 0 }, [call('endRun'), go('over')]));
-
-// The aura: every half second, whatever stands in it.
-playRules.push(rule({ type: 'every', seconds: 0.5 }, [{ type: 'setValue', target: T('enemy', { spot: { is: 'on', tag: 'aura' } }), name: 'hp', op: 'subtract', amount: V('dmg.aura') }], { condition: C('up.aura', '>=', 1) }));
-
-// Hits.
-playRules.push(
-  rule({ type: 'touch', a: T('wshot'), b: T('enemy') }, [{ type: 'setValue', target: 'second', name: 'hp', op: 'subtract', amount: V('dmg.wand') }, { type: 'destroy', target: 'first' }, { type: 'flash', target: 'second', color: '#ffffff', seconds: 0.08 }]),
-  hp('kshot', 'dmg.ring'), hp('zap', 'dmg.bolt'), hp('blade', 'dmg.orbit'),
+// "Give up", added to the ready-made pause menu (its group): ends the run, keeping the gold found.
+const menuPart = { fixed: true, visible: false, locked: true, tags: ['منوی مکث', 'giveup'] };
+playObjects.push(
+  rect('giveup-box', 210, 925, 300, 70, '#8e2424', { radius: 22, outline: '#ffffff', o: menuPart }),
+  text('giveup-word', 360, 940, 'Give up', 34, { o: { ...menuPart } }),
 );
 
-// Deaths: bosses first (the general rule takes the object away).
-playRules.push(rule({ type: 'value', target: T('boss'), name: 'hp', op: '<=', value: 0 }, [set('bossAlive', 0), { type: 'hide', target: T('bossui') }, add('runGold', 50), { type: 'shake', strength: 20 }, sound('win')], { sub: [
-  sub(C('time', '>=', 600), [call('endRun'), go('win')]),
-] }));
-playRules.push(rule({ type: 'value', target: T('enemy'), name: 'hp', op: '<=', value: 0 }, [add('kills', 1), add('runGold', { random: [0, 1] }), { type: 'burst', target: 'first', color: '#b2ff59', count: 6 }], { sub: [
-  ...[0, 1, 2, 3, 4, 5].map((m) => sub(C('up.magnet', '==', m), [{ type: 'spawn', prefab: `gem-m${m}`, at: 'first' }])),
-  sub(null, [{ type: 'destroy', target: 'first' }]),
-] }));
-playRules.push(rule({ type: 'touch', a: T('player'), b: T('gem') }, [add('xp', 1), { type: 'destroy', target: 'second' }, sound('coin', 15)]));
+// ── The play scene's rules, in groups ───────────────────────────────────────────────────────────
+const call = (name, a1) => ({ type: 'call', name, ...(a1 !== undefined ? { a1 } : {}) });
+const hit = (tag, damage, then = []) => ({ type: 'touch', a: T(tag), b: T('enemy') });
+const hurtEnemy = (amount) => [{ type: 'setValue', target: 'second', name: 'hp', op: 'subtract', amount }, { type: 'flash', target: 'second', color: '#ffffff', seconds: 0.08 }];
+const G = (group, r, note) => ({ ...r, group, ...(note ? { note } : {}) });
+const playRules = [];
 
-// The clock, the bosses.
-playRules.push(rule({ type: 'every', seconds: 1 }, [add('time', 1)], { sub: [
-  sub(C('time', '==', 300), [{ type: 'spawn', prefab: 'boss1', at: T('spawnpt', { pick: 'random' }) }, set('bossAlive', 1), set('bossMax', 900), { type: 'show', target: T('bossui') }, sound('boom', 80), { type: 'shake', strength: 14 }]),
-  sub(C('time', '==', 600), [{ type: 'spawn', prefab: 'boss2', at: T('spawnpt', { pick: 'random' }) }, set('bossAlive', 1), set('bossMax', 2500), { type: 'show', target: T('bossui') }, sound('boom', 80), { type: 'shake', strength: 20 }]),
-] }));
+// Run.
+playRules.push(
+  G('Run', rule({ type: 'start' }, [
+    { type: 'resetVariables' },
+    set('maxHp', F('100 + 25 * shop.vital')), set('hp', V('maxHp')),
+  ], { sub: [
+    sub(C('char', '==', 1), [set(`lvl.${WAND}`, 1), { type: 'spawn', prefab: 'pl-c1', at: ID('home') }]),
+    sub(C('char', '==', 2), [set(`lvl.${RING}`, 1), { type: 'spawn', prefab: 'pl-c2', at: ID('home') }]),
+    sub(null, [call('recompute')]),
+  ] }), 'A run starts from scratch, with the hero chosen and its weapon'),
+  G('Run', rule({ type: 'every', seconds: 1 }, [add('time', 1)], { sub: [
+    sub(C('time', '==', 300), [{ type: 'spawn', prefab: 'boss1', at: 'offscreen' }, set('bossAlive', 1), set('bossMax', 900), { type: 'show', target: T('bossui') }, sound('boom', 80), { type: 'shake', strength: 14 }]),
+    sub(C('time', '==', 600), [{ type: 'spawn', prefab: 'boss2', at: 'offscreen' }, set('bossAlive', 1), set('bossMax', 2500), { type: 'show', target: T('bossui') }, sound('boom', 80), { type: 'shake', strength: 20 }]),
+  ] }), 'The clock, and a boss at 5:00 and at 10:00'),
+  G('Run', rule({ type: 'every', seconds: 0.5 }, [{ type: 'setVariable', name: 'hp', op: 'subtract', amount: 3 }, { type: 'flash', target: T('player'), color: '#ff1744', seconds: 0.15 }, sound('hit', 40)], {
+    condition: { of: T('player'), touching: 'enemy', name: '', op: '==', value: 1 },
+  }), 'Hurt while an enemy touches the hero'),
+  G('Run', rule({ type: 'variable', name: 'hp', op: '<=', value: 0 }, [call('endRun'), go('over')])),
+  G('Run', rule(tapTag('giveup'), [{ type: 'resume' }, call('endRun'), go('over')]), 'Give up, from the pause menu: the run ends, the gold found is kept'),
+  G('Run', rule({ type: 'called', name: 'endRun' }, [
+    set('bank', F('runGold * (1 + 0.25 * shop.greed)')), add('gold', V('bank')),
+    { type: 'setVariable', name: 'best.time', op: 'max', amount: V('time') },
+  ]), 'The gold found, times Greed, is kept for the shop'),
+);
 
-// Waves: how many of each enemy come per second, minute by minute; a fraction is a chance each half second.
+// Weapons: each fires on its own clock, which Haste shortens.
+playRules.push(
+  G('Weapons', rule({ type: 'every', seconds: F(`(1.0 - 0.1 * lvl.${WAND}) * haste`) }, [
+    { type: 'shoot', from: T('player'), prefab: 'wshot', pattern: 'aimed', count: F(`floor((lvl.${WAND} + 1) / 2)`), direction: 0, spread: 20, speed: 760, aimTag: 'enemy' }, sound('laser', 20),
+  ], { condition: C(`lvl.${WAND}`, '>=', 1) }), 'Magic Wand'),
+  G('Weapons', rule({ type: 'every', seconds: F(`(2.2 - 0.15 * lvl.${RING}) * haste`) }, [
+    { type: 'shoot', from: T('player'), prefab: 'knife', pattern: 'ring', count: F(`4 + 2 * lvl.${RING}`), direction: 0, spread: 0, speed: 620, aimTag: '' },
+  ], { condition: C(`lvl.${RING}`, '>=', 1) }), 'Knife Ring'),
+  G('Weapons', rule({ type: 'every', seconds: F(`(3.0 - 0.3 * lvl.${BOLT}) * haste`) }, [
+    { type: 'spawn', prefab: 'zap', at: T('enemy', { pick: 'random' }), count: V(`lvl.${BOLT}`) }, sound('boom', 25),
+  ], { condition: C(`lvl.${BOLT}`, '>=', 1) }), 'Lightning'),
+  G('Weapons', rule({ type: 'every', seconds: 0.5 }, [{ type: 'setValue', target: T('enemy', { spot: { is: 'on', tag: 'aura' } }), name: 'hp', op: 'subtract', amount: DMG(2, 1.5, AURA) }], { condition: C(`lvl.${AURA}`, '>=', 1) }), 'Garlic Aura'),
+  G('Weapons', rule(hit('wshot'), [...hurtEnemy(DMG(6, 3, WAND)), { type: 'destroy', target: 'first' }])),
+  G('Weapons', rule(hit('kshot'), hurtEnemy(DMG(4, 2, RING)))),
+  G('Weapons', rule(hit('zap'), hurtEnemy(DMG(12, 6, BOLT)))),
+  G('Weapons', rule(hit('blade'), hurtEnemy(DMG(5, 3, ORBIT))), 'Holy Stars'),
+);
+
+// Enemies: waves of each kind, minute by minute, just off the view; deaths; gems.
 const RATES = [ // bat, slime, skel, ghost per second
   [0.8, 0, 0, 0], [1.2, 0.4, 0, 0], [1.5, 0.8, 0, 0], [1.5, 1, 0, 0.4], [2, 1.2, 0.3, 0.6],
   [2, 1.5, 0.6, 0.8], [3, 2, 1, 1], [4, 2.5, 1.5, 1.5], [5, 3, 2, 2], [6, 3, 2.5, 2.5],
 ];
 const KINDS = ['bat', 'slime', 'skel', 'ghost'];
-playRules.push(rule({ type: 'every', seconds: 0.5 }, [set('alive', { count: 'enemy' })], { condition: null, sub: RATES.map((rates, m) => sub(C('time', '>=', m * 60), [], {
-  also: [C('time', '<', m === 9 ? 100000 : (m + 1) * 60), C('alive', '<', 320)],
-  sub: rates.flatMap((r, k) => {
+playRules.push(G('Enemies', rule({ type: 'every', seconds: 0.5 }, [], {
+  condition: { name: 'cap', op: '>', value: { count: 'enemy' } },
+  sub: RATES.map((rates, m) => sub(C('time', '>=', m * 60), rates.flatMap((r, k) => {
+    // So many each half second; a fraction is a chance.
     const per = r * 0.5;
     const whole = Math.floor(per);
     const part = Math.round((per - whole) * 100);
-    const spawn = { type: 'spawn', prefab: `en-${KINDS[k]}`, at: T('spawnpt', { pick: 'random' }) };
-    const subs = [];
-    if (whole > 0) subs.push(sub(null, Array.from({ length: whole }, () => spawn)));
-    if (part > 0) subs.push(sub(null, [set('roll', { random: [1, 100] })], { sub: [sub(C('roll', '<=', part), [spawn])] }));
-    return subs;
-  }),
-})) }));
+    if (r === 0) return [];
+    return [{ type: 'spawn', prefab: `en-${KINDS[k]}`, at: 'offscreen', count: F(part ? `${whole} + (random(1, 100) <= ${part})` : `${whole}`) }];
+  }), { also: [C('time', '<', m === 9 ? 100000 : (m + 1) * 60)] })),
+}), 'Waves, by the minute (at most 320 enemies)'));
+playRules.push(
+  G('Enemies', rule({ type: 'value', target: T('boss'), name: 'hp', op: '<=', value: 0 }, [set('bossAlive', 0), { type: 'hide', target: T('bossui') }, add('runGold', 50), { type: 'shake', strength: 20 }, sound('win')], { sub: [
+    sub(C('time', '>=', 600), [call('endRun'), go('win')]),
+  ] }), 'A boss dies (the last one wins the run)'),
+  G('Enemies', rule({ type: 'value', target: T('enemy'), name: 'hp', op: '<=', value: 0 }, [
+    add('kills', 1), add('runGold', { random: [0, 1] }), { type: 'burst', target: 'first', color: '#b2ff59', count: 6 },
+    { type: 'spawn', prefab: 'gem', at: 'first', limit: 150 },
+    { type: 'setBehavior', target: T('gem'), behavior: 'chase', setting: 'range', op: 'set', amount: F(`150 + 60 * lvl.${MAGNET}`) },
+    { type: 'destroy', target: 'first' },
+  ]), 'An enemy dies: a gem (at most 150 lie about), which Magnet draws from further'),
+  G('Enemies', rule({ type: 'touch', a: T('player'), b: T('gem') }, [add('xp', 1), { type: 'destroy', target: 'second' }, sound('coin', 15)])),
+  G('Enemies', rule({ type: 'every', seconds: 0.2 }, [set('bossHp', { value: 'hp', of: T('boss') })], { condition: C('bossAlive', '==', 1) }), 'The boss bar'),
+);
 
-// The end of a run: the gold it found, times the shop's greed, kept for the shop; the best time.
-playRules.push(rule({ type: 'called', name: 'endRun' }, [
-  set('greed', V('shop.greed')), mul('greed', 0.25), add('greed', 1),
-  set('bank', V('runGold')), mul('bank', V('greed')), add('gold', V('bank')),
-  { type: 'setVariable', name: 'best.time', op: 'max', amount: V('time') },
-]));
+// Level up: three different upgrades not at level 5, on a screen over the frozen game.
+playRules.push(
+  G('Level up', rule({ type: 'every', seconds: 0.1 }, [add('level', 1), sub_('xp', V('xpNeed')), set('xpNeed', F('xpNeed * 1.15 + 2')), call('offer')], { condition: C('xp', '>=', V('xpNeed')) })),
+  G('Level up', rule({ type: 'called', name: 'offer' }, [
+    { type: 'listRemove', list: 'pool', which: 'all' },
+    { type: 'repeat', times: 10, into: 'k', name: 'consider' },
+    { type: 'listShuffle', list: 'pool' },
+    ...[1, 2, 3].flatMap((c) => [
+      { type: 'listGet', list: 'pool', at: c, into: `card${c}` },
+      { type: 'listGet', list: 'upName', at: V(`card${c}`), into: `c${c}Name` },
+      { type: 'listGet', list: 'upDesc', at: V(`card${c}`), into: `c${c}Desc` },
+      set(`c${c}Next`, F(`lvl[card${c}] + 1`)),
+    ]),
+    { type: 'openScreen', screen: 'levelup', pause: true }, sound('win', 50),
+  ]), 'Every upgrade below level 5 goes in the pool; the pool is shuffled; the first three are offered'),
+  G('Level up', rule({ type: 'called', name: 'consider' }, [], { sub: [sub(C('lvl[k]', '<', 5), [{ type: 'listAdd', list: 'pool', value: V('k'), text: '' }])] })),
+  ...[1, 2, 3].map((c) => G('Level up', rule(tapTag(`card${c}`), [call('apply', V(`card${c}`)), { type: 'closeScreen', screen: 'levelup' }]))),
+  G('Level up', rule({ type: 'called', name: 'apply', in1: 'pick' }, [add('lvl[pick]', 1)], { sub: [
+    sub(C('pick', '==', SPEED), [{ type: 'setBehavior', target: T('player'), behavior: 'steer', setting: 'speed', op: 'set', amount: F(`250 + 35 * lvl.${SPEED}`) }]),
+    sub(C('pick', '==', VITAL), [add('maxHp', 20), add('hp', 20)]),
+    sub(null, [call('recompute'), sound('powerup', 50)]),
+  ] }), 'The upgrade chosen goes up a level'),
+  G('Level up', rule({ type: 'called', name: 'recompute' }, [
+    set('might', F(`1 + 0.1 * (lvl.9 + shop.might)`)),
+    set('haste', F(`1 - 0.08 * lvl.10`)),
+    { type: 'resize', target: ID('aura'), width: F(`200 + 45 * lvl.${AURA}`), height: F(`200 + 45 * lvl.${AURA}`) },
+    { type: 'setBehavior', target: ID('aura'), behavior: 'attach', setting: 'offsetX', op: 'set', amount: F(`40 - (200 + 45 * lvl.${AURA}) / 2`) },
+    { type: 'setBehavior', target: ID('aura'), behavior: 'attach', setting: 'offsetY', op: 'set', amount: F(`44 - (200 + 45 * lvl.${AURA}) / 2`) },
+    { type: 'hide', target: T('blade') },
+  ], { sub: [
+    sub(C(`lvl.${AURA}`, '>=', 1), [{ type: 'show', target: ID('aura') }]),
+    ...[1, 2, 3, 4].map((b) => sub(C(`lvl.${ORBIT}`, '>=', b), [{ type: 'show', target: ID(`blade${b}`) }])),
+  ] }), 'What follows from the levels: Might, Haste, the aura\'s size, the stars shown'),
+);
 
 // ── Title, character choice, end screens, shop ─────────────────────────────────────────────────
 const backdrop = (id) => [rect(`${id}-sky`, 0, 0, 720, 1280, '#101626', { o: { fixed: true } })];
@@ -442,7 +390,7 @@ const project = {
   scenes: [
     titleScene,
     chooseScene,
-    { id: 'play', name: 'Play', width: W, height: W, background: '#16261d', music: 'music:tense', gravity: 0, prefabs: [...players, ...enemyPrefabs, ...bosses, ...gems, ...shots], objects: playObjects, rules: playRules },
+    { id: 'play', name: 'Play', width: W, height: W, background: '#16261d', music: 'music:tense', gravity: 0, prefabs: [...players, ...enemyPrefabs, ...bosses, gem, ...shots], objects: playObjects, rules: playRules },
     endScene('over', 'Game over', 'GAME OVER', '#ff5252'),
     endScene('win', 'You win', 'YOU SURVIVED!', '#b2ff59'),
     { id: 'shop', name: 'Shop', width: 720, height: 1280, background: '#101626', music: 'music:calm', gravity: 0, prefabs: [], objects: shopObjects, rules: shopRules },

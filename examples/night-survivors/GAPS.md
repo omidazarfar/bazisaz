@@ -1,4 +1,4 @@
-# Night Survivors: what Bazisaz lacks for a medium-sized game
+# Night Survivors: what Bazisaz lacked for a medium-sized game, and what was fixed
 
 A Vampire Survivors–style game (10-minute runs, auto-firing weapons, waves of up to 300 enemies, level-ups with a
 choice of three upgrades, gold and a shop kept between runs, two heroes), built on 2026-11-29 with the engine as
@@ -7,6 +7,46 @@ it was (commit d89e504), the way an agent makes a game: one project file written
 added with `scripts/game.mjs part`. No engine change was made. The game is `examples/night-survivors.json`.
 
 Each gap: **wanted** / **did instead** / **cost** / **matters for medium games**.
+
+## After the fixes (2026-11-29, the same day)
+
+The owner asked for every gap to be fixed. Each was built into the engine with its tests, then the game was made
+again with what the engine has now: `build.mjs` is the new game, `build-v1.mjs` the first one (kept to compare).
+
+| | first version | now |
+|---|---|---|
+| Rules (with sub-rules) | 48 (199) | 53 (80) |
+| Actions in rules | 449 | about 210 |
+| Prefabs | 27 | 12 |
+| Values | 66 | 44 |
+| Objects placed | 223 | 213 |
+| Play scene's rules list in the editor | 28 screens, one flat list | 4 groups that fold, with notes and a search |
+| `build.mjs` | 458 lines | ~400 lines |
+
+| Gap | Fixed by | In the new game |
+|---|---|---|
+| 1. Behavior settings | action `setBehavior` («تغییر تنظیم یک رفتار») | Swift Boots set the hero's speed; Magnet sets the gems' range; the aura's place follows its size: 2 hero prefabs instead of 12, 1 gem instead of 6, 1 aura instead of 5 |
+| 2. Fixed numbers in actions | 17 actions take amounts (value or formula), `spawn.count` | shots by level, lightning strikes, damage: no sub-rule per level |
+| 3. No formulas | amounts `{ formula }` | Might, Haste, damage, cooldowns, prices: one action each |
+| 4. Rules editor | rule groups that fold, notes, a search, sub-rules that fold | the play scene's rules in Run, Weapons, Enemies, Level up |
+| 5. Timers | `every`/`eachEvery` take an amount | each weapon has its own "every cooldown" rule; no tenth-of-a-second timers |
+| 6. Pick N different, loops | `listShuffle`, `repeat` | the choice of three: a pool of open upgrades, shuffled, the first three; no rerolls |
+| 7. Values by number | names with numbered parts, `lvl[pick]`; `listSet` | `add lvl[pick] 1` instead of 10 sub-rules |
+| 8. Is touching | condition `touching` | "every 0.5 s, if the hero touches an enemy" |
+| 9. Overlay screens | `screen` on objects, `openScreen`/`closeScreen`, a screen picker in the editor | the level-up choice is the screen `levelup`; the editor shows the game without it |
+| 10. Spawning off the view | `spawn` at `offscreen` | no gates around the hero |
+| 11. Crowds | `chase.spread` | enemies spread round the hero |
+| 12. Bar maximum | bar `maxVariable` | health and XP bars without percentage values |
+| 13. Smaller ones | `random(a, b)` in formulas; `spawn.limit`; the pause menu's "Menu" goes to the first scene | at most 150 gems lie about; the pause menu goes back to the title |
+
+Not changed: a picture chosen by a value was already possible (an image's `frames` with `frameBy`), so it was not
+a gap; the tap ignored in a scene's first 0.3 s only matters to test bots in a slow browser.
+
+What playing the new game showed: with enemies spreading round the hero and coming from just off the view, the
+game is harder than the first version, whose enemies queued behind the hero. The bot that walked a square died
+in under two minutes; it now steers away from the enemies close by and toward gems, as a player would. With that bot the new game was played for 3 minutes twice (10 level-ups each, no errors); the run with "Give up" (a pause-menu button added so a strong hero can end a run) and the shop purchase was still being checked when the session ended.
+
+The 300-enemy measurement (`perf.mjs`) has not been run again on the new version yet.
 
 ## The size of the game
 

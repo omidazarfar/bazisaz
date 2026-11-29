@@ -19,7 +19,8 @@ const result = await page.evaluate(() => {
   for (let i = 0; i < 30; i++) g.advance(1 / 60);
   // Filled up with the weapons put away and a hero who cannot die; then measured with every weapon at level 3.
   const weapons = (level) => {
-    for (const w of ['wand', 'ring', 'aura', 'orbit', 'bolt']) g.setValueOf(`up.${w}`, level);
+    // The five weapons are the upgrades lvl.1 to lvl.5.
+    for (let w = 1; w <= 5; w++) g.setValueOf(`lvl.${w}`, level);
     g.callFunction('recompute', [], {});
   };
   weapons(0);
