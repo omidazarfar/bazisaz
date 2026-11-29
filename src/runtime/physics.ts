@@ -200,6 +200,13 @@ export class Physics<T extends Thing> {
    * the game's objects; new ones are given bodies and the bodies of removed ones are taken away.
    */
   step(things: T[], dt: number, gravity: number): void {
+    // New things have bodies at once, so a rule can set one going in the frame it appears, even a frame too short for a step.
+    for (const t of things) {
+      if (!t.alive || this.ignored.has(t) || this.recs.has(t)) continue;
+      const role = this.roleOf(t);
+      if (role) this.make(t, role);
+      else this.ignored.add(t);
+    }
     this.left += dt;
     // A wobble in the frame time could leave a step a hair short: it is taken now rather than a frame late.
     while (this.left > FIXED_STEP * 0.999) {
