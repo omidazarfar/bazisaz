@@ -1161,7 +1161,8 @@ say so in the log.
   the /api/agent/* relay in server/index.mjs; undo-step words (state.ts stepLabel); the top bar's switch and status
   (App.tsx, editor.css); tests in mcp.smoke and editor.smoke; docs (README, GUIDE-fa).
 - Tested locally: tsc, build, mcp.smoke (all PASS, the live part included), server.smoke, the new editor.smoke
-  section alone (and the phone-width check after it: no sideways scroll). The whole editor.smoke on CI (see below).
+  section alone (and the phone-width check after it: no sideways scroll). CI run 127 on 08c0d8f: all 11 suites
+  PASS (editor.smoke 19 min, mcp.smoke 2 min, stress.smoke too this time). Bots not run: play is unchanged.
 
 ### 2026-11-29 (night, later) — Claude, agent-friendly Phase 2: the MCP server
 
