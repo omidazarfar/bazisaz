@@ -1,5 +1,7 @@
+// Every library picture in the minimal style on one sheet: scripts/look/out/minimal-library.png (a category as
+// the first argument: only it). Run from the engine folder.
 import { createServer } from 'vite';
-import { launch } from './browser.mjs';
+import { launch } from '../browser.mjs';
 const server = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'silent' });
 const { SPRITES } = await server.ssrLoadModule('/src/editor/sprites.ts');
 const { minimalOf } = await server.ssrLoadModule('/src/editor/minimal.ts');
@@ -9,4 +11,4 @@ const cells = SPRITES.filter((s) => process.argv[2] ? s.category === process.arg
 const b = await launch(); const p = await b.newPage(); await p.setViewport({ width: 1100, height: 800 });
 await p.setContent(`<body style="margin:0;background:linear-gradient(#3a1f5a,#c9607a 60%,#ffb48a)">${cells}</body>`);
 await new Promise((r) => setTimeout(r, 500));
-await p.screenshot({ path: '/tmp/sheet.png', fullPage: true }); await b.close();
+await p.screenshot({ path: new URL('./out/minimal-library.png', import.meta.url).pathname, fullPage: true }); await b.close();
