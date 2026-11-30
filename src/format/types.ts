@@ -853,6 +853,12 @@ export interface JumperBehavior {
   buttonTag: string;
   /** Letting go early cuts the jump short, so a quick touch is a hop and a held one a full jump. */
   variable?: boolean;
+  /**
+   * How the jump's arc feels (2026-11-30). "classic" (or left out): one pull all the way. "pro", as in the best
+   * platform games: it hangs for a moment at the top (half the pull near the peak), falls faster than it rose, and
+   * never falls faster than a top speed; a jump is easier to aim and feels lighter and surer.
+   */
+  feel?: 'classic' | 'pro';
 }
 
 /** Moves left and right. */

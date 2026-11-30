@@ -1,3 +1,4 @@
+import { behaviorMessages } from '../blocks/fields';
 import { ruleActions, ruleTree, type Action, type GameObject, type GameProject, type Ref, type Scene, type Target } from '../format/types';
 import { BEHAVIORS } from './labels';
 import { describeRef, triggerSentence } from './sentences';
@@ -118,7 +119,7 @@ export function findIssues(project: GameProject): Issue[] {
       if (w.type === 'touch' && JSON.stringify(w.a) === JSON.stringify(w.b) && w.a.by === 'id') say('قانون برخورد: «اولی» و «دومی» یک شیء هستند، پس هیچ‌وقت رخ نمی‌دهد.', `Rule "${r.id}": its touch has "a" and "b" the same object, so it never happens. Fix: make "b" another object or a group.`, where);
       // A custom behavior's rules (item 3) send messages to the scene too.
       const senders = [...scene.rules, ...(project.customBehaviors ?? []).flatMap((x) => x.rules)];
-      if (w.type === 'message' && !senders.some((x) => ruleActions(x).some((a) => a.type === 'send' && a.name === w.name))) {
+      if (w.type === 'message' && !behaviorMessages(scene).includes(w.name) && !senders.some((x) => ruleActions(x).some((a) => a.type === 'send' && a.name === w.name))) {
         say(`قانون «${title}» منتظر پیامی است که هیچ قانونی در این صحنه آن را نمی‌فرستد. در قانونی کار «فرستادن پیام» را با همین نام بگذار.`, `Rule "${r.id}" waits for the message "${w.name}", which no rule of this scene sends. Fix: add the action {"type": "send", "name": "${w.name}"} to a rule.`, where);
       }
       for (const a of ruleActions(r)) {

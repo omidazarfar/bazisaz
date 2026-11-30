@@ -140,12 +140,17 @@ export const LOOK_OPTIONS: Option[] = [
 
 export const hasPrefabs = ({ scene }: Context) => scene.prefabs.length > 0;
 
+/** The messages behaviors send by themselves (a guard's, as it grows sure or gives up). */
+export const behaviorMessages = (scene: Scene): string[] =>
+  [...scene.objects, ...scene.prefabs].flatMap((o) => o.behaviors.flatMap((b) => (b.type === 'guard' ? [b.alertMessage ?? '', b.lostMessage ?? ''] : []))).filter(Boolean);
+
 export const messageNamesOf = (scene: Scene): string[] => {
   const names = new Set<string>();
   for (const r of scene.rules) {
     if (r.when.type === 'message') names.add(r.when.name);
     for (const a of ruleActions(r)) if (a.type === 'send') names.add(a.name);
   }
+  for (const name of behaviorMessages(scene)) names.add(name);
   return [...names].filter(Boolean);
 };
 

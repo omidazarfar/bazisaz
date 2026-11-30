@@ -988,6 +988,26 @@ look:
 
 ## Current state (keep this up to date)
 
+- Updated 2026-11-30 (night) by Claude (cloud session): the owner said games made with Bazisaz have no depth (the
+  ninja test game's guards saw through walls). Plan agreed: (1) pro movement, (2) ready enemy "brains", (4) the
+  ninja game as a vertical slice to playtest on his phone. Built:
+  - **Pro jump**: JumperBehavior `feel?: 'classic' | 'pro'` (Game.ts `proJump`, `pullOf`: half the pull near the
+    top of the arc, 1.55× falling, fall speed capped at 2300). New jumpers default to `feel: 'pro'`; old games keep
+    the classic arc. Editor field «حس پرش».
+  - **Guard behavior** `guard` (src/blocks/behaviors/guard.ts, mind on `Entity.guard`): patrol x / y / still (with
+    `turns`), a vision cone (`range`, `angle`) cut by walls of `wallTag` (rays; `Game.blocksView` for sight), senses
+    all round very near, suspicion (`notice` s, faster when near), alert → chase (findPath round the walls) → search
+    `searchSeconds` at the last seen point → return to post; gives up when stuck; `alertMessage` / `lostMessage`
+    (sent like rule messages; issues.ts and `messageNamesOf` count them as sent), `callRadius` (others become sure
+    too), `chaseSpeed: 0` = a lookout that never moves. Cones drawn on the ground (Game.drawSightCones), colour by
+    mood. In a game with gravity it only walks. `Game.findPath`, `blocksView`, `bodyOf` are public now.
+  - Smoke **Lab 45** (pro jump vs classic; guard: wall hides, glimpse → suspicious → sure + message, lose → search →
+    give up + message → home). GUIDE-fa «نگهبان آماده و پرش حرفه‌ای».
+  - The slice: the ninja agent's game (exam folder, not in the repo) with every guard and lantern post turned into
+    `guard`, the old "near" sight rules removed, alarm/calm rules, darker night = shorter sight, scene `cell: 80`.
+    Sent to the owner as one html to play on the phone; **waiting for his playtest notes**.
+  - Not done yet (proposed): chaser / shooter / boss brains, automatic hit feedback.
+
 - Updated 2026-11-30 (evening) by Claude (cloud session): the owner said the graphics look 12 years old and wants
   them modern; three style samples were shown (minimal and lit / neon / soft cartoon, mock-ups in SVG), he chose
   **minimal**. Built: a per-game look `meta.style` ('classic' default | 'minimal'):
@@ -1220,6 +1240,11 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-30 (night) — Claude (cloud session), depth: pro jump and the guard (owner: "شروع")
+
+- See Current state. Tested: tsc, build, catalogue, smoke Lab 45 alone, then the full `npm test` (see the commit /
+  CI run). Known local-only timing failures in smoke as before (tapped button, floating words, day/night, timers).
 
 ### 2026-11-30 (evening) — Claude (cloud session), the minimal style (owner: "اوکی مینیمال")
 

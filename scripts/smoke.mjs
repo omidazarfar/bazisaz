@@ -3724,6 +3724,78 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   check('Lab 44: no errors in the page', seen.every(({ errors }) => errors.length === 0), s);
 }
 
+// ── 13g10. Lab 45: depth for games — the pro jump, and the guard's mind (2026-11-30) ──
+{
+  const thing = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 60, height: 60, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const shell = (scene) => ({
+    formatVersion: 3,
+    meta: { name: 'Lab45', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortyfive', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {}, variables: [], textVariables: [], lists: [], startScene: 's',
+    scenes: [{ id: 's', name: 's', width: 720, height: 1280, background: null, music: null, prefabs: [], rules: [], ...scene }],
+  });
+  // The jump: two falling from rest, one with the pro feel.
+  const jumper = (feel) => [{ type: 'jumper', jumpSpeed: 1100, maxJumps: 1, on: 'tap', buttonTag: '', variable: true, feel }, { type: 'body', gravity: true, solidTag: '', bounce: 0, edges: 'none', oneWay: false }];
+  let { page, errors } = await openPage(browser, url, { project: shell({ height: 20000, gravity: 2400, objects: [thing('pro', 100, 100, { behaviors: jumper('pro') }), thing('classic', 400, 100, { behaviors: jumper('classic') })] }) });
+  await loaded(page);
+  const jump = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    const of = (id) => g.entities.find((e) => e.def.id === id);
+    for (const e of [of('pro'), of('classic')]) { e.vy = 0; e.y = 100; }
+    for (let i = 0; i < 3; i++) g.advance(1 / 60);
+    const early = { pro: of('pro').y - 100, classic: of('classic').y - 100 };
+    for (let i = 0; i < 120; i++) g.advance(1 / 60);
+    return { early, fast: { pro: of('pro').vy, classic: of('classic').vy } };
+  });
+  let s = JSON.stringify(jump);
+  check('the pro jump hangs at the top of its arc: from rest it drops slower than the classic jump', jump.early.pro < jump.early.classic, s);
+  check('the pro jump falls fast but no faster than its cap; the classic one keeps speeding up', jump.fast.pro <= 2300 && jump.fast.pro > 2000 && jump.fast.classic > 2300, s);
+  check('Lab 45 (jump): no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+
+  // The guard: looks right; a wall between it and the player hides the player.
+  const guard = { type: 'guard', targetTag: 'p', wallTag: 'wall', range: 420, angle: 70, patrol: 'still', speed: 100, look: 0, notice: 0.3, chaseSpeed: 300, searchSeconds: 1, alertMessage: 'spotted', lostMessage: 'lost' };
+  ({ page, errors } = await openPage(browser, url, { project: shell({ gravity: 0, cell: 40, objects: [
+    thing('guard', 100, 600, { behaviors: [guard] }),
+    thing('wall', 240, 520, { width: 40, height: 240, tags: ['wall'], visual: { kind: 'rect', color: '#111111' } }),
+    thing('player', 400, 600, { tags: ['p'] }),
+  ] }) }));
+  await loaded(page);
+  const mind = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    const of = (id) => g.entities.find((e) => e.def.id === id);
+    // Every message as it arrives (one call to advance can be more than one step).
+    const heard = [];
+    let inbox = g.inbox;
+    Object.defineProperty(g, 'inbox', { get: () => inbox, set: (v) => { inbox = v; heard.push(...v.map((m) => m.name)); } });
+    const run = (seconds) => { for (let i = 0; i < seconds * 60; i++) g.advance(1 / 60); };
+    run(1);
+    const hidden = { mood: of('guard').guard.mood, suspicion: of('guard').guard.suspicion, cone: Math.max(...of('guard').guard.cone.filter((_, i) => i % 2 === 0)) };
+    // The wall taken away: the player is in plain sight.
+    of('wall').visible = false;
+    run(0.05);
+    const glimpsed = of('guard').guard.mood;
+    run(1);
+    const sure = of('guard').guard.mood;
+    // Back into hiding behind the wall, and far off: it goes to where it saw them, searches, and gives up.
+    of('wall').visible = true;
+    of('player').x = 600; of('player').y = 1150;
+    const moods = [];
+    for (let i = 0; i < 12 * 60; i++) { run(1 / 60); const m = of('guard').guard.mood; if (moods.at(-1) !== m) moods.push(m); }
+    const home = Math.hypot(of('guard').x - 100, of('guard').y - 600);
+    return { hidden, glimpsed, sure, moods, home, heard };
+  });
+  s = JSON.stringify(mind);
+  check('a guard does not see through a wall, and its cone of sight stops at the wall', mind.hidden.mood === 'patrol' && mind.hidden.suspicion === 0 && mind.hidden.cone < 260, s);
+  check('a glimpse makes a guard suspicious; seeing on makes it sure, and it sends its message', mind.glimpsed === 'suspicious' && mind.sure === 'alert' && mind.heard.includes('spotted'), s);
+  check('a guard that loses sight goes to where it last saw them, searches, gives up (sending its message) and goes back to its post', mind.moods.join() === 'alert,search,return,patrol' && mind.heard.includes('lost') && mind.home < 6, s);
+  check('Lab 45 (guard): no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

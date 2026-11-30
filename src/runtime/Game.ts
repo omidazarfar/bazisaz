@@ -278,6 +278,8 @@ export interface Entity extends Box {
   /** The way around walls a chaser is following, as points to pass in turn, and when it next looks again. */
   path: Point[];
   pathIn: number;
+  /** A guard's state of mind (the guard behavior). */
+  guard?: import('../blocks/behaviors/guard').GuardMind;
   /** A chaser that needs to see: where it last saw its target, and when. */
   lastSeen?: { x: number; y: number; at: number; arrivedAt?: number } | null;
   /** Seconds until the particles behavior lets out its next particle. */
@@ -521,6 +523,13 @@ const SNAP = 10;
 /** More pieces than this in one burst adds nothing to see and costs frames on a slow phone. */
 const MAX_BURST = 60;
 
+/** The "pro" jump (JumperBehavior.feel): slower than this up or down near the top, the pull is halved... */
+const PRO_HANG_SPEED = 150;
+/** ...falling, it is this much stronger... */
+const PRO_FALL_PULL = 1.55;
+/** ...and it never falls faster than this. */
+const PRO_FALL_TOP = 2300;
+
 /** An object's place in the drawing order: its z, and a screen over the game in front of everything else. */
 export const drawingZ = (def: GameObject): number => (def.z ?? 0) + (def.screen ? 100000 : 0);
 /** Objects in drawing order: by z, and in the order of the list where z is the same. */
@@ -755,6 +764,8 @@ export class Game {
   drops: { item: string; at: Point }[] = [];
   /** Health bars over objects, made anew with each scene's world. */
   private healthBars: Graphics | null = null;
+  /** The guards' cones of sight (the guard behavior), drawn each frame. */
+  private sightCones: Graphics | null = null;
   /** Set by going through a door: in the next scene, the objects of group `bring` appear at the first object of group `at`. */
   arrival: { at: string; bring: string } | null = null;
 
@@ -906,6 +917,7 @@ export class Game {
     let t = profile ? performance.now() : 0;
     if (this.physics) this.drawPhysics();
     this.drawHealthBars();
+    this.drawSightCones();
     if (profile) t = this.lap('frame: joints and health bars', t);
     this.skyView?.update(this.camera, this.z, this.scene.height, this.paused ? 0 : total);
     this.weather.update(this.paused ? 0 : total, this.camera, this.z);
@@ -1502,6 +1514,10 @@ export class Game {
     this.placeOnScreen(this.entities);
     this.healthBars = new Graphics();
     this.world.addChild(this.healthBars);
+    // Guards' cones of sight, on the ground: over the floor and walls (what does nothing), under every one that acts.
+    this.sightCones = new Graphics();
+    const actors = this.entities.filter((e) => e.def.behaviors.length > 0 && e.view.parent === this.world).map((e) => this.world.getChildIndex(e.view));
+    this.world.addChildAt(this.sightCones, actors.length ? Math.min(...actors) : this.world.children.length);
     // Coming through a door: whoever came is put at the door they arrive by, standing on its bottom edge.
     const arrival = this.arrival;
     this.arrival = null;
@@ -2391,6 +2407,22 @@ export class Game {
   }
 
   /** Small health bars over the objects that show one, drawn in the world above everything in it. */
+  /** Each guard's cone of sight, its colour telling its mood: calm, wary, sure, searching. */
+  private drawSightCones(): void {
+    const g = this.sightCones;
+    if (!g) return;
+    g.clear();
+    if (this.mode.kind !== 'play') return;
+    const colours = { patrol: ['#fff4dc', 0.1], return: ['#fff4dc', 0.08], suspicious: ['#ffd166', 0.24], search: ['#ffd166', 0.2], alert: ['#ff5a6e', 0.3] } as const;
+    for (const e of this.entities) {
+      const mind = e.guard;
+      if (!e.alive || !mind || mind.cone.length < 6) continue;
+      const [colour, alpha] = colours[mind.mood];
+      // Bolder as it grows sure.
+      g.poly(mind.cone).fill({ color: colour, alpha: alpha + mind.suspicion * 0.12 });
+    }
+  }
+
   private drawHealthBars(): void {
     const g = this.healthBars;
     if (!g || g.destroyed) return;
@@ -2894,8 +2926,23 @@ export class Game {
     this.contacts.stale();
   }
 
-  private bodyOf(e: Entity): BodyBehavior | undefined {
+  bodyOf(e: Entity): BodyBehavior | undefined {
     return e.def.behaviors.find((b): b is BodyBehavior => b.type === 'body');
+  }
+
+  /** Whether an object jumps with the "pro" feel (JumperBehavior.feel). */
+  private proJump(e: Entity): boolean {
+    return e.def.behaviors.some((b) => b.type === 'jumper' && (b as JumperBehavior).feel === 'pro');
+  }
+
+  /**
+   * The scene's pull on an object this step. With the "pro" jump: half near the top of a jump (a moment of hang time,
+   * to aim), more when falling (a fall surer and quicker than the rise), as in the best platform games.
+   */
+  private pullOf(e: Entity): number {
+    if (!this.proJump(e) || e.grounded) return this.gravity;
+    if (Math.abs(e.vy) < PRO_HANG_SPEED) return this.gravity * 0.5;
+    return e.vy > 0 ? this.gravity * PRO_FALL_PULL : this.gravity;
   }
 
   /** Moves an object with a body one step, stopping it at objects of its solid group and, if asked, at the world's edges. */
@@ -2909,7 +2956,10 @@ export class Game {
     e.against = null;
     const wasGrounded = e.grounded;
     e.wallSide = 0;
-    if (body.gravity) e.vy += this.gravity * dt;
+    if (body.gravity) {
+      e.vy += this.pullOf(e) * dt;
+      if (this.proJump(e)) e.vy = Math.min(e.vy, PRO_FALL_TOP);
+    }
     const fallSpeed = e.vy;
     // Friction slows what is not being steered: on the ground when it has weight, all the time when seen from above.
     if (body.friction && body.friction > 0 && !steered && (!body.gravity || wasGrounded)) {
@@ -3737,7 +3787,7 @@ export class Game {
     const jumper = e.def.behaviors.find((b): b is JumperBehavior => b.type === 'jumper');
     const walker = e.def.behaviors.find((b): b is WalkerBehavior => b.type === 'walker');
     // The scene's pull this step, taken back by moves that float (a dash, hanging on a ladder).
-    const pull = body.gravity ? this.gravity * dt : 0;
+    const pull = body.gravity ? this.pullOf(e) * dt : 0;
     if (e.kick && e.kick.left > 0) {
       e.vx = e.kick.vx;
       e.kick.left -= dt;
@@ -4402,7 +4452,7 @@ export class Game {
   }
 
   /** Whether anything of a group (other than the two looking at each other) lies across the straight line between two points. */
-  private blocksView(from: Point, to: Point, tag: string, ...except: Entity[]): boolean {
+  blocksView(from: Point, to: Point, tag: string, ...except: Entity[]): boolean {
     return this.entities.some((w) => {
       if (!w.alive || !w.visible || except.includes(w) || !w.def.tags.includes(tag)) return false;
       // The line against the box, by clipping the line's span to the box on each axis in turn.
@@ -4429,7 +4479,7 @@ export class Game {
    * scene's own when its cells are big enough for the chaser, else cells the
    * chaser's size. Empty when there is no way, or the world is too big to search.
    */
-  private findPath(e: Entity, goal: Point, wallTag: string): Point[] {
+  findPath(e: Entity, goal: Point, wallTag: string): Point[] {
     const cell = Math.max(this.scene.cell ?? 0, Math.ceil(Math.max(e.width, e.height)));
     if (cell <= 0) return [];
     const key = `${wallTag}|${cell}`;

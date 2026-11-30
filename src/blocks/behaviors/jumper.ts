@@ -8,7 +8,7 @@ export const jumper = behaviorBlock({
   editor: {
     title: 'پرش',
     about: 'می‌پرد و با جاذبه پایین می‌آید. جسم فیزیکی لازم دارد.',
-    make: () => ({ type: 'jumper', jumpSpeed: 1100, maxJumps: 1, on: 'tap', buttonTag: '', variable: false }),
+    make: () => ({ type: 'jumper', jumpSpeed: 1100, maxJumps: 1, on: 'tap', buttonTag: '', variable: true, feel: 'pro' }),
     fields: [
       slider('jumpSpeed', 'قدرت پرش', 300, 2000, 10, 'بیشتر یعنی پرش بلندتر'),
       slider('maxJumps', 'تعداد پرش پشت‌سرهم', 1, 3, 1, '۲ یعنی در هوا یک بار دیگر هم می‌پرد'),
@@ -18,6 +18,10 @@ export const jumper = behaviorBlock({
         { value: 'none', label: 'فقط با قانون' },
       ] },
       { key: 'buttonTag', label: 'گروه دکمه‌ی پرش', kind: 'tag', showIf: (v) => v.on === 'button' },
+      { key: 'feel', label: 'حس پرش', fallback: 'classic', hint: '«حرفه‌ای»: لحظه‌ای در اوج معلق می‌ماند، تندتر پایین می‌آید و نشانه‌گیری پرش راحت‌تر است؛ مثل بهترین بازی‌های سکویی.', kind: 'choice', options: [
+        { value: 'pro', label: 'حرفه‌ای' },
+        { value: 'classic', label: 'معمولی' },
+      ] },
       { key: 'variable', label: 'با نگه داشتن، بلندتر بپرد', hint: 'لمس کوتاه یعنی پرش کوتاه؛ نگه داشتن یعنی پرش کامل.', kind: 'bool', fallback: false, advanced: true, showIf: (v) => v.on !== 'none' },
     ],
   },

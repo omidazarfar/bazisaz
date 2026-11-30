@@ -4,7 +4,7 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 31 triggers, 82 actions, 32 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 31 triggers, 82 actions, 33 behaviors, 9 visuals, 7 kinds of amount.
 
 ## Contents
 
@@ -12,7 +12,7 @@ Format version 3: 31 triggers, 82 actions, 32 behaviors, 9 visuals, 7 kinds of a
 - [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone)
 - [Conditions](#conditions)
 - [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
-- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
+- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
 
@@ -2606,6 +2606,7 @@ In the editor: «پرش» (group «کنترل با انگشت»).
 | `on` | `'tap' \| 'button' \| 'none'` | yes | tap: any touch on the screen. button: a touch on an object of `buttonTag`. none: only a rule makes it jump. One of: `tap`, `button`, `none`. | چطور بپرد |
 | `buttonTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی پرش |
 | `variable` | `boolean` |  | Letting go early cuts the jump short, so a quick touch is a hop and a held one a full jump. When absent: `false`. Only used with some values of the other fields. | با نگه داشتن، بلندتر بپرد |
+| `feel` | `'classic' \| 'pro'` |  | How the jump's arc feels (2026-11-30). "classic" (or left out): one pull all the way. "pro", as in the best platform games: it hangs for a moment at the top (half the pull near the peak), falls faster than it rose, and never falls faster than a top speed; a jump is easier to aim and feels lighter and surer. One of: `classic`, `pro`. When absent: `"classic"`. | حس پرش |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -2755,7 +2756,7 @@ Example:
 {"type":"mover","vx":0,"vy":400,"speedVariable":"","atEdge":"remove"}
 ```
 
-Related: [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch), [wave](#behavior-wave).
+Related: [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [guard](#behavior-guard), [launch](#behavior-launch).
 
 ### homing
 <a id="behavior-homing"></a>
@@ -2776,7 +2777,7 @@ Example:
 {"type":"homing","targetTag":"enemy","turn":180}
 ```
 
-Related: [mover](#behavior-mover), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch), [wave](#behavior-wave).
+Related: [mover](#behavior-mover), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [guard](#behavior-guard), [launch](#behavior-launch).
 
 ### patrol
 <a id="behavior-patrol"></a>
@@ -2798,7 +2799,7 @@ Example:
 {"type":"patrol","axis":"x","distance":200,"speed":120}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch), [wave](#behavior-wave).
+Related: [guard](#behavior-guard), [mover](#behavior-mover), [homing](#behavior-homing), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch).
 
 ### route
 <a id="behavior-route"></a>
@@ -2820,7 +2821,7 @@ Example:
 {"type":"route","tag":"waypoint","speed":200,"end":"loop"}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [chase](#behavior-chase), [launch](#behavior-launch), [wave](#behavior-wave).
+Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [chase](#behavior-chase), [guard](#behavior-guard), [launch](#behavior-launch).
 
 ### chase
 <a id="behavior-chase"></a>
@@ -2847,7 +2848,47 @@ Example:
 {"type":"chase","targetTag":"player","speed":150,"spread":40}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [launch](#behavior-launch), [wave](#behavior-wave).
+Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [guard](#behavior-guard), [launch](#behavior-launch).
+
+### guard
+<a id="behavior-guard"></a>
+
+**A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post.** The cone is drawn on the ground, its colour telling its mood.
+- `targetTag`: whom it looks for (the player's group); `wallTag`: what it cannot see through or walk through.
+- `range` and `angle`: how far, and how wide (degrees), it sees; very near, it senses all round.
+- `patrol`: "x" or "y" back and forth `distance` (each way) at `speed`, or "still" looking at `look` (degrees, 0 right, 90 down), turning its head to and fro when `turns`.
+- `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.
+- `alertMessage` (sent once as it becomes sure, with the guard as "first" and the player as "second"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).
+
+In the editor: «نگهبان» (group «حرکت خودکار»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `targetTag` | `string` | yes | Is the name of a group (tag). | دنبال این گروه بگردد |
+| `wallTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | دیوارها |
+| `range` | `number` | yes | Editor range 60 to 1200, step 10. | تا کجا می‌بیند |
+| `angle` | `number` | yes | Editor range 20 to 180, step 5. | پهنای دید |
+| `patrol` | `'still' \| 'x' \| 'y'` | yes | One of: `still`, `x`, `y`. | گشت |
+| `distance` | `number` |  | Editor range 20 to 1200, step 10. When absent: `200`. Only used with some values of the other fields. | مسافت گشت |
+| `speed` | `number` | yes | Editor range 20 to 600, step 10. | سرعت گشت |
+| `look` | `number` |  | Editor range 0 to 350, step 10. When absent: `0`. Only used with some values of the other fields. | به کدام طرف نگاه کند |
+| `turns` | `boolean` |  | When absent: `false`. Only used with some values of the other fields. | سرش را به چپ و راست بچرخاند |
+| `notice` | `number` | yes | Editor range 0 to 3, step 0.1. | چقدر طول بکشد تا مطمئن شود |
+| `chaseSpeed` | `number` | yes | Editor range 0 to 900, step 10. | سرعت تعقیب |
+| `searchSeconds` | `number` | yes | Editor range 0 to 10, step 0.5. | چقدر بگردد |
+| `alertMessage` | `string` |  | Is the name of a message (action send ↔ trigger message). When absent: `""`. | وقتی مطمئن شد، این پیام را بفرستد |
+| `lostMessage` | `string` |  | Is the name of a message (action send ↔ trigger message). When absent: `""`. | وقتی بی‌خیال شد، این پیام را بفرستد |
+| `callRadius` | `number` |  | Editor range 0 to 1200, step 20. When absent: `0`. | نگهبان‌های نزدیک را خبر کند |
+| `showCone` | `boolean` |  | When absent: `true`. | مخروط دید دیده شود |
+| `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
+
+Example:
+
+```json
+{"type":"guard","targetTag":"player","wallTag":"wall","range":360,"angle":70,"patrol":"x","distance":200,"speed":110,"notice":0.6,"chaseSpeed":260,"searchSeconds":3,"alertMessage":"spotted"}
+```
+
+Related: [patrol](#behavior-patrol), [mover](#behavior-mover), [homing](#behavior-homing), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch).
 
 ### launch
 <a id="behavior-launch"></a>
@@ -2872,7 +2913,7 @@ Example:
 {"type":"launch","vx":300,"vy":-300,"toward":"fixed","targetTag":"","speed":600,"face":false}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [wave](#behavior-wave).
+Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [guard](#behavior-guard).
 
 ### wave
 <a id="behavior-wave"></a>
@@ -2894,7 +2935,7 @@ Example:
 {"type":"wave","axis":"y","distance":40,"seconds":2}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch).
+Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [guard](#behavior-guard).
 
 ### attach
 <a id="behavior-attach"></a>
@@ -2917,7 +2958,7 @@ Example:
 {"type":"attach","targetTag":"player","offsetX":0,"offsetY":-40}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [launch](#behavior-launch).
+Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [guard](#behavior-guard).
 
 ### body
 <a id="behavior-body"></a>

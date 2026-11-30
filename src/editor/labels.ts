@@ -134,7 +134,7 @@ export const COMMON_ACTIONS: Action['type'][] = ['setVariable', 'destroy', 'spaw
 
 export const BEHAVIOR_GROUPS = withRest<Behavior['type']>([
   { title: 'کنترل با انگشت', types: ['jumper', 'walker', 'moves', 'steer', 'followFinger', 'draggable'] },
-  { title: 'حرکت خودکار', types: ['mover', 'homing', 'patrol', 'route', 'chase', 'launch', 'wave', 'attach'] },
+  { title: 'حرکت خودکار', types: ['mover', 'homing', 'patrol', 'route', 'chase', 'guard', 'launch', 'wave', 'attach'] },
   { title: 'فیزیک و دوربین', types: ['body', 'physics', 'joint', 'field', 'camera'] },
   { title: 'ساختن و از بین رفتن', types: ['spawner', 'lifetime'] },
   { title: 'جلوه‌ی ظاهری', types: ['animate', 'particles', 'light', 'rotate', 'pulse', 'blink', 'trail', 'scrollImage'] },
