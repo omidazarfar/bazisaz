@@ -1198,7 +1198,9 @@ say so in the log.
 - stress.smoke: budget × (yardstick time / 13 ms, at least 1) × 1.5 on CI; quickest of three rounds. CI green since.
 - The exam: 2 rounds × 3 agents; fixes in between; EXAM.md. Engine: TAP_GRACE by `Game.age` (Lab 42b).
 - Tested here: tsc, build, mcp.smoke (new checks for each tools fix), catalogue, fixtures, agent smokes, the
-  editor's level maker section, smoke Labs 42/42b; the full suites on CI (see the run on the push).
+  editor's level maker section, smoke Labs 42/42b. CI run 46421837697 on 3de2d46: all 13 suites PASS (smoke on
+  its third try: first the catch test's random apples, then Chrome did not start on the runner; it passed 3/3 here).
+  Locally (slow cloud machine) smoke's known timing checks fail the same on the code before this session.
 
 ### 2026-11-29 (night, later still) — Claude, agent-friendly Phase 4: learning material for agents
 
