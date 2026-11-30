@@ -17,6 +17,12 @@ const BASE_BUDGET_MS = Number(process.env.STEP_BUDGET_MS ?? 8);
  * (2026-11-30), so the budget keeps the same room as before there: about twice the step.
  */
 const YARDSTICK_USUAL_MS = 13;
+/**
+ * GitHub's machines run the yardstick at the usual speed but a game step about 1.7 times slower (2026-11-30: the step
+ * 5.9–7 ms on its quiet runs, 3.4–4.8 ms elsewhere, the yardstick 13–14 ms on both), so on CI the budget is half as
+ * large again. A step that gets much slower is still caught where `npm test` runs on a usual computer.
+ */
+const CI_FACTOR = process.env.CI ? 1.5 : 1;
 const url = pathToFileURL(resolve(root, 'dist/index.html')).href;
 
 /** A seeded random, so the scene is the same every run. */
@@ -153,7 +159,7 @@ await browser.close();
 const { profile } = result;
 // How much slower than a usual computer this machine is right now (the quickest yardstick of the three pages).
 const yardstickMs = Math.min(result.yardstickMs, fx.yardstickMs, lit.yardstickMs);
-const slower = process.env.STEP_BUDGET_MS ? 1 : Math.max(1, yardstickMs / YARDSTICK_USUAL_MS);
+const slower = process.env.STEP_BUDGET_MS ? 1 : CI_FACTOR * Math.max(1, yardstickMs / YARDSTICK_USUAL_MS);
 const BUDGET_MS = Math.round(BASE_BUDGET_MS * slower * 100) / 100;
 const mean = profile.stepMs / profile.steps;
 const fxMean = fx.profile.stepMs / fx.profile.steps;
