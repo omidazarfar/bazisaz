@@ -9,6 +9,10 @@ editor (Persian) and exports it to Android or the web. The games themselves are 
 
 1. **Plan** in a few lines: the genre, what the player does, how to win and lose, the scenes (start, levels, win,
    game over), the values (score, lives…). Read the recipes for each piece (`read_guide` with topic `recipes`).
+   **And the look:** "classic" or "minimal" (see "The look of a game" below). `create_game` needs it. If the user
+   has not said which, ASK them before making the game, in a line each: classic is drawn, bright and glossy, with
+   outlines; minimal is modern and calm, dark silhouettes lit at the rim on layered dusk skies, with glowing
+   things to collect. Do not choose for them.
 2. **Start from the nearest genre**: `create_game` with `from` platform, adventure, shooter, puzzle, physics,
    rescue, tower, bricks, runner or hopper gives a finished, tested game with menus, levels, music and controls.
    Changing it is far faster and better than starting `blank`. Start blank only for something no genre is close to.
@@ -54,8 +58,8 @@ state. If the owner switches you off, stop and say so.
 ## The look of a game
 
 A game is "classic" (drawn, glossy, outlined) or "minimal" (dark silhouettes lit at the rim on layered dusk, dawn,
-mist or twilight skies, things to collect as small lights, see-through buttons, white DM Sans letters). Choose it
-with `create_game` (`style`), or change a whole game at once with `change_style`: every library picture it uses is
+mist or twilight skies, things to collect as small lights, see-through buttons, white DM Sans letters). The user chooses it: use the look they named, or ask them
+before `create_game` (its `style` is required); change a whole game at once with `change_style`: every library picture it uses is
 drawn again under the same name, so nothing else changes. In a minimal game, pick one of the minimal skies for a new
 scene, and the tile style `shade` for ground.
 

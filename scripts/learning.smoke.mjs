@@ -56,7 +56,7 @@ try {
   // ── Every recipe, built with the tools as written, checked and played ──
   for (const recipe of book.recipes) {
     const fail = [];
-    r = await call('create_game', { name: `r-${recipe.id}`, from: 'blank', title: recipe.title.split(':')[0] });
+    r = await call('create_game', { name: `r-${recipe.id}`, from: 'blank', title: recipe.title.split(':')[0], style: 'classic' });
     if (!r.ok) fail.push(`create: ${r.text}`);
     const pictures = new Map();
     for (const [tool, args] of recipe.calls) {

@@ -52,7 +52,7 @@ try {
   // ── Hard limit: nothing outside the games folder ────────────────────────
   const escapes = ['../escape', '..\\escape', resolve(work, 'abs'), '/tmp/abs', 'C:\\Windows\\x', 'sub/game', 'NUL', 'con.json', '.hidden', 'a..b'];
   const refusedAll = [];
-  for (const name of escapes) refusedAll.push(!(await call('create_game', { name })).ok);
+  for (const name of escapes) refusedAll.push(!(await call('create_game', { name, style: 'classic' })).ok);
   check('hard limit: create_game refuses names with "..", a drive, a slash, a folder or a device', refusedAll.every(Boolean), escapes.filter((_, i) => !refusedAll[i]).join(' '));
   r = await call('open_game', { name: '../outside' });
   let r2 = await call('open_game', { name: resolve(root, 'package.json') });
@@ -73,8 +73,10 @@ try {
   r = await call('game_summary');
   check('a tool on the open game says how to open one first', !r.ok && r.text.includes('open_game'), r.text);
   r = await call('create_game', { name: 'mini', from: 'blank', title: 'Mini Catch' });
+  check('create_game needs the look: an agent must ask the user (classic or minimal), not choose', !r.ok && r.text.includes('needs "style"') && r.text.includes('ASK them'), r.text);
+  r = await call('create_game', { name: 'mini', from: 'blank', title: 'Mini Catch', style: 'classic' });
   check('create_game: a blank game in the folder, opened', r.ok && existsSync(resolve(games, 'mini.json')) && file('mini').meta.name === 'Mini Catch', r.text.slice(0, 300));
-  r = await call('create_game', { name: 'mini' });
+  r = await call('create_game', { name: 'mini', style: 'classic' });
   check('create_game does not overwrite a game', !r.ok && r.text.includes('already'), r.text);
   r = await call('add_value', { name: 'lives', initial: 3 });
   check('add_value: a number value', r.ok && file('mini').variables.some((v) => v.name === 'lives' && v.initial === 3), r.text);
@@ -198,7 +200,7 @@ try {
   check('hard limit: save_game cannot write outside the folder', !r.ok && !existsSync(resolve(work, 'mini-escape.json')), r.text);
 
   // A genre game, as the editor's genre helper makes it.
-  r = await call('create_game', { name: 'plat', from: 'platform' });
+  r = await call('create_game', { name: 'plat', from: 'platform', style: 'classic' });
   check('create_game from a genre: the finished platform game', r.ok && file('plat').scenes.length >= 4, r.text.slice(0, 300));
   r = await call('check_game');
   check('the genre game passes the check', r.ok, r.text.slice(0, 600));

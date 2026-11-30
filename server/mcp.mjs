@@ -391,7 +391,7 @@ tool('list_games', 'The games in the games folder (the only folder these tools u
 }, READ);
 
 // ── The look of a whole game (2026-11-30): classic, or minimal (silhouettes lit at the rim, lights, quiet buttons) ──
-const STYLE = { type: 'string', enum: ['classic', 'minimal'], description: 'The look: "classic" (drawn, glossy, outlined; the default) or "minimal" (dark silhouettes lit along the top on layered dusk, dawn, mist or twilight skies, things to collect as small lights, see-through buttons, DM Sans letters). Pictures added later from the library follow it.' };
+const STYLE = { type: 'string', enum: ['classic', 'minimal'], description: 'The look: "classic" (drawn, bright, glossy, outlined) or "minimal" (modern and calm: dark silhouettes lit along the top on layered dusk, dawn, mist or twilight skies, things to collect as small lights, see-through buttons, DM Sans letters). Pictures added later from the library follow it. The user chooses: use the look they named; if they have not said, ASK them before making the game. Do not choose for them.' };
 async function styledAs(project, style) {
   const made = await engine.agent('restyle', project, style);
   if (made.error) throw new Refused(made.error);
@@ -399,8 +399,8 @@ async function styledAs(project, style) {
 }
 
 tool('create_game', `Makes a new game in the games folder and opens it. \`from\`: "blank" (one empty scene, a score) or a finished game of a genre to change, which is much faster than starting blank: ${GENRES.join(', ')}. Each genre game has a start screen, levels, win and game-over screens, music, a pause menu and on-screen controls, already tested.`,
-  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE }, required: ['name'] },
-  async ({ name, from = 'blank', title, style = 'classic' }) => {
+  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE }, required: ['name', 'style'] },
+  async ({ name, from = 'blank', title, style }) => {
     folder.path(name);
     if (folder.exists(name)) throw new Refused(`There is already a game "${name}" in the folder. Open it with open_game, or pick another name.`);
     let project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
@@ -870,8 +870,8 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
 const PROMPTS = [
   {
     name: 'make-game', description: 'Make a whole game from an idea, the Bazisaz way: plan, start from the nearest genre, build, check, run, look, fix, to the quality bar.',
-    arguments: [{ name: 'idea', description: 'The game, in a sentence or two.', required: true }, { name: 'name', description: 'A file name for it (default: from the idea).', required: false }],
-    text: ({ idea, name }) => `Make this game with the bazisaz tools: ${idea}${name ? ` (file name "${name}")` : ''}.\n\nFollow the guide below. First write a short plan (genre, what the player does, how to win and lose, scenes, values) and pick the nearest genre to start from. Use the recipes (read_guide "recipes") for the pieces you need. After building, run it, take pictures of every scene and look at them, and go through the quality bar (read_guide "quality") before you say it is done. Report anything Bazisaz could not do with report_missing.\n\n${startHere()}`,
+    arguments: [{ name: 'idea', description: 'The game, in a sentence or two.', required: true }, { name: 'name', description: 'A file name for it (default: from the idea).', required: false }, { name: 'style', description: 'The look: classic or minimal (asked of the user when left out).', required: false }],
+    text: ({ idea, name, style }) => `Make this game with the bazisaz tools: ${idea}${name ? ` (file name "${name}")` : ''}.\n\n${style === 'classic' || style === 'minimal' ? `The look: ${style}.` : 'The look is not chosen yet: before create_game, ask the user whether they want it classic (drawn, bright and glossy, with outlines) or minimal (modern and calm: dark silhouettes lit at the rim on layered dusk skies, glowing things to collect). Do not choose for them.'}\n\nFollow the guide below. First write a short plan (genre, what the player does, how to win and lose, scenes, values) and pick the nearest genre to start from. Use the recipes (read_guide "recipes") for the pieces you need. After building, run it, take pictures of every scene and look at them, and go through the quality bar (read_guide "quality") before you say it is done. Report anything Bazisaz could not do with report_missing.\n\n${startHere()}`,
   },
   {
     name: 'finish-game', description: 'Bring the open game (or one in the folder) up to the quality bar: screens, feel, phone controls, readability, groups.',

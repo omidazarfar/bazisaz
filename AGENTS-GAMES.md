@@ -34,8 +34,15 @@ Run `npm run build` again after pulling new engine code. The tool drives headles
 
 ## 2. The loop
 
+**First, the look.** A game is "classic" (drawn, bright, glossy, outlined) or "minimal" (modern and calm: dark
+silhouettes lit at the rim on layered dusk skies, glowing things to collect, see-through buttons). If the user has
+not said which, ASK them before you start; do not choose for them. For minimal, run
+`node scripts/game.mjs style my-game.json minimal` right after `new` (and pick the minimal skies dusk, dawn, mist,
+twilight and the tile style shade for anything you add).
+
 ```sh
 node scripts/game.mjs new platform my-game.json      # a finished game of a genre to change, or: new blank my-game.json
+node scripts/game.mjs style my-game.json minimal     # only if the user chose the minimal look
 node scripts/game.mjs library                        # pictures (characters, enemies, items, ground, buttons) and ready-made parts
 node scripts/game.mjs picture my-game.json knight    # store a library picture; prints the "visual" to give an object
 node scripts/game.mjs part my-game.json "Level 1" score        # add a ready-made part to a scene (score, pause-menu, controls...)
