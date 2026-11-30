@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { restyle, type GameStyle } from './restyle';
 import { FONTS, isBuiltinMusic, nameGroups, ruleActions, VALUE_NAME, type Look, type Retro, type Sky, type Weather } from '../format/types';
 import { builtinMusic } from '../runtime/music';
 import { setMusic } from '../runtime/sound';
@@ -275,6 +276,15 @@ export function GamePanel({ editor }: { editor: Editor }) {
     : !NAME.test(itemName) ? 'نام باید با حروف انگلیسی باشد، بدون فاصله؛ مثل Key'
     : allVariables.some((v) => v.name === itemName) ? 'این نام قبلاً استفاده شده است.'
     : null;
+  /** The style switch: the whole game drawn again in a style (restyle.ts), as one undo step. */
+  const [styleNote, setStyleNote] = useState('');
+  const changeStyle = async (style: GameStyle) => {
+    if ((meta.style ?? 'classic') === style) return;
+    setStyleNote('در حال کشیدن دوباره‌ی عکس‌ها…');
+    const made = await restyle(project, style);
+    change(made.project, 'style');
+    setStyleNote(made.changes.join('؛ ') + '.');
+  };
   const pickItemPicture = async (picture: { sprite: string } | { src: string }) => {
     const target = picking;
     setPicking(null);
@@ -353,6 +363,14 @@ export function GamePanel({ editor }: { editor: Editor }) {
   return (
     <>
       <Section title="مشخصات بازی">
+        <Choice
+          label="سبک ظاهری بازی"
+          hint="«مینیمال»: سایه‌های تیره با لبه‌ی نور روی آسمان‌های لایه‌لایه، جایزه‌ها مثل نورهای کوچک، دکمه‌های شفاف و نوشته‌های سفید ساده. همه‌ی عکس‌های کتابخانه در بازی دوباره کشیده می‌شوند؛ اشیا و قانون‌ها همان می‌مانند. با «برگرداندن» برمی‌گردد."
+          value={meta.style ?? 'classic'}
+          options={[{ value: 'classic', label: 'کلاسیک' }, { value: 'minimal', label: 'مینیمال' }]}
+          onChange={(style) => void changeStyle(style as GameStyle)}
+        />
+        {styleNote && <p className="field-hint" data-style-note aria-live="polite">{styleNote}</p>}
         <TextField label="نام بازی" hint="همین نام زیر آیکون بازی روی گوشی نوشته می‌شود." value={meta.name} onChange={(name) => setMeta({ name }, 'name')} />
         <Choice label="جهت صفحه" value={meta.orientation} options={[{ value: 'portrait', label: 'عمودی' }, { value: 'landscape', label: 'افقی' }]} onChange={setOrientation} />
         <ColorField label="رنگ پس‌زمینه" value={meta.background} onChange={(background) => setMeta({ background }, 'background')} />
@@ -364,6 +382,7 @@ export function GamePanel({ editor }: { editor: Editor }) {
             { value: FONTS[1], label: 'Bangers — کمیک و پرانرژی' },
             { value: FONTS[2], label: 'Press Start 2P — پیکسلی، قدیمی' },
             { value: FONTS[3], label: 'Kenney Future — گرد و مرتب، برای منو' },
+            { value: FONTS[4], label: 'DM Sans — ساده و مدرن، برای سبک مینیمال' },
           ]}
           onChange={(fontFamily) => setMeta({ fontFamily }, 'font')}
         />

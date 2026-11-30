@@ -50,3 +50,12 @@ what you did instead) and build the closest thing that works.
 With `open_editor` you work on the game open in the owner's editor, live: they see each change as one undo step and
 may change things between your calls. Each call starts from what is in the editor then; never assume your last
 state. If the owner switches you off, stop and say so.
+
+## The look of a game
+
+A game is "classic" (drawn, glossy, outlined) or "minimal" (dark silhouettes lit at the rim on layered dusk, dawn,
+mist or twilight skies, things to collect as small lights, see-through buttons, white DM Sans letters). Choose it
+with `create_game` (`style`), or change a whole game at once with `change_style`: every library picture it uses is
+drawn again under the same name, so nothing else changes. In a minimal game, pick one of the minimal skies for a new
+scene, and the tile style `shade` for ground.
+

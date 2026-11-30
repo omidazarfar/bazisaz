@@ -1,3 +1,4 @@
+import { restyle, type GameStyle } from './restyle';
 /**
  * What an agent (through scripts/game.mjs) can ask of the editor without clicking: an empty game, the checks,
  * the picture library and the ready-made parts, and the level maker. Each takes a project and gives one back;
@@ -39,6 +40,8 @@ export interface AgentApi {
   levels: (project: GameProject, sceneId: string, count: number, seed?: number) => { project: GameProject; changes: string[] };
   /** The web export (the editor's «ساختن فایل zip برای وب»): its file name and the .zip, in base64. */
   web: (project: GameProject) => { name: string; base64: string };
+  /** The whole game in another style (the editor's style switch): "minimal" or "classic". */
+  restyle: (project: GameProject, style: GameStyle) => Promise<{ project: GameProject; changes: string[] }>;
 }
 
 export const agentApi: AgentApi = {
@@ -80,6 +83,7 @@ export const agentApi: AgentApi = {
     const made = generateLevels(project, sceneId, { ...DEFAULT_LEVEL_OPTIONS, count, seed });
     return { project: made.project, changes: made.changes };
   },
+  restyle: (project, style) => restyle(project, style),
   web: (project) => {
     if (!canExportWeb()) throw new Error('This editor was built without the player: run `npm run build` in the engine folder');
     const bytes = zip([{ name: 'index.html', data: new TextEncoder().encode(webPage(project)) }]);

@@ -390,16 +390,32 @@ tool('list_games', 'The games in the games folder (the only folder these tools u
   return text(games.length ? `Games in the folder:\n${games.map((g) => `- ${g.name}${open?.name === g.name ? '  (open)' : ''}  ${Math.round(g.size / 1024)} KB, changed ${new Date(g.modified).toISOString().slice(0, 16).replace('T', ' ')}`).join('\n')}` : 'The games folder has no games yet. create_game makes one.');
 }, READ);
 
+// ── The look of a whole game (2026-11-30): classic, or minimal (silhouettes lit at the rim, lights, quiet buttons) ──
+const STYLE = { type: 'string', enum: ['classic', 'minimal'], description: 'The look: "classic" (drawn, glossy, outlined; the default) or "minimal" (dark silhouettes lit along the top on layered dusk, dawn, mist or twilight skies, things to collect as small lights, see-through buttons, DM Sans letters). Pictures added later from the library follow it.' };
+async function styledAs(project, style) {
+  const made = await engine.agent('restyle', project, style);
+  if (made.error) throw new Refused(made.error);
+  return made.project;
+}
+
 tool('create_game', `Makes a new game in the games folder and opens it. \`from\`: "blank" (one empty scene, a score) or a finished game of a genre to change, which is much faster than starting blank: ${GENRES.join(', ')}. Each genre game has a start screen, levels, win and game-over screens, music, a pause menu and on-screen controls, already tested.`,
-  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' } }, required: ['name'] },
-  async ({ name, from = 'blank', title }) => {
+  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE }, required: ['name'] },
+  async ({ name, from = 'blank', title, style = 'classic' }) => {
     folder.path(name);
     if (folder.exists(name)) throw new Refused(`There is already a game "${name}" in the folder. Open it with open_game, or pick another name.`);
-    const project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
+    let project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
+    if (style === 'minimal') project = await styledAs(project, 'minimal');
     project.meta.name = title || name.replace(/\.json$/i, '');
     await openProject(name.replace(/\.json$/i, ''), project);
     return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}`);
   });
+
+tool('change_style', 'Changes the open game\'s look as a whole: every library picture it uses is drawn again in the style, under the same name, so objects, rules and animations stay as they are. Minimal also turns the skies into minimal ones, tile ground and shapes of the ground group into silhouettes lit along the top, and texts into white DM Sans. One undo step.',
+  { properties: { style: { ...STYLE, description: 'The look to change to.' } }, required: ['style'] },
+  ({ style }) => change('change settings', async (p) => {
+    const made = await styledAs(p, style);
+    return { project: made, said: `The game is now in the ${style} style` };
+  }));
 
 tool('open_game', 'Opens a game of the games folder; the next tools work on it. Gives its summary.', { properties: { name: { type: 'string' } }, required: ['name'] }, ({ name }) => {
   let project;

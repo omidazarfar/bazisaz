@@ -34,7 +34,7 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
   check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => !JSON.stringify(t.inputSchema).match(/"(path|file|dir|folder|command|code)"/)));
@@ -124,6 +124,16 @@ try {
   r = await call('library', { search: 'wizard' });
   const r2b = await call('library', { search: 'berry' });
   check('the library has the pictures agents asked for: a wizard, berries (and an old man, a villager, a fox that runs)', r.ok && r.text.includes('wizard') && r2b.text.includes('berry'), `${r.text.slice(0, 200)} | ${r2b.text.slice(0, 200)}`);
+
+  // The minimal style (2026-11-30): the whole game drawn again; one undo step brings the classic pictures back.
+  const classicPicture = file('mini').assets[visual.asset].src;
+  r = await call('change_style', { style: 'minimal' });
+  const styled = file('mini');
+  check('change_style minimal: the pictures drawn again under the same names, a minimal sky, DM Sans', r.ok && styled.meta.style === 'minimal' && styled.meta.fontFamily === 'DM Sans' && styled.assets[visual.asset].src !== classicPicture && ['dusk', 'dawn', 'mist', 'twilight'].includes(styled.scenes[0].sky), r.text);
+  r = await call('check_game');
+  check('… and the game still runs', r.ok && r.text.includes('It runs'), r.text);
+  r = await call('undo');
+  check('… one undo brings the classic game back', r.ok && file('mini').meta.style !== 'minimal' && file('mini').assets[visual.asset].src === classicPicture, r.text);
 
   r = await call('check_game');
   check('check_game: it runs', r.ok && r.text.includes('It runs'), r.text);

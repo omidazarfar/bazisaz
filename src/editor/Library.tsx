@@ -7,13 +7,14 @@ import { Dialog } from './Pick';
 import { PixelEditor } from './PixelEditor';
 import { PLAYER, PRESETS } from './presets';
 import { SheetCutter } from './SheetCutter';
+import { minimalOf } from './minimal';
 import { GAMES } from './games';
 import { groupPartRules, RECIPES } from './recipes';
 import { SPRITE_CATEGORIES, SPRITES, spriteUrl, useSprite, type Sprite } from './sprites';
 import { addObject, freeSpot, makeObject, newId, newTileMap, updateObject, type ObjectList as ListName } from './state';
 
 /** The library pictures as a grid to choose from, under their category headings. */
-export function SpriteGrid({ onPick }: { onPick: (sprite: Sprite) => void }) {
+export function SpriteGrid({ onPick, minimal = false }: { onPick: (sprite: Sprite) => void; minimal?: boolean }) {
   return (
     <div className="pick-list">
       {SPRITE_CATEGORIES.map((category) => (
@@ -22,7 +23,7 @@ export function SpriteGrid({ onPick }: { onPick: (sprite: Sprite) => void }) {
           <div className="sprite-grid">
             {SPRITES.filter((s) => s.category === category.id).map((sprite) => (
               <button key={sprite.id} type="button" className="sprite" data-sprite={sprite.id} onClick={() => onPick(sprite)}>
-                <img src={spriteUrl(sprite)} alt="" />
+                <img src={spriteUrl(minimal ? minimalOf(sprite) : sprite)} alt="" />
                 <span>{sprite.name}</span>
               </button>
             ))}
@@ -278,7 +279,7 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
           </button>)}</div>
       </div>}
 
-      {tab === 'pictures' && <SpriteGrid onPick={addSprite} />}
+      {tab === 'pictures' && <SpriteGrid onPick={addSprite} minimal={project.meta.style === 'minimal'} />}
 
       {tab === 'basic' && (
         <div className="pick-list">

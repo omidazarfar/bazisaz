@@ -11,6 +11,8 @@
 //                                                               harder levels after a scene, as the editor's level maker makes them
 //   node scripts/game.mjs library [pictures|parts]              the pictures and ready-made parts there are
 //   node scripts/game.mjs picture <file.json> <picture id>      stores a library picture in the game; prints the visual to use
+//   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
+//                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
 //                                                               adds a ready-made part (score, hearts, pause menu, buttons...)
 //
@@ -31,7 +33,7 @@ function fail(message) {
   process.exit(1);
 }
 function usage() {
-  fail(readFileSync(new URL(import.meta.url), 'utf8').split('\n').slice(1, 18).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  fail(readFileSync(new URL(import.meta.url), 'utf8').split("\n").slice(1, 20).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
 }
 function built() {
   if (!isBuilt()) fail(NOT_BUILT);
@@ -144,6 +146,16 @@ async function cmdLevels() {
   for (const c of made.changes) console.log(`  ${c}`);
 }
 
+async function cmdStyle() {
+  const [file, style] = args;
+  if (!file || !['classic', 'minimal'].includes(style)) usage();
+  const made = await withEngine((engine) => engine.agent('restyle', load(file), style));
+  if (made.error) fail(made.error);
+  const out = flags.out ?? file;
+  save(out, made.project);
+  console.log(`Wrote ${out} in the ${style} style.`);
+}
+
 async function cmdLibrary() {
   const which = args[0] ?? 'all';
   const lib = await withEngine((engine) => engine.agent('library'));
@@ -187,6 +199,6 @@ async function cmdPart() {
   if (made.note) console.log(`Note (Persian, for the owner): ${made.note}`);
 }
 
-const commands = { new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
+const commands = { new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
 if (!commands[command]) usage();
 await commands[command]();

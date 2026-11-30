@@ -988,7 +988,27 @@ look:
 
 ## Current state (keep this up to date)
 
-- Updated 2026-11-30 (later) by Claude (cloud session): the owner OK'd Phase 5 and asked for "all 5 things the agents
+- Updated 2026-11-30 (evening) by Claude (cloud session): the owner said the graphics look 12 years old and wants
+  them modern; three style samples were shown (minimal and lit / neon / soft cartoon, mock-ups in SVG), he chose
+  **minimal**. Built: a per-game look `meta.style` ('classic' default | 'minimal'):
+  - src/editor/minimal.ts `minimalOf(sprite)`: every library picture again, same id, size and poses: silhouettes
+    (an SVG filter on the classic drawing's shape: dark `SHADE`, a warm rim from the shape shifted down), enemies
+    with a red rim and glowing eyes (`EYES`), things to collect as lights (`LIGHTS`, flood + glow), water and clouds
+    as pale veils, board pieces kept (`KEEP`), the hero, round buttons, pills, panels and the HUD frame by hand.
+  - src/editor/restyle.ts `restyle(project, style)`: draws every `art-*` asset again in the style (useSprite and the
+    library grid follow `meta.style` too); Kenney's pictures (`kenney-*`, Sky Quest) by name (`kenneyTreatment`),
+    keeping `original` (new optional ImageAsset field) for the way back; skies classic ↔ minimal (`TO_MINIMAL`),
+    tiles → style `shade` (new, src/runtime/tiles.ts) except top-down floors (gravity 0: a quiet `FLOORS` colour),
+    rect/ellipse of the ground group dark, texts white DM Sans without outline, no vignette.
+  - Skies `dusk`, `dawn`, `mist`, `twilight` (src/runtime/sky.ts `minimalPlan`: flat ranges, haze bands, pines,
+    motes). Font DM Sans (@fontsource/dm-sans, OFL; CREDITS.md).
+  - Editor: «سبک ظاهری بازی» in the game tab (GamePanel `changeStyle`, one undo step). Agents: agentApi.restyle,
+    `game.mjs style`, MCP `create_game {style}` and `change_style`; start-here.md.
+  - All ten genre games switched and photographed (the photos were in /tmp, not kept); all pass check.
+  - Not done: board pieces (2048, noughts and crosses, cards) stay classic; the bag's slots, rect-built rigs (the
+    rescue rescuer) and coloured bricks keep their colours; Kenney's player is a plain silhouette (no scarf).
+  - Tests: smoke Lab 44, editor.smoke (the switch and undo), mcp.smoke (change_style and undo).
+- 2026-11-30 (later) by Claude (cloud session): the owner OK'd Phase 5 and asked for "all 5 things the agents
   want" (EXAM.md's list, items 1, 2, 3, 4, 8 there). Built, waiting for the owner's word on how to improve:
   1. pictures: old-man, wizard, villager (walking strides), fox-runner (whole fox: run, jump, hurt), berry, cherries
      (src/editor/art.ts); 2. drawing order: GameObject.z (higher in front; same: list order), screen objects in
@@ -1200,6 +1220,11 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-30 (evening) — Claude (cloud session), the minimal style (owner: "اوکی مینیمال")
+
+- See Current state. Tested here: tsc, build, catalogue, fixtures, agent, learning, mcp smokes; Labs 44; the
+  editor switch section; the full smoke, editor and art suites (see the commit / CI run).
 
 ### 2026-11-30 (later) — Claude (cloud session), what the agents of the exam wanted (owner: "build all of the 5 things")
 

@@ -1,5 +1,6 @@
 import type { GameProject } from '../format/types';
 import { ART_SPRITES } from './art';
+import { minimalOf } from './minimal';
 
 /**
  * Ready-made pictures, so a game can look like a game before its maker has
@@ -43,6 +44,11 @@ export const SPRITE_CATEGORIES: { id: SpriteCategory; title: string }[] = [
 /** The pictures themselves are drawn in art.ts. */
 export const SPRITES: Sprite[] = ART_SPRITES;
 
+/** A library picture as this game draws it: the minimal version in a game of the minimal style. */
+export function styled(project: Pick<GameProject, 'meta'>, sprite: Sprite): Sprite {
+  return project.meta.style === 'minimal' ? minimalOf(sprite) : sprite;
+}
+
 /** A drawing as a complete SVG file in a data: URL, for showing it in the editor's own pages. */
 export function spriteUrl(sprite: Sprite, body = sprite.body): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sprite.width}" height="${sprite.height}" viewBox="0 0 ${sprite.width} ${sprite.height}">${body}</svg>`;
@@ -50,7 +56,7 @@ export function spriteUrl(sprite: Sprite, body = sprite.body): string {
 }
 
 /** Draws one drawing as a PNG, three times its size in the scene so it stays sharp on the densest screens. */
-async function toPng(sprite: Sprite, body: string): Promise<string> {
+export async function toPng(sprite: Sprite, body: string): Promise<string> {
   const img = new Image();
   img.src = spriteUrl(sprite, body);
   await img.decode();
@@ -77,8 +83,10 @@ export interface PlacedSprite {
  * only once however many objects use it.
  */
 export async function useSprite(project: GameProject, id: string): Promise<PlacedSprite> {
-  const sprite = SPRITES.find((s) => s.id === id);
-  if (!sprite) throw new Error(`No library picture called "${id}"`);
+  const found = SPRITES.find((s) => s.id === id);
+  if (!found) throw new Error(`No library picture called "${id}"`);
+  // In a game of the minimal style, its pictures are the minimal ones.
+  const sprite = styled(project, found);
   const assets = { ...project.assets };
   const store = async (key: string, body: string) => {
     if (!assets[key]) assets[key] = { type: 'image', src: await toPng(sprite, body) };

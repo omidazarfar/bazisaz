@@ -117,6 +117,22 @@ function cap(g: CanvasRenderingContext2D, rnd: () => number, s: number, depth: n
 
 function paint(g: CanvasRenderingContext2D, style: Exclude<TileStyle, 'flat'>, s: number, open: OpenSides, rnd: () => number, frame = 0): void {
   switch (style) {
+    case 'shade': {
+      // The minimal style: a dark silhouette, a little lighter near an open top, lit along it by the low sun.
+      fillAll(g, s, open.top ? '#24152f' : '#1a0f25', '#140a1d');
+      if (open.top) {
+        const rim = g.createLinearGradient(0, 0, 0, s * 0.12);
+        rim.addColorStop(0, 'rgba(255,190,152,0.95)');
+        rim.addColorStop(0.35, 'rgba(255,190,152,0.25)');
+        rim.addColorStop(1, 'rgba(255,190,152,0)');
+        g.fillStyle = rim;
+        g.fillRect(0, 0, s, s * 0.12);
+      }
+      g.fillStyle = 'rgba(255,190,152,0.18)';
+      if (open.left) g.fillRect(0, 0, Math.max(1, s * 0.02), s);
+      if (open.right) g.fillRect(s - Math.max(1, s * 0.02), 0, Math.max(1, s * 0.02), s);
+      return;
+    }
     case 'water':
     case 'lava': {
       // A liquid: deeper toward the bottom, a moving wave along an open top, and bubbles or glints that drift with the frame.

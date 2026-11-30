@@ -411,6 +411,19 @@ check('Escape closes a pick list', (await page.$('.modal')) === null);
 await click('بازی', '.tabs');
 await setControl('فونت متن‌های بازی', 'Bangers');
 check('the game font can be changed', (await editor()).project.meta.fontFamily === 'Bangers');
+// The style switch (2026-11-30): the whole game minimal, one undo step back.
+{
+  const before = await editor();
+  const art = Object.keys(before.project.assets).find((k) => k.startsWith('art-'));
+  await click('مینیمال', '.panel-inspector');
+  await page.waitForSelector('[data-style-note]');
+  await until(page, () => window.__editor.getState().project.meta.style === 'minimal', null, 30000);
+  const after = await editor();
+  check('the style switch makes the game minimal: its pictures drawn again, minimal skies, DM Sans', after.project.meta.fontFamily === 'DM Sans' && (!art || after.project.assets[art].src !== before.project.assets[art].src) && after.project.scenes.every((sc) => ['dusk', 'dawn', 'mist', 'twilight'].includes(sc.sky)), JSON.stringify(after.project.scenes.map((sc) => sc.sky)));
+  await page.click('[data-undo]');
+  await sleep(200);
+  check('… and one undo brings the classic game back', (await editor()).project.meta.style !== 'minimal' && (await editor()).project.meta.fontFamily === 'Bangers');
+}
 await upload('+ صدا یا موسیقی', '.panel-inspector', [file('beep.wav', silentWav())]);
 const assets = (await editor()).project.assets;
 const sound = Object.keys(assets).find((id) => assets[id].type === 'sound');

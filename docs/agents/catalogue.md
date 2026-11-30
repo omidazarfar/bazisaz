@@ -50,6 +50,7 @@ The game's name, screen shape (portrait or landscape), design size, background c
 | `background` | `string` | yes | Background color, as a CSS hex string such as "#8fd3f4". |  |
 | `fontFamily` | `string` | yes |  |  |
 | `transition` | `'fade' \| 'none'` |  | How one scene gives way to the next: a quick fade through black (the default) or an instant cut. One of: `fade`, `none`. |  |
+| `style` | `'classic' \| 'minimal'` |  | The look of the library's pictures in this game (2026-11-30): "classic" (the default: drawn, glossy, outlined) or "minimal" (dark silhouettes lit at the rim, things to collect as lights, see-through buttons). Changed for a whole game at once by the editor's style switch, which draws its pictures again. One of: `classic`, `minimal`. |  |
 
 ### Scene
 
@@ -68,7 +69,7 @@ A level or a screen of the game (title, play, game over): its world's size, look
 | `darkness` | `number` |  | How dark the scene is, 0 (not at all) to 1 (black): only objects with the light behavior light it up. |  |
 | `look` | `Look` |  | A colour treatment of the whole picture, like a photo filter. One of: `none`, `warm`, `cold`, `gray`, `old`, `night`, `dream`, `vivid`. |  |
 | `vignette` | `boolean` |  | Darkens the corners of the screen, drawing the eye to the middle. |  |
-| `sky` | `Sky` |  | A painted backdrop behind the game, in layers that move with depth as the camera moves; 'none' or absent for the plain background colour. One of: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`. |  |
+| `sky` | `Sky` |  | A painted backdrop behind the game, in layers that move with depth as the camera moves; 'none' or absent for the plain background colour. One of: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`, `dusk`, `dawn`, `mist`, `twilight`. |  |
 | `bloom` | `boolean` |  | Bright things (fire, lights, sparkles, the sun) give off a soft glow over what is around them. Costs a little speed on a weak phone. |  |
 | `weather` | `Weather` |  | Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers or drifting fog. 'none' or absent for clear. One of: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`. |  |
 | `retro` | `Retro` |  | An old-screen look over the whole game: big pixels, a curved arcade screen with lines, or a scratched old film. One of: `none`, `pixel`, `crt`, `film`. |  |
@@ -196,6 +197,7 @@ A picture the game uses, kept under its asset id in `assets`.
 | `type` | `'image'` | yes | One of: `image`. |  |
 | `src` | `string` | yes | A URL or a data: URL. |  |
 | `pixel` | `number` |  | Drawn in the editor's pixel painter on a grid of this many cells a side; drawn with hard edges, and can be painted again. |  |
+| `original` | `string` |  | The picture as it was before the game's style changed it (a picture not from the library, such as Kenney's): kept so the classic style can have it back. |  |
 
 ### SoundAsset
 
@@ -3440,7 +3442,7 @@ Example:
 | `color` | `string` | yes |  |  |
 | `size` | `number` | yes |  |  |
 | `weight` | `'normal' \| 'bold'` |  | One of: `normal`, `bold`. |  |
-| `font` | `(typeof FONTS)[number]` |  | One of FONTS instead of the game's own font, e.g. a title in Kenney Future. One of: `Fredoka`, `Bangers`, `Press Start 2P`, `Kenney Future`. |  |
+| `font` | `(typeof FONTS)[number]` |  | One of FONTS instead of the game's own font, e.g. a title in Kenney Future. One of: `Fredoka`, `Bangers`, `Press Start 2P`, `Kenney Future`, `DM Sans`. |  |
 | `align` | `'left' \| 'center' \| 'right'` |  | Which point of the text sits at the object's x: its start, middle or end. One of: `left`, `center`, `right`. |  |
 | `outline` | `string \| null` |  | Color of a line drawn around the letters, so text stays readable over any background; null for none. |  |
 | `shadow` | `boolean` |  | A soft shadow under the letters. |  |
@@ -3542,11 +3544,11 @@ Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=`
 
 - **sounds**: `jump`, `coin`, `hit`, `win`, `lose`, `click`, `pop`, `laser`, `boom`, `powerup`, `bounce`, `tick`, `knock`, `clang`, `thud`, `shatter`, `squeak`
 - **music**: `music:happy`, `music:adventure`, `music:calm`, `music:tense`, `music:mystery`, `music:dungeon`, `music:orbit`, `music:forest`
-- **skies**: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`
+- **skies**: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`, `dusk`, `dawn`, `mist`, `twilight`
 - **weathers**: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`
 - **looks**: `none`, `warm`, `cold`, `gray`, `old`, `night`, `dream`, `vivid`
 - **retros**: `none`, `pixel`, `crt`, `film`
-- **tileStyles**: `flat`, `grass`, `dirt`, `stone`, `brick`, `wood`, `ice`, `metal`, `sand`, `snow`, `water`, `lava`
+- **tileStyles**: `flat`, `grass`, `dirt`, `stone`, `brick`, `wood`, `ice`, `metal`, `sand`, `snow`, `water`, `lava`, `shade`
 - **eases**: `smooth`, `linear`, `in`, `out`, `bounce`, `elastic`, `back`
-- **fonts**: `Fredoka`, `Bangers`, `Press Start 2P`, `Kenney Future`
+- **fonts**: `Fredoka`, `Bangers`, `Press Start 2P`, `Kenney Future`, `DM Sans`
 - **effects**: `blur (strength: 0–30, 6)`, `motionBlur (x: -100–100, 30; y: -100–100, 0)`, `adjust (brightness: 0–3, 1.2; contrast: 0–3, 1; saturation: 0–3, 1; gamma: 0.1–3, 1)`, `hue (hue: -180–180, 90; saturation: -1–1, 0; lightness: -1–1, 0)`, `grayscale (no settings)`, `tint (color: a colour, #ff3b3b; alpha: 0–1, 0.35)`, `outline (thickness: 1–12, 3; color: a colour, #ffffff)`, `glow (distance: 2–40, 14; strength: 0–8, 2.5; color: a colour, #ffe066)`, `shadow (distance: 0–40, 8; blur: 0–10, 3; alpha: 0–1, 0.5; color: a colour, #000000)`, `bevel (thickness: 1–12, 3; rotation: 0–360, 45)`, `emboss (strength: 0–20, 5)`, `pixelate (size: 2–40, 8)`, `ascii (size: 4–30, 8)`, `dots (scale: 0.3–3, 1; angle: 0–10, 5)`, `hatch (no settings)`, `crt (curvature: 0–10, 1; lineWidth: 0–5, 1; noise: 0–1, 0.1)`, `film (sepia: 0–1, 0.3; noise: 0–1, 0.3; scratch: -1–1, 0.5)`, `glitch (slices: 2–30, 8; offset: 0–200, 40)`, `split (amount: 0–30, 6)`, `bulge (radius: 10–800, 200; strength: -1–1, 0.6)`, `noise (noise: 0–1, 0.4)`, `bloom (threshold: 0–1, 0.5; bloomScale: 0–3, 1; brightness: 0–3, 1)`, `rays (angle: -60–60, 30; gain: 0–1, 0.5; lacunarity: 0–5, 2.5)`, `reflection (boundary: 0–1, 0.6)`, `clouds (strength: 0–1, 0.5; noiseScale: 1–30, 10)`

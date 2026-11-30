@@ -137,6 +137,16 @@
       "fade",
       "none"
      ]
+    },
+    {
+     "name": "style",
+     "type": "'classic' | 'minimal'",
+     "required": false,
+     "about": "The look of the library's pictures in this game (2026-11-30): \"classic\" (the default: drawn, glossy, outlined) or \"minimal\" (dark silhouettes lit at the rim, things to collect as lights, see-through buttons). Changed for a whole game at once by the editor's style switch, which draws its pictures again.",
+     "values": [
+      "classic",
+      "minimal"
+     ]
     }
    ]
   },
@@ -233,7 +243,11 @@
       "desert",
       "city",
       "cave",
-      "snow"
+      "snow",
+      "dusk",
+      "dawn",
+      "mist",
+      "twilight"
      ]
     },
     {
@@ -726,6 +740,12 @@
      "type": "number",
      "required": false,
      "about": "Drawn in the editor's pixel painter on a grid of this many cells a side; drawn with hard edges, and can be painted again."
+    },
+    {
+     "name": "original",
+     "type": "string",
+     "required": false,
+     "about": "The picture as it was before the game's style changed it (a picture not from the library, such as Kenney's): kept so the classic style can have it back."
     }
    ]
   },
@@ -8346,7 +8366,8 @@
       "Fredoka",
       "Bangers",
       "Press Start 2P",
-      "Kenney Future"
+      "Kenney Future",
+      "DM Sans"
      ]
     },
     {
@@ -8664,7 +8685,11 @@
    "desert",
    "city",
    "cave",
-   "snow"
+   "snow",
+   "dusk",
+   "dawn",
+   "mist",
+   "twilight"
   ],
   "weathers": [
    "none",
@@ -8703,7 +8728,8 @@
    "sand",
    "snow",
    "water",
-   "lava"
+   "lava",
+   "shade"
   ],
   "eases": [
    "smooth",
@@ -8718,7 +8744,8 @@
    "Fredoka",
    "Bangers",
    "Press Start 2P",
-   "Kenney Future"
+   "Kenney Future",
+   "DM Sans"
   ],
   "effects": [
    "blur (strength: 0–30, 6)",

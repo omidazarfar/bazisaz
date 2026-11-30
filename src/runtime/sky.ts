@@ -226,6 +226,53 @@ function rays(rnd: () => number, height: number, colour: string): Texture {
   return Texture.from(c);
 }
 
+/** A band of haze: clear at its top, the colour at its bottom; laid over the layers behind it (the minimal skies). */
+function haze(height: number, colour: string): Texture {
+  const [c, g] = canvas(W, height);
+  const gradient = g.createLinearGradient(0, 0, 0, height);
+  gradient.addColorStop(0, 'rgba(0,0,0,0)');
+  gradient.addColorStop(1, colour);
+  g.fillStyle = gradient;
+  g.fillRect(0, 0, W, height);
+  // As a strip: clear rows at the top and bottom, or the repeat would draw a thin line across the sky.
+  g.clearRect(0, 0, W, 2);
+  g.clearRect(0, height - 2, W, 2);
+  return Texture.from(c);
+}
+
+/**
+ * The minimal skies (2026-11-30): ranges in flat colours, each nearer one darker, with haze between them, a soft
+ * sun or moon, pines in silhouette and slow motes of light. Made to sit behind dark silhouettes lit at the rim.
+ */
+function minimalPlan(rnd: () => number, look: { sky: Stop[]; disc: Plan['disc']; ranges: string[]; trees: string[]; mist: string; motes: string; stars?: boolean }): Plan {
+  const [far, middle, near, nearest] = look.ranges;
+  const range = (base: number, amp: number, sharp: boolean, colour: string, trees?: string, count = 0, size = 90) =>
+    strip(400, (g, h) => {
+      const top = ridge(rnd, base, amp, sharp, 3);
+      fillRidge(g, h, top, [[0, colour], [1, colour]]);
+      for (let i = 0; i < count; i++) {
+        const x = rnd() * W;
+        wrapped(x, (at) => pine(g, at, top(((at % W) + W) % W) + 8, size * (0.7 + rnd() * 0.7), trees ?? colour));
+      }
+    });
+  return {
+    sky: look.sky,
+    disc: look.disc,
+    layers: [
+      ...(look.stars ? [{ texture: stars(rnd, 900, 220, 2.2), depth: 0.02, anchor: 'top' as const, share: 0.7 }, { texture: stars(rnd, 900, 40, 2.8), depth: 0.02, anchor: 'top' as const, share: 0.7, pulse: { speed: 1.3, low: 0.25, phase: 1 } }] : []),
+      // Ranges stand well up the screen: a level's own ground covers the bottom fifth or so.
+      { texture: range(150, 75, true, far), depth: 0.05, anchor: 'bottom', share: 0.7, alpha: 0.9 },
+      { texture: haze(400, look.mist), depth: 0.05, anchor: 'bottom', share: 0.5, alpha: 0.55 },
+      { texture: range(170, 60, false, middle), depth: 0.12, anchor: 'bottom', share: 0.58 },
+      { texture: haze(400, look.mist), depth: 0.12, anchor: 'bottom', share: 0.42, alpha: 0.45 },
+      { texture: range(170, 55, false, near, look.trees[0], 14, 80), depth: 0.25, anchor: 'bottom', share: 0.46 },
+      { texture: haze(400, look.mist), depth: 0.25, anchor: 'bottom', share: 0.32, alpha: 0.35 },
+      { texture: range(200, 40, false, nearest, look.trees[1], 7, 110), depth: 0.45, anchor: 'bottom', share: 0.36 },
+      { texture: specks(rnd, 46, [1.2, 3], look.motes, false), depth: 0.3, anchor: 'screen', share: 1, drift: { x: 6, y: -10 }, pulse: { speed: 0.7, low: 0.45, phase: 0 } },
+    ],
+  };
+}
+
 /** One strip of scenery, drawn by `paint` on a canvas `height` tall. */
 function strip(height: number, paint: (g: CanvasRenderingContext2D, height: number) => void): Texture {
   const [c, g] = canvas(W, height);
@@ -256,6 +303,34 @@ function plan(kind: Exclude<Sky, 'none'>): Plan {
       }
     });
   switch (kind) {
+    case 'dusk':
+      return minimalPlan(rnd, {
+        sky: [[0, '#1d1640'], [0.38, '#5b2d6e'], [0.62, '#d0607a'], [0.8, '#ffa27a'], [1, '#ffd3a1']],
+        disc: { x: 0.62, y: 0.5, r: 66, core: '#fff4dc', halo: 'rgba(255,200,150,0.85)' },
+        ranges: ['#e98a86', '#b8597a', '#7a3a68', '#3f2250'], trees: ['#5a2b57', '#2a1638'],
+        mist: 'rgba(255,190,150,0.9)', motes: 'rgba(255,236,210,0.9)',
+      });
+    case 'dawn':
+      return minimalPlan(rnd, {
+        sky: [[0, '#1c3b6e'], [0.45, '#5b8fc9'], [0.75, '#f3b6a0'], [1, '#ffe3c4']],
+        disc: { x: 0.3, y: 0.56, r: 58, core: '#fff8ec', halo: 'rgba(255,225,200,0.8)' },
+        ranges: ['#9fbde0', '#6f93c4', '#44669a', '#22385f'], trees: ['#36557f', '#182a49'],
+        mist: 'rgba(255,226,206,0.9)', motes: 'rgba(255,255,255,0.85)',
+      });
+    case 'mist':
+      return minimalPlan(rnd, {
+        sky: [[0, '#2b4654'], [0.5, '#7aa0a6'], [1, '#dce8e0']],
+        disc: { x: 0.7, y: 0.32, r: 46, core: '#f4f7ec', halo: 'rgba(240,248,236,0.7)' },
+        ranges: ['#a9c4c0', '#7a9e9e', '#4b6f74', '#243f47'], trees: ['#3b5e64', '#16303a'],
+        mist: 'rgba(225,238,232,0.95)', motes: 'rgba(240,255,246,0.8)',
+      });
+    case 'twilight':
+      return minimalPlan(rnd, {
+        sky: [[0, '#060918'], [0.55, '#18204a'], [1, '#3a3a78']],
+        disc: { x: 0.74, y: 0.2, r: 38, core: '#f2f0dc', halo: 'rgba(190,200,255,0.5)', craters: true },
+        ranges: ['#2e3470', '#21275a', '#151a3d', '#0a0d22'], trees: ['#1b2050', '#070916'],
+        mist: 'rgba(90,100,170,0.7)', motes: 'rgba(150,230,255,0.9)', stars: true,
+      });
     case 'day':
       return {
         sky: [[0, '#3f8fd8'], [0.55, '#8fcbf2'], [1, '#e2f5ff']],

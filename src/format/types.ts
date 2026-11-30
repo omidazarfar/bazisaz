@@ -61,6 +61,12 @@ export interface GameMeta {
   fontFamily: string;
   /** How one scene gives way to the next: a quick fade through black (the default) or an instant cut. */
   transition?: 'fade' | 'none';
+  /**
+   * The look of the library's pictures in this game (2026-11-30): "classic" (the default: drawn, glossy, outlined) or
+   * "minimal" (dark silhouettes lit at the rim, things to collect as lights, see-through buttons). Changed for a whole
+   * game at once by the editor's style switch, which draws its pictures again.
+   */
+  style?: 'classic' | 'minimal';
 }
 
 /** What Android needs to know about the game as an app. */
@@ -99,6 +105,8 @@ export interface ImageAsset {
   src: string;
   /** Drawn in the editor's pixel painter on a grid of this many cells a side; drawn with hard edges, and can be painted again. */
   pixel?: number;
+  /** The picture as it was before the game's style changed it (a picture not from the library, such as Kenney's): kept so the classic style can have it back. */
+  original?: string;
 }
 
 /** A sound effect or a piece of music the user added. */
@@ -110,7 +118,7 @@ export interface SoundAsset {
 }
 
 /** Fonts a game's texts can be drawn in. All are bundled with the player. */
-export const FONTS = ['Fredoka', 'Bangers', 'Press Start 2P', 'Kenney Future'] as const;
+export const FONTS = ['Fredoka', 'Bangers', 'Press Start 2P', 'Kenney Future', 'DM Sans'] as const;
 
 /**
  * A behavior the user made from rules (item 3 of the 2026-11-27 roadmap). An object gets it like a built-in one
@@ -233,7 +241,8 @@ export const EASES = ['smooth', 'linear', 'in', 'out', 'bounce', 'elastic', 'bac
 export type Ease = (typeof EASES)[number];
 
 /** The painted backdrops a scene can have. */
-export const SKIES = ['none', 'day', 'sunset', 'night', 'space', 'underwater', 'forest', 'desert', 'city', 'cave', 'snow'] as const;
+/** The last four are the minimal style's (2026-11-30): layered silhouettes, haze and a soft glow, behind silhouettes. */
+export const SKIES = ['none', 'day', 'sunset', 'night', 'space', 'underwater', 'forest', 'desert', 'city', 'cave', 'snow', 'dusk', 'dawn', 'mist', 'twilight'] as const;
 export type Sky = (typeof SKIES)[number];
 
 export const RETROS = ['none', 'pixel', 'crt', 'film'] as const;
@@ -243,7 +252,8 @@ export const WEATHERS = ['none', 'rain', 'storm', 'snow', 'leaves', 'embers', 'f
 export type Weather = (typeof WEATHERS)[number];
 
 /** How the cells of a tile map are drawn: a plain colour, or a material with its own look (grass grows on cells with nothing above them). */
-export const TILE_STYLES = ['flat', 'grass', 'dirt', 'stone', 'brick', 'wood', 'ice', 'metal', 'sand', 'snow', 'water', 'lava'] as const;
+/** 'shade' is the minimal style's (2026-11-30): a dark silhouette lit along its open top. */
+export const TILE_STYLES = ['flat', 'grass', 'dirt', 'stone', 'brick', 'wood', 'ice', 'metal', 'sand', 'snow', 'water', 'lava', 'shade'] as const;
 /** Tile materials that move while the game plays: their waves and bubbles run through four frames. */
 export const ANIMATED_TILE_STYLES: readonly string[] = ['water', 'lava'];
 export type TileStyle = (typeof TILE_STYLES)[number];

@@ -41,6 +41,10 @@ export const SKY_OPTIONS: Option[] = [
   { value: 'city', label: 'شهر در غروب' },
   { value: 'cave', label: 'غار با کریستال' },
   { value: 'snow', label: 'کوهستان برفی با بارش برف' },
+  { value: 'dusk', label: 'مینیمال: غروب با کوه‌های لایه‌لایه و مه' },
+  { value: 'dawn', label: 'مینیمال: سپیده‌دم آبی' },
+  { value: 'mist', label: 'مینیمال: جنگل مه‌آلود' },
+  { value: 'twilight', label: 'مینیمال: شب با ماه و ستاره' },
 ];
 /** What the cells of a tile map can be made of, in words. */
 export const TILE_STYLE_OPTIONS: Option[] = [
@@ -56,6 +60,7 @@ export const TILE_STYLE_OPTIONS: Option[] = [
   { value: 'snow', label: 'برف روی سنگ' },
   { value: 'water', label: 'آب (موج می‌زند)' },
   { value: 'lava', label: 'گدازه (موج می‌زند)' },
+  { value: 'shade', label: 'مینیمال: سایه‌ی تیره با لبه‌ی نور' },
 ];
 /** The music that comes with the engine, in words, for pick lists. */
 export const BUILTIN_MUSIC_OPTIONS: Option[] = [

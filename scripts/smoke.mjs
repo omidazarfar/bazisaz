@@ -3681,6 +3681,49 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
+// ── 13g9. Lab 44: the minimal style's skies and silhouette ground (2026-11-30) ──
+{
+  const seen = [];
+  for (const sky of ['dusk', 'dawn', 'mist', 'twilight']) {
+    const project = {
+      formatVersion: 3,
+      meta: { name: 'Lab44', orientation: 'portrait', width: 720, height: 1280, background: '#170d22', fontFamily: 'DM Sans', transition: 'none', style: 'minimal' },
+      app: { appId: 'com.example.labfortyfour', versionCode: 1, versionName: '1.0', icon: null },
+      ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+      sound: false, assets: {}, variables: [], textVariables: [], lists: [], startScene: 's',
+      scenes: [{
+        id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 2400, sky, prefabs: [], rules: [],
+        objects: [
+          { id: 'map', name: 'map', x: 0, y: 1000, width: 720, height: 280, tags: ['زمین'], visible: true, behaviors: [], visual: { kind: 'tiles', cell: 80, rows: ['.........', '#########', '#########', '#########'], kinds: { '#': { name: 'g', color: '#170d22', tags: ['زمین'], style: 'shade' } } } },
+          { id: 'title', name: 'title', x: 360, y: 200, width: 0, height: 0, tags: [], visible: true, behaviors: [], visual: { kind: 'text', text: 'MINIMAL', color: '#ffffff', size: 80, weight: 'bold', shadow: true } },
+        ],
+      }],
+    };
+    const { page, errors } = await openPage(browser, url, { project });
+    await loaded(page);
+    await untilTime(page, 0.3);
+    // The sky behind the ground: the top of the screen and the middle are different colours (a gradient, ranges).
+    const look = await page.evaluate(() => {
+      const g = window.__game;
+      // What is on the screen: drawn now and copied at once, before the drawing buffer is cleared.
+      g.app.render();
+      const screen = g.app.canvas;
+      const canvas = document.createElement('canvas');
+      canvas.width = screen.width;
+      canvas.height = screen.height;
+      canvas.getContext('2d').drawImage(screen, 0, 0);
+      const pick = (x, y) => { const d = canvas.getContext('2d').getImageData(x, y, 1, 1).data; return [d[0], d[1], d[2]]; };
+      return { top: pick(10, 10), middle: pick(10, Math.round(canvas.height * 0.7)), ground: pick(10, canvas.height - 10), tiles: g.entities.filter((e) => e.def.id.startsWith('map')).length };
+    }).catch((e) => ({ error: String(e) }));
+    seen.push({ sky, look, errors });
+    await page.screenshot({ path: resolve(shots, `minimal-${sky}.png`) });
+    await page.close();
+  }
+  const s = JSON.stringify(seen);
+  check('the minimal skies draw: a sky that changes from top to middle, behind dark silhouette ground', seen.every(({ look }) => look.top && look.top.join() !== look.middle.join() && look.ground.every((v) => v < 60) && look.tiles >= 1), s);
+  check('Lab 44: no errors in the page', seen.every(({ errors }) => errors.length === 0), s);
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },
