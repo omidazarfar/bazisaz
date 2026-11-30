@@ -1432,7 +1432,10 @@ export type Action =
   | { type: 'setColor'; target: Target; color: string }
   /** Shows another picture: the id of an image asset. Any animation stops. */
   | { type: 'setImage'; target: Target; asset: string }
-  /** Changes what a text says; {variable} names work as in the editor. */
+  /**
+   * Sets a text value to a text, kept as written: {names} in it are NOT filled in here. To show values, put {name}
+   * in the text object itself (a visual text "{mins}:{tens}{ones}" shows the three numbers as they are now).
+   */
   | { type: 'setTextVariable'; name: string; text: string }
   /**
    * Changes what a text object says; {name} in it shows a value.

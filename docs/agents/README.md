@@ -14,6 +14,8 @@ Material and tools for an AI agent that makes games with Bazisaz without reading
   calls in order, learned from the genre games and Night Survivors; `scripts/learning.smoke.mjs` builds and plays
   every one through the MCP tools, so they work as written.
 - **`quality-bar.md`**: what makes a game feel finished.
+- **`EXAM.md`**: the agent exam: three fresh agents with only the MCP tools made three games, twice; what stuck
+  them, what was fixed, and what they wanted from the engine.
 
 Through the MCP server: the tool `read_guide` (topic start, quality, recipes or a recipe id), the same as resources
 (`bazisaz://guide/start`, `bazisaz://guide/quality`, `bazisaz://recipes`, `bazisaz://recipes/<id>`), and two

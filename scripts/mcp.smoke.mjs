@@ -133,8 +133,14 @@ try {
   // Arguments: a missing one is said plainly, with the tool's arguments (it was a crash: add_value '{}').
   r = await call('add_value', {});
   check('a tool called without a required argument says which and lists its arguments', !r.ok && r.text.includes('add_value needs "name"') && r.text.includes('- name (required)'), r.text);
-  r = await call('search_catalogue', { block: 'sky' });
-  check('search_catalogue with a word that is not a block: what searching for it found', !r.ok && r.text.includes('No block "sky"') && r.text.includes('Searching for "sky" found'), r.text);
+  r = await call('search_catalogue', { block: 'VisualEffect' });
+  check('search_catalogue: visual effects, each with its settings, and how to write one', r.ok && r.text.includes('"settings"') && r.text.includes('- glow (') && r.text.includes('- blur (strength'), r.text.slice(0, 400));
+  r = await call('library', { search: 'zzzz' });
+  check('library: a search with no picture says so, with the kinds of pictures (not every part)', r.ok && r.text.startsWith('No picture matches "zzzz"') && !r.text.includes('PARTS'), r.text.slice(0, 300));
+  r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { effects: [{ kind: 'hue', amount: 160 }] } });
+  check('an effect setting written beside "kind" is refused, with where it goes', !r.ok && r.text.includes('has a field "amount"') && r.text.includes('"settings"'), r.text);
+  r = await call('search_catalogue', { block: 'bullet' });
+  check('search_catalogue with a word that is not a block: what searching for it found', !r.ok && r.text.includes('No block "bullet"') && r.text.includes('Searching for "bullet" found'), r.text);
 
   r = await call('add_part', { scene: 'level-1', part: 'pause-menu' });
   check('add_part: the pause menu, with its rules in a group', r.ok && file('mini').scenes[0].objects.length > 4 && file('mini').scenes[0].rules.some((x) => x.group && x.group !== 'Score'), r.text.slice(0, 300));

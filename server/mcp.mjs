@@ -188,11 +188,19 @@ function plain(value, what) {
 function merge(target, changes, what) {
   plain(changes, '`changes`');
   if ('id' in changes && changes.id !== target.id) throw new Refused(`The id of ${what} cannot be changed (rules name it by id). Change its "name", or remove it and add a new one.`);
+  const said = [];
   for (const [k, v] of Object.entries(changes)) {
-    if (v === null && k !== 'condition' && k !== 'background' && k !== 'music') delete target[k];
-    else target[k] = v;
+    if (k === 'id') continue;
+    if (v === null && k !== 'condition' && k !== 'background' && k !== 'music') {
+      // null takes a field away; one that is not there is said, as it may be a field of something else (a behavior's).
+      said.push(k in target ? `${k} (taken away)` : `nothing: it has no field "${k}" to take away (a behavior's setting is changed in its "behaviors")`);
+      delete target[k];
+    } else {
+      said.push(k);
+      target[k] = v;
+    }
   }
-  return Object.keys(changes).filter((k) => k !== 'id');
+  return said;
 }
 
 // ── Short descriptions for the summary ────────────────────────────────────────────────────────────────────
@@ -253,13 +261,17 @@ const KINDS = [['trigger', catalogue.triggers, 'type'], ['action', catalogue.act
 const names = (i) => KINDS[i][1].map((b) => b[KINDS[i][2]]);
 function searchCatalogue({ search, block }) {
   if (block) {
-    const want = String(block).replace(/^(trigger|action|behavior|visual|amount)\s+/i, '');
+    // Names from the format's own words that are not blocks, sent to where they are described.
+    const ALIAS = { tilekind: 'tiles', tilekinds: 'tiles', tile: 'tiles', visualeffect: 'effects', effect: 'effects', effectkind: 'effects', sky: 'skies', weather: 'weathers', sound: 'sounds', font: 'fonts', ease: 'eases', tilestyle: 'tileStyles' };
+    const asked = String(block).replace(/^(trigger|action|behavior|visual|amount)\s+/i, '');
+    const want = ALIAS[asked.toLowerCase()] ?? asked;
     for (const [kind, items, key] of KINDS) {
       const found = items.find((b) => b[key] === want) ?? items.find((b) => String(b[key]).toLowerCase() === want.toLowerCase());
       if (found) return `${kind} ${found[key]}:\n${JSON.stringify(found, null, 1)}`;
     }
     if (/^condition$/i.test(want)) return `condition:\n${JSON.stringify(catalogue.condition, null, 1)}`;
     if (/^formula$/i.test(want)) return `formula:\n${JSON.stringify(catalogue.formula, null, 1)}`;
+    if (want === 'effects') return `effects: the visual effects an object, a scene or a layer of it can have, each with its settings (range, then the value when left out). Written in an object's or a scene's "effects" as {"kind": "<kind>", "settings": {"<setting>": <number or colour>}}, such as {"kind": "glow", "settings": {"distance": 12}}; a rule changes one with the action setEffect (block "setEffect").\n${catalogue.lists.effects.map((e) => `- ${e}`).join('\n')}`;
     if (catalogue.lists[want]) return `${want}:\n${JSON.stringify(catalogue.lists[want])}`;
     // Not a block's name: what it may have meant, found by searching for the word.
     const found = searchCatalogue({ search: want });
@@ -575,9 +587,15 @@ tool('library', 'The picture library (characters, enemies, items, ground, button
     if (what !== 'parts') {
       const w = search?.toLowerCase();
       const pics = lib.pictures.filter((p) => !w || `${p.id} ${p.category} ${p.name}`.toLowerCase().includes(w));
+      if (w && !pics.length) {
+        // Nothing by that word: say so, with the kinds of pictures there are, rather than every part.
+        const kinds = new Map();
+        for (const p of lib.pictures) kinds.set(p.category, [...(kinds.get(p.category) ?? []), p.id]);
+        return text([`No picture matches "${search}". The pictures, by kind (search for a kind or an id; anything else can be drawn with shapes: rect, ellipse, text, with effects):`, ...[...kinds].map(([k, ids]) => `- ${k}: ${ids.join(', ')}`), '', 'report_missing tells the owner a picture is missing.'].join('\n'));
+      }
       lines.push(`PICTURES (id, natural size, category, animated) — use_picture stores one in the game:`, ...pics.map((p) => `${p.id}  ${p.width}x${p.height}  ${p.category}${p.animated ? '  animated' : ''}`));
     }
-    if (what !== 'pictures') lines.push('', 'PARTS (id: title — what it adds; in Persian, for the owner) — add_part adds one:', ...lib.parts.map((p) => `${p.id}: ${p.title} — ${p.about}`));
+    if (what !== 'pictures' && !(search && what === 'both')) lines.push('', 'PARTS (id: title — what it adds; in Persian, for the owner) — add_part adds one:', ...lib.parts.map((p) => `${p.id}: ${p.title} — ${p.about}`));
     return text(lines.join('\n'));
   }, READ);
 
@@ -655,9 +673,9 @@ tool('run_game', 'Plays the open game without a screen, on its own clock, and sa
     properties: {
       seconds: { type: 'number', minimum: 0.1, maximum: 60, description: 'How long to play (default 10, at most 60).' },
       scene: { ...SCENE_ID, description: 'Start in this scene instead of the start scene.' },
-      hold: { type: 'array', items: { type: 'string' }, description: 'Keys held all along, by code: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyA…' },
+      hold: { type: 'array', items: { type: 'string' }, description: 'Keys held all along, by code: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyA… A held jump key jumps once (each jump needs a new press): to jump again and again, add tapEvery with tapAt on the jump button.' },
       tapEvery: { type: 'number', minimum: 0.05, description: 'Tap every this many seconds.' },
-      tapAt: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'], description: 'Where the taps are, in the scene\'s pixels (default: anywhere).' },
+      tapAt: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'], description: 'Where the taps are, in the scene\'s pixels (default: anywhere); for a button fixed on screen (an on-screen jump button), its own x, y plus half its size.' },
       ...TRY,
     },
   },

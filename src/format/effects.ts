@@ -89,7 +89,7 @@ export function settingOf(effect: VisualEffect, key: string): number | string | 
 }
 
 /** Problems with a list of effects, for the checks. */
-export function effectProblems(effects: unknown, where: string): string[] {
+export function effectProblems(effects: unknown, where: string, strict = false): string[] {
   if (effects === undefined) return [];
   if (!Array.isArray(effects)) return [`${where}: effects must be a list. Fix: e.g. "effects": [{"kind": "glow"}].`];
   const problems: string[] = [];
@@ -102,6 +102,12 @@ export function effectProblems(effects: unknown, where: string): string[] {
     if (seen.has(e.kind)) problems.push(`${where}: the effect "${e.kind}" is there twice. Fix: keep one of each kind.`);
     seen.add(e.kind);
     const known = new Set(effectSettings(e.kind).map((s) => s.key));
+    // Strict (an agent's change): a setting written beside "kind" instead of inside "settings" would do nothing.
+    if (strict) {
+      for (const key of Object.keys(e)) {
+        if (!['kind', 'settings', 'off'].includes(key)) problems.push(`${where}: the effect "${e.kind}" has a field "${key}"; an effect has only kind, settings and off. Fix: put it in "settings", e.g. {"kind": "${e.kind}", "settings": {${[...known][0] ? `"${[...known][0]}": …` : ''}}}; its settings: ${[...known].join(', ') || 'none'}.`);
+      }
+    }
     for (const [key, value] of Object.entries(e.settings ?? {})) {
       if (!known.has(key)) problems.push(`${where}: the effect "${e.kind}" has no setting "${key}".${namesHint('Its settings', key, known)} Fix: use one of these.`);
       else if (typeof value !== 'number' && typeof value !== 'string') problems.push(`${where}: the setting "${key}" of "${e.kind}" must be a number or a colour. Fix: e.g. 0.5 or "#ff0000".`);

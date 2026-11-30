@@ -18,7 +18,7 @@ export const useItem = triggerBlock({
     needItem(w.item);
   },
   fired: (game, w) => {
-    if (game.time <= TAP_GRACE) return [];
+    if (game.age <= TAP_GRACE) return [];
     const used: Context[] = [];
     for (const tap of game.taps) {
       const hit = game.bagHit(tap);

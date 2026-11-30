@@ -675,6 +675,11 @@ export class Game {
   propTweens: PropTween[] = [];
   tweenEnds: { entity: Entity | null; label: string }[] = [];
   paused = false;
+  /**
+   * Seconds since the scene started, counting the time it was paused (`time` stops then). The tap that started a
+   * scene is let go by this (TAP_GRACE): a scene paused at once (a screen over it from the start) still takes taps.
+   */
+  age = 0;
   /** The screen over the game being edited (gap 9); "" is the game itself. */
   editScreen = '';
   /** Screens over the game that are open now (gap 9), and whether each paused the game. */
@@ -1557,6 +1562,7 @@ export class Game {
     this.playMusic();
 
     this.time = 0;
+    this.age = 0;
     this.started = false;
     this.nextScene = null;
     this.waiting = [];
@@ -2482,13 +2488,14 @@ export class Game {
 
   private update(dt: number): void {
     if (this.mode.kind !== 'play') return;
+    this.age += dt;
     if (this.paused) return this.updatePaused();
     this.time += dt;
     this.listChanged();
     let t = this.profile ? performance.now() : 0;
     const { width: W, height: H } = this.view;
-    const tapsOnScreen = this.time > TAP_GRACE ? this.taps.filter((t) => !this.onControl(t)) : [];
-    const screenTapped = this.time > TAP_GRACE && (tapsOnScreen.length > 0 || this.keyTap);
+    const tapsOnScreen = this.age > TAP_GRACE ? this.taps.filter((t) => !this.onControl(t)) : [];
+    const screenTapped = this.age > TAP_GRACE && (tapsOnScreen.length > 0 || this.keyTap);
     const spawned: { entity: Entity; above: Entity }[] = [];
     // What the behaviors of one object share during its step (src/blocks/behaviors/); the same each object, reset for it.
     const frame: BehaviorStep = { dt, W, H, screenTapped, spawned, body: null, steered: false, attached: false };
@@ -4497,7 +4504,7 @@ export class Game {
 
       // A finger on an object with physics that can be grabbed or slung takes hold of it; that is not a tap.
       const physics = this.physics;
-      const holdable = physics && this.time > TAP_GRACE ? this.topmostAt(screen, (e) => e.visible && physics.canHold(e)) : undefined;
+      const holdable = physics && this.age > TAP_GRACE ? this.topmostAt(screen, (e) => e.visible && physics.canHold(e)) : undefined;
       if (physics && holdable) {
         physics.hold(holdable, this.inSpaceOf(holdable, screen));
         this.pointers.set(ev.pointerId, { ...screen, startX: screen.x, startY: screen.y, startedAt: performance.now(), drag: { entity: holdable, dx: 0, dy: 0, held: true } });
@@ -4505,7 +4512,7 @@ export class Game {
       }
 
       // A finger on a thing in the bag that some rule wants dragged onto something picks it up.
-      if (this.time > TAP_GRACE && !this.bagDrag && this.startBagDrag(ev.pointerId, screen)) return;
+      if (this.age > TAP_GRACE && !this.bagDrag && this.startBagDrag(ev.pointerId, screen)) return;
 
       const draggable = this.topmostAt(screen, (e) => e.visible && e.def.behaviors.some((b) => b.type === 'draggable'));
       const grip = draggable && this.inSpaceOf(draggable, screen);

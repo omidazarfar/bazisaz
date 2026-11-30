@@ -3586,6 +3586,46 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
+// ── 13g7. Lab 42b: a screen opened with a pause as the scene starts still takes taps (agent exam, 2026-11-30) ──
+// A tap is let go for the scene's first moment (the one that started it); that moment is counted in real play time,
+// so a scene paused at once (a "Ready?" or level-up screen from the start) is not deaf to taps for ever.
+{
+  const box = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 200, height: 120, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab42b', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortytwob', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: [{ name: 'closed', initial: 0, saved: false }],
+    textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0, prefabs: [],
+      objects: [box('closer', 260, 600, { fixed: true, screen: 'ready', tags: ['closer'] })],
+      rules: [
+        { id: 'open', when: { type: 'start' }, condition: null, then: [{ type: 'openScreen', screen: 'ready', pause: true }] },
+        { id: 'close', when: { type: 'tapObject', target: { by: 'tag', tag: 'closer' } }, condition: null, then: [{ type: 'closeScreen', screen: 'ready' }, { type: 'setVariable', name: 'closed', op: 'add', amount: 1 }] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  const result = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+    for (let i = 0; i < 40; i++) g.advance(1 / 60);
+    const pausedAt = g.getState().time;
+    g.tap(360, 660);
+    for (let i = 0; i < 3; i++) g.advance(1 / 60);
+    return { pausedAt, paused: g.paused, closed: g.variables.get('closed') };
+  });
+  check('a screen opened with a pause at the very start: the game\'s clock stops at once, and a tap on it still works', result.pausedAt < 0.1 && result.closed === 1 && !result.paused, JSON.stringify(result));
+  check('Lab 42b: no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

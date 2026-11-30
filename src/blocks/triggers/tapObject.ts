@@ -16,7 +16,7 @@ export const tapObject = triggerBlock({
   sentence: (w, { scene }) => `وقتی روی ${describeRef(scene, w.target)} زده می‌شود`,
   subjects: () => ({ first: 'همان که رویش زده شد' }),
   fired: (game, w) => {
-    if (game.time <= TAP_GRACE) return [];
+    if (game.age <= TAP_GRACE) return [];
     const hits: Context[] = [];
     for (const tap of game.taps) {
       const first = game.matching(w.target)

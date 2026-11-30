@@ -168,7 +168,20 @@ owner; games English, editor Persian, a GUIDE-fa section for what the owner sees
   corner (default now centres the object). run_game never tapped through `say` in a small game: a tap counts
   only 150 ms of real time after the words appear and a headless play runs faster than real time; the run now
   makes the words old enough first (scripts/gametools.mjs).
-- [ ] Phase 5: the agent exam (a fresh agent with only the MCP tools makes 3 games; fix what stuck it; EXAM.md).
+- [~] Phase 5: the agent exam (done 2026-11-30 by Claude in a cloud session, owner: "خودت همینکارارو بکن، مرحله ۵ و
+  اصلاح تست ها"; waiting for the owner's OK). **docs/agents/EXAM.md** has it all. Three fresh agents (subagents
+  with ONLY the MCP tools, through a shell bridge outside the repo) made a platformer, a castle adventure and a
+  survivor game; all finished, all pass check_game. Round 1: 9 tool failures; fixed in the tools (longer waits,
+  pictures of a paused game, `values`/`move` tries with fresh storage, argument checks, errors that point to
+  search_catalogue, add_part saying its rules, names beside ids, the level maker taking the pause menu's Menu for
+  the win). Round 2 (3 new agents): 0 tool failures; then fixed: an ENGINE bug (a scene paused as it starts never
+  took a tap: TAP_GRACE now counts `Game.age`, play time with pauses; smoke Lab 42b), effects in the catalogue
+  (`lists.effects`, search_catalogue "effects"/"VisualEffect") and strict refusal of effect settings outside
+  `settings`, aliases (TileKind, Sky…), library with no match, setTextVariable's note, the editor link's 15 s.
+  EXAM.md ends with what agents wanted from the ENGINE (pictures, draw order, `enter` while paused, m:ss, the
+  adventure genre's hurt-once, a count condition, playing tests, batch changes, speed) for the owner to choose.
+  Also this session: stress.smoke's budget is scaled by a yardstick (plain JS timed in the page) and ×1.5 on CI
+  (GitHub runs a step ~1.7× slower but the yardstick at normal speed).
 
 ## DONE: a medium-sized sample game to find the engine's gaps (owner's task, 2026-11-29)
 
@@ -975,9 +988,9 @@ look:
 
 ## Current state (keep this up to date)
 
-- Updated 2026-11-29 by Claude: agent-friendly Phase 4 done (see THE PLAN NOW): start here, the quality bar and 17
-  tested recipes for agents, through read_guide, MCP resources and prompts. Waiting for the owner's OK before
-  Phase 5 (the agent exam).
+- Updated 2026-11-30 by Claude (cloud session): agent-friendly Phase 5, the agent exam, done (docs/agents/EXAM.md;
+  see THE PLAN NOW). All five phases are built; waiting for the owner's OK and his choice from EXAM.md's last list.
+- 2026-11-29: agent-friendly Phase 4 done: start here, the quality bar and 17 tested recipes for agents.
 - Phase 3 (2026-11-29): MCP open_editor, the local server's relay, the editor's agent link with one undo step per
   change and the switch.
 - Phase 2 (2026-11-29): the MCP server (server/mcp.mjs), its setup in docs/agents/README.md, scripts/mcp.smoke.mjs.
@@ -1178,6 +1191,14 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-30 — Claude (cloud session), agent-friendly Phase 5 (the agent exam) and the speed test
+
+- Asked (owner, from the phone): do Phase 5 and fix the tests (stress.smoke failing on CI with the engine as fast).
+- stress.smoke: budget × (yardstick time / 13 ms, at least 1) × 1.5 on CI; quickest of three rounds. CI green since.
+- The exam: 2 rounds × 3 agents; fixes in between; EXAM.md. Engine: TAP_GRACE by `Game.age` (Lab 42b).
+- Tested here: tsc, build, mcp.smoke (new checks for each tools fix), catalogue, fixtures, agent smokes, the
+  editor's level maker section, smoke Labs 42/42b; the full suites on CI (see the run on the push).
 
 ### 2026-11-29 (night, later still) — Claude, agent-friendly Phase 4: learning material for agents
 

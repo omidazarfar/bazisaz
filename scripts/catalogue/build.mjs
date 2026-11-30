@@ -146,6 +146,9 @@ const KIND_NAMES = {
  */
 export async function buildCatalogue(engine) {
   const { registry, labels, validate, formula, types } = engine;
+  // Visual effects (an object's or a scene's "effects"): each kind with its settings, as {"kind", "settings": {...}}.
+  const { EFFECTS } = await engine.load('/src/format/effects.ts');
+  const effectList = Object.entries(EFFECTS).map(([kind, e]) => `${kind} (${e.settings.length ? e.settings.map((x) => ('color' in x ? `${x.key}: a colour, ${x.initial}` : `${x.key}: ${x.min}–${x.max}, ${x.initial}`)).join('; ') : 'no settings'})`);
   const problems = [];
   const source = { interfaces: new Map(), aliases: new Map(), consts: new Map(), more: { MoreActions: new Map(), MoreTriggers: new Map(), MoreBehaviors: new Map() } };
   for (const file of sources()) readSource(readFileSync(file, 'utf8'), source);
@@ -373,7 +376,7 @@ export async function buildCatalogue(engine) {
     visuals,
     amounts,
     formula: { functions: formula.FORMULA_FUNCTIONS, operators: ['+', '-', '*', '/', '%', '<', '<=', '>', '>=', '==', '!='], about: firstSentence(source.aliases.get('Amount').union.find((u) => u.type.includes('formula')).doc.text) },
-    lists: { sounds: [...types.SOUND_NAMES], music: [...types.BUILTIN_MUSIC], skies: [...types.SKIES], weathers: [...types.WEATHERS], looks: [...types.LOOKS], retros: [...types.RETROS], tileStyles: [...types.TILE_STYLES], eases: [...types.EASES], fonts: [...types.FONTS] },
+    lists: { sounds: [...types.SOUND_NAMES], music: [...types.BUILTIN_MUSIC], skies: [...types.SKIES], weathers: [...types.WEATHERS], looks: [...types.LOOKS], retros: [...types.RETROS], tileStyles: [...types.TILE_STYLES], eases: [...types.EASES], fonts: [...types.FONTS], effects: effectList },
   };
   // What the checks know of each block's fields (src/format/blockShapes.ts), for the strict checks.
   const shapeOf = (members, absentOk = new Set()) => ({

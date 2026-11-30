@@ -416,7 +416,8 @@ function editorAsks(req, res, allowed) {
 /** An agent's request, answered when the editor has done it (or refused at once when no editor will). */
 function agentAsks(body) {
   agent.agentAt = Date.now();
-  const editorThere = agent.waiting || Date.now() - agent.editorAt < 5000;
+  // A busy computer can take some seconds between the editor's questions: it counts as there for 15 s after its last one.
+  const editorThere = agent.waiting || Date.now() - agent.editorAt < 15000;
   if (!editorThere) return Promise.resolve({ status: 409, body: { error: 'The editor is not open. The owner opens it at this computer\'s http://localhost:' + PORT + ' (after `npm start` in the engine folder); then try again.' } });
   if (!agent.allowed) return Promise.resolve({ status: 403, body: { error: OFF } });
   const id = String(agent.next++);

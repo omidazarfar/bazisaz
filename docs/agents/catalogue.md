@@ -2215,7 +2215,7 @@ Related: [setTextVariable](#action-settextvariable), [resetVariables](#action-re
 ### setTextVariable
 <a id="action-settextvariable"></a>
 
-**Changes what a text says; {variable} names work as in the editor.**
+**Sets a text value to a text, kept as written: {names} in it are NOT filled in here.** To show values, put {name} in the text object itself (a visual text "{mins}:{tens}{ones}" shows the three numbers as they are now).
 
 In the editor: «تغییر مقدار متنی» (group «امتیاز و مقدارها»).
 
@@ -3548,3 +3548,4 @@ Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=`
 - **tileStyles**: `flat`, `grass`, `dirt`, `stone`, `brick`, `wood`, `ice`, `metal`, `sand`, `snow`, `water`, `lava`
 - **eases**: `smooth`, `linear`, `in`, `out`, `bounce`, `elastic`, `back`
 - **fonts**: `Fredoka`, `Bangers`, `Press Start 2P`, `Kenney Future`
+- **effects**: `blur (strength: 0–30, 6)`, `motionBlur (x: -100–100, 30; y: -100–100, 0)`, `adjust (brightness: 0–3, 1.2; contrast: 0–3, 1; saturation: 0–3, 1; gamma: 0.1–3, 1)`, `hue (hue: -180–180, 90; saturation: -1–1, 0; lightness: -1–1, 0)`, `grayscale (no settings)`, `tint (color: a colour, #ff3b3b; alpha: 0–1, 0.35)`, `outline (thickness: 1–12, 3; color: a colour, #ffffff)`, `glow (distance: 2–40, 14; strength: 0–8, 2.5; color: a colour, #ffe066)`, `shadow (distance: 0–40, 8; blur: 0–10, 3; alpha: 0–1, 0.5; color: a colour, #000000)`, `bevel (thickness: 1–12, 3; rotation: 0–360, 45)`, `emboss (strength: 0–20, 5)`, `pixelate (size: 2–40, 8)`, `ascii (size: 4–30, 8)`, `dots (scale: 0.3–3, 1; angle: 0–10, 5)`, `hatch (no settings)`, `crt (curvature: 0–10, 1; lineWidth: 0–5, 1; noise: 0–1, 0.1)`, `film (sepia: 0–1, 0.3; noise: 0–1, 0.3; scratch: -1–1, 0.5)`, `glitch (slices: 2–30, 8; offset: 0–200, 40)`, `split (amount: 0–30, 6)`, `bulge (radius: 10–800, 200; strength: -1–1, 0.6)`, `noise (noise: 0–1, 0.4)`, `bloom (threshold: 0–1, 0.5; bloomScale: 0–3, 1; brightness: 0–3, 1)`, `rays (angle: -60–60, 30; gain: 0–1, 0.5; lacunarity: 0–5, 2.5)`, `reflection (boundary: 0–1, 0.6)`, `clouds (strength: 0–1, 0.5; noiseScale: 1–30, 10)`

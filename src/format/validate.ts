@@ -237,7 +237,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (typeof scene.effects !== 'object' || scene.effects === null) say(`${where}: effects must be places with lists of effects. Fix: write "effects": {"all": [{"kind": "bloom"}]}, or leave it out.`);
       else for (const [place, list] of Object.entries(scene.effects)) {
         if (!(EFFECT_PLACES as readonly string[]).includes(place)) say(`${where}: effects on "${place}", which is not a place in a scene.${namesHint('The places', place, EFFECT_PLACES)} Fix: use one of these.`);
-        else effectProblems(list, `${where}: ${place}`).forEach(say);
+        else effectProblems(list, `${where}: ${place}`, strict).forEach(say);
       }
     }
     const ids = new Set<string>();
@@ -290,7 +290,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
         say(`${it} scrolls its image but has no image. Fix: give it an image visual, or remove the behavior scrollImage.`);
       }
       // Visual effects (item 4): kinds Bazisaz has, one of each, settings they have.
-      effectProblems(obj.effects, it).forEach(say);
+      effectProblems(obj.effects, it, strict).forEach(say);
       const types = new Set(obj.behaviors.map((b) => b.type));
       if (types.has('jumper') && !types.has('body') && !types.has('physics')) say(`${it} jumps but has no body. Fix: add a behavior {"type": "body", "gravity": true, "solidTag": "<the ground's group>", "bounce": 0, "edges": "none", "oneWay": false} to it.`);
       if (types.has('body') && types.has('physics')) say(`${it} has both a body and real physics; it can have only one. Fix: remove one of the behaviors body and physics.`);
