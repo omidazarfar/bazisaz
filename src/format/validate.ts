@@ -12,6 +12,14 @@ export const APP_ID = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
 
 /** Where to read about every block, said when a block is not one Bazisaz has. */
 const CATALOGUE = 'docs/agents/catalogue.md';
+/**
+ * Where an agent finds a block's example: the MCP tool search_catalogue (an agent that only has the tools cannot open
+ * a file), or the catalogue file for one working in the engine folder.
+ */
+const exampleOf = (what: string) => {
+  const block = /^(?:action|trigger|behavior|condition|visual|amount) (\w+)/.exec(what)?.[1];
+  return block ? `search_catalogue {"block": "${block}"} (or ${CATALOGUE}) shows an example` : `${CATALOGUE} (search_catalogue with the tools) has an example`;
+};
 
 export interface ValidateOptions {
   /**
@@ -201,7 +209,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       say(`${where}: ${what} has a field "${key}" that it does not have.${near.length ? ` Did you mean "${near[0]}"?` : ''} Its fields: ${fieldNames()}. Fix: rename or remove "${key}".`);
     }
     for (const key of known.required) {
-      if (!(key in value)) say(`${where}: ${what} has no "${key}", which it needs. Its fields: ${fieldNames()}. Fix: add "${key}" (${CATALOGUE} has an example).`);
+      if (!(key in value)) say(`${where}: ${what} has no "${key}", which it needs. Its fields: ${fieldNames()}. Fix: add "${key}"; ${exampleOf(what)}.`);
     }
     for (const [key, words] of Object.entries(known.choices)) {
       const given = (value as Record<string, unknown>)[key];
@@ -212,7 +220,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
   const unknownBlock = (category: 'trigger' | 'action' | 'behavior', type: unknown, where: string) => {
     const types = Object.keys(BLOCK_SHAPES[category]);
     const near = closest(String(type), types);
-    say(`${where}: there is no ${category} of type ${JSON.stringify(type)} in Bazisaz.${near.length ? ` Did you mean ${near.map((n) => `"${n}"`).join(' or ')}?` : ''} Fix: use one of the ${types.length} ${category}s in ${CATALOGUE}.`);
+    say(`${where}: there is no ${category} of type ${JSON.stringify(type)} in Bazisaz.${near.length ? ` Did you mean ${near.map((n) => `"${n}"`).join(' or ')}?` : ''} Fix: use one of the ${types.length} ${category}s (search_catalogue {"search": "<word>"} finds them; or ${CATALOGUE}).`);
   };
 
   for (const scene of project.scenes) {

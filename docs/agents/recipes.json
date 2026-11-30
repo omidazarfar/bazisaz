@@ -1,5 +1,5 @@
 {
- "about": "Recipes: small working pieces of a game, each made with the MCP tools on a blank game (create_game from \"blank\": one scene \"level-1\", 720x1280, gravity 2400, a value \"score\"). Learned from the 10 genre games and Night Survivors. Every recipe is built and played by scripts/learning.smoke.mjs; docs/agents/recipes.md is made from this file by `npm run learning`. {\"$picture\": \"knight\"} stands for the visual use_picture gave for that picture; {\"$asset\": \"key\"} for its asset id.",
+ "about": "Recipes: small working pieces of a game, each made with the MCP tools on a blank game (create_game from \"blank\": one scene \"level-1\", 720x1280, gravity 2400, a value \"score\"). Learned from the 10 genre games and Night Survivors (a sample survivor game made while building Bazisaz; not one of create_game's genres). Every recipe is built and played by scripts/learning.smoke.mjs; docs/agents/recipes.md is made from this file by `npm run learning`. {\"$picture\": \"knight\"} stands for the visual use_picture gave for that picture; {\"$asset\": \"key\"} for its asset id.",
  "recipes": [
   {
    "id": "platform-player",

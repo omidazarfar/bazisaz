@@ -159,9 +159,11 @@ function sceneIn(project, which) {
   if (!scene) throw new Refused(`No scene "${which}". The scenes (id "name"): ${project.scenes.map((s) => `${s.id} "${s.name}"`).join(', ')}.`);
   return scene;
 }
+/** An object's id with its name when that says more (ids made by the editor, like obj-x8k2p1, say nothing). */
+const named = (o) => (o.name && o.name !== o.id ? `${o.id} "${o.name}"` : o.id);
 function itemIn(items, id, what, scene) {
   const i = items.findIndex((x) => x.id === id);
-  if (i < 0) throw new Refused(`No ${what} "${id}" in scene "${scene.id}". Its ${what}s: ${items.map((x) => x.id).join(', ') || 'none'}.`);
+  if (i < 0) throw new Refused(`No ${what} "${id}" in scene "${scene.id}". Its ${what}s: ${items.map(named).join(', ') || 'none'}.`);
   return i;
 }
 /** Every id in a scene (objects, prefabs, rules and sub-rules): ids are unique in a scene. */
@@ -232,8 +234,8 @@ function summary(project, which) {
     lines.push('', `Scene ${s.id} "${s.name}": ${s.width}×${s.height}, gravity ${s.gravity}, music ${s.music ?? 'none'}${s.sky ? `, sky ${s.sky}` : ''}; ${s.objects.length} objects, ${s.prefabs.length} prefabs, ${s.rules.length} rules`);
     // The whole game in detail while it is small; a big one scene at a time (game_summary with `scene`).
     if (!which && objectCount > 60) {
-      lines.push(`  objects: ${s.objects.map((o) => o.id).join(', ')}`);
-      if (s.prefabs.length) lines.push(`  prefabs: ${s.prefabs.map((o) => o.id).join(', ')}`);
+      lines.push(`  objects: ${s.objects.map(named).join(', ')}`);
+      if (s.prefabs.length) lines.push(`  prefabs: ${s.prefabs.map(named).join(', ')}`);
       continue;
     }
     if (s.objects.length) lines.push(' objects:', ...s.objects.map(objectLine));
@@ -259,7 +261,9 @@ function searchCatalogue({ search, block }) {
     if (/^condition$/i.test(want)) return `condition:\n${JSON.stringify(catalogue.condition, null, 1)}`;
     if (/^formula$/i.test(want)) return `formula:\n${JSON.stringify(catalogue.formula, null, 1)}`;
     if (catalogue.lists[want]) return `${want}:\n${JSON.stringify(catalogue.lists[want])}`;
-    throw new Refused(`No block "${block}". Search for it with \`search\`, or call search_catalogue with nothing for every name.`);
+    // Not a block's name: what it may have meant, found by searching for the word.
+    const found = searchCatalogue({ search: want });
+    throw new Refused(`No block "${block}". ${found.startsWith('Best matches') ? `Searching for "${want}" found:\n${found.split('\n').slice(1, 9).join('\n')}\nCall again with \`block\` set to one of these names.` : 'Call search_catalogue with nothing for every name, or with `search` and words for what it does.'}`);
   }
   if (!search) {
     return [
@@ -599,7 +603,20 @@ tool('add_part', 'Adds a ready-made part to a scene (objects, rules and values t
     const made = await engine.agent('part', p, scene.id, part, x === undefined || y === undefined ? undefined : { x, y });
     if (made.error) throw new Refused(`${made.error}. See library (what: "parts").`);
     const after = sceneOf(made.project, scene.id);
-    return { project: made.project, said: `Added part "${part}" to scene "${scene.id}": ${after.objects.length - scene.objects.length} objects, ${after.prefabs.length - scene.prefabs.length} prefabs, ${after.rules.length - scene.rules.length} rules, ${made.project.variables.length - p.variables.length} values${made.note ? `. Note for the owner (Persian): ${made.note}` : ''}` };
+    // Say exactly what the part did, so it can be told apart from what the agent made: its rules (which may do what
+    // the agent's own rules already do, like losing a life), and anything it changed that was there before.
+    const before = new Map(p.scenes.flatMap((sc) => [...sc.objects, ...sc.rules].map((x) => [`${sc.id}/${x.id}`, JSON.stringify(x)])));
+    const newRules = after.rules.filter((r) => !before.has(`${scene.id}/${r.id}`));
+    const changed = made.project.scenes.flatMap((sc) => [...sc.objects, ...sc.rules].filter((x) => before.has(`${sc.id}/${x.id}`) && before.get(`${sc.id}/${x.id}`) !== JSON.stringify(x)).map((x) => `${sc.id}/${'when' in x ? `rule ${x.id}` : `object ${named(x)}`}`));
+    const otherScenes = made.project.scenes.filter((sc) => !p.scenes.some((o) => o.id === sc.id)).map((sc) => sc.id);
+    const newValues = made.project.variables.filter((v) => !p.variables.some((o) => o.name === v.name)).map((v) => v.name);
+    return { project: made.project, said: [
+      `Added part "${part}" to scene "${scene.id}": ${after.objects.length - scene.objects.length} objects, ${after.prefabs.length - scene.prefabs.length} prefabs, ${newRules.length} rules${newValues.length ? `, values ${newValues.join(', ')}` : ''}.`,
+      ...(newRules.length ? ['Its rules (check they do not do again what your own rules do; remove_rule or change_rule to fit):', ...newRules.map((r) => ruleLine(r))] : []),
+      ...(changed.length ? [`It also changed what was there before: ${changed.join(', ')}.`] : []),
+      ...(otherScenes.length ? [`It added scenes: ${otherScenes.join(', ')}.`] : []),
+      ...(made.note ? [`Note for the owner (Persian): ${made.note}`] : []),
+    ].join('\n') };
   }));
 
 tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), and what the editor warns about.', { properties: {} }, async () => {
@@ -610,7 +627,30 @@ tool('check_game', 'What would stop the open game from running (each says where,
   return text(result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.');
 }, READ);
 
-tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through.',
+// ── A try with other starting values or places: for run_game and take_pictures, the game file is not changed ──
+const TRY = {
+  values: { type: 'object', additionalProperties: { type: ['number', 'string'] }, description: 'For this try only (the game is not changed): values to start with, by name, e.g. {"lives": 1, "key": 1, "elapsed": 175}. Each try also starts as on a phone that never played: nothing saved from earlier tries.' },
+  move: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' } }, required: ['id', 'x', 'y'] }, description: 'For this try only: objects of the starting scene put elsewhere (their x, y), e.g. the player next to the door, to try or photograph one part of a level. The camera follows a moved player.' },
+};
+function tryOf(project, { values, move, scene }) {
+  if (!values && !move) return project;
+  const p = structuredClone(project);
+  for (const [name, value] of Object.entries(values ?? {})) {
+    const v = p.variables.find((x) => x.name === name) ?? (p.textVariables ?? []).find((x) => x.name === name);
+    if (!v) throw new Refused(`No value "${name}". The game's values: ${[...p.variables, ...(p.textVariables ?? [])].map((x) => x.name).join(', ')}.`);
+    v.initial = value;
+  }
+  const start = sceneIn(p, scene ?? p.startScene);
+  for (const m of move ?? []) {
+    const o = start.objects.find((x) => x.id === m.id);
+    if (!o) throw new Refused(`No object "${m.id}" in the starting scene "${start.id}" (move works there; give \`scene\` to start elsewhere). Its objects: ${start.objects.slice(0, 30).map(named).join(', ')}.`);
+    o.x = m.x;
+    o.y = m.y;
+  }
+  return p;
+}
+
+tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through. To try one part, start with other values or put the player elsewhere (`values`, `move`): the game file is not changed.',
   {
     properties: {
       seconds: { type: 'number', minimum: 0.1, maximum: 60, description: 'How long to play (default 10, at most 60).' },
@@ -618,32 +658,37 @@ tool('run_game', 'Plays the open game without a screen, on its own clock, and sa
       hold: { type: 'array', items: { type: 'string' }, description: 'Keys held all along, by code: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyA…' },
       tapEvery: { type: 'number', minimum: 0.05, description: 'Tap every this many seconds.' },
       tapAt: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'], description: 'Where the taps are, in the scene\'s pixels (default: anywhere).' },
+      ...TRY,
     },
   },
-  async ({ seconds = 10, scene, hold = [], tapEvery = 0, tapAt }) => {
+  async ({ seconds = 10, scene, hold = [], tapEvery = 0, tapAt, values, move }) => {
     const game = await need();
     if (scene) sceneIn(game.project, scene);
-    const report = await engine.run(game.project, { seconds: Math.min(60, Math.max(0.1, Number(seconds) || 10)), scene, hold, tapEvery, tap: tapAt ? [tapAt.x, tapAt.y] : null });
+    const report = await engine.run(tryOf(game.project, { values, move, scene }), { seconds: Math.min(60, Math.max(0.1, Number(seconds) || 10)), scene, hold, tapEvery, tap: tapAt ? [tapAt.x, tapAt.y] : null });
     if (report.refused) return refused(`It does not start: ${report.refused}`);
     const lines = report.log.length > 80 ? [...report.log.slice(0, 40), `   … ${report.log.length - 80} more …`, ...report.log.slice(-40)] : report.log;
     return text([...lines, `End: ${JSON.stringify(report.end)}`, ...(report.errors.length ? [`Errors in the page:\n${list(report.errors, 5)}`] : [])].join('\n'));
   }, READ);
 
-tool('take_pictures', 'Pictures of scenes of the open game as a player sees them, after a moment of play. LOOK at them: they show what the check cannot (things off screen, overlapping, too small, unreadable).',
+tool('take_pictures', 'Pictures of scenes of the open game as a player sees them, after a moment of play. LOOK at them: they show what the check cannot (things off screen, overlapping, too small, unreadable). A paused game (a screen over it, the pause menu) is pictured as it is. To see one part of a level, or a state (a level-up screen, a last minute), give `values` and `move`: the game file is not changed.',
   {
     properties: {
       scene: { ...SCENE_ID, description: 'One scene (default: every scene, at most 8).' },
       seconds: { type: 'number', minimum: 0, maximum: 20, description: 'Seconds of play before the picture (default 2).' },
       phone: { type: 'string', enum: ['design', 'tall', 'both'], description: 'A phone of the design\'s shape (default), a tall phone (more seen around the design), or both.' },
+      speech: { type: 'string', enum: ['skip', 'show'], description: 'skip (default): what characters say is tapped through first; show: a speech box on screen stays in the picture.' },
+      ...TRY,
     },
   },
-  async ({ scene, seconds = 2, phone = 'design' }) => {
+  async ({ scene, seconds = 2, phone = 'design', speech = 'skip', values, move }) => {
     const game = await need();
+    if (move && !scene) throw new Refused('`move` needs `scene`: the scene whose objects are moved, pictured alone.');
     const ids = scene ? [sceneIn(game.project, scene).id] : game.project.scenes.slice(0, 8).map((s) => s.id);
-    const shots = await engine.shots(game.project, { scenes: ids, seconds: Math.min(20, Math.max(0, Number(seconds) || 0)), shapes: phone === 'both' ? ['design', 'tall'] : [phone] });
+    const project = tryOf(game.project, { values, move, scene });
+    const shots = await engine.shots(project, { scenes: ids, seconds: Math.min(20, Math.max(0, Number(seconds) || 0)), shapes: phone === 'both' ? ['design', 'tall'] : [phone], talk: speech !== 'show' });
     const content = [];
     for (const s of shots) {
-      content.push({ type: 'text', text: `Scene ${s.scene} "${s.name}", ${s.shape} phone${s.png ? '' : `: does not start: ${s.refused}`}${s.errors.length ? `; errors: ${s.errors.slice(0, 3).join(' | ')}` : ''}` });
+      content.push({ type: 'text', text: `Scene ${s.scene} "${s.name}", ${s.shape} phone${s.png ? '' : `: does not start: ${s.refused}`}${s.note ? ` (${s.note})` : ''}${s.errors.length ? `; errors: ${s.errors.slice(0, 3).join(' | ')}` : ''}` });
       if (s.png) content.push({ type: 'image', data: s.png.toString('base64'), mimeType: 'image/png' });
     }
     if (!scene && game.project.scenes.length > 8) content.push({ type: 'text', text: `(${game.project.scenes.length - 8} more scenes: ask for them by \`scene\`.)` });
@@ -778,8 +823,17 @@ server.setRequestHandler(CallToolRequestSchema, (request) => {
     clearTimeout(idle);
     const t = tools.find((x) => x.name === request.params.name);
     if (!t) return refused(`No tool "${request.params.name}". The tools: ${tools.map((x) => x.name).join(', ')}.`);
+    // The arguments, checked against the tool's own schema first: a missing or unknown one is said plainly.
+    const args = request.params.arguments ?? {};
+    const props = t.inputSchema.properties ?? {};
+    const missing = (t.inputSchema.required ?? []).filter((k) => args[k] === undefined);
+    const unknown = Object.keys(args).filter((k) => !(k in props));
+    if (missing.length || unknown.length) {
+      const say = (k) => `${k}${(t.inputSchema.required ?? []).includes(k) ? ' (required)' : ''}${props[k]?.description ? `: ${props[k].description}` : ''}`;
+      return refused(`${t.name} ${missing.length ? `needs ${missing.map((k) => `"${k}"`).join(' and ')}` : ''}${missing.length && unknown.length ? '; ' : ''}${unknown.length ? `has no argument ${unknown.map((k) => `"${k}"`).join(' or ')}` : ''}. Its arguments:\n${Object.keys(props).map((k) => `- ${say(k)}`).join('\n')}`);
+    }
     try {
-      return await t.run(request.params.arguments ?? {});
+      return await t.run(args);
     } catch (error) {
       if (error instanceof Refused) return refused(error.message);
       log(error);

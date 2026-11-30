@@ -2673,7 +2673,7 @@ In the editor: «حرکت در چهار جهت» (group «کنترل با انگ
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `speed` | `number` | yes | Editor range 50 to 1000, step 10. | سرعت |
-| `control` | `'stick' \| 'buttons' \| 'swipe' \| 'tilt'` | yes | stick: a finger dragged anywhere steers, like a joystick that appears where it lands. buttons: holding objects of the four groups. swipe: a swipe sets the way, and it keeps going that way. tilt: tilting the phone (item 6), more for a steeper tilt. One of: `stick`, `buttons`, `swipe`, `tilt`. | چطور کنترل شود |
+| `control` | `'stick' \| 'buttons' \| 'swipe' \| 'tilt'` | yes | stick: a finger dragged anywhere steers, with a joystick drawn on screen where it lands (nothing else to add). buttons: holding objects of the four groups. swipe: a swipe sets the way, and it keeps going that way. tilt: tilting the phone (item 6), more for a steeper tilt. With every control, the arrow keys steer too (a test play holds ArrowLeft, ArrowUp...). One of: `stick`, `buttons`, `swipe`, `tilt`. | چطور کنترل شود |
 | `upTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی بالا |
 | `downTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی پایین |
 | `leftTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی چپ |

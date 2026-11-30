@@ -917,9 +917,10 @@ export interface SteerBehavior {
   type: 'steer';
   speed: number;
   /**
-   * stick: a finger dragged anywhere steers, like a joystick that appears where it lands.
+   * stick: a finger dragged anywhere steers, with a joystick drawn on screen where it lands (nothing else to add).
    * buttons: holding objects of the four groups. swipe: a swipe sets the way, and it keeps going that way.
    * tilt: tilting the phone (item 6), more for a steeper tilt.
+   * With every control, the arrow keys steer too (a test play holds ArrowLeft, ArrowUp...).
    */
   control: 'stick' | 'buttons' | 'swipe' | 'tilt';
   upTag: string;

@@ -63,11 +63,16 @@ export const hardness = (curve: LevelOptions['curve'], n: number) => 1 + STEP[cu
 function winTarget(project: GameProject, scene: Scene): string | null {
   const counts = new Map<string, number>();
   for (const rule of scene.rules) {
+    // A button that leaves the level (the pause menu's «منو», a «Levels» button) is not how the level is won: what
+    // a goal does (reaching it, a score, every enemy gone) counts far more than what a tap does.
+    const weight = rule.when.type === 'tap' ? 1 : 10;
     for (const a of ruleActions(rule)) {
       if (a.type !== 'goToScene' || a.scene === scene.id) continue;
       const to = project.scenes.find((s) => s.id === a.scene);
+      // Never the game's first screen, a menu or a list of levels, nor losing: those are where a level is left, not won.
       if (!to || /game ?over|باخت/i.test(to.name)) continue;
-      counts.set(a.scene, (counts.get(a.scene) ?? 0) + 1);
+      if (to.id === project.startScene || /\b(start|menu|title|levels)\b|شروع|منو|مرحله‌ها/i.test(to.name)) continue;
+      counts.set(a.scene, (counts.get(a.scene) ?? 0) + weight);
     }
   }
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;

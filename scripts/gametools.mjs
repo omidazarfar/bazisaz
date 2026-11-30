@@ -31,25 +31,36 @@ export function blankGame(name) {
 
 export const sceneOf = (project, which) => project.scenes.find((s) => s.id === which || s.name === which);
 
-/** Taps through the words a character says, until there are none and the clock has passed `seconds`. */
-async function settle(page, seconds) {
-  for (let i = 0; i < 200; i++) {
-    const [talking, time] = await page.evaluate(() => {
+/**
+ * Waits until the game's clock has passed `seconds`, tapping through the words a character says (unless `talk` is
+ * false: then a speech box stays, to be seen in the picture). Stops early when the clock stands still for two
+ * seconds, as it does while the game is paused (a screen over it with `pause`, the pause menu): says "paused" then.
+ */
+async function settle(page, seconds, { talk = true } = {}) {
+  let last = -1;
+  let stillSince = Date.now();
+  for (let i = 0; i < 400; i++) {
+    const [talking, time] = await page.evaluate((talk) => {
       const g = window.__game;
-      if (g.dialogue) g.tap();
+      if (talk && g.dialogue) g.tap();
       return [Boolean(g.dialogue), g.getState().time];
-    });
-    if (!talking && time >= seconds) return;
+    }, talk);
+    if ((!talking || !talk) && time >= seconds) return 'ok';
+    if (time !== last) {
+      last = time;
+      stillSince = Date.now();
+    } else if (Date.now() - stillSince > 2000) return talking ? 'talking' : 'paused';
     await sleep(150);
   }
+  return 'slow';
 }
 
 /** Opens the player with a game; `refused` is the player's own reason when the game does not start. */
 async function startPlayer(browser, project, viewport, fill = false) {
-  const { page, errors } = await openPage(browser, pathToFileURL(PLAYER).href, { project, fill, viewport: { ...viewport, deviceScaleFactor: 1 } });
-  const started = await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 60000 }).then(() => true, () => false);
+  const { page, errors } = await openPage(browser, pathToFileURL(PLAYER).href, { project, fill, freshStorage: true, viewport: { ...viewport, deviceScaleFactor: 1 } });
+  const started = await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 }).then(() => true, () => false);
   const refused = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
-  return { page, errors, ok: started && !refused, refused: refused ?? (started ? null : 'it did not start within a minute') };
+  return { page, errors, ok: started && !refused, refused: refused ?? (started ? null : 'it did not start within 4 minutes (the computer may be very busy: call again; if it happens again, the game may be too big or stuck at its start)') };
 }
 
 /**
@@ -72,7 +83,7 @@ export class Engine {
   async #openEditor() {
     const browser = await this.#start();
     const { page, errors } = await openPage(browser, pathToFileURL(EDITOR).href, { viewport: { width: 1440, height: 900 } });
-    await page.waitForFunction(() => window.__game && window.__editor, { timeout: 60000 });
+    await page.waitForFunction(() => window.__game && window.__editor, { timeout: 240000 });
     return { page, errors };
   }
 
@@ -107,7 +118,7 @@ export class Engine {
       await page.click('[data-library="objects"]');
       await page.click('[data-library-tab="genre"]');
       await page.click(`[data-genre="${kind}"]`);
-      await page.waitForFunction(() => !document.querySelector('.modal'), { timeout: 60000 });
+      await page.waitForFunction(() => !document.querySelector('.modal'), { timeout: 240000 });
       return await page.evaluate(() => window.__editor.getState().project);
     } finally {
       await page.close();
@@ -175,7 +186,7 @@ export class Engine {
    * Pictures of scenes (every scene, or the ids given), on a phone of the design's shape and on a tall phone, after
    * `seconds` of play: [{ scene, name, shape, png (a Buffer) | null, refused?, errors }].
    */
-  async shots(project, { scenes = null, seconds = 2, shapes = ['design', 'tall'] } = {}) {
+  async shots(project, { scenes = null, seconds = 2, shapes = ['design', 'tall'], talk = true } = {}) {
     const browser = await this.#start();
     const portrait = project.meta.height >= project.meta.width;
     const sizes = {
@@ -192,8 +203,9 @@ export class Engine {
             out.push({ index, scene: scene.id, name: scene.name, shape, png: null, refused: played.refused, errors: played.errors });
             break;
           }
-          await settle(played.page, seconds);
-          out.push({ index, scene: scene.id, name: scene.name, shape, png: Buffer.from(await played.page.screenshot()), errors: played.errors });
+          const state = await settle(played.page, seconds, { talk });
+          const note = state === 'paused' ? 'the game was paused (a screen over it, or the pause menu), so the picture shows that moment' : state === 'talking' ? 'a character is speaking' : null;
+          out.push({ index, scene: scene.id, name: scene.name, shape, png: Buffer.from(await played.page.screenshot()), errors: played.errors, note });
         } finally {
           await played.page.close();
         }

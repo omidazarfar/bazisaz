@@ -15,6 +15,8 @@ export function launch() {
     // Set CHROME_PATH if Chrome is installed somewhere else.
     executablePath: process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/usr/bin/google-chrome'),
     headless: true,
+    // A busy computer can take minutes over a big game; the tools wait rather than fail half-way.
+    protocolTimeout: 600000,
     args: [
       '--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist',
       // LOW_MEMORY=1: slower, but leaves room for other programs (pages share one renderer, a smaller JS heap).
@@ -24,13 +26,15 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false } = {}) {
   const page = await browser.newPage();
   await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
+  // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).
+  if (freshStorage) await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* none */ } });
   // Headless Chrome runs slowly; the player would drop its costly effects, which the tests check.
   if (!adaptiveGraphics) await page.evaluateOnNewDocument(() => (window.__LIGHTEN__ = false));
   // The checks work in the design's own coordinates: the screen is not filled unless a check asks for it.

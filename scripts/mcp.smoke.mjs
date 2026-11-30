@@ -120,8 +120,25 @@ try {
   check('take_pictures: a picture of the scene, as an image', r.ok && pic?.mimeType === 'image/png' && Buffer.from(pic.data, 'base64').length > 2000 && pic.data.startsWith('iVBOR'), r.text);
   if (pic) writeFileSync(resolve(shots, 'mcp-mini.png'), Buffer.from(pic.data, 'base64'));
 
+  // A try with other starting values and the player elsewhere (the agent exam asked for both); the file is unchanged.
+  const unchanged = readFileSync(resolve(games, 'mini.json'), 'utf8');
+  r = await call('run_game', { seconds: 1.5, values: { score: 40 }, move: [{ id: 'player', x: 100, y: 200 }] });
+  check('run_game with `values` and `move`: the try starts from them', r.ok && r.text.includes('starts in "Level 1"  {"score":40') && r.text.includes('score: 40 -> 41'), r.text.slice(-600));
+  r = await call('run_game', { move: [{ id: 'nobody', x: 1, y: 1 }] });
+  check('a try that moves an object the scene does not have is refused with its objects', !r.ok && r.text.includes('No object "nobody"') && r.text.includes('player "Player"'), r.text);
+  check('… and the game file is not changed by a try', readFileSync(resolve(games, 'mini.json'), 'utf8') === unchanged);
+  r = await call('run_game', { values: { scroe: 1 } });
+  check('a try with a value the game does not have is refused with the names', !r.ok && r.text.includes('No value "scroe"') && r.text.includes('score'), r.text);
+
+  // Arguments: a missing one is said plainly, with the tool's arguments (it was a crash: add_value '{}').
+  r = await call('add_value', {});
+  check('a tool called without a required argument says which and lists its arguments', !r.ok && r.text.includes('add_value needs "name"') && r.text.includes('- name (required)'), r.text);
+  r = await call('search_catalogue', { block: 'sky' });
+  check('search_catalogue with a word that is not a block: what searching for it found', !r.ok && r.text.includes('No block "sky"') && r.text.includes('Searching for "sky" found'), r.text);
+
   r = await call('add_part', { scene: 'level-1', part: 'pause-menu' });
   check('add_part: the pause menu, with its rules in a group', r.ok && file('mini').scenes[0].objects.length > 4 && file('mini').scenes[0].rules.some((x) => x.group && x.group !== 'Score'), r.text.slice(0, 300));
+  check('add_part says each rule it added, to be told apart from the agent\'s own', r.text.includes('Its rules (check they do not do again') && r.text.split('\n').length > 3, r.text.slice(0, 600));
   r = await call('add_scene', { scene: { name: 'Game over', background: '#222222' } });
   check('add_scene: a scene with an id from its name', r.ok && file('mini').scenes.some((s) => s.id === 'game-over' && s.width === 720), r.text);
   r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'variable', name: 'score', op: '>=', value: 30 }, then: [{ type: 'goToScene', scene: 'game-over' }] } });

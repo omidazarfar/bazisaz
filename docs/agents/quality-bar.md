@@ -1,6 +1,6 @@
 # The quality bar: what makes a Bazisaz game feel finished
 
-What all 10 genre games and Night Survivors have. Check each before handing a game over; `take_pictures` and
+What all 10 genre games and Night Survivors (a sample survivor game, not a genre) have. Check each before handing a game over; `take_pictures` and
 `run_game` show most of them.
 
 ## Screens and flow
