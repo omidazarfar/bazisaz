@@ -291,6 +291,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       }
       // Visual effects (item 4): kinds Bazisaz has, one of each, settings they have.
       effectProblems(obj.effects, it, strict).forEach(say);
+      if (obj.z !== undefined && !(typeof obj.z === 'number' && Number.isFinite(obj.z))) say(`${it} has a drawing order "z" that is not a number. Fix: a number, higher in front, e.g. "z": 5 (or leave it out: 0).`);
       const types = new Set(obj.behaviors.map((b) => b.type));
       if (types.has('jumper') && !types.has('body') && !types.has('physics')) say(`${it} jumps but has no body. Fix: add a behavior {"type": "body", "gravity": true, "solidTag": "<the ground's group>", "bounce": 0, "edges": "none", "oneWay": false} to it.`);
       if (types.has('body') && types.has('physics')) say(`${it} has both a body and real physics; it can have only one. Fix: remove one of the behaviors body and physics.`);

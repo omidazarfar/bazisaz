@@ -397,7 +397,7 @@ add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"time","op"
 Tips:
 
 - Things at set times (a boss at 5:00): sub-rules of the every rule with conditions on time (Night Survivors).
-- Show minutes: a formula, or the text {time:int}; add_part timer gives a framed clock.
+- Minutes and seconds: put {time:time} in the text (65 seconds shows as 1:05); {time:int} shows whole seconds. add_part timer gives a framed clock.
 
 Tested: `run_game` for 7 s: the log says "time: 5 -> 4"; it ends in "Time up".
 

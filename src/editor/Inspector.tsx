@@ -486,6 +486,7 @@ export function Inspector({ editor }: { editor: Editor }) {
         {visual.kind !== 'text' && (
           <Slider label="چرخش" unit="درجه" min={-180} max={180} step={5} value={object.rotation ?? 0} onChange={(rotation) => update('rotation', (o) => ({ ...o, rotation }))} />
         )}
+        <NumberField label="جلو و عقب" hint="شیء با عدد بیشتر جلوی شیء با عدد کمتر کشیده می‌شود؛ با عدد برابر، هر کدام که بعدتر در فهرست است جلوتر است. اشیای یک صفحه‌ی روی بازی همیشه جلوی بقیه‌اند." value={object.z ?? 0} onChange={(z) => update('z', (o) => ({ ...o, z: Math.round(z) || undefined }))} />
         <Check label="از اول دیده شود" hint="اگر خاموش باشد، پنهان می‌ماند تا یک قانون نشانش بدهد." value={object.visible} onChange={(visible) => update('visible', (o) => ({ ...o, visible }))} />
       </Section>}
 

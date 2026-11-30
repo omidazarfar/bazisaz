@@ -226,6 +226,11 @@ await setControl('چرخش', 45);
 await setControl('پررنگی', 0.5);
 player = await object('player');
 check('rotation and opacity can be set', player.rotation === 45 && player.opacity === 0.5);
+// Drawing order (asked for by AI agents): a number, higher in front; back to 0 it is left out of the file.
+await setControl('جلو و عقب', 4);
+const zFront = (await object('player')).z;
+await setControl('جلو و عقب', 0);
+check('the drawing order can be set in the inspector («جلو و عقب»), and 0 leaves it out', zFront === 4 && (await object('player')).z === undefined, String(zFront));
 
 // ── Click and drag in the game ─────────────────────────────────────────────
 const [sx, sy] = await toPage(page, 590, 200);

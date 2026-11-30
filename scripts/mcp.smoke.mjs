@@ -34,7 +34,7 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
   check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => !JSON.stringify(t.inputSchema).match(/"(path|file|dir|folder|command|code)"/)));
@@ -110,6 +110,20 @@ try {
   check('game_summary: values, objects and rules in short', r.ok && r.text.includes('lives=3') && r.text.includes('player "Player"') && r.text.includes('r1: when every(seconds=1)') && r.text.includes('group "Score"'), r.text);
   r = await call('get_details', { kind: 'rule', scene: 'level-1', id: 'r2' });
   check('get_details: a rule\'s full JSON', r.ok && JSON.parse(r.text).when.type === 'tapObject', r.text);
+
+  // Many objects in one call: a row of copies and a list, one undo step; a clash adds none of them.
+  r = await call('add_objects', { scene: 'level-1', copies: { object: { name: 'Berry', width: 50, height: 50, visual: { kind: 'ellipse', color: '#e8336b' }, tags: ['berry'], z: 2 }, at: [{ x: 100, y: 300 }, { x: 180, y: 300 }, { x: 260, y: 300 }] }, objects: [{ id: 'sign', name: 'Sign', x: 500, y: 200, width: 120, height: 60, visual: { kind: 'rect', color: '#8d6238' } }] });
+  const berries = file('mini').scenes[0].objects.filter((o) => o.tags.includes('berry'));
+  check('add_objects: copies at each place and a list, in one call', r.ok && berries.length === 3 && berries.map((o) => o.id).join() === 'berry,berry-2,berry-3' && berries.every((o) => o.z === 2) && file('mini').scenes[0].objects.some((o) => o.id === 'sign'), r.text);
+  r = await call('undo');
+  check('… one undo takes them all away', r.ok && !file('mini').scenes[0].objects.some((o) => o.tags.includes('berry') || o.id === 'sign'), r.text);
+  r = await call('add_objects', { scene: 'level-1', objects: [{ id: 'fine', name: 'Fine', visual: { kind: 'rect', color: '#ffffff' } }, { id: 'coin', name: 'Again', visual: { kind: 'rect', color: '#ffffff' } }] });
+  check('… and a clash with an id that is there adds none of them', !r.ok && r.text.includes('"coin"') && !file('mini').scenes[0].objects.some((o) => o.id === 'fine'), r.text);
+  r = await call('change_object', { scene: 'level-1', id: 'coin', changes: { z: 'front' } });
+  check('a drawing order that is not a number is refused, with how to write it', !r.ok && r.text.includes('"z"'), r.text);
+  r = await call('library', { search: 'wizard' });
+  const r2b = await call('library', { search: 'berry' });
+  check('the library has the pictures agents asked for: a wizard, berries (and an old man, a villager, a fox that runs)', r.ok && r.text.includes('wizard') && r2b.text.includes('berry'), `${r.text.slice(0, 200)} | ${r2b.text.slice(0, 200)}`);
 
   r = await call('check_game');
   check('check_game: it runs', r.ok && r.text.includes('It runs'), r.text);

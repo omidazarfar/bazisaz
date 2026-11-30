@@ -273,6 +273,85 @@ const knight = draw(k =>
    <path d="M78 72l10-40 6-8 2 11-12 39z" fill="${k.lin('#d9edff')}" ${ol('#7487a8',2)}/><path d="M73 67l18 5" stroke="#eab44e" stroke-width="6"/>`
 );
 
+// ── People and a fox that runs (asked for by AI agents making games, 2026-11-30: an old man to talk to, a wizard,
+// a villager, and a whole fox that runs and jumps) ──────────────────────────────────────────────────────────
+
+/** Two feet under a standing person: their x positions, for the stride poses. */
+type Feet = [number, number];
+const shoes = (k: Kit, [a, b]: Feet, c: string, y = 96) =>
+  [a, b].map((x) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="7" fill="${k.lin(c)}" ${ol(c, 3)}/>`).join('');
+
+/** An old man with a long white beard and a walking stick: someone to talk to. */
+const oldMan = (feet: Feet) =>
+  draw((k) =>
+    shoes(k, feet, '#5b4636') +
+    `<path d="M80 38 88 100" stroke="${dark('#8d6238', 0.1)}" stroke-width="6" stroke-linecap="round"/><path d="M76 36q8-8 14 0" fill="none" stroke="#8d6238" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M26 52q-8 30-6 44h60q2-14-6-44z" fill="${k.lin('#7a5a9c', 0.35, 0.3)}" ${ol('#55406e', 4)}/>` +
+    `<path d="M48 56v38" stroke="#55406e" stroke-width="3" stroke-opacity="0.6"/><path d="M24 74h52" stroke="#c9a14a" stroke-width="6"/>` +
+    `<circle cx="50" cy="34" r="24" fill="${k.sphere('#f2c9a0')}" ${ol('#b98a62', 4)}/>` +
+    `<path d="M27 30q-2-20 23-21 25 1 23 21-5-10-23-10t-23 10z" fill="#e9edf2" stroke="#b7c0cc" stroke-width="3"/>` +
+    `<path d="M30 40q20 8 40 0 4 22-8 34-12 10-24 0-12-12-8-34z" fill="${k.lin('#ffffff', 0.1, 0.18)}" stroke="#b7c0cc" stroke-width="3" stroke-linejoin="round"/>` +
+    `<path d="M40 44q5-4 10 0 5-4 10 0" fill="none" stroke="#b7c0cc" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M37 29q5-3 9 0M54 29q5-3 9 0" fill="none" stroke="#8b95a3" stroke-width="3.5" stroke-linecap="round"/>` +
+    `<circle cx="41" cy="34" r="3.2" fill="#2b2533"/><circle cx="59" cy="34" r="3.2" fill="#2b2533"/>` +
+    `<ellipse cx="50" cy="40" rx="5" ry="4" fill="#e7a98a"/>` + blush(33, 41, 5, 3) + blush(67, 41, 5, 3) +
+    shine(k, 40, 18, 9, 4),
+  );
+
+/** A wizard in a starry robe and a tall pointed hat, with a staff that glows. */
+const wizard = (feet: Feet) =>
+  draw((k) => {
+    const star = (x: number, y: number, r: number) => `<path d="M${x} ${y - r}l${r * 0.3} ${r * 0.7} ${r * 0.7} ${r * 0.3} -${r * 0.7} ${r * 0.3} -${r * 0.3} ${r * 0.7} -${r * 0.3} -${r * 0.7} -${r * 0.7} -${r * 0.3} ${r * 0.7} -${r * 0.3}z" fill="#ffe27a"/>`;
+    return (
+      shoes(k, feet, '#3b2f5c') +
+      `<path d="M84 34v64" stroke="#8d6238" stroke-width="5" stroke-linecap="round"/><circle cx="84" cy="28" r="8" fill="${k.sphere('#7ff3ff')}" filter="${k.glow(3)}"/>` +
+      `<path d="M28 54q-10 28-8 42h60q2-14-8-42z" fill="${k.lin('#4b5bd6', 0.4, 0.32)}" ${ol('#2f3a99', 4)}/>` +
+      star(36, 76, 5) + star(62, 84, 4) + star(56, 66, 3) +
+      `<circle cx="50" cy="44" r="18" fill="${k.sphere('#f5cfa6')}" ${ol('#c08f66', 3.5)}/>` +
+      `<path d="M34 50q16 12 32 0-2 16-16 20-14-4-16-20z" fill="#dfe6ee" stroke="#aab4c2" stroke-width="2.5"/>` +
+      `<circle cx="43" cy="44" r="3" fill="#2b2533"/><circle cx="57" cy="44" r="3" fill="#2b2533"/>` +
+      `<path d="M18 34q32-10 64 0-30 8-64 0z" fill="${k.lin('#3a47c0')}" ${ol('#26307f', 3.5)}/>` +
+      `<path d="M30 32 54 2q6 4 2 10l14 20z" fill="${k.lin('#4b5bd6', 0.45, 0.3)}" ${ol('#26307f', 3.5)}/>` +
+      `<path d="M31 30q20-6 39 0" fill="none" stroke="#ffd23f" stroke-width="4"/>` + star(52, 18, 5) +
+      shine(k, 42, 14, 4, 10, 30, 0.6)
+    );
+  });
+
+/** A villager in a green tunic, friendly and plain: a shopkeeper, a farmer, a friend. */
+const villager = (feet: Feet) =>
+  draw((k) =>
+    shoes(k, feet, '#6b4a33') +
+    `<path d="M30 54q-6 24-4 40h48q2-16-4-40z" fill="${k.lin('#4caf6a', 0.4, 0.3)}" ${ol('#2e7d4a', 4)}/>` +
+    `<path d="M30 74h40" stroke="#8d6238" stroke-width="5"/><rect x="45" y="71" width="10" height="7" rx="2" fill="#ffd23f"/>` +
+    `<circle cx="50" cy="34" r="23" fill="${k.sphere('#f0c393')}" ${ol('#b98a62', 4)}/>` +
+    `<path d="M26 34q-2-26 24-26t24 26q-6-12-24-14-18 2-24 14z" fill="${k.lin('#8a5a35')}" ${ol('#5e3b22', 3)}/>` +
+    eye(k, 41, 36, 6, '#5a3a1e') + eye(k, 59, 36, 6, '#5a3a1e') +
+    smile(50, 46, 6) + blush(33, 44, 5, 3) + blush(67, 44, 5, 3) + shine(k, 40, 18, 9, 4),
+  );
+
+/** A whole fox, side on: running legs, a jump with the legs tucked, a bushy tail. */
+const foxBody = (k: Kit, legs: string, tail = 0) =>
+  `<g transform="rotate(${tail} 30 56)"><path d="M34 56Q4 50 6 28q14 4 22 14 8 10 10 14z" fill="${k.lin('#ef863b')}" ${ol('#ad5c32', 3.5)}/><path d="M6 28q4 10 12 12-2-9-6-14z" fill="#fff0d7"/></g>` +
+  legs +
+  `<ellipse cx="62" cy="60" rx="30" ry="17" fill="${k.lin('#ef863b', 0.35, 0.3)}" ${ol('#ad5c32', 3.5)}/>` +
+  `<path d="M48 70q14 6 30 0-4 6-15 7-11-1-15-7z" fill="#fff0d7"/>` +
+  `<path d="M80 50q0-14 14-20l-2-16 12 12q10 2 14 10l6 6q-2 6-8 6l-14 4q-12 6-22-2z" fill="${k.sphere('#ef863b', 0.6, 0.3)}" ${ol('#ad5c32', 3.5)}/>` +
+  `<path d="M94 32l-1-11 7 8z" fill="#693b3c"/><path d="M106 50q8 2 12-2-2 6-8 6z" fill="#fff0d7"/><circle cx="119" cy="45" r="3" fill="#35303b"/>` +
+  `<circle cx="104" cy="40" r="3.4" fill="#2b2533"/><circle cx="105" cy="39" r="1.1" fill="#ffffff"/>` +
+  shine(k, 58, 50, 12, 4, -6, 0.6);
+const foxLeg = (x: number, swing: number, front = true) =>
+  `<path d="M${x} 66l${swing} 22" stroke="${front ? '#7a4127' : '#5e3220'}" stroke-width="7" stroke-linecap="round"/><ellipse cx="${x + swing}" cy="89" rx="5.5" ry="3.5" fill="#35303b"/>`;
+/** Moved in from the edges, so the nose, the tail and the jump stay inside the picture. */
+const roomy = (drawing: string) => `<g transform="translate(8 5)">${drawing}</g>`;
+const fox = (a: number, b: number, c: number, d: number) =>
+  draw((k) => foxBody(k, foxLeg(44, a, false) + foxLeg(52, b) + foxLeg(74, c, false) + foxLeg(82, d)));
+const foxJump = draw((k) =>
+  `<g transform="rotate(-10 62 60)">${foxBody(k, `<path d="M44 66q-8 8-16 6M52 66q-6 10-14 10" stroke="#6b3a24" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M76 66q10 8 18 4M84 64q10 4 16-2" stroke="#6b3a24" stroke-width="7" stroke-linecap="round" fill="none"/>`, -14)}</g>`,
+);
+const foxHurt = draw((k) =>
+  `<g transform="translate(0 6) rotate(8 62 60)">${foxBody(k, foxLeg(44, -6, false) + foxLeg(52, 6) + foxLeg(74, -6, false) + foxLeg(82, 6), 10)}</g>` + glint(108, 16, 10, '#ffd84a') + glint(96, 8, 5),
+);
+
 function pack(id: string, name: string, category: Sprite['category'], paint: (k: Kit) => string): Sprite {
   return { id, name, category, width: 100, height: 100, body: draw(paint) };
 }
@@ -297,6 +376,16 @@ export const ART_SPRITES: Sprite[] = [
   character('robot', 'ربات', 100, 110, robot([22, 90], [54, 90]), [robot([14, 88], [60, 91]), robot([30, 91], [48, 88])]),
   character('cat', 'گربه', 110, 100, cat),
   character('knight', 'شوالیه', 100, 110, knight),
+  character('old-man', 'پیرمرد', 100, 110, oldMan([38, 62]), [oldMan([32, 66]), oldMan([42, 58])]),
+  character('wizard', 'جادوگر', 100, 110, wizard([38, 62]), [wizard([32, 66]), wizard([42, 58])]),
+  character('villager', 'روستایی', 100, 110, villager([38, 62]), [villager([32, 66]), villager([42, 58])]),
+  {
+    id: 'fox-runner', name: 'روباه دونده', category: 'character', width: 136, height: 100,
+    body: roomy(fox(-2, 2, -2, 2)),
+    move: [roomy(fox(-10, 10, 10, -10)), roomy(fox(8, -8, -8, 8))],
+    jump: roomy(foxJump),
+    hurt: roomy(foxHurt),
+  },
   ...packArt,
   {
     id: 'ball', name: 'توپ', category: 'character', width: 100, height: 100,
@@ -482,6 +571,27 @@ export const ART_SPRITES: Sprite[] = [
       `<path d="M48 16q14-14 30-6-10 16-30 6z" fill="${k.lin('#5fd35f')}" ${ol('#2f8a35', 3)}/>` +
       `<path d="M46 28q-14-10-28 0T6 60q4 30 26 34 8 2 14-2 6 4 14 2 22-4 26-34 2-22-12-32t-28 0z" fill="${k.radial([[0, '#ff8a8a'], [0.5, '#ff2d48'], [1, '#a5112a']], 0.35, 0.3, 0.85)}" ${ol('#9b0f26', 4)}/>` +
       shine(k, 26, 40, 9, 14, 20) + glint(66, 40, 5),
+    ),
+  },
+  {
+    id: 'berry', name: 'توت', category: 'item', width: 80, height: 90,
+    body: draw((k) => {
+      // A raspberry: little round drupelets, each lit, under a crown of leaves.
+      const bead = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="10" fill="${k.sphere('#e8336b')}" stroke="#a3123f" stroke-width="2.5"/>`;
+      const at: [number, number][] = [[28, 36], [44, 34], [58, 38], [22, 52], [38, 50], [54, 52], [66, 54], [30, 66], [46, 66], [60, 68], [38, 80], [52, 80]];
+      return at.map(([x, y]) => bead(x, y)).join('') +
+        `<path d="M40 30 26 18l12 2 2-12 6 12 12-6-6 12z" fill="${k.lin('#5fd35f')}" ${ol('#2f8a35', 3)}/>` +
+        shine(k, 30, 44, 6, 9, 20) + glint(60, 46, 4);
+    }),
+  },
+  {
+    id: 'cherries', name: 'گیلاس', category: 'item', width: 90, height: 100,
+    body: draw((k) =>
+      `<path d="M30 66Q34 30 54 10M64 70Q62 36 54 10" fill="none" stroke="#5a3d1e" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<path d="M54 12q16-12 30-2-14 12-30 2z" fill="${k.lin('#5fd35f')}" ${ol('#2f8a35', 3)}/>` +
+      `<circle cx="28" cy="74" r="20" fill="${k.sphere('#e8203f')}" ${ol('#8e0f24', 3.5)}/>` +
+      `<circle cx="64" cy="76" r="20" fill="${k.sphere('#d81b3a')}" ${ol('#8e0f24', 3.5)}/>` +
+      shine(k, 21, 66, 6, 8, 20) + shine(k, 57, 68, 6, 8, 20),
     ),
   },
   {

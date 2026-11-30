@@ -102,6 +102,7 @@ A thing in a scene, or a prefab to copy during play: where it is, its size, how 
 | `rotation` | `number` |  | Turn, in degrees clockwise. What the object touches is tested against the turned shape; solid walls still stop it as an unturned box. |  |
 | `locked` | `boolean` |  | Editor only: the object cannot be picked or moved by clicking in the scene, like a background that should stay put. |  |
 | `screen` | `string` |  | The screen over the game this object belongs to (gap 9 of Night Survivors), such as "levelup": hidden until the action openScreen shows that screen, and in the editor drawn only while that screen is being edited. |  |
+| `z` | `number` |  | Drawing order (asked for by AI agents, 2026-11-30): an object with a higher number is drawn in front of one with a lower number; the same number (0 when left out), in the order of the list, the later in front. Objects of a screen over the game are drawn in front of everything else on the screen (the score, the buttons) whatever their number. The action layer still brings one to the front or the back during play. |  |
 | `opacity` | `number` |  | 1 is solid, 0 invisible. |  |
 | `fixed` | `boolean` |  | Stays in place on the screen while the camera moves, like a score or an on-screen button. Its x and y are screen positions, not world positions. |  |
 | `anchor` | `'top-left' \| 'top' \| 'top-right' \| 'left' \| 'center' \| 'right' \| 'bottom-left' \| 'bottom' \| 'bottom-right'` |  | For something fixed to the screen (flagship Phase D): which edge or corner it keeps its distance to when the phone's screen is taller or wider than the game's design, e.g. a pause button "top-right", a menu "center". Without it, it goes by which third of the screen it is in. Things inside it move with it. One of: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. |  |
@@ -3435,7 +3436,7 @@ Example:
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
-| `text` | `string` | yes | May contain {variable} names, replaced with their values while the game runs. |  |
+| `text` | `string` | yes | May contain {variable} names, replaced with their values while the game runs (a text value's text too). Formats: {name:time} shows a number of seconds as a clock, minutes and seconds (65 → "1:05", 180 → "3:00"); {name:int} drops what follows the decimal point. A name of the object's own value comes first. |  |
 | `color` | `string` | yes |  |  |
 | `size` | `number` | yes |  |  |
 | `weight` | `'normal' \| 'bold'` |  | One of: `normal`, `bold`. |  |

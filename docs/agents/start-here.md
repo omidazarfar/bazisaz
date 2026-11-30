@@ -13,7 +13,7 @@ editor (Persian) and exports it to Android or the web. The games themselves are 
    rescue, tower, bricks, runner or hopper gives a finished, tested game with menus, levels, music and controls.
    Changing it is far faster and better than starting `blank`. Start blank only for something no genre is close to.
 3. **Look** at it: `game_summary`, then `take_pictures`. Know what is there before changing it.
-4. **Build** with `add_object`, `add_rule`, `add_value`, `add_scene`, `add_part`, `use_picture`… Each change is
+4. **Build** with `add_object` (or `add_objects`: many at once, or one object copied to many places), `add_rule`, `add_value`, `add_scene`, `add_part`, `use_picture`… Each change is
    checked; a change that would break the game is refused with where, what and how to fix it. Read the message
    and fix that, do not guess. `search_catalogue` gives any block's fields and an example.
 5. **Check** (`check_game`): it must run, and read the editor's warnings (a rule that can never fire, a scene

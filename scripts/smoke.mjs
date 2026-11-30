@@ -3626,6 +3626,61 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
+// ── 13g8. Lab 43: drawing order set while making the game, and a screen's entrances while it pauses (agents, 2026-11-30) ──
+{
+  const box = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 200, height: 120, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab43', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortythree', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {},
+    variables: [], textVariables: [], lists: [],
+    startScene: 's',
+    scenes: [{
+      id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0,
+      prefabs: [box('spark', 0, 0, { z: -1 }), box('flare', 0, 0, { z: 9 })],
+      objects: [
+        box('front', 100, 100, { z: 5 }),
+        box('middle', 120, 120),
+        box('back', 140, 140, { z: -3 }),
+        box('later', 160, 160),
+        // On the screen (fixed): a HUD score placed after the screen's card in the list, and the card of a screen.
+        box('card', 260, 600, { fixed: true, screen: 'levelup', enter: { kind: 'pop', seconds: 0.4 } }),
+        box('hud', 240, 580, { fixed: true }),
+      ],
+      rules: [
+        { id: 'open', when: { type: 'after', seconds: 0.3 }, condition: null, then: [{ type: 'openScreen', screen: 'levelup', pause: true }] },
+        { id: 'make', when: { type: 'after', seconds: 0.1 }, condition: null, then: [{ type: 'spawn', prefab: 'spark', at: { by: 'id', id: 'middle' } }, { type: 'spawn', prefab: 'flare', at: { by: 'id', id: 'middle' } }] },
+      ],
+    }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  const result = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    g.restart?.();
+    const order = (layerOf) => g.entities.filter((e) => e.alive && g.layerOf(e) === layerOf).sort((a, b) => layerOf.getChildIndex(a.view) - layerOf.getChildIndex(b.view)).map((e) => e.def.id);
+    for (let i = 0; i < 12; i++) g.advance(1 / 60);
+    const world = order(g.layerOf(g.entities.find((e) => e.def.id === 'middle')));
+    const list = g.entities.filter((e) => !e.def.fixed).map((e) => e.def.id);
+    for (let i = 0; i < 12; i++) g.advance(1 / 60);
+    const card = () => g.entities.find((e) => e.def.id === 'card');
+    const opened = { paused: g.paused, scale: card().scale, visible: card().visible };
+    for (let i = 0; i < 40; i++) g.advance(1 / 60);
+    const later = { paused: g.paused, scale: card().scale, time: g.getState().time };
+    const screen = order(g.layerOf(card()));
+    return { world, list, opened, later, screen };
+  });
+  const s = JSON.stringify(result);
+  check('drawing order: by z, and in the order of the list where it is the same; copies made during play go where their z puts them', result.world.join() === 'back,spark,middle,later,front,flare' && result.list.join() === result.world.join(), s);
+  check('a screen over the game is drawn in front of the score and buttons, whatever their place in the list', result.screen.indexOf('card') > result.screen.indexOf('hud'), s);
+  check('a screen\'s entrance plays when it opens, and plays on while it pauses the game', result.opened.paused && result.opened.visible && result.opened.scale < 1 && result.later.paused && result.later.scale === 1, s);
+  check('Lab 43: no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

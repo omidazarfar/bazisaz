@@ -494,6 +494,45 @@ tool('remove_scene', 'Removes a scene. Refused while a rule goes to it or the ga
 forItems('object', 'objects', 'an object (something in the scene: a player, an enemy, ground, a button, a text…)');
 forItems('prefab', 'prefabs', 'a prefab (a template that spawn and spawners copy during play: a bullet, a coin, an enemy wave)');
 
+// Many at once (asked for by AI agents, 2026-11-30: a level of 30 berries was 30 calls). One step: one undo, one check.
+tool('add_objects', 'Adds many objects (or prefabs) to a scene in one call, such as every coin, platform or spike of a level: each as add_object takes it, in order. One change: all are added, or none if the game would not run after it (with what to fix). `copies` repeats one object at several places.',
+  {
+    properties: {
+      scene: SCENE_ID,
+      objects: { type: 'array', items: objectShape, description: 'The objects, each as for add_object (an id is made from its name when left out).' },
+      copies: {
+        type: 'object',
+        properties: { object: objectShape, at: { type: 'array', items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' } }, required: ['x', 'y'] } } },
+        required: ['object', 'at'],
+        description: 'One object put at each of these places (its x, y): a row of coins, the spikes of a pit. Ids are made from its name: coin, coin-2, coin-3…',
+      },
+      prefabs: { type: 'boolean', description: 'Add them as prefabs instead of objects (default false).' },
+    },
+    required: ['scene'],
+  },
+  ({ scene: which, objects = [], copies, prefabs = false }) => change(prefabs ? 'add prefab' : 'add object', (p) => {
+    const scene = sceneIn(p, which);
+    const list = [...objects.map((o, i) => plain(o, `\`objects[${i}]\``))];
+    if (copies) {
+      const one = plain(copies.object, '`copies.object`');
+      if (one.id) throw new Refused('`copies.object` must not have an id: each copy gets its own, made from its name.');
+      for (const at of copies.at ?? []) list.push({ ...structuredClone(one), x: at.x, y: at.y });
+    }
+    if (!list.length) throw new Refused('Nothing to add: give `objects` (a list) or `copies` (one object and the places for it).');
+    if (list.length > 300) throw new Refused(`${list.length} at once is too many; at most 300 a call.`);
+    const added = [];
+    for (const g of list) {
+      const id = g.id ?? freshId(idsOf(scene), g.name, prefabs ? 'prefab' : 'object');
+      if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id; nothing was added.`);
+      const w = g.width ?? 100;
+      const h = g.height ?? 100;
+      const o = { id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g };
+      scene[prefabs ? 'prefabs' : 'objects'].push(o);
+      added.push(o.id);
+    }
+    return `Added ${added.length} ${prefabs ? 'prefabs' : 'objects'} to scene "${scene.id}": ${added.length > 12 ? `${added.slice(0, 12).join(', ')} … ${added.at(-1)}` : added.join(', ')}`;
+  }));
+
 tool('add_value', 'Adds one of the game\'s values (shared by every scene): a number (score, lives…), a text, or a list.', { properties: valueShape.properties, required: ['name'] },
   ({ name, kind = 'number', initial, saved, listKind, item }) => change('add value', (p) => {
     const all = [...p.variables, ...(p.textVariables ?? []), ...(p.lists ?? [])];

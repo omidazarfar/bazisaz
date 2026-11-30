@@ -988,8 +988,17 @@ look:
 
 ## Current state (keep this up to date)
 
-- Updated 2026-11-30 by Claude (cloud session): agent-friendly Phase 5, the agent exam, done (docs/agents/EXAM.md;
-  see THE PLAN NOW). All five phases are built; waiting for the owner's OK and his choice from EXAM.md's last list.
+- Updated 2026-11-30 (later) by Claude (cloud session): the owner OK'd Phase 5 and asked for "all 5 things the agents
+  want" (EXAM.md's list, items 1, 2, 3, 4, 8 there). Built, waiting for the owner's word on how to improve:
+  1. pictures: old-man, wizard, villager (walking strides), fox-runner (whole fox: run, jump, hurt), berry, cherries
+     (src/editor/art.ts); 2. drawing order: GameObject.z (higher in front; same: list order), screen objects in
+     front of everything on the screen (`drawingZ`, `byDrawingOrder`, `placeByZ` for copies made in play), the
+     inspector's «جلو و عقب»; 3. a screen's objects enter when it opens (not with the scene), and a screen's tweens
+     step while it pauses the game (`updatePaused(dt)` → `stepEffectTweens` with a filter); 4. m:ss already existed
+     ({name:time}): now in the text visual's note (catalogue), the timer recipe and GUIDE-fa; 5. MCP `add_objects`
+     (a list and/or `copies` of one object at many places, prefabs too; one undo, all or none).
+  Tests: smoke Lab 43, editor.smoke («جلو و عقب»), mcp.smoke (add_objects, z refused, the pictures).
+- 2026-11-30: agent-friendly Phase 5, the agent exam, done (docs/agents/EXAM.md; see THE PLAN NOW).
 - 2026-11-29: agent-friendly Phase 4 done: start here, the quality bar and 17 tested recipes for agents.
 - Phase 3 (2026-11-29): MCP open_editor, the local server's relay, the editor's agent link with one undo step per
   change and the switch.
@@ -1191,6 +1200,12 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-11-30 (later) — Claude (cloud session), what the agents of the exam wanted (owner: "build all of the 5 things")
+
+- Built the five (see Current state). Tested here: tsc, build, smoke (only the known local timing checks: tapped
+  button, floating words), editor.smoke (only "particles survive reopening", known), art.smoke (only the entrance
+  pop delay, which fails the same on the code before), mcp, learning, catalogue, fixtures, agent, web smokes.
 
 ### 2026-11-30 — Claude (cloud session), agent-friendly Phase 5 (the agent exam) and the speed test
 

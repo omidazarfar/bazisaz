@@ -521,6 +521,14 @@ const SNAP = 10;
 /** More pieces than this in one burst adds nothing to see and costs frames on a slow phone. */
 const MAX_BURST = 60;
 
+/** An object's place in the drawing order: its z, and a screen over the game in front of everything else. */
+export const drawingZ = (def: GameObject): number => (def.z ?? 0) + (def.screen ? 100000 : 0);
+/** Objects in drawing order: by z, and in the order of the list where z is the same. */
+export function byDrawingOrder(objects: GameObject[]): GameObject[] {
+  if (!objects.some((o) => o.z || o.screen)) return objects;
+  return objects.map((o, i) => [o, i] as const).sort((a, b) => drawingZ(a[0]) - drawingZ(b[0]) || a[1] - b[1]).map(([o]) => o);
+}
+
 export class Game {
   readonly app: Application;
   private readonly mount: HTMLElement;
@@ -692,7 +700,13 @@ export class Game {
 
   /** Shows a screen over the game (gap 9): every object of it, made visible; the game paused if asked. */
   openScreen(name: string, pause: boolean): void {
-    for (const e of this.entities) if (e.alive && e.def.screen === name && e.def.visible) e.visible = true;
+    const already = this.openScreens.has(name);
+    for (const e of this.entities) {
+      if (!e.alive || e.def.screen !== name || !e.def.visible) continue;
+      e.visible = true;
+      // Its entrance plays as the screen opens; it plays on while the screen pauses the game (updatePaused).
+      if (!already && this.mode.kind === 'play') this.enter(e);
+    }
     this.openScreens.set(name, pause || (this.openScreens.get(name) ?? false));
     if (pause) this.paused = true;
   }
@@ -1479,7 +1493,8 @@ export class Game {
     }
     // While playing, a painted tile map turns into the blocks it is made of; while editing it stays one object.
     const play = this.mode.kind === 'play';
-    this.entities = this.scene.objects.flatMap((def) =>
+    // Drawn in the order of their z (the same z: in the order of the list); see GameObject.z.
+    this.entities = byDrawingOrder(this.scene.objects).flatMap((def) =>
       play && def.visual.kind === 'tiles' ? this.tileEntities(def, def.visual) : [this.createEntity(def, def.x, def.y)],
     );
     this.listChanged();
@@ -2259,12 +2274,18 @@ export class Game {
 
   /** Things with an entrance come in as their scene starts: pop, fade, or slide in from an edge (flagship Phase D). */
   private enterAll(): void {
-    const { width: W, height: H } = this.view;
     // Rows and columns are laid out first, so that what slides in slides to its place in them.
     for (const e of this.entities) for (const b of e.def.behaviors) if (b.type === 'layout') behaviorBlocks.get('layout')?.step?.(this, e, b as never, {} as BehaviorStep);
-    for (const e of this.entities) {
+    // Objects of a screen over the game come in when their screen opens (openScreen), not with the scene.
+    for (const e of this.entities) if (!e.def.screen) this.enter(e);
+  }
+
+  /** Starts an object's entrance (pop, fade, or a slide in from an edge), if it has one. */
+  private enter(e: Entity): void {
+    const { width: W, height: H } = this.view;
+    {
       const enter = e.def.enter;
-      if (!enter) continue;
+      if (!enter) return;
       const seconds = Math.max(0.05, enter.seconds ?? 0.45);
       // Waiting its turn: the tween starts this far back, and holds its first pose until then.
       const elapsed = -Math.max(0, enter.delay ?? 0);
@@ -2489,7 +2510,7 @@ export class Game {
   private update(dt: number): void {
     if (this.mode.kind !== 'play') return;
     this.age += dt;
-    if (this.paused) return this.updatePaused();
+    if (this.paused) return this.updatePaused(dt);
     this.time += dt;
     this.listChanged();
     let t = this.profile ? performance.now() : 0;
@@ -2761,7 +2782,9 @@ export class Game {
   }
 
   /** While paused nothing moves and no clock runs; only rules about taps act, so that one of them can resume the game. */
-  private updatePaused(): void {
+  private updatePaused(dt: number): void {
+    // A screen over the paused game is alive: its objects' entrances, and the give of a tapped button, play on.
+    this.stepEffectTweens(dt, (t) => Boolean(t.entity.def.screen && this.openScreens.has(t.entity.def.screen)));
     const tapped = this.taps.length > 0 || this.keyTap;
     if (this.dialogue) {
       this.stepDialogue(tapped);
@@ -3260,12 +3283,29 @@ export class Game {
   }
 
   insertAbove(entity: Entity, below: Entity): void {
+    // A copy with another drawing order than what made it goes where its z puts it among the rest.
+    if (drawingZ(entity.def) !== drawingZ(below.def)) return this.placeByZ(entity);
     this.entities.splice(this.entities.indexOf(below) + 1, 0, entity);
     this.listChanged();
     const layer = this.layerOf(entity);
     // In another layer there is no "just above"; it goes on top of that layer.
     if (layer === this.layerOf(below)) layer.addChildAt(entity.view, layer.getChildIndex(below.view) + 1);
     else layer.addChild(entity.view);
+  }
+
+  /** Puts a new object in front of everything of its layer with the same or a lower z, behind any with a higher one. */
+  private placeByZ(entity: Entity): void {
+    const layer = this.layerOf(entity);
+    const z = drawingZ(entity.def);
+    const before = this.entities.find((e) => e.alive && this.layerOf(e) === layer && e.view.parent === layer && drawingZ(e.def) > z);
+    if (before) {
+      this.entities.splice(this.entities.indexOf(before), 0, entity);
+      layer.addChildAt(entity.view, layer.getChildIndex(before.view));
+    } else {
+      this.entities.push(entity);
+      layer.addChild(entity.view);
+    }
+    this.listChanged();
   }
 
   // ── Rules ────────────────────────────────────────────────────────────────
@@ -3450,7 +3490,17 @@ export class Game {
   private stepEffects(dt: number): void {
     stepTweens(this, dt);
     this.stepVisualEffects(dt);
+    this.stepEffectTweens(dt);
+    for (const e of this.entities) {
+      if (e.squash && (e.squash.left -= dt) <= 0) e.squash = null;
+    }
+    this.stepEffectsRest(dt);
+  }
+
+  /** Moves pops, entrances, fades and glides along; `only`: just these (the objects of a screen, while paused). */
+  private stepEffectTweens(dt: number, only?: (t: Tween) => boolean): void {
     for (const t of this.tweens) {
+      if (only && !only(t)) continue;
       const e = t.entity;
       t.elapsed = Math.min(t.seconds, t.elapsed + dt);
       const part = Math.max(0, t.elapsed) / t.seconds;
@@ -3497,9 +3547,9 @@ export class Game {
       }
     }
     this.tweens = this.tweens.filter((t) => t.elapsed < t.seconds && t.entity.alive);
-    for (const e of this.entities) {
-      if (e.squash && (e.squash.left -= dt) <= 0) e.squash = null;
-    }
+  }
+
+  private stepEffectsRest(dt: number): void {
 
     for (const e of this.entities) {
       if (!e.flash) continue;
