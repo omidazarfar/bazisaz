@@ -988,6 +988,18 @@ look:
 
 ## Current state (keep this up to date)
 
+- Open (owner, 2026-12-01, "not now"): in the slice, the lanterns still seemed to move. Look at the lantern posts /
+  lantern objects in exam/slice before the next slice. A second exam agent (exam/n2) is making a new ninja game from
+  scratch with only the MCP tools, to see whether an agent finds and uses the guard, takedown, hiding and noise.
+  Result (160 tool uses, ~1.5 h): "KAGE", 4 levels + menus, check_game clean; it found and used guard (27), the
+  takedown button, bamboo/smoke hiding, a firecracker lure, 360° lantern watchers. What it lacked (its
+  games/MISSING.md): throwing in the stick's direction (spawn ahead / shoot know only left-right; formulas can't
+  read position or speed); a guard investigating a noise round a corner walks into the wall (investigate should
+  path-find: investigate does pass `walls` to walkTo, so look at why findPath fails there); run_game / take_pictures can't follow timed input
+  scripts; the `levels` part counted the win screen as a level and added clashing win rules; no light-based
+  stealth; setDarkness takes only a fixed number; no ninja / samurai / gate pictures; calls stalled after a
+  cut-off run_game; copied scenes keep object ids.
+
 - Updated 2026-12-01 (midday) by Claude: the owner played v2: much better, but the takedown felt like the plain cut;
   "longer, then something clear", and "more ninja". Built: the takedown is now a 1.25 s scene (held and struggling,
   ground veiled, view punched in, whoosh; the slash drawn over everything on its own layer with a frozen instant,
