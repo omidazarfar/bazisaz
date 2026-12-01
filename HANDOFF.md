@@ -988,6 +988,29 @@ look:
 
 ## Current state (keep this up to date)
 
+- **NEXT (for Codex, from 2026-12-01; Claude is out of weekly limit until Friday).** Goal: make the tools AI
+  agents use (server/mcp.mjs, server/gametools.mjs, the guides/recipes they read, and the engine blocks they need)
+  good enough that a fresh agent makes a deep game alone. The test is the exam in docs/agents/EXAM.md: a fresh agent,
+  only `./mcp`, a creative request; it reports what it lacked (latest: exam/n2/games/MISSING.md, summary below).
+  Work in this order; one item at a time; for each: build, `npm test`, a smoke lab or an mcp test, GUIDE-fa if a user
+  would notice, a dated log entry here:
+  1. **Guard investigating a noise round a corner walks into the wall** (src/blocks/behaviors/guard.ts,
+     `case 'investigate'`: it passes `walls` to walkTo, so find why `Game.findPath` gives no path there; the agent's
+     guards may lack `wallTag`, or the noise point is inside a wall cell — then aim at the nearest free cell).
+  2. **Lanterns that seemed to move** in the owner's slice (exam/slice/make.mjs, base.json): look at what moves.
+  3. **Throw in the stick's direction:** `spawn` with `ahead` and `shoot` know only left/right. Add an aim from the
+     steer stick's last direction (e.g. shoot `direction: "moving"` or spawn `ahead` using the last move vector).
+     Additive format change, then `npm run catalogue`.
+  4. **Timed input scripts for agents:** `run_game` / `take_pictures` take `inputs: [{at, hold|release|tap}]` so an
+     agent can play a level through (server/gametools.mjs; Game has `keys`, taps via clicks).
+  5. **The `levels` part** counted the win screen as a level and added clashing win rules (server part code): skip
+     scenes that are screens, and say what it added.
+  6. **Pictures:** ninja, samurai guard, exit gate, bamboo, lantern (src/editor/art.ts + minimal.ts, like
+     btn-smoke).
+  7. Smaller: `setDarkness` with an Amount (formula), a guard mood readable by rules (value or condition), calls that
+     stall after a cut-off run_game, copied scenes keep object ids.
+  Then rerun the exam with a new agent and compare.
+
 - Open (owner, 2026-12-01, "not now"): in the slice, the lanterns still seemed to move. Look at the lantern posts /
   lantern objects in exam/slice before the next slice. A second exam agent (exam/n2) is making a new ninja game from
   scratch with only the MCP tools, to see whether an agent finds and uses the guard, takedown, hiding and noise.
