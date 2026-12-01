@@ -2685,6 +2685,7 @@ In the editor: «حرکت در چهار جهت» (group «کنترل با انگ
 | `face` | `boolean` |  | Turns the object to point the way it is going. When absent: `false`. | رو به جهت حرکت بچرخد |
 | `roll` | `boolean` |  | A dodge roll: a quick dash the way it is going, during which nothing can hurt it. On a button of `rollTag`, or Shift or X. When absent: `false`. | غلت زدن برای فرار |
 | `rollTag` | `string` |  | Is the name of a group (tag). When absent: `""`. Only used with some values of the other fields. | گروه دکمه‌ی غلت |
+| `ease` | `number` |  | Seconds to get up to speed and to stop (2026-12-01): a smooth start and stop instead of jumping to full speed at once. Left out or 0: at once (games made before). New ones: 0.08. Editor range 0 to 0.5, step 0.02. When absent: `0`. | نرمی راه افتادن و ایستادن |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -2859,6 +2860,8 @@ Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavio
 - `patrol`: "x" or "y" back and forth `distance` (each way) at `speed`, or "still" looking at `look` (degrees, 0 right, 90 down), turning its head to and fro when `turns`.
 - `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.
 - `alertMessage` (sent once as it becomes sure, with the guard as "first" and the player as "second"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).
+- `angle` 360: it sees all round (a lamp that lights a room: stand in its light and it sees you).
+- A takedown (2026-12-01, the owner: "like Assassin's Creed"): `takedownTag` names a button. While the player is within `takedownReach` of a guard that has not seen them (not hunting, and the player not in its cone), the buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is grabbed, with the guard as "first" and the player as "second" (for points, a sound).
 
 In the editor: «نگهبان» (group «حرکت خودکار»).
 
@@ -2867,7 +2870,7 @@ In the editor: «نگهبان» (group «حرکت خودکار»).
 | `targetTag` | `string` | yes | Is the name of a group (tag). | دنبال این گروه بگردد |
 | `wallTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | دیوارها |
 | `range` | `number` | yes | Editor range 60 to 1200, step 10. | تا کجا می‌بیند |
-| `angle` | `number` | yes | Editor range 20 to 180, step 5. | پهنای دید |
+| `angle` | `number` | yes | Editor range 20 to 360, step 5. | پهنای دید |
 | `patrol` | `'still' \| 'x' \| 'y'` | yes | One of: `still`, `x`, `y`. | گشت |
 | `distance` | `number` |  | Editor range 20 to 1200, step 10. When absent: `200`. Only used with some values of the other fields. | مسافت گشت |
 | `speed` | `number` | yes | Editor range 20 to 600, step 10. | سرعت گشت |
@@ -2880,6 +2883,9 @@ In the editor: «نگهبان» (group «حرکت خودکار»).
 | `lostMessage` | `string` |  | Is the name of a message (action send ↔ trigger message). When absent: `""`. | وقتی بی‌خیال شد، این پیام را بفرستد |
 | `callRadius` | `number` |  | Editor range 0 to 1200, step 20. When absent: `0`. | نگهبان‌های نزدیک را خبر کند |
 | `showCone` | `boolean` |  | When absent: `true`. | مخروط دید دیده شود |
+| `takedownTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | دکمه‌ی از پشت گرفتن |
+| `takedownReach` | `number` |  | Editor range 40 to 300, step 10. When absent: `120`. Only used with some values of the other fields. | از چه فاصله‌ای بشود گرفت |
+| `takedownMessage` | `string` |  | Is the name of a message (action send ↔ trigger message). When absent: `""`. Only used with some values of the other fields. | وقتی گرفته شد، این پیام را بفرستد |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:

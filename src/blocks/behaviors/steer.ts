@@ -8,7 +8,7 @@ export const steer = behaviorBlock({
   editor: {
     title: 'حرکت در چهار جهت',
     about: 'بازیکن آن را به هر طرف می‌برد؛ برای بازی‌هایی که از بالا دیده می‌شوند، مثل هزارتو یا سفینه. با «جسم فیزیکی» (بدون جاذبه) از دیوار رد نمی‌شود.',
-    make: () => ({ type: 'steer', speed: 320, control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false }),
+    make: () => ({ type: 'steer', speed: 320, control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false, ease: 0.08 }),
     fields: [
       slider('speed', 'سرعت', 50, 1000, 10),
       { key: 'control', label: 'چطور کنترل شود', kind: 'choice', options: [
@@ -22,6 +22,7 @@ export const steer = behaviorBlock({
       { key: 'leftTag', label: 'گروه دکمه‌ی چپ', kind: 'tag', showIf: (v) => v.control === 'buttons' },
       { key: 'rightTag', label: 'گروه دکمه‌ی راست', kind: 'tag', showIf: (v) => v.control === 'buttons' },
       { key: 'face', label: 'رو به جهت حرکت بچرخد', hint: 'عکس را رو به راست بکش.', kind: 'bool', fallback: false, advanced: true },
+      { ...slider('ease', 'نرمی راه افتادن و ایستادن', 0, 0.5, 0.02, 'چند ثانیه طول بکشد تا به سرعت کامل برسد یا بایستد. صفر یعنی فوری؛ ۰٫۰۸ حس روان و دقیق بازی‌های حرفه‌ای را دارد.', 'ثانیه'), fallback: 0, advanced: true },
       { key: 'roll', label: 'غلت زدن برای فرار', hint: 'با یک دکمه (یا Shift و X) تند به همان طرف غلت می‌زند و در این مدت هیچ چیز به آن آسیب نمی‌زند.', kind: 'bool', fallback: false },
       { key: 'rollTag', label: 'گروه دکمه‌ی غلت', kind: 'tag', fallback: '', showIf: (v) => Boolean(v.roll) },
     ],
@@ -63,8 +64,13 @@ export const steer = behaviorBlock({
     }
     const push = Math.hypot(dx, dy);
     const scale = push > 1 ? 1 / push : 1;
-    e.vx = dx * scale * b.speed;
-    e.vy = dy * scale * b.speed;
+    const [tx, ty] = [dx * scale * b.speed, dy * scale * b.speed];
+    // Eased: it closes most of the gap to the speed asked for in `ease` seconds, so it starts and stops smoothly.
+    const keep = b.ease && b.ease > 0 ? Math.exp((-3 * dt) / b.ease) : 0;
+    e.vx = tx + (e.vx - tx) * keep;
+    e.vy = ty + (e.vy - ty) * keep;
+    if (Math.abs(e.vx) < 1 && tx === 0) e.vx = 0;
+    if (Math.abs(e.vy) < 1 && ty === 0) e.vy = 0;
     if (b.roll) game.roll(e, b, push > 0 ? { x: dx / push, y: dy / push } : null, dt);
     if (b.face && push > 0) e.angle = Math.atan2(dy, dx);
     frame.steered = true;

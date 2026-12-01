@@ -142,7 +142,7 @@ export const hasPrefabs = ({ scene }: Context) => scene.prefabs.length > 0;
 
 /** The messages behaviors send by themselves (a guard's, as it grows sure or gives up). */
 export const behaviorMessages = (scene: Scene): string[] =>
-  [...scene.objects, ...scene.prefabs].flatMap((o) => o.behaviors.flatMap((b) => (b.type === 'guard' ? [b.alertMessage ?? '', b.lostMessage ?? ''] : []))).filter(Boolean);
+  [...scene.objects, ...scene.prefabs].flatMap((o) => o.behaviors.flatMap((b) => (b.type === 'guard' ? [b.alertMessage ?? '', b.lostMessage ?? '', b.takedownMessage ?? ''] : []))).filter(Boolean);
 
 export const messageNamesOf = (scene: Scene): string[] => {
   const names = new Set<string>();

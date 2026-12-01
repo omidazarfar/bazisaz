@@ -988,6 +988,19 @@ look:
 
 ## Current state (keep this up to date)
 
+- Updated 2026-12-01 by Claude (cloud session): the owner played the ninja slice: much better, but the ninja stuck
+  on walls and corners (no smooth diagonal), the lantern posts swept like enemies, too little excitement; he asked
+  for an Assassin's-Creed-style grab-and-kill. Built:
+  - Top-down bodies (no gravity) meet walls by their hitbox (`hitboxInset`; Game.moveBody wraps `moveBox`) and,
+    when steered, slip round the end of a wall toward an opening (corner forgiveness, `round` in moveBox, up to 45%
+    of the body's size).
+  - SteerBehavior `ease?` (seconds; smooth start and stop); new steers 0.08, old games unchanged. Roll buttons are
+    controls now (a finger on them does not drive the stick).
+  - Guard: `angle` up to 360 (a lamp), sensing from behind grows 3× slower, takedown (`takedownTag` button shown only
+    when possible, red ring mark, grab → slow motion, shake, falls after 0.45 s with a burst; `takedownMessage`),
+    `Game.asked` public. issues.ts: the guard's tag fields are optional; its takedown message counts as sent.
+  - Smoke Lab 46. GUIDE-fa updated. Slice v2 sent (lamps are still all-round lights, takedown +100, sword button).
+
 - Updated 2026-11-30 (night) by Claude (cloud session): the owner said games made with Bazisaz have no depth (the
   ninja test game's guards saw through walls). Plan agreed: (1) pro movement, (2) ready enemy "brains", (4) the
   ninja game as a vertical slice to playtest on his phone. Built:
@@ -1240,6 +1253,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-01 — Claude (cloud session), smoother ninja movement and the takedown (owner's playtest notes)
+
+- See Current state. Tested: tsc, build, catalogue, Labs 45 and 46 alone, the full `npm test` (see CI).
 
 ### 2026-11-30 (night) — Claude (cloud session), depth: pro jump and the guard (owner: "شروع")
 

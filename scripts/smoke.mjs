@@ -3796,6 +3796,89 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   await page.close();
 }
 
+// ── 13g11. Lab 46: smooth top-down moving round corners, a takedown from behind, an all-round lamp (owner, 2026-12-01) ──
+{
+  const thing = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 60, height: 60, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const shell = (scene) => ({
+    formatVersion: 3,
+    meta: { name: 'Lab46', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortysix', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {}, variables: [], textVariables: [], lists: [], startScene: 's',
+    scenes: [{ id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0, prefabs: [], rules: [], ...scene }],
+  });
+  const wall = (id, x, w) => thing(id, x, 400, { width: w, height: 80, tags: ['wall'], visual: { kind: 'rect', color: '#111111' } });
+  const hero = thing('hero', 279, 700, { width: 66, height: 72, hitboxInset: 6, tags: ['p'], behaviors: [
+    { type: 'steer', speed: 320, control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false, ease: 0.08 },
+    { type: 'body', gravity: false, solidTag: 'wall', bounce: 0, edges: 'stop', oneWay: false },
+  ] });
+  let { page, errors } = await openPage(browser, url, { project: shell({ objects: [wall('left', 0, 300), wall('right', 380, 340), hero] }) });
+  await loaded(page);
+  const moving = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    const hero = g.entities.find((e) => e.def.id === 'hero');
+    g.keys.add('ArrowRight');
+    g.advance(1 / 60);
+    const first = hero.vx;
+    for (let i = 0; i < 30; i++) g.advance(1 / 60);
+    const later = hero.vx;
+    g.keys.delete('ArrowRight');
+    for (let i = 0; i < 30; i++) g.advance(1 / 60);
+    const stopped = hero.vx;
+    // Off the gap's line by a little (its body overlaps the left wall's end by 15 px), going up.
+    hero.x = 279; hero.y = 700;
+    g.keys.add('ArrowUp');
+    for (let i = 0; i < 120; i++) g.advance(1 / 60);
+    g.keys.delete('ArrowUp');
+    return { first, later, stopped, through: hero.y, x: hero.x };
+  });
+  let s = JSON.stringify(moving);
+  check('steering eased: it gets up to speed over a moment and comes to a stop, smoothly', moving.first > 0 && moving.first < 160 && moving.later > 300 && moving.stopped === 0, s);
+  check('seen from above, a player a little off a gap slips round the wall\'s end and goes through (by its hitbox)', moving.through < 300, s);
+  check('Lab 46 (moving): no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+
+  // A guard looking right; the player close behind it; a takedown button that shows only when it can be used.
+  const guard = { type: 'guard', targetTag: 'p', wallTag: '', range: 400, angle: 70, patrol: 'still', speed: 100, look: 0, notice: 0.6, chaseSpeed: 200, searchSeconds: 1, takedownTag: 'td', takedownReach: 120, takedownMessage: 'down' };
+  ({ page, errors } = await openPage(browser, url, { project: shell({ objects: [
+    thing('guard', 400, 600, { behaviors: [guard] }),
+    thing('player', 300, 600, { tags: ['p'] }),
+    thing('button', 520, 1000, { width: 160, height: 160, fixed: true, visible: false, tags: ['td'] }),
+    thing('lamp', 100, 200, { behaviors: [{ type: 'guard', targetTag: 'p', range: 200, angle: 360, patrol: 'still', speed: 60, look: 0, notice: 0.3, chaseSpeed: 0, searchSeconds: 1, showCone: false }] }),
+  ] }) }));
+  await loaded(page);
+  const before = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    window.__heard = [];
+    let inbox = g.inbox;
+    Object.defineProperty(g, 'inbox', { get: () => inbox, set: (v) => { inbox = v; window.__heard.push(...v.map((m) => m.name)); } });
+    for (let i = 0; i < 6; i++) g.advance(1 / 60);
+    const of = (id) => g.entities.find((e) => e.def.id === id);
+    const box = g.boxOf(of('button'));
+    return { ready: of('guard').guard.ready, button: of('button').visible, mood: of('guard').guard.mood, at: { x: box.x + box.width / 2, y: box.y + box.height / 2 } };
+  });
+  await clickGame(page, before.at.x, before.at.y);
+  const after = await page.evaluate(() => {
+    const g = window.__game;
+    const of = (id) => g.entities.find((e) => e.def.id === id);
+    g.advance(1 / 60);
+    const grabbed = of('guard').guard.mood;
+    for (let i = 0; i < 90; i++) g.advance(1 / 60);
+    // The lamp: the player walks into its light from behind it.
+    of('player').x = 40; of('player').y = 220;
+    for (let i = 0; i < 30; i++) g.advance(1 / 60);
+    return { grabbed, gone: !of('guard'), button: of('button').visible, heard: window.__heard, lamp: of('lamp').guard.mood };
+  });
+  s = JSON.stringify({ before, after });
+  check('close behind a guard that has not seen them, the takedown button shows', before.ready && before.button && before.mood === 'patrol', s);
+  check('a tap on it grabs the guard; it falls a moment later, the message is sent, the button hides again', after.grabbed === 'down' && after.gone && after.heard.includes('down') && after.button === false, s);
+  check('a lamp (a guard that sees all round) sees the player in its light, whichever side they come from', after.lamp === 'suspicious' || after.lamp === 'alert', s);
+  check('Lab 46 (takedown): no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
 // ── 14. A broken project is refused with a readable message ───────────────
 {
   const broken = { formatVersion: 2, meta: { name: 'x', orientation: 'portrait', width: 720, height: 1280, background: '#222222', fontFamily: 'Fredoka' },

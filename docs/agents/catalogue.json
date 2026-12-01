@@ -5929,6 +5929,20 @@
      "onlySometimes": true
     },
     {
+     "name": "ease",
+     "type": "number",
+     "required": false,
+     "about": "Seconds to get up to speed and to stop (2026-12-01): a smooth start and stop instead of jumping to full speed at once. Left out or 0: at once (games made before). New ones: 0.08.",
+     "range": {
+      "min": 0,
+      "max": 0.5,
+      "step": 0.02
+     },
+     "whenAbsent": 0,
+     "label": "نرمی راه افتادن و ایستادن",
+     "advanced": true
+    },
+    {
      "name": "onlyIn",
      "type": "number[]",
      "required": false,
@@ -6393,7 +6407,7 @@
    "type": "guard",
    "title": "نگهبان",
    "purpose": "A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post.",
-   "about": "A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post. The cone is drawn on the ground, its colour telling its mood.\n- `targetTag`: whom it looks for (the player's group); `wallTag`: what it cannot see through or walk through.\n- `range` and `angle`: how far, and how wide (degrees), it sees; very near, it senses all round.\n- `patrol`: \"x\" or \"y\" back and forth `distance` (each way) at `speed`, or \"still\" looking at `look` (degrees, 0 right, 90 down), turning its head to and fro when `turns`.\n- `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.\n- `alertMessage` (sent once as it becomes sure, with the guard as \"first\" and the player as \"second\"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).",
+   "about": "A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post. The cone is drawn on the ground, its colour telling its mood.\n- `targetTag`: whom it looks for (the player's group); `wallTag`: what it cannot see through or walk through.\n- `range` and `angle`: how far, and how wide (degrees), it sees; very near, it senses all round.\n- `patrol`: \"x\" or \"y\" back and forth `distance` (each way) at `speed`, or \"still\" looking at `look` (degrees, 0 right, 90 down), turning its head to and fro when `turns`.\n- `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.\n- `alertMessage` (sent once as it becomes sure, with the guard as \"first\" and the player as \"second\"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).\n- `angle` 360: it sees all round (a lamp that lights a room: stand in its light and it sees you).\n- A takedown (2026-12-01, the owner: \"like Assassin's Creed\"): `takedownTag` names a button. While the player is within `takedownReach` of a guard that has not seen them (not hunting, and the player not in its cone), the buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is grabbed, with the guard as \"first\" and the player as \"second\" (for points, a sound).",
    "group": "حرکت خودکار",
    "fields": [
     {
@@ -6428,7 +6442,7 @@
      "required": true,
      "range": {
       "min": 20,
-      "max": 180,
+      "max": 360,
       "step": 5
      },
      "label": "پهنای دید"
@@ -6559,6 +6573,36 @@
      "whenAbsent": true,
      "label": "مخروط دید دیده شود",
      "advanced": true
+    },
+    {
+     "name": "takedownTag",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "whenAbsent": "",
+     "label": "دکمه‌ی از پشت گرفتن"
+    },
+    {
+     "name": "takedownReach",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 40,
+      "max": 300,
+      "step": 10
+     },
+     "whenAbsent": 120,
+     "label": "از چه فاصله‌ای بشود گرفت",
+     "onlySometimes": true
+    },
+    {
+     "name": "takedownMessage",
+     "type": "string",
+     "required": false,
+     "names": "the name of a message (action send ↔ trigger message)",
+     "whenAbsent": "",
+     "label": "وقتی گرفته شد، این پیام را بفرستد",
+     "onlySometimes": true
     },
     {
      "name": "onlyIn",

@@ -1620,6 +1620,8 @@ export class Game {
       for (const b of def.behaviors) {
         if (b.type === 'jumper' && b.on === 'button') this.controlTags.add(b.buttonTag);
         if (b.type === 'walker' && b.control === 'buttons') this.controlTags.add(b.leftTag).add(b.rightTag);
+        if (b.type === 'steer' && b.roll && b.rollTag) this.controlTags.add(b.rollTag);
+        if (b.type === 'guard' && b.takedownTag) this.controlTags.add(b.takedownTag);
       }
     }
 
@@ -2413,14 +2415,29 @@ export class Game {
     if (!g) return;
     g.clear();
     if (this.mode.kind !== 'play') return;
-    const colours = { patrol: ['#fff4dc', 0.1], return: ['#fff4dc', 0.08], suspicious: ['#ffd166', 0.24], search: ['#ffd166', 0.2], alert: ['#ff5a6e', 0.3] } as const;
+    const colours = { patrol: ['#fff4dc', 0.1], return: ['#fff4dc', 0.08], suspicious: ['#ffd166', 0.24], search: ['#ffd166', 0.2], alert: ['#ff5a6e', 0.3], down: ['#ffffff', 0] } as const;
+    // Takedown buttons are shown only while some guard can be taken down.
+    const buttons = new Map<string, boolean>();
     for (const e of this.entities) {
       const mind = e.guard;
-      if (!e.alive || !mind || mind.cone.length < 6) continue;
+      if (!mind) continue;
+      const guard = e.def.behaviors.find((b) => b.type === 'guard');
+      const tag = guard?.type === 'guard' ? guard.takedownTag ?? '' : '';
+      if (tag) buttons.set(tag, (buttons.get(tag) ?? false) || (e.alive && mind.ready));
+      if (!e.alive) continue;
+      if (mind.ready) {
+        // The mark on one that can be taken down: a ring at its feet and a dagger-red dot over it, beating.
+        const beat = 1 + Math.sin(this.time * 10) * 0.08;
+        const [x, y] = [e.x + e.width / 2, e.y + e.height / 2];
+        g.circle(x, y, Math.max(e.width, e.height) * 0.62 * beat).stroke({ color: '#ff3b47', width: 4, alpha: 0.9 });
+        g.circle(x, e.y - 18, 9 * beat).fill({ color: '#ff3b47', alpha: 0.95 });
+      }
+      if (mind.cone.length < 6) continue;
       const [colour, alpha] = colours[mind.mood];
       // Bolder as it grows sure.
       g.poly(mind.cone).fill({ color: colour, alpha: alpha + mind.suspicion * 0.12 });
     }
+    for (const [tag, ready] of buttons) for (const b of this.tagged(tag)) b.visible = ready;
   }
 
   private drawHealthBars(): void {
@@ -2945,8 +2962,29 @@ export class Game {
     return e.vy > 0 ? this.gravity * PRO_FALL_PULL : this.gravity;
   }
 
-  /** Moves an object with a body one step, stopping it at objects of its solid group and, if asked, at the world's edges. */
+  /**
+   * Moves an object with a body one step. Seen from above (no weight), it meets walls by its hitbox (the picture less
+   * `hitboxInset` all round), so a character with room round its drawing does not stop a hand's width from a wall.
+   */
   private moveBody(e: Entity, body: BodyBehavior, dt: number, steered = false): void {
+    const inset = body.gravity ? 0 : Math.max(0, Math.min(e.def.hitboxInset ?? 0, e.width / 2 - 1, e.height / 2 - 1));
+    if (!inset) return this.moveBox(e, body, dt, steered);
+    e.x += inset;
+    e.y += inset;
+    e.width -= inset * 2;
+    e.height -= inset * 2;
+    try {
+      this.moveBox(e, body, dt, steered);
+    } finally {
+      e.x -= inset;
+      e.y -= inset;
+      e.width += inset * 2;
+      e.height += inset * 2;
+    }
+  }
+
+  /** Moves an object with a body one step, stopping it at objects of its solid group and, if asked, at the world's edges. */
+  private moveBox(e: Entity, body: BodyBehavior, dt: number, steered = false): void {
     // Whatever it stands on carries it along: a moving platform, a lift.
     if (e.ground?.alive) {
       e.x += e.ground.x - e.ground.prevX;
@@ -2992,6 +3030,25 @@ export class Game {
     const limit = e.def.fixed ? this.project.meta : this.scene;
     const edgeFactor = body.edges === 'bounce' ? 1 : 0;
 
+    // Seen from above and steered: blocked by the end of a wall, it slips along it toward the opening (corner
+    // forgiveness), so the player need not line up to the pixel to go through a gap.
+    const free = (x: number, y: number) => !solids.some((s) => x < s.x + s.width && x + e.width > s.x && y < s.y + s.height && y + e.height > s.y);
+    const rounds = steered && !body.gravity && !body.oneWay;
+    const round = (wall: Entity, along: 'x' | 'y', way: number, push: number, cross: number) => {
+      const [at, size, start, span] = along === 'y' ? [e.y, e.height, wall.y, wall.height] : [e.x, e.width, wall.x, wall.width];
+      const before = at + size - start; // slip back (up / left) by this to clear the wall
+      const after = start + span - at; // or on (down / right) by this
+      const [need, dir] = before <= after ? [before, -1] : [after, 1];
+      // Only near the end of the wall, and not against the way the player is steering.
+      if (need <= 0 || need > size * 0.45 || cross * dir < 0) return;
+      const [nx, ny] = along === 'y' ? [e.x + way, at + dir * need] : [at + dir * need, e.y + way];
+      if (!free(nx, ny)) return;
+      const step = dir * Math.min(need, push);
+      if (along === 'y') e.y += step;
+      else e.x += step;
+    };
+    const wantX = e.vx;
+
     // One axis at a time, so sliding along a wall or floor works.
     e.x += e.vx * dt;
     // Faster than half its own width in a step, it is swept: whatever lies between where it was and where it got
@@ -3014,6 +3071,7 @@ export class Game {
         e.against = s;
       }
       e.vx = rebound(e.vx, body.bounce);
+      if (rounds && wantX !== 0) round(s, 'y', Math.sign(wantX), Math.abs(wantX) * dt, e.vy);
     }
     // A ramp's steep side is a wall to whatever comes at it from beyond that side.
     for (const r of body.oneWay ? [] : ramps) {
@@ -3045,6 +3103,7 @@ export class Game {
     }
 
     const bottomBefore = e.y + e.height;
+    const wantY = e.vy;
     e.y += e.vy * dt;
     // Swept too when it falls or rises more than half its height in a step.
     const topBefore = bottomBefore - e.height;
@@ -3065,6 +3124,7 @@ export class Game {
         e.y = s.y + s.height;
       }
       e.vy = rebound(e.vy, body.bounce);
+      if (rounds && wantY !== 0) round(s, 'x', Math.sign(wantY), Math.abs(wantY) * dt, wantX);
     }
     // Ramps: whatever was on or above the surface stands on it, walking up as the surface rises.
     // Coming down a ramp it stays on the surface rather than hopping off it at every step.
@@ -3778,7 +3838,7 @@ export class Game {
   }
 
   /** Whether any of these keys went down since the last step, or a button of the group was touched. */
-  private asked(keys: string[], tag: string): boolean {
+  asked(keys: string[], tag: string): boolean {
     return keys.some((k) => this.pressed.has(k)) || (tag !== '' && this.taps.some((t) => this.hitsTag(t, tag)));
   }
 

@@ -960,6 +960,11 @@ export interface SteerBehavior {
   /** A dodge roll: a quick dash the way it is going, during which nothing can hurt it. On a button of `rollTag`, or Shift or X. */
   roll?: boolean;
   rollTag?: string;
+  /**
+   * Seconds to get up to speed and to stop (2026-12-01): a smooth start and stop instead of jumping to full speed at
+   * once. Left out or 0: at once (games made before). New ones: 0.08.
+   */
+  ease?: number;
 }
 
 /**
