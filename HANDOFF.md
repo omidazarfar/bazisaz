@@ -988,6 +988,15 @@ look:
 
 ## Current state (keep this up to date)
 
+- Updated 2026-12-01 (midday) by Claude: the owner played v2: much better, but the takedown felt like the plain cut;
+  "longer, then something clear", and "more ninja". Built: the takedown is now a 1.25 s scene (held and struggling,
+  ground veiled, view punched in, whoosh; the slash drawn over everything on its own layer with a frozen instant,
+  `slash` sound and a burst; it topples and fades; the message is sent at the slash; a guard being taken down
+  touches nothing, contacts.ts). Guard `hideTag` (can't see into or through: grass, smoke), `noiseTag`/`hearing`
+  (mood "investigate": goes to look, searches, returns), takedown also allowed when hidden from a hunting guard.
+  Sounds `slash`, `whoosh`, `puff`; pictures `btn-smoke`, `btn-noise`. Smoke Labs 46 (longer takedown) and 47.
+  Slice v3 (exam/slice/make.mjs): tall grass, two smoke bombs a level, a knock to lure. Waiting for his notes.
+
 - Updated 2026-12-01 by Claude (cloud session): the owner played the ninja slice: much better, but the ninja stuck
   on walls and corners (no smooth diagonal), the lantern posts swept like enemies, too little excitement; he asked
   for an Assassin's-Creed-style grab-and-kill. Built:
@@ -1253,6 +1262,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-01 (midday) — Claude, a cinematic takedown and ninja tools (grass, smoke, knock)
+
+- See Current state. Tested: tsc, build, catalogue, Labs 46–47 alone, full `npm test` (see CI).
 
 ### 2026-12-01 — Claude (cloud session), smoother ninja movement and the takedown (owner's playtest notes)
 

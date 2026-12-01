@@ -15,13 +15,15 @@ interface PhysicsContacts {
 
 /**
  * Whether two objects touch, by one definition:
- * - hidden objects, and an object fixed to the screen against one in the world, never touch;
+ * - hidden objects, and an object fixed to the screen against one in the world, never touch; nor does a guard being
+ *   taken down (it is out of the game, only falling);
  * - an object resting on another, or pressed against it, touches it whatever its hitbox inset;
  * - two whose real physics have shapes of their own touch only where those shapes do;
  * - otherwise their collision shapes overlap (or meet edge to edge), or real physics has them pressed together.
  */
 export function touching(a: Entity, b: Entity, physics: PhysicsContacts | null): boolean {
   if (a === b || !a.visible || !b.visible || Boolean(a.def.fixed) !== Boolean(b.def.fixed)) return false;
+  if (a.guard?.mood === 'down' || b.guard?.mood === 'down') return false;
   if (a.ground === b || b.ground === a || a.against === b || b.against === a) return true;
   // Far apart, however they are turned: no need for the exact shapes (2 px spare for real physics' own margin).
   const ra = reach(a);

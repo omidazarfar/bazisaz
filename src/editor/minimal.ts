@@ -104,6 +104,8 @@ export const MARKS: Record<string, string> = {
   'btn-mute': '<path d="M30 43h9l12-10v34L39 57h-9z" stroke="none"/><path d="M59 41l14 18M73 41 59 59" fill="none" stroke-width="5"/>',
   'btn-sword': '<path d="M34 66 64 36" fill="none" stroke-width="6"/><path d="M60 32l10-2-2 10z" stroke="none"/><path d="M36 54l10 10" fill="none" stroke-width="6"/>',
   'btn-dash': '<path d="M32 34l15 16-15 16M52 34l15 16-15 16" fill="none" stroke-width="6"/>',
+  'btn-smoke': '<circle cx="40" cy="56" r="10" stroke="none"/><circle cx="55" cy="45" r="12" stroke="none"/><circle cx="61" cy="60" r="9" stroke="none"/>',
+  'btn-noise': '<circle cx="38" cy="50" r="7" stroke="none"/><path d="M53 40q6 10 0 20M62 33q11 17 0 34" fill="none" stroke-width="4.5"/>',
   'btn-roll': '<path d="M50 32a18 18 0 1 1-17 12" fill="none" stroke-width="6"/><path d="M28 36l6 11 9-8z" stroke="none"/>',
 };
 

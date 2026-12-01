@@ -3865,17 +3865,76 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
     const of = (id) => g.entities.find((e) => e.def.id === id);
     g.advance(1 / 60);
     const grabbed = of('guard').guard.mood;
-    for (let i = 0; i < 90; i++) g.advance(1 / 60);
+    // Held a while first (struggling): nothing sent yet, still there.
+    for (let i = 0; i < 20; i++) g.advance(1 / 60);
+    const held = { there: Boolean(of('guard')), sent: window.__heard.includes('down') };
+    for (let i = 0; i < 150; i++) g.advance(1 / 60);
     // The lamp: the player walks into its light from behind it.
     of('player').x = 40; of('player').y = 220;
     for (let i = 0; i < 30; i++) g.advance(1 / 60);
-    return { grabbed, gone: !of('guard'), button: of('button').visible, heard: window.__heard, lamp: of('lamp').guard.mood };
+    return { grabbed, held, gone: !of('guard'), button: of('button').visible, heard: window.__heard, lamp: of('lamp').guard.mood };
   });
   s = JSON.stringify({ before, after });
   check('close behind a guard that has not seen them, the takedown button shows', before.ready && before.button && before.mood === 'patrol', s);
-  check('a tap on it grabs the guard; it falls a moment later, the message is sent, the button hides again', after.grabbed === 'down' && after.gone && after.heard.includes('down') && after.button === false, s);
+  check('a tap on it grabs the guard and holds it a while (nothing sent yet); then it is cut down: the message is sent, it is gone, the button hides', after.grabbed === 'down' && after.held.there && !after.held.sent && after.gone && after.heard.includes('down') && after.button === false, s);
   check('a lamp (a guard that sees all round) sees the player in its light, whichever side they come from', after.lamp === 'suspicious' || after.lamp === 'alert', s);
   check('Lab 46 (takedown): no errors', errors.length === 0, errors.join(' | '));
+  await page.close();
+}
+
+// ── 13g12. Lab 47: ninja tools against the guard — hiding (grass, smoke) and a noise to lure (2026-12-01) ──
+{
+  const thing = (id, x, y, extra = {}) => ({ id, name: id, x, y, width: 60, height: 60, visual: { kind: 'rect', color: '#4fc3f7' }, tags: [], visible: true, behaviors: [], ...extra });
+  const guard = { type: 'guard', targetTag: 'p', wallTag: '', range: 500, angle: 70, patrol: 'still', speed: 120, look: 0, notice: 0.3, chaseSpeed: 200, searchSeconds: 1, hideTag: 'hide', noiseTag: 'noise', hearing: 400 };
+  const project = {
+    formatVersion: 3,
+    meta: { name: 'Lab47', orientation: 'portrait', width: 720, height: 1280, background: '#263238', fontFamily: 'Fredoka', transition: 'none' },
+    app: { appId: 'com.example.labfortyseven', versionCode: 1, versionName: '1.0', icon: null },
+    ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
+    sound: false, assets: {}, variables: [], textVariables: [], lists: [], startScene: 's',
+    scenes: [{ id: 's', name: 's', width: 720, height: 1280, background: null, music: null, gravity: 0, rules: [], objects: [
+      thing('guard', 100, 600, { behaviors: [guard] }),
+      thing('grass', 380, 560, { width: 140, height: 140, tags: ['hide'] }),
+      thing('player', 420, 600, { tags: ['p'] }),
+    ], prefabs: [thing('noise', 0, 0, { tags: ['noise'], behaviors: [{ type: 'lifetime', seconds: 0.3 }] })] }],
+  };
+  const { page, errors } = await openPage(browser, url, { project });
+  await loaded(page);
+  const tools = await page.evaluate(() => {
+    const g = window.__game;
+    g.app.ticker.stop();
+    const of = (id) => g.entities.find((e) => e.def.id === id);
+    const run = (s) => { for (let i = 0; i < s * 60; i++) g.advance(1 / 60); };
+    run(1);
+    const inGrass = of('guard').guard.mood;
+    // Out of the grass, in plain sight.
+    of('player').x = 420; of('player').y = 400;
+    run(0.2);
+    const outOfGrass = of('guard').guard.mood;
+    // Back in the grass and still: it is not seen there; the guard gives up and goes back.
+    of('player').x = 420; of('player').y = 600;
+    of('guard').guard.mood = 'patrol'; of('guard').guard.suspicion = 0;
+    run(1);
+    const backIn = of('guard').guard.mood;
+    // A noise far behind the guard, in hearing: it goes to look, searches there, and goes home.
+    of('player').x = 420; of('player').y = 1100; // out of the way, and out of its range in front
+    return { inGrass, outOfGrass, backIn };
+  });
+  // The noise, made by a rule-less spawn from the page (as a rule's "spawn" would).
+  const heard = await page.evaluate(() => {
+    const g = window.__game;
+    const of = (id) => g.entities.find((e) => e.def.id === id);
+    g.runActions([{ type: 'spawn', prefab: 'noise', at: { by: 'id', id: 'guard' } }], {});
+    const n = g.entities.find((e) => e.def.tags.includes('noise'));
+    if (n) { n.x = 100; n.y = 300; }
+    const moods = [];
+    for (let i = 0; i < 8 * 60; i++) { g.advance(1 / 60); const m = of('guard').guard.mood; if (moods.at(-1) !== m) moods.push(m); }
+    return { made: Boolean(n), moods, home: Math.hypot(of('guard').x - 100, of('guard').y - 600) };
+  });
+  const s = JSON.stringify({ tools, heard });
+  check('in tall grass (its hide group) the player is not seen, even in front of a guard; out of it, they are', tools.inGrass === 'patrol' && tools.outOfGrass === 'suspicious' && tools.backIn === 'patrol', s);
+  check('a noise in hearing: the guard goes to look, searches there, then goes back to its post', heard.made && heard.moods.join() === 'investigate,search,return,patrol' && heard.home < 6, s);
+  check('Lab 47: no errors', errors.length === 0, errors.join(' | '));
   await page.close();
 }
 

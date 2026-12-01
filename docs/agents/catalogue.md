@@ -2861,7 +2861,9 @@ Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavio
 - `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.
 - `alertMessage` (sent once as it becomes sure, with the guard as "first" and the player as "second"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).
 - `angle` 360: it sees all round (a lamp that lights a room: stand in its light and it sees you).
-- A takedown (2026-12-01, the owner: "like Assassin's Creed"): `takedownTag` names a button. While the player is within `takedownReach` of a guard that has not seen them (not hunting, and the player not in its cone), the buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is grabbed, with the guard as "first" and the player as "second" (for points, a sound).
+- A takedown (2026-12-01, the owner: "like Assassin's Creed"): `takedownTag` names a button. While the player is within `takedownReach` of a guard that has not seen them (not hunting, and the player not in its cone), the buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is grabbed, with the guard as "first" and the player as "second" (for points, a sound). (2026-12-01, "longer, and then something clear"): it is held a moment, struggling, the ground darkens and the view closes in; then a slash (drawn across it, with a sound and a frozen instant) and it topples and fades. The message is sent at the slash.
+- `hideTag`: things that hide the player from it (tall grass, a smoke cloud): it cannot see into or through them. One that has seen the player can be taken down too while the player is hidden.
+- `noiseTag` and `hearing`: an object of that group appearing within `hearing` of it (a thrown stone, a whistle) is heard: unless hunting, it goes to look (mood "investigate"), searches there, then goes back.
 
 In the editor: «نگهبان» (group «حرکت خودکار»).
 
@@ -2885,7 +2887,10 @@ In the editor: «نگهبان» (group «حرکت خودکار»).
 | `showCone` | `boolean` |  | When absent: `true`. | مخروط دید دیده شود |
 | `takedownTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | دکمه‌ی از پشت گرفتن |
 | `takedownReach` | `number` |  | Editor range 40 to 300, step 10. When absent: `120`. Only used with some values of the other fields. | از چه فاصله‌ای بشود گرفت |
-| `takedownMessage` | `string` |  | Is the name of a message (action send ↔ trigger message). When absent: `""`. Only used with some values of the other fields. | وقتی گرفته شد، این پیام را بفرستد |
+| `takedownMessage` | `string` |  | Is the name of a message (action send ↔ trigger message). When absent: `""`. Only used with some values of the other fields. | وقتی از پا درآمد، این پیام را بفرستد |
+| `hideTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | جاهایی که بازیکن در آن پنهان است |
+| `noiseTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | صداهایی که می‌شنود |
+| `hearing` | `number` |  | Editor range 50 to 1500, step 25. When absent: `450`. Only used with some values of the other fields. | تا کجا می‌شنود |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -3589,7 +3594,7 @@ Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=`
 
 ## Names the engine knows
 
-- **sounds**: `jump`, `coin`, `hit`, `win`, `lose`, `click`, `pop`, `laser`, `boom`, `powerup`, `bounce`, `tick`, `knock`, `clang`, `thud`, `shatter`, `squeak`
+- **sounds**: `jump`, `coin`, `hit`, `win`, `lose`, `click`, `pop`, `laser`, `boom`, `powerup`, `bounce`, `tick`, `knock`, `clang`, `thud`, `shatter`, `squeak`, `slash`, `whoosh`, `puff`
 - **music**: `music:happy`, `music:adventure`, `music:calm`, `music:tense`, `music:mystery`, `music:dungeon`, `music:orbit`, `music:forest`
 - **skies**: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`, `dusk`, `dawn`, `mist`, `twilight`
 - **weathers**: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`

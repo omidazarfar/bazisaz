@@ -23,6 +23,13 @@ declare module '../../format/types' {
      *   buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the
      *   player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is
      *   grabbed, with the guard as "first" and the player as "second" (for points, a sound).
+     *   (2026-12-01, "longer, and then something clear"): it is held a moment, struggling, the ground darkens and the
+     *   view closes in; then a slash (drawn across it, with a sound and a frozen instant) and it topples and fades.
+     *   The message is sent at the slash.
+     * - `hideTag`: things that hide the player from it (tall grass, a smoke cloud): it cannot see into or through them.
+     *   One that has seen the player can be taken down too while the player is hidden.
+     * - `noiseTag` and `hearing`: an object of that group appearing within `hearing` of it (a thrown stone, a
+     *   whistle) is heard: unless hunting, it goes to look (mood "investigate"), searches there, then goes back.
      */
     /**
      * @example
@@ -49,12 +56,15 @@ declare module '../../format/types' {
       takedownTag?: string;
       takedownReach?: number;
       takedownMessage?: string;
+      hideTag?: string;
+      noiseTag?: string;
+      hearing?: number;
     };
   }
 }
 
 type GuardBehavior = Extract<import('../../format/types').Behavior, { type: 'guard' }>;
-export type GuardMood = 'patrol' | 'suspicious' | 'alert' | 'search' | 'return' | 'down';
+export type GuardMood = 'patrol' | 'suspicious' | 'alert' | 'search' | 'return' | 'investigate' | 'down';
 
 /** A guard's state of mind, kept on its object. */
 export interface GuardMind {
@@ -79,14 +89,24 @@ export interface GuardMind {
   /** Taken down: seconds until it falls, and who holds it. */
   downLeft: number;
   holder: Entity | null;
+  /** The slash across it as it is cut down (1 when fresh, fading to 0), and its angle. */
+  slash: number;
+  /** How dark the ground round a takedown is drawn (0 to 1). */
+  veil: number;
+  slashAngle: number;
+  /** Noises already heard, so one stone is heard once. */
+  heard: WeakSet<Entity>;
 }
 
 /** Within this share of its range it senses someone all round, cone or not. */
 const CLOSE = 0.22;
 /** Rays across the cone, to cut it short at walls: one every few degrees. */
 const raysFor = (degrees: number) => Math.max(22, Math.ceil(degrees / 4));
-/** How long a guard that is grabbed takes to fall (seconds of game time). */
-const TAKEDOWN_SECONDS = 0.45;
+/** A takedown, in seconds of game time: held (struggling), then the slash, then it topples and fades. */
+const TAKEDOWN_SECONDS = 1.25;
+const SLASH_AT = 0.55;
+/** How long the slash stays drawn (real time is slower than this, the game being slowed). */
+const SLASH_SECONDS = 0.4;
 /** The game time of the last takedown in each game: one tap takes down one guard. */
 const lastTakedown = new WeakMap<object, number>();
 
@@ -123,7 +143,10 @@ export const guard = behaviorBlock({
       { key: 'showCone', label: 'مخروط دید دیده شود', kind: 'bool', fallback: true, advanced: true },
       { key: 'takedownTag', label: 'دکمه‌ی از پشت گرفتن', hint: 'وقتی بازیکن بی‌صدا به نگهبانی که او را ندیده نزدیک شود، دکمه‌های این گروه پیدا می‌شوند. با زدنش بازیکن نگهبان را از پشت می‌گیرد و از پا درمی‌آورد (مثل بازی‌های اساسین). خالی یعنی نه.', kind: 'tag', fallback: '' },
       { ...slider('takedownReach', 'از چه فاصله‌ای بشود گرفت', 40, 300, 10, '', 'پیکسل'), fallback: 120, showIf: (v) => Boolean(v.takedownTag) },
-      { key: 'takedownMessage', label: 'وقتی گرفته شد، این پیام را بفرستد', hint: 'مثلاً برای امتیاز یا صدا.', kind: 'message', fallback: '', showIf: (v) => Boolean(v.takedownTag) },
+      { key: 'takedownMessage', label: 'وقتی از پا درآمد، این پیام را بفرستد', hint: 'مثلاً برای امتیاز.', kind: 'message', fallback: '', showIf: (v) => Boolean(v.takedownTag) },
+      { key: 'hideTag', label: 'جاهایی که بازیکن در آن پنهان است', hint: 'مثلاً علف بلند یا ابر دود: نگهبان داخلش یا از پشتش را نمی‌بیند.', kind: 'tag', fallback: '' },
+      { key: 'noiseTag', label: 'صداهایی که می‌شنود', hint: 'اشیای این گروه (مثلاً سنگی که پرت می‌شود) وقتی نزدیکش پیدا شوند، نگهبان می‌رود ببیند چه بود.', kind: 'tag', fallback: '' },
+      { ...slider('hearing', 'تا کجا می‌شنود', 50, 1500, 25, '', 'پیکسل'), fallback: 450, showIf: (v) => Boolean(v.noiseTag) },
     ],
   },
   sentence: (b) => `نگهبان: ${b.patrol === 'still' ? 'سر جایش می‌ایستد' : 'گشت می‌زند'} و دنبال ${group(b.targetTag)} می‌گردد، تا ${fa(b.range)} پیکسل${b.wallTag ? `، و از پشت ${group(b.wallTag)} نمی‌بیند` : ''}`,
@@ -133,7 +156,7 @@ export const guard = behaviorBlock({
 function mindOf(e: Entity, b: GuardBehavior): GuardMind {
   if (!e.guard) {
     const look = b.patrol === 'still' ? ((b.look ?? 0) * Math.PI) / 180 : b.patrol === 'y' ? Math.PI / 2 : 0;
-    e.guard = { mood: 'patrol', suspicion: 0, facing: look, way: 1, last: null, searchLeft: 0, path: [], pathIn: 0, was: null, stuck: 0, cone: [], ready: false, downLeft: 0, holder: null };
+    e.guard = { mood: 'patrol', suspicion: 0, facing: look, way: 1, last: null, searchLeft: 0, path: [], pathIn: 0, was: null, stuck: 0, cone: [], ready: false, downLeft: 0, holder: null, slash: 0, slashAngle: 0, veil: 0, heard: new WeakSet() };
   }
   return e.guard;
 }
@@ -194,7 +217,7 @@ function stepGuard(game: GuardGame, e: Entity, b: GuardBehavior, dt: number): vo
   const walls = b.wallTag ?? '';
   const me = centre(e);
   if (mind.mood === 'down') {
-    stepDown(game, e, mind, dt);
+    stepDown(game, e, b, mind, dt);
     return;
   }
   const half = ((b.angle ?? 70) * Math.PI) / 360;
@@ -208,7 +231,7 @@ function stepGuard(game: GuardGame, e: Entity, b: GuardBehavior, dt: number): vo
     const at = centre(target);
     distance = Math.hypot(at.x - me.x, at.y - me.y);
     inCone = half >= Math.PI || Math.abs(turn(mind.facing, Math.atan2(at.y - me.y, at.x - me.x))) <= half;
-    if (distance <= b.range && (inCone || distance <= b.range * CLOSE)) seen = !walls || !game.blocksView(me, at, walls, e, target);
+    if (distance <= b.range && (inCone || distance <= b.range * CLOSE)) seen = (!walls || !game.blocksView(me, at, walls, e, target)) && (!b.hideTag || !game.blocksView(me, at, b.hideTag, e, target));
     if (seen) mind.last = { x: at.x, y: at.y };
   }
 
@@ -239,7 +262,41 @@ function stepGuard(game: GuardGame, e: Entity, b: GuardBehavior, dt: number): vo
     }
   };
 
+  // ── Hearing: a noise near (a stone, a whistle) is gone to and looked into, unless it is hunting ──
+  if (b.noiseTag && mind.mood !== 'alert' && mind.mood !== 'suspicious') {
+    const hearing = b.hearing ?? 450;
+    for (const n of game.tagged(b.noiseTag)) {
+      if (!n.alive || mind.heard.has(n)) continue;
+      const at = centre(n);
+      if (Math.hypot(at.x - me.x, at.y - me.y) > hearing) continue;
+      mind.heard.add(n);
+      mind.last = at;
+      mind.path = [];
+      mind.pathIn = 0;
+      if (mind.mood !== 'investigate') game.floatText(e, '?', '#ffd166', 46);
+      mind.mood = 'investigate';
+    }
+  }
+
   switch (mind.mood) {
+    case 'investigate': {
+      if (seen) {
+        mind.mood = 'suspicious';
+        e.vx = 0;
+        if (!game.bodyOf(e)?.gravity) e.vy = 0;
+        break;
+      }
+      // Gone to look; there it looks about, as when it searches.
+      const goal = mind.last ?? { x: e.homeX + e.width / 2, y: e.homeY + e.height / 2 };
+      const moved = mind.was ? Math.hypot(me.x - mind.was.x, me.y - mind.was.y) : Infinity;
+      mind.stuck = moved < b.speed * dt * 0.25 ? mind.stuck + dt : 0;
+      if (walkTo(game, e, mind, goal, b.speed * 1.3, dt, walls) || mind.stuck > 0.8) {
+        mind.stuck = 0;
+        mind.mood = 'search';
+        mind.searchLeft = Math.max(1.5, b.searchSeconds);
+      }
+      break;
+    }
     case 'patrol':
     case 'return': {
       if (seen) {
@@ -317,7 +374,8 @@ function stepGuard(game: GuardGame, e: Entity, b: GuardBehavior, dt: number): vo
   mind.was = me;
 
   // ── A takedown: close behind one that has not seen them ──
-  mind.ready = Boolean(b.takedownTag && target && mind.mood !== 'alert' && !inCone && distance <= (b.takedownReach ?? 120));
+  // Not while it is looking at them; and not while it hunts them, unless they are hidden from it (in smoke).
+  mind.ready = Boolean(b.takedownTag && target && !(inCone && seen) && (mind.mood !== 'alert' || !seen) && distance <= (b.takedownReach ?? 120));
   if (mind.ready && target && game.asked([], b.takedownTag ?? '') && lastTakedown.get(game) !== game.time) {
     lastTakedown.set(game, game.time);
     mind.mood = 'down';
@@ -327,13 +385,15 @@ function stepGuard(game: GuardGame, e: Entity, b: GuardBehavior, dt: number): vo
     mind.cone = [];
     e.vx = 0;
     e.vy = 0;
-    game.slowScale = 0.3;
-    game.slowLeft = 0.3;
-    game.shakeLeft = 0.2;
-    game.shakeStrength = 7;
+    // The grab: time slows, the view closes in, a swish.
+    game.slowScale = 0.45;
+    game.slowLeft = 0.5;
+    game.punch = { amount: 1.14, left: 1.1, span: 1.1 };
+    game.shakeLeft = 0.12;
+    game.shakeStrength = 5;
     game.shakeAxis = 'both';
-    if (b.takedownMessage) game.outbox.push({ name: b.takedownMessage, context: { first: e, second: target } });
-    stepDown(game, e, mind, 0);
+    game.sound('whoosh');
+    stepDown(game, e, b, mind, 0);
     return;
   }
   if (e.vx) e.facing = e.vx > 0 ? 1 : -1;
@@ -352,15 +412,22 @@ function stepGuard(game: GuardGame, e: Entity, b: GuardBehavior, dt: number): vo
   }
 }
 
-/** Held from behind: the one who grabbed it is kept at its back; when the time is up it falls. */
-function stepDown(game: GuardGame, e: Entity, mind: GuardMind, dt: number): void {
+/**
+ * Held from behind: the one who grabbed it is kept at its back while it struggles; then the slash (a frozen instant,
+ * a sound, a burst, the message); then it topples and fades, and is gone.
+ */
+function stepDown(game: GuardGame, e: Entity, b: GuardBehavior, mind: GuardMind, dt: number): void {
   e.vx = 0;
   if (!game.bodyOf(e)?.gravity) e.vy = 0;
   mind.cone = [];
+  const before = TAKEDOWN_SECONDS - mind.downLeft;
+  mind.downLeft -= dt;
+  const t = TAKEDOWN_SECONDS - mind.downLeft;
+  mind.veil = Math.max(0, Math.min(1, t * 4, mind.downLeft * 4));
+  const me = centre(e);
   const p = mind.holder;
-  if (p?.alive) {
+  if (p?.alive && t < SLASH_AT + 0.2) {
     // Held close, on the side it was grabbed from, just clear of it.
-    const me = centre(e);
     const at = centre(p);
     const side = Math.atan2(at.y - me.y, at.x - me.x);
     const [c, s] = [Math.cos(side), Math.sin(side)];
@@ -370,11 +437,31 @@ function stepDown(game: GuardGame, e: Entity, mind: GuardMind, dt: number): void
     p.vx = 0;
     p.vy = 0;
   }
-  mind.downLeft -= dt;
+  if (t < SLASH_AT) {
+    // It struggles.
+    e.angle = Math.sin(t * 55) * 0.09;
+    return;
+  }
+  if (before < SLASH_AT) {
+    // The cut: a frozen instant, the slash across it, a red burst.
+    mind.slash = 1;
+    mind.slashAngle = p ? Math.atan2(centre(p).y - me.y, centre(p).x - me.x) + Math.PI / 2 + 0.5 : -0.6;
+    game.slowScale = 0.05;
+    game.slowLeft = 0.1;
+    game.shakeLeft = 0.3;
+    game.shakeStrength = 14;
+    game.sound('slash');
+    game.burst(e, '#ff3b47', 40);
+    if (b.takedownMessage) game.outbox.push({ name: b.takedownMessage, context: { first: e, second: p ?? undefined } });
+  }
+  else mind.slash = Math.max(0, mind.slash - dt / SLASH_SECONDS);
+  // It topples (away from the one who cut it) and fades.
+  const fall = Math.min(1, (t - SLASH_AT) / (TAKEDOWN_SECONDS - SLASH_AT));
+  const away = p && centre(p).x > me.x ? -1 : 1;
+  e.angle = away * (Math.PI / 2) * Math.min(1, fall * 2.2);
+  e.fade = 1 - Math.max(0, fall - 0.45) / 0.55;
   if (mind.downLeft > 0) return;
-  game.burst(e, '#ff3b47', 34);
-  game.shakeLeft = 0.25;
-  game.shakeStrength = 12;
+  game.sound('thud', 60);
   e.alive = false;
 }
 

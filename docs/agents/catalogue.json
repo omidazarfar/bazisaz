@@ -6407,7 +6407,7 @@
    "type": "guard",
    "title": "نگهبان",
    "purpose": "A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post.",
-   "about": "A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post. The cone is drawn on the ground, its colour telling its mood.\n- `targetTag`: whom it looks for (the player's group); `wallTag`: what it cannot see through or walk through.\n- `range` and `angle`: how far, and how wide (degrees), it sees; very near, it senses all round.\n- `patrol`: \"x\" or \"y\" back and forth `distance` (each way) at `speed`, or \"still\" looking at `look` (degrees, 0 right, 90 down), turning its head to and fro when `turns`.\n- `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.\n- `alertMessage` (sent once as it becomes sure, with the guard as \"first\" and the player as \"second\"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).\n- `angle` 360: it sees all round (a lamp that lights a room: stand in its light and it sees you).\n- A takedown (2026-12-01, the owner: \"like Assassin's Creed\"): `takedownTag` names a button. While the player is within `takedownReach` of a guard that has not seen them (not hunting, and the player not in its cone), the buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is grabbed, with the guard as \"first\" and the player as \"second\" (for points, a sound).",
+   "about": "A guard's mind, whole (2026-11-30, asked for by an agent making a ninja game): it patrols, looks out in a cone that walls cut short, grows suspicious of what it half sees, hunts what it is sure of, searches where it last saw it, and goes back to its post. The cone is drawn on the ground, its colour telling its mood.\n- `targetTag`: whom it looks for (the player's group); `wallTag`: what it cannot see through or walk through.\n- `range` and `angle`: how far, and how wide (degrees), it sees; very near, it senses all round.\n- `patrol`: \"x\" or \"y\" back and forth `distance` (each way) at `speed`, or \"still\" looking at `look` (degrees, 0 right, 90 down), turning its head to and fro when `turns`.\n- `notice`: seconds of being seen before it is sure (less when near); `chaseSpeed` (0: a lookout that never moves, only keeps its eye on them), `searchSeconds`.\n- `alertMessage` (sent once as it becomes sure, with the guard as \"first\" and the player as \"second\"), `lostMessage` (sent as it gives up), `callRadius` (guards this near become sure with it).\n- `angle` 360: it sees all round (a lamp that lights a room: stand in its light and it sees you).\n- A takedown (2026-12-01, the owner: \"like Assassin's Creed\"): `takedownTag` names a button. While the player is within `takedownReach` of a guard that has not seen them (not hunting, and the player not in its cone), the buttons of that group are shown (and hidden otherwise) and a mark is drawn on the guard; a tap grabs it: the player is put at its back, time slows, and after a moment the guard falls. `takedownMessage` is sent as it is grabbed, with the guard as \"first\" and the player as \"second\" (for points, a sound). (2026-12-01, \"longer, and then something clear\"): it is held a moment, struggling, the ground darkens and the view closes in; then a slash (drawn across it, with a sound and a frozen instant) and it topples and fades. The message is sent at the slash.\n- `hideTag`: things that hide the player from it (tall grass, a smoke cloud): it cannot see into or through them. One that has seen the player can be taken down too while the player is hidden.\n- `noiseTag` and `hearing`: an object of that group appearing within `hearing` of it (a thrown stone, a whistle) is heard: unless hunting, it goes to look (mood \"investigate\"), searches there, then goes back.",
    "group": "حرکت خودکار",
    "fields": [
     {
@@ -6601,7 +6601,36 @@
      "required": false,
      "names": "the name of a message (action send ↔ trigger message)",
      "whenAbsent": "",
-     "label": "وقتی گرفته شد، این پیام را بفرستد",
+     "label": "وقتی از پا درآمد، این پیام را بفرستد",
+     "onlySometimes": true
+    },
+    {
+     "name": "hideTag",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "whenAbsent": "",
+     "label": "جاهایی که بازیکن در آن پنهان است"
+    },
+    {
+     "name": "noiseTag",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "whenAbsent": "",
+     "label": "صداهایی که می‌شنود"
+    },
+    {
+     "name": "hearing",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 50,
+      "max": 1500,
+      "step": 25
+     },
+     "whenAbsent": 450,
+     "label": "تا کجا می‌شنود",
      "onlySometimes": true
     },
     {
@@ -8920,7 +8949,10 @@
    "clang",
    "thud",
    "shatter",
-   "squeak"
+   "squeak",
+   "slash",
+   "whoosh",
+   "puff"
   ],
   "music": [
    "music:happy",

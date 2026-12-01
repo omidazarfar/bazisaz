@@ -44,6 +44,10 @@ const SOUNDS: Record<SoundName, Layer[]> = {
   thud: [{ wave: 'sine', from: 120, to: 50, seconds: 0.2, gain: 1 }, { wave: 'noise', from: 500, to: 120, seconds: 0.12, gain: 0.7 }],
   shatter: [{ wave: 'noise', from: 9000, to: 2500, seconds: 0.35, gain: 0.8 }, ...[2600, 3400, 4100, 3000].map((hz, i) => note('sine', hz, i * 0.035, 0.12, 0.25))],
   squeak: [{ wave: 'sine', from: 700, to: 1300, seconds: 0.1, gain: 0.5 }, { wave: 'triangle', from: 300, to: 160, seconds: 0.1, gain: 0.5 }],
+  // A blade (2026-12-01): a sharp hiss cut short, a thin ring; a swish through the air; a soft cloud bursting.
+  slash: [{ wave: 'noise', from: 7000, to: 1800, seconds: 0.13, gain: 0.85 }, note('sine', 3100, 0.01, 0.22, 0.12), { wave: 'triangle', from: 160, to: 60, at: 0.05, seconds: 0.14, gain: 0.6 }],
+  whoosh: [{ wave: 'noise', from: 600, to: 2600, seconds: 0.22, gain: 0.5 }, { wave: 'noise', from: 2600, to: 500, at: 0.18, seconds: 0.16, gain: 0.35 }],
+  puff: [{ wave: 'noise', from: 1500, to: 200, seconds: 0.45, gain: 0.7 }, { wave: 'sine', from: 160, to: 70, seconds: 0.25, gain: 0.5 }],
 };
 
 let context: AudioContext | null = null;

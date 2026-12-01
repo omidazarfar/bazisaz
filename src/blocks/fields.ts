@@ -118,6 +118,9 @@ export const SOUND_LABEL: Record<SoundName, string> = {
   thud: 'گروپ سنگ',
   shatter: 'شکستن شیشه',
   squeak: 'جیر لاستیک',
+  slash: 'ضربه‌ی شمشیر',
+  whoosh: 'هوهوی باد',
+  puff: 'پف دود',
 };
 
 const faNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2, useGrouping: false });

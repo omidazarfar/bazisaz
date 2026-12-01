@@ -53,7 +53,7 @@ export function findIssues(project: GameProject): Issue[] {
         return info.fields.filter((f) => f.kind === 'tag' && (!f.showIf || f.showIf(value))).map((f) => ({ type: b.type, behavior: info.title, label: f.label, key: f.key, tag: String(value[f.key] ?? f.fallback ?? '') }));
       });
     // Groups that may well be left empty: nothing solid, no walls to go around.
-    const optional = new Set(['solidTag', 'avoidTag', 'roomTag', 'bumpTag', 'passTag', 'shadowTag', 'dashTag', 'poundTag', 'climbTag', 'rollTag', 'wallTag', 'takedownTag']);
+    const optional = new Set(['solidTag', 'avoidTag', 'roomTag', 'bumpTag', 'passTag', 'shadowTag', 'dashTag', 'poundTag', 'climbTag', 'rollTag', 'wallTag', 'takedownTag', 'hideTag', 'noiseTag']);
     for (const o of all) {
       for (const f of tagFields(o)) {
         if (f.tag === '' && !optional.has(f.key)) say(`«${o.name}»: در رفتار «${f.behavior}» هنوز گروهی برای «${f.label}» انتخاب نشده.`, `"${o.id}": its behavior ${f.type} has no group for "${f.key}" yet. Fix: set "${f.key}" to the group it works with.`, { object: o.id });

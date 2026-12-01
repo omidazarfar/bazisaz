@@ -1663,7 +1663,7 @@ export type Action =
   | { type: 'loadGame'; scene: string }
   | MoreActions[keyof MoreActions];
 
-export const SOUND_NAMES = ['jump', 'coin', 'hit', 'win', 'lose', 'click', 'pop', 'laser', 'boom', 'powerup', 'bounce', 'tick', 'knock', 'clang', 'thud', 'shatter', 'squeak'] as const;
+export const SOUND_NAMES = ['jump', 'coin', 'hit', 'win', 'lose', 'click', 'pop', 'laser', 'boom', 'powerup', 'bounce', 'tick', 'knock', 'clang', 'thud', 'shatter', 'squeak', 'slash', 'whoosh', 'puff'] as const;
 
 export type Material = 'custom' | 'wood' | 'stone' | 'metal' | 'ice' | 'rubber' | 'glass';
 

@@ -764,8 +764,9 @@ export class Game {
   drops: { item: string; at: Point }[] = [];
   /** Health bars over objects, made anew with each scene's world. */
   private healthBars: Graphics | null = null;
-  /** The guards' cones of sight (the guard behavior), drawn each frame. */
+  /** The guards' cones of sight (the guard behavior), drawn each frame; and the slashes of takedowns, over everything. */
   private sightCones: Graphics | null = null;
+  private slashes: Graphics | null = null;
   /** Set by going through a door: in the next scene, the objects of group `bring` appear at the first object of group `at`. */
   arrival: { at: string; bring: string } | null = null;
 
@@ -1518,6 +1519,8 @@ export class Game {
     this.sightCones = new Graphics();
     const actors = this.entities.filter((e) => e.def.behaviors.length > 0 && e.view.parent === this.world).map((e) => this.world.getChildIndex(e.view));
     this.world.addChildAt(this.sightCones, actors.length ? Math.min(...actors) : this.world.children.length);
+    this.slashes = new Graphics();
+    this.world.addChild(this.slashes);
     // Coming through a door: whoever came is put at the door they arrive by, standing on its bottom edge.
     const arrival = this.arrival;
     this.arrival = null;
@@ -2412,10 +2415,18 @@ export class Game {
   /** Each guard's cone of sight, its colour telling its mood: calm, wary, sure, searching. */
   private drawSightCones(): void {
     const g = this.sightCones;
-    if (!g) return;
+    const cuts = this.slashes;
+    if (!g || !cuts) return;
     g.clear();
+    cuts.clear();
     if (this.mode.kind !== 'play') return;
-    const colours = { patrol: ['#fff4dc', 0.1], return: ['#fff4dc', 0.08], suspicious: ['#ffd166', 0.24], search: ['#ffd166', 0.2], alert: ['#ff5a6e', 0.3], down: ['#ffffff', 0] } as const;
+    const colours = { patrol: ['#fff4dc', 0.1], return: ['#fff4dc', 0.08], suspicious: ['#ffd166', 0.24], search: ['#ffd166', 0.2], alert: ['#ff5a6e', 0.3], investigate: ['#ffd166', 0.16], down: ['#ffffff', 0] } as const;
+    // A takedown under way: the ground darkens round it (those who act stay lit), the slash is drawn across it.
+    const takedowns = this.entities.filter((e) => e.alive && e.guard?.mood === 'down');
+    if (takedowns.length) {
+      const deepest = Math.max(...takedowns.map((e) => e.guard?.veil ?? 0));
+      g.rect(-4000, -4000, this.scene.width + 8000, this.scene.height + 8000).fill({ color: '#05040a', alpha: 0.5 * deepest });
+    }
     // Takedown buttons are shown only while some guard can be taken down.
     const buttons = new Map<string, boolean>();
     for (const e of this.entities) {
@@ -2431,6 +2442,15 @@ export class Game {
         const [x, y] = [e.x + e.width / 2, e.y + e.height / 2];
         g.circle(x, y, Math.max(e.width, e.height) * 0.62 * beat).stroke({ color: '#ff3b47', width: 4, alpha: 0.9 });
         g.circle(x, e.y - 18, 9 * beat).fill({ color: '#ff3b47', alpha: 0.95 });
+      }
+      if (mind.slash > 0) {
+        // A long, bright cut across it, thinning as it fades, with a red glow.
+        const k = mind.slash;
+        const [x, y] = [e.x + e.width / 2, e.y + e.height / 2];
+        const half = Math.max(e.width, e.height) * (0.75 + (1 - k) * 0.35);
+        const [dx, dy] = [Math.cos(mind.slashAngle) * half, Math.sin(mind.slashAngle) * half];
+        cuts.moveTo(x - dx, y - dy).lineTo(x + dx, y + dy).stroke({ color: '#ff3b47', width: 26 * k + 6, alpha: 0.5 * k, cap: 'round' });
+        cuts.moveTo(x - dx, y - dy).lineTo(x + dx, y + dy).stroke({ color: '#ffffff', width: 9 * k + 2, alpha: Math.min(1, k * 1.6), cap: 'round' });
       }
       if (mind.cone.length < 6) continue;
       const [colour, alpha] = colours[mind.mood];
