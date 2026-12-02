@@ -18,6 +18,7 @@
     "check": "npm run build && npm test && npm run bots",
     "check:slow": "node scripts/check-slow.mjs",
     "game": "node scripts/game.mjs",
+    "test:cloud-agent": "node --test scripts/built-pages.test.mjs && node scripts/cloud-agent.smoke.mjs",
     "catalogue": "node scripts/catalogue.mjs",
     "mcp": "node server/mcp.mjs",
     "learning": "node scripts/learning.mjs"

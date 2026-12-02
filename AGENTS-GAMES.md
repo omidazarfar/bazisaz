@@ -32,6 +32,21 @@ npm run build        # builds dist/ (the player) and dist-editor/ (the editor); 
 
 Run `npm run build` again after pulling new engine code. The tool drives headless Chrome (Puppeteer).
 
+**Before authoring a game**, verify that the editor and player can actually open and run:
+```sh
+node scripts/game.mjs preflight
+```
+This checks both built pages, validates a blank project in memory, and advances the player's first frame.
+It reports the exact URL and error for each page if it cannot start. A successful browser launch alone
+is not sufficient. Chrome or Chromium must be installed; set `CHROME_PATH` to its executable if needed.
+
+The CLI and MCP tools now serve the two self-contained builds on private, ephemeral loopback HTTP
+origins (`127.0.0.1`), starting and closing the listeners with the headless engine. No editor server,
+public network port, or browser-policy change is needed. To retain the legacy local-file transport
+in a compatible local environment, set `BAZISAZ_BROWSER_TRANSPORT=file` before starting the CLI or MCP.
+If the managed environment blocks loopback HTTP too, report the preflight failure; do not bypass its policy.
+`npm run test:cloud-agent` runs the transport tests and the blank-project tool smoke test.
+
 ## 2. The loop
 
 **First, the look.** A game is "classic" (drawn, bright, glossy, outlined) or "minimal" (modern and calm: dark
