@@ -57,7 +57,7 @@ async function settle(page, seconds, { talk = true } = {}) {
 
 /** Opens the player with a game; `refused` is the player's own reason when the game does not start. */
 async function startPlayer(browser, url, project, viewport, fill = false) {
-  const { page, errors } = await openPage(browser, url, { project, fill, freshStorage: true, viewport: { ...viewport, deviceScaleFactor: 1 } });
+  const { page, errors } = await openPage(browser, url, { project, fill, freshStorage: true, networkDiagnostics: true, viewport: { ...viewport, deviceScaleFactor: 1 } });
   try {
     const started = await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 }).then(() => true, () => false);
     const refused = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
@@ -98,7 +98,7 @@ export class Engine {
   async #openEditor() {
     const browser = await this.#start();
     const url = this.#pages.editor;
-    const { page, errors } = await openPage(browser, url, { viewport: { width: 1440, height: 900 } });
+    const { page, errors } = await openPage(browser, url, { standaloneEditor: true, networkDiagnostics: true, viewport: { width: 1440, height: 900 } });
     try {
       await page.waitForFunction(() => window.__game && window.__editor?.agent?.check, { timeout: 240000 });
       return { page, errors };
@@ -124,9 +124,18 @@ export class Engine {
     const editorResult = await probe(editor, async () => {
       const { page, errors } = await this.#openEditor();
       try {
+        // React effects must not contact the live server from this standalone HTTP editor.
+        const requests = [];
+        const record = (request) => {
+          if (request.url().startsWith(new URL('/api/', editor).href)) requests.push(`${request.method()} ${request.url()}`);
+        };
+        if (transport === 'http') page.on('request', record);
         const validation = await page.evaluate(async (p) => window.__editor.agent.check(p), project);
         if (!Array.isArray(validation?.problems)) throw new Error('Editor check did not return a problems array.');
         if (validation.problems.length) throw new Error(validation.problems.join(' | '));
+        // Let startup effects run before declaring the editor ready.
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        if (requests.length) throw new Error(`Standalone editor unexpectedly contacted the live API: ${requests.join(' | ')}`);
         if (errors.length) throw new Error(errors.join(' | '));
       } finally {
         await page.close().catch(() => {});

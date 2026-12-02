@@ -34,6 +34,8 @@ Run `npm run build` again after pulling new engine code. Chrome or Chromium must
 if it is not in the usual place. Before authoring, run `node scripts/game.mjs preflight` from the same
 environment: it opens both built pages and verifies the editor check API and player frame. This shared engine
 uses private loopback HTTP by default; no separately running server is required for file-based game authoring.
+The headless editor runs in standalone mode (no live-agent polling or Android server health checks).
+HTTP failures include the method, URL and response status.
 Set `BAZISAZ_BROWSER_TRANSPORT=file` in the CLI or MCP environment only for the legacy local-file workflow.
 Report a failed preflight with the URL rather than disabling managed browser policies. The separately running
 editor server configured by `--editor` remains necessary for `open_editor`.

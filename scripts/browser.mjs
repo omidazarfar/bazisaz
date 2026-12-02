@@ -30,12 +30,27 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false } = {}) {
   const page = await browser.newPage();
   await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  if (networkDiagnostics) {
+    page.on('response', (response) => {
+      if (response.status() >= 400 && /^https?:/.test(response.url())) {
+        errors.push(`HTTP ${response.status()} ${response.request().method()} ${response.url()}`);
+      }
+    });
+    page.on('requestfailed', (request) => {
+      const reason = request.failure()?.errorText;
+      if (/^https?:/.test(request.url()) && reason !== 'net::ERR_ABORTED') {
+        errors.push(`${request.method()} ${request.url()}: ${reason ?? 'request failed'}`);
+      }
+    });
+  }
+  // Set before the editor's scripts execute, so it never polls the live editor API.
+  if (standaloneEditor) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_STANDALONE_EDITOR__ = true));
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
   // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).
   if (freshStorage) await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* none */ } });
