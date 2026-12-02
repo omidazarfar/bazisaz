@@ -42,7 +42,8 @@ is not sufficient. Chrome or Chromium must be installed; set `CHROME_PATH` to it
 
 The CLI and MCP tools now serve the two self-contained builds on private, ephemeral loopback HTTP
 origins (`127.0.0.1`), starting and closing the listeners with the headless engine. No editor server,
-public network port, or browser-policy change is needed. To retain the legacy local-file transport
+public network port, or browser-policy change is needed. The headless editor runs in standalone mode
+and does not poll the live editor's API. HTTP failures include the request method, URL, and status. To retain the legacy local-file transport
 in a compatible local environment, set `BAZISAZ_BROWSER_TRANSPORT=file` before starting the CLI or MCP.
 If the managed environment blocks loopback HTTP too, report the preflight failure; do not bypass its policy.
 `npm run test:cloud-agent` runs the transport tests and the blank-project tool smoke test.
