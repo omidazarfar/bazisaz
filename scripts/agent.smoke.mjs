@@ -13,6 +13,11 @@ const game = (...args) => {
   return { ok: r.status === 0, out: `${r.stdout}${r.stderr}` };
 };
 const json = (file) => JSON.parse(readFileSync(resolve(work, file), 'utf8'));
+// The cloud compatibility regression uses only a new blank game, before the existing agent checks.
+const transportTests = spawnSync(process.execPath, ['--test', resolve(root, 'scripts/built-pages.test.mjs')], { cwd: root, encoding: 'utf8', timeout: 60000 });
+check('built page HTTP transport and legacy file URLs', transportTests.status === 0, (transportTests.stdout ?? '') + (transportTests.stderr ?? ''));
+const cloudSmoke = spawnSync(process.execPath, [resolve(root, 'scripts/cloud-agent.smoke.mjs')], { cwd: root, encoding: 'utf8', timeout: 1200000, env: process.env });
+check('blank project preflight, style, check, run, shots and help', cloudSmoke.status === 0, (cloudSmoke.stdout ?? '') + (cloudSmoke.stderr ?? ''));
 copyFileSync(resolve(root, 'examples/star-catch.json'), resolve(work, 'star.json'));
 
 let r = game('check', 'star.json');
