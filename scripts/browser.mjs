@@ -1,4 +1,5 @@
 // Headless Chrome for the tests and for the agents' tools (scripts/game.mjs, server/mcp.mjs). Writes nothing.
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
@@ -11,9 +12,12 @@ export const TIME_SCALE = Number(process.env.TIME_SCALE ?? 1) || 1;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms * TIME_SCALE));
 
 export function launch() {
+  const defaultChrome = process.platform === 'win32'
+    ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+    : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((p) => existsSync(p)) ?? '/usr/bin/google-chrome';
   return puppeteer.launch({
     // Set CHROME_PATH if Chrome is installed somewhere else.
-    executablePath: process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe' : '/usr/bin/google-chrome'),
+    executablePath: process.env.CHROME_PATH ?? defaultChrome,
     headless: true,
     // A busy computer can take minutes over a big game; the tools wait rather than fail half-way.
     protocolTimeout: 600000,
@@ -26,12 +30,27 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false } = {}) {
   const page = await browser.newPage();
   await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  if (networkDiagnostics) {
+    page.on('response', (response) => {
+      if (response.status() >= 400 && /^https?:/.test(response.url())) {
+        errors.push(`HTTP ${response.status()} ${response.request().method()} ${response.url()}`);
+      }
+    });
+    page.on('requestfailed', (request) => {
+      const reason = request.failure()?.errorText;
+      if (/^https?:/.test(request.url()) && reason !== 'net::ERR_ABORTED') {
+        errors.push(`${request.method()} ${request.url()}: ${reason ?? 'request failed'}`);
+      }
+    });
+  }
+  // Set before the editor's scripts execute, so it never polls the live editor API.
+  if (standaloneEditor) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_STANDALONE_EDITOR__ = true));
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
   // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).
   if (freshStorage) await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* none */ } });
@@ -39,6 +58,12 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   if (!adaptiveGraphics) await page.evaluateOnNewDocument(() => (window.__LIGHTEN__ = false));
   // The checks work in the design's own coordinates: the screen is not filled unless a check asks for it.
   if (!fill) await page.evaluateOnNewDocument(() => (window.__FILL__ = false));
-  await page.goto(url);
-  return { page, errors };
+  try {
+    const response = await page.goto(url);
+    if (/^https?:/.test(url) && response && !response.ok()) throw new Error(`HTTP ${response.status()}`);
+    return { page, errors };
+  } catch (error) {
+    await page.close().catch(() => {});
+    throw new Error(`Could not open ${url}: ${error.message}`, { cause: error });
+  }
 }

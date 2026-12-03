@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Tools for an agent (or a person) making a game for Bazisaz as a project file. See AGENTS-GAMES.md.
 //
+//   node scripts/game.mjs preflight                              verify that the built editor and player really work
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
 //   node scripts/game.mjs check <file.json>                     what stops it from running; what the editor warns about
 //   node scripts/game.mjs shots <file.json> [--out dir] [--seconds 2]
@@ -32,8 +33,13 @@ function fail(message) {
   console.error(message);
   process.exit(1);
 }
-function usage() {
-  fail(readFileSync(new URL(import.meta.url), 'utf8').split("\n").slice(1, 20).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+function usage(code = 1) {
+  const lines = readFileSync(new URL(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  const end = lines.findIndex((line) => !line.startsWith('//'));
+  const message = lines.slice(0, end).map((line) => line.replace(/^\/\/ ?/, '')).join('\n');
+  if (code === 0) console.log(message);
+  else console.error(message);
+  process.exit(code);
 }
 function built() {
   if (!isBuilt()) fail(NOT_BUILT);
@@ -60,6 +66,17 @@ async function withEngine(job) {
   } finally {
     await engine.close();
   }
+}
+
+async function cmdPreflight() {
+  const report = await withEngine((engine) => engine.preflight());
+  console.log(`Browser transport: ${report.transport}`);
+  for (const name of ['editor', 'player']) {
+    const result = report[name];
+    console.log(`${result.ok ? 'PASS' : 'FAIL'} ${name}: ${result.url}${result.error ? '\n  ' + result.error : ''}`);
+  }
+  if (!report.editor.ok || !report.player.ok) process.exitCode = 1;
+  else console.log('The editor and player are ready.');
 }
 
 async function cmdNew() {
@@ -199,6 +216,7 @@ async function cmdPart() {
   if (made.note) console.log(`Note (Persian, for the owner): ${made.note}`);
 }
 
-const commands = { new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
-if (!commands[command]) usage();
+const commands = { preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
+if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
+if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

@@ -4,7 +4,7 @@
 // in headless Chrome. Nothing here reads or writes a file other than the built pages.
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { startBuiltPages } from './built-pages.mjs';
 import { launch, openPage, root, sleep } from './browser.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
@@ -56,11 +56,16 @@ async function settle(page, seconds, { talk = true } = {}) {
 }
 
 /** Opens the player with a game; `refused` is the player's own reason when the game does not start. */
-async function startPlayer(browser, project, viewport, fill = false) {
-  const { page, errors } = await openPage(browser, pathToFileURL(PLAYER).href, { project, fill, freshStorage: true, viewport: { ...viewport, deviceScaleFactor: 1 } });
-  const started = await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 }).then(() => true, () => false);
-  const refused = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
-  return { page, errors, ok: started && !refused, refused: refused ?? (started ? null : 'it did not start within 4 minutes (the computer may be very busy: call again; if it happens again, the game may be too big or stuck at its start)') };
+async function startPlayer(browser, url, project, viewport, fill = false) {
+  const { page, errors } = await openPage(browser, url, { project, fill, freshStorage: true, networkDiagnostics: true, viewport: { ...viewport, deviceScaleFactor: 1 } });
+  try {
+    const started = await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 }).then(() => true, () => false);
+    const refused = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
+    return { page, errors, ok: started && !refused, refused: refused ?? (started ? null : `it did not start within 4 minutes at ${url} (the computer may be very busy: call again; if it happens again, the game may be too big or stuck at its start)`) };
+  } catch (error) {
+    await page.close().catch(() => {});
+    throw new Error(`Player readiness failed at ${url}: ${error.message}`, { cause: error });
+  }
 }
 
 /**
@@ -70,21 +75,89 @@ async function startPlayer(browser, project, viewport, fill = false) {
 export class Engine {
   #browser = null;
   #editor = null;
+  #pages = null;
 
   async #start() {
     if (!isBuilt()) throw new Error(NOT_BUILT);
     if (!this.#browser || !this.#browser.connected) {
-      this.#browser = await launch();
+      this.#pages ??= await startBuiltPages({ editor: EDITOR, player: PLAYER });
       this.#editor = null;
+      try {
+        this.#browser = await launch();
+      } catch (error) {
+        const pages = this.#pages;
+        this.#pages = null;
+        this.#browser = null;
+        await pages.close().catch(() => {});
+        throw error;
+      }
     }
     return this.#browser;
   }
 
   async #openEditor() {
     const browser = await this.#start();
-    const { page, errors } = await openPage(browser, pathToFileURL(EDITOR).href, { viewport: { width: 1440, height: 900 } });
-    await page.waitForFunction(() => window.__game && window.__editor, { timeout: 240000 });
-    return { page, errors };
+    const url = this.#pages.editor;
+    const { page, errors } = await openPage(browser, url, { standaloneEditor: true, networkDiagnostics: true, viewport: { width: 1440, height: 900 } });
+    try {
+      await page.waitForFunction(() => window.__game && window.__editor?.agent?.check, { timeout: 240000 });
+      return { page, errors };
+    } catch (error) {
+      await page.close().catch(() => {});
+      throw new Error(`Editor readiness failed at ${url}: ${error.message}`, { cause: error });
+    }
+  }
+
+  /** Verify both built pages and real engine readiness using only a blank project in memory. */
+  async preflight() {
+    const browser = await this.#start();
+    const { editor, player, transport } = this.#pages;
+    const project = blankGame('Preflight');
+    const probe = async (url, job) => {
+      try {
+        await job();
+        return { url, ok: true };
+      } catch (error) {
+        return { url, ok: false, error: String(error?.message ?? error) };
+      }
+    };
+    const editorResult = await probe(editor, async () => {
+      const { page, errors } = await this.#openEditor();
+      try {
+        // React effects must not contact the live server from this standalone HTTP editor.
+        const requests = [];
+        const record = (request) => {
+          if (request.url().startsWith(new URL('/api/', editor).href)) requests.push(`${request.method()} ${request.url()}`);
+        };
+        if (transport === 'http') page.on('request', record);
+        const validation = await page.evaluate(async (p) => window.__editor.agent.check(p), project);
+        if (!Array.isArray(validation?.problems)) throw new Error('Editor check did not return a problems array.');
+        if (validation.problems.length) throw new Error(validation.problems.join(' | '));
+        // Let startup effects run before declaring the editor ready.
+        await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        if (requests.length) throw new Error(`Standalone editor unexpectedly contacted the live API: ${requests.join(' | ')}`);
+        if (errors.length) throw new Error(errors.join(' | '));
+      } finally {
+        await page.close().catch(() => {});
+      }
+    });
+    const playerResult = await probe(player, async () => {
+      const played = await startPlayer(browser, player, project, { width: 360, height: 640 });
+      try {
+        if (!played.ok) throw new Error(played.refused);
+        await played.page.evaluate((scene) => {
+          const g = window.__game;
+          if (!document.querySelector('canvas')) throw new Error('Player canvas is missing.');
+          g.app.ticker.stop();
+          g.advance(1 / 60);
+          if (g.getState().scene !== scene) throw new Error('Player did not start the expected scene.');
+        }, project.startScene);
+        if (played.errors.length) throw new Error(played.errors.join(' | '));
+      } finally {
+        await played.page.close().catch(() => {});
+      }
+    });
+    return { transport, editor: editorResult, player: playerResult };
   }
 
   /** The editor, headless, with nothing open: for its checks and its agent calls. */
@@ -133,7 +206,7 @@ export class Engine {
   async run(project, plan) {
     const browser = await this.#start();
     const scene = plan.scene ? sceneOf(project, plan.scene) : null;
-    const played = await startPlayer(browser, scene ? { ...project, startScene: scene.id } : project, { width: 360, height: 640 });
+    const played = await startPlayer(browser, this.#pages.player, scene ? { ...project, startScene: scene.id } : project, { width: 360, height: 640 });
     try {
       if (!played.ok) return { refused: played.refused };
       const report = await played.page.evaluate((plan) => {
@@ -197,7 +270,7 @@ export class Engine {
     for (const [index, scene] of project.scenes.entries()) {
       if (scenes && !scenes.includes(scene.id)) continue;
       for (const shape of shapes) {
-        const played = await startPlayer(browser, { ...project, startScene: scene.id }, ...sizes[shape]);
+        const played = await startPlayer(browser, this.#pages.player, { ...project, startScene: scene.id }, ...sizes[shape]);
         try {
           if (!played.ok) {
             out.push({ index, scene: scene.id, name: scene.name, shape, png: null, refused: played.refused, errors: played.errors });
@@ -216,8 +289,14 @@ export class Engine {
 
   async close() {
     const browser = this.#browser;
+    const pages = this.#pages;
     this.#browser = null;
     this.#editor = null;
-    await browser?.close().catch(() => {});
+    this.#pages = null;
+    try {
+      await browser?.close().catch(() => {});
+    } finally {
+      await pages?.close();
+    }
   }
 }
