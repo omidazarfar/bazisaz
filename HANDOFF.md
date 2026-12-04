@@ -988,6 +988,17 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-04 approved implementation: Phase 0 / Phase 1A, awaiting owner review.** Dedicated branch
+  `feat/agent-playtest-phase-1a`, based on refreshed main `ce340a3` plus only the two reviewed cloud transport
+  commits (cherry-picks `cc936c4`, `1d7e881`). PR #1 also contains an unrelated Paper Alibi export; excluded.
+  Shared persistent MCP/JSON-lines CLI lab uses authoritative Game with an explicit optional manual clock,
+  normal keyboard/pointer handlers, pinned project/build hashes, bounded aligned observations, recordings,
+  restart/debug/pause/cancellation/cleanup. Eight new MCP tools, guide topic/resource `playtest`.
+  Original data-only built-in-art Needle Run benchmark and six-direction registry; official standalone export
+  and actual continuous failure/retry/completion evidence generated under ignored test-output. No public game
+  publication, no merge, no human feedback claimed. See benchmarks/README.md and docs/agents/playtest.md.
+  The older task lists below are historical context, not authorization to continue beyond this milestone.
+
 - **NEXT (for Codex, from 2026-12-01; Claude is out of weekly limit until Friday).** Goal: make the tools AI
   agents use (server/mcp.mjs, server/gametools.mjs, the guides/recipes they read, and the engine blocks they need)
   good enough that a fresh agent makes a deep game alone. The test is the exam in docs/agents/EXAM.md: a fresh agent,
@@ -1148,6 +1159,11 @@ look:
 
 ## Next steps (agreed or likely)
 
+- Stop after Phase 0 / Phase 1A validation and draft PR; owner reviews before merge or next milestone.
+- Owner: short human playtest in benchmarks/needle-run/README.md, then tune from actual friction.
+- Keep audit contact inconsistency and blocked pathfinding goal tracked; no semantic fixes in this milestone.
+- No seeded replay/full snapshot, multi-touch/video, framework, new art packs or engine rewrite yet.
+
 ### FIRST issue resolved (2026-11-20)
 
 The original placement helper only separated object centres by 40 pixels.
@@ -1297,6 +1313,17 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-04 — Codex (Phase 0 / Phase 1A implementation)
+- User approved focused implementation after the audit. Refetched main/cloud/PR #1; reused two transport
+  prerequisites only, adapted legacy exact built-file test navigation to isolated loopback HTTP.
+- Added shared PlaytestLab, optional manual clock in Game/player, JSON-lines CLI, eight MCP tools,
+  bounded matching screenshot/state observations, input/build recording and interruption cleanup.
+- Added original Needle Run, six-direction registry, technical/human procedures, official export verification,
+  MCP acceptance/re-execution script and focused fixtures; updated English agent docs and Persian guide.
+- Build passes; focused lab fixtures 31 PASS; cloud transport/preflight smoke passes. Full existing npm test
+  still running at this intermediate commit. Final results/evidence and draft PR are the remaining delivery work.
+- No main merge or public game publication. Human enjoyment, phone feel and direct-programming comparison untested.
 
 ### 2026-12-01 (midday) — Claude, a cinematic takedown and ninja tools (grass, smoke, knock)
 

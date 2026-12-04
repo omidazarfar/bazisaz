@@ -86,6 +86,8 @@ export interface EditView {
 }
 
 export interface GameOptions {
+  /** Official playtest laboratory: no automatic ticker, including after visibility changes. */
+  manualClock?: boolean;
   mode?: GameMode;
   /** Edit mode: called with the id of the clicked object, or null for empty space. `add` means Shift was held: add it to, or take it out of, the selection. */
   onPick?: (id: string | null, add: boolean) => void;
@@ -838,6 +840,7 @@ export class Game {
     const { meta } = this.project;
     this.view = { width: meta.width, height: meta.height };
     await this.app.init({
+      autoStart: !this.options.manualClock,
       width: meta.width,
       height: meta.height,
       background: meta.background,
@@ -860,6 +863,21 @@ export class Game {
       this.advance(ticker.deltaMS / 1000);
       this.placeInputs();
     });
+    if (this.options.manualClock) this.app.render();
+  }
+
+  private manualSeconds = 0;
+  /** Unscaled input/dialogue clock; ordinary games retain their existing wall clock. */
+  private inputNow(): number {
+    return this.options.manualClock ? this.manualSeconds * 1000 : performance.now();
+  }
+
+  /** Advance the authoritative runtime once. Only an explicitly manual player permits this. */
+  stepManualFrame(): void {
+    if (!this.options.manualClock) throw new Error('This game does not use a manual clock.');
+    if (!this.debug.paused || this.debugSteps > 0) this.manualSeconds += 1 / 60;
+    this.advance(1 / 60);
+    this.placeInputs();
   }
 
   /** Moves the game on by the time one frame took, in as many short steps as that needs. */
@@ -3746,7 +3764,7 @@ export class Game {
     view.addChild(box, name, words, more);
     this.app.stage.addChild(view);
     const text = fillTemplate(action.speaker === '' ? action.text : action.text, this.variables, new Map(), this.textVariables);
-    this.dialogue = { speaker: action.speaker, text, color: action.color, since: performance.now(), rest, context, view };
+    this.dialogue = { speaker: action.speaker, text, color: action.color, since: this.inputNow(), rest, context, view };
     this.paused = true;
     this.sound('click', 40);
     this.drawDialogue();
@@ -3755,7 +3773,7 @@ export class Game {
   /** How many letters of the words show: about forty a second. */
   private dialogueShown(): number {
     const d = this.dialogue;
-    return d ? Math.min(d.text.length, Math.floor(((performance.now() - d.since) / 1000) * 40)) : 0;
+    return d ? Math.min(d.text.length, Math.floor(((this.inputNow() - d.since) / 1000) * 40)) : 0;
   }
 
   private drawDialogue(): void {
@@ -3764,13 +3782,13 @@ export class Game {
     const shown = this.dialogueShown();
     (d.view.getChildAt(2) as Text).text = d.text.slice(0, shown);
     // The arrow that says "tap for more" blinks once all the words are there.
-    d.view.getChildAt(3).visible = shown >= d.text.length && Math.floor(performance.now() / 400) % 2 === 0;
+    d.view.getChildAt(3).visible = shown >= d.text.length && Math.floor(this.inputNow() / 400) % 2 === 0;
   }
 
   /** A tap shows all the words at once, or, once they are all there, closes the box and goes on. */
   private stepDialogue(tapped: boolean): void {
     const d = this.dialogue!;
-    if (tapped && performance.now() - d.since > 150) {
+    if (tapped && this.inputNow() - d.since > 150) {
       if (this.dialogueShown() < d.text.length) d.since = -1e9;
       else {
         d.view.destroy({ children: true });
@@ -4403,7 +4421,7 @@ export class Game {
     view.position.set(screen.x, screen.y - size * 0.4);
     this.hud.addChild(view);
     this.bagDrag = { pointer, item, view, start: screen, slot: this.onScreen(hit.bag, slot), size };
-    this.pointers.set(pointer, { ...screen, startX: screen.x, startY: screen.y, startedAt: performance.now(), drag: null });
+    this.pointers.set(pointer, { ...screen, startX: screen.x, startY: screen.y, startedAt: this.inputNow(), drag: null });
     this.bagPops.set(item, this.time);
     return true;
   }
@@ -4687,7 +4705,7 @@ export class Game {
       const holdable = physics && this.age > TAP_GRACE ? this.topmostAt(screen, (e) => e.visible && physics.canHold(e)) : undefined;
       if (physics && holdable) {
         physics.hold(holdable, this.inSpaceOf(holdable, screen));
-        this.pointers.set(ev.pointerId, { ...screen, startX: screen.x, startY: screen.y, startedAt: performance.now(), drag: { entity: holdable, dx: 0, dy: 0, held: true } });
+        this.pointers.set(ev.pointerId, { ...screen, startX: screen.x, startY: screen.y, startedAt: this.inputNow(), drag: { entity: holdable, dx: 0, dy: 0, held: true } });
         return;
       }
 
@@ -4700,7 +4718,7 @@ export class Game {
         ...screen,
         startX: screen.x,
         startY: screen.y,
-        startedAt: performance.now(),
+        startedAt: this.inputNow(),
         drag: draggable && grip ? { entity: draggable, dx: grip.x - draggable.x, dy: grip.y - draggable.y } : null,
       });
       this.taps.push(screen);
@@ -4724,7 +4742,7 @@ export class Game {
         this.physics?.aim(pointer.drag.entity, this.inSpaceOf(pointer.drag.entity, pointer));
         this.physics?.letGo(pointer.drag.entity);
       }
-      if (pointer && !pointer.drag && (performance.now() - pointer.startedAt) / 1000 < SWIPE_SECONDS) {
+      if (pointer && !pointer.drag && (this.inputNow() - pointer.startedAt) / 1000 < SWIPE_SECONDS) {
         const dx = pointer.x - pointer.startX;
         const dy = pointer.y - pointer.startY;
         if (Math.hypot(dx, dy) >= SWIPE_DISTANCE) {
@@ -4778,7 +4796,7 @@ export class Game {
         this.app.ticker.stop();
         pauseMusic();
       } else {
-        this.app.ticker.start();
+        if (!this.options.manualClock) this.app.ticker.start();
         if (this.soundOn) resumeMusic();
       }
     };

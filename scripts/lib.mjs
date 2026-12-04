@@ -5,6 +5,7 @@ import { crc32, deflateSync } from 'node:zlib';
 import { launch, openPage, root, sleep, TIME_SCALE } from './browser.mjs';
 
 export { launch, openPage, root, sleep, TIME_SCALE };
+export { builtUrl } from './browser.mjs';
 export const shots = resolve(root, 'test-output');
 mkdirSync(shots, { recursive: true });
 

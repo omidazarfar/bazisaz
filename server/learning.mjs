@@ -74,10 +74,11 @@ export function recipeIndex(book = recipeBook()) {
 export function guide(topic) {
   const book = recipeBook();
   if (!topic || topic === 'start') return startHere();
+  if (topic === 'playtest') return read('playtest.md');
   if (topic === 'quality') return qualityBar();
   if (topic === 'recipes') return recipeIndex(book);
   const recipe = book.recipes.find((r) => r.id === topic);
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'quality', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'quality', 'playtest', 'recipes', ...recipeBook().recipes.map((r) => r.id)];

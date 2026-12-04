@@ -13,6 +13,7 @@ Material and tools for an AI agent that makes games with Bazisaz without reading
 - **`recipes.md`** (made from `recipes.json` by `npm run learning`): 17 small working pieces of a game, each the tool
   calls in order, learned from the genre games and Night Survivors; `scripts/learning.smoke.mjs` builds and plays
   every one through the MCP tools, so they work as written.
+- **`playtest.md`**: persistent MCP/JSON-lines CLI play, exact frame inputs, observation and cleanup contracts.
 - **`quality-bar.md`**: what makes a game feel finished.
 - **`EXAM.md`**: the agent exam: three fresh agents with only the MCP tools made three games, twice; what stuck
   them, what was fixed, and what they wanted from the engine.
@@ -50,7 +51,7 @@ The agent's program starts it for you (see below); you never run it by hand. `--
 use; it is made if it is not there. Without it: `BAZISAZ_GAMES`, else the engine's own `games/` folder (not in git).
 `--editor http://localhost:<port>`: where the editor's local server is, for `open_editor` (default port 5180).
 
-**The hard limit.** The tools only read and change games: the `.json` files in the games folder, plus the web
+**The hard limit.** The tools only read and change games: the `.json` files in the games folder, plus playtest snapshots/records/PNGs, the web
 `.zip` and `MISSING.md` they write there, and the game open in the editor (through the local server, on this computer
 only). A game is named by a plain file name (no folders, `..`, drive or slash); a
 file in the folder that is a link to elsewhere is not used. No tool runs a command, writes code or changes the
@@ -118,6 +119,8 @@ Then ask the agent: "With the bazisaz tools, make me a game about …". Some too
 | `group_rules`, `rename_group`, `remove_group` | rule groups (folders in the editor's rules list) |
 | `library`, `use_picture`, `add_part` | library pictures and ready-made parts (score, hearts, pause menu, buttons…) |
 | `check_game`, `run_game`, `take_pictures` | what stops it from running; play it headlessly and say what happened; pictures of scenes, as images |
+| `start_playtest`, `advance_playtest`, `observe_playtest` | play and observe the same pinned game across decisions; see [playtest.md](playtest.md) |
+| `control_playtest`, `restart_playtest`, `playtest_recording`, `close_playtest`, `cancel_playtest` | debugger, fresh restart, exact records and resource cleanup |
 | `make_levels`, `export_web` | harder levels after a level; the web .zip, written to the games folder |
 | `search_catalogue` | every block, by name or by what it does, with its fields and an example |
 | `read_guide` | start here, the quality bar, the recipes |

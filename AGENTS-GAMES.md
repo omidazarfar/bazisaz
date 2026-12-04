@@ -266,3 +266,11 @@ Useful parts: `score`, `best`, `hearts`, `timer`, `pause-menu`, `controls` (left
 The owner then, in the editor (`npm start`, http://localhost:5180): **باز کردن فایل** (open file) → the
 file; **امتحان کن** (try it); **امتحان روی گوشی** (play it on a phone on the same Wi-Fi); **خروجی
 اندروید** (the Android app).
+
+## Play the same session across decisions
+
+Use `node scripts/game.mjs playtest <game.json> --out <evidence-folder>` for a persistent JSON-lines process.
+With MCP, use `start_playtest`, `observe_playtest`, `advance_playtest`, then observe/decide again with the same id.
+Read [the playtest contract](docs/agents/playtest.md) (`read_guide` topic `playtest`) before using it.
+Use genuine inputs from the normal start through failure/retry/completion; isolated `run` overrides do not prove this.
+Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.

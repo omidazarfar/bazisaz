@@ -2,6 +2,7 @@
 // Tools for an agent (or a person) making a game for Bazisaz as a project file. See AGENTS-GAMES.md.
 //
 //   node scripts/game.mjs preflight                              verify that the built editor and player really work
+//   node scripts/game.mjs playtest <file.json> --out <folder>     persistent lab: JSON-line operations on stdin; records and screenshots in folder
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
 //   node scripts/game.mjs check <file.json>                     what stops it from running; what the editor warns about
 //   node scripts/game.mjs shots <file.json> [--out dir] [--seconds 2]
@@ -216,7 +217,13 @@ async function cmdPart() {
   if (made.note) console.log(`Note (Persian, for the owner): ${made.note}`);
 }
 
-const commands = { preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
+async function cmdPlaytest() {
+  if (!args[0] || !flags.out || flags.out === 'yes') usage();
+  built();
+  const { playtestCli } = await import('./playtest-cli.mjs');
+  await playtestCli(load(args[0]), flags.out);
+}
+const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

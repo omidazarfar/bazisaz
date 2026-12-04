@@ -20,7 +20,7 @@ async function serve(file, route) {
       res.writeHead(204).end();
       return;
     }
-    if (req.url !== route) {
+    if (new URL(req.url, 'http://localhost').pathname !== route) {
       res.writeHead(404).end();
       return;
     }

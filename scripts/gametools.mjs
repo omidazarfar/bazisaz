@@ -6,6 +6,9 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { startBuiltPages } from './built-pages.mjs';
 import { launch, openPage, root, sleep } from './browser.mjs';
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { PlaytestLab, sha256 } from './playtest.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
 export const PLAYER = resolve(root, 'dist/index.html');
@@ -76,6 +79,36 @@ export class Engine {
   #browser = null;
   #editor = null;
   #pages = null;
+  #lab = new PlaytestLab(async (project) => {
+    const browser = await this.#start();
+    const portrait = project.meta.height >= project.meta.width;
+    const viewport = portrait ? { width: 360, height: Math.round(360 * project.meta.height / project.meta.width) } : { width: Math.round(360 * project.meta.width / project.meta.height), height: 360 };
+    const played = await openPage(browser, this.#pages.player, { project, viewport, freshStorage: true, manual: true, networkDiagnostics: true });
+    try {
+      await played.page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 });
+      const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
+      if (error) throw new Error(error);
+      await played.page.evaluate(() => document.fonts.ready);
+      return played;
+    } catch (error) { await played.page.close().catch(() => {}); throw error; }
+  }, async () => {
+    let gitHead = null;
+    try { gitHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(); } catch { /* release without Git */ }
+    return { gitHead, playerSha256: sha256(await readFile(PLAYER)), editorSha256: sha256(await readFile(EDITOR)) };
+  });
+
+  /** Shared persistent lab used by MCP and the JSON-lines CLI. Project edits never change an active snapshot. */
+  async startPlaytest(project) {
+    const checked = await this.agent('check', project);
+    if (checked.error || checked.problems?.length) throw new Error(checked.error ?? checked.problems.join('\n'));
+    return this.#lab.start(project);
+  }
+
+  async playtest(operation, args) {
+    const methods = { advance: 'advance', observe: 'observe', control: 'control', restart: 'restart', recording: 'recording', close: 'close', cancel: 'close' };
+    if (!Object.hasOwn(methods, operation)) throw new Error('Unknown playtest operation.');
+    return this.#lab[methods[operation]]({ ...args, ...(operation === 'cancel' ? { cancel: true } : {}) });
+  }
 
   async #start() {
     if (!isBuilt()) throw new Error(NOT_BUILT);
@@ -288,6 +321,7 @@ export class Engine {
   }
 
   async close() {
+    await this.#lab.close({ cancel: true });
     const browser = this.#browser;
     const pages = this.#pages;
     this.#browser = null;

@@ -63,3 +63,7 @@ before `create_game` (its `style` is required); change a whole game at once with
 drawn again under the same name, so nothing else changes. In a minimal game, pick one of the minimal skies for a new
 scene, and the tile style `shade` for ground.
 
+
+For timing and decisions, read_guide topic `playtest`: start_playtest → observe_playtest → advance_playtest →
+observe again in the SAME session. Use normal start/retry/win controls, record failure and adjust. Close/cancel
+when done. The contract, CLI equivalent, timing and limits are in [playtest.md](playtest.md).

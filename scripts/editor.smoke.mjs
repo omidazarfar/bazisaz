@@ -5,7 +5,7 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { writeFileSync } from 'node:fs';
-import { check, finish, gameState, launch, openPage, png, root, shots, silentWav, sleep, solidPng, toPage, until } from './lib.mjs';
+import { builtUrl, check, finish, gameState, launch, openPage, png, root, shots, silentWav, sleep, solidPng, toPage, until } from './lib.mjs';
 
 const url = pathToFileURL(resolve(root, 'dist-editor/editor.html')).href;
 const browser = await launch();
@@ -201,7 +201,7 @@ await page.screenshot({ path: resolve(shots, 'editor-1-built.png') });
 
 // ── A larger game, opened the way «باز کردن فایل» opens one ─────────────────
 const example = await browser.newPage();
-await example.goto(pathToFileURL(resolve(root, 'dist/index.html')).href);
+await example.goto(await builtUrl(browser, pathToFileURL(resolve(root, 'dist/index.html')).href));
 await example.waitForFunction(() => window.__project, { timeout: 20000 });
 const runner = await example.evaluate(() => window.__project);
 await example.close();

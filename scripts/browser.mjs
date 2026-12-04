@@ -3,8 +3,28 @@ import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { startBuiltPages } from './built-pages.mjs';
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+const transports = new WeakMap();
+/** Map only this checkout's two built file URLs to the qualified HTTP transport. */
+export async function builtUrl(browser, given) {
+  const url = new URL(given);
+  if (url.protocol !== 'file:' || process.env.BAZISAZ_BROWSER_TRANSPORT === 'file') return given;
+  const path = fileURLToPath(url);
+  const which = path === resolve(root, 'dist/index.html') ? 'player' : path === resolve(root, 'dist-editor/editor.html') ? 'editor' : null;
+  if (!which) return given;
+  if (!transports.has(browser)) {
+    const pending = startBuiltPages({ editor: resolve(root, 'dist-editor/editor.html'), player: resolve(root, 'dist/index.html') });
+    transports.set(browser, pending);
+    const close = browser.close.bind(browser);
+    browser.close = async () => { try { await close(); } finally { await (await pending).close(); } };
+    browser.once('disconnected', () => void pending.then((p) => p.close()).catch(() => {}));
+  }
+  const pages = await transports.get(browser);
+  return pages[which] + url.search + url.hash;
+}
 
 // TIME_SCALE=3 (set on GitHub's computers, which run the games slower than this laptop): every pause and
 // every "wait at most" lasts three times as long. Nothing is checked against the clock itself.
@@ -30,7 +50,10 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false } = {}) {
+  const original = url;
+  url = await builtUrl(browser, url);
+  standaloneEditor ||= original !== url && fileURLToPath(new URL(original)) === resolve(root, 'dist-editor/editor.html');
   const page = await browser.newPage();
   await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
   const errors = [];
@@ -51,6 +74,7 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   }
   // Set before the editor's scripts execute, so it never polls the live editor API.
   if (standaloneEditor) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_STANDALONE_EDITOR__ = true));
+  if (manual) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_MANUAL_CLOCK__ = true));
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
   // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).
   if (freshStorage) await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* none */ } });
