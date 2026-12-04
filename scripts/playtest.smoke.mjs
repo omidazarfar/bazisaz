@@ -16,13 +16,14 @@ const object = (id, x, y, width, height, extra = {}) => ({ id, name: id, x, y, w
 const ref = (id) => ({ by: 'id', id });
 const p = blankGame('Lab contract fixture'); p.sound = false; p.meta.transition = 'none';
 const scene = p.scenes[0]; scene.music = null; scene.sky = 'none';
-scene.objects = [object('floor', 0, 1000, 720, 280, { tags: ['ground'] }), object('player', 100, 920, 60, 80, { tags: ['player'], behaviors: [{ type: 'body', gravity: true, solidTag: 'ground', bounce: 0, edges: 'none', oneWay: false }, { type: 'walker', speed: 240, control: 'buttons', leftTag: '', rightTag: '' }] }), object('score-button', 300, 40, 100, 80, { fixed: true }), object('pause', 600, 40, 80, 80, { fixed: true }), object('resume', 300, 500, 100, 80, { fixed: true, screen: 'pause', z: 5 }), object('hitstop', 450, 40, 80, 80, { fixed: true }), object('slow', 450, 160, 80, 80, { fixed: true }), object('talk', 50, 160, 80, 80, { fixed: true })];
+scene.objects = [object('floor', 0, 1000, 720, 280, { tags: ['ground'] }), object('player', 100, 920, 60, 80, { tags: ['player'], behaviors: [{ type: 'body', gravity: true, solidTag: 'ground', bounce: 0, edges: 'none', oneWay: false }, { type: 'walker', speed: 240, control: 'buttons', leftTag: '', rightTag: '' }] }), object('score-button', 300, 40, 100, 80, { fixed: true }), object('pause', 600, 40, 80, 80, { fixed: true }), object('resume', 300, 500, 100, 80, { fixed: true, screen: 'pause', z: 5 }), object('hitstop', 450, 40, 80, 80, { fixed: true }), object('slow', 450, 160, 80, 80, { fixed: true }), object('talk', 50, 160, 80, 80, { fixed: true }), object('load', 50, 300, 80, 80, { fixed: true })];
 scene.prefabs = [object('orb', 0, 0, 10, 10)];
 scene.rules = [
   { id: 'spawn', when: { type: 'start' }, condition: null, then: [{ type: 'spawn', prefab: 'orb', at: ref('player'), count: 2 }] },
-  { id: 'score', when: { type: 'tapObject', target: ref('score-button') }, condition: null, then: [{ type: 'setVariable', name: 'score', op: 'add', amount: 1 }] },
+  { id: 'score', when: { type: 'tapObject', target: ref('score-button') }, condition: null, then: [{ type: 'setVariable', name: 'score', op: 'add', amount: 1 }, { type: 'saveGame' }] },
   { id: 'pause', when: { type: 'tapObject', target: ref('pause') }, condition: null, then: [{ type: 'openScreen', screen: 'pause', pause: true }] },
   { id: 'resume', when: { type: 'tapObject', target: ref('resume') }, condition: null, then: [{ type: 'closeScreen', screen: 'pause' }] },
+  { id: 'load', when: { type: 'tapObject', target: ref('load') }, condition: null, then: [{ type: 'setVariable', name: 'score', op: 'set', amount: 0 }, { type: 'loadGame', scene: scene.id }] },
   { id: 'talk', when: { type: 'tapObject', target: ref('talk') }, condition: null, then: [{ type: 'say', speaker: 'Guide', text: 'A'.repeat(1000), color: '#ffffff' }] },
   { id: 'slow', when: { type: 'tapObject', target: ref('slow') }, condition: null, then: [{ type: 'slowMotion', amount: 0.5, seconds: 0.5 }] },
   { id: 'hitstop', when: { type: 'tapObject', target: ref('hitstop') }, condition: null, then: [{ type: 'slowMotion', amount: 0, seconds: 0.1 }] },
@@ -86,6 +87,9 @@ try {
   await adv({ frames: 1, inputs: [{ frame: b.observation.frame, type: 'tap', x: 490, y: 200 }] }); a = await obs();
   await adv({ frames: 12 }); b = await obs();
   check('slow motion scales scene time while lab advances at 60 Hz', Math.abs(b.observation.sceneTime - a.observation.sceneTime - 0.1) < 1e-8);
+  await engine.run(p, { seconds: 0.1, hold: [] });
+  await adv({ frames: 1, inputs: [{ frame: b.observation.frame, type: 'tap', x: 90, y: 340 }] }); b = await obs();
+  check('independent legacy probes cannot clear an active lab saved-game storage', b.observation.variables.score === 1);
   const restarted = await engine.playtest('restart', { session }); a = await obs();
   check('explicit restart creates a new run at frame zero with fresh initialization', restarted.run === 1 && a.observation.frame === 0 && a.observation.variables.score === 0);
   const record = await engine.playtest('recording', { session });

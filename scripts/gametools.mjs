@@ -83,14 +83,15 @@ export class Engine {
     const browser = await this.#start();
     const portrait = project.meta.height >= project.meta.width;
     const viewport = portrait ? { width: 360, height: Math.round(360 * project.meta.height / project.meta.width) } : { width: Math.round(360 * project.meta.width / project.meta.height), height: 360 };
-    const played = await openPage(browser, this.#pages.player, { project, viewport, freshStorage: true, manual: true, networkDiagnostics: true });
+    const context = await browser.createBrowserContext();
     try {
+      const played = await openPage(context, this.#pages.player, { project, viewport, freshStorage: true, manual: true, networkDiagnostics: true });
       await played.page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 });
       const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
       if (error) throw new Error(error);
       await played.page.evaluate(() => document.fonts.ready);
-      return played;
-    } catch (error) { await played.page.close().catch(() => {}); throw error; }
+      return { ...played, dispose: () => context.close() };
+    } catch (error) { await context.close().catch(() => {}); throw error; }
   }, async () => {
     let gitHead = null;
     try { gitHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(); } catch { /* release without Git */ }

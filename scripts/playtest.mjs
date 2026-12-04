@@ -55,13 +55,13 @@ export class PlaytestLab {
     const s = { id: randomUUID(), status: 'starting', project: snapshot, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
     try {
-      s.manifest = { contract: 'bazisaz-playtest/1', session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'fresh on start and explicit lab restart; retained during normal gameplay retries', viewport: 'design aspect, 360 CSS pixels on shorter side', fill: false, adaptiveGraphics: false, manualClock: true, firstFrame: 0, fps: 60, inputCoordinates: 'design-screen pixels, top-left origin; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
+      s.manifest = { contract: 'bazisaz-playtest/1', session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', viewport: 'design aspect, 360 CSS pixels on shorter side', fill: false, adaptiveGraphics: false, manualClock: true, firstFrame: 0, fps: 60, inputCoordinates: 'design-screen pixels, top-left origin; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
       s.manifest.engine = await this.buildIdentity();
       if (s.status !== 'starting') throw new Error('Playtest cancelled during startup.');
       await this.openRun(s);
       return this.summary(s);
     } catch (e) {
-      await s.page?.close().catch(() => {});
+      await this.dispose(s);
       if (this.active === s) this.active = null;
       throw e;
     }
@@ -70,7 +70,8 @@ export class PlaytestLab {
   async openRun(s) {
     const played = await this.openPlayer(s.project);
     s.page = played.page;
-    if (s.status === 'cancelled' || s.status === 'closed') { await s.page.close(); throw new Error('Playtest cancelled during startup.'); }
+    s.disposePlayer = played.dispose;
+    if (s.status === 'cancelled' || s.status === 'closed') { await this.dispose(s); throw new Error('Playtest cancelled during startup.'); }
     s.errors = played.errors;
     s.frame = 0;
     s.pending = [];
@@ -199,11 +200,17 @@ export class PlaytestLab {
     if (s.busy) throw new Error('A playtest operation is already running.');
     if (s.run >= 15) throw new Error('Restart budget exhausted; start another session.');
     await this.release(s);
-    await s.page.close();
+    await this.dispose(s);
     if (s.runs.length) Object.assign(s.runs.at(-1), { lastFrame: s.frame, errors: s.errors.slice(-24) });
     s.run++;
     try { await this.openRun(s); } catch (error) { s.status = 'failed'; this.active = null; this.last = s; throw error; }
     return this.summary(s);
+  }
+
+  async dispose(s) {
+    const dispose = s.disposePlayer;
+    s.disposePlayer = null;
+    await (dispose ? dispose() : s.page?.close())?.catch(() => {});
   }
 
   async release(s) {
@@ -229,7 +236,7 @@ export class PlaytestLab {
     s.status = cancel ? 'cancelled' : 'closed';
     // Closing the page interrupts an in-flight browser evaluation; no game state is edited to end the run.
     await this.release(s);
-    await s.page?.close().catch(() => {});
+    await this.dispose(s);
     if (s.runs.length) Object.assign(s.runs.at(-1), { lastFrame: s.frame, errors: s.errors.slice(-24) });
     this.active = null; this.last = s;
     return { ...this.summary(s), recording: this.recording({ session: s.id }) };

@@ -33,7 +33,8 @@ also contains built player/editor SHA-256 and git HEAD. Built bytes identify loc
 `cancel_playtest` bypasses the MCP authoring queue. Other operations are serialized. On idle timeout (10 minutes)
 or orderly server shutdown the active lab is cancelled and its final record saved. Only the most recent closed
 session remains queryable in memory; saved records remain on disk. A hard process kill cannot guarantee a final save.
-MCP writes `.snapshot`, `.playtest`, and `.png` files inside its configured games folder, under the existing path
+Each run has an isolated browser context, so other legacy probes or editor pages cannot clear its storage.
+Restart/close/cancel also dispose that context. MCP writes `.snapshot`, `.playtest`, and `.png` files inside its configured games folder, under the existing path
 and symlink restrictions. Snapshot files contain editable project JSON; copy to a `.json` name to open normally.
 These are additional game artifacts; no new declarative blocks were added to the block catalogue.
 `read_guide` topic `playtest` exposes this document; tool discovery returns all eight schemas.
