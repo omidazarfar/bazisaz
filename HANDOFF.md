@@ -988,6 +988,14 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
+  PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
+  Done: A (PR #2 corrections), B (controller fields + authoring defaults + profiles, `set_controller`), C
+  (`meta.feedback` + `feedback` action + reduced motion), D (`interactable`/`interact`, `tapObject.key`), E (Kenney
+  pack in library with intent search and states; restricted provenance check), F (quality notes with confidence),
+  G (level-design guide, recipe guidance fields), H (improved Needle Run demo, generic publication in
+  bazisaz-playtests on its own `claude/friendly-rubin-qnwfip` branch). Old games: unchanged behavior (fields are
+  optional; defaults are written at authoring time). Nothing merged; PR #1 left open for the owner to close.
 - **2026-12-04 approved implementation: Phase 0 / Phase 1A, awaiting owner review.** Dedicated branch
   `feat/agent-playtest-phase-1a`, based on refreshed main `ce340a3` plus only the two reviewed cloud transport
   commits (cherry-picks `cc936c4`, `1d7e881`). PR #1 also contains an unrelated Paper Alibi export; excluded.
@@ -1164,6 +1172,11 @@ look:
 
 ## Next steps (agreed or likely)
 
+- Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
+  project in the editor) next to the original and say what still feels wrong; decide on PR #1 closure and on
+  merging the Good-by-default draft PR; optionally switch Pages to GitHub Actions (proposal in that repo's README).
+- Then: the independent experiment by a SEPARATE agent (not the builder), a kenney panel in the editor's Library,
+  minimal-style readability, declared inputs in meta, more recipes rewritten with experience/why/mistakes.
 - Stop after Phase 0 / Phase 1A validation and draft PR; owner reviews before merge or next milestone.
 - Owner: short human playtest in benchmarks/needle-run/README.md, then tune from actual friction.
 - Keep audit contact inconsistency and blocked pathfinding goal tracked; no semantic fixes in this milestone.
@@ -1318,6 +1331,16 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-04 (later) — Claude (milestone "Good by default", increments A–I)
+- Asked: make agent-made games good by default (controller, feel, assets, interaction, diagnostics, guidance,
+  demos, publication) without breaking old games; draft PRs; no merges; do not run the independent experiment.
+- Commits on `claude/friendly-rubin-qnwfip`: 614cf6f (A), e9ba0c5 (B–E), 031a9a4 (F+H), f4781cc (export-game),
+  then guidance/handoff. New tests: authoring.smoke (20), interaction.smoke (7), assets.smoke (16),
+  demos.smoke (10); mcp.smoke 78. Pre-existing timing flakes seen again and not caused here: smoke "floating
+  words"/"day and night", art "entrances: a pop…", editor "applied particles survive reopening" (passes on rerun).
+- bazisaz-playtests branch `claude/friendly-rubin-qnwfip`: publish-game.yml (generic), games.json + index.mjs,
+  needle-run-improved export (verified locally). github.io not reachable from the cloud session: unverified.
 
 ### 2026-12-04 — Codex (Phase 0 / Phase 1A implementation)
 - User approved focused implementation after the audit. Refetched main/cloud/PR #1; reused two transport

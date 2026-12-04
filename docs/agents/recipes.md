@@ -28,10 +28,28 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 
 *Learned from:* Sky Quest (platform genre): its player has body + walker + jumper, and the controls part gives the touch buttons.
 
+**What the player should feel:** Running and jumping feel responsive and fair: the hero gets going quickly, stops where you meant, and a short tap gives a short hop.
+
+**Why it works:** New walkers and jumpers get the 'action' controller values (acceleration, air control, coyote time, jump buffer, variable jump), so the player's intent is honoured even when a press is a little early or late.
+
 - Ground is anything in the group (tag) زمین; a body with gravity stands on it.
 - walker walks; jumper jumps (maxJumps 2 is a double jump). The arrow keys and Space always work on a computer.
 - add_part controls adds left, right and jump buttons at the bottom and switches the player's walker and jumper to them: a phone has no keys.
 - A world wider than the screen needs a camera behavior on the player (see tips).
+
+**Make it your own:**
+
+- set_controller with precise (tight single-screen), adventure (calm exploring), heavy (big characters) or topdown.
+- Change one value with change_object: walker accel/decel/turn/air, jumper coyote/buffer/cut.
+- meta.feedback (change_settings) sets how strongly jumps and landings answer: minimal … heavy.
+
+**Common mistakes:**
+
+- Writing walker or jumper JSON by hand in a file without the feel values: use game.mjs controller, or MCP (it fills them).
+- A gap wider than the jump: measure the jump in the lab (observe y over a held jump) before building the level.
+- No ground under the start position: the player falls at once.
+
+**Playtest it:** start_playtest, hold ArrowRight for 30 frames and observe vx (it should reach full speed in about 4 frames); tap Space for 3 frames and hold it for 30 and compare the heights.
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 
@@ -82,9 +100,25 @@ Tested: `run_game` for 3 s, holding ArrowRight: the player's x is more than 350;
 
 *Learned from:* Every genre game: coins in the group سکه; one rule for all of them makes a burst, a +1, a sound, and adds to score; the score part shows it.
 
+**What the player should feel:** Each pickup is a small reward: a sound, a burst, the number going up.
+
+**Why it works:** Immediate, proportionate feedback tells the player the action counted; one feedback action keeps every pickup consistent.
+
 - Give every coin the same group (سکه) and write ONE rule for the group: touch (player group, coin group).
 - In that rule "second" is the coin that was touched: burst and floatText there, then destroy it.
 - add_part score shows the score at the top of the screen; any text with {score} in it shows the value too.
+
+**Make it your own:**
+
+- Add { type: feedback, event: collect, target: second } to the rule instead of separate sound, burst and floatText blocks.
+- Place collectibles along the path you want the player to take, a little off it to reward a detour.
+
+**Common mistakes:**
+
+- Collecting with no sound or effect at all (check_game names it).
+- Coins nobody can reach: check jump height first.
+
+**Playtest it:** advance until the player touches a coin, then observe the score value and feedback.recent (one 'collect' per coin).
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 
@@ -348,9 +382,27 @@ Tested: `run_game` for 3 s: the log says "introSeen: 0 -> 1".
 
 *Learned from:* Dungeon Escape: the value Key with a bag picture (item), give with from: second (the key flies into the bag), and near the door with Key >= 1: take it and open; without it the door flashes.
 
+**What the player should feel:** The player sees the locked way, finds the key, walks back and unlocks it where it stands; the door visibly changes.
+
+**Why it works:** A goal seen before it can be reached gives the level a purpose; using the door where it is (interactable) links cause and effect, unlike a separate button elsewhere.
+
 - A value with item { asset } is a thing the player carries; a bag visual (fixed) shows what is carried.
 - give from the touched key: it flies into the bag. take removes it.
 - The door is in the group زمین so the player cannot pass until it is gone.
+
+**Make it your own:**
+
+- Use Kenney pictures with states: library search 'gate' or 'lock' gives kenney:lock_yellow and its key kenney:key_yellow; door_closed/door_open for doors.
+- Open with the interactable behavior and an interact rule (prompt 'Unlock', E/Enter or a tap), with condition Key >= 1 and otherwise a floatText 'Need the key'.
+- Answer the moment with { type: feedback, event: interact }.
+
+**Common mistakes:**
+
+- Opening a door by tapping a button somewhere else on the screen.
+- A door drawn as a plain rectangle: players do not read it as a door.
+- Swapping only the picture of a door that blocks: destroy (or move) the blocking part too.
+
+**Playtest it:** Walk to the door without the key and press E: the 'Need the key' text shows; take the key, press E again: observe that the door object is gone and feedback.recent has 'interact'.
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 

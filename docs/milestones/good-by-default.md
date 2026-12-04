@@ -27,10 +27,10 @@ capabilities that already exist are discoverable by intent. Evidence comes from 
 | C | Feedback profiles: `meta.feedback` for engine events (jump, land, dash, hurt, death) + one `feedback` action for rule events (collect, interact, hit, destroy, victory); reduced motion | done |
 | D | Contextual interaction (`interact` behavior + trigger, proximity prompt, key and touch); keyboard keys for on-screen buttons; declared inputs/orientation | done (declared inputs deferred) |
 | E | Asset library: Kenney packs and interactive props (state pairs) exposed with intent search; restricted authoring provenance check | done (editor panel and minimal-style readability deferred) |
-| F | Quality diagnostics separate from validity, with confidence levels | planned |
-| G | Agent guidance: recipes rewritten (experience, why, customise, mistakes, playtest), level-design principles | planned |
-| H | Comparative demonstrations (old vs improved) and generic publication in `bazisaz-playtests` | planned |
-| I | HANDOFF and final report | planned |
+| F | Quality diagnostics separate from validity, with confidence levels | done |
+| G | Agent guidance: recipes rewritten (experience, why, customise, mistakes, playtest), level-design principles | partly done (3 recipes, level-design guide) |
+| H | Comparative demonstrations (old vs improved) and generic publication in `bazisaz-playtests` | done (Pages switch proposed, not made) |
+| I | HANDOFF and final report | done |
 
 ## Deferred on purpose
 
@@ -41,6 +41,29 @@ game-making experiment (to be run by a separate agent).
 ## Progress log
 
 (newest first; filled as increments land)
+
+### Authoring effort, before and after (counted on the JSON an agent must write)
+
+| Task | Before | After |
+|---|---|---|
+| A pickup that answers (sound, burst, text, vibration, punch) | 5 blocks, 257 bytes, tuned by hand | 1 `feedback` block, 57 bytes |
+| A player with professional feel | 267 bytes to write the equivalent; separate decel/turn/air/jump-cut not expressible | 152 bytes (defaults filled by MCP), or `set_controller` |
+| Use a thing where it stands (door, lever) | 2 objects + 3 rules, 789 bytes (the Needle Run way), no prompt, no key | 1 behavior + 1 rule, 210 bytes, with prompt, key and touch |
+| Find a gate picture with an open state | not possible (pack not in the library) | `library` search "gate" → `kenney:door_closed`, states open/closed |
+
+### G — guidance (2026-12-04)
+
+`docs/agents/level-design.md` (read_guide topic `level-design`): ten principles, each with a lab check. Recipes may
+now say `experience`, `why`, `customize`, `mistakes`, `playtest` (rendered into recipes.md); filled for
+platform-player, key-and-door and collectible-score. Start-here and AGENTS-GAMES name the new capabilities.
+Not done: the other 14 recipes keep their earlier form.
+
+### H — demonstration and publication (2026-12-04)
+
+`benchmarks/needle-run-improved/` (README with a comparison table and two screenshots), built by
+`scripts/benchmarks/needle-run-improved.mjs`, checked by `scripts/demos.smoke.mjs`. `scripts/benchmarks/export-game.mjs`
+is the generic verified export. In bazisaz-playtests (branch `claude/friendly-rubin-qnwfip`): `publish-game.yml`,
+`games.json`, `scripts/index.mjs`, the improved export. The original Needle Run files and workflow are unchanged.
 
 ### E — Kenney pack in the library, intent search, state pairs, restricted provenance (2026-12-04)
 
