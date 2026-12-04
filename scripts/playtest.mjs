@@ -200,7 +200,7 @@ export class PlaytestLab {
     if (s.run >= 15) throw new Error('Restart budget exhausted; start another session.');
     await this.release(s);
     await s.page.close();
-    if (s.runs.length) s.runs.at(-1).lastFrame = s.frame;
+    if (s.runs.length) Object.assign(s.runs.at(-1), { lastFrame: s.frame, errors: s.errors.slice(-24) });
     s.run++;
     try { await this.openRun(s); } catch (error) { s.status = 'failed'; this.active = null; this.last = s; throw error; }
     return this.summary(s);
@@ -230,7 +230,7 @@ export class PlaytestLab {
     // Closing the page interrupts an in-flight browser evaluation; no game state is edited to end the run.
     await this.release(s);
     await s.page?.close().catch(() => {});
-    if (s.runs.length) s.runs.at(-1).lastFrame = s.frame;
+    if (s.runs.length) Object.assign(s.runs.at(-1), { lastFrame: s.frame, errors: s.errors.slice(-24) });
     this.active = null; this.last = s;
     return { ...this.summary(s), recording: this.recording({ session: s.id }) };
   }

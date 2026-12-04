@@ -17,6 +17,7 @@ import { resolve } from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { LAB_KEYS } from '../scripts/playtest.mjs';
 import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
@@ -702,7 +703,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
 
 // ── Persistent official gameplay laboratory (shared with the CLI) ──
 const LAB_SESSION = { type: 'string', description: 'The session id returned by start_playtest. Bound to a frozen project revision.' };
-const LAB_INPUTS = { type: 'array', maxItems: 4096, description: 'Events at absolute lab frames, before that frame advances. keyDown/keyUp take code; hold takes code and frames; tap takes design-screen x/y. Same-frame order is array/call order.', items: obj({ frame: { type: 'integer', minimum: 0 }, type: { type: 'string', enum: ['keyDown', 'keyUp', 'hold', 'tap'] }, code: { type: 'string' }, frames: { type: 'integer', minimum: 1 }, x: { type: 'number' }, y: { type: 'number' } }, ['frame', 'type']) };
+const LAB_INPUTS = { type: 'array', maxItems: 4096, description: 'Events at absolute lab frames, before that frame advances. keyDown/keyUp take code; hold takes code and frames; tap takes design-screen x/y. Same-frame order is array/call order.', items: obj({ frame: { type: 'integer', minimum: 0 }, type: { type: 'string', enum: ['keyDown', 'keyUp', 'hold', 'tap'] }, code: { type: 'string', enum: LAB_KEYS, description: 'KeyboardEvent.code from this fixed supported-key list; never executable source.' }, frames: { type: 'integer', minimum: 1 }, x: { type: 'number' }, y: { type: 'number' } }, ['frame', 'type']) };
 const labText = (r) => text(JSON.stringify(r));
 const labStem = (session) => `playtest-${session}`;
 async function keepRecording(session) {

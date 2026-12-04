@@ -147,6 +147,8 @@ try {
   check('all eight official MCP lifecycle operations work', true);
 } finally { await client.close(); }
 
+assert.throws(() => normalizeInputs([{ type: 'keyDown', frame: 0, code: 'process.exit()' }], 0, p.meta), /Unsupported key/);
+check('keyboard codes accept no arbitrary executable input', true);
 assert.throws(() => normalizeInputs([{ type: 'tap', frame: 0, x: -1, y: 0 }], 0, p.meta));
 check('input contract rejects invalid coordinates', true);
 writeFileSync(resolve(out, 'results.json'), JSON.stringify({ passed, failures: 0, purpose: 'isolated contract fixtures; not gameplay completion' }, null, 2));

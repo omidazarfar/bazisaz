@@ -37,7 +37,17 @@ try {
   const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
-  check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => !JSON.stringify(t.inputSchema).match(/"(path|file|dir|folder|command|code)"/)));
+  check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => {
+    const schema = structuredClone(t.inputSchema);
+    // KeyboardEvent.code is a fixed key enum, not executable source. Keep every other code/path ban.
+    if (t.name === 'advance_playtest') {
+      const input = schema.properties.inputs.items.properties;
+      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyS'];
+      if (input.code?.type !== 'string' || JSON.stringify(input.code.enum) !== JSON.stringify(keys)) return false;
+      delete input.code;
+    }
+    return !JSON.stringify(schema).match(/"(path|file|dir|folder|command|code)"/);
+  }));
   const rule = tools.find((t) => t.name === 'add_rule').inputSchema.properties.rule.properties;
   check('the schemas come from the catalogue: every trigger and action type is offered', rule.when.properties.type.enum.includes('tapObject') && rule.then.items.properties.type.enum.includes('setVariable') && rule.then.items.properties.type.enum.length >= 80);
 
