@@ -166,7 +166,7 @@ export class PlaytestLab {
         variablesTruncated: entries.length > 32,
         entities: ordered.slice(0, limit).map((e) => ({ instance: g.uids.get(e), definition: e.def.id, tags: e.def.tags.slice(0, 12), x: e.x, y: e.y, width: e.width, height: e.height, vx: e.vx, vy: e.vy, health: e.health, grounded: e.grounded, visible: e.visible, ground: e.ground ? g.uids.get(e.ground) : null, against: e.against ? g.uids.get(e.against) : null, guard: e.guard ? { mood: e.guard.mood, suspicion: e.guard.suspicion, pathPoints: e.guard.path.length } : undefined })),
         entitiesTruncated: ordered.length > limit, entityCount: selected.length,
-        debug: { recentRules: debug.log.slice(-12), profile: g.readProfile(), dialogue: state.dialogue },
+        debug: { recentRules: debug.log.slice(-12), profile: g.readProfile(), dialogue: state.dialogue ? { speaker: state.dialogue.speaker.slice(0, 120), text: state.dialogue.text.slice(0, 320), textLength: state.dialogue.text.length, shown: state.dialogue.shown, truncated: state.dialogue.text.length > 320 } : null },
       };
     }, { entityIds, variables, limit });
     const canvas = await s.page.$('canvas');

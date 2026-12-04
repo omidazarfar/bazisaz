@@ -100,7 +100,7 @@ Profiles measure runtime CPU work in this browser, not device input latency or a
 
 Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;
 16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
-text. Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
+text (dialogue at most 320 characters, with original length). Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
 Future scheduled inputs remain in the record with `dispatched:false` until acknowledged. Closing releases held keys
 without simulating another gameplay frame. In-flight cancellation may interrupt part of a 30-frame browser chunk:
 `interruptedChunk` marks that interval as unknown; the final frame is the last fully acknowledged one. Do not treat

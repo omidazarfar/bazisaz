@@ -16,13 +16,14 @@ const object = (id, x, y, width, height, extra = {}) => ({ id, name: id, x, y, w
 const ref = (id) => ({ by: 'id', id });
 const p = blankGame('Lab contract fixture'); p.sound = false; p.meta.transition = 'none';
 const scene = p.scenes[0]; scene.music = null; scene.sky = 'none';
-scene.objects = [object('floor', 0, 1000, 720, 280, { tags: ['ground'] }), object('player', 100, 920, 60, 80, { tags: ['player'], behaviors: [{ type: 'body', gravity: true, solidTag: 'ground', bounce: 0, edges: 'none', oneWay: false }, { type: 'walker', speed: 240, control: 'buttons', leftTag: '', rightTag: '' }] }), object('score-button', 300, 40, 100, 80, { fixed: true }), object('pause', 600, 40, 80, 80, { fixed: true }), object('resume', 300, 500, 100, 80, { fixed: true, screen: 'pause', z: 5 }), object('hitstop', 450, 40, 80, 80, { fixed: true }), object('slow', 450, 160, 80, 80, { fixed: true })];
+scene.objects = [object('floor', 0, 1000, 720, 280, { tags: ['ground'] }), object('player', 100, 920, 60, 80, { tags: ['player'], behaviors: [{ type: 'body', gravity: true, solidTag: 'ground', bounce: 0, edges: 'none', oneWay: false }, { type: 'walker', speed: 240, control: 'buttons', leftTag: '', rightTag: '' }] }), object('score-button', 300, 40, 100, 80, { fixed: true }), object('pause', 600, 40, 80, 80, { fixed: true }), object('resume', 300, 500, 100, 80, { fixed: true, screen: 'pause', z: 5 }), object('hitstop', 450, 40, 80, 80, { fixed: true }), object('slow', 450, 160, 80, 80, { fixed: true }), object('talk', 50, 160, 80, 80, { fixed: true })];
 scene.prefabs = [object('orb', 0, 0, 10, 10)];
 scene.rules = [
   { id: 'spawn', when: { type: 'start' }, condition: null, then: [{ type: 'spawn', prefab: 'orb', at: ref('player'), count: 2 }] },
   { id: 'score', when: { type: 'tapObject', target: ref('score-button') }, condition: null, then: [{ type: 'setVariable', name: 'score', op: 'add', amount: 1 }] },
   { id: 'pause', when: { type: 'tapObject', target: ref('pause') }, condition: null, then: [{ type: 'openScreen', screen: 'pause', pause: true }] },
   { id: 'resume', when: { type: 'tapObject', target: ref('resume') }, condition: null, then: [{ type: 'closeScreen', screen: 'pause' }] },
+  { id: 'talk', when: { type: 'tapObject', target: ref('talk') }, condition: null, then: [{ type: 'say', speaker: 'Guide', text: 'A'.repeat(1000), color: '#ffffff' }] },
   { id: 'slow', when: { type: 'tapObject', target: ref('slow') }, condition: null, then: [{ type: 'slowMotion', amount: 0.5, seconds: 0.5 }] },
   { id: 'hitstop', when: { type: 'tapObject', target: ref('hitstop') }, condition: null, then: [{ type: 'slowMotion', amount: 0, seconds: 0.1 }] },
 ];
@@ -98,6 +99,12 @@ try {
   const timed = await engine.playtest('advance', { session: next.session, seconds: 1 / 120 });
   check('bounded seconds round up to one lab frame', timed.frame === 1);
   await assert.rejects(engine.playtest('advance', { session: next.session, seconds: 31 }), /seconds/);
+  await engine.playtest('advance', { session: next.session, frames: 24, inputs: [{ frame: 24, type: 'tap', x: 90, y: 200 }] });
+  const talk = await engine.playtest('observe', { session: next.session });
+  check('dialogue observation is bounded with explicit original length', talk.observation.debug.dialogue.text.length === 320 && talk.observation.debug.dialogue.textLength === 1000 && talk.observation.debug.dialogue.truncated);
+  await new Promise((r) => setTimeout(r, 160));
+  const stillTalk = await engine.playtest('observe', { session: next.session });
+  check('dialogue uses the lab clock rather than model or screenshot wall time', stillTalk.observation.debug.dialogue.shown === talk.observation.debug.dialogue.shown);
   const running = engine.playtest('advance', { session: next.session, frames: 1800 });
   const rejected = assert.rejects(running, /cancel|closed|Target|Session/i);
   await new Promise((r) => setTimeout(r, 10));
