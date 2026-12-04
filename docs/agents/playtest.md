@@ -74,7 +74,7 @@ ticker. Lab advancement uses the runtime at 60 Hz. `frames:0` may enqueue inputs
 - An event at frame N is delivered **before** advancing N → N+1. Frame N must be at least the current lab frame.
   Same-frame events follow array order, then call order. A whole invalid input batch is rejected before enqueueing.
 - `keyDown`/`keyUp` take `code`. A key remains held across calls until `keyUp`, restart, close or cancellation.
-  Repeated keyDown sends `repeat:true`; hold is a convenience expanded into exact down/up records.
+  For a one-frame key press, use `hold` with `frames:1`. Repeated keyDown sends `repeat:true`; hold is a convenience expanded into exact down/up records.
   A hold of 10 frames at 30 releases at 40, when frame 40 is actually advanced; observing frame 40 does not release it.
 - Supported codes: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyX, ShiftLeft, ShiftRight, KeyW, KeyS.
   These use normal runtime keyboard handlers, including the game's configured controller behavior.
@@ -117,3 +117,9 @@ bit-identical or deterministic replay claim, snapshot restoration, or simulation
 
 See `benchmarks/README.md` for the six quality directions and `benchmarks/needle-run/README.md` for the benchmark,
 acceptance evidence, human procedure and current limits.
+
+Build discipline: keep the server code and built HTML unchanged during a lab session and its re-execution.
+Build hashes are recorded at start; the lab does not archive runtime binaries. To change the engine, close the
+server, rebuild, and start a new tool process/session. Rebuilding files under a running server is unsupported.
+When re-submitting normalized input records, copy only `frame`, `type`, `code` (keys), and `x/y` (taps); omit
+record metadata (`sequence`, `run`, `dispatched`). The acceptance helper demonstrates this ordinary re-execution.

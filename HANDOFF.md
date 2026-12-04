@@ -993,13 +993,18 @@ look:
   commits (cherry-picks `cc936c4`, `1d7e881`). PR #1 also contains an unrelated Paper Alibi export; excluded.
   Shared persistent MCP/JSON-lines CLI lab uses authoritative Game with an explicit optional manual clock,
   normal keyboard/pointer handlers, pinned project/build hashes, bounded aligned observations, recordings,
-  restart/debug/pause/cancellation/cleanup. Eight new MCP tools, guide topic/resource `playtest`.
+  restart/debug/pause/cancellation/cleanup, and isolated storage per run. Eight new MCP tools, guide topic/resource `playtest`.
   Original data-only built-in-art Needle Run benchmark and six-direction registry; official standalone export
   and actual continuous failure/retry/completion evidence generated under ignored test-output. No public game
   publication, no merge, no human feedback claimed. See benchmarks/README.md and docs/agents/playtest.md.
+  Code validation revision: `4bdf0f5`; draft PR #2: https://github.com/omidazarfar/bazisaz/pull/2.
+  Build and final local suites pass; initial full npm test had four editor timeouts, whose unchanged sections
+  passed all 15 isolated checks at TIME_SCALE=3. Full CI: PASS at `4bdf0f5` (Actions run 47314711838: build + 14 suites; full editor 371/0). Raw initial failures retained.
+  Exact results: benchmarks/needle-run/RESULTS.md; private review ZIP includes official HTML/JSON, 11 final
+  correlated images, records/inputs, logs and source patch. Cloud download is temporary; source persists here.
   The older task lists below are historical context, not authorization to continue beyond this milestone.
 
-- **NEXT (for Codex, from 2026-12-01; Claude is out of weekly limit until Friday).** Goal: make the tools AI
+- **HISTORICAL NEXT (for Codex, from 2026-12-01; Claude is out of weekly limit until Friday).** Goal: make the tools AI
   agents use (server/mcp.mjs, server/gametools.mjs, the guides/recipes they read, and the engine blocks they need)
   good enough that a fresh agent makes a deep game alone. The test is the exam in docs/agents/EXAM.md: a fresh agent,
   only `./mcp`, a creative request; it reports what it lacked (latest: exam/n2/games/MISSING.md, summary below).
@@ -1321,9 +1326,19 @@ say so in the log.
   bounded matching screenshot/state observations, input/build recording and interruption cleanup.
 - Added original Needle Run, six-direction registry, technical/human procedures, official export verification,
   MCP acceptance/re-execution script and focused fixtures; updated English agent docs and Persian guide.
-- Build passes; focused lab fixtures 31 PASS; cloud transport/preflight smoke passes. Full existing npm test
-  still running at this intermediate commit. Final results/evidence and draft PR are the remaining delivery work.
-- No main merge or public game publication. Human enjoyment, phone feel and direct-programming comparison untested.
+- Build and transport/preflight pass; final lab 35, MCP 74, CLI 18, web 12, server 33, learning 30 PASS.
+  Initial npm test: 997 PASS/4 editor FAIL; unchanged memory/start/2048 isolated rerun: 15 PASS. Do not call
+  that initial invocation green. Full source CI: PASS at `4bdf0f5` (Actions run 47314711838: build + 14 suites; full editor 371/0). Logs preserved; see RESULTS.md.
+- MCP normal-input acceptance and fresh re-execution complete at frame 328, failures=1, no runtime errors; CLI
+  re-execution also completes. Actual official standalone bytes visited with external HTTP blocked and normal
+  Play control; export ZIP CRC, hashes and download response verified. Earlier CLI exploration is retained
+  separately; fixtures are not counted as victories. Authoring/test times and builds are recorded.
+- Fixed a schema-test false alarm for the fixed keyboard enum and an old random Star Catch loss assertion
+  using a separate fixed-spawner test COPY; original example and gameplay semantics unchanged.
+- Final Markdown-only report/handoff commit skips duplicate CI; no implementation changed after successful
+  complete CI at `4bdf0f5`.
+- Updated guides/discovery, human procedure and final results; branch pushed, draft PR #2 open. Stop for review.
+- No main merge or public playable-game publication. Human enjoyment, phone feel and direct-programming comparison untested.
 
 ### 2026-12-01 (midday) — Claude, a cinematic takedown and ninja tools (grass, smoke, knock)
 

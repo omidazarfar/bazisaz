@@ -51,7 +51,8 @@ Build hashes and exact engine HEAD are stored in each recording, since game JSON
 | Performance | operation wall times in calls.json; runtime existing CPU profile in observations; no device-latency claim |
 
 The first adaptive CLI demonstration was run before final source commit; its byte hashes pin that local build.
-The final MCP acceptance is rerun against the committed implementation. Exact results and all logs travel in the
+The final MCP acceptance is rerun against the committed implementation. It verifies the plan learned in the
+first CLI exploration, with state checks at each decision; it is not an independent fresh-agent creativity exam. Exact results and all logs travel in the
 review package. Fixed-input legacy `run` starts a fresh page per call; it cannot observe then change its plan in
 that same page. Its recorded failed fixed plan is a limitation of that plan, not proof the old runtime cannot win.
 The new loop observes a real failure, retries normally, advances to a grounded takeoff, adjusts jump timing, observes
@@ -73,3 +74,5 @@ No participants or ratings are claimed. Technical completion establishes useful 
 establish professional game quality. Next milestone recommendation: run these owner tests, tune this benchmark from
 observed friction, add one contrasting benchmark only after review, and measure authoring quality against an equally
 constrained direct-programming task. Seeded replay, full snapshots, multi-touch and video remain later work.
+
+Actual validation outcomes, initial failures and limitations: [RESULTS.md](RESULTS.md).
