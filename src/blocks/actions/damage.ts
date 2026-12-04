@@ -18,12 +18,12 @@ export const damage = actionBlock({
       e.health -= amount;
       if (amount > 0) e.hurtPoseUntil = game.time + 0.22;
       if (e.health <= 0) game.died.push(e);
+      else if (e.def.invincible) e.hurtUntil = game.time + e.def.invincible;
       // Answered under the game's feedback profile (nothing without one): a player hurt or dying, anything else hit.
       if (amount > 0) {
         const player = e.def.tags.includes('player') || e.def.tags.includes('بازیکن');
         game.feel(player ? (e.health <= 0 ? 'death' : 'damage') : e.health <= 0 ? 'destroy' : 'hit', e);
       }
-      else if (e.def.invincible) e.hurtUntil = game.time + e.def.invincible;
       // Knocked away from whatever hit it, and up a little.
       const from = e === context.first ? context.second : context.first;
       if (action.push && from) {
