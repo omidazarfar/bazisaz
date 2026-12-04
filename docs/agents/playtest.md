@@ -39,6 +39,23 @@ and symlink restrictions. Snapshot files contain editable project JSON; copy to 
 These are additional game artifacts; no new declarative blocks were added to the block catalogue.
 `read_guide` topic `playtest` exposes this document; tool discovery returns all eight schemas.
 
+## Start options: phone layout, slower devices, adaptive graphics
+
+`start_playtest` (CLI: `--layout`, `--fps`, `--adaptive-graphics`) takes:
+
+- `layout`: `design` (default, the game's own shape), `phone-landscape` (844×390) or `phone-portrait` (390×844). Phone
+  layouts fill the screen edge to edge exactly as an exported game does, so the visible area (`view` in each observation)
+  can be wider or taller than the design, and fixed controls sit where a phone player sees them. Taps are in view pixels.
+- `fps`: 60 (default), 30, 20 or 15. Each lab frame then advances the runtime by that frame time. Below 30 fps the runtime
+  slows the game down rather than skipping ahead (`MAX_FRAME`), as it does on a slow device; `labSeconds` counts
+  wall-equivalent time. Use 20 to see what a weak phone player sees.
+- `adaptiveGraphics`: `true` lets the player drop costly effects after 3 s below 28 fps, as exports do; observations
+  report `graphicsLightened`.
+
+`observe_playtest` refuses `entityIds` that are not objects or prefabs of the current scene, and unknown `variables`,
+listing what exists (with a "did you mean"), instead of silently returning nothing. An id that is defined but has no
+copy alive at that moment (not spawned yet, destroyed) is listed in `absent`.
+
 ## CLI: one process, multiple decisions
 
 ```sh
@@ -111,15 +128,15 @@ without simulating another gameplay frame. In-flight cancellation may interrupt 
 such a cancelled recording as an exact replay trace beyond that frame.
 
 Ordinary input re-execution: start/restart the pinned project, feed that run's normalized events at their original
-frames and advance to its last frame, taking new observations to compare. `npm run benchmark:acceptance` performs
+frames and advance to its last frame, taking new observations to compare. `npm run benchmark:needle-scripted` (a fixed-input scripted regression) performs
 this for Needle Run and checks the expected normal outcome. Randomness is native and uncontrolled; no seeded,
 bit-identical or deterministic replay claim, snapshot restoration, or simulation rollback is provided.
 
 See `benchmarks/README.md` for the six quality directions and `benchmarks/needle-run/README.md` for the benchmark,
-acceptance evidence, human procedure and current limits.
+scripted-regression evidence, human procedure and current limits.
 
 Build discipline: keep the server code and built HTML unchanged during a lab session and its re-execution.
 Build hashes are recorded at start; the lab does not archive runtime binaries. To change the engine, close the
 server, rebuild, and start a new tool process/session. Rebuilding files under a running server is unsupported.
 When re-submitting normalized input records, copy only `frame`, `type`, `code` (keys), and `x/y` (taps); omit
-record metadata (`sequence`, `run`, `dispatched`). The acceptance helper demonstrates this ordinary re-execution.
+record metadata (`sequence`, `run`, `dispatched`). The scripted regression demonstrates this ordinary re-execution.

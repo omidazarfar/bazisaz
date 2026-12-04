@@ -116,6 +116,40 @@ try {
   check('an in-flight advance can be cancelled', true);
 } finally { await engine.close(); }
 
+// Review corrections (2026-12-04): actionable observation errors, phone layout, slower frame times, adaptive graphics.
+const lab2 = new Engine();
+try {
+  const s1 = (await lab2.startPlaytest(p)).session;
+  await assert.rejects(lab2.playtest('observe', { session: s1, entityIds: ['playr'] }), /not an object or prefab of the current scene \(did you mean "player"\?\)/);
+  check('an unknown observation id is an actionable error, not an empty result', true);
+  await assert.rejects(lab2.playtest('observe', { session: s1, variables: ['scor'] }), /did you mean "score"/);
+  check('an unknown observation value is an actionable error', true);
+  const early = await lab2.playtest('observe', { session: s1, entityIds: ['player', 'orb'] });
+  check('a defined prefab with no copy alive yet is reported as absent', early.observation.absent.includes('orb') && early.observation.entities.length === 1);
+  await lab2.playtest('close', { session: s1 });
+  await assert.rejects(lab2.startPlaytest(p, { layout: 'tablet' }), /layout must be one of/);
+  await assert.rejects(lab2.startPlaytest(p, { fps: 45 }), /fps must be/);
+  check('unknown lab options are refused', true);
+  const phone = (await lab2.startPlaytest(p, { layout: 'phone-portrait' })).session;
+  const tall = await lab2.playtest('observe', { session: phone });
+  check('phone-portrait layout fills the screen as an export does (taller view than the design)', tall.observation.view.width === p.meta.width && tall.observation.view.height > p.meta.height);
+  await lab2.playtest('close', { session: phone });
+  const slow = (await lab2.startPlaytest(p, { fps: 20 })).session;
+  const twenty = await lab2.playtest('advance', { session: slow, frames: 20 });
+  check('fps 20: one lab second, but the runtime caps each frame at 1/30 s and slows down as on a device', Math.abs(twenty.labSeconds - 1) < 1e-9 && Math.abs(twenty.sceneTime - 20 / 30) < 1e-6);
+  await lab2.playtest('close', { session: slow });
+  const light = (await lab2.startPlaytest(p, { fps: 15, adaptiveGraphics: true })).session;
+  await lab2.playtest('advance', { session: light, frames: 75 });
+  const lit = await lab2.playtest('observe', { session: light, entityIds: ['player'] });
+  check('adaptiveGraphics: 5 s at 15 fps lightens the graphics as the exported player does', lit.observation.graphicsLightened === true);
+  await lab2.playtest('close', { session: light });
+  const plain = (await lab2.startPlaytest(p, { fps: 15 })).session;
+  await lab2.playtest('advance', { session: plain, frames: 75 });
+  const kept = await lab2.playtest('observe', { session: plain, entityIds: ['player'] });
+  check('without adaptiveGraphics the full look is kept at any frame rate', kept.observation.graphicsLightened === false);
+  await lab2.playtest('close', { session: plain });
+} finally { await lab2.close(); }
+
 const work = mkdtempSync(resolve(out, 'cli-')); const projectPath = resolve(work, 'fixture.json'); writeFileSync(projectPath, JSON.stringify(p));
 const cli = spawnSync(process.execPath, ['scripts/game.mjs', 'playtest', projectPath, '--out', resolve(work, 'evidence')], { cwd: root, encoding: 'utf8', input: '{"operation":"advance","frames":30}\n{"operation":"observe","entityIds":["player"]}\n{"operation":"close"}\n', timeout: 90000 });
 check('JSON-lines CLI exits cleanly and preserves a recording and screenshot', cli.status === 0 && cli.stdout.includes('screenshotPath') && JSON.parse(readFileSync(resolve(work, 'evidence/recording.json'))).status === 'closed');

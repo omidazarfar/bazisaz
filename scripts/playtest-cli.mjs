@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { Engine } from './gametools.mjs';
 
 /** One official CLI process, many JSON-line decisions; it owns and finally releases its browser. */
-export async function playtestCli(project, directory) {
+export async function playtestCli(project, directory, options = {}) {
   const out = resolve(directory);
   mkdirSync(out, { recursive: true });
   const engine = new Engine();
@@ -25,7 +25,7 @@ export async function playtestCli(project, directory) {
   process.once('SIGINT', stop);
   process.once('SIGTERM', stop);
   try {
-    const start = await engine.startPlaytest(project);
+    const start = await engine.startPlaytest(project, options);
     session = start.session;
     writeFileSync(resolve(out, 'project.json'), JSON.stringify(project, null, 2));
     emit({ ok: true, operation: 'start', ...start, recordingPath: await save() });

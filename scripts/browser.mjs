@@ -8,7 +8,13 @@ import { startBuiltPages } from './built-pages.mjs';
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const transports = new WeakMap();
-/** Map only this checkout's two built file URLs to the qualified HTTP transport. */
+/**
+ * GLOBAL TRANSPORT SWITCH (added with the playtest lab, PR #2; documented 2026-12-04). Every page any test or tool
+ * opens at this checkout's built `dist/index.html` or `dist-editor/editor.html` file URL is served instead over a
+ * private loopback HTTP server (scripts/built-pages.mjs), because managed cloud Chromium refuses file:// navigation.
+ * Only those two exact files are mapped (query and hash kept); every other URL is opened as given. One server pair
+ * per browser, closed with it. BAZISAZ_BROWSER_TRANSPORT=file turns the mapping off everywhere (the old behaviour).
+ */
 export async function builtUrl(browser, given) {
   const url = new URL(given);
   if (url.protocol !== 'file:' || process.env.BAZISAZ_BROWSER_TRANSPORT === 'file') return given;
@@ -59,7 +65,12 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  // Every http(s) request, from before navigation: a check can then see what a page asked for while it started.
+  const requests = [];
   if (networkDiagnostics) {
+    page.on('request', (request) => {
+      if (/^https?:/.test(request.url())) requests.push({ method: request.method(), url: request.url() });
+    });
     page.on('response', (response) => {
       if (response.status() >= 400 && /^https?:/.test(response.url())) {
         errors.push(`HTTP ${response.status()} ${response.request().method()} ${response.url()}`);
@@ -85,7 +96,7 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   try {
     const response = await page.goto(url);
     if (/^https?:/.test(url) && response && !response.ok()) throw new Error(`HTTP ${response.status()}`);
-    return { page, errors };
+    return { page, errors, requests };
   } catch (error) {
     await page.close().catch(() => {});
     throw new Error(`Could not open ${url}: ${error.message}`, { cause: error });

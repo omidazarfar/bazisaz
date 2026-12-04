@@ -3,6 +3,7 @@
 //
 //   node scripts/game.mjs preflight                              verify that the built editor and player really work
 //   node scripts/game.mjs playtest <file.json> --out <folder>     persistent lab: JSON-line operations on stdin; records and screenshots in folder
+//        [--layout design|phone-landscape|phone-portrait] [--fps 60|30|20|15] [--adaptive-graphics]
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
 //   node scripts/game.mjs check <file.json>                     what stops it from running; what the editor warns about
 //   node scripts/game.mjs shots <file.json> [--out dir] [--seconds 2]
@@ -221,7 +222,11 @@ async function cmdPlaytest() {
   if (!args[0] || !flags.out || flags.out === 'yes') usage();
   built();
   const { playtestCli } = await import('./playtest-cli.mjs');
-  await playtestCli(load(args[0]), flags.out);
+  const options = {};
+  if (flags.layout) options.layout = flags.layout;
+  if (flags.fps) options.fps = Number(flags.fps);
+  if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
+  await playtestCli(load(args[0]), flags.out, options);
 }
 const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);

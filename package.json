@@ -19,7 +19,7 @@
     "check:slow": "node scripts/check-slow.mjs",
     "game": "node scripts/game.mjs",
     "test:playtest": "node scripts/playtest.smoke.mjs",
-    "benchmark:acceptance": "node scripts/benchmarks/acceptance.mjs",
+    "benchmark:needle-scripted": "node scripts/benchmarks/needle-run-scripted.mjs",
     "test:cloud-agent": "node --test scripts/built-pages.test.mjs && node scripts/cloud-agent.smoke.mjs",
     "catalogue": "node scripts/catalogue.mjs",
     "mcp": "node server/mcp.mjs",

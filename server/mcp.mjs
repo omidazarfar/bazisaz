@@ -17,7 +17,7 @@ import { resolve } from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
-import { LAB_KEYS } from '../scripts/playtest.mjs';
+import { LAB_KEYS, LAB_LAYOUTS } from '../scripts/playtest.mjs';
 import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
@@ -711,9 +711,10 @@ async function keepRecording(session) {
   const path = folder.write(labStem(session), JSON.stringify(record, null, 2), '.playtest');
   return { record, path };
 }
-tool('start_playtest', 'Starts one persistent game session from the open game\'s normal start, fresh storage and frame zero. No automatic frames pass between calls. Project edits do not change this snapshot. Native randomness is not deterministic. Close the prior session first.', { properties: {} }, async () => {
+tool('start_playtest', 'Starts one persistent game session from the open game\'s normal start, fresh storage and frame zero. No automatic frames pass between calls. Project edits do not change this snapshot. Native randomness is not deterministic. Close the prior session first. Options: layout "phone-landscape"/"phone-portrait" shows the game filled on a phone screen as an export does (taps are then in the view pixels observe reports); fps 30/20/15 imitates a slower device (below 30 the game slows down, as on a real one); adaptiveGraphics true lets a slow run drop costly effects as the exported player does.',
+  { properties: { layout: { type: 'string', enum: LAB_LAYOUTS, description: 'design (default): the game\'s own shape. phone-landscape / phone-portrait: 844x390 / 390x844, filled to the edges.' }, fps: { type: 'integer', enum: [60, 30, 20, 15], description: 'Frames a second the lab imitates (default 60).' }, adaptiveGraphics: { type: 'boolean', description: 'Let the player lighten its effects after 3 s below 28 fps, as exports do (default false).' } } }, async (args = {}) => {
   const project = (await need()).project;
-  const result = await engine.startPlaytest(project);
+  const result = await engine.startPlaytest(project, args);
   try {
     const projectPath = folder.write(labStem(result.session), JSON.stringify(project, null, 2), '.snapshot');
     const { path } = await keepRecording(result.session);

@@ -1,5 +1,13 @@
 # Phase 0 / Phase 1A — measured results, 2026-12-04
 
+> **Correction, added 2026-12-04 after an independent review (historical text below is kept unchanged).**
+> 1. The "Official MCP acceptance" row describes a **fixed input script** (`scripts/benchmarks/needle-run-scripted.mjs`,
+>    formerly `acceptance.mjs`): every input frame, including the deliberately late jump at frame 97 that fails, was
+>    fixed in advance. Its "decisions" were narration. It is a scripted regression showing the benchmark stays
+>    completable, not adaptive or independent gameplay and not acceptance of quality.
+> 2. The owner then played the official export: **3/100** on the owner rubric (see `HUMAN-EVALUATION.md`).
+>    Technical completion and human enjoyment are separate measurements; this benchmark passed the first and failed the second.
+
 Implementation code tested at `4bdf0f58a708bedb320022fb7438f4f66a12a433`; later review/handoff edits are documentation
 only. Main remains `ce340a3995daba221ea2d3e3cd2098e552084b6f`. Draft review: https://github.com/omidazarfar/bazisaz/pull/2.
 The reviewed transport prerequisites and exclusion of Paper Alibi are documented in `benchmarks/README.md`.

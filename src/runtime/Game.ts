@@ -873,10 +873,12 @@ export class Game {
   }
 
   /** Advance the authoritative runtime once. Only an explicitly manual player permits this. */
-  stepManualFrame(): void {
+  stepManualFrame(seconds = 1 / 60): void {
     if (!this.options.manualClock) throw new Error('This game does not use a manual clock.');
-    if (!this.debug.paused || this.debugSteps > 0) this.manualSeconds += 1 / 60;
-    this.advance(1 / 60);
+    // A lab frame may stand for a slower device (1/30, 1/20 s): advance() then caps and slows it exactly as on that device.
+    const dt = Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 0.25) : 1 / 60;
+    if (!this.debug.paused || this.debugSteps > 0) this.manualSeconds += dt;
+    this.advance(dt);
     this.placeInputs();
   }
 

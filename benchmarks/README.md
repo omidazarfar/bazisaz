@@ -50,7 +50,8 @@ tracked and unchanged. They are not prerequisites for this small benchmark; no b
 `node scripts/benchmarks/needle-run.mjs` regenerates the data-only game using official built-in picture/check APIs
 and records per-operation wall durations in `test-output/phase-0/authoring.json`. This engine-development builder
 assembles supported definitions; it is not an exam of a fresh authoring agent. It adds no custom artwork/code to games.
-`npm run benchmark:acceptance` performs the official MCP gameplay and fresh input re-execution.
+`npm run benchmark:needle-scripted` replays a **fixed input script** through the official MCP playtest tools, then a fresh
+re-execution. It is a scripted regression (the benchmark stays completable), not adaptive play or an acceptance of quality.
 `node scripts/benchmarks/export-needle.mjs` uses the official web exporter and checks the actual standalone HTML
 in a fresh normally ticking browser, external HTTP blocked, with a real Play click. Exported games/evidence stay in
 ignored `test-output/`, distributed privately for review rather than committed to the public playable-game tree.

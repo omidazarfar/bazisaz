@@ -12,7 +12,7 @@ npm run build
 node scripts/benchmarks/needle-run.mjs
 npm run test:cloud-agent
 npm run test:playtest
-npm run benchmark:acceptance
+npm run benchmark:needle-scripted
 node scripts/benchmarks/export-needle.mjs
 ```
 
@@ -21,13 +21,13 @@ For a real browser, unzip the officially exported `test-output/phase-1a/release/
 `index.html`. The exported file runs by itself, contains the project, uses the ordinary runtime and does not need
 manual-clock injection or an editor server. The export verification records actual bytes/hash, not just HTTP status.
 
-Acceptance writes `test-output/phase-1a/acceptance/`: correlated PNGs, tool calls with durations/decision notes,
+The scripted regression writes `test-output/benchmarks/needle-run-scripted/`: correlated PNGs, tool calls with durations/decision notes,
 continuous-recording.json, normalized inputs.json, CLI inputs.jsonl, final recording and results.json. Run 0 is the
 continuous genuine demonstration. Run 1 is an explicitly restarted fresh input re-execution, not part of that victory.
 For the equivalent CLI re-execution, keep the same built revision and run:
 
 ```sh
-node scripts/game.mjs playtest benchmarks/needle-run/project.json --out test-output/cli-rerun < test-output/phase-1a/acceptance/inputs.jsonl
+node scripts/game.mjs playtest benchmarks/needle-run/project.json --out test-output/cli-rerun < test-output/benchmarks/needle-run-scripted/inputs.jsonl
 ```
 
 No entity moves, variable assignments, forced scenes or victory commands are available in these playtest calls.
@@ -51,17 +51,19 @@ Build hashes and exact engine HEAD are stored in each recording, since game JSON
 | Performance | operation wall times in calls.json; runtime existing CPU profile in observations; no device-latency claim |
 
 The first adaptive CLI demonstration was run before final source commit; its byte hashes pin that local build.
-The final MCP acceptance is rerun against the committed implementation. It verifies the plan learned in the
+The final MCP run is a **fixed-input scripted regression** rerun against the committed implementation (correction 2026-12-04: earlier wording called it acceptance). It replays the plan learned in the
 first CLI exploration, with state checks at each decision; it is not an independent fresh-agent creativity exam. Exact results and all logs travel in the
 review package. Fixed-input legacy `run` starts a fresh page per call; it cannot observe then change its plan in
 that same page. Its recorded failed fixed plan is a limitation of that plan, not proof the old runtime cannot win.
 The new loop observes a real failure, retries normally, advances to a grounded takeoff, adjusts jump timing, observes
 landing, chooses the relay tap and finishes within the same session/run.
 
-## Owner's short human playtest (not yet conducted)
+## Owner's short human playtest
+
+Conducted 2026-12-04: **3/100**. See [HUMAN-EVALUATION.md](HUMAN-EVALUATION.md). The procedure below is kept as written.
 
 Use the exported HTML in a normal desktop browser first, then a real phone in landscape. Record browser/device,
-build hash, participant, date and input method. Do not show the acceptance inputs before the first attempt.
+build hash, participant, date and input method. Do not show the scripted inputs before the first attempt.
 
 1. Read the title and play for up to 3 minutes without help. Try arrows+Space or the on-screen arrows/jump.
 2. Deliberately fail once. Use Retry. Check whether failure cause and recovery feel clear and quick.

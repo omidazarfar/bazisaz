@@ -79,13 +79,16 @@ export class Engine {
   #browser = null;
   #editor = null;
   #pages = null;
-  #lab = new PlaytestLab(async (project) => {
+  #lab = new PlaytestLab(async (project, settings = { layout: 'design', adaptiveGraphics: false }) => {
     const browser = await this.#start();
     const portrait = project.meta.height >= project.meta.width;
-    const viewport = portrait ? { width: 360, height: Math.round(360 * project.meta.height / project.meta.width) } : { width: Math.round(360 * project.meta.width / project.meta.height), height: 360 };
+    // design: the game's own shape, as the tests see it. phone-*: a typical phone, filled edge to edge as an export shows it.
+    const viewport = settings.layout === 'phone-landscape' ? { width: 844, height: 390 }
+      : settings.layout === 'phone-portrait' ? { width: 390, height: 844 }
+        : portrait ? { width: 360, height: Math.round(360 * project.meta.height / project.meta.width) } : { width: Math.round(360 * project.meta.width / project.meta.height), height: 360 };
     const context = await browser.createBrowserContext();
     try {
-      const played = await openPage(context, this.#pages.player, { project, viewport, freshStorage: true, manual: true, networkDiagnostics: true });
+      const played = await openPage(context, this.#pages.player, { project, viewport, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, freshStorage: true, manual: true, networkDiagnostics: true });
       await played.page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 });
       const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
       if (error) throw new Error(error);
@@ -99,10 +102,11 @@ export class Engine {
   });
 
   /** Shared persistent lab used by MCP and the JSON-lines CLI. Project edits never change an active snapshot. */
-  async startPlaytest(project) {
+  async startPlaytest(project, options = {}) {
+    PlaytestLab.options(options);
     const checked = await this.agent('check', project);
     if (checked.error || checked.problems?.length) throw new Error(checked.error ?? checked.problems.join('\n'));
-    return this.#lab.start(project);
+    return this.#lab.start(project, options);
   }
 
   async playtest(operation, args) {
@@ -132,10 +136,10 @@ export class Engine {
   async #openEditor() {
     const browser = await this.#start();
     const url = this.#pages.editor;
-    const { page, errors } = await openPage(browser, url, { standaloneEditor: true, networkDiagnostics: true, viewport: { width: 1440, height: 900 } });
+    const { page, errors, requests } = await openPage(browser, url, { standaloneEditor: true, networkDiagnostics: true, viewport: { width: 1440, height: 900 } });
     try {
       await page.waitForFunction(() => window.__game && window.__editor?.agent?.check, { timeout: 240000 });
-      return { page, errors };
+      return { page, errors, requests };
     } catch (error) {
       await page.close().catch(() => {});
       throw new Error(`Editor readiness failed at ${url}: ${error.message}`, { cause: error });
@@ -156,20 +160,17 @@ export class Engine {
       }
     };
     const editorResult = await probe(editor, async () => {
-      const { page, errors } = await this.#openEditor();
+      const { page, errors, requests } = await this.#openEditor();
       try {
-        // React effects must not contact the live server from this standalone HTTP editor.
-        const requests = [];
-        const record = (request) => {
-          if (request.url().startsWith(new URL('/api/', editor).href)) requests.push(`${request.method()} ${request.url()}`);
-        };
-        if (transport === 'http') page.on('request', record);
+        // React effects must not contact the live server from this standalone HTTP editor. openPage records every
+        // request from before navigation, so start-up requests are seen too (a listener added now would miss them).
         const validation = await page.evaluate(async (p) => window.__editor.agent.check(p), project);
         if (!Array.isArray(validation?.problems)) throw new Error('Editor check did not return a problems array.');
         if (validation.problems.length) throw new Error(validation.problems.join(' | '));
         // Let startup effects run before declaring the editor ready.
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-        if (requests.length) throw new Error(`Standalone editor unexpectedly contacted the live API: ${requests.join(' | ')}`);
+        const api = transport === 'http' ? requests.filter((r) => r.url.startsWith(new URL('/api/', editor).href)) : [];
+        if (api.length) throw new Error(`Standalone editor unexpectedly contacted the live API: ${api.map((r) => `${r.method} ${r.url}`).join(' | ')}`);
         if (errors.length) throw new Error(errors.join(' | '));
       } finally {
         await page.close().catch(() => {});

@@ -3,7 +3,24 @@ import { createHash, randomUUID } from 'node:crypto';
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 export const LAB_LIMITS = { framesPerCall: 1800, totalFrames: 36000, inputs: 4096, observations: 128, entities: 32, variables: 32 };
+/** Lab presentation: the design shape (default) or a phone filled edge to edge, as the exported game shows it. */
+export const LAB_LAYOUTS = ['design', 'phone-landscape', 'phone-portrait'];
+/** Frame times a lab run may imitate: 60, 30, 20 and 15 frames a second (below 30 the runtime slows, as on a device). */
+export const LAB_FRAME_TIMES = [1 / 60, 1 / 30, 1 / 20, 1 / 15];
 export const LAB_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyS'];
+/** The known name nearest to a mistyped one (edit distance at most a third of its length), or null. */
+function closest(word, names) {
+  let best = null, bestCost = Math.max(2, Math.ceil(word.length / 3)) + 1;
+  for (const name of names) {
+    const d = Array.from({ length: name.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= word.length; i++) {
+      let prev = d[0]; d[0] = i;
+      for (let j = 1; j <= name.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (word[i - 1] === name[j - 1] ? 0 : 1)); prev = t; }
+    }
+    if (d[name.length] < bestCost) { bestCost = d[name.length]; best = name; }
+  }
+  return best;
+}
 const integer = (n, low, high, name) => {
   if (!Number.isInteger(n) || n < low || n > high) throw new Error(`${name} must be an integer from ${low} to ${high}.`);
   return n;
@@ -49,13 +66,24 @@ export class PlaytestLab {
     return s;
   }
 
-  async start(project) {
+  /** Checks start options; unknown ones are refused, not ignored. */
+  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, ...extra } = {}) {
+    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics.`);
+    if (!LAB_LAYOUTS.includes(layout)) throw new Error(`layout must be one of ${LAB_LAYOUTS.join(', ')}.`);
+    const frameTime = LAB_FRAME_TIMES.find((t) => Math.round(1 / t) === fps);
+    if (!frameTime) throw new Error('fps must be 60, 30, 20 or 15.');
+    if (typeof adaptiveGraphics !== 'boolean') throw new Error('adaptiveGraphics must be true or false.');
+    return { layout, fps, frameTime, adaptiveGraphics };
+  }
+
+  async start(project, options = {}) {
     if (this.active) throw new Error('One playtest at a time: close or cancel the current session first.');
+    const settings = PlaytestLab.options(options);
     const snapshot = structuredClone(project);
-    const s = { id: randomUUID(), status: 'starting', project: snapshot, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
+    const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
     try {
-      s.manifest = { contract: 'bazisaz-playtest/1', session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', viewport: 'design aspect, 360 CSS pixels on shorter side', fill: false, adaptiveGraphics: false, manualClock: true, firstFrame: 0, fps: 60, inputCoordinates: 'design-screen pixels, top-left origin; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
+      s.manifest = { contract: 'bazisaz-playtest/1', session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
       s.manifest.engine = await this.buildIdentity();
       if (s.status !== 'starting') throw new Error('Playtest cancelled during startup.');
       await this.openRun(s);
@@ -68,7 +96,7 @@ export class PlaytestLab {
   }
 
   async openRun(s) {
-    const played = await this.openPlayer(s.project);
+    const played = await this.openPlayer(s.project, s.settings);
     s.page = played.page;
     s.disposePlayer = played.dispose;
     if (s.status === 'cancelled' || s.status === 'closed') { await this.dispose(s); throw new Error('Playtest cancelled during startup.'); }
@@ -82,7 +110,7 @@ export class PlaytestLab {
   }
 
   summary(s) {
-    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame / 60, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
+    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
   }
 
   async advance({ session, frames, seconds, inputs = [] }, explicitStep = false) {
@@ -90,9 +118,9 @@ export class PlaytestLab {
     if (s.busy) throw new Error('A playtest operation is already running.');
     if (frames !== undefined && seconds !== undefined) throw new Error('Give frames or seconds, not both.');
     if (seconds !== undefined && (!Number.isFinite(seconds) || seconds < 0 || seconds > 30)) throw new Error('seconds must be between 0 and 30.');
-    const count = integer(frames ?? (seconds === undefined ? 1 : Math.ceil(seconds * 60)), 0, LAB_LIMITS.framesPerCall, 'frames');
+    const count = integer(frames ?? (seconds === undefined ? 1 : Math.ceil(seconds * s.settings.fps)), 0, LAB_LIMITS.framesPerCall, 'frames');
     if (s.totalFrames + count > LAB_LIMITS.totalFrames) throw new Error('Session frame budget exhausted; close it and start another.');
-    const normalized = normalizeInputs(inputs, s.frame, s.project.meta);
+    const normalized = normalizeInputs(inputs, s.frame, s.view ?? s.project.meta);
     if (s.inputs.length + normalized.length > LAB_LIMITS.inputs) throw new Error('Session input budget exhausted.');
     if (!explicitStep && await s.page.evaluate(() => window.__game.getDebug().paused)) throw new Error('Debug-frozen: use control_playtest to resume or explicitly step one frame. No inputs queued.');
     const added = normalized.map((e) => ({ ...e, sequence: s.sequence++, run: s.run, dispatched: false }));
@@ -106,7 +134,7 @@ export class PlaytestLab {
         const n = Math.min(30, count - done);
         const due = s.pending.filter((e) => e.frame < s.frame + n);
         s.inFlight = { firstFrame: s.frame, frames: n };
-        const end = await s.page.evaluate(({ start, n, due, held, explicitStep }) => {
+        const end = await s.page.evaluate(({ start, n, due, held, explicitStep, frameTime }) => {
           const g = window.__game;
           const keys = new Set(held);
           for (let frame = start; frame < start + n; frame++) {
@@ -126,11 +154,11 @@ export class PlaytestLab {
               }
             }
             if (explicitStep) g.stepFrame();
-            g.stepManualFrame();
+            g.stepManualFrame(frameTime);
           }
           const state = g.getState();
           return { held: [...keys], scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: g.getDebug().paused };
-        }, { start: s.frame, n, due, held: [...s.held], explicitStep });
+        }, { start: s.frame, n, due, held: [...s.held], explicitStep, frameTime: s.settings.frameTime });
         if (s.status !== 'active') throw new Error('Playtest cancelled.');
         s.inFlight = null;
         for (const e of due) e.dispatched = true;
@@ -152,6 +180,21 @@ export class PlaytestLab {
       if (list !== undefined && (!Array.isArray(list) || list.length > max || list.some((v) => typeof v !== 'string' || v.length > 120))) throw new Error(`${name} must contain at most ${max} short names.`);
     }
     if (s.observations.length >= LAB_LIMITS.observations) throw new Error('Observation budget exhausted; save the recording and close.');
+    // An id or a value name that does not exist is a mistake to report, not a filter that silently matches nothing.
+    const known = await s.page.evaluate(() => {
+      const g = window.__game;
+      return { ids: [...new Set(g.entities.filter((e) => e.alive).map((e) => e.def.id))], defined: [...new Set([...g.scene.objects, ...g.scene.prefabs].map((o) => o.id))], variables: Object.keys(g.getState().variables) };
+    });
+    // Defined in the scene but with no copy alive now (not spawned yet, destroyed): reported as `absent`, not an error.
+    const absent = (entityIds ?? []).filter((id) => !known.ids.includes(id) && known.defined.includes(id));
+    const unknown = (entityIds ?? []).filter((id) => !known.ids.includes(id) && !known.defined.includes(id));
+    const missingVars = (variables ?? []).filter((v) => !known.variables.includes(v));
+    if (unknown.length || missingVars.length) {
+      const why = (id) => `"${id}" is not an object or prefab of the current scene${closest(id, known.defined) ? ` (did you mean "${closest(id, known.defined)}"?)` : ''}`;
+      const parts = unknown.map(why);
+      if (missingVars.length) parts.push(`no game value ${missingVars.map((v) => `"${v}"`).join(', ')}${closest(missingVars[0], known.variables) ? ` (did you mean "${closest(missingVars[0], known.variables)}"?)` : ''}`);
+      throw new Error(`Nothing was observed: ${parts.join('; ')}. Objects and prefabs of this scene: ${known.defined.slice(0, 40).join(', ') || 'none'}. Values: ${known.variables.slice(0, 40).join(', ') || 'none'}.`);
+    }
     const state = await s.page.evaluate(({ entityIds, variables, limit }) => {
       const g = window.__game;
       g.app.render();
@@ -162,7 +205,7 @@ export class PlaytestLab {
       const entries = Object.entries(state.variables).filter(([k]) => !variables || variables.includes(k));
       const debug = g.getDebug();
       return {
-        scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: debug.paused, camera: state.camera,
+        scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: debug.paused, camera: state.camera, view: { width: g.view.width, height: g.view.height }, graphicsLightened: Boolean(g.light),
         variables: Object.fromEntries(entries.slice(0, 32).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 160) : v])),
         variablesTruncated: entries.length > 32,
         entities: ordered.slice(0, limit).map((e) => ({ instance: g.uids.get(e), definition: e.def.id, tags: e.def.tags.slice(0, 12), x: e.x, y: e.y, width: e.width, height: e.height, vx: e.vx, vy: e.vy, health: e.health, grounded: e.grounded, visible: e.visible, ground: e.ground ? g.uids.get(e.ground) : null, against: e.against ? g.uids.get(e.against) : null, guard: e.guard ? { mood: e.guard.mood, suspicion: e.guard.suspicion, pathPoints: e.guard.path.length } : undefined })),
@@ -172,7 +215,8 @@ export class PlaytestLab {
     }, { entityIds, variables, limit });
     const canvas = await s.page.$('canvas');
     const png = Buffer.from(await canvas.screenshot());
-    const observation = { ...this.summary(s), observation: s.observations.length, ...state, image: { sha256: sha256(png), mimeType: 'image/png', frame: s.frame, run: s.run } };
+    s.view = state.view;
+    const observation = { ...this.summary(s), observation: s.observations.length, ...state, absent, image: { sha256: sha256(png), mimeType: 'image/png', frame: s.frame, run: s.run } };
     s.observations.push(observation);
     return { observation, png };
   }

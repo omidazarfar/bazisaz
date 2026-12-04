@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "humanEvaluation": {"participants": 0, "ratings": null},
+  "humanEvaluation": {"needle-run": {"participants": 1, "date": "2026-12-04", "weightedScore": 3, "record": "needle-run/HUMAN-EVALUATION.md"}},
   "directions": [
     {"id":"needle-run","name":"Needle Run","focus":["movement precision","platforming"],"status":"technical slice","project":"needle-run/project.json","procedure":"needle-run/README.md"},
     {"id":"cinder-drop","name":"Cinder Drop","focus":["combat","feedback","risk/reward"],"status":"not implemented"},
