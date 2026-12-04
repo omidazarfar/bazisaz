@@ -120,6 +120,10 @@ async function cmdCheck() {
     console.log('It runs. The editor warns (the owner sees the same in Persian):');
     for (const w of result.warnings) console.log(`  - [${w.scene}] ${w.text}`);
   } else console.log('It runs, and the editor has no warnings.');
+  if (result.quality?.length) {
+    console.log('Quality notes (not errors; how it will likely feel, with how sure the check is):');
+    for (const n of result.quality) console.log(`  - [${n.confidence}] ${n.en} Fix: ${n.fix}`);
+  }
 }
 
 async function cmdShots() {

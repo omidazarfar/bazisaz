@@ -716,7 +716,7 @@ tool('add_part', 'Adds a ready-made part to a scene (objects, rules and values t
     ].join('\n') };
   }));
 
-tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), and what the editor warns about.', { properties: {} }, async () => {
+tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), what the editor warns about, and quality notes (how it will likely feel: stiff movement, silent moments, a door opened by a far button; each with a confidence). In restricted mode it also refuses pictures not from the library.', { properties: {} }, async () => {
   const game = await need();
   const result = await engine.agent('check', game.project);
   game.problems = result.problems;
@@ -726,7 +726,9 @@ tool('check_game', 'What would stop the open game from running (each says where,
     const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
     if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must come from the library or Kenney's pack (use_picture). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
   }
-  return text(result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.');
+  const said = result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.';
+  const notes = result.quality ?? [];
+  return text(notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said);
 }, READ);
 
 // ── Persistent official gameplay laboratory (shared with the CLI) ──

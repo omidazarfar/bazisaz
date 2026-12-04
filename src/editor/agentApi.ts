@@ -18,6 +18,7 @@ import { SPRITES } from './sprites';
 import { packAnimation, packCharacter, packTrimmed } from './packs/kenney';
 import { PACK_PICTURES, searchPack, type PackEntry } from './packs/library';
 import { provenance, type AssetOrigin } from './provenance';
+import { qualityNotes, type QualityNote } from './quality';
 import { canExportWeb, webFileName, webPage, zip } from './webExport';
 
 export interface AgentApi {
@@ -27,7 +28,7 @@ export interface AgentApi {
    * have, a missing one it needs, a word not among its choices), and what the editor warns about. Each says where,
    * what is wrong and how to fix it, in English; a warning has the owner's Persian words too (`fa`).
    */
-  check: (project: GameProject) => { problems: string[]; warnings: { scene: string; text: string; fa: string }[] };
+  check: (project: GameProject) => { problems: string[]; warnings: { scene: string; text: string; fa: string }[]; quality: QualityNote[] };
   /** The pictures (with their size and whether they are animated) and the ready-made parts. */
   library: () => {
     pictures: { id: string; name: string; category: string; width: number; height: number; animated: boolean }[];
@@ -61,7 +62,9 @@ export const agentApi: AgentApi = {
     const problems = validateProject(project, { strict: true });
     // The warnings need a game that runs; they are not looked for while it would not.
     const warnings = problems.length ? [] : findIssues(project).map((i) => ({ scene: sceneName(project, i), text: i.en, fa: i.text }));
-    return { problems, warnings };
+    // Quality notes: how it will likely feel, apart from whether it runs (src/editor/quality.ts).
+    const quality = problems.length ? [] : qualityNotes(project);
+    return { problems, warnings, quality };
   },
   /** A Tiled level put into a scene (the editor's "+ مرحله از Tiled"); `images`: tileset pictures by file name. */
   importTiled: async (project, sceneId, text, images = {}) => placeTiled(project, sceneId, text, new Map(Object.entries(images))),
