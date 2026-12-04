@@ -1341,6 +1341,10 @@ say so in the log.
   words"/"day and night", art "entrances: a pop…", editor "applied particles survive reopening" (passes on rerun).
 - bazisaz-playtests branch `claude/friendly-rubin-qnwfip`: publish-game.yml (generic), games.json + index.mjs,
   needle-run-improved export (verified locally). github.io not reachable from the cloud session: unverified.
+- Found and fixed after the first CI run: (1) a regression of mine in `damage.ts` (the feedback call split the
+  died/invincible if-else, so a hit never started the "cannot be hurt" time; caught by smoke "a second hit while
+  it cannot be hurt again", now passes, health 2) — commit 4ea6264; (2) demos.smoke compared drawn PNG bytes,
+  which CI's Chrome encodes differently: pictures now compared by size, everything else exactly — 4426b95.
 
 ### 2026-12-04 — Codex (Phase 0 / Phase 1A implementation)
 - User approved focused implementation after the audit. Refetched main/cloud/PR #1; reused two transport
