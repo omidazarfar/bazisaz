@@ -63,7 +63,9 @@ between advances; use SIGINT/SIGTERM for an in-flight CLI interruption. MCP supp
 
 ## Time and inputs
 
-Frame **0** is the initialized and rendered start scene, before the first simulation advance. There is no automatic
+Frame **0** is the initialized and rendered start scene, before the first simulation advance. Normal runtime scene-entry tap grace (0.35 seconds) still applies: an immediate frame-zero tap can be ignored.
+Advance past that grace before a title tap (Needle Run taps at frame24); keyboard state can be delivered at frame0.
+There is no automatic
 ticker in this lab; waiting for a tool/model/screenshot does not move gameplay. Normal exports keep their automatic
 ticker. Lab advancement uses the runtime at 60 Hz. `frames:0` may enqueue inputs without advancing them.
 `seconds` rounds up to whole frames (`ceil(seconds*60)`); prefer frames when exact boundaries matter.
@@ -84,8 +86,9 @@ Lab seconds = acknowledged frame / 60 within the current run. Scene time is the 
 it resets on normal scene changes, stops for gameplay pause/hit stop, and scales under slow motion/debug speed.
 Real elapsed seconds measure wall time since lab creation, including initialization and decisions. Input gesture/
 dialogue timing uses the lab's unscaled manual clock; CPU profiling still uses real performance timings.
-The runtime's existing UI/unscaled clock continues through game pause and hit stop. A game's normal pause menu
-therefore accepts normal Resume taps. Debug freeze is different: advance is refused and queues no inputs;
+The runtime's existing UI/unscaled clock continues through game pause, so a normal pause menu accepts Resume taps.
+Hit stop preserves the runtime's early-return behavior: input events are delivered and the lab input clock advances,
+but queued gameplay/UI consumption may wait until the hit stop expires. Debug freeze is different: advance is refused and queues no inputs;
 `control` with `step:true` explicitly advances one frozen frame and processes due inputs. Resume with `paused:false`.
 Lab restart is fresh initialization; use the game's own Retry button to demonstrate ordinary retry in one continuous run.
 

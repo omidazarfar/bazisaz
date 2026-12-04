@@ -59,3 +59,10 @@ The review package includes raw logs and machine-readable outcomes, not fabricat
 `Engine.run` probe at the reviewed old build records existing runtime behavior and its fixed-input limitation.
 See Needle Run's README for the human procedure and current controller measurements. Hardware/device input latency,
 sound quality by ear, human enjoyment and a direct-programming comparison remain unmeasured.
+
+Regression qualification: the old CLI test assumed random Star Catch would always lose all five lives within
+25 seconds; CI observed one life remaining. The unmodified random example still runs/checks/exports as before.
+A separately named fixed-spawner COPY now exercises its real miss/life/game-over rules for the CLI loss-path
+assertion. It is an isolated test fixture, not acceptance gameplay, a change to the example, or seeded replay.
+The MCP schema security check distinguishes a fixed keyboard-key enum named `code` from executable code; all
+other command/code/path restrictions remain, and arbitrary keyboard source strings are rejected by the service.
