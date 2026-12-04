@@ -27,12 +27,17 @@ try {
 
   const committed = JSON.parse(readFileSync(resolve(root, 'benchmarks/needle-run-improved/project.json'), 'utf8'));
   // The controls part names its buttons with random ids (obj-xxxxxx): compared without them.
-  const same = (x) => JSON.stringify(x).replace(/obj-[a-z0-9]{6}/g, 'obj-*');
+  // Pictures the builder draws in the browser are saved as PNG, and the bytes of a PNG depend on the browser's encoder
+  // (CI's Chrome writes different bytes for the same picture): each is compared by its size, read from the PNG header.
+  // Where every picture comes from is checked above, in restricted mode.
+  const pngSize = (b64) => { const h = Buffer.from(b64.slice(0, 44), 'base64'); return `${h.readUInt32BE(16)}x${h.readUInt32BE(20)}`; };
+  const same = (x) => JSON.stringify(x).replace(/obj-[a-z0-9]{6}/g, 'obj-*')
+    .replace(/data:image\/png;base64,([A-Za-z0-9+/=]+)/g, (_, b64) => `png:${pngSize(b64)}`);
   // On a mismatch, name the first place the two differ, so a failure on another machine can be read from its log.
   const [a, b] = [same(committed), same(improved)];
   let at = 0; while (at < a.length && a[at] === b[at]) at++;
   const where = a === b ? '' : `first difference at ${at}: committed …${a.slice(Math.max(0, at - 120), at + 120)}… built …${b.slice(Math.max(0, at - 120), at + 120)}…`;
-  check('the committed demo is what the builder makes (apart from the part\'s random button ids)', a === b, where);
+  check('the committed demo is what the builder makes (apart from the part\'s random button ids; drawn pictures compared by size)', a === b, where);
 
   // Play level 1: from the title (Enter), run and jump the gap, pull the lever, go through the door to the flag.
   const { session } = await engine.startPlaytest(improved);
