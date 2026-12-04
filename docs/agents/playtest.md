@@ -52,6 +52,10 @@ These are additional game artifacts; no new declarative blocks were added to the
 - `adaptiveGraphics`: `true` lets the player drop costly effects after 3 s below 28 fps, as exports do; observations
   report `graphicsLightened`.
 
+Each observation also has `feedback`: the game's profile (`meta.feedback`, or null), whether reduced motion is on, and
+the last eight moments answered (`recent`: event, scene time, object id, shake px, hit-stop s). Use it to confirm a
+coin, a hit or a door really answered the player, and that nothing was answered twice.
+
 `observe_playtest` refuses `entityIds` that are not objects or prefabs of the current scene, and unknown `variables`,
 listing what exists (with a "did you mean"), instead of silently returning nothing. An id that is defined but has no
 copy alive at that moment (not spawned yet, destroyed) is listed in `absent`.

@@ -20,6 +20,7 @@ import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema
 import { LAB_KEYS, LAB_LAYOUTS } from '../scripts/playtest.mjs';
 import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
+import { authoredObject, CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from './authoring.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
 import { guide, qualityBar, recipeBook, startHere, topics } from './learning.mjs';
 
@@ -352,6 +353,8 @@ const valueShape = obj({
 const text = (t) => ({ content: [{ type: 'text', text: t }] });
 const refused = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
 const READ = { readOnlyHint: true };
+/** Restricted authoring (default for agents): pictures and sounds only from the library or Kenney's pack. BAZISAZ_RESTRICTED=0 turns it off. */
+const RESTRICTED = process.env.BAZISAZ_RESTRICTED !== '0';
 const tools = [];
 function tool(name, description, inputSchema, run, annotations = {}) {
   tools.push({ name, description, inputSchema: { type: 'object', additionalProperties: false, ...inputSchema }, annotations, run });
@@ -366,7 +369,7 @@ function forItems(kind, listKey, label) {
       if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id, or change_${kind} to change it.`);
       const w = g.width ?? 100;
       const h = g.height ?? 100;
-      const o = { id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g };
+      const o = authoredObject({ id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g });
       scene[listKey].push(o);
       return `Added ${kind} "${o.id}" to scene "${scene.id}"`;
     }));
@@ -375,7 +378,11 @@ function forItems(kind, listKey, label) {
     ({ scene: which, id, changes }) => change(`change ${kind}`, (p) => {
       const scene = sceneIn(p, which);
       const o = scene[listKey][itemIn(scene[listKey], id, kind, scene)];
-      return `Changed ${merge(o, changes, `${kind} "${id}"`).join(', ')} of ${kind} "${id}"`;
+      const before = { behaviors: structuredClone(o.behaviors ?? []) };
+      const said = merge(o, changes, `${kind} "${id}"`);
+      // A behavior newly added here gets the professional defaults for fields it leaves out (server/authoring.mjs).
+      if (Array.isArray(o.behaviors)) o.behaviors = authoredObject(o, before).behaviors;
+      return `Changed ${said.join(', ')} of ${kind} "${id}"`;
     }));
   tool(`remove_${kind}`, `Removes ${label}. Refused while a rule or behavior still names it (remove or change those first).`,
     { properties: { scene: SCENE_ID, id: { type: 'string' } }, required: ['scene', 'id'] },
@@ -385,6 +392,17 @@ function forItems(kind, listKey, label) {
       return `Removed ${kind} "${id}" from scene "${scene.id}"`;
     }), { destructiveHint: true });
 }
+
+tool('set_controller', `Gives an object (or prefab) the feel of a controller profile: writes its profile's values into the object's walker, jumper and steer (acceleration, deceleration, turn, air control, coyote time, jump buffer, jump cut, steering ease). Other behaviors are not touched; every value stays visible and can be changed after with change_object. A new walker, jumper or steer already gets the "action" values when added. Profiles:\n${controllerProfilesText()}`,
+  { properties: { scene: SCENE_ID, id: { type: 'string', description: 'The object (or prefab) id.' }, profile: { type: 'string', enum: CONTROLLER_PROFILES } }, required: ['scene', 'id', 'profile'] },
+  ({ scene: which, id, profile }) => change('set controller', (p) => {
+    const scene = sceneIn(p, which);
+    const list = scene.objects.some((o) => o.id === id) ? scene.objects : scene.prefabs;
+    const o = list[itemIn(list, id, 'object', scene)];
+    if (!o.behaviors?.some((b) => ['walker', 'jumper', 'steer'].includes(b.type))) throw new Refused(`"${id}" has no walker, jumper or steer, so a controller profile has nothing to set. Add one of those behaviors first.`);
+    o.behaviors = withControllerProfile(o, profile).behaviors;
+    return `"${id}" now moves with the ${profile} controller profile`;
+  }));
 
 tool('list_games', 'The games in the games folder (the only folder these tools use), newest first, and which is open.', { properties: {} }, () => {
   const games = folder.games();
@@ -466,7 +484,7 @@ tool('get_details', 'The full JSON of one thing in the open game, to read before
     return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
   }, READ);
 
-tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition; which scene it starts in; sound on or off.',
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion; which scene it starts in; sound on or off.',
   { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
   ({ meta, startScene, sound }) => change('change settings', (p) => {
     const done = [];
@@ -543,7 +561,7 @@ tool('add_objects', 'Adds many objects (or prefabs) to a scene in one call, such
       if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id; nothing was added.`);
       const w = g.width ?? 100;
       const h = g.height ?? 100;
-      const o = { id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g };
+      const o = authoredObject({ id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g });
       scene[prefabs ? 'prefabs' : 'objects'].push(o);
       added.push(o.id);
     }
@@ -635,7 +653,7 @@ tool('remove_group', 'Removes a rule group: its rules stay, out of any group, or
     return alsoRules ? `Removed group "${group}" and its ${n} rules` : `Removed group "${group}"; its ${n} rules are kept`;
   }), { destructiveHint: true });
 
-tool('library', 'The picture library (characters, enemies, items, ground, buttons, panels…) and the ready-made parts (score, hearts, pause menu, on-screen buttons, start screen…). `search` narrows the pictures.',
+tool('library', 'The picture library (characters, enemies, items, ground, buttons, panels…), Kenney\'s CC0 platformer pack (doors, gates, keys, locks, levers, switches, hazards, flags, signs, springs, characters, enemies; each with its other states such as closed/open), and the ready-made parts (score, hearts, pause menu, on-screen buttons, start screen…). `search` finds pictures by what you want: "gate", "danger", "pressure plate", "checkpoint".',
   { properties: { what: { type: 'string', enum: ['pictures', 'parts', 'both'], description: 'Default both.' }, search: { type: 'string' } } },
   async ({ what = 'both', search }) => {
     const lib = await engine.agent('library');
@@ -643,6 +661,11 @@ tool('library', 'The picture library (characters, enemies, items, ground, button
     if (what !== 'parts') {
       const w = search?.toLowerCase();
       const pics = lib.pictures.filter((p) => !w || `${p.id} ${p.category} ${p.name}`.toLowerCase().includes(w));
+      // Kenney's CC0 platformer pack: found by what is wanted (a gate, a lever, danger), with the states it pairs with.
+      const packIds = w ? await engine.agent('searchPictures', search) : lib.pack.map((e) => e.id);
+      const pack = packIds.map((id) => lib.pack.find((e) => e.id === id)).filter(Boolean).slice(0, w ? 24 : 400);
+      if (pack.length) lines.push(`KENNEY PICTURES (CC0, one consistent style; id — family: what it is; states) — use_picture stores one; a state is another id to swap to with setImage:`, ...pack.map((e) => `${e.id} — ${e.family}${e.kind !== 'frame' ? ` (${e.kind})` : ''}: ${e.about}${e.states ? `  states: ${Object.entries(e.states).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''}`), '');
+      if (w && !pics.length && pack.length) return text(lines.join('\n'));
       if (w && !pics.length) {
         // Nothing by that word: say so, with the kinds of pictures there are, rather than every part.
         const kinds = new Map();
@@ -698,6 +721,11 @@ tool('check_game', 'What would stop the open game from running (each says where,
   const result = await engine.agent('check', game.project);
   game.problems = result.problems;
   if (result.problems.length) return refused(`It cannot run:\n${list(result.problems, 30)}`);
+  // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
+  if (RESTRICTED) {
+    const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
+    if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must come from the library or Kenney's pack (use_picture). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
+  }
   return text(result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.');
 }, READ);
 

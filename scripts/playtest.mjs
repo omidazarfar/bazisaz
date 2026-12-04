@@ -7,7 +7,7 @@ export const LAB_LIMITS = { framesPerCall: 1800, totalFrames: 36000, inputs: 409
 export const LAB_LAYOUTS = ['design', 'phone-landscape', 'phone-portrait'];
 /** Frame times a lab run may imitate: 60, 30, 20 and 15 frames a second (below 30 the runtime slows, as on a device). */
 export const LAB_FRAME_TIMES = [1 / 60, 1 / 30, 1 / 20, 1 / 15];
-export const LAB_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyS'];
+export const LAB_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyE', 'KeyF', 'KeyP', 'KeyQ', 'KeyR', 'KeyM', 'Enter', 'Escape', 'Digit1', 'Digit2', 'Digit3'];
 /** The known name nearest to a mistyped one (edit distance at most a third of its length), or null. */
 function closest(word, names) {
   let best = null, bestCost = Math.max(2, Math.ceil(word.length / 3)) + 1;
@@ -205,7 +205,7 @@ export class PlaytestLab {
       const entries = Object.entries(state.variables).filter(([k]) => !variables || variables.includes(k));
       const debug = g.getDebug();
       return {
-        scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: debug.paused, camera: state.camera, view: { width: g.view.width, height: g.view.height }, graphicsLightened: Boolean(g.light),
+        scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: debug.paused, camera: state.camera, view: { width: g.view.width, height: g.view.height }, graphicsLightened: Boolean(g.light), feedback: { profile: g.project.meta.feedback ?? null, reducedMotion: g.reducedMotion(), recent: (g.feelLog ?? []).slice(-8) },
         variables: Object.fromEntries(entries.slice(0, 32).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 160) : v])),
         variablesTruncated: entries.length > 32,
         entities: ordered.slice(0, limit).map((e) => ({ instance: g.uids.get(e), definition: e.def.id, tags: e.def.tags.slice(0, 12), x: e.x, y: e.y, width: e.width, height: e.height, vx: e.vx, vy: e.vy, health: e.health, grounded: e.grounded, visible: e.visible, ground: e.ground ? g.uids.get(e.ground) : null, against: e.against ? g.uids.get(e.against) : null, guard: e.guard ? { mood: e.guard.mood, suspicion: e.guard.suspicion, pathPoints: e.guard.path.length } : undefined })),

@@ -1,4 +1,5 @@
 import type { Action, Amount, Behavior, GameObject, GameProject, Rule, Scene, Visual } from '../format/types';
+import { withAuthoringDefaults } from '../format/authoring';
 import { CRATE, DANGER, GROUND, LOSE, physics, PLAYER, PRIZE, THROWN, withTouchRule, withVariable } from './presets';
 import { useSprite } from './sprites';
 import { addObject, getScene, makeObject, newId, updateScene } from './state';
@@ -798,7 +799,7 @@ export const RECIPES: Recipe[] = [
       const players = playersOf(getScene(p, s)).map((o) => o.id);
       const wire = (o: GameObject): GameObject => {
         if (!players.includes(o.id)) return o;
-        const walker: Behavior = { type: 'walker', speed: 320, control: 'buttons', leftTag: LEFT, rightTag: RIGHT };
+        const walker: Behavior = withAuthoringDefaults({ type: 'walker', speed: 320, control: 'buttons', leftTag: LEFT, rightTag: RIGHT });
         const behaviors = o.behaviors.map((x): Behavior => {
           if (x.type === 'walker') return { ...x, control: 'buttons', leftTag: LEFT, rightTag: RIGHT };
           return x.type === 'jumper' ? { ...x, on: 'button', buttonTag: JUMP } : x;

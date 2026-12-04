@@ -11,7 +11,14 @@ export const tapObject = triggerBlock({
     title: 'روی یک شیء زده می‌شود',
     short: 'هر بار که بازیکن روی یک شیء مشخص بزند؛ مثل دکمه.',
     make: (ctx) => ({ type: 'tapObject', target: firstRef(ctx) }),
-    fields: [{ key: 'target', label: 'کدام شیء', kind: 'ref' }],
+    fields: [
+      { key: 'target', label: 'کدام شیء', kind: 'ref' },
+      { key: 'key', label: 'دکمه‌ی صفحه‌کلید هم همین کار را بکند', hint: 'مثلاً P برای مکث یا Escape. روی کامپیوتر بازیکن مجبور نیست با موس بزند.', kind: 'choice', fallback: '', advanced: true, options: [
+        { value: '', label: 'هیچ' }, { value: 'Escape', label: 'Escape' }, { value: 'KeyP', label: 'P' }, { value: 'Enter', label: 'Enter' },
+        { value: 'Space', label: 'فاصله' }, { value: 'KeyE', label: 'E' }, { value: 'KeyR', label: 'R' }, { value: 'KeyM', label: 'M' },
+        { value: 'Digit1', label: '1' }, { value: 'Digit2', label: '2' }, { value: 'Digit3', label: '3' },
+      ] },
+    ],
   },
   sentence: (w, { scene }) => `وقتی روی ${describeRef(scene, w.target)} زده می‌شود`,
   subjects: () => ({ first: 'همان که رویش زده شد' }),
@@ -29,6 +36,11 @@ export const tapObject = triggerBlock({
           game.tweens.push({ entity: first, kind: 'press', elapsed: 0, seconds: 0.16, from: { x: 0, y: 0 }, to: { x: 0, y: 0 } });
         }
       }
+    }
+    // The keyboard key that does the same as tapping it: the first visible one of the target, once per press.
+    if (w.key && game.pressed.has(w.key) && !hits.length) {
+      const first = game.matching(w.target).find((e) => e.visible && e.tappable);
+      if (first) hits.push({ first });
     }
     return hits;
   },

@@ -1,0 +1,127 @@
+{
+  "about": "Professional defaults applied when a behavior is AUTHORED (editor, MCP, CLI, recipes, parts), never at run time: old games that leave these fields out keep their old behavior. Only fields that are absent are filled; anything an author wrote is kept. Profiles are presets that write explicit values. Read by src/format/authoring.ts (editor/runtime side) and server/authoring.mjs (MCP/CLI side); scripts/authoring.smoke.mjs checks both give the same result.",
+  "game": {
+    "feedback": "responsive"
+  },
+  "behaviors": {
+    "jumper": {
+      "feel": "pro",
+      "variable": true,
+      "coyote": 0.1,
+      "buffer": 0.12,
+      "cut": 0.45
+    },
+    "walker": {
+      "accel": 0.07,
+      "decel": 0.05,
+      "turn": 0.05,
+      "air": 0.8
+    },
+    "steer": {
+      "ease": 0.08
+    },
+    "camera": {
+      "smooth": 0.18,
+      "deadZone": 40,
+      "lookAhead": 100,
+      "settle": true
+    }
+  },
+  "controllerProfiles": {
+    "precise": {
+      "about": "Precise arcade: near-instant starts and stops, full air control, short forgiving windows. For tight platforming and twitchy single-screen games.",
+      "walker": {
+        "accel": 0.035,
+        "decel": 0.03,
+        "turn": 0.02,
+        "air": 1
+      },
+      "jumper": {
+        "feel": "pro",
+        "variable": true,
+        "coyote": 0.09,
+        "buffer": 0.1,
+        "cut": 0.4
+      },
+      "steer": {
+        "ease": 0.03
+      }
+    },
+    "action": {
+      "about": "Responsive action platformer (the default): quick but not instant, strong air control, generous jump forgiveness.",
+      "walker": {
+        "accel": 0.07,
+        "decel": 0.05,
+        "turn": 0.05,
+        "air": 0.8
+      },
+      "jumper": {
+        "feel": "pro",
+        "variable": true,
+        "coyote": 0.1,
+        "buffer": 0.12,
+        "cut": 0.45
+      },
+      "steer": {
+        "ease": 0.08
+      }
+    },
+    "adventure": {
+      "about": "Smooth adventure: softer starts and stops, gentler arcs, very forgiving jumps. For exploration and calmer games.",
+      "walker": {
+        "accel": 0.14,
+        "decel": 0.14,
+        "turn": 0.12,
+        "air": 0.65
+      },
+      "jumper": {
+        "feel": "pro",
+        "variable": true,
+        "coyote": 0.14,
+        "buffer": 0.16,
+        "cut": 0.55
+      },
+      "steer": {
+        "ease": 0.14
+      }
+    },
+    "heavy": {
+      "about": "Heavy momentum: slow to start, slides to a stop, commits to jumps (little air control). For big characters and vehicles.",
+      "walker": {
+        "accel": 0.3,
+        "decel": 0.26,
+        "turn": 0.34,
+        "air": 0.3
+      },
+      "jumper": {
+        "feel": "pro",
+        "variable": false,
+        "coyote": 0.08,
+        "buffer": 0.1,
+        "cut": 0.6
+      },
+      "steer": {
+        "ease": 0.25
+      }
+    },
+    "topdown": {
+      "about": "Top-down movement (no gravity): smooth eight-way steering that stops cleanly; pair with a body without gravity and hitboxInset.",
+      "steer": {
+        "ease": 0.08
+      },
+      "walker": {
+        "accel": 0.06,
+        "decel": 0.06,
+        "turn": 0.06,
+        "air": 1
+      },
+      "jumper": {
+        "feel": "pro",
+        "variable": true,
+        "coyote": 0.1,
+        "buffer": 0.12,
+        "cut": 0.45
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { withAuthoringDefaults } from '../format/authoring';
 import { useState } from 'react';
 import { TerrainEditor } from './TerrainEditor';
 import { FONTS, ruleActions, VALUE_NAME, type Behavior, type GameObject, type Rule, type Trigger, type Visual } from '../format/types';
@@ -201,7 +202,8 @@ export function Inspector({ editor }: { editor: Editor }) {
   };
   const addBehavior = (type: Behavior['type']) => {
     const needsBody = type === 'jumper' && !object.behaviors.some((b) => b.type === 'body');
-    const created: Behavior[] = [...(needsBody ? [BEHAVIORS.body.make(ctx)] : []), BEHAVIORS[type].make(ctx)];
+    // Newly authored: the professional defaults (src/format/authoring.ts), the same as the agent tools give.
+    const created: Behavior[] = [...(needsBody ? [BEHAVIORS.body.make(ctx)] : []), BEHAVIORS[type].make(ctx)].map(withAuthoringDefaults);
     update(`add.${type}`, (o) => ({ ...o, behaviors: [...o.behaviors, ...created] }));
   };
   // Behaviors the object already has are left out; ones that cannot be used yet stay, saying why.

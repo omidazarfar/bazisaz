@@ -234,13 +234,16 @@ function catcher(): GameProject {
 // ── Blank ──────────────────────────────────────────────────────────────────
 
 export function blank(): GameProject {
-  return project('My game', 'com.example.mygame', '#bfe8ff', {
+  const made = project('My game', 'com.example.mygame', '#bfe8ff', {
     variables: [{ name: 'score', initial: 0, saved: false }],
     startScene: 'scene1',
     scenes: [
       { id: 'scene1', name: 'صحنه‌ی ۱', width: 720, height: 1280, background: null, music: null, gravity: 2400, sky: 'day', objects: [], prefabs: [], rules: [] },
     ],
   });
+  // A game made now answers its moments of play (src/format/authoring.json, "game").
+  made.meta.feedback = 'responsive';
+  return made;
 }
 
 /** Builds an example by name, for the player's ?template= development switch and the tests. */

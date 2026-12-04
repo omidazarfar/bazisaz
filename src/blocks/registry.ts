@@ -10,6 +10,9 @@ import { shake } from './actions/shake';
 import { shockwave } from './actions/shockwave';
 import { slowMotion } from './actions/slowMotion';
 import { vibrate } from './actions/vibrate';
+import { feedback } from './actions/feedback';
+import { interact } from './triggers/interact';
+import { interactable } from './behaviors/interactable';
 import { zoomPunch } from './actions/zoomPunch';
 import { setColor } from './actions/setColor';
 import { setImage } from './actions/setImage';
@@ -144,7 +147,7 @@ import type { ActionBlock, BehaviorBlock, TriggerBlock } from './types';
  */
 const blocks = [
   // Sound and effects.
-  playSound, playMusic, effect, burst, floatText, shake, focus, zoomPunch, shockwave, slowMotion, vibrate, setSound,
+  playSound, playMusic, effect, burst, floatText, shake, focus, zoomPunch, shockwave, slowMotion, vibrate, feedback, setSound,
   // Looks.
   setColor, setImage, setText, resize, setOpacity, flash, layer, setLook, setDarkness,
   // Ads.
@@ -198,7 +201,7 @@ const triggers = [
   // The screen.
   tap, tapObject, swipe, holding, padButton, inputDone,
   // Objects.
-  touch, near, land, offscreen, noneLeft, dead,
+  touch, near, interact, land, offscreen, noneLeft, dead,
   // Real physics.
   hit, thrown, rest, snap,
   // Time.
@@ -229,7 +232,7 @@ export const everyTriggerIsABlock: [TriggerWithoutBlock] extends [never] ? true 
 /** Every behavior, in its own file in src/blocks/behaviors/. A new behavior: one file there, and one line below. */
 const behaviors = [
   // Finger control.
-  jumper, walker, moves, steer, followFinger, draggable,
+  jumper, walker, moves, steer, followFinger, draggable, interactable,
   // Moving by itself.
   mover, homing, patrol, route, chase, guard, launch, wave, attach,
   // Physics and camera.

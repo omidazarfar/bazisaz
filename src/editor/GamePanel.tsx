@@ -392,6 +392,20 @@ export function GamePanel({ editor }: { editor: Editor }) {
           options={[{ value: 'fade', label: 'با محو شدن نرم' }, { value: 'none', label: 'یک‌دفعه' }]}
           onChange={(transition) => setMeta({ transition }, 'transition')}
         />
+        <Choice
+          label="حس لحظه‌های بازی"
+          value={meta.feedback ?? ''}
+          options={[
+            { value: '', label: 'خودم با جلوه‌ها می‌سازم (مثل بازی‌های قدیمی)' },
+            { value: 'minimal', label: 'خیلی کم: فقط صدا و جرقه‌ی کوچک' },
+            { value: 'subtle', label: 'ملایم' },
+            { value: 'responsive', label: 'پاسخ‌گو (پیشنهادی)' },
+            { value: 'arcade', label: 'پرهیجان، مثل بازی‌های آرکید' },
+            { value: 'heavy', label: 'سنگین و پرضربه' },
+          ]}
+          onChange={(feedback) => setMeta({ feedback: (feedback || undefined) as typeof meta.feedback }, 'feedback')}
+        />
+        <Check label="حرکت کمتر (بدون لرزش و برق؛ برای کسانی که اذیت می‌شوند)" value={Boolean(meta.reducedMotion)} onChange={(reducedMotion) => setMeta({ reducedMotion: reducedMotion || undefined }, 'reduced motion')} />
         <Check label="صدا داشته باشد" value={project.sound} onChange={(sound) => change({ ...project, sound }, 'sound')} />
       </Section>
 

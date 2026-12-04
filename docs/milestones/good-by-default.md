@@ -10,8 +10,8 @@ capabilities that already exist are discoverable by intent. Evidence comes from 
 ## Compatibility strategy (decided first, applies to every increment)
 
 - **Runtime fallbacks do not change.** An old project that omits an optional field behaves exactly as before.
-- **Professional defaults are applied at authoring time**, by one shared function (`src/format/defaults.ts`,
-  `withAuthoringDefaults`), used by the editor's new-block `make()`, MCP and CLI authoring of *new* objects/behaviors,
+- **Professional defaults are applied at authoring time**, by one shared function (`withAuthoringDefaults`, in
+  `src/format/authoring.ts` and its Node mirror `server/authoring.mjs`, both reading `src/format/authoring.json`), used by the editor's new-block `make()`, MCP and CLI authoring of *new* objects/behaviors,
   and recipes/parts. The values are written explicitly into the project, so a game says what it does, an agent can
   read and override every value, and no hidden version switch exists.
 - New fields are optional and additive: no `formatVersion` change, so no migration step is required.
@@ -22,11 +22,11 @@ capabilities that already exist are discoverable by intent. Evidence comes from 
 
 | # | Increment | Status |
 |---|---|---|
-| A | PR #2 corrections: transport change documented, unknown observation ids rejected, preflight listener timing, lab `layout: phone`, `frameTime`, `adaptiveGraphics`, scripted regression renamed, wording corrected, CI on head | in progress |
-| B | Controller: configurable accel/decel/air control/turn, coyote, buffer, jump cut; authoring defaults across editor/MCP/CLI/recipes; controller profiles; before/after tests | planned |
-| C | Feedback profiles: `meta.feedback` for engine events (jump, land, dash, hurt, death) + one `feedback` action for rule events (collect, interact, hit, destroy, victory); reduced motion | planned |
-| D | Contextual interaction (`interact` behavior + trigger, proximity prompt, key and touch); keyboard keys for on-screen buttons; declared inputs/orientation | planned |
-| E | Asset library: Kenney packs and interactive props (state pairs) exposed with intent search; restricted authoring provenance check | planned |
+| A | PR #2 corrections: transport change documented, unknown observation ids rejected, preflight listener timing, lab `layout: phone`, `frameTime`, `adaptiveGraphics`, scripted regression renamed, wording corrected, CI on head | done (614cf6f) |
+| B | Controller: configurable accel/decel/air control/turn, coyote, buffer, jump cut; authoring defaults across editor/MCP/CLI/recipes; controller profiles; before/after tests | done |
+| C | Feedback profiles: `meta.feedback` for engine events (jump, land, dash, hurt, death) + one `feedback` action for rule events (collect, interact, hit, destroy, victory); reduced motion | done |
+| D | Contextual interaction (`interact` behavior + trigger, proximity prompt, key and touch); keyboard keys for on-screen buttons; declared inputs/orientation | done (declared inputs deferred) |
+| E | Asset library: Kenney packs and interactive props (state pairs) exposed with intent search; restricted authoring provenance check | done (editor panel and minimal-style readability deferred) |
 | F | Quality diagnostics separate from validity, with confidence levels | planned |
 | G | Agent guidance: recipes rewritten (experience, why, customise, mistakes, playtest), level-design principles | planned |
 | H | Comparative demonstrations (old vs improved) and generic publication in `bazisaz-playtests` | planned |
@@ -41,3 +41,59 @@ game-making experiment (to be run by a separate agent).
 ## Progress log
 
 (newest first; filled as increments land)
+
+### E — Kenney pack in the library, intent search, state pairs, restricted provenance (2026-12-04)
+
+Problem: the CC0 Kenney pack was reachable only through the Sky Quest genre game, so agents drew gates as rectangles
+or their own SVG ("a gate which does not look like a gate"). Change: `src/editor/packs/library.ts` derives 131
+pictures from the sheets' frame names (families: door, lock, key, lever, switch, hazard, collectible, flag, sign,
+spring, ladder, torch, block, structure, liquid, decoration, character, enemy), with search words, synonyms and state
+pairs; `library`/`use_picture` (MCP) and `game.mjs library --search`/`picture` serve them. `src/editor/provenance.ts`
+regenerates library and pack assets and compares them; MCP `check_game` (restricted by default,
+`BAZISAZ_RESTRICTED=0` to turn off) and `game.mjs check --restricted` refuse anything else. Human import unchanged.
+Evidence: `scripts/assets.smoke.mjs`. Limits: trimmed Kenney frames are checked by name and PNG type, not bytes
+(they are cut together with their animation's frames); the editor's own Library panel does not list the pack yet;
+the minimal style's readability problems are not addressed in this increment.
+
+### D — contextual interaction and keyboard keys for buttons (2026-12-04)
+
+Problem: Needle Run made the player tap a distant "activate" button to open a gate; there was no "use the thing
+you stand next to" concept, and on-screen buttons could not be pressed from a keyboard.
+Change: `interactable` behavior (prompt, distance, user group, key, once) and `interact` trigger; the core picks the
+nearest one in reach (only one prompt shows), draws a bobbing prompt ("E  Open" / "Tap  Open"), and fires on its key
+(E/Enter by default), a tap on the prompt or a tap on the object. `tapObject` gains an optional `key`. States
+(open/closed) stay in rules, so any game can define them. Evidence: `scripts/interaction.smoke.mjs`.
+Deferred: declared platforms/inputs in `meta` (diagnostics will read orientation and controls instead).
+
+### C — feedback profiles (2026-12-04)
+
+Problem: juice existed only as nine separate effect blocks that an agent had to know, pick and tune; generated games
+were silent and flat. Change: `meta.feedback` (minimal, subtle, responsive, arcade, heavy; new games get
+"responsive", absent = old behavior) answers jump, landing (by fall height), dash, damage and death; the `feedback`
+action answers rule moments (collect, interact, hit, destroy, attack, victory…) with one block. Same moment on the
+same object within 0.1 s is answered once; a shake never weakens a stronger one already running; `meta.reducedMotion`
+or the device setting drops shake/punch/flash/hit-stop. Observations report `feedback.recent`. Evidence:
+`scripts/authoring.smoke.mjs` part 4. Risk: the strengths are first values, to be judged by a person playing.
+
+### B — controller and authoring defaults (2026-12-04)
+
+Problem: an agent-authored player started and stopped instantly, had no jump control (a short tap = full jump) and
+fixed coyote/buffer windows, because the good values only existed in the editor's Feel panel presets.
+Change: new optional fields `walker.accel/decel/turn/air`, `jumper.coyote/buffer/cut` (absent = exactly the old
+behavior); `authoring.json` holds the defaults and five controller profiles; applied by the editor (Inspector "add
+behavior", the controls part), MCP (`add_object`, `add_prefab`, `add_objects`, and `change_*` for behaviors new to the
+object) and the new `set_controller` tool / `game.mjs controller` command. Hand-written JSON is not rewritten.
+Evidence (`scripts/authoring.smoke.mjs`, lab at 60 fps, speed 320, jumpSpeed 1100):
+
+| controller | frames to full | to turn | to stop | short-tap jump px | held jump px |
+|---|---|---|---|---|---|
+| legacy (no new fields) | 1 | 1 | 1 | 247 | 247 |
+| precise | 2 | 2 | 2 | 86 | 252 |
+| action (default) | 4 | 6 | 3 | 94 | 252 |
+| adventure | 8 | 11 | 9 | 114 | 252 |
+| heavy | 17 | 27 | 16 | 252 | 252 |
+| topdown | 4 | 5 | 4 | 94 | 252 |
+
+Legacy equivalence: a walker with only `ease: 0.2` matches the old formula frame by frame (checked). Editor and MCP
+sides produce identical JSON for every sample and profile (checked). Risk: the numbers are a measured starting point,
+not a verified "feel"; they need a human play.

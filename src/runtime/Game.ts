@@ -14,6 +14,7 @@ import type {
   AttachBehavior,
   HomingBehavior,
   JointBehavior,
+  InteractableBehavior,
   JumperBehavior,
   Look,
   MoverBehavior,
@@ -56,6 +57,7 @@ import { Contacts } from './contacts';
 import { stepTweens, type PropTween } from './tweens';
 import { evaluate, resolveName } from './formula';
 import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
+import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackProfile } from './feedback';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
 
@@ -781,7 +783,8 @@ export class Game {
   swipes: string[] = [];
   keyTap = false;
   /** Keys pressed down since the last step (not held from before). */
-  private readonly pressed = new Set<string>();
+  /** Keys newly pressed since the last step (KeyboardEvent codes). */
+  readonly pressed = new Set<string>();
   readonly keys = new Set<string>();
   /** The keys held on the keyboard, and the ones a gamepad holds for it (item 6); `keys` is both together. */
   private readonly keyboard = new Set<string>();
@@ -1535,6 +1538,10 @@ export class Game {
     this.placeOnScreen(this.entities);
     this.healthBars = new Graphics();
     this.world.addChild(this.healthBars);
+    this.prompt = null;
+    this.useKeySet = null;
+    this.interactFocus = null;
+    this.interacted = [];
     // Guards' cones of sight, on the ground: over the floor and walls (what does nothing), under every one that acts.
     this.sightCones = new Graphics();
     const actors = this.entities.filter((e) => e.def.behaviors.length > 0 && e.view.parent === this.world).map((e) => this.world.getChildIndex(e.view));
@@ -2798,6 +2805,7 @@ export class Game {
     }
 
     if (this.profile) t = this.lap('camera and leaving the view', t);
+    this.stepInteractions();
     this.runRules(dt, screenTapped, left);
     this.physics?.endStep();
     const due = this.waiting.filter((w) => w.at <= this.time);
@@ -3210,7 +3218,7 @@ export class Game {
     } else {
       e.airTime += dt;
       // Walking off an edge leaves a moment in which the jump from the ground still works; after that it is gone.
-      if (jumper && e.airTime > COYOTE && e.jumpsLeft === jumper.maxJumps) e.jumpsLeft = jumper.maxJumps - 1;
+      if (jumper && e.airTime > (jumper.coyote ?? COYOTE) && e.jumpsLeft === jumper.maxJumps) e.jumpsLeft = jumper.maxJumps - 1;
     }
   }
 
@@ -3273,7 +3281,7 @@ export class Game {
         }
       } else {
         e.airTime += dt;
-        if (jumper && e.airTime > COYOTE && e.jumpsLeft === jumper.maxJumps) e.jumpsLeft = jumper.maxJumps - 1;
+        if (jumper && e.airTime > (jumper.coyote ?? COYOTE) && e.jumpsLeft === jumper.maxJumps) e.jumpsLeft = jumper.maxJumps - 1;
       }
     }
   }
@@ -3351,6 +3359,13 @@ export class Game {
     if (speed < 350) return;
     const hard = Math.min(1, (speed - 350) / 1200);
     e.squash = { x: 1.12 + hard * 0.16, y: 0.88 - hard * 0.14, left: 0.2, span: 0.2 };
+    this.dust(e);
+    // Only from a fall long enough to matter (a hop on flat ground is answered by its squash alone).
+    if (hard > 0.15) this.feel('land', e, hard);
+  }
+
+  /** A little dust at an object's feet. */
+  private dust(e: Entity): void {
     const layer = this.layerOf(e);
     const feet = { x: e.x + e.width / 2, y: e.y + e.height };
     for (let i = 0; i < 6 && this.particles.length < MAX_PARTICLES; i++) {
@@ -3361,6 +3376,161 @@ export class Game {
       layer.addChild(view);
       const span = 0.35 + Math.random() * 0.2;
       this.particles.push({ view, vx: side * (60 + Math.random() * 120), vy: -20 - Math.random() * 50, life: span, span, gravity: 0, grow: 2.2, alpha: 0.75 });
+    }
+  }
+
+  /** When each object last answered each moment (feedback), so the same moment is not answered twice. */
+  private lastFeel = new Map<string, number>();
+  /** Interactable objects used this step (first: the object, second: who used it), for the `interact` trigger. */
+  interacted: Context[] = [];
+  /** The interactable object whose prompt shows now (the nearest in reach), and the prompt itself. */
+  interactFocus: Entity | null = null;
+  private prompt: Container | null = null;
+  private promptText: Text | null = null;
+  private promptBack: Graphics | null = null;
+  private readonly usedOnce = new WeakSet<Entity>();
+  /** Whether the player has used a keyboard: prompts then name the key, otherwise they say "Tap". */
+  private keyboardUsed = false;
+  private useKeySet: Set<string> | null = null;
+  /** E and Enter, and every key the game names for an interactable thing or for a button (tapObject's key). */
+  private useKeys(): Set<string> {
+    if (this.useKeySet) return this.useKeySet;
+    const keys = new Set(['KeyE', 'Enter', 'NumpadEnter']);
+    const walk = (rules: Rule[] | undefined) => rules?.forEach((r) => {
+      if (r.when.type === 'tapObject' && r.when.key) keys.add(r.when.key);
+    });
+    for (const scene of this.project.scenes) {
+      walk(scene.rules);
+      for (const o of [...scene.objects, ...scene.prefabs]) {
+        for (const b of o.behaviors) if (b.type === 'interactable' && b.key) keys.add(b.key);
+      }
+    }
+    return (this.useKeySet = keys);
+  }
+  /** The moments answered lately, newest last (for the playtest lab and the debug panel): at most 32. */
+  feelLog: { event: FeedbackEvent; time: number; id: string | null; shake: number; hitstop: number }[] = [];
+  /**
+   * Answers a moment of play (a jump, a hit, a coin) under the game's feedback profile (runtime/feedback.ts).
+   * `fromRule` is a `feedback` action: it answers even when the game has no profile ("responsive" then). An engine
+   * moment is answered only when the game names a profile, so games made before stay exactly as they were.
+   */
+  feel(event: FeedbackEvent, e: Entity | null, strength = 1, fromRule: FeedbackProfile | null = null, color?: string): void {
+    const profile = fromRule ?? feedbackProfileOf(this.project.meta);
+    if (!profile) return;
+    const key = `${event}:${e ? (this.uids.get(e) ?? e.def.id) : '-'}`;
+    const last = this.lastFeel.get(key);
+    if (last !== undefined && this.time - last < 0.1 && this.time >= last) return;
+    this.lastFeel.set(key, this.time);
+    const r = feedbackRecipe(profile, event, strength, this.reducedMotion());
+    this.feelLog.push({ event, time: this.time, id: e?.def.id ?? null, shake: r.shake ?? 0, hitstop: r.hitstop ?? 0 });
+    if (this.feelLog.length > 32) this.feelLog.shift();
+    if (r.sound) this.sound(r.sound);
+    if (r.shake && r.shake > (this.shakeLeft > 0 ? this.shakeStrength : 0)) {
+      this.shakeLeft = SHAKE_SECONDS;
+      this.shakeStrength = r.shake;
+      this.shakeAxis = event === 'land' ? 'up' : 'both';
+    }
+    if (r.punch && !this.punch) this.punch = { amount: 1 + r.punch, left: 0.15, span: 0.15 };
+    if (r.hitstop && this.slowLeft <= 0) {
+      this.slowScale = 0;
+      this.slowLeft = r.hitstop;
+    }
+    if (e && e.alive) {
+      if (r.burst) this.burst(e, color ?? r.color ?? '#ffffff', r.burst);
+      if (r.dust) this.dust(e);
+      if (r.flash) {
+        const filter = e.flash?.filter ?? new ColorMatrixFilter();
+        e.flash = { color: event === 'damage' || event === 'death' ? '#ff5252' : '#ffffff', left: r.flash, span: r.flash, filter };
+        this.applyFilters(e);
+        this.paintFlash(e);
+      }
+    }
+    if (r.vibrate) {
+      try {
+        navigator.vibrate?.(r.vibrate);
+      } catch {
+        // No vibration on this device.
+      }
+    }
+  }
+
+  /**
+   * Things the player uses when close (the `interactable` behavior): the nearest one in reach of its user shows a
+   * prompt; its key (E or Enter by default), a tap on the prompt, or a tap on it, uses it. Only one shows at a time,
+   * so a door beside a lever is never opened by the lever's key.
+   */
+  private stepInteractions(): void {
+    this.interacted = [];
+    let best: { e: Entity; by: Entity; b: InteractableBehavior; d: number } | null = null;
+    if (this.mode.kind === 'play') {
+      for (const e of this.entities) {
+        if (!e.alive || !e.visible || this.usedOnce.has(e)) continue;
+        const b = e.def.behaviors.find((x): x is InteractableBehavior => x.type === 'interactable');
+        if (!b) continue;
+        const [cx, cy] = [e.x + e.width / 2, e.y + e.height / 2];
+        for (const by of this.tagged(b.by || 'player')) {
+          if (!by.alive || !by.visible || by === e) continue;
+          const d = Math.hypot(by.x + by.width / 2 - cx, by.y + by.height / 2 - cy);
+          if (d <= (b.distance || 140) && (!best || d < best.d)) best = { e, by, b, d };
+        }
+      }
+    }
+    this.interactFocus = best?.e ?? null;
+    if (best) {
+      const { e, by, b } = best;
+      const keys = b.key ? [b.key] : ['KeyE', 'Enter', 'NumpadEnter'];
+      const promptBox = this.prompt?.visible ? this.prompt.getBounds() : null;
+      const tapped = this.age > TAP_GRACE && this.taps.some((t) => {
+        if (promptBox && t.x >= promptBox.x && t.x <= promptBox.x + promptBox.width && t.y >= promptBox.y && t.y <= promptBox.y + promptBox.height) return true;
+        return contains(this.boxOf(e), this.inSpaceOf(e, t));
+      });
+      if (keys.some((k) => this.pressed.has(k)) || tapped) {
+        this.interacted.push({ first: e, second: by });
+        if (b.once) this.usedOnce.add(e);
+      }
+    }
+    this.drawPrompt(best?.e ?? null, best?.b ?? null);
+  }
+
+  /** The small prompt above the thing in reach: "E  Open" where a keyboard is used, "Open" to tap on a phone. */
+  private drawPrompt(e: Entity | null, b: InteractableBehavior | null): void {
+    if (!e || !b || this.usedOnce.has(e)) {
+      if (this.prompt) this.prompt.visible = false;
+      return;
+    }
+    if (!this.prompt || this.prompt.destroyed) {
+      this.prompt = new Container();
+      this.promptBack = new Graphics();
+      this.promptText = new Text({ text: '', style: { fontFamily: [this.project.meta.fontFamily, FALLBACK_FONT, 'sans-serif'], fontSize: 26, fill: '#ffffff', fontWeight: 'bold' } });
+      this.prompt.addChild(this.promptBack, this.promptText);
+      this.world.addChild(this.prompt);
+    }
+    const keyName = b.key ? b.key.replace(/^Key|^Digit/, '').replace('Arrow', '') : 'E';
+    const touch = !this.keyboardUsed && Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches);
+    const label = touch ? `Tap   ${b.prompt || 'Use'}` : `${keyName}   ${b.prompt || 'Use'}`;
+    const text = this.promptText!;
+    if (text.text !== label) text.text = label;
+    const [w, h] = [text.width + 28, 44];
+    const back = this.promptBack!;
+    back.clear().roundRect(0, 0, w, h, 14).fill({ color: '#0d1330', alpha: 0.82 }).stroke({ width: 2, color: '#ffffff', alpha: 0.7 });
+    // The key in its own little cap, so it reads as a key to press.
+    if (!touch) back.roundRect(7, 7, 14 + keyName.length * 15, 30, 8).fill({ color: '#ffffff', alpha: 0.2 });
+    text.position.set(14, (h - text.height) / 2);
+    // Gently bobbing above the object, in the world (it moves with the camera like the object).
+    const bob = Math.sin(this.time * 4) * 3;
+    this.prompt.position.set(e.x + e.width / 2 - w / 2, e.y - h - 14 + bob);
+    this.prompt.visible = true;
+    // Always on top of the world.
+    if (this.prompt.parent === this.world && this.world.children[this.world.children.length - 1] !== this.prompt) this.world.addChild(this.prompt);
+  }
+
+  /** Motion kept small: the game asks for it, or the device's own setting does. */
+  reducedMotion(): boolean {
+    if (this.project.meta.reducedMotion) return true;
+    try {
+      return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    } catch {
+      return false;
     }
   }
 
@@ -3899,6 +4069,7 @@ export class Game {
       e.dashDir = e.facing || 1;
       e.squash = { x: 1.3, y: 0.78, left: 0.2, span: 0.2 };
       this.sound('jump', 35);
+      this.feel('dash', e);
     }
     if ((e.dashLeft ?? 0) > 0) {
       e.dashLeft! -= dt;
@@ -4330,7 +4501,10 @@ export class Game {
 
   setValueOf(name: string, value: number): void {
     // A life lost: where it happened, for the playtest marks (every genre game counts lives in "lives").
-    if (name === 'lives' && value < (this.variables.get(name) ?? 0)) this.markPlaytest('hurt');
+    if (name === 'lives' && value < (this.variables.get(name) ?? 0)) {
+      this.markPlaytest('hurt');
+      this.feel('damage', this.entities.find((x) => x.alive && (x.def.tags.includes('player') || x.def.tags.includes('بازیکن'))) ?? null);
+    }
     this.variables.set(name, value);
     if (this.project.variables.find((v) => v.name === name)?.saved) this.writeSaved(name, value);
   }
@@ -4767,7 +4941,9 @@ export class Game {
       const down = ev.type === 'keydown';
       const jumpKey = ev.code === 'Space' || ev.code === 'ArrowUp';
       const moveKey = ev.code === 'ArrowLeft' || ev.code === 'ArrowRight' || ev.code === 'ArrowDown' || ev.code === 'KeyX' || ev.code === 'ShiftLeft' || ev.code === 'ShiftRight' || ev.code === 'KeyW' || ev.code === 'KeyS';
-      if (!jumpKey && !moveKey) return;
+      // Keys to use things (E, Enter) and any key the game gives an interactable thing or an on-screen button.
+      if (!jumpKey && !moveKey && !this.useKeys().has(ev.code)) return;
+      if (down) this.keyboardUsed = true;
       if (!down) {
         if (ev.code === 'Space') this.spaceHeld = false;
         this.keyboard.delete(ev.code);

@@ -2,9 +2,9 @@
  "about": "Every block a Bazisaz game is made of, made from the engine code by `npm run catalogue`. Do not edit by hand.",
  "formatVersion": 3,
  "counts": {
-  "triggers": 31,
-  "actions": 82,
-  "behaviors": 33,
+  "triggers": 32,
+  "actions": 83,
+  "behaviors": 34,
   "visuals": 9,
   "amounts": 7
  },
@@ -147,6 +147,25 @@
       "classic",
       "minimal"
      ]
+    },
+    {
+     "name": "feedback",
+     "type": "'minimal' | 'subtle' | 'responsive' | 'arcade' | 'heavy'",
+     "required": false,
+     "about": "How strongly the game answers what happens (2026-12-04): its own moments (jump, landing, dash, damage, death) automatically, and the `feedback` action's moments from rules. \"minimal\", \"subtle\", \"responsive\", \"arcade\" or \"heavy\". Left out (every game made before): no automatic answers, exactly as before; a game made now gets \"responsive\". For full control leave it out and use the effect blocks (shake, burst, flash...) yourself.",
+     "values": [
+      "minimal",
+      "subtle",
+      "responsive",
+      "arcade",
+      "heavy"
+     ]
+    },
+    {
+     "name": "reducedMotion",
+     "type": "boolean",
+     "required": false,
+     "about": "Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback."
     }
    ]
   },
@@ -923,7 +942,7 @@
    "type": "tapObject",
    "title": "روی یک شیء زده می‌شود",
    "purpose": "Fires each time the player taps an object of `target`, like a button.",
-   "about": "Fires each time the player taps an object of `target`, like a button. That object is \"first\".",
+   "about": "Fires each time the player taps an object of `target`, like a button. That object is \"first\". With `key` (a KeyboardEvent code such as \"KeyP\" or \"Escape\"), pressing that key does the same, so an on-screen button also works from a keyboard.",
    "group": "لمس صفحه و دسته‌ی بازی",
    "fields": [
     {
@@ -932,6 +951,27 @@
      "required": true,
      "names": "one object or a group: {\"by\":\"id\",\"id\":…} or {\"by\":\"tag\",\"tag\":…}",
      "label": "کدام شیء"
+    },
+    {
+     "name": "key",
+     "type": "string",
+     "required": false,
+     "values": [
+      "",
+      "Escape",
+      "KeyP",
+      "Enter",
+      "Space",
+      "KeyE",
+      "KeyR",
+      "KeyM",
+      "Digit1",
+      "Digit2",
+      "Digit3"
+     ],
+     "whenAbsent": "",
+     "label": "دکمه‌ی صفحه‌کلید هم همین کار را بکند",
+     "advanced": true
     }
    ],
    "example": {
@@ -1177,6 +1217,31 @@
     "trigger offscreen",
     "trigger noneLeft",
     "trigger dead"
+   ]
+  },
+  {
+   "type": "interact",
+   "title": "از چیزی استفاده می‌شود (در، اهرم، صندوق)",
+   "purpose": "Fires when the player uses an object with the `interactable` behavior (its key, its prompt, or a tap on it).",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "target",
+     "type": "Ref",
+     "required": true,
+     "names": "one object or a group: {\"by\":\"id\",\"id\":…} or {\"by\":\"tag\",\"tag\":…}",
+     "label": "کدام شیء"
+    }
+   ],
+   "example": {
+    "type": "interact",
+    "target": {
+     "by": "id",
+     "id": "player"
+    }
+   },
+   "related": [
+    "behavior interactable"
    ]
   },
   {
@@ -1709,6 +1774,7 @@
     "value": 10
    },
    "related": [
+    "behavior jumper",
     "trigger textEquals",
     "trigger inputDone",
     "trigger reward"
@@ -2562,6 +2628,72 @@
     "action floatText",
     "action shake"
    ]
+  },
+  {
+   "type": "feedback",
+   "title": "حس لحظه (همه‌ی جلوه‌ها با هم)",
+   "purpose": "A moment of play answered as one: sound, particles, shake, flash, camera punch, hit-stop and vibration together, in proportion, under the game's `meta.feedback` profile (\"responsive\" when the game has none).",
+   "about": "A moment of play answered as one: sound, particles, shake, flash, camera punch, hit-stop and vibration together, in proportion, under the game's `meta.feedback` profile (\"responsive\" when the game has none). Asked twice for the same moment on the same object within 0.1 s, it answers once.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "event",
+     "type": "'jump' | 'land' | 'dash' | 'attack' | 'hit' | 'damage' | 'collect' | 'interact' | 'destroy' | 'death' | 'victory'",
+     "required": true,
+     "values": [
+      "jump",
+      "land",
+      "dash",
+      "attack",
+      "hit",
+      "damage",
+      "collect",
+      "interact",
+      "destroy",
+      "death",
+      "victory"
+     ],
+     "label": "چه لحظه‌ای"
+    },
+    {
+     "name": "target",
+     "type": "Target",
+     "required": true,
+     "names": "a Target: \"first\", \"second\", or a Ref",
+     "label": "روی کدام شیء"
+    },
+    {
+     "name": "strength",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0.25,
+      "max": 2,
+      "step": 0.25
+     },
+     "whenAbsent": 1,
+     "label": "شدت",
+     "advanced": true
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "required": false,
+     "names": "a colour, \"#rrggbb\"",
+     "whenAbsent": "",
+     "label": "رنگ جرقه‌ها",
+     "advanced": true
+    }
+   ],
+   "example": {
+    "type": "feedback",
+    "event": "collect",
+    "target": {
+     "by": "id",
+     "id": "player"
+    }
+   },
+   "related": []
   },
   {
    "type": "setSound",
@@ -5651,6 +5783,49 @@
      "label": "حس پرش"
     },
     {
+     "name": "coyote",
+     "type": "number",
+     "required": false,
+     "about": "Seconds after walking off an edge in which a jump still works (\"coyote time\"). Absent: 0.1.",
+     "range": {
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01
+     },
+     "whenAbsent": 0.1,
+     "label": "مهلت پرش بعد از لبه",
+     "advanced": true
+    },
+    {
+     "name": "buffer",
+     "type": "number",
+     "required": false,
+     "about": "Seconds a jump press is remembered before landing, so an early press still jumps (\"jump buffer\"). Absent: 0.12.",
+     "range": {
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01
+     },
+     "whenAbsent": 0.12,
+     "label": "یادآوری فشار زودهنگام",
+     "advanced": true
+    },
+    {
+     "name": "cut",
+     "type": "number",
+     "required": false,
+     "about": "With `variable`: the share of upward speed kept when the press ends early (0.3 short hop … 0.8 barely cut). Absent: 0.45.",
+     "range": {
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05
+     },
+     "whenAbsent": 0.45,
+     "label": "کوتاه شدن پرش با ول کردن",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
      "name": "onlyIn",
      "type": "number[]",
      "required": false,
@@ -5667,6 +5842,7 @@
     "variable": true
    },
    "related": [
+    "trigger variable",
     "behavior walker",
     "behavior moves",
     "behavior steer",
@@ -5723,7 +5899,7 @@
      "name": "ease",
      "type": "number",
      "required": false,
-     "about": "Seconds to reach full speed and to stop; 0 or absent is instant.",
+     "about": "Seconds to reach full speed and to stop; 0 or absent is instant. Used when `accel`/`decel` are absent.",
      "range": {
       "min": 0,
       "max": 1,
@@ -5731,6 +5907,62 @@
      },
      "whenAbsent": 0,
      "label": "نرمی شروع و ایست",
+     "advanced": true
+    },
+    {
+     "name": "accel",
+     "type": "number",
+     "required": false,
+     "about": "Seconds from standing to full speed (overrides `ease` for starting).",
+     "range": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+     },
+     "whenAbsent": 0,
+     "label": "زمان رسیدن به سرعت کامل",
+     "advanced": true
+    },
+    {
+     "name": "decel",
+     "type": "number",
+     "required": false,
+     "about": "Seconds from full speed to a stop when no direction is held (overrides `ease` for stopping).",
+     "range": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+     },
+     "whenAbsent": 0,
+     "label": "زمان ایستادن",
+     "advanced": true
+    },
+    {
+     "name": "turn",
+     "type": "number",
+     "required": false,
+     "about": "Seconds to swing from full speed one way to full speed the other (a quick turnaround feels responsive). Absent: accel + decel.",
+     "range": {
+      "min": 0,
+      "max": 1,
+      "step": 0.01
+     },
+     "whenAbsent": 0,
+     "label": "زمان برگشتن",
+     "advanced": true
+    },
+    {
+     "name": "air",
+     "type": "number",
+     "required": false,
+     "about": "Air control: the share of the ground acceleration available while airborne, 0 (none) to 1 (as on the ground). Absent: 1.",
+     "range": {
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+     },
+     "whenAbsent": 1,
+     "label": "کنترل در هوا",
      "advanced": true
     },
     {
@@ -6041,6 +6273,84 @@
     "behavior moves",
     "behavior steer",
     "behavior followFinger"
+   ]
+  },
+  {
+   "type": "interactable",
+   "title": "قابل استفاده از نزدیک (در، اهرم، صندوق)",
+   "purpose": "Something the player can use when close (2026-12-04): a door, a lever, a chest, a sign, a person.",
+   "about": "Something the player can use when close (2026-12-04): a door, a lever, a chest, a sign, a person. When an object of the `by` group (the player) is within `distance` of it, and it is the nearest such thing, a small prompt shows above it (\"E  Open\" with a keyboard, a tappable \"Open\" on a phone). Pressing the key (E or Enter by default), tapping the prompt or tapping the object fires the `interact` trigger for it, with the player as \"second\". `once`: it can be used one time only. What it does (open, give, talk) is the rules' work, so any state change is possible.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "prompt",
+     "type": "string",
+     "required": true,
+     "about": "The word on the prompt, in the game's language: \"Open\", \"Pull\", \"Talk\".",
+     "names": "a line of text; {name} shows a value",
+     "label": "نوشته‌ی راهنما (انگلیسی)"
+    },
+    {
+     "name": "distance",
+     "type": "number",
+     "required": true,
+     "about": "How near (centre to centre, pixels) the player must be.",
+     "range": {
+      "min": 40,
+      "max": 400,
+      "step": 10
+     },
+     "label": "از چه فاصله‌ای"
+    },
+    {
+     "name": "by",
+     "type": "string",
+     "required": true,
+     "about": "The group whose objects can use it (the player).",
+     "names": "the name of a group (tag)",
+     "label": "چه کسی می‌تواند (گروه)"
+    },
+    {
+     "name": "key",
+     "type": "string",
+     "required": false,
+     "about": "The key that uses it (a KeyboardEvent code); E and Enter when left out.",
+     "values": [
+      "",
+      "KeyF",
+      "KeyX",
+      "ArrowUp",
+      "Space"
+     ],
+     "whenAbsent": "",
+     "label": "دکمه‌ی صفحه‌کلید",
+     "advanced": true
+    },
+    {
+     "name": "once",
+     "type": "boolean",
+     "required": false,
+     "about": "Usable one time only; the prompt is not shown after.",
+     "whenAbsent": false,
+     "label": "فقط یک بار",
+     "advanced": true
+    },
+    {
+     "name": "onlyIn",
+     "type": "number[]",
+     "required": false,
+     "about": "Works only while the object's own value `state` is one of these numbers; absent: always.",
+     "notInEditor": true
+    }
+   ],
+   "example": {
+    "type": "interactable",
+    "prompt": "Open",
+    "distance": 140,
+    "by": "player"
+   },
+   "related": [
+    "trigger interact"
    ]
   },
   {

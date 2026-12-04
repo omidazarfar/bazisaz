@@ -15,6 +15,9 @@ import { findIssues, sceneName } from './issues';
 import { DEFAULT_LEVEL_OPTIONS, generateLevels } from './levelgen';
 import { groupPartRules, RECIPES } from './recipes';
 import { SPRITES } from './sprites';
+import { packAnimation, packCharacter, packTrimmed } from './packs/kenney';
+import { PACK_PICTURES, searchPack, type PackEntry } from './packs/library';
+import { provenance, type AssetOrigin } from './provenance';
 import { canExportWeb, webFileName, webPage, zip } from './webExport';
 
 export interface AgentApi {
@@ -29,7 +32,13 @@ export interface AgentApi {
   library: () => {
     pictures: { id: string; name: string; category: string; width: number; height: number; animated: boolean }[];
     parts: { id: string; title: string; about: string }[];
+    /** Kenney's CC0 platformer pack, with families, search words and the states each picture pairs with. */
+    pack: Pick<PackEntry, 'id' | 'kind' | 'family' | 'words' | 'states' | 'about'>[];
   };
+  /** Where each picture and sound of a game comes from: the library, Kenney's pack, or elsewhere (restricted mode). */
+  provenance: (project: GameProject) => Promise<AssetOrigin[]>;
+  /** Pictures for what is wanted ("a gate", "danger", "pressure plate"): Kenney's pack ids, best first. */
+  searchPictures: (query: string) => string[];
   /** Stores a library picture in the project; the visual to give an object (animated, and mirrored when walking left, for characters). */
   picture: (project: GameProject, id: string) => Promise<{ project: GameProject; visual: Visual; width: number; height: number }>;
   /** Adds a ready-made part (score, hearts, pause menu, on-screen buttons, ...) to a scene, around a point. */
@@ -64,8 +73,24 @@ export const agentApi: AgentApi = {
   library: () => ({
     pictures: SPRITES.map((s) => ({ id: s.id, name: s.name, category: s.category, width: s.width, height: s.height, animated: Boolean(s.frames?.length || s.move?.length) })),
     parts: RECIPES.map((r) => ({ id: r.id, title: r.title, about: r.about })),
+    pack: PACK_PICTURES.map(({ id, kind, family, words, states, about }) => ({ id, kind, family, words, states, about })),
   }),
+  provenance: (project) => provenance(project),
+  searchPictures: (query) => searchPack(query).map((e) => e.id),
   picture: async (project, id) => {
+    const entry = PACK_PICTURES.find((e) => e.id === id);
+    if (entry) {
+      if (entry.kind === 'character') {
+        const made = await packCharacter(project, entry.sheet, entry.frames[0]);
+        return { project: made.project, visual: made.visual, width: made.width, height: made.height };
+      }
+      if (entry.kind === 'animation') {
+        const made = await packAnimation(project, entry.sheet, entry.frames, 6);
+        return { project: made.project, visual: made.visual, width: made.width, height: made.height };
+      }
+      const made = await packTrimmed(project, entry.sheet, entry.frames);
+      return { project: made.project, visual: { kind: 'image', asset: made.keys[0] }, width: made.width, height: made.height };
+    }
     const sprite = SPRITES.find((s) => s.id === id);
     if (!sprite) throw new Error(`No library picture "${id}"`);
     const made = await character(project, id);

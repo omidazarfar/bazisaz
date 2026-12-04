@@ -117,6 +117,7 @@ Then ask the agent: "With the bazisaz tools, make me a game about …". Some too
 | `change_settings` | name, screen, background, font, start scene, sound |
 | `add_/change_/remove_` `scene`, `object`, `prefab`, `value`, `rule` | the parts of a game |
 | `group_rules`, `rename_group`, `remove_group` | rule groups (folders in the editor's rules list) |
+| `set_controller` | how a player moves: a controller profile (precise, action, adventure, heavy, topdown) written into its walker, jumper and steer as plain values |
 | `library`, `use_picture`, `add_part` | library pictures and ready-made parts (score, hearts, pause menu, buttons…) |
 | `check_game`, `run_game`, `take_pictures` | what stops it from running; play it headlessly and say what happened; pictures of scenes, as images |
 | `start_playtest`, `advance_playtest`, `observe_playtest` | play and observe the same pinned game across decisions; see [playtest.md](playtest.md) |

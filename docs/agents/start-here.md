@@ -43,6 +43,21 @@ editor (Persian) and exports it to Android or the web. The games themselves are 
   coin that was touched is "second".
 - **Parts** (`add_part`) are tested pieces: score, hearts, timer, pause-menu, controls, startscreen, gameover,
   levels, key-door, dialogue, shop, boss, waves… Prefer them to building the same by hand.
+- **Movement feel is good by default.** A walker, jumper, steer or camera you add gets professional values written
+  into it (quick but not instant starts, air control, coyote time, jump buffer, short tap = short jump). Leave them
+  unless the game needs another feel; then `set_controller` (precise, action, adventure, heavy, topdown) or change
+  one value with `change_object`. Old games without these fields move exactly as before.
+- **Doors, levers, chests and signs are used where they stand**: `interactable` behavior + `interact` trigger (a
+  prompt shows when the player is near; E/Enter or a tap uses it). Never put a separate "Activate" button for them.
+  Give on-screen buttons a keyboard `key` in `tapObject` (P for pause).
+- **Pictures by intent**: `library` with `search: "gate"` (or "danger", "pressure plate", "checkpoint") finds Kenney's
+  CC0 pack, with each picture's other states (closed/open, up/pressed). Only library and pack pictures are allowed
+  (restricted mode): never draw SVG or embed outside images; `check_game` refuses them.
+- **Moments answer the player.** A new game has `meta.feedback: "responsive"`: jumps, landings, dashes, damage and
+  death get sound, particles, a little shake or hit-stop automatically. In rules, answer the other moments with ONE
+  `feedback` action (`event`: collect, interact, hit, destroy, attack, victory…) instead of stacking shake + burst +
+  sound + vibrate by hand. Change the strength game-wide with `change_settings` (minimal, subtle, responsive, arcade,
+  heavy); `reducedMotion: true` removes shake and flashes.
 
 ## When something is missing
 
