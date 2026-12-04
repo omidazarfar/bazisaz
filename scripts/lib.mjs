@@ -1,20 +1,40 @@
 // Shared helpers for the browser tests.
-import { mkdirSync } from 'node:fs';
+import { appendFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 import { launch, openPage, root, sleep, TIME_SCALE } from './browser.mjs';
 
 export { launch, openPage, root, sleep, TIME_SCALE };
+export { builtUrl } from './browser.mjs';
 export const shots = resolve(root, 'test-output');
 mkdirSync(shots, { recursive: true });
 
 let failures = 0;
+let passes = 0;
+const skipped = [];
+const failed = [];
 export function check(name, ok, detail = '') {
   console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
-  if (!ok) failures += 1;
+  if (ok) passes += 1;
+  else {
+    failures += 1;
+    failed.push(name);
+  }
 }
+/** A check that was not run here, and why (a missing tool, another platform): reported, never counted as passed. */
+export function skip(name, reason) {
+  console.log(`SKIP  ${name}  (${reason})`);
+  skipped.push(`${name}: ${reason}`);
+}
+/** The tally of this suite: executed (passed + failed) and skipped, in the log and in a GitHub job summary. */
 export function finish() {
-  console.log(failures === 0 ? '\nAll checks passed.' : `\n${failures} check(s) failed.`);
+  const suite = process.argv[1]?.split(/[\\/]/).pop() ?? 'suite';
+  const line = `${suite}: ${passes + failures} executed, ${passes} passed, ${failures} failed, ${skipped.length} skipped`;
+  console.log(failures === 0 ? `\nAll checks passed. ${line}` : `\n${failures} check(s) failed. ${line}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const lines = [`### ${failures ? '❌' : '✅'} ${line}`, ...failed.map((f) => `- FAIL ${f}`), ...skipped.map((s) => `- SKIP ${s}`), ''];
+    try { appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n'); } catch { /* the summary is a convenience */ }
+  }
   process.exit(failures === 0 ? 0 : 1);
 }
 

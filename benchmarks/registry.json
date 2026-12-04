@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "humanEvaluation": {"needle-run": {"participants": 1, "date": "2026-12-04", "weightedScore": 3, "record": "needle-run/HUMAN-EVALUATION.md"}},
+  "directions": [
+    {"id":"needle-run","name":"Needle Run","focus":["movement precision","platforming"],"status":"technical slice","project":"needle-run/project.json","procedure":"needle-run/README.md"},
+    {"id":"cinder-drop","name":"Cinder Drop","focus":["combat","feedback","risk/reward"],"status":"not implemented"},
+    {"id":"dune-relay","name":"Dune Relay","focus":["motion","camera","atmosphere"],"status":"not implemented"},
+    {"id":"pulse-gate","name":"Pulse Gate","focus":["timing","rapid retry"],"status":"not implemented"},
+    {"id":"orchard-orbit","name":"Orchard Orbit","focus":["progression","escalating pressure"],"status":"not implemented"},
+    {"id":"lantern-current","name":"Lantern Current","focus":["physics","environmental interaction"],"status":"not implemented"}
+  ]
+}

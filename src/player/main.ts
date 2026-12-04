@@ -17,6 +17,8 @@ declare global {
     __LIGHTEN__?: boolean;
     /** false keeps the design's shape, with strips beside it, on a screen of another shape (the tests use this). */
     __FILL__?: boolean;
+    /** Official laboratory only: create at frame zero without running the ticker. */
+    __BAZISAZ_MANUAL_CLOCK__?: boolean;
     __game?: Game;
     /** The game being played, so tests can hand an example to the editor. */
     __project?: GameProject;
@@ -37,6 +39,7 @@ async function main(): Promise<void> {
     // The game starts at once; ads join when (and if) they finish loading.
     let ads: Ads = { showInterstitial: () => {}, showRewarded: () => Promise.resolve(false) };
     window.__game = await Game.create(project, mount, {
+      manualClock: window.__BAZISAZ_MANUAL_CLOCK__ === true,
       // The tests turn this off: headless Chrome is slow, and they check the full look.
       lighten: window.__LIGHTEN__ !== false,
       // A phone taller or wider than the game is filled to its edges, with no strips.

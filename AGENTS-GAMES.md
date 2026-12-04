@@ -32,6 +32,22 @@ npm run build        # builds dist/ (the player) and dist-editor/ (the editor); 
 
 Run `npm run build` again after pulling new engine code. The tool drives headless Chrome (Puppeteer).
 
+**Before authoring a game**, verify that the editor and player can actually open and run:
+```sh
+node scripts/game.mjs preflight
+```
+This checks both built pages, validates a blank project in memory, and advances the player's first frame.
+It reports the exact URL and error for each page if it cannot start. A successful browser launch alone
+is not sufficient. Chrome or Chromium must be installed; set `CHROME_PATH` to its executable if needed.
+
+The CLI and MCP tools now serve the two self-contained builds on private, ephemeral loopback HTTP
+origins (`127.0.0.1`), starting and closing the listeners with the headless engine. No editor server,
+public network port, or browser-policy change is needed. The headless editor runs in standalone mode
+and does not poll the live editor's API. HTTP failures include the request method, URL, and status. To retain the legacy local-file transport
+in a compatible local environment, set `BAZISAZ_BROWSER_TRANSPORT=file` before starting the CLI or MCP.
+If the managed environment blocks loopback HTTP too, report the preflight failure; do not bypass its policy.
+`npm run test:cloud-agent` runs the transport tests and the blank-project tool smoke test.
+
 ## 2. The loop
 
 **First, the look.** A game is "classic" (drawn, bright, glossy, outlined) or "minimal" (modern and calm: dark
@@ -177,6 +193,48 @@ The triggers `every` and `eachEvery` take an amount for `seconds` too (worked ou
 `spawn.at` may be `"offscreen"` (a random spot just outside the camera's view, all around) and `spawn.limit` caps the copies
 (the oldest go). `chase.spread` keeps a crowd of chasers apart. A bar's `maxVariable` makes it full at a value.
 
+### Movement feel (authoring defaults)
+
+A walker, jumper, steer or camera added through MCP, the editor or a part gets professional values written in
+(`src/format/authoring.json`): about 4 frames to full speed, 3 to stop, 80% air control, coyote 0.1 s, jump
+buffer 0.12 s, a short tap gives roughly a third of a held jump. Editing JSON by hand does not add them: write
+them yourself or run `node scripts/game.mjs controller <file> <scene> <object id> <profile>` (`controller --list`
+explains the profiles). A field left out keeps the old runtime behavior, so old games are unchanged.
+
+### Feedback (game feel)
+
+`meta.feedback` (`minimal`, `subtle`, `responsive`, `arcade`, `heavy`; new games get `responsive`) answers the engine's
+own moments: jump, landing, dash, damage, death. For the moments only rules know, use one action:
+`{ "type": "feedback", "event": "collect", "target": "second" }` (events: jump, land, dash, attack, hit, damage,
+collect, interact, destroy, death, victory; optional `strength`, `color`). It plays the sound, particles, shake,
+flash, camera punch, hit-stop and vibration together, in proportion; the same moment on the same object is answered
+once. Leave `meta.feedback` out to compose effects yourself (old games have none and stay as they were).
+`meta.reducedMotion: true` keeps sound and particles but drops shake, punch, flash and hit-stop.
+
+### Doors, levers, chests, signs: `interactable` + `interact`
+
+Do not make the player tap a far-away "Activate" button to open a door. Give the door
+`{ "type": "interactable", "prompt": "Open", "distance": 140, "by": "player" }` and a rule
+`{ "when": { "type": "interact", "target": { "by": "id", "id": "door" } }, "then": [ ...open it... ] }`.
+Near it, a prompt shows above it ("E  Open"; "Tap  Open" on a phone); E/Enter, a tap on the prompt or on the door uses
+it; only the nearest in reach shows. `once: true` for a lever used one time; `key` for another key. The state change
+(open picture, hidden, solid or not) is the rule's: e.g. `setImage` to the open door and `hide` its blocking part.
+On-screen buttons get keyboard keys with `tapObject`'s `key` ("KeyP", "Escape"), so desktop players need no mouse.
+
+### Pictures: Kenney's pack, found by what you want; restricted authoring
+
+`library` (MCP, with `search`) or `node scripts/game.mjs library pictures --search "a gate"` lists Kenney's CC0
+platformer pack by intent: "gate", "danger", "pressure plate", "checkpoint", "bounce", "enemy". Each picture says its
+family and its other states (`kenney:door_closed` → `open=kenney:door_open`; switches up/pressed; levers
+left/middle/right; key ↔ lock of a colour). Store each state you need with `use_picture`, and swap with `setImage` in
+the rule that changes it. Doors are two tiles: put `…_top` above the door. One pack keeps a game visually coherent:
+prefer it to mixing styles.
+
+Restricted mode (the default for agents): every picture and sound must come from the library or the pack.
+`check_game` (MCP) and `game.mjs check --restricted` name any other asset (an SVG you drew, a picture from the web,
+an edited library picture) and refuse. Draw anything missing with shape visuals (rect, ellipse, text) and
+`report_missing`. A person using the editor can still import their own pictures; only the agent workflow is limited.
+
 ## 4. Coordinates and the screen
 
 - Units are design pixels; the origin is the top left; **y grows downward**.
@@ -250,3 +308,11 @@ Useful parts: `score`, `best`, `hearts`, `timer`, `pause-menu`, `controls` (left
 The owner then, in the editor (`npm start`, http://localhost:5180): **باز کردن فایل** (open file) → the
 file; **امتحان کن** (try it); **امتحان روی گوشی** (play it on a phone on the same Wi-Fi); **خروجی
 اندروید** (the Android app).
+
+## Play the same session across decisions
+
+Use `node scripts/game.mjs playtest <game.json> --out <evidence-folder>` for a persistent JSON-lines process.
+With MCP, use `start_playtest`, `observe_playtest`, `advance_playtest`, then observe/decide again with the same id.
+Read [the playtest contract](docs/agents/playtest.md) (`read_guide` topic `playtest`) before using it.
+Use genuine inputs from the normal start through failure/retry/completion; isolated `run` overrides do not prove this.
+Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.

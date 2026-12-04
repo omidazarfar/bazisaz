@@ -988,7 +988,31 @@ look:
 
 ## Current state (keep this up to date)
 
-- **NEXT (for Codex, from 2026-12-01; Claude is out of weekly limit until Friday).** Goal: make the tools AI
+- **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
+  PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
+  Done: A (PR #2 corrections), B (controller fields + authoring defaults + profiles, `set_controller`), C
+  (`meta.feedback` + `feedback` action + reduced motion), D (`interactable`/`interact`, `tapObject.key`), E (Kenney
+  pack in library with intent search and states; restricted provenance check), F (quality notes with confidence),
+  G (level-design guide, recipe guidance fields), H (improved Needle Run demo, generic publication in
+  bazisaz-playtests on its own `claude/friendly-rubin-qnwfip` branch). Old games: unchanged behavior (fields are
+  optional; defaults are written at authoring time). Nothing merged; PR #1 left open for the owner to close.
+- **2026-12-04 approved implementation: Phase 0 / Phase 1A, awaiting owner review.** Dedicated branch
+  `feat/agent-playtest-phase-1a`, based on refreshed main `ce340a3` plus only the two reviewed cloud transport
+  commits (cherry-picks `cc936c4`, `1d7e881`). PR #1 also contains an unrelated Paper Alibi export; excluded.
+  Shared persistent MCP/JSON-lines CLI lab uses authoritative Game with an explicit optional manual clock,
+  normal keyboard/pointer handlers, pinned project/build hashes, bounded aligned observations, recordings,
+  restart/debug/pause/cancellation/cleanup, and isolated storage per run. Eight new MCP tools, guide topic/resource `playtest`.
+  Original data-only built-in-art Needle Run benchmark and six-direction registry; official standalone export
+  and actual continuous failure/retry/completion evidence generated under ignored test-output. No public game
+  publication, no merge, no human feedback claimed. See benchmarks/README.md and docs/agents/playtest.md.
+  Code validation revision: `4bdf0f5`; draft PR #2: https://github.com/omidazarfar/bazisaz/pull/2.
+  Build and final local suites pass; initial full npm test had four editor timeouts, whose unchanged sections
+  passed all 15 isolated checks at TIME_SCALE=3. Full CI: PASS at `4bdf0f5` (Actions run 47314711838: build + 14 suites; full editor 371/0). Raw initial failures retained.
+  Exact results: benchmarks/needle-run/RESULTS.md; private review ZIP includes official HTML/JSON, 11 final
+  correlated images, records/inputs, logs and source patch. Cloud download is temporary; source persists here.
+  The older task lists below are historical context, not authorization to continue beyond this milestone.
+
+- **HISTORICAL NEXT (for Codex, from 2026-12-01; Claude is out of weekly limit until Friday).** Goal: make the tools AI
   agents use (server/mcp.mjs, server/gametools.mjs, the guides/recipes they read, and the engine blocks they need)
   good enough that a fresh agent makes a deep game alone. The test is the exam in docs/agents/EXAM.md: a fresh agent,
   only `./mcp`, a creative request; it reports what it lacked (latest: exam/n2/games/MISSING.md, summary below).
@@ -1148,6 +1172,16 @@ look:
 
 ## Next steps (agreed or likely)
 
+- Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
+  project in the editor) next to the original and say what still feels wrong; decide on PR #1 closure and on
+  merging the Good-by-default draft PR; optionally switch Pages to GitHub Actions (proposal in that repo's README).
+- Then: the independent experiment by a SEPARATE agent (not the builder), a kenney panel in the editor's Library,
+  minimal-style readability, declared inputs in meta, more recipes rewritten with experience/why/mistakes.
+- Stop after Phase 0 / Phase 1A validation and draft PR; owner reviews before merge or next milestone.
+- Owner: short human playtest in benchmarks/needle-run/README.md, then tune from actual friction.
+- Keep audit contact inconsistency and blocked pathfinding goal tracked; no semantic fixes in this milestone.
+- No seeded replay/full snapshot, multi-touch/video, framework, new art packs or engine rewrite yet.
+
 ### FIRST issue resolved (2026-11-20)
 
 The original placement helper only separated object centres by 40 pixels.
@@ -1297,6 +1331,41 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-04 (later) — Claude (milestone "Good by default", increments A–I)
+- Asked: make agent-made games good by default (controller, feel, assets, interaction, diagnostics, guidance,
+  demos, publication) without breaking old games; draft PRs; no merges; do not run the independent experiment.
+- Commits on `claude/friendly-rubin-qnwfip`: 614cf6f (A), e9ba0c5 (B–E), 031a9a4 (F+H), f4781cc (export-game),
+  then guidance/handoff. New tests: authoring.smoke (20), interaction.smoke (7), assets.smoke (16),
+  demos.smoke (10); mcp.smoke 78. Pre-existing timing flakes seen again and not caused here: smoke "floating
+  words"/"day and night", art "entrances: a pop…", editor "applied particles survive reopening" (passes on rerun).
+- bazisaz-playtests branch `claude/friendly-rubin-qnwfip`: publish-game.yml (generic), games.json + index.mjs,
+  needle-run-improved export (verified locally). github.io not reachable from the cloud session: unverified.
+- Found and fixed after the first CI run: (1) a regression of mine in `damage.ts` (the feedback call split the
+  died/invincible if-else, so a hit never started the "cannot be hurt" time; caught by smoke "a second hit while
+  it cannot be hurt again", now passes, health 2) — commit 4ea6264; (2) demos.smoke compared drawn PNG bytes,
+  which CI's Chrome encodes differently: pictures now compared by size, everything else exactly — 4426b95.
+
+### 2026-12-04 — Codex (Phase 0 / Phase 1A implementation)
+- User approved focused implementation after the audit. Refetched main/cloud/PR #1; reused two transport
+  prerequisites only, adapted legacy exact built-file test navigation to isolated loopback HTTP.
+- Added shared PlaytestLab, optional manual clock in Game/player, JSON-lines CLI, eight MCP tools,
+  bounded matching screenshot/state observations, input/build recording and interruption cleanup.
+- Added original Needle Run, six-direction registry, technical/human procedures, official export verification,
+  MCP acceptance/re-execution script and focused fixtures; updated English agent docs and Persian guide.
+- Build and transport/preflight pass; final lab 35, MCP 74, CLI 18, web 12, server 33, learning 30 PASS.
+  Initial npm test: 997 PASS/4 editor FAIL; unchanged memory/start/2048 isolated rerun: 15 PASS. Do not call
+  that initial invocation green. Full source CI: PASS at `4bdf0f5` (Actions run 47314711838: build + 14 suites; full editor 371/0). Logs preserved; see RESULTS.md.
+- MCP normal-input acceptance and fresh re-execution complete at frame 328, failures=1, no runtime errors; CLI
+  re-execution also completes. Actual official standalone bytes visited with external HTTP blocked and normal
+  Play control; export ZIP CRC, hashes and download response verified. Earlier CLI exploration is retained
+  separately; fixtures are not counted as victories. Authoring/test times and builds are recorded.
+- Fixed a schema-test false alarm for the fixed keyboard enum and an old random Star Catch loss assertion
+  using a separate fixed-spawner test COPY; original example and gameplay semantics unchanged.
+- Final Markdown-only report/handoff commit skips duplicate CI; no implementation changed after successful
+  complete CI at `4bdf0f5`.
+- Updated guides/discovery, human procedure and final results; branch pushed, draft PR #2 open. Stop for review.
+- No main merge or public playable-game publication. Human enjoyment, phone feel and direct-programming comparison untested.
 
 ### 2026-12-01 (midday) — Claude, a cinematic takedown and ninja tools (grass, smoke, knock)
 

@@ -388,3 +388,11 @@ Turned walls for the simple `body` behavior (a solid turned by `rotation`
 still stops it as an unturned box; real physics has no such limit), changing
 a joint's motor during play, lists in variables, an AI helper, in-app
 purchases, user accounts and hosting.
+
+### Phase 0 / Phase 1A implementation for review (2026-12-04)
+
+Persistent official MCP/CLI playtesting now pins a project at frame zero and supports ordered normal inputs,
+observation and decisions in the same authoritative runtime session. See [the playtest contract](docs/agents/playtest.md),
+[benchmark baselines](benchmarks/README.md), and [Needle Run](benchmarks/needle-run/README.md).
+This draft milestone demonstrates failure, ordinary retry and completion; human enjoyment, phone feel and the
+claim of better games than direct programming remain unverified. No approval to merge or publish is implied.

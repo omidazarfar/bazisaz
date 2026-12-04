@@ -10,6 +10,7 @@ const read = (name) => readFileSync(resolve(root, 'docs/agents', name), 'utf8').
 
 export const startHere = () => read('start-here.md');
 export const qualityBar = () => read('quality-bar.md');
+export const levelDesign = () => read('level-design.md');
 export const recipeBook = () => JSON.parse(read('recipes.json'));
 
 /** A tool call of a recipe with its pictures filled in: `pictures` maps a picture id to what use_picture gave. */
@@ -34,8 +35,13 @@ export function recipeMarkdown(r) {
     '',
     `*Learned from:* ${r.learnedFrom}`,
     '',
+    ...(r.experience ? [`**What the player should feel:** ${r.experience}`, ''] : []),
+    ...(r.why ? [`**Why it works:** ${r.why}`, ''] : []),
     ...r.how.map((h) => `- ${h}`),
     '',
+    ...(r.customize?.length ? ['**Make it your own:**', '', ...r.customize.map((h) => `- ${h}`), ''] : []),
+    ...(r.mistakes?.length ? ['**Common mistakes:**', '', ...r.mistakes.map((h) => `- ${h}`), ''] : []),
+    ...(r.playtest ? [`**Playtest it:** ${r.playtest}`, ''] : []),
     'With the tools, on a blank game (`create_game` from "blank"), in this order:',
     '',
     '```',
@@ -74,10 +80,12 @@ export function recipeIndex(book = recipeBook()) {
 export function guide(topic) {
   const book = recipeBook();
   if (!topic || topic === 'start') return startHere();
+  if (topic === 'playtest') return read('playtest.md');
   if (topic === 'quality') return qualityBar();
+  if (topic === 'level-design') return levelDesign();
   if (topic === 'recipes') return recipeIndex(book);
   const recipe = book.recipes.find((r) => r.id === topic);
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'quality', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'quality', 'level-design', 'playtest', 'recipes', ...recipeBook().recipes.map((r) => r.id)];

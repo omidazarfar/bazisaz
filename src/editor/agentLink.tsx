@@ -10,6 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { GameProject } from '../format/types';
 import { stepLabel, type EditorState } from './state';
+import { isStandaloneEditor } from './serverMode';
 
 export const AGENT_PREFIX = 'هوش مصنوعی: ';
 
@@ -97,9 +98,9 @@ export function useAgentLink(state: EditorState, apply: (project: GameProject, l
     return { ok: true, label: label.slice(AGENT_PREFIX.length), project: back };
   }, []);
 
-  // Asks the local server for the agent's next request, again and again. Not when the editor is a file.
+  // Asks the live server for the agent's next request. Not in a standalone editor (file or headless HTTP).
   useEffect(() => {
-    if (location.protocol === 'file:') return;
+    if (isStandaloneEditor()) return;
     let stopped = false;
     const control = new AbortController();
     const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));

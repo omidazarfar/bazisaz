@@ -1,0 +1,146 @@
+# Persistent playtesting — contract bazisaz-playtest/1
+
+Use this loop to assess actual play: start → observe → advance with normal inputs → observe → decide again.
+The CLI and MCP share `PlaytestLab` and the existing authoritative `Game`; there is no second simulator.
+Use `run_game` for independent quick probes and `take_pictures` for scene surveys. Their `values`/`move` overrides
+are isolated fixtures, not proof of a real playthrough. Persistent playtests accept no such overrides.
+
+## MCP
+
+Open a game with `open_game` or `open_editor`, then:
+
+```json
+{"name":"start_playtest","arguments":{}}
+{"name":"observe_playtest","arguments":{"session":"<returned id>","entityIds":["runner"]}}
+{"name":"advance_playtest","arguments":{"session":"<returned id>","frames":25,"inputs":[{"frame":24,"type":"tap","x":480,"y":385}]}}
+```
+
+Continue with that same session id. `start_playtest` pins a deep copy of the validated project; later authoring edits
+cannot change it. One live lab per Engine/server. The start response identifies the project SHA-256; the recording
+also contains built player/editor SHA-256 and git HEAD. Built bytes identify local modifications even before commit.
+
+| Tool | Arguments beyond `session` | Result |
+|---|---|---|
+| `start_playtest` | none; uses open project, no session argument | frame-zero session, snapshot and recording paths |
+| `advance_playtest` | `frames` OR `seconds`, optional `inputs` | compact current frame, scene/time, held keys, errors |
+| `observe_playtest` | optional `entityIds`, `variables`, `limit` | bounded state, matching PNG image, saved paths |
+| `control_playtest` | `paused` and/or `step` | debugger freeze/resume or explicit one-frame step |
+| `restart_playtest` | none | same session, new run, fresh storage, frame zero |
+| `playtest_recording` | none | initialization, builds, exact normalized inputs, observations, saved path |
+| `close_playtest` | none | release keys/pointer, close idle player, retain last record |
+| `cancel_playtest` | optional session | interrupt running work, release/close, retain last acknowledged frame |
+
+`cancel_playtest` bypasses the MCP authoring queue. Other operations are serialized. On idle timeout (10 minutes)
+or orderly server shutdown the active lab is cancelled and its final record saved. Only the most recent closed
+session remains queryable in memory; saved records remain on disk. A hard process kill cannot guarantee a final save.
+Each run has an isolated browser context, so other legacy probes or editor pages cannot clear its storage.
+Restart/close/cancel also dispose that context. MCP writes `.snapshot`, `.playtest`, and `.png` files inside its configured games folder, under the existing path
+and symlink restrictions. Snapshot files contain editable project JSON; copy to a `.json` name to open normally.
+These are additional game artifacts; no new declarative blocks were added to the block catalogue.
+`read_guide` topic `playtest` exposes this document; tool discovery returns all eight schemas.
+
+## Start options: phone layout, slower devices, adaptive graphics
+
+`start_playtest` (CLI: `--layout`, `--fps`, `--adaptive-graphics`) takes:
+
+- `layout`: `design` (default, the game's own shape), `phone-landscape` (844×390) or `phone-portrait` (390×844). Phone
+  layouts fill the screen edge to edge exactly as an exported game does, so the visible area (`view` in each observation)
+  can be wider or taller than the design, and fixed controls sit where a phone player sees them. Taps are in view pixels.
+- `fps`: 60 (default), 30, 20 or 15. Each lab frame then advances the runtime by that frame time. Below 30 fps the runtime
+  slows the game down rather than skipping ahead (`MAX_FRAME`), as it does on a slow device; `labSeconds` counts
+  wall-equivalent time. Use 20 to see what a weak phone player sees.
+- `adaptiveGraphics`: `true` lets the player drop costly effects after 3 s below 28 fps, as exports do; observations
+  report `graphicsLightened`.
+
+Each observation also has `feedback`: the game's profile (`meta.feedback`, or null), whether reduced motion is on, and
+the last eight moments answered (`recent`: event, scene time, object id, shake px, hit-stop s). Use it to confirm a
+coin, a hit or a door really answered the player, and that nothing was answered twice.
+
+`observe_playtest` refuses `entityIds` that are not objects or prefabs of the current scene, and unknown `variables`,
+listing what exists (with a "did you mean"), instead of silently returning nothing. An id that is defined but has no
+copy alive at that moment (not spawned yet, destroyed) is listed in `absent`.
+
+## CLI: one process, multiple decisions
+
+```sh
+node scripts/game.mjs playtest benchmarks/needle-run/project.json --out test-output/my-playtest
+```
+
+It prints a JSON start response and then accepts one JSON object per stdin line. Keep stdin/process open between
+decisions; each stdout line is an acknowledgement. Arguments match the MCP operations without `session`:
+
+```json
+{"operation":"observe","entityIds":["runner"]}
+{"operation":"advance","frames":25,"inputs":[{"frame":24,"type":"tap","x":480,"y":385}]}
+{"operation":"observe","entityIds":["runner"]}
+{"operation":"advance","frames":50,"inputs":[{"frame":25,"type":"hold","code":"ArrowRight","frames":50}]}
+{"operation":"recording"}
+{"operation":"close"}
+```
+
+The CLI saves `project.json`, `recording.json` after each successful operation, and each observed PNG with its
+run/frame/observation number. Errors are explicit `{ok:false,error}` lines; they do not imply success. EOF,
+SIGINT/SIGTERM and orderly close release resources. CLI requests are sequential: a `cancel` line is processed
+between advances; use SIGINT/SIGTERM for an in-flight CLI interruption. MCP supports concurrent cancellation.
+
+## Time and inputs
+
+Frame **0** is the initialized and rendered start scene, before the first simulation advance. Normal runtime scene-entry tap grace (0.35 seconds) still applies: an immediate frame-zero tap can be ignored.
+Advance past that grace before a title tap (Needle Run taps at frame24); keyboard state can be delivered at frame0.
+There is no automatic
+ticker in this lab; waiting for a tool/model/screenshot does not move gameplay. Normal exports keep their automatic
+ticker. Lab advancement uses the runtime at 60 Hz. `frames:0` may enqueue inputs without advancing them.
+`seconds` rounds up to whole frames (`ceil(seconds*60)`); prefer frames when exact boundaries matter.
+
+- An event at frame N is delivered **before** advancing N → N+1. Frame N must be at least the current lab frame.
+  Same-frame events follow array order, then call order. A whole invalid input batch is rejected before enqueueing.
+- `keyDown`/`keyUp` take `code`. A key remains held across calls until `keyUp`, restart, close or cancellation.
+  For a one-frame key press, use `hold` with `frames:1`. Repeated keyDown sends `repeat:true`; hold is a convenience expanded into exact down/up records.
+  A hold of 10 frames at 30 releases at 40, when frame 40 is actually advanced; observing frame 40 does not release it.
+- Supported codes: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyX, ShiftLeft, ShiftRight, KeyW, KeyS.
+  These use normal runtime keyboard handlers, including the game's configured controller behavior.
+- `tap` takes finite `x,y` in the project's design-screen pixels, origin top-left. It is not a world coordinate.
+  The service maps through the actual canvas rectangle; the runtime handles camera and fixed UI. It dispatches
+  ordinary pointerdown/up for a single primary touch (pointerId 1) before advancing. There is no held touch,
+  swipe/drag, multi-touch or pointer-duration contract yet. New input types can extend this versioned event envelope.
+
+Lab seconds = acknowledged frame / 60 within the current run. Scene time is the runtime's simulation clock:
+it resets on normal scene changes, stops for gameplay pause/hit stop, and scales under slow motion/debug speed.
+Real elapsed seconds measure wall time since lab creation, including initialization and decisions. Input gesture/
+dialogue timing uses the lab's unscaled manual clock; CPU profiling still uses real performance timings.
+The runtime's existing UI/unscaled clock continues through game pause, so a normal pause menu accepts Resume taps.
+Hit stop preserves the runtime's early-return behavior: input events are delivered and the lab input clock advances,
+but queued gameplay/UI consumption may wait until the hit stop expires. Debug freeze is different: advance is refused and queues no inputs;
+`control` with `step:true` explicitly advances one frozen frame and processes due inputs. Resume with `paused:false`.
+Lab restart is fresh initialization; use the game's own Retry button to demonstrate ordinary retry in one continuous run.
+
+## Observation and records
+
+`observe` renders the current canvas, reads state and captures that canvas while the ticker remains stopped.
+PNG SHA-256, frame, run, observation index and session correlate image and state. Scene, scene time, game/debug
+pause, camera, selected variables, entity position/velocity/health/ground contacts, recent fired rules and existing
+profile counters help diagnose failure. Runtime instance IDs distinguish copies of a prefab; pair them with the
+session and run (a fresh restart can reuse IDs). Filters name **definition** ids. Players come first by default.
+Profiles measure runtime CPU work in this browser, not device input latency or a general performance guarantee.
+
+Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;
+16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
+text (dialogue at most 320 characters, with original length). Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
+Future scheduled inputs remain in the record with `dispatched:false` until acknowledged. Closing releases held keys
+without simulating another gameplay frame. In-flight cancellation may interrupt part of a 30-frame browser chunk:
+`interruptedChunk` marks that interval as unknown; the final frame is the last fully acknowledged one. Do not treat
+such a cancelled recording as an exact replay trace beyond that frame.
+
+Ordinary input re-execution: start/restart the pinned project, feed that run's normalized events at their original
+frames and advance to its last frame, taking new observations to compare. `npm run benchmark:needle-scripted` (a fixed-input scripted regression) performs
+this for Needle Run and checks the expected normal outcome. Randomness is native and uncontrolled; no seeded,
+bit-identical or deterministic replay claim, snapshot restoration, or simulation rollback is provided.
+
+See `benchmarks/README.md` for the six quality directions and `benchmarks/needle-run/README.md` for the benchmark,
+scripted-regression evidence, human procedure and current limits.
+
+Build discipline: keep the server code and built HTML unchanged during a lab session and its re-execution.
+Build hashes are recorded at start; the lab does not archive runtime binaries. To change the engine, close the
+server, rebuild, and start a new tool process/session. Rebuilding files under a running server is unsupported.
+When re-submitting normalized input records, copy only `frame`, `type`, `code` (keys), and `x/y` (taps); omit
+record metadata (`sequence`, `run`, `dispatched`). The scripted regression demonstrates this ordinary re-execution.

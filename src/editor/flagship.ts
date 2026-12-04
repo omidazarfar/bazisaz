@@ -25,7 +25,7 @@ import arrowDown from './packs/kenney-ui/yellow_arrow_basic_s.png?url';
  * the sounds and the music. Only the flagship (Sky Quest) uses this; the other genre games keep the library's look.
  */
 
-const UI = { playRound, yellowRound, greyRound, yellowWide, greenWide, greyPanel, star, starEmpty, track, knob, iconPlay, iconRepeat, arrowLeft, arrowRight, arrowUp, arrowDown };
+export const UI = { playRound, yellowRound, greyRound, yellowWide, greenWide, greyPanel, star, starEmpty, track, knob, iconPlay, iconRepeat, arrowLeft, arrowRight, arrowUp, arrowDown };
 type UiName = keyof typeof UI;
 
 /** The UI Pack's pictures, put into the project once each, under keys of their own. */

@@ -4,15 +4,15 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 31 triggers, 82 actions, 33 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 32 triggers, 83 actions, 34 behaviors, 9 visuals, 7 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
-- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone)
+- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone)
 - [Conditions](#conditions)
-- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
-- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
+- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
+- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
 
@@ -51,6 +51,8 @@ The game's name, screen shape (portrait or landscape), design size, background c
 | `fontFamily` | `string` | yes |  |  |
 | `transition` | `'fade' \| 'none'` |  | How one scene gives way to the next: a quick fade through black (the default) or an instant cut. One of: `fade`, `none`. |  |
 | `style` | `'classic' \| 'minimal'` |  | The look of the library's pictures in this game (2026-11-30): "classic" (the default: drawn, glossy, outlined) or "minimal" (dark silhouettes lit at the rim, things to collect as lights, see-through buttons). Changed for a whole game at once by the editor's style switch, which draws its pictures again. One of: `classic`, `minimal`. |  |
+| `feedback` | `'minimal' \| 'subtle' \| 'responsive' \| 'arcade' \| 'heavy'` |  | How strongly the game answers what happens (2026-12-04): its own moments (jump, landing, dash, damage, death) automatically, and the `feedback` action's moments from rules. "minimal", "subtle", "responsive", "arcade" or "heavy". Left out (every game made before): no automatic answers, exactly as before; a game made now gets "responsive". For full control leave it out and use the effect blocks (shake, burst, flash...) yourself. One of: `minimal`, `subtle`, `responsive`, `arcade`, `heavy`. |  |
+| `reducedMotion` | `boolean` |  | Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback. |  |
 
 ### Scene
 
@@ -289,13 +291,14 @@ Related: [tapObject](#trigger-tapobject), [swipe](#trigger-swipe), [holding](#tr
 ### tapObject
 <a id="trigger-tapobject"></a>
 
-**Fires each time the player taps an object of `target`, like a button.** That object is "first".
+**Fires each time the player taps an object of `target`, like a button.** That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that key does the same, so an on-screen button also works from a keyboard.
 
 In the editor: «روی یک شیء زده می‌شود» (group «لمس صفحه و دسته‌ی بازی»).
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `target` | `Ref` | yes | Is one object or a group: {"by":"id","id":…} or {"by":"tag","tag":…}. | کدام شیء |
+| `key` | `string` |  | One of: ``, `Escape`, `KeyP`, `Enter`, `Space`, `KeyE`, `KeyR`, `KeyM`, `Digit1`, `Digit2`, `Digit3`. When absent: `""`. | دکمه‌ی صفحه‌کلید هم همین کار را بکند |
 
 Example:
 
@@ -421,6 +424,25 @@ Example:
 ```
 
 Related: [swap](#action-swap), [touch](#trigger-touch), [land](#trigger-land), [offscreen](#trigger-offscreen), [noneLeft](#trigger-noneleft), [dead](#trigger-dead).
+
+### interact
+<a id="trigger-interact"></a>
+
+**Fires when the player uses an object with the `interactable` behavior (its key, its prompt, or a tap on it).**
+
+In the editor: «از چیزی استفاده می‌شود (در، اهرم، صندوق)» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `target` | `Ref` | yes | Is one object or a group: {"by":"id","id":…} or {"by":"tag","tag":…}. | کدام شیء |
+
+Example:
+
+```json
+{"type":"interact","target":{"by":"id","id":"player"}}
+```
+
+Related: [interactable](#behavior-interactable).
 
 ### land
 <a id="trigger-land"></a>
@@ -733,7 +755,7 @@ Example:
 {"type":"variable","name":"score","op":">=","value":10}
 ```
 
-Related: [textEquals](#trigger-textequals), [inputDone](#trigger-inputdone), [reward](#trigger-reward).
+Related: [jumper](#behavior-jumper), [textEquals](#trigger-textequals), [inputDone](#trigger-inputdone), [reward](#trigger-reward).
 
 ### textEquals
 <a id="trigger-textequals"></a>
@@ -1149,6 +1171,27 @@ Example:
 ```
 
 Related: [playSound](#action-playsound), [playMusic](#action-playmusic), [effect](#action-effect), [burst](#action-burst), [floatText](#action-floattext), [shake](#action-shake).
+
+### feedback
+<a id="action-feedback"></a>
+
+**A moment of play answered as one: sound, particles, shake, flash, camera punch, hit-stop and vibration together, in proportion, under the game's `meta.feedback` profile ("responsive" when the game has none).** Asked twice for the same moment on the same object within 0.1 s, it answers once.
+
+In the editor: «حس لحظه (همه‌ی جلوه‌ها با هم)» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `event` | `'jump' \| 'land' \| 'dash' \| 'attack' \| 'hit' \| 'damage' \| 'collect' \| 'interact' \| 'destroy' \| 'death' \| 'victory'` | yes | One of: `jump`, `land`, `dash`, `attack`, `hit`, `damage`, `collect`, `interact`, `destroy`, `death`, `victory`. | چه لحظه‌ای |
+| `target` | `Target` | yes | Is a Target: "first", "second", or a Ref. | روی کدام شیء |
+| `strength` | `number` |  | Editor range 0.25 to 2, step 0.25. When absent: `1`. | شدت |
+| `color` | `string` |  | Is a colour, "#rrggbb". When absent: `""`. | رنگ جرقه‌ها |
+
+Example:
+
+```json
+{"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}
+```
+
 
 ### setSound
 <a id="action-setsound"></a>
@@ -2607,6 +2650,9 @@ In the editor: «پرش» (group «کنترل با انگشت»).
 | `buttonTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی پرش |
 | `variable` | `boolean` |  | Letting go early cuts the jump short, so a quick touch is a hop and a held one a full jump. When absent: `false`. Only used with some values of the other fields. | با نگه داشتن، بلندتر بپرد |
 | `feel` | `'classic' \| 'pro'` |  | How the jump's arc feels (2026-11-30). "classic" (or left out): one pull all the way. "pro", as in the best platform games: it hangs for a moment at the top (half the pull near the peak), falls faster than it rose, and never falls faster than a top speed; a jump is easier to aim and feels lighter and surer. One of: `classic`, `pro`. When absent: `"classic"`. | حس پرش |
+| `coyote` | `number` |  | Seconds after walking off an edge in which a jump still works ("coyote time"). Absent: 0.1. Editor range 0 to 0.3, step 0.01. When absent: `0.1`. | مهلت پرش بعد از لبه |
+| `buffer` | `number` |  | Seconds a jump press is remembered before landing, so an early press still jumps ("jump buffer"). Absent: 0.12. Editor range 0 to 0.3, step 0.01. When absent: `0.12`. | یادآوری فشار زودهنگام |
+| `cut` | `number` |  | With `variable`: the share of upward speed kept when the press ends early (0.3 short hop … 0.8 barely cut). Absent: 0.45. Editor range 0.2 to 1, step 0.05. When absent: `0.45`. Only used with some values of the other fields. | کوتاه شدن پرش با ول کردن |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -2615,7 +2661,7 @@ Example:
 {"type":"jumper","jumpSpeed":1100,"maxJumps":2,"on":"tap","buttonTag":"","variable":true}
 ```
 
-Related: [walker](#behavior-walker), [moves](#behavior-moves), [steer](#behavior-steer), [followFinger](#behavior-followfinger), [draggable](#behavior-draggable).
+Related: [variable](#trigger-variable), [walker](#behavior-walker), [moves](#behavior-moves), [steer](#behavior-steer), [followFinger](#behavior-followfinger), [draggable](#behavior-draggable).
 
 ### walker
 <a id="behavior-walker"></a>
@@ -2630,7 +2676,11 @@ In the editor: «حرکت چپ و راست» (group «کنترل با انگشت
 | `control` | `'halves' \| 'buttons' \| 'auto'` | yes | halves: hold the left or right half of the screen. buttons: hold objects of the two groups. auto: always moves right. One of: `halves`, `buttons`, `auto`. | چطور کنترل شود |
 | `leftTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی چپ |
 | `rightTag` | `string` | yes | Is the name of a group (tag). Only used with some values of the other fields. | گروه دکمه‌ی راست |
-| `ease` | `number` |  | Seconds to reach full speed and to stop; 0 or absent is instant. Editor range 0 to 1, step 0.05. When absent: `0`. | نرمی شروع و ایست |
+| `ease` | `number` |  | Seconds to reach full speed and to stop; 0 or absent is instant. Used when `accel`/`decel` are absent. Editor range 0 to 1, step 0.05. When absent: `0`. | نرمی شروع و ایست |
+| `accel` | `number` |  | Seconds from standing to full speed (overrides `ease` for starting). Editor range 0 to 1, step 0.01. When absent: `0`. | زمان رسیدن به سرعت کامل |
+| `decel` | `number` |  | Seconds from full speed to a stop when no direction is held (overrides `ease` for stopping). Editor range 0 to 1, step 0.01. When absent: `0`. | زمان ایستادن |
+| `turn` | `number` |  | Seconds to swing from full speed one way to full speed the other (a quick turnaround feels responsive). Absent: accel + decel. Editor range 0 to 1, step 0.01. When absent: `0`. | زمان برگشتن |
+| `air` | `number` |  | Air control: the share of the ground acceleration available while airborne, 0 (none) to 1 (as on the ground). Absent: 1. Editor range 0 to 1, step 0.05. When absent: `1`. | کنترل در هوا |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -2735,6 +2785,30 @@ Example:
 ```
 
 Related: [jumper](#behavior-jumper), [walker](#behavior-walker), [moves](#behavior-moves), [steer](#behavior-steer), [followFinger](#behavior-followfinger).
+
+### interactable
+<a id="behavior-interactable"></a>
+
+**Something the player can use when close (2026-12-04): a door, a lever, a chest, a sign, a person.** When an object of the `by` group (the player) is within `distance` of it, and it is the nearest such thing, a small prompt shows above it ("E  Open" with a keyboard, a tappable "Open" on a phone). Pressing the key (E or Enter by default), tapping the prompt or tapping the object fires the `interact` trigger for it, with the player as "second". `once`: it can be used one time only. What it does (open, give, talk) is the rules' work, so any state change is possible.
+
+In the editor: «قابل استفاده از نزدیک (در، اهرم، صندوق)» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `prompt` | `string` | yes | The word on the prompt, in the game's language: "Open", "Pull", "Talk". Is a line of text; {name} shows a value. | نوشته‌ی راهنما (انگلیسی) |
+| `distance` | `number` | yes | How near (centre to centre, pixels) the player must be. Editor range 40 to 400, step 10. | از چه فاصله‌ای |
+| `by` | `string` | yes | The group whose objects can use it (the player). Is the name of a group (tag). | چه کسی می‌تواند (گروه) |
+| `key` | `string` |  | The key that uses it (a KeyboardEvent code); E and Enter when left out. One of: ``, `KeyF`, `KeyX`, `ArrowUp`, `Space`. When absent: `""`. | دکمه‌ی صفحه‌کلید |
+| `once` | `boolean` |  | Usable one time only; the prompt is not shown after. When absent: `false`. | فقط یک بار |
+| `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
+
+Example:
+
+```json
+{"type":"interactable","prompt":"Open","distance":140,"by":"player"}
+```
+
+Related: [interact](#trigger-interact).
 
 ### mover
 <a id="behavior-mover"></a>

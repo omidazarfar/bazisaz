@@ -1,7 +1,7 @@
 // The agents' toolkit (scripts/game.mjs, AGENTS-GAMES.md) still works: every command on the example game
 // and on fresh copies. Needs the built player and editor (npm run build).
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { check, finish, root, shots } from './lib.mjs';
 
@@ -13,12 +13,26 @@ const game = (...args) => {
   return { ok: r.status === 0, out: `${r.stdout}${r.stderr}` };
 };
 const json = (file) => JSON.parse(readFileSync(resolve(work, file), 'utf8'));
+// The cloud compatibility regression uses only a new blank game, before the existing agent checks.
+const transportTests = spawnSync(process.execPath, ['--test', resolve(root, 'scripts/built-pages.test.mjs')], { cwd: root, encoding: 'utf8', timeout: 60000 });
+check('built page HTTP transport and legacy file URLs', transportTests.status === 0, (transportTests.stdout ?? '') + (transportTests.stderr ?? ''));
+const cloudSmoke = spawnSync(process.execPath, [resolve(root, 'scripts/cloud-agent.smoke.mjs')], { cwd: root, encoding: 'utf8', timeout: 1200000, env: process.env });
+check('blank project preflight, style, check, run, shots and help', cloudSmoke.status === 0, (cloudSmoke.stdout ?? '') + (cloudSmoke.stderr ?? ''));
 copyFileSync(resolve(root, 'examples/star-catch.json'), resolve(work, 'star.json'));
 
 let r = game('check', 'star.json');
 check('the example game runs, with no warnings', r.ok && r.out.includes('It runs, and the editor has no warnings'), r.out);
 r = game('run', 'star.json', '--seconds', '25');
-check('played without a finger, it loses lives and reaches the game-over screen', r.ok && /lives: 5 -> 4/.test(r.out) && r.out.includes('goes to "Game over"'), r.out.slice(-800));
+check('the unmodified random example runs without input', r.ok && r.out.includes('End:'), r.out.slice(-800));
+// Isolated CLI loss-path fixture: the real example chooses random prefabs/positions, so 25 seconds
+// cannot guarantee game over. Fix only this COPY's spawner; preserve the real miss/life/loss rules.
+// This is component coverage, not genuine acceptance gameplay or seeded replay.
+const lossFixture = json('star.json');
+const spawner = lossFixture.scenes.flatMap((s) => s.objects).flatMap((o) => o.behaviors).find((b) => b.type === 'spawner');
+Object.assign(spawner, { prefabs: ['star'], spreadX: 0, minInterval: 0.5, maxInterval: 0.5 });
+writeFileSync(resolve(work, 'fixed-spawner-loss.json'), JSON.stringify(lossFixture));
+r = game('run', 'fixed-spawner-loss.json', '--seconds', '10');
+check('isolated fixed-spawner fixture loses lives and reaches normal game over through the CLI', r.ok && /lives: 5 -> 4/.test(r.out) && r.out.includes('goes to "Game over"'), r.out.slice(-800));
 r = game('run', 'star.json', '--scene', 'You win', '--seconds', '1', '--tap-every', '0.5');
 check('a tap on the win screen goes back to the level', r.ok && r.out.includes('goes to "Catch"'), r.out.slice(-600));
 r = game('shots', 'star.json', '--out', 'shots', '--seconds', '1');

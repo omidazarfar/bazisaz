@@ -1,24 +1,34 @@
 #!/usr/bin/env node
 // Tools for an agent (or a person) making a game for Bazisaz as a project file. See AGENTS-GAMES.md.
 //
+//   node scripts/game.mjs preflight                              verify that the built editor and player really work
+//   node scripts/game.mjs playtest <file.json> --out <folder>     persistent lab: JSON-line operations on stdin; records and screenshots in folder
+//        [--layout design|phone-landscape|phone-portrait] [--fps 60|30|20|15] [--adaptive-graphics]
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
-//   node scripts/game.mjs check <file.json>                     what stops it from running; what the editor warns about
+//   node scripts/game.mjs check <file.json> [--restricted]      what stops it from running; what the editor warns about;
+//                                                               --restricted: also refuse pictures/sounds not from the library
 //   node scripts/game.mjs shots <file.json> [--out dir] [--seconds 2]
 //                                                               a picture of every scene, on a design-shaped and a tall phone
 //   node scripts/game.mjs run <file.json> [--scene <name|id>] [--seconds 10] [--hold ArrowRight,Space]
 //                             [--tap x,y] [--tap-every 0.5]     plays it without a screen and says what happened
 //   node scripts/game.mjs levels <file.json> <scene name|id> <count> [--seed 7] [--out file.json]
 //                                                               harder levels after a scene, as the editor's level maker makes them
-//   node scripts/game.mjs library [pictures|parts]              the pictures and ready-made parts there are
+//   node scripts/game.mjs library [pictures|parts] [--search "a gate"]
+//                                                               the pictures (Kenney's pack found by what you want) and parts
 //   node scripts/game.mjs picture <file.json> <picture id>      stores a library picture in the game; prints the visual to use
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
 //                                                               adds a ready-made part (score, hearts, pause menu, buttons...)
+//   node scripts/game.mjs controller <file.json> <scene name|id> <object id> <precise|action|adventure|heavy|topdown>
+//                                                               how the player moves: writes a profile's values into its walker,
+//                                                               jumper and steer (acceleration, stop, turn, air control, coyote,
+//                                                               jump buffer, jump cut); `controller --list` explains each
 //
 // Needs `npm install` and `npm run build` first (it plays the built player and editor in headless Chrome).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
+import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
@@ -32,8 +42,13 @@ function fail(message) {
   console.error(message);
   process.exit(1);
 }
-function usage() {
-  fail(readFileSync(new URL(import.meta.url), 'utf8').split("\n").slice(1, 20).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+function usage(code = 1) {
+  const lines = readFileSync(new URL(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
+  const end = lines.findIndex((line) => !line.startsWith('//'));
+  const message = lines.slice(0, end).map((line) => line.replace(/^\/\/ ?/, '')).join('\n');
+  if (code === 0) console.log(message);
+  else console.error(message);
+  process.exit(code);
 }
 function built() {
   if (!isBuilt()) fail(NOT_BUILT);
@@ -62,6 +77,17 @@ async function withEngine(job) {
   }
 }
 
+async function cmdPreflight() {
+  const report = await withEngine((engine) => engine.preflight());
+  console.log(`Browser transport: ${report.transport}`);
+  for (const name of ['editor', 'player']) {
+    const result = report[name];
+    console.log(`${result.ok ? 'PASS' : 'FAIL'} ${name}: ${result.url}${result.error ? '\n  ' + result.error : ''}`);
+  }
+  if (!report.editor.ok || !report.player.ok) process.exitCode = 1;
+  else console.log('The editor and player are ready.');
+}
+
 async function cmdNew() {
   const [kind, file] = args;
   if (!kind || !file) usage();
@@ -77,8 +103,15 @@ async function cmdNew() {
 
 async function cmdCheck() {
   const project = load(args[0]);
-  const result = await withEngine((engine) => engine.agent('check', project));
-  if (result.problems.length) {
+  const restricted = Boolean(flags.restricted);
+  const [result, origins] = await withEngine(async (engine) => [await engine.agent('check', project), restricted ? await engine.agent('provenance', project) : []]);
+  const foreign = origins.filter((a) => a.origin === 'foreign' || a.origin === 'changed');
+  if (foreign.length) {
+    console.log('Restricted mode: these pictures or sounds are not from the library or Kenney\'s pack (use `picture` instead):');
+    for (const a of foreign) console.log(`  - ${a.key}: ${a.note}`);
+  }
+  if (result.problems.length || foreign.length) {
+    if (!result.problems.length) process.exit(1);
     console.log('It cannot run:');
     for (const p of result.problems) console.log(`  - ${p}`);
     process.exit(1);
@@ -87,6 +120,10 @@ async function cmdCheck() {
     console.log('It runs. The editor warns (the owner sees the same in Persian):');
     for (const w of result.warnings) console.log(`  - [${w.scene}] ${w.text}`);
   } else console.log('It runs, and the editor has no warnings.');
+  if (result.quality?.length) {
+    console.log('Quality notes (not errors; how it will likely feel, with how sure the check is):');
+    for (const n of result.quality) console.log(`  - [${n.confidence}] ${n.en} Fix: ${n.fix}`);
+  }
 }
 
 async function cmdShots() {
@@ -158,8 +195,12 @@ async function cmdStyle() {
 
 async function cmdLibrary() {
   const which = args[0] ?? 'all';
-  const lib = await withEngine((engine) => engine.agent('library'));
+  const [lib, found] = await withEngine(async (engine) => [await engine.agent('library'), flags.search ? await engine.agent('searchPictures', flags.search) : null]);
   if (which !== 'parts') {
+    console.log(`KENNEY PICTURES (CC0; id — family: what it is; states)${flags.search ? ` for "${flags.search}"` : ''}:`);
+    const pack = found ? found.map((id) => lib.pack.find((e) => e.id === id)) : lib.pack;
+    for (const e of pack) console.log(`  ${e.id} — ${e.family}${e.kind !== 'frame' ? ` (${e.kind})` : ''}: ${e.about}${e.states ? `  states: ${Object.entries(e.states).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''}`);
+    if (found) return;
     console.log('PICTURES (id, natural size, category, animated?, Persian name):');
     for (const p of lib.pictures) {
       console.log(`  ${p.id.padEnd(18)} ${`${p.width}x${p.height}`.padEnd(9)} ${p.category.padEnd(10)} ${p.animated ? 'animated' : '        '}  ${p.name}`);
@@ -199,6 +240,34 @@ async function cmdPart() {
   if (made.note) console.log(`Note (Persian, for the owner): ${made.note}`);
 }
 
-const commands = { new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart };
-if (!commands[command]) usage();
+function cmdController() {
+  if (flags.list) return console.log(`Controller profiles:\n${controllerProfilesText()}`);
+  const [file, which, id, profile] = args;
+  if (!file || !which || !id || !profile) usage();
+  if (!CONTROLLER_PROFILES.includes(profile)) fail(`No controller profile "${profile}". Profiles: ${CONTROLLER_PROFILES.join(', ')}.`);
+  const project = load(file);
+  const scene = sceneOf(project, which);
+  if (!scene) fail(`No scene called "${which}". The scenes are: ${project.scenes.map((s) => s.name).join(', ')}`);
+  const list = scene.objects.some((o) => o.id === id) ? scene.objects : scene.prefabs;
+  const i = list.findIndex((o) => o.id === id);
+  if (i < 0) fail(`No object or prefab "${id}" in "${scene.name}".`);
+  if (!list[i].behaviors.some((b) => ['walker', 'jumper', 'steer'].includes(b.type))) fail(`"${id}" has no walker, jumper or steer: add one first.`);
+  list[i] = withControllerProfile(list[i], profile);
+  save(file, project);
+  console.log(`"${id}" now moves with the ${profile} profile: ${JSON.stringify(list[i].behaviors.filter((b) => ['walker', 'jumper', 'steer'].includes(b.type)))}`);
+}
+
+async function cmdPlaytest() {
+  if (!args[0] || !flags.out || flags.out === 'yes') usage();
+  built();
+  const { playtestCli } = await import('./playtest-cli.mjs');
+  const options = {};
+  if (flags.layout) options.layout = flags.layout;
+  if (flags.fps) options.fps = Number(flags.fps);
+  if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
+  await playtestCli(load(args[0]), flags.out, options);
+}
+const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart, controller: cmdController };
+if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
+if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

@@ -34,10 +34,20 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
-  check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => !JSON.stringify(t.inputSchema).match(/"(path|file|dir|folder|command|code)"/)));
+  check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => {
+    const schema = structuredClone(t.inputSchema);
+    // KeyboardEvent.code is a fixed key enum, not executable source. Keep every other code/path ban.
+    if (t.name === 'advance_playtest') {
+      const input = schema.properties.inputs.items.properties;
+      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyE', 'KeyF', 'KeyP', 'KeyQ', 'KeyR', 'KeyM', 'Enter', 'Escape', 'Digit1', 'Digit2', 'Digit3'];
+      if (input.code?.type !== 'string' || JSON.stringify(input.code.enum) !== JSON.stringify(keys)) return false;
+      delete input.code;
+    }
+    return !JSON.stringify(schema).match(/"(path|file|dir|folder|command|code)"/);
+  }));
   const rule = tools.find((t) => t.name === 'add_rule').inputSchema.properties.rule.properties;
   check('the schemas come from the catalogue: every trigger and action type is offered', rule.when.properties.type.enum.includes('tapObject') && rule.then.items.properties.type.enum.includes('setVariable') && rule.then.items.properties.type.enum.length >= 80);
 
@@ -91,6 +101,20 @@ try {
   check('add_rule: an id given (r1), in a group', r.ok && file('mini').scenes[0].rules[0]?.id === 'r1' && file('mini').scenes[0].rules[0].group === 'Score', r.text);
   r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'tapObject', target: { by: 'id', id: 'coin' } }, then: [{ type: 'destroy', target: 'first' }] } });
   check('add_rule: a second rule', r.ok, r.text);
+
+  // Professional defaults at authoring time: a behavior authored here gets the same values as in the editor.
+  r = await call('add_object', { scene: 'level-1', object: { id: 'hero', name: 'Hero', x: 100, y: 900, width: 60, height: 100, visual: { kind: 'rect', color: '#43a047' }, tags: ['hero'], behaviors: [{ type: 'walker', speed: 300, control: 'halves', leftTag: '', rightTag: '', accel: 0.2 }] } });
+  let hero = file('mini').scenes[0].objects.find((o) => o.id === 'hero');
+  check('add_object: a new walker gets the authoring defaults, and keeps what was given (accel 0.2)', r.ok && hero.behaviors[0].accel === 0.2 && hero.behaviors[0].decel === 0.05 && hero.behaviors[0].air === 0.8, JSON.stringify(hero.behaviors));
+  r = await call('change_object', { scene: 'level-1', id: 'hero', changes: { behaviors: [...hero.behaviors, { type: 'jumper', jumpSpeed: 1000, maxJumps: 1, on: 'tap', buttonTag: '' }, { type: 'body', gravity: true, solidTag: 'ground', bounce: 0, edges: 'none', oneWay: false }] } });
+  hero = file('mini').scenes[0].objects.find((o) => o.id === 'hero');
+  check('change_object: only the newly added jumper gets defaults; the walker is left as it was', r.ok && hero.behaviors[1]?.coyote === 0.1 && hero.behaviors[1].variable === true && hero.behaviors[0].accel === 0.2, r.text + JSON.stringify(hero.behaviors));
+  r = await call('set_controller', { scene: 'level-1', id: 'hero', profile: 'heavy' });
+  hero = file('mini').scenes[0].objects.find((o) => o.id === 'hero');
+  check('set_controller: writes the profile into walker and jumper', r.ok && hero.behaviors[0].accel === 0.3 && hero.behaviors[1].variable === false, JSON.stringify(hero.behaviors));
+  r = await call('set_controller', { scene: 'level-1', id: 'coin', profile: 'heavy' });
+  check('set_controller: refused for an object that does not move by input', !r.ok && r.text.includes('no walker'), r.text);
+  r = await call('remove_object', { scene: 'level-1', id: 'hero' });
 
   // A change that would break the game is refused, says how to fix it, and changes nothing.
   const before = readFileSync(resolve(games, 'mini.json'), 'utf8');

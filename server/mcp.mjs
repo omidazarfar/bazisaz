@@ -17,8 +17,10 @@ import { resolve } from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { CallToolRequestSchema, GetPromptRequestSchema, ListPromptsRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { LAB_KEYS, LAB_LAYOUTS } from '../scripts/playtest.mjs';
 import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
+import { authoredObject, CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from './authoring.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
 import { guide, qualityBar, recipeBook, startHere, topics } from './learning.mjs';
 
@@ -351,6 +353,8 @@ const valueShape = obj({
 const text = (t) => ({ content: [{ type: 'text', text: t }] });
 const refused = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
 const READ = { readOnlyHint: true };
+/** Restricted authoring (default for agents): pictures and sounds only from the library or Kenney's pack. BAZISAZ_RESTRICTED=0 turns it off. */
+const RESTRICTED = process.env.BAZISAZ_RESTRICTED !== '0';
 const tools = [];
 function tool(name, description, inputSchema, run, annotations = {}) {
   tools.push({ name, description, inputSchema: { type: 'object', additionalProperties: false, ...inputSchema }, annotations, run });
@@ -365,7 +369,7 @@ function forItems(kind, listKey, label) {
       if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id, or change_${kind} to change it.`);
       const w = g.width ?? 100;
       const h = g.height ?? 100;
-      const o = { id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g };
+      const o = authoredObject({ id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g });
       scene[listKey].push(o);
       return `Added ${kind} "${o.id}" to scene "${scene.id}"`;
     }));
@@ -374,7 +378,11 @@ function forItems(kind, listKey, label) {
     ({ scene: which, id, changes }) => change(`change ${kind}`, (p) => {
       const scene = sceneIn(p, which);
       const o = scene[listKey][itemIn(scene[listKey], id, kind, scene)];
-      return `Changed ${merge(o, changes, `${kind} "${id}"`).join(', ')} of ${kind} "${id}"`;
+      const before = { behaviors: structuredClone(o.behaviors ?? []) };
+      const said = merge(o, changes, `${kind} "${id}"`);
+      // A behavior newly added here gets the professional defaults for fields it leaves out (server/authoring.mjs).
+      if (Array.isArray(o.behaviors)) o.behaviors = authoredObject(o, before).behaviors;
+      return `Changed ${said.join(', ')} of ${kind} "${id}"`;
     }));
   tool(`remove_${kind}`, `Removes ${label}. Refused while a rule or behavior still names it (remove or change those first).`,
     { properties: { scene: SCENE_ID, id: { type: 'string' } }, required: ['scene', 'id'] },
@@ -384,6 +392,17 @@ function forItems(kind, listKey, label) {
       return `Removed ${kind} "${id}" from scene "${scene.id}"`;
     }), { destructiveHint: true });
 }
+
+tool('set_controller', `Gives an object (or prefab) the feel of a controller profile: writes its profile's values into the object's walker, jumper and steer (acceleration, deceleration, turn, air control, coyote time, jump buffer, jump cut, steering ease). Other behaviors are not touched; every value stays visible and can be changed after with change_object. A new walker, jumper or steer already gets the "action" values when added. Profiles:\n${controllerProfilesText()}`,
+  { properties: { scene: SCENE_ID, id: { type: 'string', description: 'The object (or prefab) id.' }, profile: { type: 'string', enum: CONTROLLER_PROFILES } }, required: ['scene', 'id', 'profile'] },
+  ({ scene: which, id, profile }) => change('set controller', (p) => {
+    const scene = sceneIn(p, which);
+    const list = scene.objects.some((o) => o.id === id) ? scene.objects : scene.prefabs;
+    const o = list[itemIn(list, id, 'object', scene)];
+    if (!o.behaviors?.some((b) => ['walker', 'jumper', 'steer'].includes(b.type))) throw new Refused(`"${id}" has no walker, jumper or steer, so a controller profile has nothing to set. Add one of those behaviors first.`);
+    o.behaviors = withControllerProfile(o, profile).behaviors;
+    return `"${id}" now moves with the ${profile} controller profile`;
+  }));
 
 tool('list_games', 'The games in the games folder (the only folder these tools use), newest first, and which is open.', { properties: {} }, () => {
   const games = folder.games();
@@ -465,7 +484,7 @@ tool('get_details', 'The full JSON of one thing in the open game, to read before
     return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
   }, READ);
 
-tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition; which scene it starts in; sound on or off.',
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion; which scene it starts in; sound on or off.',
   { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
   ({ meta, startScene, sound }) => change('change settings', (p) => {
     const done = [];
@@ -542,7 +561,7 @@ tool('add_objects', 'Adds many objects (or prefabs) to a scene in one call, such
       if (idsOf(scene).has(id)) throw new Refused(`Scene "${scene.id}" already has something with id "${id}" (ids are unique in a scene). Give another id; nothing was added.`);
       const w = g.width ?? 100;
       const h = g.height ?? 100;
-      const o = { id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g };
+      const o = authoredObject({ id, name: g.name ?? id, x: Math.round(scene.width / 2 - w / 2), y: Math.round(scene.height / 2 - h / 2), width: w, height: h, visible: true, tags: [], behaviors: [], ...g });
       scene[prefabs ? 'prefabs' : 'objects'].push(o);
       added.push(o.id);
     }
@@ -634,7 +653,7 @@ tool('remove_group', 'Removes a rule group: its rules stay, out of any group, or
     return alsoRules ? `Removed group "${group}" and its ${n} rules` : `Removed group "${group}"; its ${n} rules are kept`;
   }), { destructiveHint: true });
 
-tool('library', 'The picture library (characters, enemies, items, ground, buttons, panels…) and the ready-made parts (score, hearts, pause menu, on-screen buttons, start screen…). `search` narrows the pictures.',
+tool('library', 'The picture library (characters, enemies, items, ground, buttons, panels…), Kenney\'s CC0 platformer pack (doors, gates, keys, locks, levers, switches, hazards, flags, signs, springs, characters, enemies; each with its other states such as closed/open), and the ready-made parts (score, hearts, pause menu, on-screen buttons, start screen…). `search` finds pictures by what you want: "gate", "danger", "pressure plate", "checkpoint".',
   { properties: { what: { type: 'string', enum: ['pictures', 'parts', 'both'], description: 'Default both.' }, search: { type: 'string' } } },
   async ({ what = 'both', search }) => {
     const lib = await engine.agent('library');
@@ -642,6 +661,11 @@ tool('library', 'The picture library (characters, enemies, items, ground, button
     if (what !== 'parts') {
       const w = search?.toLowerCase();
       const pics = lib.pictures.filter((p) => !w || `${p.id} ${p.category} ${p.name}`.toLowerCase().includes(w));
+      // Kenney's CC0 platformer pack: found by what is wanted (a gate, a lever, danger), with the states it pairs with.
+      const packIds = w ? await engine.agent('searchPictures', search) : lib.pack.map((e) => e.id);
+      const pack = packIds.map((id) => lib.pack.find((e) => e.id === id)).filter(Boolean).slice(0, w ? 24 : 400);
+      if (pack.length) lines.push(`KENNEY PICTURES (CC0, one consistent style; id — family: what it is; states) — use_picture stores one; a state is another id to swap to with setImage:`, ...pack.map((e) => `${e.id} — ${e.family}${e.kind !== 'frame' ? ` (${e.kind})` : ''}: ${e.about}${e.states ? `  states: ${Object.entries(e.states).map(([k, v]) => `${k}=${v}`).join(', ')}` : ''}`), '');
+      if (w && !pics.length && pack.length) return text(lines.join('\n'));
       if (w && !pics.length) {
         // Nothing by that word: say so, with the kinds of pictures there are, rather than every part.
         const kinds = new Map();
@@ -692,13 +716,71 @@ tool('add_part', 'Adds a ready-made part to a scene (objects, rules and values t
     ].join('\n') };
   }));
 
-tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), and what the editor warns about.', { properties: {} }, async () => {
+tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), what the editor warns about, and quality notes (how it will likely feel: stiff movement, silent moments, a door opened by a far button; each with a confidence). In restricted mode it also refuses pictures not from the library.', { properties: {} }, async () => {
   const game = await need();
   const result = await engine.agent('check', game.project);
   game.problems = result.problems;
   if (result.problems.length) return refused(`It cannot run:\n${list(result.problems, 30)}`);
-  return text(result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.');
+  // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
+  if (RESTRICTED) {
+    const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
+    if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must come from the library or Kenney's pack (use_picture). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
+  }
+  const said = result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.';
+  const notes = result.quality ?? [];
+  return text(notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said);
 }, READ);
+
+// ── Persistent official gameplay laboratory (shared with the CLI) ──
+const LAB_SESSION = { type: 'string', description: 'The session id returned by start_playtest. Bound to a frozen project revision.' };
+const LAB_INPUTS = { type: 'array', maxItems: 4096, description: 'Events at absolute lab frames, before that frame advances. keyDown/keyUp take code; hold takes code and frames; tap takes design-screen x/y. Same-frame order is array/call order.', items: obj({ frame: { type: 'integer', minimum: 0 }, type: { type: 'string', enum: ['keyDown', 'keyUp', 'hold', 'tap'] }, code: { type: 'string', enum: LAB_KEYS, description: 'KeyboardEvent.code from this fixed supported-key list; never executable source.' }, frames: { type: 'integer', minimum: 1 }, x: { type: 'number' }, y: { type: 'number' } }, ['frame', 'type']) };
+const labText = (r) => text(JSON.stringify(r));
+const labStem = (session) => `playtest-${session}`;
+async function keepRecording(session) {
+  const record = await engine.playtest('recording', { session });
+  const path = folder.write(labStem(session), JSON.stringify(record, null, 2), '.playtest');
+  return { record, path };
+}
+tool('start_playtest', 'Starts one persistent game session from the open game\'s normal start, fresh storage and frame zero. No automatic frames pass between calls. Project edits do not change this snapshot. Native randomness is not deterministic. Close the prior session first. Options: layout "phone-landscape"/"phone-portrait" shows the game filled on a phone screen as an export does (taps are then in the view pixels observe reports); fps 30/20/15 imitates a slower device (below 30 the game slows down, as on a real one); adaptiveGraphics true lets a slow run drop costly effects as the exported player does.',
+  { properties: { layout: { type: 'string', enum: LAB_LAYOUTS, description: 'design (default): the game\'s own shape. phone-landscape / phone-portrait: 844x390 / 390x844, filled to the edges.' }, fps: { type: 'integer', enum: [60, 30, 20, 15], description: 'Frames a second the lab imitates (default 60).' }, adaptiveGraphics: { type: 'boolean', description: 'Let the player lighten its effects after 3 s below 28 fps, as exports do (default false).' } } }, async (args = {}) => {
+  const project = (await need()).project;
+  const result = await engine.startPlaytest(project, args);
+  try {
+    const projectPath = folder.write(labStem(result.session), JSON.stringify(project, null, 2), '.snapshot');
+    const { path } = await keepRecording(result.session);
+    return labText({ ...result, projectPath, recordingPath: path });
+  } catch (error) { await engine.playtest('cancel', { session: result.session }); throw error; }
+});
+tool('advance_playtest', 'Continues the SAME playtest using ordered normal inputs and at most 1800 frames (30 lab seconds). Keys stay held until release. Events at frame N apply before advancing N to N+1. A debug-frozen session refuses advancement. Does not teleport or change values.',
+  { properties: { session: LAB_SESSION, frames: { type: 'integer', minimum: 0, maximum: 1800 }, seconds: { type: 'number', minimum: 0, maximum: 30 }, inputs: LAB_INPUTS }, required: ['session'] }, async (args) => {
+    const result = await engine.playtest('advance', args);
+    const { path } = await keepRecording(args.session);
+    return labText({ ...result, recordingPath: path });
+  });
+tool('observe_playtest', 'Observes the CURRENT session: a rendered canvas image and bounded state from the same lab frame, with scene, variables, instance ids, recent rules and profile. No gameplay time passes. Filters select definition ids/variable names; at most 32 entities are returned.',
+  { properties: { session: LAB_SESSION, entityIds: { type: 'array', maxItems: 32, items: { type: 'string' } }, variables: { type: 'array', maxItems: 32, items: { type: 'string' } }, limit: { type: 'integer', minimum: 1, maximum: 32 } }, required: ['session'] }, async (args) => {
+    const { observation, png } = await engine.playtest('observe', args);
+    const screenshotPath = folder.write(`${labStem(args.session)}-${observation.run}-${observation.frame}-${observation.observation}`, png, '.png');
+    const { path } = await keepRecording(args.session);
+    return { content: [{ type: 'text', text: JSON.stringify({ ...observation, screenshotPath, recordingPath: path }) }, { type: 'image', data: png.toString('base64'), mimeType: 'image/png' }] };
+  });
+tool('control_playtest', 'Freezes/resumes the laboratory debugger, or explicitly steps one frozen frame. This differs from a game\'s own pause menu: normal supported pause UI remains operable by timed inputs. Pending inputs due on a stepped frame use their normal event handlers.',
+  { properties: { session: LAB_SESSION, paused: { type: 'boolean' }, step: { type: 'boolean' } }, required: ['session'] }, async (args) => {
+    const result = await engine.playtest('control', args); await keepRecording(args.session); return labText(result);
+  });
+tool('restart_playtest', 'Restarts the pinned project from its actual start and fresh storage, at frame zero in a new run. Keeps prior input/observation records. For normal gameplay retry, press the game\'s Retry control instead; that remains the same run.',
+  { properties: { session: LAB_SESSION }, required: ['session'] }, async (args) => {
+    const result = await engine.playtest('restart', args); await keepRecording(args.session); return labText(result);
+  });
+tool('playtest_recording', 'Returns the bounded input/observation recording and initialization/build hashes for this session, including its last closed run. Inputs say whether dispatched. Native randomness is uncontrolled; this is input re-execution evidence, not a deterministic replay claim.',
+  { properties: { session: LAB_SESSION }, required: ['session'] }, async ({ session }) => { const { record, path } = await keepRecording(session); return labText({ ...record, recordingPath: path }); });
+for (const operation of ['close', 'cancel']) tool(`${operation}_playtest`, `${operation === 'cancel' ? 'Cancels an in-flight or idle' : 'Closes an idle'} playtest, releases held inputs and its player page, and preserves the recording. Cancellation can interrupt an advance; the last acknowledged frame is retained. The shared authoring browser closes on server shutdown or idle timeout.`,
+  { properties: { session: LAB_SESSION }, required: operation === 'close' ? ['session'] : [] }, async (args) => {
+    const result = await engine.playtest(operation, args);
+    if (!result.session) return labText(result);
+    const { path } = await keepRecording(result.session);
+    return labText({ ...result, recording: undefined, recordingPath: path });
+  });
 
 // ── A try with other starting values or places: for run_game and take_pictures, the game file is not changed ──
 const TRY = {
@@ -800,7 +882,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);
@@ -845,6 +927,7 @@ const server = new Server(
   {
     capabilities: { tools: {}, resources: {}, prompts: {} },
     instructions: [
+      'For interactive testing use start_playtest, observe_playtest and advance_playtest in the SAME session; read_guide topic playtest explains timing, inputs and cleanup.',
       'Bazisaz makes mobile games from data, not code: scenes with objects (each with ready-made behaviors) and rules (when <trigger> if <condition> then <actions>).',
       'FIRST read the guide: read_guide (topic "start"), then "recipes" for the pieces you need and "quality" before handing over.',
       'These tools only read and change the games in one games folder. The loop: create_game (start from the nearest genre; it is far faster than blank) or open_game → game_summary → search_catalogue for the blocks you need → add/change objects, values and rules (each change is checked and refused with how to fix it if it would break the game) → check_game → run_game → take_pictures and LOOK at them → fix → repeat.',
@@ -857,6 +940,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map
 // ── Learning material (server/learning.mjs): resources and prompts ─────────────────────────────────────────
 const RESOURCES = () => [
   { uri: 'bazisaz://guide/start', name: 'Start here', description: 'Read first: how a Bazisaz game is made and the loop (plan, build, check, run, look at pictures, fix).', topic: 'start' },
+  { uri: 'bazisaz://guide/playtest', name: 'Persistent playtesting', description: 'Same-session inputs, manual timing, observations and cleanup.', topic: 'playtest' },
   { uri: 'bazisaz://guide/quality', name: 'The quality bar', description: 'What makes a game feel finished, learned from the genre games.', topic: 'quality' },
   { uri: 'bazisaz://recipes', name: 'Recipes', description: 'The tested recipes: small working pieces of a game, each as tool calls.', topic: 'recipes' },
   ...recipeBook().recipes.map((r) => ({ uri: `bazisaz://recipes/${r.id}`, name: `Recipe: ${r.title}`, description: r.use, topic: r.id })),
@@ -889,10 +973,15 @@ server.setRequestHandler(GetPromptRequestSchema, async (request) => {
 });
 
 // One call at a time (they share the open game and the browser); the browser is closed after ten idle minutes.
+async function shutdownEngine() {
+  const result = await engine.playtest('cancel', {}).catch(() => null);
+  if (result?.session) await keepRecording(result.session).catch((error) => log(error));
+  await engine.close();
+}
 let queue = Promise.resolve();
 let idle = null;
 server.setRequestHandler(CallToolRequestSchema, (request) => {
-  const job = queue.then(async () => {
+  const execute = async () => {
     clearTimeout(idle);
     const t = tools.find((x) => x.name === request.params.name);
     if (!t) return refused(`No tool "${request.params.name}". The tools: ${tools.map((x) => x.name).join(', ')}.`);
@@ -912,17 +1001,19 @@ server.setRequestHandler(CallToolRequestSchema, (request) => {
       log(error);
       return refused(`Something went wrong in Bazisaz's tools: ${error?.message ?? error}. If it happens again, tell the owner.`);
     } finally {
-      idle = setTimeout(() => void engine.close(), 10 * 60 * 1000);
+      idle = setTimeout(() => void shutdownEngine(), 10 * 60 * 1000);
       idle.unref();
     }
-  });
-  queue = job.catch(() => {});
+  };
+  const cancelling = request.params.name === 'cancel_playtest';
+  const job = cancelling ? execute() : queue.then(execute);
+  if (!cancelling) queue = job.catch(() => {});
   return job;
 });
 
 const transport = new StdioServerTransport();
 const stop = async () => {
-  await engine.close();
+  await shutdownEngine();
   process.exit(0);
 };
 transport.onclose = stop;

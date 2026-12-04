@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { isStandaloneEditor } from './serverMode';
 import type { GameProject } from '../format/types';
 import { paddedImage, squareImage } from './images';
 import { canExportWeb, webExport, webFileName } from './webExport';
@@ -39,7 +40,7 @@ export function ExportDialog({ project, onClose }: { project: GameProject; onClo
   useEffect(() => {
     closed.current = false;
     // Opened as a plain file there is no server to ask, and trying only logs an error.
-    if (location.protocol === 'file:') return setHealth('offline');
+    if (isStandaloneEditor()) return setHealth('offline');
     fetch('/api/health')
       .then((r) => r.json() as Promise<{ problems: string[]; keys: string }>)
       .then((h) => setHealth({ problems: h.problems, keys: h.keys }), () => setHealth('offline'));

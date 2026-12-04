@@ -1,4 +1,5 @@
 import { JUMP_BUFFER, JUMP_CUT } from '../../runtime/constants';
+import { clamp } from '../../runtime/math';
 import { fa, slider } from '../fields';
 import { group } from '../say';
 import { behaviorBlock } from '../types';
@@ -22,6 +23,9 @@ export const jumper = behaviorBlock({
         { value: 'pro', label: 'حرفه‌ای' },
         { value: 'classic', label: 'معمولی' },
       ] },
+      { ...slider('coyote', 'مهلت پرش بعد از لبه', 0, 0.3, 0.01, 'تا این مدت بعد از رد شدن از لبه هنوز می‌پرد؛ بازیکن احساس بی‌انصافی نمی‌کند.', 'ثانیه'), fallback: 0.1, advanced: true },
+      { ...slider('buffer', 'یادآوری فشار زودهنگام', 0, 0.3, 0.01, 'فشاری که کمی پیش از رسیدن به زمین زده شود هم پرش حساب می‌شود.', 'ثانیه'), fallback: 0.12, advanced: true },
+      { ...slider('cut', 'کوتاه شدن پرش با ول کردن', 0.2, 1, 0.05, 'با «بلندتر با نگه داشتن»: چه مقدار از سرعت بالا رفتن بماند وقتی زود ول کنی. کمتر یعنی پرش کوتاه‌تر.'), fallback: 0.45, advanced: true, showIf: (v) => Boolean(v.variable) },
       { key: 'variable', label: 'با نگه داشتن، بلندتر بپرد', hint: 'لمس کوتاه یعنی پرش کوتاه؛ نگه داشتن یعنی پرش کامل.', kind: 'bool', fallback: false, advanced: true, showIf: (v) => v.on !== 'none' },
     ],
   },
@@ -33,7 +37,7 @@ export const jumper = behaviorBlock({
     const { dt, screenTapped } = frame;
     const byTap = b.on === 'tap';
     const asked = byTap ? screenTapped : b.on === 'button' && (game.keyTap || game.taps.some((t) => game.hitsTag(t, b.buttonTag)));
-    if (asked) e.jumpAsked = JUMP_BUFFER;
+    if (asked) e.jumpAsked = b.buffer ?? JUMP_BUFFER;
     const walls = e.def.behaviors.some((m) => m.type === 'moves' && m.wallJump);
     if (e.jumpAsked > 0 && walls && !e.grounded && e.wallSide) {
       // Off the wall: up, and pushed away from it for a moment whatever the player is holding.
@@ -45,6 +49,7 @@ export const jumper = behaviorBlock({
       e.rising = true;
       e.squash = { x: 0.82, y: 1.2, left: 0.22, span: 0.22 };
       game.sound('jump');
+      game.feel('jump', e);
     } else if (e.jumpAsked > 0 && e.jumpsLeft > 0) {
       e.vy = -b.jumpSpeed;
       e.jumpsLeft -= 1;
@@ -53,13 +58,14 @@ export const jumper = behaviorBlock({
       // Stretched tall for a moment as it springs up.
       e.squash = { x: 0.82, y: 1.2, left: 0.22, span: 0.22 };
       game.sound('jump');
+      game.feel('jump', e);
     } else if (e.jumpAsked > 0) e.jumpAsked -= dt;
     if (e.rising && e.vy >= 0) e.rising = false;
     if (e.rising && b.variable) {
       const key = game.keys.has('Space') || game.keys.has('ArrowUp');
       const held = key || (byTap ? [...game.pointers.values()].some((p) => !game.onControl(p)) : game.held(b.buttonTag));
       if (!held) {
-        e.vy *= JUMP_CUT;
+        e.vy *= clamp(b.cut ?? JUMP_CUT, 0, 1);
         e.rising = false;
       }
     }

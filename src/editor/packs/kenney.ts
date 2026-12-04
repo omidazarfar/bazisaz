@@ -25,7 +25,7 @@ import sfxThrow from './kenney-platformer/sounds/sfx_throw.ogg?url';
  * the editor offers for any sheet, so the flagship exercises it.
  */
 
-const SHEETS = {
+export const SHEETS = {
   tiles: { png: tilesPng, xml: tilesXml },
   characters: { png: charactersPng, xml: charactersXml },
   enemies: { png: enemiesPng, xml: enemiesXml },
@@ -33,7 +33,7 @@ const SHEETS = {
 } as const;
 export type Sheet = keyof typeof SHEETS;
 
-const SOUNDS = {
+export const SOUNDS = {
   coin: sfxCoin, gem: sfxGem, hurt: sfxHurt, jump: sfxJump, 'jump-high': sfxJumpHigh, bump: sfxBump,
   magic: sfxMagic, select: sfxSelect, disappear: sfxDisappear, throw: sfxThrow,
 } as const;

@@ -67,6 +67,15 @@ export interface GameMeta {
    * game at once by the editor's style switch, which draws its pictures again.
    */
   style?: 'classic' | 'minimal';
+  /**
+   * How strongly the game answers what happens (2026-12-04): its own moments (jump, landing, dash, damage, death)
+   * automatically, and the `feedback` action's moments from rules. "minimal", "subtle", "responsive", "arcade" or
+   * "heavy". Left out (every game made before): no automatic answers, exactly as before; a game made now gets
+   * "responsive". For full control leave it out and use the effect blocks (shake, burst, flash...) yourself.
+   */
+  feedback?: 'minimal' | 'subtle' | 'responsive' | 'arcade' | 'heavy';
+  /** Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback. */
+  reducedMotion?: boolean;
 }
 
 /** What Android needs to know about the game as an app. */
@@ -623,8 +632,30 @@ export type Behavior = StateGate & (
   | ParticlesBehavior
   | LightBehavior
   | FieldBehavior
+  | InteractableBehavior
   | MoreBehaviors[keyof MoreBehaviors]
 );
+
+/**
+ * Something the player can use when close (2026-12-04): a door, a lever, a chest, a sign, a person. When an object of
+ * the `by` group (the player) is within `distance` of it, and it is the nearest such thing, a small prompt shows above
+ * it ("E  Open" with a keyboard, a tappable "Open" on a phone). Pressing the key (E or Enter by default), tapping the
+ * prompt or tapping the object fires the `interact` trigger for it, with the player as "second". `once`: it can be
+ * used one time only. What it does (open, give, talk) is the rules' work, so any state change is possible.
+ */
+export interface InteractableBehavior {
+  type: 'interactable';
+  /** The word on the prompt, in the game's language: "Open", "Pull", "Talk". */
+  prompt: string;
+  /** How near (centre to centre, pixels) the player must be. */
+  distance: number;
+  /** The group whose objects can use it (the player). */
+  by: string;
+  /** The key that uses it (a KeyboardEvent code); E and Enter when left out. */
+  key?: string;
+  /** Usable one time only; the prompt is not shown after. */
+  once?: boolean;
+}
 
 /**
  * A steady stream of small particles coming from the object: fire and smoke
@@ -859,6 +890,12 @@ export interface JumperBehavior {
    * never falls faster than a top speed; a jump is easier to aim and feels lighter and surer.
    */
   feel?: 'classic' | 'pro';
+  /** Seconds after walking off an edge in which a jump still works ("coyote time"). Absent: 0.1. */
+  coyote?: number;
+  /** Seconds a jump press is remembered before landing, so an early press still jumps ("jump buffer"). Absent: 0.12. */
+  buffer?: number;
+  /** With `variable`: the share of upward speed kept when the press ends early (0.3 short hop … 0.8 barely cut). Absent: 0.45. */
+  cut?: number;
 }
 
 /** Moves left and right. */
@@ -873,8 +910,16 @@ export interface WalkerBehavior {
   control: 'halves' | 'buttons' | 'auto';
   leftTag: string;
   rightTag: string;
-  /** Seconds to reach full speed and to stop; 0 or absent is instant. */
+  /** Seconds to reach full speed and to stop; 0 or absent is instant. Used when `accel`/`decel` are absent. */
   ease?: number;
+  /** Seconds from standing to full speed (overrides `ease` for starting). */
+  accel?: number;
+  /** Seconds from full speed to a stop when no direction is held (overrides `ease` for stopping). */
+  decel?: number;
+  /** Seconds to swing from full speed one way to full speed the other (a quick turnaround feels responsive). Absent: accel + decel. */
+  turn?: number;
+  /** Air control: the share of the ground acceleration available while airborne, 0 (none) to 1 (as on the ground). Absent: 1. */
+  air?: number;
 }
 
 /** Moves toward wherever the player's finger is. */
@@ -1271,8 +1316,13 @@ export type Trigger =
   | { type: 'start' }
   /** Fires each time the player taps the screen, anywhere but on an on-screen button. */
   | { type: 'tap' }
-  /** Fires each time the player taps an object of `target`, like a button. That object is "first". */
-  | { type: 'tapObject'; target: Ref }
+  /**
+   * Fires each time the player taps an object of `target`, like a button. That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that
+   * key does the same, so an on-screen button also works from a keyboard.
+   */
+  | { type: 'tapObject'; target: Ref; key?: string }
+  /** Fires when the player uses an object with the `interactable` behavior (its key, its prompt, or a tap on it). */
+  | { type: 'interact'; target: Ref }
   /**
    * Fires once when an object of `a` starts touching an object of `b`. With
    * `from`, only a touch from that side counts: "above" is `a` coming down
@@ -1602,6 +1652,12 @@ export type Action =
   | { type: 'setSound'; on: boolean }
   /** Buzzes the phone briefly. Does nothing where there is no vibration motor. */
   | { type: 'vibrate'; ms: number }
+  /**
+   * A moment of play answered as one: sound, particles, shake, flash, camera punch, hit-stop and vibration together,
+   * in proportion, under the game's `meta.feedback` profile ("responsive" when the game has none). Asked twice for the
+   * same moment on the same object within 0.1 s, it answers once.
+   */
+  | { type: 'feedback'; event: 'jump' | 'land' | 'dash' | 'attack' | 'hit' | 'damage' | 'collect' | 'interact' | 'destroy' | 'death' | 'victory'; target: Target; strength?: number; color?: string }
   /** Changes the pull of gravity for the rest of the scene; a negative number makes things fall upward. */
   | { type: 'setGravity'; amount: Amount }
   /** Changes one of an object's own values. */
