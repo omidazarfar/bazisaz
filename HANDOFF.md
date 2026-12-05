@@ -1020,7 +1020,9 @@ look:
     `attackSlots` + trigger `attackPhase`, lab `encounter`, editor fields/warnings, `set_encounter` profiles,
     recipe `enemy-crowd`, `scripts/encounter.smoke.mjs` (in `npm test` and CI). Report:
     `docs/milestones/encounters-b-report.md`. Comparison builds `blinkstrike-encounters-{baseline,minimal,
-    redesigned}` in bazisaz-playtests. Old games move identically (position hashes vs 44670fb).
+    redesigned}` in bazisaz-playtests. Old games move identically (position hashes vs 44670fb). Also in B, from
+    the upstream study: `attack.wallTag` (line of sight) and a crowd grid that copes with bosses
+    (`docs/research/upstream-adoption.md`, backlog `docs/roadmap/capability-adoption.md`).
   - Increments C–F are not started.
 - **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
   PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
@@ -1211,7 +1213,8 @@ look:
     PR is merged) and fills the checklist in `QUESTIONS-FOR-OWNER.md`; then decides on both B PRs. Do not merge
     without the owner's explicit approval.
   - Candidates after B (owner chooses): path finding with clearance / flow field for big enemies in narrow gaps
-    (report section 8), C onboarding, back to audio (3/10 vs 5).
+    (report section 8), C onboarding, back to audio (3/10 vs 5). The ordered upstream-adoption backlog is
+    `docs/roadmap/capability-adoption.md`; read `docs/research/upstream-adoption.md` before designing any of it.
   - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
     `docs/milestones/professional-gameplay.md` §3.
 - Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
@@ -1385,7 +1388,16 @@ say so in the log.
   (`set_encounter`), `scripts/game.mjs` (`encounter`), `scripts/playtest.mjs` (observation `encounter`, entity
   `attack`), benchmarks `encounter-{baseline,fixtures,scenarios}.mjs`, `scripts/encounter.smoke.mjs`, docs
   (AGENTS-GAMES, start-here, playtest, recipes, catalogue, GUIDE-fa, milestone doc, report, PROJECT-STATE).
-- Tests: encounter.smoke 46/46, mcp.smoke 87/87, learning.smoke 31/31 locally; full `npm test`: see the report.
+- Then (same session) the owner's supplementary "Strategic open-source capability adoption" brief: studied Phaser,
+  Godot, Nez, Defold, Box2D, Effekseer, Bevy, HaxeFlixel at pinned commits (sparse clones, licences checked) →
+  `docs/research/upstream-adoption.md` (gap analysis, 31 items classified) and `docs/roadmap/capability-adoption.md`
+  (ordered backlog). Adopted into B: `attack.wallTag` (line of sight; ray casts) and the crowd grid keeping outsize
+  members aside (Nez spatial hash; 2 bosses no longer double the step time). Defold's licence forbids derivative
+  game engines: ideas only. AGENTS.md and CLAUDE.md point to the research.
+- Fixed a B regression found by CI: the editor called the optional spawn-rule groups `awayFrom`/`clearOf` "missing"
+  (agent.smoke "example game has no warnings"; editor.smoke "finished game has nothing to point out").
+- Tests: encounter.smoke 50/50, agent 16/16, mcp 87/87, learning 31/31, catalogue 35/35 locally; editor 370/371
+  (only "applied particles survive reopening", which fails identically on 44670fb here); full list in the report.
 - Not verified: device performance, fun (owner's play), live Pages URLs until the playtests PR is merged.
 
 ### 2026-12-05 (later) — Claude (milestone 2, increment A2: audio content, sound design, signal review)

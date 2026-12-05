@@ -129,6 +129,11 @@ issues).
   cannot overlap queue at chokepoints; device performance and fun unmeasured.
 - BLINKSTRIKE: baseline / minimal / redesigned builds in the playtests repository; overlap in late waves 0.58–0.88
   pairs per step → 0–0.01. Awaiting the owner's play.
+- Upstream study (owner's supplementary brief): `docs/research/upstream-adoption.md`, backlog
+  `docs/roadmap/capability-adoption.md`. Adopted into B: `attack.wallTag` (line of sight) and a crowd grid that
+  copes with bosses. Later increments here (C–F) take their items from that backlog where they fit (C: `sequence`;
+  D: native VFX primitives with curves; E: swept box cast, named input actions; F: per-system timings, object
+  ceiling).
 
 ### A2 — audio content, sound design and signal review (2026-12-05)
 

@@ -205,3 +205,39 @@ differences are within single-run noise; fairness and fun need the owner's play.
 6. Device performance not measured (headless only).
 7. Recommendation: make `space` the default of new chasing enemies in the editor and recipes (not of old games),
    after the owner's evaluation.
+
+## 12. Upstream study and what it changed in B
+
+The owner's supplementary brief asked to study Phaser, Godot, Nez, Defold, Box2D, Effekseer, Bevy and HaxeFlixel and
+to bring B-relevant findings into B. Full record, pinned commits and licences: `docs/research/upstream-adoption.md`;
+backlog: `docs/roadmap/capability-adoption.md`.
+
+- **Changed B (implemented, tested):**
+  - `attack.wallTag`: an attacker asks for a slot and warns only with a clear line to the target (ray-cast gate as in
+    Godot RayCast2D, Box2D `b2World_CastRayClosest`, Nez `Linecast`). Before: shooters fired through walls.
+    encounter.smoke: 3 checks.
+  - Crowd grid: members far larger than the rest are kept aside (Nez SpatialHash idea). Before: two 360 px bosses
+    doubled the step (100 chasers 0.74 → 1.48 ms; 200: 1.82 → 3.68 ms). After: 0.87–0.93 and 1.88–2.20 ms. Ordinary
+    crowds use the same grid as before. Nez's full multi-cell registration was tried and measured slower for ordinary
+    crowds, so it was not kept. encounter.smoke: 1 check; benchmark `--only boss`.
+- **Confirmed B's design (no change):** Godot NavigationAgent2D `path_desired_distance` = B's `reached` radius;
+  `avoidance_priority` = `attack.priority`; Phaser `Group.maxSize` / Defold `factory.max_count` = `maxAlive` with a
+  "full" refusal.
+- **Not taken into B (scheduled or rejected, with reasons in the research file):** clearance path finding (backlog
+  #1), RVO2/ORCA avoidance (no measured need; Apache code), pooling (needs a churn benchmark first), behavior
+  trees/GOAP (hard for agents to author), ECS rewrite, Effekseer runtime (D decides; native primitives first).
+- **Licences:** nothing copied. Defold's licence forbids derivative game-engine products: ideas only.
+
+## 13. Test results (final)
+
+Local, this container (headless Chromium):
+- encounter.smoke 50/50; agent 16/16; mcp 87/87; learning 31/31; catalogue 35/35; playtest 43/43; contact 32/32;
+  fixtures 24/24; stress 5/5; web 12/12; server 33/33; authoring 20/20; interaction 7/7; assets 16/16; demos 10/10;
+  audio 63/63.
+- editor 370/371: "applied particles survive reopening the editor" fails, and fails identically on the old engine
+  44670fb in this container (timing flake, not B).
+- smoke: "day and night" (also fails on 44670fb here) and "floating words" (timing); art 56/57 "entrances pop"
+  (timing). In CI (PR #5, commit ac0a8c9) smoke and art passed; CI's final word on the last commit is in the PR.
+- A real B regression was caught by CI (agent.smoke): the editor flagged the optional spawn-rule groups
+  `awayFrom`/`clearOf` as missing. Fixed (`src/editor/issues.ts`), agent.smoke 16/16 and editor's "nothing to point
+  out" check pass.
