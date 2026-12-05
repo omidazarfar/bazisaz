@@ -36,12 +36,12 @@ Independent game experiment → human playtest → classify root causes (engine,
 
 ## Current checkpoint
 - Playtests PR #4: https://github.com/omidazarfar/bazisaz-playtests/pull/4 — verified merged.
-- Engine PR #4: https://github.com/omidazarfar/bazisaz/pull/4 — verified open/unmerged; head adc023fcb6e0161638ee272829492aada993b622. Owner instructed Claude Code to merge; no merge performed by ChatGPT.
+- Engine PR #4: https://github.com/omidazarfar/bazisaz/pull/4 — merged by ChatGPT on explicit owner approval, merge SHA f498889c0f9e1fe0ab068471396c085a523c91c1.
 - Owner played redesigned BLINKSTRIKE; human evaluation received (see below). Audio quality gate not met.
 - Audition: https://omidazarfar.github.io/bazisaz-playtests/audio-audition/
 - Redesigned game: https://omidazarfar.github.io/bazisaz-playtests/blinkstrike-audio-designed/
 - Audio target: human score >=5/10; device/listening quality not established by signal tests.
-- Next: owner review of proposed A3; isolate music direction, repetitive SFX and combat feedback with controlled in-game comparisons before further implementation. Do not treat A2 as accepted or advance to B without owner decision.
+- Next: Encounters B, per explicit owner decision. Audio A3 deferred; audio quality debt remains (3/10 vs target 5/10).
 - Chat context recovered from repository docs and PRs, not the lost conversation. Full independent source audit/test run not yet performed.
 
 ## Decision log
@@ -70,7 +70,15 @@ Owner feedback (verbatim): یه بازی بیشتر نبود که صداش عو�
 
 Analysis: balance is strongest; music, repetition fatigue and professional feel weakest. Combat satisfaction and diversity also low. Content and contextual sound design are plausible bottlenecks, not proven root causes. Do not infer individual asset or profile quality from this one game.
 
-Proposed A3 (not approved or started): controlled playable versions with identical gameplay and differing audio direction; compare music and combat SFX independently, test repeated encounters, verify on actual device, preserve A2 baseline. Prefer reusable role-based defaults and sound design guidance over bespoke game hacks. Acceptance: owner explicitly rates overall audio >=5/10, with improvements in weak dimensions; no technical regressions. Do not lower gate or count merge as acceptance.
+Deferred A3 (owner explicitly paused audio work; not started): controlled playable versions with identical gameplay and differing audio direction; compare music and combat SFX independently, test repeated encounters, verify on actual device, preserve A2 baseline. Prefer reusable role-based defaults and sound design guidance over bespoke game hacks. Acceptance: owner explicitly rates overall audio >=5/10, with improvements in weak dimensions; no technical regressions. Do not lower gate or count merge as acceptance.
+
+## Decision — 2026-12-05: advance beyond audio
+Owner explicitly authorized merging and requested no further audio work for now. A2 merged despite unmet subjective target; retain scores as quality debt, do not claim acceptance. Encounters B is next, not yet started. Playtests #4 already merged. Engine #1 remains open: two transport commits already incorporated through #2; remaining Paper Alibi export was explicitly excluded from earlier milestones. Do not blindly merge superseded branch; resolve separately. No independent post-merge tests run by ChatGPT.
+
+## Architecture / dependency assessment
+Existing engine uses TypeScript, PixiJS, Planck (2D Box2D port), Vite and Capacitor. Source directories already modular; agent game workspace intentionally flat, with single JSON files and path sandbox. Consider optional manifest-based modular authoring only when measured large-game authoring friction justifies it; preserve single-file export and security. No folder refactor now.
+External candidates reviewed: Jolt (3D physics, reject for current 2D engine), Terrain3D and Godot Voxel Tools (3D Godot-specific, reject), Effekseer (promising offline spritesheet authoring for milestone D; runtime integration only after mobile/export proof), Recast Navigation (reference for future top-down pathfinding; prefer lightweight native 2D grid/steering initially, no dependency now). No external dependency adopted.
+Sources: https://github.com/jrouwe/JoltPhysics ; https://github.com/TokisanGames/Terrain3D ; https://github.com/effekseer/Effekseer ; https://github.com/Zylann/godot_voxel ; https://github.com/recastnavigation/recastnavigation .
 
 ## Required update template
 Date / increment / status:
