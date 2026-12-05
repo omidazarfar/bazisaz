@@ -1,3 +1,4 @@
+import { AUTHORED_AUDIO } from '../format/authoring';
 import { FORMAT_VERSION, type Behavior, type GameObject, type GameProject, type Rule, type Scene, type Visual } from '../format/types';
 
 /**
@@ -243,6 +244,7 @@ export function blank(): GameProject {
   });
   // A game made now answers its moments of play (src/format/authoring.json, "game").
   made.meta.feedback = 'responsive';
+  made.meta.audio = { ...AUTHORED_AUDIO };
   return made;
 }
 

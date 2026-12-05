@@ -8,12 +8,14 @@
  * reads the same JSON; scripts/authoring.smoke.mjs checks both sides agree.
  */
 import data from './authoring.json';
-import type { Behavior, GameObject } from './types';
+import type { AudioMix, Behavior, GameObject } from './types';
 
 type Values = Record<string, unknown>;
 export type ControllerProfile = keyof typeof data.controllerProfiles;
 export const CONTROLLER_PROFILES = Object.keys(data.controllerProfiles) as ControllerProfile[];
 export const AUTHORING_DEFAULTS = data.behaviors as Record<string, Values>;
+/** The sound mix a game made now starts with (meta.audio). */
+export const AUTHORED_AUDIO: AudioMix = data.game.audio;
 
 /** The behavior with its professional defaults filled in where it leaves a field out (what it has is kept). */
 export function withAuthoringDefaults<B extends Behavior>(behavior: B): B {

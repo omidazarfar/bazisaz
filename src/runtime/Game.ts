@@ -35,7 +35,6 @@ import type {
 } from '../format/types';
 import { ANIMATED_TILE_STYLES, EMPTY_TILE, isBuiltinMusic, MATERIALS } from '../format/types';
 import { bagSlots, drawBag, slotAt } from './bag';
-import { builtinMusic } from './music';
 import { advanceParticle, spawnParticle, type Particle } from './particleView';
 import { shadeOf } from './color';
 import { SkyView } from './sky';
@@ -49,7 +48,7 @@ import { traceOutline } from './outline';
 import { lightBeyond, lightPolygon } from './shadows';
 import { localTime, poseAt, type Pose } from './animate';
 import { WeatherView } from './weather';
-import { pauseMusic, playEffect, preloadClip, resumeMusic, setMusic } from './sound';
+import { audioState, configureAudio, setAudioClock, pauseMusic, playEffect, preloadClip, resumeMusic, setMusic, setMusicIntensity, unlockAudio, type SoundOptions, type SoundOutcome } from './sound';
 import { applyDirection, fillTemplate } from './text';
 import { clamp } from './math';
 import { contains, cornersOf, terrainTop, test } from './geometry';
@@ -1619,6 +1618,11 @@ export class Game {
     this.scenery.scale.set(1);
     this.slowScale = 1;
     this.app.stage.position.set(0, 0);
+    // The game's own mix (none for games made before it), and intensity back to the whole piece.
+    configureAudio(this.project.meta.audio);
+    setAudioClock(() => this.inputNow() / 1000);
+    setMusicIntensity(100, 0);
+    this.soundLog = [];
     // Music belongs to the game being played, never to the frozen picture in the editor.
     this.playMusic();
 
@@ -1673,13 +1677,14 @@ export class Game {
   }
 
   /** Starts the music that belongs now, or stops whatever was playing if there is none or sound is off. */
-  playMusic(): void {
+  playMusic(fade?: number): void {
     const on = this.mode.kind === 'play' && this.project.sound && this.soundOn;
     const id = this.musicNow();
     if (!on || !id) return setMusic(null);
-    // Music that comes with the engine is made the first time it is wanted.
-    const music = isBuiltinMusic(id) ? builtinMusic(id) : this.project.assets[id]?.type === 'sound' ? this.project.assets[id].src : null;
-    setMusic(music);
+    // Music that comes with the engine is played from its parts (made the first time it is wanted).
+    const asset = this.project.assets[id];
+    const src = isBuiltinMusic(id) ? id : asset?.type === 'sound' ? asset.src : null;
+    setMusic(src, src && id, fade);
   }
 
   /**
@@ -3938,7 +3943,7 @@ export class Game {
     const text = fillTemplate(action.speaker === '' ? action.text : action.text, this.variables, new Map(), this.textVariables);
     this.dialogue = { speaker: action.speaker, text, color: action.color, since: this.inputNow(), rest, context, view };
     this.paused = true;
-    this.sound('click', 40);
+    this.sound('click', 40, { channel: 'ui' });
     this.drawDialogue();
   }
 
@@ -4814,10 +4819,20 @@ export class Game {
     return way;
   }
 
+  /** The last sounds asked for, newest last, with what became of each (the playtest lab reads it). */
+  soundLog: ({ name: string; time: number } & SoundOutcome)[] = [];
+
   /** Plays a built-in effect by name, or a sound the user added by its asset id. */
-  sound(name: string, volume?: number): void {
+  sound(name: string, volume?: number, options?: SoundOptions): void {
     if (!this.project.sound || !this.soundOn) return;
-    playEffect(this.project, name, volume);
+    const outcome = playEffect(this.project, name, volume, options);
+    this.soundLog.push({ name, time: this.time, ...outcome });
+    if (this.soundLog.length > 24) this.soundLog.shift();
+  }
+
+  /** What the audio is doing now and the last sounds, for the playtest lab and tests. */
+  audio() {
+    return { ...audioState(), recent: this.soundLog.slice(-12) };
   }
 
   // ── Input ────────────────────────────────────────────────────────────────
@@ -4874,7 +4889,10 @@ export class Game {
       ev.preventDefault();
       const screen = this.toScreen(ev.clientX, ev.clientY);
       if (this.mode.kind === 'edit') return this.editDown(screen, ev);
-      if (this.soundOn) resumeMusic();
+      if (this.soundOn) {
+        unlockAudio();
+        resumeMusic();
+      }
 
       // A finger on an object with physics that can be grabbed or slung takes hold of it; that is not a tap.
       const physics = this.physics;
@@ -4909,6 +4927,8 @@ export class Game {
       if (this.bagDrag?.pointer === ev.pointerId) this.bagDrag.view.position.set(screen.x, screen.y - this.bagDrag.size * 0.4);
     };
     const onUp = (ev: PointerEvent) => {
+      // Lifting a finger is what lets audio start on phones (a finger going down does not).
+      if (this.mode.kind === 'play' && this.soundOn) unlockAudio();
       if (this.bagDrag?.pointer === ev.pointerId) this.endBagDrag(this.toScreen(ev.clientX, ev.clientY));
       const pointer = this.pointers.get(ev.pointerId);
       this.pointers.delete(ev.pointerId);
@@ -4939,6 +4959,7 @@ export class Game {
     };
     const onKey = (ev: KeyboardEvent) => {
       const down = ev.type === 'keydown';
+      if (down && this.mode.kind === 'play' && this.soundOn) unlockAudio();
       const jumpKey = ev.code === 'Space' || ev.code === 'ArrowUp';
       const moveKey = ev.code === 'ArrowLeft' || ev.code === 'ArrowRight' || ev.code === 'ArrowDown' || ev.code === 'KeyX' || ev.code === 'ShiftLeft' || ev.code === 'ShiftRight' || ev.code === 'KeyW' || ev.code === 'KeyS';
       // Keys to use things (E, Enter) and any key the game gives an interactable thing or an on-screen button.
