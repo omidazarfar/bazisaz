@@ -4784,8 +4784,8 @@ export class Game {
 
   /** Whether anything of a group (other than the two looking at each other) lies across the straight line between two points. */
   blocksView(from: Point, to: Point, tag: string, ...except: Entity[]): boolean {
-    return this.entities.some((w) => {
-      if (!w.alive || !w.visible || except.includes(w) || !w.def.tags.includes(tag)) return false;
+    return this.tagged(tag).some((w) => {
+      if (!w.alive || !w.visible || except.includes(w)) return false;
       // The line against the box, by clipping the line's span to the box on each axis in turn.
       let [t0, t1] = [0, 1];
       const d = { x: to.x - from.x, y: to.y - from.y };

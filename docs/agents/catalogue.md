@@ -2995,7 +2995,7 @@ Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavio
 ### attack
 <a id="behavior-attack"></a>
 
-**Attacks the nearest object of `targetTag` in turns, with a warning first.** Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. A telegraph under 0.25 s is hard for a person to react to.
+**Attacks the nearest object of `targetTag` in turns, with a warning first.** Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and starts its warning, only when no object of that group lies on the straight line to the target (so a shooter does not fire through walls). A telegraph under 0.25 s is hard for a person to react to.
 
 In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
 
@@ -3013,6 +3013,7 @@ In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
 | `waitAt` | `number` |  | Editor range 0 to 1000, step 10. When absent: `0`. | فاصله‌ی انتظار نوبت |
 | `warnColor` | `string` |  | Is a colour, "#rrggbb". When absent: `"#ff3b30"`. | رنگ چشمک هشدار |
 | `priority` | `number` |  | When absent: `0`. | اولویت نوبت |
+| `wallTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | از پشت این گروه حمله نکند |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:

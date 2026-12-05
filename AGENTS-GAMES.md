@@ -275,7 +275,8 @@ milestone 2 (B) the engine does this for you; it is all opt-in, and games withou
   Without a slot it waits `waitAt` px off. Keep `telegraph` ≥ 0.25 s (a person needs that to react; 0.5–0.8 is
   readable). The attack hurts nothing by itself: your rule decides, e.g. contact hurts only if
   `{"name": "attacking", "op": "==", "value": 1, "of": "second"}`. Trigger `attackPhase` (target, phase) fires on
-  each phase: shoot on `"active"`, play a warning sound on `"telegraph"`.
+  each phase: shoot on `"active"`, play a warning sound on `"telegraph"`. Shooters in a level with walls: give the
+  attack `"wallTag": "wall"` so it attacks only with a clear line to the target (no shots through walls).
 - **Measure it.** The lab's observation has `encounter` (since the last observation): crowd by group, pairs
   overlapping, the worst overlap, enemies pressing on the player, spawns made and refused (why), attack phases, slots
   in use, the most attacking at once, waits, the shortest warning, movement and step time; and each entity its

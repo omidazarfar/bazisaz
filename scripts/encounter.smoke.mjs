@@ -65,6 +65,18 @@ try {
     check(`arena ${n}: no errors`, (now.errors ?? []).length === 0, now.errors);
   }
   {
+    // A boss among the swarm: kept aside by the crowd grid (far larger than the rest), it still keeps its room.
+    const p = arena(60, 'space');
+    for (let b = 0; b < 2; b++) p.scenes[0].objects.push(box(`boss${b}`, 200 + b * 1000, 200, 360, 300, { tags: ['foe'], color: '#ef5350', behaviors: [freeBody(), { type: 'chase', targetTag: 'hero', speed: 60, space: 16 }] }));
+    const session = await start(p);
+    await advance(session, 720);
+    await observe(session, 1);
+    await advance(session, 240);
+    const o = await observe(session, 1);
+    await close(session);
+    check('a boss among the swarm: nothing ends up on top of it, or of each other', o.encounter.overlapping.max === 0 && o.encounter.worstOverlap < 0.25, { overlapping: o.encounter.overlapping, worst: o.encounter.worstOverlap });
+  }
+  {
     // A 200 px gap: the old grid path finding (cell = the object's size, from the world's corner) cannot see a 140 px
     // gap for the 104 px chasers at all, before increment B as now (see the B report, path finding).
     const session = await start(obstacles(12, 'space', 200));
@@ -241,6 +253,33 @@ try {
     check('ranged: shooters keep their distance (chase stopAt)', gunners.every((g) => gapOf(g, hero) > 180), gunners.map((g) => Math.round(gapOf(g, hero))));
     check('ranged: one shooter at a time (attackSlots.ranged 1)', most === 1, most);
     check('ranged: the attackPhase trigger drives the game\'s own action (a shot)', shots >= 1, shots);
+  }
+  {
+    // Line of sight (attack wallTag): a shooter does not warn or fire through a wall; without the setting it does; once
+    // the wall is gone it does.
+    const sight = (wallTag, wallGoesAt) => project('Sight', {
+      width: 1400, height: 1400,
+      objects: [
+        box('hero', 900, 660, 72, 72, { tags: ['hero'], color: '#4fc3f7' }),
+        box('wall', 560, 460, 40, 480, { tags: ['wall'], color: '#546e7a' }),
+        box('gunner', 300, 668, 56, 56, { tags: ['gunner'], color: '#ab47bc', behaviors: [freeBody(), { type: 'attack', targetTag: 'hero', reach: 700, slot: 'ranged', telegraph: 0.4, active: 0.1, cooldown: 0.5, warnColor: '#ffffff', ...(wallTag ? { wallTag } : {}) }] }),
+      ],
+      rules: wallGoesAt ? [{ id: 'open', when: { type: 'after', seconds: wallGoesAt }, condition: null, then: [{ type: 'destroy', target: { by: 'id', id: 'wall' } }] }] : [],
+    });
+    const started = async (p, frames) => {
+      const session = await start(p);
+      await observe(session, 1);
+      await advance(session, frames);
+      const o = await observe(session, 4);
+      await close(session);
+      return o.encounter.attacks.started;
+    };
+    const blind = await started(sight('wall'), 300);
+    const ignores = await started(sight(''), 300);
+    const opened = await started(sight('wall', 2), 300);
+    check('line of sight: with wallTag a shooter behind a wall never starts an attack', blind === 0, blind);
+    check('line of sight: without wallTag the same shooter attacks through it (old behavior kept)', ignores >= 1, ignores);
+    check('line of sight: once the wall is gone, it attacks', opened >= 1, opened);
   }
   {
     // Scene restart: turns start afresh, nothing held from before.

@@ -232,12 +232,29 @@ export function boxGap(a: Rect, b: Rect): number {
  * (its size plus the room it keeps), so each looks only at the cells around it: hundreds of members cost little
  * (Detour Crowd's proximity grid, in two dimensions and without a navigation mesh).
  */
+/**
+ * A spatial hash for one step of a crowd: members by the cell of their middle, the cell as big as the reach of the
+ * largest ordinary member, so the 3 × 3 cells around one hold everyone within reach. Members far larger than the
+ * rest (over OUTSIZE times the median reach: a boss among a swarm) are kept aside in a short list instead, the way
+ * Nez's SpatialHash enters a large collider in every cell it covers rather than growing the cell: one huge enemy no
+ * longer makes every cell huge (measured: two 360 px bosses had doubled the step time of 100–200 chasers).
+ */
 export class CrowdGrid {
   private cells = new Map<number, Entity[]>();
   private cell = 1;
+  private big: Entity[] = [];
+  private isBig = new Set<Entity>();
   constructor(members: Entity[], reach: (e: Entity) => number) {
-    for (const e of members) this.cell = Math.max(this.cell, reach(e));
+    const reaches = members.map(reach);
+    const median = [...reaches].sort((a, b) => a - b)[reaches.length >> 1] ?? 1;
+    members.forEach((e, i) => {
+      if (members.length >= OUTSIZE_CROWD && reaches[i] > median * OUTSIZE) {
+        this.big.push(e);
+        this.isBig.add(e);
+      } else this.cell = Math.max(this.cell, reaches[i]);
+    });
     for (const e of members) {
+      if (this.isBig.has(e)) continue;
       const k = this.key(Math.floor((e.x + e.width / 2) / this.cell), Math.floor((e.y + e.height / 2) / this.cell));
       const list = this.cells.get(k);
       if (list) list.push(e);
@@ -247,18 +264,30 @@ export class CrowdGrid {
   private key(x: number, y: number): number {
     return (x + 50000) * 100003 + (y + 50000);
   }
-  /** Every member whose cell is next to this one's (including its own), except itself. */
+  /** Every member that may be within reach of this one, except itself (each once). */
   near(e: Entity, visit: (o: Entity) => void): void {
-    const gx = Math.floor((e.x + e.width / 2) / this.cell);
-    const gy = Math.floor((e.y + e.height / 2) / this.cell);
-    for (let x = gx - 1; x <= gx + 1; x++) {
-      for (let y = gy - 1; y <= gy + 1; y++) {
+    let [x0, x1, y0, y1] = [0, 0, 0, 0];
+    if (this.isBig.has(e)) {
+      // A big one: the cells its whole box covers, and one more all round.
+      [x0, x1] = [Math.floor(e.x / this.cell) - 1, Math.floor((e.x + e.width) / this.cell) + 1];
+      [y0, y1] = [Math.floor(e.y / this.cell) - 1, Math.floor((e.y + e.height) / this.cell) + 1];
+    } else {
+      const gx = Math.floor((e.x + e.width / 2) / this.cell);
+      const gy = Math.floor((e.y + e.height / 2) / this.cell);
+      [x0, x1, y0, y1] = [gx - 1, gx + 1, gy - 1, gy + 1];
+    }
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
         const list = this.cells.get(this.key(x, y));
         if (list) for (const o of list) if (o !== e) visit(o);
       }
     }
+    for (const o of this.big) if (o !== e) visit(o);
   }
 }
+/** A member whose reach is over this many times the median's is kept aside (only in crowds of OUTSIZE_CROWD or more). */
+const OUTSIZE = 2.5;
+const OUTSIZE_CROWD = 8;
 
 // ── B2: a crowd that keeps its room ─────────────────────────────────────────────────────────────────────────────
 

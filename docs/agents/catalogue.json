@@ -7021,7 +7021,7 @@
    "type": "attack",
    "title": "حمله با نوبت و هشدار",
    "purpose": "Attacks the nearest object of `targetTag` in turns, with a warning first.",
-   "about": "Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. A telegraph under 0.25 s is hard for a person to react to.",
+   "about": "Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and starts its warning, only when no object of that group lies on the straight line to the target (so a shooter does not fire through walls). A telegraph under 0.25 s is hard for a person to react to.",
    "group": "بقیه",
    "fields": [
     {
@@ -7150,6 +7150,15 @@
      "required": false,
      "whenAbsent": 0,
      "label": "اولویت نوبت",
+     "advanced": true
+    },
+    {
+     "name": "wallTag",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "whenAbsent": "",
+     "label": "از پشت این گروه حمله نکند",
      "advanced": true
     },
     {

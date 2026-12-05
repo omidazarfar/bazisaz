@@ -15,7 +15,7 @@ import { behaviorBlock } from '../types';
 declare module '../../format/types' {
   interface MoreBehaviors {
     /**
-     * Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. A telegraph under 0.25 s is hard for a person to react to.
+     * Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and starts its warning, only when no object of that group lies on the straight line to the target (so a shooter does not fire through walls). A telegraph under 0.25 s is hard for a person to react to.
      * @example
      * {"type":"attack","targetTag":"player","reach":40,"slot":"melee","prepare":0.15,"telegraph":0.6,"active":0.25,"recover":0.4,"cooldown":1.2,"lunge":320,"waitAt":180,"warnColor":"#ff3b30"}
      */
@@ -39,6 +39,8 @@ declare module '../../format/types' {
       warnColor?: string;
       /** When several wait, a higher priority gets a slot first; equal ones by who waited longest. */
       priority?: number;
+      /** It attacks only with a clear line to the target: no object of this group (walls) in between. ""/absent: walls do not matter. */
+      wallTag?: string;
     };
   }
 }
@@ -163,9 +165,10 @@ export const attack = behaviorBlock({
       { ...slider('waitAt', 'فاصله‌ی انتظار نوبت', 0, 1000, 10, 'دشمنی که نوبت ندارد این‌قدر دور می‌ماند. صفر یعنی کمی بیرون از فاصله‌ی حمله.', 'پیکسل'), fallback: 0, advanced: true },
       { key: 'warnColor', label: 'رنگ چشمک هشدار', hint: 'خالی یعنی چشمک نزند (قانون‌ها می‌توانند با «مرحله‌ی حمله» هشدار خودشان را بدهند).', kind: 'color', fallback: '#ff3b30', advanced: true },
       { key: 'priority', label: 'اولویت نوبت', hint: 'بزرگ‌تر زودتر نوبت می‌گیرد.', kind: 'number', fallback: 0, advanced: true },
+      { key: 'wallTag', label: 'از پشت این گروه حمله نکند', hint: 'مثلاً دیوارها: فقط وقتی حمله می‌کند که دیواری بین او و هدف نباشد (تیرانداز از پشت دیوار شلیک نمی‌کند).', kind: 'tag', fallback: '', advanced: true },
     ],
   },
-  sentence: (b) => `به ${group(b.targetTag)} با نوبت حمله می‌کند: ${fa(b.telegraph)} ثانیه هشدار، ${fa(b.active)} ثانیه حمله، ${fa(b.cooldown)} ثانیه استراحت`,
+  sentence: (b) => `به ${group(b.targetTag)} با نوبت حمله می‌کند: ${fa(b.telegraph)} ثانیه هشدار، ${fa(b.active)} ثانیه حمله، ${fa(b.cooldown)} ثانیه استراحت${b.wallTag ? `، و از پشت ${group(b.wallTag)} حمله نمی‌کند` : ''}`,
   check: (b, { object, say }) => {
     for (const key of ['reach', 'prepare', 'telegraph', 'active', 'recover', 'cooldown', 'lunge', 'waitAt', 'priority'] as const) {
       const v = b[key];
@@ -186,11 +189,13 @@ export const attack = behaviorBlock({
     st.left -= dt;
     const gap = target ? boxGap(e, target) : Infinity;
     const center = (o: Entity) => ({ x: o.x + o.width / 2, y: o.y + o.height / 2 });
+    // A clear line to the target (milestone 2, B: line of sight, as ray casts do in Godot, Box2D and Nez), checked only near it.
+    const clear = () => !b.wallTag || !target || !game.blocksView(center(e), center(target), b.wallTag, e, target);
     switch (st.phase) {
       case 'approach':
       case 'wait': {
         const waitAt = b.waitAt && b.waitAt > 0 ? b.waitAt : b.reach + 40;
-        if (target && gap <= Math.max(b.reach, waitAt) + 20) {
+        if (target && gap <= Math.max(b.reach, waitAt) + 20 && clear()) {
           if (st.waitingSince === null) st.waitingSince = game.time;
           coordinator(game).asking.push({ e, b, st });
           if (st.phase === 'approach') enter(game, e, st, 'wait', 0);
@@ -202,7 +207,7 @@ export const attack = behaviorBlock({
       }
       case 'engage':
         // With a slot, it closes in; given up if it cannot get there.
-        if (target && gap <= b.reach) {
+        if (target && gap <= b.reach && clear()) {
           enter(game, e, st, 'prepare', b.prepare ?? 0);
         } else if (st.left <= -ENGAGE_LIMIT || !target) {
           release(game, e, st);

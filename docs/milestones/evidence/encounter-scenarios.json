@@ -375,5 +375,89 @@
    "worst": 6.8
   },
   "overlappingMean": 0.059
+ },
+ {
+  "scenario": "boss",
+  "grid": "before (cell = largest reach)",
+  "n": 100,
+  "bosses": 0,
+  "stepMsMeanRuns": [
+   0.713,
+   0.759
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "before (cell = largest reach)",
+  "n": 100,
+  "bosses": 2,
+  "stepMsMeanRuns": [
+   1.384,
+   1.573
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "before (cell = largest reach)",
+  "n": 200,
+  "bosses": 0,
+  "stepMsMeanRuns": [
+   1.859,
+   1.782
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "before (cell = largest reach)",
+  "n": 200,
+  "bosses": 2,
+  "stepMsMeanRuns": [
+   3.554,
+   3.812
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "after (outsize members kept aside)",
+  "n": 100,
+  "bosses": 0,
+  "stepMsMeanRuns": [
+   0.884,
+   0.786,
+   0.861
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "after (outsize members kept aside)",
+  "n": 100,
+  "bosses": 2,
+  "stepMsMeanRuns": [
+   0.892,
+   0.87,
+   0.927
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "after (outsize members kept aside)",
+  "n": 200,
+  "bosses": 0,
+  "stepMsMeanRuns": [
+   1.797,
+   1.899,
+   1.916
+  ]
+ },
+ {
+  "scenario": "boss",
+  "grid": "after (outsize members kept aside)",
+  "n": 200,
+  "bosses": 2,
+  "stepMsMeanRuns": [
+   2.021,
+   1.876,
+   2.202
+  ]
  }
 ]

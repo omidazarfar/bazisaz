@@ -3,7 +3,7 @@
 // independent of any one game; they say nothing about fun.
 //
 //   npm run build
-//   node scripts/benchmarks/encounter-scenarios.mjs [--only arena|melee|ranged|obstacles|perf] [--json out.json]
+//   node scripts/benchmarks/encounter-scenarios.mjs [--only arena|melee|ranged|obstacles|perf|boss] [--json out.json]
 //
 // - arena: 25 and 100 chasers of four sizes converge on a still player; old `spread` vs `space` vs none. Read over
 //   4 s after 12 s of settling: pairs on top of each other, worst overlap, pressure, residual movement, step time.
@@ -14,7 +14,7 @@
 //   numbers between modes only, not a phone's frame time.
 import { writeFileSync } from 'node:fs';
 import { Engine } from '../gametools.mjs';
-import { arena, melee, obstacles, ranged } from './encounter-fixtures.mjs';
+import { arena, box, chase, freeBody, melee, obstacles, ranged } from './encounter-fixtures.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
@@ -98,6 +98,17 @@ try {
       for (const mode of ['old', 'space']) {
         const r = await measure(arena(n, mode), { settle: 120, frames: 600, every: 120 });
         log({ scenario: 'perf', n, mode, stepMs: r.stepMs, overlappingMean: r.overlappingMean });
+      }
+    }
+  }
+  if (want('boss')) {
+    // Two 360 × 300 bosses among the swarm: the crowd grid keeps them aside rather than growing every cell to their size.
+    for (const n of [100, 200]) {
+      for (const bosses of [0, 2]) {
+        const p = arena(n, 'space');
+        for (let b = 0; b < bosses; b++) p.scenes[0].objects.push(box(`boss${b}`, 200 + b * 1000, 200, 360, 300, { tags: ['foe'], color: '#ef5350', behaviors: [freeBody(), chase(60, 'space')] }));
+        const r = await measure(p, { settle: 120, frames: 600, every: 120 });
+        log({ scenario: 'boss', n, bosses, stepMs: r.stepMs, overlappingMean: r.overlappingMean });
       }
     }
   }
