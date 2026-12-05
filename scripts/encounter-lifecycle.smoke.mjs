@@ -289,6 +289,28 @@ try {
     const r = await play(p, 360);
     check('scene transitions: no errors, never more than the slot, attacks continue', (r.o.errors ?? []).length === 0 && r.totals.mostAtOnce <= 1 && r.vars.n_active >= 2, { vars: r.vars, totals: r.totals, errors: r.o.errors });
   }
+
+  // ── Crowd: a pile (what ifNoRoom "anyway" can make at worst) next to a wall ────────────────────────────────────
+  {
+    const wall = box('wall', 0, 0, 260, W, { tags: ['wall'], color: '#546e7a' });
+    const objects = [hero(1100, 700), wall];
+    for (let i = 0; i < 20; i++) objects.push(box(`f${i}`, 262, 400, 64, 64, { tags: ['foe'], behaviors: [{ type: 'body', gravity: false, solidTag: 'wall', bounce: 0, edges: 'none', oneWay: false }, { type: 'chase', targetTag: 'hero', speed: 120, space: 16, avoidTag: 'wall' }] }));
+    const session = await start(project('Pile', { width: W, height: W, objects }));
+    await observe(session, 1);
+    let fastest = 0;
+    let open = null;
+    let inWall = 0;
+    for (let f = 2; f <= 90; f += 2) {
+      await advance(session, 2);
+      const o = await observe(session, 32);
+      fastest = Math.max(fastest, o.encounter.moving);
+      if (open === null && o.encounter.overlapping.now === 0) open = f;
+      inWall += o.entities.filter((e) => e.tags.includes('foe') && e.x < 260 - 1).length;
+    }
+    await close(session);
+    check('a pile of 20 on one spot opens within a second, without bursting apart (mean under 2 000 px/s)', open !== null && open <= 60 && fastest < 2000, { open, fastest });
+    check('opening a pile never pushes anyone into the wall', inWall === 0, inWall);
+  }
 } finally {
   await engine.close();
 }

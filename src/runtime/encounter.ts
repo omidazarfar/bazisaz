@@ -378,9 +378,17 @@ export function steerInCrowd(e: Entity, b: CrowdSettings, aim: { x: number; y: n
  * pushed into a wall of its body's solid group stays, and the other moves the whole way. Steering keeps the room;
  * this only guarantees they never end a step on top of each other.
  */
+/** The most the end-of-step resolution moves one member in one step: this many px, or this share of its size if more. */
+export const RESOLVE_BUDGET = 8;
+export const RESOLVE_SHARE = 0.2;
+
 export function resolveCrowd(members: Entity[], blocked: (e: Entity, dx: number, dy: number) => boolean): number {
   if (members.length < 2) return 0;
   let moves = 0;
+  // Each member moves at most max(RESOLVE_BUDGET px, RESOLVE_SHARE of its size) a step here: small overlaps go at once, a deep pile (objects made on
+  // one spot) opens over a few frames instead of bursting apart in one.
+  const used = new Map<Entity, number>();
+  const room = (e: Entity) => Math.max(0, Math.max(RESOLVE_BUDGET, RESOLVE_SHARE * Math.max(e.width, e.height)) - (used.get(e) ?? 0));
   for (let round = 0; round < 2; round++) {
     const grid = new CrowdGrid(members, (e) => Math.max(e.width, e.height));
     const index = new Map<Entity, number>();
@@ -399,7 +407,10 @@ export function resolveCrowd(members: Entity[], blocked: (e: Entity, dx: number,
         let [mine, theirs] = [depth / 2, depth / 2];
         if (blocked(e, ...step(mine))) [mine, theirs] = [0, depth];
         if (blocked(o, ...step(-theirs))) [mine, theirs] = [blocked(e, ...step(depth)) ? 0 : depth, 0];
-        if (!mine && !theirs) return;
+        [mine, theirs] = [Math.min(mine, room(e)), Math.min(theirs, room(o))];
+        if (mine < 0.01 && theirs < 0.01) return;
+        used.set(e, (used.get(e) ?? 0) + mine);
+        used.set(o, (used.get(o) ?? 0) + theirs);
         const [ex, ey] = step(mine);
         const [ox, oy] = step(-theirs);
         e.x += ex;
