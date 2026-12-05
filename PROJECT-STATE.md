@@ -36,16 +36,41 @@ Independent game experiment → human playtest → classify root causes (engine,
 
 ## Current checkpoint
 - Playtests PR #4: https://github.com/omidazarfar/bazisaz-playtests/pull/4 — verified merged.
-- Engine PR #4: https://github.com/omidazarfar/bazisaz/pull/4 — verified open/unmerged at checkpoint; head adc023fcb6e0161638ee272829492aada993b622. Owner reports having asked Claude Code to merge; verify resulting status before treating as merged. No merge performed by ChatGPT.
-- Owner reports playing the new game; ratings pending.
+- Engine PR #4: https://github.com/omidazarfar/bazisaz/pull/4 — verified open/unmerged; head adc023fcb6e0161638ee272829492aada993b622. Owner instructed Claude Code to merge; no merge performed by ChatGPT.
+- Owner played redesigned BLINKSTRIKE; human evaluation received (see below). Audio quality gate not met.
 - Audition: https://omidazarfar.github.io/bazisaz-playtests/audio-audition/
 - Redesigned game: https://omidazarfar.github.io/bazisaz-playtests/blinkstrike-audio-designed/
 - Audio target: human score >=5/10; device/listening quality not established by signal tests.
-- Next: collect human scores and comments for redesigned BLINKSTRIKE, profiles, individual sounds and music as applicable; record raw ratings here or in a linked evaluation report; analyze weaknesses, verify engine PR status and decide whether A2 needs another correction or can proceed to B. Merge alone does not establish human acceptance.
+- Next: owner review of proposed A3; isolate music direction, repetitive SFX and combat feedback with controlled in-game comparisons before further implementation. Do not treat A2 as accepted or advance to B without owner decision.
 - Chat context recovered from repository docs and PRs, not the lost conversation. Full independent source audit/test run not yet performed.
 
 ## Decision log
 - 2026-12-05: Owner confirmed reconstructed project direction and requested a durable, mandatory per-stage checkpoint to survive chat loss. Created this file. Owner reported asking Claude Code to merge and playing the new build; evaluation pending.
+
+## Human evaluation — Audio A2 (2026-12-05)
+
+Build: https://omidazarfar.github.io/bazisaz-playtests/blinkstrike-audio-designed/ . One game evaluated; device not specified in this submission.
+
+| Metric | Owner score /10 |
+|---|---:|
+| Overall sound quality | 3 |
+| Music quality | 2 |
+| Strike and kill satisfaction | 3 |
+| Movement and Blink | 4 |
+| Power and combo | 4 |
+| Audio-event synchronization | 4 |
+| Music/SFX volume balance | 5 |
+| Sound diversity | 3 |
+| Lack of repetition fatigue | 2 |
+| Professional sound design | 2 |
+
+Equal-weight descriptive mean: 3.2/10 (32/100); not an owner-supplied final score. Overall sound quality 3/10 vs previous recorded 0/10; target >=5/10 not met. Owner did not supply final score, formal comparison selection or preferred profile. All three profiles, individual effects, tracks, and dynamic systems remain individually unevaluated, not zero.
+
+Owner feedback (verbatim): یه بازی بیشتر نبود که صداش عوض شده باشه، واسه همین من نمیتون مراجع به همه نظر بدم، اما این بازی اخر صداهاش بهتر شده بود
+
+Analysis: balance is strongest; music, repetition fatigue and professional feel weakest. Combat satisfaction and diversity also low. Content and contextual sound design are plausible bottlenecks, not proven root causes. Do not infer individual asset or profile quality from this one game.
+
+Proposed A3 (not approved or started): controlled playable versions with identical gameplay and differing audio direction; compare music and combat SFX independently, test repeated encounters, verify on actual device, preserve A2 baseline. Prefer reusable role-based defaults and sound design guidance over bespoke game hacks. Acceptance: owner explicitly rates overall audio >=5/10, with improvements in weak dimensions; no technical regressions. Do not lower gate or count merge as acceptance.
 
 ## Required update template
 Date / increment / status:
