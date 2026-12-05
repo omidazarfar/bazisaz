@@ -79,12 +79,41 @@ function wave(shape: Shape, phase: number): number {
   }
 }
 
+/** The parts of a piece, kept apart so music can grow and calm down (adaptive intensity): what sums to the whole. */
+export interface Stems {
+  rate: number;
+  /** Bass and the chords under it: always heard. */
+  bed: Float32Array;
+  drums: Float32Array;
+  /** The tune. */
+  lead: Float32Array;
+}
+
+/** The whole piece: its three parts added, sample by sample, exactly as it was always written. */
 function render(piece: Piece): Float32Array {
+  const { bed, drums, lead } = renderStems(piece);
+  const out = new Float32Array(bed.length);
+  for (let i = 0; i < out.length; i++) out[i] = bed[i] + drums[i] + lead[i];
+  return out;
+}
+
+/** A built-in piece in its three parts, or null if there is no such piece. Not limited: see `limit`. */
+export function builtinStems(id: string): Stems | null {
+  return isBuiltinMusic(id) && PIECES[id] ? renderStems(PIECES[id]) : null;
+}
+
+/** The soft limit the WAV writer applies to a whole piece, for players that add the parts themselves. */
+export const limit = (x: number) => Math.tanh(x * 1.3) * 0.85;
+
+export function renderStems(piece: Piece): Stems {
   const rnd = random(piece.seed);
   const bars = 8;
   const step = 60 / piece.bpm / 4;
   const length = Math.round(bars * 16 * step * RATE);
-  const out = new Float32Array(length);
+  const bed = new Float32Array(length);
+  const drums = new Float32Array(length);
+  const lead = new Float32Array(length);
+  let out = bed;
   const scale = piece.minor ? MINOR : MAJOR;
   /** A step of the scale (any whole number) as a MIDI note above the root. */
   const note = (degree: number) => piece.root + scale[((degree % 7) + 7) % 7] + 12 * Math.floor(degree / 7);
@@ -117,7 +146,7 @@ function render(piece: Piece): Float32Array {
         v = kind === 'hat' ? white - last : white * 0.8 + Math.sin(2 * Math.PI * 185 * t) * 0.4;
         last = white;
       }
-      out[start + i] += v * env * volume;
+      drums[start + i] += v * env * volume;
     }
   };
 
@@ -139,8 +168,10 @@ function render(piece: Piece): Float32Array {
   const a = phrase(4);
   const b = phrase(6);
   const tune = [a, a.map((n, i) => (i === a.length - 1 ? { ...n, degree: piece.chords[0] + 7 } : n)), b, a];
+  out = lead;
   tune.forEach((part, p) => part.forEach((n) => play(p * 32 + n.at, n.steps * 0.9, hz(note(n.degree) + 12), piece.lead, piece.lead === 'triangle' ? 0.16 : 0.09)));
 
+  out = bed;
   for (let bar = 0; bar < bars; bar++) {
     const chord = piece.chords[bar % piece.chords.length];
     const at = bar * 16;
@@ -164,7 +195,7 @@ function render(piece: Piece): Float32Array {
       }
     }
   }
-  return out;
+  return { rate: RATE, bed, drums, lead };
 }
 
 /** Samples as a 16-bit mono WAV file, softly limited so loud moments do not crackle. */
@@ -185,7 +216,7 @@ function wav(samples: Float32Array): string {
   view.setUint16(34, 16, true);
   text(36, 'data');
   view.setUint32(40, samples.length * 2, true);
-  for (let i = 0; i < samples.length; i++) view.setInt16(44 + i * 2, Math.tanh(samples[i] * 1.3) * 0.85 * 32767, true);
+  for (let i = 0; i < samples.length; i++) view.setInt16(44 + i * 2, limit(samples[i]) * 32767, true);
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return `data:audio/wav;base64,${btoa(binary)}`;

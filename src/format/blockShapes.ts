@@ -38,8 +38,9 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "tweenDone": {"fields":["target","label"],"required":["target"],"choices":{}},
   },
   action: {
-    "playSound": {"fields":["sound","volume"],"required":["sound"],"choices":{}},
-    "playMusic": {"fields":["music"],"required":["music"],"choices":{}},
+    "playSound": {"fields":["sound","volume","pitch","vary","channel","duck"],"required":["sound"],"choices":{"channel":["effects","ui"]}},
+    "playMusic": {"fields":["music","fade"],"required":["music"],"choices":{}},
+    "musicIntensity": {"fields":["level","seconds"],"required":["level"],"choices":{}},
     "effect": {"fields":["target","kind","seconds"],"required":["target","kind","seconds"],"choices":{"kind":["pop","grow","shrink","fadeIn","fadeOut","dissolve"]}},
     "burst": {"fields":["target","color","count"],"required":["target","color","count"],"choices":{}},
     "floatText": {"fields":["target","text","color","size"],"required":["target","text","color","size"],"choices":{}},

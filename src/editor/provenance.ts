@@ -14,6 +14,7 @@ import { UI } from './flagship';
 import { packPictures, SHEETS, SOUNDS, type Sheet } from './packs/kenney';
 import { parseAtlas } from './atlas';
 import { SPRITES, useSprite } from './sprites';
+import { libraryEntry, libraryUrl } from './packs/arcade';
 
 export interface AssetOrigin {
   key: string;
@@ -60,8 +61,18 @@ export async function provenance(project: GameProject): Promise<AssetOrigin[]> {
     }
     const sfx = key.match(/^kenney-sfx-([\w-]+)$/);
     if (sfx && sfx[1] in SOUNDS) {
-      const ok = await sameAs(SOUNDS[sfx[1] as keyof typeof SOUNDS], asset.src);
+      // A variant added by hand would be a file of unknown origin: a pack sound has none.
+      const ok = (await sameAs(SOUNDS[sfx[1] as keyof typeof SOUNDS], asset.src)) && !(asset.type === 'sound' && asset.variants?.length);
       out.push({ key, origin: ok ? 'pack' : 'changed', note: `Kenney sound ${sfx[1]}` });
+      continue;
+    }
+    const curated = key.match(/^arcade-([\w-]+)$/);
+    const entry = curated ? libraryEntry(curated[1]) : undefined;
+    if (curated && entry && asset.type === 'sound') {
+      // The stored file and each variant are the library's files, byte for byte, in the library's order.
+      const stored = [asset.src, ...(asset.variants ?? [])];
+      const same = stored.length === entry.files.length && (await Promise.all(stored.map((src, i) => sameAs(libraryUrl(entry.files[i].file), src)))).every(Boolean);
+      out.push({ key, origin: same ? 'pack' : 'changed', note: `curated library sound ${entry.id} (CC0, AUDIO-CREDITS.md)` });
       continue;
     }
     const frame = key.match(/^kenney-([\w-]+?)(-trim)?$/);

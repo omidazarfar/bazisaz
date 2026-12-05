@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { restyle, type GameStyle } from './restyle';
 import { FONTS, isBuiltinMusic, nameGroups, ruleActions, VALUE_NAME, type Look, type Retro, type Sky, type Weather } from '../format/types';
-import { builtinMusic } from '../runtime/music';
-import { setMusic } from '../runtime/sound';
+import { setMusic, unlockAudio } from '../runtime/sound';
 import { BUILTIN_MUSIC_OPTIONS, LOOK_OPTIONS, RETRO_OPTIONS, SKY_OPTIONS, WEATHER_OPTIONS } from './labels';
 import { APP_ID } from '../format/validate';
+import { AUTHORED_AUDIO } from '../format/authoring';
 import { Check, Choice, ColorField, NumberField, Section, Select, Slider, TextField } from './controls';
 import type { GameProject } from '../format/types';
 import type { Editor } from './editor';
@@ -345,8 +345,10 @@ export function GamePanel({ editor }: { editor: Editor }) {
       heard.current = false;
       return;
     }
-    const src = isBuiltinMusic(id) ? builtinMusic(id) : project.assets[id]?.type === 'sound' ? project.assets[id].src : null;
-    setMusic(src);
+    // A built-in piece is played from its parts, as in the game.
+    const src = isBuiltinMusic(id) ? id : project.assets[id]?.type === 'sound' ? project.assets[id].src : null;
+    unlockAudio();
+    setMusic(src, src && id);
     setListening(Boolean(src));
     heard.current = Boolean(src);
   };
@@ -407,6 +409,18 @@ export function GamePanel({ editor }: { editor: Editor }) {
         />
         <Check label="حرکت کمتر (بدون لرزش و برق؛ برای کسانی که اذیت می‌شوند)" value={Boolean(meta.reducedMotion)} onChange={(reducedMotion) => setMeta({ reducedMotion: reducedMotion || undefined }, 'reduced motion')} />
         <Check label="صدا داشته باشد" value={project.sound} onChange={(sound) => change({ ...project, sound }, 'sound')} />
+        <Check
+          label="میکس صدای حرفه‌ای (موسیقی زیر صداها، تکرارها کمی متفاوت، بدون انبوه صدا، موسیقی زیر لحظه‌های بزرگ آرام می‌شود)"
+          value={Boolean(meta.audio)}
+          onChange={(on) => setMeta({ audio: on ? { ...AUTHORED_AUDIO } : undefined }, 'sound mix')}
+        />
+        {meta.audio && (
+          <>
+            <Slider label="بلندی موسیقی" unit="٪" min={0} max={100} step={1} value={meta.audio.music ?? 60} onChange={(music) => setMeta({ audio: { ...meta.audio, music } }, 'music level')} />
+            <Slider label="بلندی صداهای بازی" unit="٪" min={0} max={100} step={1} value={meta.audio.effects ?? 100} onChange={(effects) => setMeta({ audio: { ...meta.audio, effects } }, 'effects level')} />
+            <Slider label="بلندی صدای دکمه‌ها و منو" unit="٪" min={0} max={100} step={1} value={meta.audio.ui ?? 80} onChange={(ui) => setMeta({ audio: { ...meta.audio, ui } }, 'interface level')} />
+          </>
+        )}
       </Section>
 
       <Section title={`صحنه‌ی «${scene.name}»`}>

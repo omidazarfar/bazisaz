@@ -34,7 +34,7 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller', 'sounds', 'use_sound', 'set_audio_style', 'audio_probe'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
   check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => {
@@ -93,6 +93,18 @@ try {
   r = await call('use_picture', { picture: 'knight' });
   const visual = JSON.parse(r.text.split('\n').find((l) => l.startsWith('{')) ?? 'null');
   check('use_picture: a library picture stored, and the visual to use', r.ok && visual?.asset && Boolean(file('mini').assets[visual.asset]), r.text.slice(0, 300));
+  r = await call('sounds', { search: 'kill' });
+  check('sounds: found by intent ("kill" → slash), with how to vary them', r.ok && r.text.includes('slash —') && r.text.includes('"pitch"'), r.text.slice(0, 300));
+  r = await call('use_sound', { sound: 'kenney:magic' });
+  check('use_sound: a Kenney recording stored, with the playSound to use', r.ok && Boolean(file('mini').assets['kenney-sfx-magic']) && r.text.includes('"playSound"'), r.text.slice(0, 300));
+  r = await call('sounds', { search: 'wave complete' });
+  check('sounds: the curated library is found by role ("wave complete" → arcade:retro-wave), with its licence', r.ok && r.text.includes('arcade:retro-wave') && r.text.includes('CC0'), r.text.slice(0, 300));
+  r = await call('use_sound', { sound: 'arcade:retro-slash' });
+  check('use_sound: a library sound stored with its variants', r.ok && file('mini').assets['arcade-retro-slash']?.variants?.length === 2 && r.text.includes('"playSound"'), r.text.slice(0, 300));
+  r = await call('set_audio_style', { profile: 'neon-arcade', overrides: { victory: 'win' } });
+  check('set_audio_style: the mix and a sound for each moment, the rest listed for rules', r.ok && file('mini').meta.audio.profile === 'neon-arcade' && file('mini').meta.audio.sounds.hit.sound === 'arcade-neon-hit' && file('mini').meta.audio.sounds.victory.sound === 'win' && r.text.includes('wave=arcade-neon-wave'), r.text.slice(0, 400));
+  r = await call('audio_probe', { seconds: 1, steps: [{ at: 0.2, sound: 'arcade-neon-hit' }] });
+  check('audio_probe: renders the game\'s sound offline and reports its loudness and peaks', r.ok && /Peak -?\d/.test(r.text) && r.text.includes('played'), r.text.slice(0, 300));
   r = await call('add_object', { scene: 'Level 1', object: { name: 'Player', x: 360, y: 1000, width: 120, height: 130, visual, tags: ['player'] } });
   check('add_object: by the scene\'s name, with an id made from its name', r.ok && file('mini').scenes[0].objects.some((o) => o.id === 'player' && o.visible === true), r.text);
   r = await call('add_object', { scene: 'level-1', object: { id: 'coin', name: 'Coin', x: 200, y: 400, width: 60, height: 60, visual: { kind: 'ellipse', color: '#ffd54f' }, tags: ['coin'] } });

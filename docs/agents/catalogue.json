@@ -3,7 +3,7 @@
  "formatVersion": 3,
  "counts": {
   "triggers": 32,
-  "actions": 83,
+  "actions": 84,
   "behaviors": 34,
   "visuals": 9,
   "amounts": 7
@@ -166,6 +166,12 @@
      "type": "boolean",
      "required": false,
      "about": "Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback."
+    },
+    {
+     "name": "audio",
+     "type": "AudioMix",
+     "required": false,
+     "about": "The game's sound mix (2026-12-04). Left out (every game made before): sounds and music as loud as they always were. Present: music, effects and interface sounds each have their own level; music crossfades and gets quieter under big moments (duck); repeats of a sound vary a little and do not pile up. A game made now gets it."
     }
    ]
   },
@@ -790,6 +796,24 @@
      "type": "string",
      "required": true,
      "about": "The file's name, shown in the editor's pick lists."
+    },
+    {
+     "name": "variants",
+     "type": "string[]",
+     "required": false,
+     "about": "Other takes of the same sound: each play picks one of src and these, never the same one twice in a row."
+    },
+    {
+     "name": "volume",
+     "type": "number",
+     "required": false,
+     "about": "How loud it plays, 0 to 100 (a curated sound's recommended level). 100 when left out."
+    },
+    {
+     "name": "loop",
+     "type": "LoopPoints",
+     "required": false,
+     "about": "For music: its loop, in seconds of the original sound (`length` long), and the MP3 encoder's `delay`, which a browser that ignores the file's gapless header leaves at the start (the loop then moves by it)."
     }
    ]
   }
@@ -2154,6 +2178,7 @@
    "type": "playSound",
    "title": "پخش صدا",
    "purpose": "`sound` is one of the built-in SOUND_NAMES or the id of a sound asset.",
+   "about": "`sound` is one of the built-in SOUND_NAMES or the id of a sound asset. `pitch`: semitones up (+) or down (−), -24 to 24, also a formula (a kill sound rising with the combo). `vary`: 0–100, how much each play differs a little in pitch and loudness (default: the game's audio.vary). `channel`: \"effects\" (default) or \"ui\" (buttons, menus: their own volume). `duck`: the music dips under it.",
    "group": "صدا و جلوه",
    "fields": [
     {
@@ -2174,6 +2199,48 @@
      },
      "whenAbsent": 100,
      "label": "بلندی صدا"
+    },
+    {
+     "name": "pitch",
+     "type": "Amount",
+     "required": false,
+     "names": "an Amount: a number, {\"variable\":…}, {\"formula\":…}, …",
+     "amount": true,
+     "whenAbsent": 0,
+     "label": "زیر و بمی (نیم‌پرده)",
+     "advanced": true
+    },
+    {
+     "name": "vary",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 100,
+      "step": 1
+     },
+     "label": "تفاوت هر بار",
+     "advanced": true
+    },
+    {
+     "name": "channel",
+     "type": "'effects' | 'ui'",
+     "required": false,
+     "values": [
+      "effects",
+      "ui"
+     ],
+     "whenAbsent": "effects",
+     "label": "از کدام بلندی",
+     "advanced": true
+    },
+    {
+     "name": "duck",
+     "type": "boolean",
+     "required": false,
+     "whenAbsent": false,
+     "label": "موسیقی زیرش آرام شود",
+     "advanced": true
     }
    ],
    "example": {
@@ -2193,6 +2260,7 @@
    "type": "playMusic",
    "title": "عوض کردن موسیقی",
    "purpose": "Starts a sound asset looping as music in place of the scene's own; an empty `music` stops the music.",
+   "about": "Starts a sound asset looping as music in place of the scene's own; an empty `music` stops the music. `fade`: seconds the old music fades out while this fades in (a game with meta.audio: 0.8 when left out).",
    "group": "صدا و جلوه",
    "fields": [
     {
@@ -2201,6 +2269,18 @@
      "required": true,
      "names": "the id of a sound asset or a built-in piece (\"music:happy\", …); \"\" for silence",
      "label": "کدام موسیقی"
+    },
+    {
+     "name": "fade",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 4,
+      "step": 0.1
+     },
+     "label": "آرام عوض شود (ثانیه)",
+     "advanced": true
     }
    ],
    "example": {
@@ -2214,6 +2294,44 @@
     "action floatText",
     "action shake",
     "action focus"
+   ]
+  },
+  {
+   "type": "musicIntensity",
+   "title": "شدت موسیقی",
+   "purpose": "How intense the music is, 0 to 100 (2026-12-04): a built-in piece keeps its bass and chords always, brings its drums in from 34 and its tune from 67; music of one's own is filtered softer when low. 100 (the default) is the whole piece.",
+   "about": "How intense the music is, 0 to 100 (2026-12-04): a built-in piece keeps its bass and chords always, brings its drums in from 34 and its tune from 67; music of one's own is filtered softer when low. 100 (the default) is the whole piece. Changes over `seconds`.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "level",
+     "type": "Amount",
+     "required": true,
+     "names": "an Amount: a number, {\"variable\":…}, {\"formula\":…}, …",
+     "amount": true,
+     "label": "شدت (۰ تا ۱۰۰)"
+    },
+    {
+     "name": "seconds",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 8,
+      "step": 0.1
+     },
+     "whenAbsent": 1,
+     "label": "در چند ثانیه",
+     "advanced": true
+    }
+   ],
+   "example": {
+    "type": "musicIntensity",
+    "level": 100,
+    "seconds": 1
+   },
+   "related": [
+    "action feedback"
    ]
   },
   {
@@ -2693,7 +2811,9 @@
      "id": "player"
     }
    },
-   "related": []
+   "related": [
+    "action musicIntensity"
+   ]
   },
   {
    "type": "setSound",

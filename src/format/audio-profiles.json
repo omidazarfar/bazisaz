@@ -1,0 +1,51 @@
+{
+ "about": "Audio profiles (milestone 2, increment A2): a coherent set of sounds for a game's moments plus mix settings, applied in one step by set_audio_style. 'sounds' answer the engine's own moments and the feedback action (meta.audio.sounds); 'roles' are the other sounds of the set, stored too, for a game's rules (a wave cleared, a boss appearing); 'music' suggests a piece per situation. Any of them can be overridden. Nobody has rated these by listening yet.",
+ "profiles": [
+  {
+   "id": "retro-arcade",
+   "name": "Retro arcade",
+   "about": "8-bit sound effects (Juhani Junkala, CC0) and chiptune music: crisp, short and bright. Fits fast pixel or minimal arcade games.",
+   "mix": { "music": 55, "effects": 100, "ui": 70, "duck": true, "vary": 10, "crossfade": 0.8 },
+   "sounds": {
+    "dash": "arcade:retro-dash", "attack": "arcade:retro-slash", "hit": "arcade:retro-hit", "damage": "arcade:retro-damage",
+    "collect": "arcade:retro-collect", "interact": "arcade:retro-confirm", "destroy": "arcade:retro-destroy",
+    "death": "arcade:retro-defeat", "victory": "arcade:jingle-victory", "button": "arcade:retro-confirm", "achievement": "arcade:retro-achievement"
+   },
+   "roles": {
+    "heavy": "arcade:retro-heavy", "shot": "arcade:retro-shot", "explosion": "arcade:retro-explosion", "powerup": "arcade:retro-powerup",
+    "milestone": "arcade:retro-milestone", "wave": "arcade:retro-wave", "boss": "arcade:retro-boss", "defeat": "arcade:jingle-defeat",
+    "select": "arcade:retro-select", "cancel": "arcade:retro-cancel", "transition": "arcade:retro-transition"
+   },
+   "music": { "menu": "arcade:music-menu", "calm": "arcade:music-calm", "play": "arcade:music-energetic", "intense": "arcade:music-intense", "boss": "arcade:music-boss" }
+  },
+  {
+   "id": "neon-arcade",
+   "name": "Neon arcade",
+   "about": "Electronic and sci-fi sound effects (Kenney, CC0): zaps, metallic knocks, deep booms and clean interface blips, with the same chiptune music. Fits neon, space and abstract action games.",
+   "mix": { "music": 55, "effects": 100, "ui": 70, "duck": true, "vary": 8, "crossfade": 0.8 },
+   "sounds": {
+    "dash": "arcade:neon-dash", "attack": "arcade:neon-slash", "hit": "arcade:neon-hit", "damage": "arcade:neon-damage",
+    "collect": "arcade:neon-collect", "interact": "arcade:neon-confirm", "destroy": "arcade:neon-destroy",
+    "death": "arcade:neon-defeat", "victory": "arcade:jingle-victory", "button": "arcade:neon-confirm", "achievement": "arcade:neon-achievement"
+   },
+   "roles": {
+    "heavy": "arcade:neon-heavy", "shot": "arcade:neon-shot", "explosion": "arcade:neon-explosion", "powerup": "arcade:neon-powerup",
+    "milestone": "arcade:neon-milestone", "wave": "arcade:neon-wave", "boss": "arcade:neon-boss", "defeat": "arcade:jingle-defeat",
+    "select": "arcade:neon-select", "cancel": "arcade:neon-cancel", "transition": "arcade:neon-transition"
+   },
+   "music": { "menu": "arcade:music-menu", "calm": "arcade:music-calm", "play": "arcade:music-energetic", "intense": "arcade:music-intense", "boss": "arcade:music-boss" }
+  },
+  {
+   "id": "minimal-electronic",
+   "name": "Minimal electronic",
+   "about": "The engine's own synthesised sounds and music, mapped to the moments with a quieter, tidier mix. No files are added, so the game stays small.",
+   "mix": { "music": 50, "effects": 90, "ui": 60, "duck": true, "vary": 6, "crossfade": 1.2 },
+   "sounds": {
+    "attack": "slash", "hit": "hit", "dash": "whoosh", "damage": "thud", "collect": "coin", "interact": "click", "destroy": "pop",
+    "death": "lose", "victory": "win", "button": "click", "achievement": "powerup"
+   },
+   "roles": { "heavy": "clang", "shot": "laser", "explosion": "boom", "powerup": "powerup", "milestone": "powerup", "wave": "win", "boss": "boom", "defeat": "lose", "select": "click", "cancel": "click", "transition": "whoosh" },
+   "music": { "menu": "music:calm", "calm": "music:calm", "play": "music:orbit", "intense": "music:tense", "boss": "music:dungeon" }
+  }
+ ]
+}

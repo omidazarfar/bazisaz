@@ -1,0 +1,956 @@
+{
+ "note": "Sources of the curated audio library. Built by scripts/audio-library/build.mjs from the archives below (downloaded from OpenGameArt, CC0, sha256 checked). Each entry: the library id, the event it is for (role), the files (archive, path inside it; several files are variants of one sound).",
+ "archives": {
+  "juhani-512": {
+   "file": "The Essential Retro Video Game Sound Effects Collection [512 sounds].zip",
+   "sha256": "6d4519229c6e2c9e09502cd4967940052f68664140549a467615b56bdfd1d031",
+   "title": "512 Sound Effects (8-bit style)",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "https://opengameart.org/content/512-sound-effects-8-bit-style",
+   "download": "https://opengameart.org/sites/default/files/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D.zip",
+   "license": "CC0-1.0"
+  },
+  "juhani-loops": {
+   "file": "12_indie_game_music_loops_0.zip",
+   "sha256": "86d86c0095216413e03922b15cf1a9a9b7d390b01e427ed9e9a10f154598a4bd",
+   "title": "12 Music Loops",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "https://opengameart.org/content/12-music-loops",
+   "download": "https://opengameart.org/sites/default/files/12_indie_game_music_loops_0.zip",
+   "license": "CC0-1.0"
+  },
+  "juhani-boss": {
+   "file": "Juhani Junkala - Epic Boss Battle [Seamlessly Looping].wav",
+   "sha256": "35f75b4381dfbb053992876f7dfc567d9fd959d61b73954d5b1cd519753e7df1",
+   "title": "Boss Battle Music",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "https://opengameart.org/content/boss-battle-music",
+   "download": "https://opengameart.org/sites/default/files/Juhani%20Junkala%20-%20Epic%20Boss%20Battle%20%5BSeamlessly%20Looping%5D.wav",
+   "license": "CC0-1.0"
+  },
+  "kenney-scifi": {
+   "file": "sci-fi_sounds.zip",
+   "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+   "title": "Sci-Fi Sounds",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/sci-fi-sounds",
+   "download": "https://opengameart.org/sites/default/files/sci-fi_sounds.zip",
+   "license": "CC0-1.0"
+  },
+  "kenney-digital": {
+   "file": "Digital_SFX_Set.zip",
+   "sha256": "022f0f4b73da55989567fe2b373c8af89d74f5d015257e293cab497ca606d063",
+   "title": "63 Digital sound effects (lasers, phasers, space etc.)",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+   "download": "https://opengameart.org/sites/default/files/Digital_SFX_Set.zip",
+   "license": "CC0-1.0"
+  },
+  "kenney-interface": {
+   "file": "kenney_interfaceSounds.zip",
+   "sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+   "title": "Interface Sounds",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+   "license": "CC0-1.0"
+  },
+  "kenney-jingles": {
+   "file": "jingleSounds_Kenney.zip",
+   "sha256": "be324b6cf26e35c95c2a344569a2470512819d0246cc81328bef3499de3682e5",
+   "title": "85 Short music jingles",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/85-short-music-jingles",
+   "download": "https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip",
+   "license": "CC0-1.0"
+  }
+ },
+ "entries": [
+  {
+   "id": "retro-dash",
+   "name": "Retro dash",
+   "kind": "effect",
+   "family": "retro",
+   "role": "dash",
+   "use": "A short rising blip for a dash, blink or quick move.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Jumping and Landing/sfx_movement_jump5.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Jumping and Landing/sfx_movement_jump1.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-slash",
+   "name": "Retro slash",
+   "kind": "effect",
+   "family": "retro",
+   "role": "slash",
+   "use": "A quick swish for a sword, strike or melee attack.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Melee/sfx_wpn_sword1.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Melee/sfx_wpn_sword2.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Melee/sfx_wpn_sword3.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-hit",
+   "name": "Retro enemy hit",
+   "kind": "effect",
+   "family": "retro",
+   "role": "hit",
+   "use": "A short hit when an attack lands on an enemy.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit2.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit6.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit9.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-destroy",
+   "name": "Retro destroy",
+   "kind": "effect",
+   "family": "retro",
+   "role": "destroy",
+   "use": "A small burst when an enemy or object is destroyed.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Shortest/sfx_exp_shortest_hard2.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Shortest/sfx_exp_shortest_hard5.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Shortest/sfx_exp_shortest_hard4.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-heavy",
+   "name": "Retro heavy impact",
+   "kind": "effect",
+   "family": "retro",
+   "role": "heavy",
+   "use": "A heavier thump for a big hit, a stomp or a boss blow.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Impacts/sfx_sounds_impact12.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Impacts/sfx_sounds_impact11.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-shot",
+   "name": "Retro projectile",
+   "kind": "effect",
+   "family": "retro",
+   "role": "shot",
+   "use": "A short laser for a shot or projectile.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Lasers/sfx_wpn_laser2.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Lasers/sfx_wpn_laser8.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Lasers/sfx_wpn_laser10.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-explosion",
+   "name": "Retro explosion",
+   "kind": "effect",
+   "family": "retro",
+   "role": "explosion",
+   "use": "A full explosion for bombs, big enemies and bosses.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Short/sfx_exp_short_hard2.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Short/sfx_exp_short_hard8.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-damage",
+   "name": "Retro player damage",
+   "kind": "effect",
+   "family": "retro",
+   "role": "damage",
+   "use": "The player is hurt: lower and harsher than an enemy hit.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_damage1.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_damage3.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-collect",
+   "name": "Retro collect",
+   "kind": "effect",
+   "family": "retro",
+   "role": "collect",
+   "use": "A coin, gem or pickup.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Coins/sfx_coin_single3.wav"
+    ],
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Coins/sfx_coin_single5.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-powerup",
+   "name": "Retro power-up",
+   "kind": "effect",
+   "family": "retro",
+   "role": "powerup",
+   "use": "A power-up, upgrade or level-up.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Positive Sounds/sfx_sounds_powerup6.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-milestone",
+   "name": "Retro combo milestone",
+   "kind": "effect",
+   "family": "retro",
+   "role": "milestone",
+   "use": "A combo milestone or streak reward (x5, x10).",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Positive Sounds/sfx_sounds_powerup10.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-wave",
+   "name": "Retro wave complete",
+   "kind": "effect",
+   "family": "retro",
+   "role": "wave",
+   "use": "A wave or stage cleared.",
+   "intensity": "medium",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Fanfares/sfx_sounds_fanfare1.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-boss",
+   "name": "Retro boss appears",
+   "kind": "effect",
+   "family": "retro",
+   "role": "boss",
+   "use": "A warning when a boss appears.",
+   "intensity": "high",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Alarms/Alarms/sfx_alarm_loop4.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-defeat",
+   "name": "Retro defeat",
+   "kind": "effect",
+   "family": "retro",
+   "role": "defeat",
+   "use": "Game over: a falling, negative cue.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_negative1.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-select",
+   "name": "Retro select",
+   "kind": "effect",
+   "family": "retro",
+   "role": "select",
+   "use": "Moving between menu items or choices.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Menu Sounds/sfx_menu_move4.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-confirm",
+   "name": "Retro confirm",
+   "kind": "effect",
+   "family": "retro",
+   "role": "confirm",
+   "use": "Pressing a button or starting the game.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Menu Sounds/sfx_menu_select1.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-cancel",
+   "name": "Retro cancel",
+   "kind": "effect",
+   "family": "retro",
+   "role": "cancel",
+   "use": "Back, close or a refused action.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Pause Sounds/sfx_sounds_pause6_out.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-transition",
+   "name": "Retro transition",
+   "kind": "effect",
+   "family": "retro",
+   "role": "transition",
+   "use": "A scene change, portal or screen sweep.",
+   "intensity": "medium",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Portals and Transitions/sfx_movement_portal5.wav"
+    ]
+   ]
+  },
+  {
+   "id": "retro-achievement",
+   "name": "Retro achievement",
+   "kind": "effect",
+   "family": "retro",
+   "role": "achievement",
+   "use": "An achievement or unlock banner.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "juhani-512",
+     "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Fanfares/sfx_sounds_fanfare3.wav"
+    ]
+   ]
+  },
+  {
+   "id": "neon-dash",
+   "name": "Neon dash",
+   "kind": "effect",
+   "family": "neon",
+   "role": "dash",
+   "use": "A short electronic sweep for a dash, blink or quick move.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-digital",
+     "phaseJump1.mp3"
+    ],
+    [
+     "kenney-digital",
+     "phaseJump3.mp3"
+    ]
+   ]
+  },
+  {
+   "id": "neon-slash",
+   "name": "Neon slash",
+   "kind": "effect",
+   "family": "neon",
+   "role": "slash",
+   "use": "A bright zap for a strike or energy blade.",
+   "intensity": "medium",
+   "volume": 70,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-scifi",
+     "Audio/laserRetro_000.ogg"
+    ],
+    [
+     "kenney-scifi",
+     "Audio/laserRetro_001.ogg"
+    ],
+    [
+     "kenney-scifi",
+     "Audio/laserRetro_002.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-hit",
+   "name": "Neon enemy hit",
+   "kind": "effect",
+   "family": "neon",
+   "role": "hit",
+   "use": "A dull metallic knock when an attack lands.",
+   "intensity": "medium",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-scifi",
+     "Audio/impactMetal_002.ogg"
+    ],
+    [
+     "kenney-scifi",
+     "Audio/impactMetal_004.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-destroy",
+   "name": "Neon destroy",
+   "kind": "effect",
+   "family": "neon",
+   "role": "destroy",
+   "use": "A crunchy burst when an enemy is destroyed.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-scifi",
+     "Audio/explosionCrunch_000.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-heavy",
+   "name": "Neon heavy impact",
+   "kind": "effect",
+   "family": "neon",
+   "role": "heavy",
+   "use": "A deep, low boom for a big hit or a boss blow.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-scifi",
+     "Audio/lowFrequency_explosion_001.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-shot",
+   "name": "Neon projectile",
+   "kind": "effect",
+   "family": "neon",
+   "role": "shot",
+   "use": "A small laser for a shot or projectile.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-scifi",
+     "Audio/laserSmall_001.ogg"
+    ],
+    [
+     "kenney-scifi",
+     "Audio/laserSmall_002.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-explosion",
+   "name": "Neon explosion",
+   "kind": "effect",
+   "family": "neon",
+   "role": "explosion",
+   "use": "A long crunchy explosion for bombs and bosses.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-scifi",
+     "Audio/explosionCrunch_001.ogg"
+    ],
+    [
+     "kenney-scifi",
+     "Audio/explosionCrunch_003.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-damage",
+   "name": "Neon player damage",
+   "kind": "effect",
+   "family": "neon",
+   "role": "damage",
+   "use": "The player is hurt: a low falling tone.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-digital",
+     "lowDown.mp3"
+    ]
+   ]
+  },
+  {
+   "id": "neon-collect",
+   "name": "Neon collect",
+   "kind": "effect",
+   "family": "neon",
+   "role": "collect",
+   "use": "A coin, gem or pickup.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-digital",
+     "powerUp7.mp3"
+    ]
+   ]
+  },
+  {
+   "id": "neon-powerup",
+   "name": "Neon power-up",
+   "kind": "effect",
+   "family": "neon",
+   "role": "powerup",
+   "use": "A power-up or upgrade.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-digital",
+     "powerUp3.mp3"
+    ]
+   ]
+  },
+  {
+   "id": "neon-milestone",
+   "name": "Neon combo milestone",
+   "kind": "effect",
+   "family": "neon",
+   "role": "milestone",
+   "use": "A combo milestone or streak reward.",
+   "intensity": "medium",
+   "volume": 70,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-jingles",
+     "OGG/jingles_HIT/jingles_HIT00.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-wave",
+   "name": "Neon wave complete",
+   "kind": "effect",
+   "family": "neon",
+   "role": "wave",
+   "use": "A wave or stage cleared.",
+   "intensity": "medium",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-jingles",
+     "OGG/jingles_HIT/jingles_HIT03.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-boss",
+   "name": "Neon boss appears",
+   "kind": "effect",
+   "family": "neon",
+   "role": "boss",
+   "use": "A low, ominous three-tone warning for a boss.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-digital",
+     "lowThreeTone.mp3"
+    ]
+   ]
+  },
+  {
+   "id": "neon-defeat",
+   "name": "Neon defeat",
+   "kind": "effect",
+   "family": "neon",
+   "role": "defeat",
+   "use": "Game over: a falling sweep.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-digital",
+     "phaserDown3.mp3"
+    ]
+   ]
+  },
+  {
+   "id": "neon-select",
+   "name": "Neon select",
+   "kind": "effect",
+   "family": "neon",
+   "role": "select",
+   "use": "Moving between menu items or choices.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "kenney-interface",
+     "Audio/select_001.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-confirm",
+   "name": "Neon confirm",
+   "kind": "effect",
+   "family": "neon",
+   "role": "confirm",
+   "use": "Pressing a button or starting the game.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "kenney-interface",
+     "Audio/confirmation_001.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-cancel",
+   "name": "Neon cancel",
+   "kind": "effect",
+   "family": "neon",
+   "role": "cancel",
+   "use": "Back, close or a refused action.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "kenney-interface",
+     "Audio/back_002.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-transition",
+   "name": "Neon transition",
+   "kind": "effect",
+   "family": "neon",
+   "role": "transition",
+   "use": "A scene change or screen sweep.",
+   "intensity": "medium",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "kenney-interface",
+     "Audio/maximize_002.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "neon-achievement",
+   "name": "Neon achievement",
+   "kind": "effect",
+   "family": "neon",
+   "role": "achievement",
+   "use": "An achievement or unlock banner.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    [
+     "kenney-interface",
+     "Audio/confirmation_002.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "jingle-victory",
+   "name": "Victory jingle",
+   "kind": "effect",
+   "family": "cue",
+   "role": "victory",
+   "use": "A short winning tune for a level, run or boss won.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-jingles",
+     "OGG/jingles_NES/jingles_NES13.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "jingle-defeat",
+   "name": "Defeat jingle",
+   "kind": "effect",
+   "family": "cue",
+   "role": "defeat",
+   "use": "A short losing tune for game over.",
+   "intensity": "high",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    [
+     "kenney-jingles",
+     "OGG/jingles_NES/jingles_NES06.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "music-menu",
+   "name": "Menu (sporty chiptune)",
+   "kind": "music",
+   "family": "music",
+   "role": "menu",
+   "use": "Title screen and menus: bright and short.",
+   "intensity": "medium",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "files": [
+    [
+     "juhani-loops",
+     "384 [Misc Extras] bgm_menu_title_6_sporty.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "music-calm",
+   "name": "Calm (storytime)",
+   "kind": "music",
+   "family": "music",
+   "role": "calm",
+   "use": "Calm moments, tutorials, between waves.",
+   "intensity": "low",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "files": [
+    [
+     "juhani-loops",
+     "399 [Misc Extras] bgm_storytime.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "music-energetic",
+   "name": "Energetic (action stage)",
+   "kind": "music",
+   "family": "music",
+   "role": "energetic",
+   "use": "Normal play in a fast arcade game.",
+   "intensity": "medium",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "files": [
+    [
+     "juhani-loops",
+     "215 [Super Action Chiptunes] bgm_stage_6.ogg"
+    ]
+   ]
+  },
+  {
+   "id": "music-intense",
+   "name": "Intense (dangerous encounter)",
+   "kind": "music",
+   "family": "music",
+   "role": "intense",
+   "use": "High pressure: late waves, low health, a timer running out.",
+   "intensity": "high",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "files": [
+    [
+     "juhani-loops",
+     "316 [Chiptune Heroes] bgm_dangerous_encounter_A (faster).ogg"
+    ]
+   ]
+  },
+  {
+   "id": "music-boss",
+   "name": "Boss (epic battle)",
+   "kind": "music",
+   "family": "music",
+   "role": "boss",
+   "use": "A boss fight.",
+   "intensity": "high",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "files": [
+    [
+     "juhani-boss",
+     ""
+    ]
+   ]
+  }
+ ]
+}

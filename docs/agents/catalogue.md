@@ -4,14 +4,14 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 32 triggers, 83 actions, 34 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 32 triggers, 84 actions, 34 behaviors, 9 visuals, 7 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
 - [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone)
 - [Conditions](#conditions)
-- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
+- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
 - [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
@@ -53,6 +53,7 @@ The game's name, screen shape (portrait or landscape), design size, background c
 | `style` | `'classic' \| 'minimal'` |  | The look of the library's pictures in this game (2026-11-30): "classic" (the default: drawn, glossy, outlined) or "minimal" (dark silhouettes lit at the rim, things to collect as lights, see-through buttons). Changed for a whole game at once by the editor's style switch, which draws its pictures again. One of: `classic`, `minimal`. |  |
 | `feedback` | `'minimal' \| 'subtle' \| 'responsive' \| 'arcade' \| 'heavy'` |  | How strongly the game answers what happens (2026-12-04): its own moments (jump, landing, dash, damage, death) automatically, and the `feedback` action's moments from rules. "minimal", "subtle", "responsive", "arcade" or "heavy". Left out (every game made before): no automatic answers, exactly as before; a game made now gets "responsive". For full control leave it out and use the effect blocks (shake, burst, flash...) yourself. One of: `minimal`, `subtle`, `responsive`, `arcade`, `heavy`. |  |
 | `reducedMotion` | `boolean` |  | Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback. |  |
+| `audio` | `AudioMix` |  | The game's sound mix (2026-12-04). Left out (every game made before): sounds and music as loud as they always were. Present: music, effects and interface sounds each have their own level; music crossfades and gets quieter under big moments (duck); repeats of a sound vary a little and do not pile up. A game made now gets it. |  |
 
 ### Scene
 
@@ -210,6 +211,9 @@ A sound effect or a piece of music the user added.
 | `type` | `'sound'` | yes | One of: `sound`. |  |
 | `src` | `string` | yes |  |  |
 | `name` | `string` | yes | The file's name, shown in the editor's pick lists. |  |
+| `variants` | `string[]` |  | Other takes of the same sound: each play picks one of src and these, never the same one twice in a row. |  |
+| `volume` | `number` |  | How loud it plays, 0 to 100 (a curated sound's recommended level). 100 when left out. |  |
+| `loop` | `LoopPoints` |  | For music: its loop, in seconds of the original sound (`length` long), and the MP3 encoder's `delay`, which a browser that ignores the file's gapless header leaves at the start (the loop then moves by it). |  |
 
 ## References: who and where
 
@@ -953,7 +957,7 @@ The `then` (and `otherwise`) of a rule, done in order.
 ### playSound
 <a id="action-playsound"></a>
 
-**`sound` is one of the built-in SOUND_NAMES or the id of a sound asset.**
+**`sound` is one of the built-in SOUND_NAMES or the id of a sound asset.** `pitch`: semitones up (+) or down (−), -24 to 24, also a formula (a kill sound rising with the combo). `vary`: 0–100, how much each play differs a little in pitch and loudness (default: the game's audio.vary). `channel`: "effects" (default) or "ui" (buttons, menus: their own volume). `duck`: the music dips under it.
 
 In the editor: «پخش صدا» (group «صدا و جلوه»).
 
@@ -961,6 +965,10 @@ In the editor: «پخش صدا» (group «صدا و جلوه»).
 |---|---|---|---|---|
 | `sound` | `string` | yes | Is a built-in sound name, or the id of a sound asset. | کدام صدا |
 | `volume` | `number` |  | Editor range 0 to 100, step 1. When absent: `100`. | بلندی صدا |
+| `pitch` | `Amount` |  | Is an Amount: a number, {"variable":…}, {"formula":…}, …. When absent: `0`. | زیر و بمی (نیم‌پرده) |
+| `vary` | `number` |  | Editor range 0 to 100, step 1. | تفاوت هر بار |
+| `channel` | `'effects' \| 'ui'` |  | One of: `effects`, `ui`. When absent: `"effects"`. | از کدام بلندی |
+| `duck` | `boolean` |  | When absent: `false`. | موسیقی زیرش آرام شود |
 
 Example:
 
@@ -973,13 +981,14 @@ Related: [playMusic](#action-playmusic), [effect](#action-effect), [burst](#acti
 ### playMusic
 <a id="action-playmusic"></a>
 
-**Starts a sound asset looping as music in place of the scene's own; an empty `music` stops the music.**
+**Starts a sound asset looping as music in place of the scene's own; an empty `music` stops the music.** `fade`: seconds the old music fades out while this fades in (a game with meta.audio: 0.8 when left out).
 
 In the editor: «عوض کردن موسیقی» (group «صدا و جلوه»).
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `music` | `string` | yes | Is the id of a sound asset or a built-in piece ("music:happy", …); "" for silence. | کدام موسیقی |
+| `fade` | `number` |  | Editor range 0 to 4, step 0.1. | آرام عوض شود (ثانیه) |
 
 Example:
 
@@ -988,6 +997,26 @@ Example:
 ```
 
 Related: [playSound](#action-playsound), [effect](#action-effect), [burst](#action-burst), [floatText](#action-floattext), [shake](#action-shake), [focus](#action-focus).
+
+### musicIntensity
+<a id="action-musicintensity"></a>
+
+**How intense the music is, 0 to 100 (2026-12-04): a built-in piece keeps its bass and chords always, brings its drums in from 34 and its tune from 67; music of one's own is filtered softer when low. 100 (the default) is the whole piece.** Changes over `seconds`.
+
+In the editor: «شدت موسیقی» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `level` | `Amount` | yes | Is an Amount: a number, {"variable":…}, {"formula":…}, …. | شدت (۰ تا ۱۰۰) |
+| `seconds` | `number` |  | Editor range 0 to 8, step 0.1. When absent: `1`. | در چند ثانیه |
+
+Example:
+
+```json
+{"type":"musicIntensity","level":100,"seconds":1}
+```
+
+Related: [feedback](#action-feedback).
 
 ### effect
 <a id="action-effect"></a>
@@ -1192,6 +1221,7 @@ Example:
 {"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}
 ```
 
+Related: [musicIntensity](#action-musicintensity).
 
 ### setSound
 <a id="action-setsound"></a>

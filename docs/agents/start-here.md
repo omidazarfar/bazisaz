@@ -58,6 +58,14 @@ editor (Persian) and exports it to Android or the web. The games themselves are 
   `feedback` action (`event`: collect, interact, hit, destroy, attack, victory…) instead of stacking shake + burst +
   sound + vibrate by hand. Change the strength game-wide with `change_settings` (minimal, subtle, responsive, arcade,
   heavy); `reducedMotion: true` removes shake and flashes.
+- **Sound is chosen, not left to chance.** `sounds` finds effects and music by intent ("kill", "explosion", "boss
+  music"). New games have `meta.audio`: a real mix (music under the effects, varied repeats, no pile-ups, ducking).
+  Give the key moments their own sound, a rising `pitch` for combos, `channel: "ui"` for buttons, and let the music
+  follow the action with `musicIntensity` (calm on the title, rising with the waves, full at a boss). For recorded
+  sound, start with `set_audio_style` (retro-arcade, neon-arcade, minimal-electronic): a coherent CC0 set with a
+  sound for each moment; `sounds` lists the curated library as `arcade:…`. `audio_probe` measures the rendered signal
+  (loudness, peaks, clipping, pitch). Nobody can judge how it sounds from the lab or the probe: say so, and ask a
+  person to listen.
 
 ## When something is missing
 

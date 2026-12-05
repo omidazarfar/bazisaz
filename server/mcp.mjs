@@ -22,6 +22,7 @@ import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
 import { authoredObject, CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from './authoring.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
+import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, topics } from './learning.mjs';
 
 const argv = process.argv.slice(2);
@@ -484,7 +485,7 @@ tool('get_details', 'The full JSON of one thing in the open game, to read before
     return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
   }, READ);
 
-tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion; which scene it starts in; sound on or off.',
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion, audio (the sound mix: levels music/effects/ui 0–100, duck, vary, crossfade; null for the sound of old games); which scene it starts in; sound on or off.',
   { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
   ({ meta, startScene, sound }) => change('change settings', (p) => {
     const done = [];
@@ -676,6 +677,49 @@ tool('library', 'The picture library (characters, enemies, items, ground, button
     }
     if (what !== 'pictures' && !(search && what === 'both')) lines.push('', 'PARTS (id: title — what it adds; in Persian, for the owner) — add_part adds one:', ...lib.parts.map((p) => `${p.id}: ${p.title} — ${p.about}`));
     return text(lines.join('\n'));
+  }, READ);
+
+tool('sounds', 'The sounds a game can use: built-in effects (by family: impact, weapon, movement, reward, ui, material, outcome), built-in music (by mood; adaptive with musicIntensity), Kenney\'s CC0 recordings, the curated CC0 library (arcade:…, recorded effects with variants and looping music, by role and intensity) and the audio profiles. `search` finds them by what you want: "kill", "explosion", "menu click", "boss music", "wave complete", "profile".',
+  { properties: { search: { type: 'string' } } },
+  ({ search }) => text(soundsText(search)), READ);
+
+tool('use_sound', 'Stores a recorded sound from sounds in the open game: one of Kenney\'s (e.g. "kenney:magic") or the curated library\'s (e.g. "arcade:retro-slash", stored with its variants and recommended loudness; "arcade:music-boss", with its loop). playSound or playMusic then plays it by the key this gives.',
+  { properties: { sound: { type: 'string', description: 'A kenney: or arcade: id from sounds.' } }, required: ['sound'] },
+  async ({ sound }) => {
+    let key;
+    const result = await change('use sound', async (p) => {
+      const made = await engine.agent('useSound', p, sound);
+      if (made.error) throw new Refused(`${made.error}. See sounds.`);
+      key = made.key;
+      return { project: made.project, said: `Stored sound "${sound}"` };
+    });
+    if (result.isError || !key) return result;
+    result.content[0].text += sound.startsWith('arcade:music') ? `\nPlay it with {"type": "playMusic", "music": "${key}"} or as a scene's "music".` : `\nPlay it with {"type": "playSound", "sound": "${key}"}.`;
+    return result;
+  });
+
+tool('set_audio_style', 'Puts an audio profile on the open game in one step: its mix (levels, variation, crossfade), a sound for each of the game\'s moments (dash, attack, hit, damage, collect, destroy, death, victory, button, achievement: played by the engine and the feedback action), and the rest of its set (wave, boss, shot, explosion...) stored for the game\'s rules. `overrides` replaces any moment\'s or role\'s sound. Music is suggested per situation, stored only with `music`: true (music files are large). The profiles: retro-arcade, neon-arcade, minimal-electronic (see sounds "profile").',
+  { properties: { profile: { type: 'string' }, overrides: { type: 'object', description: 'Moment or role → sound: a built-in name, an arcade: id or one of the game\'s sound ids.' }, music: { type: 'boolean' } }, required: ['profile'] },
+  async ({ profile, overrides, music }) => {
+    let made;
+    const result = await change('audio profile', async (p) => {
+      made = await engine.agent('audioProfile', p, profile, overrides ?? {}, Boolean(music));
+      if (made.error) throw new Refused(`${made.error}. See sounds "profile".`);
+      return { project: made.project, said: `Audio profile "${profile}"` };
+    });
+    if (result.isError || !made) return result;
+    result.content[0].text += `\nMoments (meta.audio.sounds): ${Object.entries(made.sounds).map(([k, v]) => `${k}=${v}`).join(', ')}.\nFor rules (playSound "sound"): ${Object.entries(made.roles).map(([k, v]) => `${k}=${v}`).join(', ')}.\nMusic${music ? ' (stored)' : ' (use_sound to store, then scene "music" or playMusic)'}: ${Object.entries(made.music).map(([k, v]) => `${k}=${v}`).join(', ')}.`;
+    return result;
+  });
+
+tool('audio_probe', 'Measures what the engine\'s audio outputs, without speakers: renders a scenario of sounds, music and intensity changes through the real engine (offline) and reports loudness over time, peaks, clipped samples and the strongest frequency in chosen spans. Shows a sound is there, how loud, at what pitch and whether it clips; it cannot judge whether it sounds good. Sound ids are those of the open game.',
+  { properties: { seconds: { type: 'number' }, steps: { type: 'array', description: 'Each {"at": seconds, "sound"?, "volume"?, "pitch"?, "channel"?, "duck"?, "music"? (id or null), "fade"?, "intensity"?, "seconds"?}.' }, window: { type: 'number' }, pitchIn: { type: 'array', description: 'Spans {"from", "to"} in seconds.' } }, required: ['seconds', 'steps'] },
+  async ({ seconds, steps, window, pitchIn }) => {
+    const project = (await need()).project;
+    const r = await engine.agent('audioProbe', { seconds: Math.min(30, seconds), steps, window: window ?? 0.1, pitchIn, project, mix: project.meta.audio ?? null });
+    if (r.error) return text(r.error, true);
+    const loud = r.windows.map((w) => `${w.at}s ${Number.isFinite(w.rmsDb) ? w.rmsDb : '-inf'}`).join(', ');
+    return text([`Rendered ${r.seconds}s at ${r.sampleRate} Hz. Peak ${r.peakDb} dBFS, overall ${r.rmsDb} dBFS RMS, ${r.clipped} clipped samples.`, `Loudness (dBFS RMS) by window: ${loud}`, r.pitches.length ? `Strongest frequency: ${r.pitches.map((p) => `${p.from}–${p.to}s ${p.hz} Hz`).join(', ')}` : '', `What happened: ${r.outcomes.map((o) => `${o.at}s ${o.what}${o.outcome ? ` → ${o.outcome.played ? 'played' : o.outcome.why}` : ''}`).join('; ')}`].filter(Boolean).join('\n'));
   }, READ);
 
 tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
