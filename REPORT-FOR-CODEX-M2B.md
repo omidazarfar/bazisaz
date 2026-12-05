@@ -1,5 +1,31 @@
 # Report — Milestone 2, increment B "Professional encounter system" (Claude Code, 2026-12-05)
 
+## Final review and hardening (2026-12-05, night) — read this first
+
+Owner evaluation (recorded as given): A wave 3, B wave 3, C wave 5; prefers C; no ratings given (none inferred);
+not causal proof. Decisions: fix B → merge after review → B2 navigation → C. Audio A3 deferred.
+
+1. **Spawn:** root cause = spawner spawns join the scene only at the end of the behaviour step, so other spawns in
+   the same frame did not see them. Fix = reservation (`Game.spawnWorld`: live group + pending spawns). Hard limits
+   `maxAlive` (+`countTags`) and `clearOf` are never bypassed; `ifNoRoom: "anyway"` relaxes only soft rules
+   (awayFrom, apart, maxNearby). Destroy frees at once. 8 checks failed before, pass after.
+2. **wallTag:** one locked target; aim fixed at warning start (does not track); line checked at slot request,
+   prepare, aim lock and strike; `ifBlocked` cancel (default, counted) / strike. Does not stop projectiles/lunges.
+3. **Slots:** fixed: hidden attacker kept its slot; `onlyIn` switch-off leaked a slot forever; hidden target still
+   struck; destroyed target redirected. Tested unchanged-correct: unreachable, multi-target, kinds+total, priority,
+   zero phases, 15 fps, scene restart/transition.
+4. **Crowd:** resolution budget max(8 px, 20 % size)/step (pile burst 7 480 → ~1 450 px/s); knockback, fast, bosses OK.
+5. **Authoring:** `set_encounter`/CLI: only real changes with old → new, keep scene slot kinds, repeatable.
+6. **Tests:** new `encounter-lifecycle.smoke` 36/36. Local (577b6d1): all suites pass except the three known timing
+   flakes that also fail on the old engine 44670fb in this container (editor "applied particles survive reopening",
+   smoke "day and night" + "floating words", art "entrances pop"). CI: see the PR #5 body.
+7. **Perf:** relative, ±15 % noise, no material regression (B report §14.6). No device claims.
+8. **Compatibility:** opt-in; BEFORE_B position hashes identical; A/B/C builds untouched (no material change → no new build).
+9. **B2 plan:** `docs/milestones/b2-navigation-plan.md` — today a 210 px enemy passes a 260 px gap at 1/7 offsets;
+   scenarios fit; "≤ 10 % path time" replaced by explicit budgets.
+
+Not merged. Stopped at the review checkpoint.
+
 ## Kholase baraye owner (Finglish)
 
 - **Moshkel:** too moj-haye ba'di-ye BLINKSTRIKE doshman-ha **roo ham mioftadan** (too nesf-e lahze-ha), kenar-e
