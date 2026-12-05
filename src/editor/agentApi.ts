@@ -15,7 +15,7 @@ import { findIssues, sceneName } from './issues';
 import { DEFAULT_LEVEL_OPTIONS, generateLevels } from './levelgen';
 import { groupPartRules, RECIPES } from './recipes';
 import { SPRITES } from './sprites';
-import { packAnimation, packCharacter, packTrimmed } from './packs/kenney';
+import { packAnimation, packCharacter, packSound, packTrimmed, SOUNDS as PACK_SOUNDS, type PackSound } from './packs/kenney';
 import { PACK_PICTURES, searchPack, type PackEntry } from './packs/library';
 import { provenance, type AssetOrigin } from './provenance';
 import { qualityNotes, type QualityNote } from './quality';
@@ -42,6 +42,8 @@ export interface AgentApi {
   searchPictures: (query: string) => string[];
   /** Stores a library picture in the project; the visual to give an object (animated, and mirrored when walking left, for characters). */
   picture: (project: GameProject, id: string) => Promise<{ project: GameProject; visual: Visual; width: number; height: number }>;
+  /** Stores a Kenney sound ("kenney:coin") in the game; its key is what playSound plays. */
+  useSound: (project: GameProject, id: string) => Promise<{ project: GameProject; key: string }>;
   /** Adds a ready-made part (score, hearts, pause menu, on-screen buttons, ...) to a scene, around a point. */
   part: (project: GameProject, sceneId: string, id: string, at?: { x: number; y: number }) => Promise<{ project: GameProject; note: string }>;
   importTiled: (project: GameProject, sceneId: string, text: string, images?: Record<string, string>) => Promise<{ project: GameProject; maps: number; things: number }>;
@@ -80,6 +82,11 @@ export const agentApi: AgentApi = {
   }),
   provenance: (project) => provenance(project),
   searchPictures: (query) => searchPack(query).map((e) => e.id),
+  useSound: async (project, id) => {
+    const name = id.replace(/^kenney:/, '');
+    if (!(name in PACK_SOUNDS)) throw new Error(`No Kenney sound "${id}". There are: ${Object.keys(PACK_SOUNDS).map((n) => `kenney:${n}`).join(', ')}`);
+    return packSound(project, name as PackSound);
+  },
   picture: async (project, id) => {
     const entry = PACK_PICTURES.find((e) => e.id === id);
     if (entry) {

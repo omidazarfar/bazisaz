@@ -4,7 +4,10 @@
 // it cannot hear anything. How it sounds needs a person listening on a phone.
 // Needs `npm run build` and Chrome.
 import { blankGame, Engine } from './gametools.mjs';
-import { check, finish } from './lib.mjs';
+import { check, finish, root } from './lib.mjs';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { SOUNDS, searchSounds } from '../server/sounds.mjs';
 
 const engine = new Engine();
 
@@ -84,6 +87,29 @@ try {
   check('an old game still plays all ten, unchanged in pitch', legacyCoins.length === 10 && legacyCoins.every((r) => r.played && r.pitch === 0), JSON.stringify(legacyCoins.map((r) => r.played && r.pitch)));
   check('an old game\'s big sounds do not duck (nothing changes without a mix)', !(await listen(game({ audio: undefined }, [rule('b', after(0.1), [{ type: 'playSound', sound: 'boom' }])]), 5)).recent.find((r) => r.name === 'boom').duck);
   check('with a mix, an explosion ducks the music by itself', (await listen(game({ audio: MIX }, [rule('b', after(0.1), [{ type: 'playSound', sound: 'boom' }])]), 5)).recent.find((r) => r.name === 'boom').duck === true);
+
+  // ── Discovery: every sound listed, found by intent; Kenney recordings stored and played, from the pack ──
+  const types = readFileSync(resolve(root, 'src/format/types.ts'), 'utf8');
+  const names = (re) => JSON.parse(`[${types.match(re)[1].replace(/'/g, '"')}]`);
+  const effectNames = names(/export const SOUND_NAMES = \[([^\]]+)\]/);
+  const musicNames = names(/export const BUILTIN_MUSIC = \[([^\]]+)\]/);
+  check('the sound list names every built-in effect and music, and nothing else', JSON.stringify(SOUNDS.effects.map((e) => e.id).sort()) === JSON.stringify([...effectNames].sort()) && JSON.stringify(SOUNDS.music.map((e) => e.id).sort()) === JSON.stringify([...musicNames].sort()));
+  check('searching by intent: "kill" finds slash, "explosion" boom, "boss music" dungeon and tense, "menu" click', searchSounds('kill').effects[0]?.id === 'slash' && searchSounds('explosion').effects[0]?.id === 'boom' && ['music:dungeon', 'music:tense'].every((id) => searchSounds('boss music').music.some((m) => m.id === id)) && searchSounds('boss music').effects.length === 0 && searchSounds('menu').effects[0]?.id === 'click');
+  let withSounds = game({ audio: MIX }, []);
+  const stored = [];
+  for (const e of SOUNDS.kenney) {
+    const made = await engine.agent('useSound', withSounds, e.id);
+    if (made.error) { stored.push(`${e.id}: ${made.error}`); continue; }
+    withSounds = made.project;
+    stored.push(made.key);
+  }
+  check('every listed Kenney recording can be stored by use_sound', stored.every((k) => !k.includes(':')), stored.join(', '));
+  check('an unknown Kenney sound is refused with the list', ((await engine.agent('useSound', withSounds, 'kenney:laser')).error ?? '').includes('kenney:magic'));
+  const origins = await engine.agent('provenance', withSounds);
+  check('stored recordings pass restricted provenance (from Kenney\'s pack)', stored.every((k) => origins.find((o) => o.key === k)?.origin === 'pack'), JSON.stringify(origins.filter((o) => o.origin !== 'pack')));
+  withSounds.scenes[0].rules = [rule('k', after(0.1), [{ type: 'playSound', sound: stored[0], pitch: 2, vary: 0 }])];
+  const kenneyPlay = (await listen(withSounds, 20)).recent.find((r) => r.name === stored[0]);
+  check('a stored recording plays, at the pitch asked (2 semitones)', kenneyPlay?.played && kenneyPlay.pitch === 2, JSON.stringify(kenneyPlay));
 
   // ── The checks name the fix ──
   const bad = game({ audio: MIX }, [rule('b', after(0.1), [{ type: 'playSound', sound: 'coin', pitch: 40, vary: 300, channel: 'radio' }, { type: 'musicIntensity', level: 150 }])]);
