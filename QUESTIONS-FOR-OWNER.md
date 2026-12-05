@@ -50,6 +50,16 @@ Javab:
 1. Rah-yabi (pathfinding) baraye doshman-haye bozorg az shekaf-haye barik (gozaresh, bakhsh 8).
 2. Bakhsh-e C: amoozesh-e bazi (onboarding).
 3. Bargasht be seda (audio 3/10).
-4. Chiz-e dige (benevisid).
+4. Bakhsh-e D: effect-haye tasviri-e herfe'i (zarbe-ye shamshir, halghe-ye zarbe, sayeh-e harekat), ba ide-haye
+   Effekseer, vali sakhte shode too khod-e Bazisaz (list-e kamel: `docs/roadmap/capability-adoption.md`).
+5. Chiz-e dige (benevisid).
+
+Javab:
+
+## 5. Tahghigh-e 8 engine (Phaser, Godot, Nez, Defold, Box2D, Effekseer, Bevy, HaxeFlixel)
+Az inha faghat 2 chiz alan too B rafte (tirandaz az posht-e divar nemizane; boss bazi ro kond nemikone). Baghie
+too list-e kar-haye ba'di-e. Aya tartib-e list (`docs/roadmap/capability-adoption.md`) ok-e?
+1. Bale, hamin tartib.
+2. Na, avval in (benevisid kodoom).
 
 Javab:

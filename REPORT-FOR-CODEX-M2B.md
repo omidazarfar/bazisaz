@@ -11,6 +11,11 @@
   3. **Nobat-e hamle**: masalan faghat 2 ta ba ham hamle mikonan; baghie kami door montazer mimoonan; nobat monsefane.
   4. **Hoshdar ghabl az hamle**: cheshmak (masalan 0.6 sanie), ba'd zarbe, ba'd lahze-ye bi-defa'.
   5. Yek dastoor baraye agent-ha: `set_encounter` (gentle / fair / intense).
+  6. **Az tahghigh-e 8 engine-e bozorg (Godot, Nez, ...):** doshman-e tirandaz dige az posht-e divar shelik nemikone
+     (`wallTag`), va ye boss vasat-e jam'iat dige bazi ro 2 barabar kond nemikone.
+- **Tahghigh-e upstream:** 8 proje ro (code-e vaghe'i, na faghat README) khoondam: `docs/research/upstream-adoption.md`
+  (31 mored, har kodoom ba tasmim) va `docs/roadmap/capability-adoption.md` (list-e kar-haye ba'di be tartib).
+  Nokte-ye license: az Defold faghat ide migirim, na code (license-esh ejaze nemide).
 - **Se nesakhe-ye BLINKSTRIKE baraye moghayese** (seda va tasvir yeksan): A baseline, B minimal, C redesigned.
   Link-ha paeen. Lotfan har se ro bazi konid va jadval-e `QUESTIONS-FOR-OWNER.md` ro por konid.
 - **Chi hanooz ma'loom nist:** lezzat (faghat shoma mitoonid begid), sor'at roo gooshi, va rah-yabi-ye doshman-haye
@@ -21,8 +26,8 @@
 
 | | Repository | Branch | Commit | PR |
 |---|---|---|---|---|
-| Engine | omidazarfar/bazisaz | `claude/friendly-rubin-qnwfip` | ENGINE_SHA | ENGINE_PR |
-| Builds | omidazarfar/bazisaz-playtests | `claude/friendly-rubin-qnwfip` | PLAY_SHA | PLAY_PR |
+| Engine | omidazarfar/bazisaz | `claude/friendly-rubin-qnwfip` | ENGINE_SHA | [bazisaz#5](https://github.com/omidazarfar/bazisaz/pull/5) (draft) |
+| Builds | omidazarfar/bazisaz-playtests | `claude/friendly-rubin-qnwfip` | `b200952` | [bazisaz-playtests#5](https://github.com/omidazarfar/bazisaz-playtests/pull/5) (draft) |
 
 Base: engine main `44670fb`, playtests main `ea4eef5`. Builds exported from engine `08d4425` (the engine changes
 after it are docs, tests and reports only).
@@ -53,7 +58,42 @@ issues). Scenario data: `docs/milestones/evidence/encounter-scenarios.json`. Sta
 
 ## Tests
 
-TESTS
+Local (this container, headless Chromium), final code:
+- Pass: encounter 50/50, agent 16/16, mcp 87/87, learning 31/31, catalogue 35/35, playtest 43/43, contact 32/32,
+  fixtures 24/24, stress 5/5, web 12/12, server 33/33, authoring 20/20, interaction 7/7, assets 16/16, demos 10/10,
+  audio 63/63.
+- editor 370/371: "applied particles survive reopening the editor" fails the same way on the old engine 44670fb here.
+- smoke "day and night" (also fails on 44670fb here), "floating words"; art "entrances pop": timing in this container.
+- CI found one real B regression (editor called the optional `awayFrom`/`clearOf` groups "missing"); fixed in
+  `c523458`. CI on the final commit: CI_RESULT
+
+## Upstream adoption (the 10 points asked)
+
+1. **Investigated:** Phaser `b7a2fd6`, Godot `5ba7e0a`, Nez `f7018c6`, Defold `712ea9b`, Box2D `4f5245d`, Effekseer
+   `b570008`, Bevy `f346067`, HaxeFlixel `8438eb1` (sparse clones of the relevant subsystems; files cited per item).
+2. **Adopted into B:** line-of-sight gate `attack.wallTag` (Godot RayCast2D, Box2D ray cast, Nez Linecast); crowd
+   grid keeping outsize members aside (Nez SpatialHash); `blocksView` on the tag index (Bevy-style query).
+3. **Changed the design:** the boss measurement (2× step time) came from asking "how does Nez size its cells";
+   Nez's full multi-cell scheme was measured slower for ordinary crowds, so a bounded variant was kept. The ranged
+   gap (firing through walls) came from comparing with ray-cast gating in all three engines.
+4. **Already sufficient:** waypoint arrival radius (= Godot `path_desired_distance`), attack priority, group caps
+   (`maxAlive` = Phaser `maxSize` / Defold `max_count`), tag roles vs collision masks, messages vs signals, camera,
+   tiles, animation, fixed step, tag index.
+5. **Rejected:** ECS rewrite; general behavior trees / GOAP; RVO2/ORCA now; Effekseer runtime now; replacing Planck;
+   a Phaser runtime; any Defold code (licence).
+6. **Scheduled:** clearance path finding; `sequence` timeline (C/D); native VFX primitives with curves (D);
+   swept box cast and named input actions (E); per-system timings and an object ceiling (F); pooling for short-lived
+   prefabs and neighbour caps (prototype after a benchmark); utility-style attack choice (AI increment).
+7. **Evidence:** encounter.smoke 50 checks (4 new); `encounter-scenarios.mjs --only boss`; data in
+   `docs/milestones/evidence/encounter-scenarios.json`.
+8. **Measurements:** 100 chasers + 2 bosses 1.48 → 0.9 ms/step, 200 + 2 bosses 3.7 → 2.0 ms/step; ordinary crowds
+   unchanged within noise. Authoring: a wall-aware shooter is one field (`"wallTag": "wall"`) instead of a rule set
+   checking line of sight (not possible before without a custom behaviour).
+9. **Licences / provenance:** nothing copied; licences recorded per project at the examined commit. Defold License
+   §4a forbids derivative game-engine products (ideas only). Godot's `thirdparty/rvo2` is Apache-2.0. Effekseer
+   sample assets have no licence file at this revision: not to be used.
+10. **Docs:** `docs/research/upstream-adoption.md`, `docs/roadmap/capability-adoption.md`; AGENTS.md, CLAUDE.md,
+    HANDOFF.md, PROJECT-STATE.md, the B report (§12–13) and the milestone doc point to them.
 
 ## Unresolved / recommendations
 
