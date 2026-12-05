@@ -796,6 +796,24 @@
      "type": "string",
      "required": true,
      "about": "The file's name, shown in the editor's pick lists."
+    },
+    {
+     "name": "variants",
+     "type": "string[]",
+     "required": false,
+     "about": "Other takes of the same sound: each play picks one of src and these, never the same one twice in a row."
+    },
+    {
+     "name": "volume",
+     "type": "number",
+     "required": false,
+     "about": "How loud it plays, 0 to 100 (a curated sound's recommended level). 100 when left out."
+    },
+    {
+     "name": "loop",
+     "type": "LoopPoints",
+     "required": false,
+     "about": "For music: its loop, in seconds of the original sound (`length` long), and the MP3 encoder's `delay`, which a browser that ignores the file's gapless header leaves at the start (the loop then moves by it)."
     }
    ]
   }

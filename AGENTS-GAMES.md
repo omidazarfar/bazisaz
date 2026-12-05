@@ -215,7 +215,20 @@ once. Leave `meta.feedback` out to compose effects yourself (old games have none
 
 Audio is half of how a game feels. Find sounds by intent with `sounds` (MCP) or
 `node scripts/game.mjs sounds --search "kill"`: built-in effects by family (impact, weapon, movement, reward, ui,
-material, outcome), built-in music by mood, and Kenney's CC0 recordings (`use_sound` / `game.mjs sound` stores one).
+material, outcome), built-in music by mood, Kenney's CC0 recordings, and the **curated library** (`arcade:…`):
+CC0 recorded effects with variants and looping music, by role (dash, slash, hit, destroy, heavy, shot, explosion,
+damage, collect, powerup, milestone, wave, boss, victory, defeat, select, confirm, cancel, transition, achievement;
+music for menu, calm, energetic, intense, boss). `use_sound` / `game.mjs sound` stores one.
+
+- **Start with a profile.** `set_audio_profile` (CLI: `game.mjs audio-profile <file> <profile>`) puts a coherent set
+  on the game in one step: `retro-arcade` (8-bit), `neon-arcade` (electronic, sci-fi) or `minimal-electronic` (the
+  engine's own sounds, no files). It sets the mix, a sound for each moment in `meta.audio.sounds` (dash, attack, hit,
+  damage, collect, interact, destroy, death, victory, button, achievement: the engine's moments and the `feedback`
+  action play them), and stores the rest of the set for your rules (it prints the keys: wave, boss, shot...).
+  `overrides` changes any of them. Music is suggested per situation; store a piece with `use_sound arcade:music-boss`.
+  Then use the sounds meaningfully: a kill rising with the combo, one sound per action (not two layered), a cue for a
+  wave cleared and a boss arriving (with `"duck": true`), the boss music crossfaded in, the intensity growing with the
+  waves.
 
 - **The mix.** `meta.audio` (new games get `{ "music": 60, "effects": 100, "ui": 80, "duck": true, "vary": 8,
   "crossfade": 0.8 }`) gives the music, effects and interface sounds separate levels. Repeats of a sound vary a little
@@ -230,8 +243,11 @@ material, outcome), built-in music by mood, and Kenney's CC0 recordings (`use_so
 - Audio starts on the player's first touch or key (phones require it). The engine handles that, so do not add a "tap to
   enable sound" step.
 - The lab's observation has `audio`: the music, its parts, the intensity, and the last sounds with what became of each
-  (`played`, or `merged`/`limited` when a pile-up was prevented). It cannot tell you how a sound *sounds*. Say that a
-  person must listen.
+  (`played`, or `merged`/`limited` when a pile-up was prevented).
+- `audio_probe` renders sounds and music through the real engine without speakers and measures the signal: loudness
+  over time, peaks, clipping, the strongest frequency. Use it to check that a sound is there, balanced and not
+  clipping. Neither tool can tell you how a sound *sounds*: say that a person must listen (the audition page plays
+  every library sound and profile: `node scripts/audio-library/audition.mjs <folder>`).
 
 ### Doors, levers, chests, signs: `interactable` + `interact`
 

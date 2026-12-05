@@ -1,0 +1,2092 @@
+{
+ "about": "The curated audio library (Bazisaz milestone 2, increment A2). Every file is CC0 (public domain dedication): free to use, change and redistribute, inside the engine and in exported games, with no attribution required (credited anyway in AUDIO-CREDITS.md). Built by scripts/audio-library/build.mjs; measurements are of the files as stored.",
+ "license": "CC0-1.0",
+ "archives": {
+  "juhani-512": {
+   "file": "The Essential Retro Video Game Sound Effects Collection [512 sounds].zip",
+   "sha256": "6d4519229c6e2c9e09502cd4967940052f68664140549a467615b56bdfd1d031",
+   "title": "512 Sound Effects (8-bit style)",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "https://opengameart.org/content/512-sound-effects-8-bit-style",
+   "download": "https://opengameart.org/sites/default/files/The%20Essential%20Retro%20Video%20Game%20Sound%20Effects%20Collection%20%5B512%20sounds%5D.zip",
+   "license": "CC0-1.0"
+  },
+  "juhani-loops": {
+   "file": "12_indie_game_music_loops_0.zip",
+   "sha256": "86d86c0095216413e03922b15cf1a9a9b7d390b01e427ed9e9a10f154598a4bd",
+   "title": "12 Music Loops",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "https://opengameart.org/content/12-music-loops",
+   "download": "https://opengameart.org/sites/default/files/12_indie_game_music_loops_0.zip",
+   "license": "CC0-1.0"
+  },
+  "juhani-boss": {
+   "file": "Juhani Junkala - Epic Boss Battle [Seamlessly Looping].wav",
+   "sha256": "35f75b4381dfbb053992876f7dfc567d9fd959d61b73954d5b1cd519753e7df1",
+   "title": "Boss Battle Music",
+   "author": "Juhani Junkala (SubspaceAudio)",
+   "page": "https://opengameart.org/content/boss-battle-music",
+   "download": "https://opengameart.org/sites/default/files/Juhani%20Junkala%20-%20Epic%20Boss%20Battle%20%5BSeamlessly%20Looping%5D.wav",
+   "license": "CC0-1.0"
+  },
+  "kenney-scifi": {
+   "file": "sci-fi_sounds.zip",
+   "sha256": "119340f351a5098ad814f78719438c0da355a9ce8a4c8a3af6a8d48aa3d49e04",
+   "title": "Sci-Fi Sounds",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/sci-fi-sounds",
+   "download": "https://opengameart.org/sites/default/files/sci-fi_sounds.zip",
+   "license": "CC0-1.0"
+  },
+  "kenney-digital": {
+   "file": "Digital_SFX_Set.zip",
+   "sha256": "022f0f4b73da55989567fe2b373c8af89d74f5d015257e293cab497ca606d063",
+   "title": "63 Digital sound effects (lasers, phasers, space etc.)",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc",
+   "download": "https://opengameart.org/sites/default/files/Digital_SFX_Set.zip",
+   "license": "CC0-1.0"
+  },
+  "kenney-interface": {
+   "file": "kenney_interfaceSounds.zip",
+   "sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+   "title": "Interface Sounds",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/interface-sounds",
+   "download": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+   "license": "CC0-1.0"
+  },
+  "kenney-jingles": {
+   "file": "jingleSounds_Kenney.zip",
+   "sha256": "be324b6cf26e35c95c2a344569a2470512819d0246cc81328bef3499de3682e5",
+   "title": "85 Short music jingles",
+   "author": "Kenney (kenney.nl)",
+   "page": "https://opengameart.org/content/85-short-music-jingles",
+   "download": "https://opengameart.org/sites/default/files/jingleSounds_Kenney.zip",
+   "license": "CC0-1.0"
+  }
+ },
+ "entries": [
+  {
+   "id": "retro-dash",
+   "name": "Retro dash",
+   "kind": "effect",
+   "family": "retro",
+   "role": "dash",
+   "use": "A short rising blip for a dash, blink or quick move.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-dash.mp3",
+     "sha256": "f59baaeedd5635d402b86c55803860557983a9895a127cbf3257f4017c244dce",
+     "bytes": 1925,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Jumping and Landing/sfx_movement_jump5.wav",
+      "sha256": "535019931e3add5c551d9db2fb38505c061c03a3ef05b41396f2448141e38f31"
+     },
+     "processing": {
+      "gainDb": -3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.106,
+      "peakDb": -8.4,
+      "rmsDb": -16.1,
+      "attackMs": 0,
+      "centroidHz": 5723
+     }
+    },
+    {
+     "file": "retro-dash-2.mp3",
+     "sha256": "57086b504c228356ebee7701120b24aa9342e92783423f661e2cdbd655a0e49f",
+     "bytes": 2552,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Jumping and Landing/sfx_movement_jump1.wav",
+      "sha256": "99ff174713ca233a06d3fdb723a9d767681f03b48a6e16e9be546ae42efbd806"
+     },
+     "processing": {
+      "gainDb": -7.7,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.158,
+      "peakDb": -11.5,
+      "rmsDb": -16,
+      "attackMs": 0.1,
+      "centroidHz": 4973
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-slash",
+   "name": "Retro slash",
+   "kind": "effect",
+   "family": "retro",
+   "role": "slash",
+   "use": "A quick swish for a sword, strike or melee attack.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-slash.mp3",
+     "sha256": "9baa5001c9b2951412f69e554bb166965a3e1f516f515b99d2a2b5f0ba50c207",
+     "bytes": 2239,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Melee/sfx_wpn_sword1.wav",
+      "sha256": "2e21c1d5a09ef753d1e2f50d41549a93cea4d7f5bf80ec6b82b6327f6b5f788b"
+     },
+     "processing": {
+      "gainDb": -4,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.132,
+      "peakDb": -5.9,
+      "rmsDb": -16,
+      "attackMs": 11.8,
+      "centroidHz": 7840
+     }
+    },
+    {
+     "file": "retro-slash-2.mp3",
+     "sha256": "f27542bd1378ead6834f49dcc4978b696e2680dd32e538e1dc9ea1417bb12291",
+     "bytes": 1925,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Melee/sfx_wpn_sword2.wav",
+      "sha256": "96e0a4d21f785251660fd33b1feb7995d71848b4c7a90680ca077c0fd6c8b462"
+     },
+     "processing": {
+      "gainDb": -5,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.106,
+      "peakDb": -8.2,
+      "rmsDb": -15.7,
+      "attackMs": 9.2,
+      "centroidHz": 7804
+     }
+    },
+    {
+     "file": "retro-slash-3.mp3",
+     "sha256": "f11caf7ff7e0a1c98f45c801ea950546cd51bfaaa3481445a3203784cd4f0d44",
+     "bytes": 2552,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Melee/sfx_wpn_sword3.wav",
+      "sha256": "cb11e32087310ff94540342cc0fe2c6a52bfb9f764a7433ab9c52d9d97450022"
+     },
+     "processing": {
+      "gainDb": -0.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.158,
+      "peakDb": -4.9,
+      "rmsDb": -16,
+      "attackMs": 0.6,
+      "centroidHz": 7251
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-hit",
+   "name": "Retro enemy hit",
+   "kind": "effect",
+   "family": "retro",
+   "role": "hit",
+   "use": "A short hit when an attack lands on an enemy.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-hit.mp3",
+     "sha256": "ac920a6e1ffe6b02f4863d93e656cb207ace4c06503aa40ebc7ce3bf7b7ee1f4",
+     "bytes": 1298,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit2.wav",
+      "sha256": "0f1d900e94f406e90c2cc6f95d0efd289f134fed3e50073c247dbff1f63a5ac0"
+     },
+     "processing": {
+      "gainDb": -2.7,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.053,
+      "peakDb": -8.3,
+      "rmsDb": -15.7,
+      "attackMs": 0,
+      "centroidHz": 3164
+     }
+    },
+    {
+     "file": "retro-hit-2.mp3",
+     "sha256": "ac54c91c907b38321b625e6ff90cee347e2d538b6801383cbcdfb21a4f26a0b2",
+     "bytes": 1612,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit6.wav",
+      "sha256": "fc29e301c08561a747b79938a3167805368d334afdfaed21edbdaf52bf114a74"
+     },
+     "processing": {
+      "gainDb": -3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.079,
+      "peakDb": -9.1,
+      "rmsDb": -16.2,
+      "attackMs": 0,
+      "centroidHz": 3285
+     }
+    },
+    {
+     "file": "retro-hit-3.mp3",
+     "sha256": "efd1eccd377df03c5723761627f017d197c7bc98abe1a8d3756c98cb16abb2e6",
+     "bytes": 1612,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Simple Damage Sounds/sfx_damage_hit9.wav",
+      "sha256": "19fad28f6643b1b71660293aafbd3ff65ec8857a00e201b465dbbbcf7fc815b1"
+     },
+     "processing": {
+      "gainDb": -3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.079,
+      "peakDb": -7.9,
+      "rmsDb": -16.8,
+      "attackMs": 0,
+      "centroidHz": 2997
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-destroy",
+   "name": "Retro destroy",
+   "kind": "effect",
+   "family": "retro",
+   "role": "destroy",
+   "use": "A small burst when an enemy or object is destroyed.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-destroy.mp3",
+     "sha256": "01ec64d4f98757be22f69eb2070de4dcab01c97f6cd55713ca4e676a401f50d9",
+     "bytes": 3179,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Shortest/sfx_exp_shortest_hard2.wav",
+      "sha256": "b7fa33f210937021546043800aab0956a41a99eeb7a0fcc477ae799f56d2dfc1"
+     },
+     "processing": {
+      "gainDb": -3.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.21,
+      "peakDb": -5.6,
+      "rmsDb": -15.9,
+      "attackMs": 0.1,
+      "centroidHz": 6438
+     }
+    },
+    {
+     "file": "retro-destroy-2.mp3",
+     "sha256": "f72519523e523569819dda3dd355aa22cc7310bdab6c58ad88d81c4c24bce46a",
+     "bytes": 4120,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Shortest/sfx_exp_shortest_hard5.wav",
+      "sha256": "c1003413524abef76abe3961282bdacf2d720c9664ac8eb7451078544796d848"
+     },
+     "processing": {
+      "gainDb": -2.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.288,
+      "peakDb": -8.6,
+      "rmsDb": -15.6,
+      "attackMs": 0,
+      "centroidHz": 3645
+     }
+    },
+    {
+     "file": "retro-destroy-3.mp3",
+     "sha256": "0dbd39556d6643b8809c47c5df5b415899414843188d23ca9acd1fa6b113ec4d",
+     "bytes": 4747,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Shortest/sfx_exp_shortest_hard4.wav",
+      "sha256": "f0336d34e211597bcab0b714a876cd455ca15bc5ebaa17e996071dc34ce6b4b3"
+     },
+     "processing": {
+      "gainDb": -3.3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.341,
+      "peakDb": -8.4,
+      "rmsDb": -15.7,
+      "attackMs": 0,
+      "centroidHz": 3891
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-heavy",
+   "name": "Retro heavy impact",
+   "kind": "effect",
+   "family": "retro",
+   "role": "heavy",
+   "use": "A heavier thump for a big hit, a stomp or a boss blow.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-heavy.mp3",
+     "sha256": "29b5fab222e69ec1b9764ff3b75c9fc21f368b6710aee0e6acde06fbc4199f6b",
+     "bytes": 4120,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Impacts/sfx_sounds_impact12.wav",
+      "sha256": "93b3d0cf28c21c2fdf7376f4b04cfe17047b263e73710c8a805578371ade7452"
+     },
+     "processing": {
+      "gainDb": -3.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.288,
+      "peakDb": -8.5,
+      "rmsDb": -15.6,
+      "attackMs": 2,
+      "centroidHz": 5005
+     }
+    },
+    {
+     "file": "retro-heavy-2.mp3",
+     "sha256": "ebf43b2a6246ea34d1654fd80c5d54490262f3037c9dae282e25f83f61931147",
+     "bytes": 4747,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Impacts/sfx_sounds_impact11.wav",
+      "sha256": "b0ffe4c91b3e4d5703169532f9cc2452091611e6ea58f55eb596dfc7d3255bb6"
+     },
+     "processing": {
+      "gainDb": 0.7,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.341,
+      "peakDb": -3.7,
+      "rmsDb": -15.6,
+      "attackMs": 0.8,
+      "centroidHz": 4215
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-shot",
+   "name": "Retro projectile",
+   "kind": "effect",
+   "family": "retro",
+   "role": "shot",
+   "use": "A short laser for a shot or projectile.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-shot.mp3",
+     "sha256": "6b81dbca164b1a9d0566ed76f93959dae45971b1f53ee9820b95e0c3661ef47e",
+     "bytes": 2239,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Lasers/sfx_wpn_laser2.wav",
+      "sha256": "141e8db71eb4c28a1f91965e5c4976832116dc4285a14986e3899d227975d907"
+     },
+     "processing": {
+      "gainDb": -7.7,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.132,
+      "peakDb": -11.1,
+      "rmsDb": -16,
+      "attackMs": 0.4,
+      "centroidHz": 5506
+     }
+    },
+    {
+     "file": "retro-shot-2.mp3",
+     "sha256": "425461445e8098b0cc02e3acd0220b805e81dfcc2f4b46f929e0dc2976bbfd22",
+     "bytes": 2552,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Lasers/sfx_wpn_laser8.wav",
+      "sha256": "cb202200a74dfd0be4ab46e3f0222208e473ecf1e07808b6b61490026ede14a6"
+     },
+     "processing": {
+      "gainDb": -2,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.158,
+      "peakDb": -8.1,
+      "rmsDb": -15.7,
+      "attackMs": 0.3,
+      "centroidHz": 3000
+     }
+    },
+    {
+     "file": "retro-shot-3.mp3",
+     "sha256": "4444510ae6e3fe15776365ae6efde22b3b70f75c3ae5e535c2d332fcc92149b5",
+     "bytes": 3179,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Weapons/Lasers/sfx_wpn_laser10.wav",
+      "sha256": "0a37a617058a6ff50ec4bfee8fffeeee39028df9c9224274a081861bbdadc8eb"
+     },
+     "processing": {
+      "gainDb": 2.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.21,
+      "peakDb": -3,
+      "rmsDb": -15.9,
+      "attackMs": 0.8,
+      "centroidHz": 6556
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-explosion",
+   "name": "Retro explosion",
+   "kind": "effect",
+   "family": "retro",
+   "role": "explosion",
+   "use": "A full explosion for bombs, big enemies and bosses.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-explosion.mp3",
+     "sha256": "ea6d0f72ecd18e938b1b5273aa53e0bc2c5601c281bcef2d0a72b58fa8db1a52",
+     "bytes": 6627,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Short/sfx_exp_short_hard2.wav",
+      "sha256": "0af649afc01ee23a8a8eea0aef01e2189463a7e4ff15d0cab618864741e065c3"
+     },
+     "processing": {
+      "gainDb": -0.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.497,
+      "peakDb": -5.2,
+      "rmsDb": -15.5,
+      "attackMs": 0.1,
+      "centroidHz": 4393
+     }
+    },
+    {
+     "file": "retro-explosion-2.mp3",
+     "sha256": "63abdb61c1b4dc620665274bb3899489b316f6f8feff0f5d221e5887ec1e895f",
+     "bytes": 7881,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Explosions/Short/sfx_exp_short_hard8.wav",
+      "sha256": "86d913910ab087b1baceb7896619354d009bbe5b4aa722c8e999755b2e745673"
+     },
+     "processing": {
+      "gainDb": -3.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.602,
+      "peakDb": -7.9,
+      "rmsDb": -15.6,
+      "attackMs": 0,
+      "centroidHz": 4837
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-damage",
+   "name": "Retro player damage",
+   "kind": "effect",
+   "family": "retro",
+   "role": "damage",
+   "use": "The player is hurt: lower and harsher than an enemy hit.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-damage.mp3",
+     "sha256": "6e1a9b94ae65a9daaaa5e902001d508e13b15b96830c08b3eeec05ddbab2cfc4",
+     "bytes": 2866,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_damage1.wav",
+      "sha256": "3a485537ac7232e2a097744562bdd4779aa88e9f4e836165e7986db3687aad67"
+     },
+     "processing": {
+      "gainDb": 4,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.184,
+      "peakDb": -2.4,
+      "rmsDb": -15.7,
+      "attackMs": 0,
+      "centroidHz": 3305
+     }
+    },
+    {
+     "file": "retro-damage-2.mp3",
+     "sha256": "f9ff3d34c200770cbb8b8619cc23cec41440457ebd84b6ee24736422d954e571",
+     "bytes": 2866,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_damage3.wav",
+      "sha256": "134d9b23c043a814cc98f3bb8deb3745c9f9bb9f44ed932e4bdbd3ce77df9736"
+     },
+     "processing": {
+      "gainDb": 0.8,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.184,
+      "peakDb": -5.5,
+      "rmsDb": -15.8,
+      "attackMs": 0.2,
+      "centroidHz": 2684
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-collect",
+   "name": "Retro collect",
+   "kind": "effect",
+   "family": "retro",
+   "role": "collect",
+   "use": "A coin, gem or pickup.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-collect.mp3",
+     "sha256": "e84375ba972adf67f1d87a2f0f358bf1c0ceab0987559ee4c5c0e82c0a3a1ace",
+     "bytes": 2552,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Coins/sfx_coin_single3.wav",
+      "sha256": "12c495610ac1b97076edb19e0bc6c180c30dfc9a49d134c31cb4107b191d6500"
+     },
+     "processing": {
+      "gainDb": -0.2,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.158,
+      "peakDb": -6.7,
+      "rmsDb": -16.3,
+      "attackMs": 0,
+      "centroidHz": 4421
+     }
+    },
+    {
+     "file": "retro-collect-2.mp3",
+     "sha256": "9c5aada3bedff78458028abc3fc4b6d0aa615be2d198a3a31bce0ff5d1b48706",
+     "bytes": 2239,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Coins/sfx_coin_single5.wav",
+      "sha256": "8f05c4051d752ed9ad4e134e11f6f4c130e098b35016b905dacc9bba5fd00339"
+     },
+     "processing": {
+      "gainDb": -0.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.132,
+      "peakDb": -7.2,
+      "rmsDb": -15.5,
+      "attackMs": 0,
+      "centroidHz": 4277
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-powerup",
+   "name": "Retro power-up",
+   "kind": "effect",
+   "family": "retro",
+   "role": "powerup",
+   "use": "A power-up, upgrade or level-up.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-powerup.mp3",
+     "sha256": "1817e284afe9e43b2df2ca97ce853710f9ac63e102d45da167720148ecc6b08e",
+     "bytes": 4433,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Positive Sounds/sfx_sounds_powerup6.wav",
+      "sha256": "5633b54fccf3e573032548876a1e6c06d374731e6370bae162bd81263f59ebb6"
+     },
+     "processing": {
+      "gainDb": -6.8,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.315,
+      "peakDb": -12.4,
+      "rmsDb": -15.7,
+      "attackMs": 0.2,
+      "centroidHz": 2462
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-milestone",
+   "name": "Retro combo milestone",
+   "kind": "effect",
+   "family": "retro",
+   "role": "milestone",
+   "use": "A combo milestone or streak reward (x5, x10).",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-milestone.mp3",
+     "sha256": "f147add68247acf7b97959429756a7b27a5f097e9e26f52185e8e816e62cac6f",
+     "bytes": 3806,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Positive Sounds/sfx_sounds_powerup10.wav",
+      "sha256": "c558f38e4b6c39a4948b2b8a5659294a7dc62bbd34e75b1243799309f38b1a07"
+     },
+     "processing": {
+      "gainDb": -3.4,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -8.1,
+      "rmsDb": -15.5,
+      "attackMs": 0,
+      "centroidHz": 5263
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-wave",
+   "name": "Retro wave complete",
+   "kind": "effect",
+   "family": "retro",
+   "role": "wave",
+   "use": "A wave or stage cleared.",
+   "intensity": "medium",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-wave.mp3",
+     "sha256": "187d3fc984c7df76b876bb615379c51c79c9860562e1258683eb22115af833a3",
+     "bytes": 6941,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Fanfares/sfx_sounds_fanfare1.wav",
+      "sha256": "f66509a79af67f2cc3efd3c524d54809c2be2235bf27562e5d6fd0542c2fcad3"
+     },
+     "processing": {
+      "gainDb": 0.2,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.524,
+      "peakDb": -7.8,
+      "rmsDb": -15.5,
+      "attackMs": 0.1,
+      "centroidHz": 2531
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-boss",
+   "name": "Retro boss appears",
+   "kind": "effect",
+   "family": "retro",
+   "role": "boss",
+   "use": "A warning when a boss appears.",
+   "intensity": "high",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-boss.mp3",
+     "sha256": "89dfdef6d65295d26c5796900dcbcc312662365e9baef61a121415cad56fbfe1",
+     "bytes": 12583,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Alarms/Alarms/sfx_alarm_loop4.wav",
+      "sha256": "64006c3c198dae694a88a10414b63eb77a4353523cee6979fa068105bb419f76"
+     },
+     "processing": {
+      "gainDb": -1.2,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.994,
+      "peakDb": -7.1,
+      "rmsDb": -15.5,
+      "attackMs": 0.1,
+      "centroidHz": 4379
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-defeat",
+   "name": "Retro defeat",
+   "kind": "effect",
+   "family": "retro",
+   "role": "defeat",
+   "use": "Game over: a falling, negative cue.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-defeat.mp3",
+     "sha256": "9d04c85cc57be3329d69a76540a6e753d3aef81f4433428a45892244f02bb17c",
+     "bytes": 18226,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Negative Sounds/sfx_sounds_negative1.wav",
+      "sha256": "a6cc77a4d6f7bb201e678ef199caa8b3882e8241ec182e8f8fafa4f8a2b69f0e"
+     },
+     "processing": {
+      "gainDb": 3.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 1.464,
+      "peakDb": -1,
+      "rmsDb": -15.5,
+      "attackMs": 0.9,
+      "centroidHz": 5257
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-select",
+   "name": "Retro select",
+   "kind": "effect",
+   "family": "retro",
+   "role": "select",
+   "use": "Moving between menu items or choices.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-select.mp3",
+     "sha256": "f7b02e5d7babe71154d6e65dc838dbe477fcdd165c07f1f15300b33e02ae344e",
+     "bytes": 1298,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Menu Sounds/sfx_menu_move4.wav",
+      "sha256": "6662d2033a876fe3764866789f932160f408f3a1958fde82775365b6b42b4fc6"
+     },
+     "processing": {
+      "gainDb": -1.5,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.053,
+      "peakDb": -8.3,
+      "rmsDb": -15.9,
+      "attackMs": 0.1,
+      "centroidHz": 3160
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-confirm",
+   "name": "Retro confirm",
+   "kind": "effect",
+   "family": "retro",
+   "role": "confirm",
+   "use": "Pressing a button or starting the game.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-confirm.mp3",
+     "sha256": "ef59b036e9a75dee79b54bcb3200e02ad92db2a081325113e40fdc7d5bb05400",
+     "bytes": 5060,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Menu Sounds/sfx_menu_select1.wav",
+      "sha256": "a739f6c39b90ba2551d5fd81d8bc2b1cd9b72b3cc1e35d76fc7e2ef6f7e6f392"
+     },
+     "processing": {
+      "gainDb": -1.8,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.367,
+      "peakDb": -9.9,
+      "rmsDb": -15.7,
+      "attackMs": 0.1,
+      "centroidHz": 3215
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-cancel",
+   "name": "Retro cancel",
+   "kind": "effect",
+   "family": "retro",
+   "role": "cancel",
+   "use": "Back, close or a refused action.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-cancel.mp3",
+     "sha256": "17ba3e6b1c14296bc02d4d0504cb74ad72f1c807fea6ee891e09559983142883",
+     "bytes": 5374,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Pause Sounds/sfx_sounds_pause6_out.wav",
+      "sha256": "d1b638b9b648191d5f4e8fcec77b4f964cd800dd0ffb8518d31658f6b443ca8b"
+     },
+     "processing": {
+      "gainDb": 1.5,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.393,
+      "peakDb": -5,
+      "rmsDb": -15.7,
+      "attackMs": 0.7,
+      "centroidHz": 1255
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-transition",
+   "name": "Retro transition",
+   "kind": "effect",
+   "family": "retro",
+   "role": "transition",
+   "use": "A scene change, portal or screen sweep.",
+   "intensity": "medium",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-transition.mp3",
+     "sha256": "711db939dfd253c28808d4c7046265f0d361361a037ff1bf9faf9ba6ec2a1009",
+     "bytes": 11329,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/Movement/Portals and Transitions/sfx_movement_portal5.wav",
+      "sha256": "111478e96320e4a248a8aa2614e5c70a776eb192aebb0214cc05127a2cf1f678"
+     },
+     "processing": {
+      "gainDb": -0.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.889,
+      "peakDb": -5,
+      "rmsDb": -15.5,
+      "attackMs": 0.5,
+      "centroidHz": 6234
+     }
+    }
+   ]
+  },
+  {
+   "id": "retro-achievement",
+   "name": "Retro achievement",
+   "kind": "effect",
+   "family": "retro",
+   "role": "achievement",
+   "use": "An achievement or unlock banner.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "retro-achievement.mp3",
+     "sha256": "cfc34d2373f5cac798aaafe9982d18d33264dbad9f1c0e23f031c1825c62b261",
+     "bytes": 4120,
+     "source": {
+      "archive": "juhani-512",
+      "path": "The Essential Retro Video Game Sound Effects Collection [512 sounds] By Juhani Junkala/General Sounds/Fanfares/sfx_sounds_fanfare3.wav",
+      "sha256": "08e8f0377e0a820d158728c0cfdf7a0e6da77888fefb83ff20d40bf40f98ce94"
+     },
+     "processing": {
+      "gainDb": -0.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.288,
+      "peakDb": -7.3,
+      "rmsDb": -15.5,
+      "attackMs": 0.2,
+      "centroidHz": 3536
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-dash",
+   "name": "Neon dash",
+   "kind": "effect",
+   "family": "neon",
+   "role": "dash",
+   "use": "A short electronic sweep for a dash, blink or quick move.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-dash.mp3",
+     "sha256": "8aee4fea66e98d88c910beae3400971fc7705738f81f5a6d5f0de0cfbf4b6069",
+     "bytes": 4747,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "phaseJump1.mp3",
+      "sha256": "bf227d8dd70117318e3b4e12c88797fdc4c350fe29211302f539a179a99083c9"
+     },
+     "processing": {
+      "gainDb": 11,
+      "leadingSilenceRemovedMs": 67.3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.341,
+      "peakDb": -4.2,
+      "rmsDb": -15.4,
+      "attackMs": 4.3,
+      "centroidHz": 442
+     }
+    },
+    {
+     "file": "neon-dash-2.mp3",
+     "sha256": "a560a58eb354495d9ceba36e2a85241921665c4addfce4c042452832ab06cd44",
+     "bytes": 5060,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "phaseJump3.mp3",
+      "sha256": "6e231ae655ec686cf3aebbe380c64af43a78d86e0fc833a1be646953740f8d06"
+     },
+     "processing": {
+      "gainDb": 13.9,
+      "leadingSilenceRemovedMs": 17.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.367,
+      "peakDb": -2.1,
+      "rmsDb": -15.6,
+      "attackMs": 2.5,
+      "centroidHz": 741
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-slash",
+   "name": "Neon slash",
+   "kind": "effect",
+   "family": "neon",
+   "role": "slash",
+   "use": "A bright zap for a strike or energy blade.",
+   "intensity": "medium",
+   "volume": 70,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-slash.mp3",
+     "sha256": "7d88e937a41633854d813141aada8c11e5f3b216accec4c9f676ca632562291a",
+     "bytes": 3806,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/laserRetro_000.ogg",
+      "sha256": "2a203a007d24cc7e607eb8bec1d86bedba7f551911217ce2c4c1f31393aed32c"
+     },
+     "processing": {
+      "gainDb": -7.5,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -7.1,
+      "rmsDb": -15.9,
+      "attackMs": 0,
+      "centroidHz": 5372
+     }
+    },
+    {
+     "file": "neon-slash-2.mp3",
+     "sha256": "5b4be25a4e7111ed6e5ee3a4465bde44c6bee670610d650877bf0dccf9f21bee",
+     "bytes": 3806,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/laserRetro_001.ogg",
+      "sha256": "a0a99efaa755594982d5dfebf3d9cecaed5249bdf1f0de29cf26ca9ea24c191a"
+     },
+     "processing": {
+      "gainDb": -7.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -7.4,
+      "rmsDb": -15.9,
+      "attackMs": 0,
+      "centroidHz": 4180
+     }
+    },
+    {
+     "file": "neon-slash-3.mp3",
+     "sha256": "b57d7cbfc0092fcac5a3b086d4c9415235e3461861f78213ea3128a3b3ac6a22",
+     "bytes": 3806,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/laserRetro_002.ogg",
+      "sha256": "df6112dc4eba5444bc28a1c8b80f6ce942bb2696beb466ac8e736b2ebf3e15b9"
+     },
+     "processing": {
+      "gainDb": -1.5,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -1.8,
+      "rmsDb": -15.6,
+      "attackMs": 0,
+      "centroidHz": 6540
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-hit",
+   "name": "Neon enemy hit",
+   "kind": "effect",
+   "family": "neon",
+   "role": "hit",
+   "use": "A dull metallic knock when an attack lands.",
+   "intensity": "medium",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-hit.mp3",
+     "sha256": "4ea6e01dbef5bccd093509194114afff045f57719bc53ef4005a699c40933c59",
+     "bytes": 6627,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/impactMetal_002.ogg",
+      "sha256": "0c1bb4db8a4d48b2b8c2e65a175d9056b845f1063837599995d81be1c5957d2c"
+     },
+     "processing": {
+      "gainDb": 5.4,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.497,
+      "peakDb": -1.4,
+      "rmsDb": -20,
+      "attackMs": 0.3,
+      "centroidHz": 114
+     }
+    },
+    {
+     "file": "neon-hit-2.mp3",
+     "sha256": "d42a5508fee2f67d6fc56af6fa50f4dd05c260d672123ff7204fc12e60bdaa79",
+     "bytes": 5374,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/impactMetal_004.ogg",
+      "sha256": "0032710d1fc88c217946cd54492f275eb4363bb8025a4bc1b7ce08df7b3c60de"
+     },
+     "processing": {
+      "gainDb": 5.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.393,
+      "peakDb": -1.4,
+      "rmsDb": -19.7,
+      "attackMs": 0.1,
+      "centroidHz": 237
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-destroy",
+   "name": "Neon destroy",
+   "kind": "effect",
+   "family": "neon",
+   "role": "destroy",
+   "use": "A crunchy burst when an enemy is destroyed.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-destroy.mp3",
+     "sha256": "7a12eed1b9cec1d22d6fc3e8c66d61886c23512f37d708163b470c7c932cc171",
+     "bytes": 10076,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/explosionCrunch_000.ogg",
+      "sha256": "4b597d658d0ae101f0a030fbeea5fc3a4292ab85f017470a8254a8e7959cbd69"
+     },
+     "processing": {
+      "gainDb": -1.2,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.785,
+      "peakDb": -2.4,
+      "rmsDb": -15.4,
+      "attackMs": 0.5,
+      "centroidHz": 3085
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-heavy",
+   "name": "Neon heavy impact",
+   "kind": "effect",
+   "family": "neon",
+   "role": "heavy",
+   "use": "A deep, low boom for a big hit or a boss blow.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-heavy.mp3",
+     "sha256": "e64eb8eacd5351914d8022dadca5eaa53947ba2eb48e51362265718c2060a884",
+     "bytes": 12897,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/lowFrequency_explosion_001.ogg",
+      "sha256": "cdda50600a4928f2f1b8371224d53c171ac799c1cf2c30b11999508985250b3b"
+     },
+     "processing": {
+      "gainDb": -2.4,
+      "leadingSilenceRemovedMs": 0.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 1.02,
+      "peakDb": -1.4,
+      "rmsDb": -15.7,
+      "attackMs": 69.5,
+      "centroidHz": 124
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-shot",
+   "name": "Neon projectile",
+   "kind": "effect",
+   "family": "neon",
+   "role": "shot",
+   "use": "A small laser for a shot or projectile.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-shot.mp3",
+     "sha256": "803bed13921c65d5c7314d878df953c99d93300248a688d7a6dc859444e91ed7",
+     "bytes": 3806,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/laserSmall_001.ogg",
+      "sha256": "ab87913aba9790a0c5fa173d086267ba521ad522fcad2252271db49988313cf5"
+     },
+     "processing": {
+      "gainDb": 3.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -0.6,
+      "rmsDb": -18.2,
+      "attackMs": 0.1,
+      "centroidHz": 6109
+     }
+    },
+    {
+     "file": "neon-shot-2.mp3",
+     "sha256": "c2278faf845a031fefba9602f09179c7dbf4bef05f69fc6092c51bde9d0b2a12",
+     "bytes": 5060,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/laserSmall_002.ogg",
+      "sha256": "e70139466c3e801358c9041ee17db7ff82c0e9a9cdf44647ad0ea6b9f8458f63"
+     },
+     "processing": {
+      "gainDb": 4.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.367,
+      "peakDb": -0.7,
+      "rmsDb": -16.8,
+      "attackMs": 0.1,
+      "centroidHz": 5283
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-explosion",
+   "name": "Neon explosion",
+   "kind": "effect",
+   "family": "neon",
+   "role": "explosion",
+   "use": "A long crunchy explosion for bombs and bosses.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-explosion.mp3",
+     "sha256": "ea31eb88aed7be1d87de9ff12757d6afa4e39f6c7f858b10286cd5a916f8f819",
+     "bytes": 16972,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/explosionCrunch_001.ogg",
+      "sha256": "fdd04d6f0032d4d57c134ad37f3587d2d00e58c9572715275bd8cf4f43593576"
+     },
+     "processing": {
+      "gainDb": -3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 1.359,
+      "peakDb": -4.2,
+      "rmsDb": -15.4,
+      "attackMs": 0.3,
+      "centroidHz": 3760
+     }
+    },
+    {
+     "file": "neon-explosion-2.mp3",
+     "sha256": "e63c80aa0eec4e20ccb40c723220da280fa19dda1918d0a1fece0c547ae21b88",
+     "bytes": 19480,
+     "source": {
+      "archive": "kenney-scifi",
+      "path": "Audio/explosionCrunch_003.ogg",
+      "sha256": "8c7197bb3a1c504690319c3abe0e62a5423ee246dd70caab57963d0b7aa8144f"
+     },
+     "processing": {
+      "gainDb": -1.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 1.568,
+      "peakDb": -2.5,
+      "rmsDb": -15.5,
+      "attackMs": 1,
+      "centroidHz": 3968
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-damage",
+   "name": "Neon player damage",
+   "kind": "effect",
+   "family": "neon",
+   "role": "damage",
+   "use": "The player is hurt: a low falling tone.",
+   "intensity": "high",
+   "volume": 90,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-damage.mp3",
+     "sha256": "c23831a897a81ac0b371285789bc32b752553dc90b759d600206b73c28c013eb",
+     "bytes": 8508,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "lowDown.mp3",
+      "sha256": "7cb72968216a27079304ecc78d1993ddee2dc88fd6a0bba3c76617745889f233"
+     },
+     "processing": {
+      "gainDb": 5.8,
+      "leadingSilenceRemovedMs": 82,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.654,
+      "peakDb": -7.2,
+      "rmsDb": -15.5,
+      "attackMs": 18.7,
+      "centroidHz": 276
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-collect",
+   "name": "Neon collect",
+   "kind": "effect",
+   "family": "neon",
+   "role": "collect",
+   "use": "A coin, gem or pickup.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-collect.mp3",
+     "sha256": "52f71891683fef1032a8f928ae529ff43ad06e0e37fe283e8fc0d1d86b179e91",
+     "bytes": 5374,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "powerUp7.mp3",
+      "sha256": "bb230abdd050ce2ada95439a61ca8333c1a6b4185e3989603e0b6d9725102afe"
+     },
+     "processing": {
+      "gainDb": 15.5,
+      "leadingSilenceRemovedMs": 51.3,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.393,
+      "peakDb": -3,
+      "rmsDb": -15.5,
+      "attackMs": 6.3,
+      "centroidHz": 3363
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-powerup",
+   "name": "Neon power-up",
+   "kind": "effect",
+   "family": "neon",
+   "role": "powerup",
+   "use": "A power-up or upgrade.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-powerup.mp3",
+     "sha256": "f571439b2acd2639345be8d9e0c371d3eb524e8f4eea498254ca967993e5be01",
+     "bytes": 12583,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "powerUp3.mp3",
+      "sha256": "1f1092292b31a41a2bb0e4338ab53e5665f37771b3d3de101ac1433ebfa40a23"
+     },
+     "processing": {
+      "gainDb": 16,
+      "leadingSilenceRemovedMs": 87.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.994,
+      "peakDb": -1.3,
+      "rmsDb": -15.6,
+      "attackMs": 2.7,
+      "centroidHz": 4726
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-milestone",
+   "name": "Neon combo milestone",
+   "kind": "effect",
+   "family": "neon",
+   "role": "milestone",
+   "use": "A combo milestone or streak reward.",
+   "intensity": "medium",
+   "volume": 70,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-milestone.mp3",
+     "sha256": "7e2d4a6ecafc9db4bb948047ecbf7aef576c20fe133ac3130922d639b4b1296d",
+     "bytes": 3806,
+     "source": {
+      "archive": "kenney-jingles",
+      "path": "OGG/jingles_HIT/jingles_HIT00.ogg",
+      "sha256": "e23d8c9e971a4e34484bc834a3ec1d560811ec6f5edd5efa2c61e583c18c504a"
+     },
+     "processing": {
+      "gainDb": -2.9,
+      "leadingSilenceRemovedMs": 17,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -4.4,
+      "rmsDb": -15.8,
+      "attackMs": 7.3,
+      "centroidHz": 2334
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-wave",
+   "name": "Neon wave complete",
+   "kind": "effect",
+   "family": "neon",
+   "role": "wave",
+   "use": "A wave or stage cleared.",
+   "intensity": "medium",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-wave.mp3",
+     "sha256": "3ed1e073361e66850ebd7ff31e0f24221256118811b563e96713b4b8a462d5f4",
+     "bytes": 9135,
+     "source": {
+      "archive": "kenney-jingles",
+      "path": "OGG/jingles_HIT/jingles_HIT03.ogg",
+      "sha256": "889d4c2b76c7edd63138b3a976c3f7337aaba3de90019d19bca70ec958c93014"
+     },
+     "processing": {
+      "gainDb": -2.4,
+      "leadingSilenceRemovedMs": 16.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.706,
+      "peakDb": -3.6,
+      "rmsDb": -15.5,
+      "attackMs": 7.6,
+      "centroidHz": 2092
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-boss",
+   "name": "Neon boss appears",
+   "kind": "effect",
+   "family": "neon",
+   "role": "boss",
+   "use": "A low, ominous three-tone warning for a boss.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-boss.mp3",
+     "sha256": "320104a7253047e11c4036c850ae3c1a021d83fd55c3f8415cc370e566817655",
+     "bytes": 11956,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "lowThreeTone.mp3",
+      "sha256": "d9d30d3b2b34e3f05f489813a59b15745150f41b0c07c1dd93912c89ce338fc1"
+     },
+     "processing": {
+      "gainDb": 6.3,
+      "leadingSilenceRemovedMs": 43.8,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.941,
+      "peakDb": -6,
+      "rmsDb": -15.5,
+      "attackMs": 13.7,
+      "centroidHz": 262
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-defeat",
+   "name": "Neon defeat",
+   "kind": "effect",
+   "family": "neon",
+   "role": "defeat",
+   "use": "Game over: a falling sweep.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-defeat.mp3",
+     "sha256": "ac5cc016cef70bb504847a65950acc222d411f62adb3107b684b57aab3b5ee4c",
+     "bytes": 6000,
+     "source": {
+      "archive": "kenney-digital",
+      "path": "phaserDown3.mp3",
+      "sha256": "9182448e3248e2ed699566c286a821709060cf5906cde194ed8248dce41d6498"
+     },
+     "processing": {
+      "gainDb": 12.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.445,
+      "peakDb": -4.3,
+      "rmsDb": -15.6,
+      "attackMs": 35.3,
+      "centroidHz": 1550
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-select",
+   "name": "Neon select",
+   "kind": "effect",
+   "family": "neon",
+   "role": "select",
+   "use": "Moving between menu items or choices.",
+   "intensity": "low",
+   "volume": 55,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-select.mp3",
+     "sha256": "cbd90a75e31e11cbe62f79d6297c432227dd97c9a62917b5360fe94c3c0e6286",
+     "bytes": 1298,
+     "source": {
+      "archive": "kenney-interface",
+      "path": "Audio/select_001.ogg",
+      "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a"
+     },
+     "processing": {
+      "gainDb": -0.7,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.053,
+      "peakDb": -1.2,
+      "rmsDb": -18.4,
+      "attackMs": 0.1,
+      "centroidHz": 3229
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-confirm",
+   "name": "Neon confirm",
+   "kind": "effect",
+   "family": "neon",
+   "role": "confirm",
+   "use": "Pressing a button or starting the game.",
+   "intensity": "low",
+   "volume": 65,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-confirm.mp3",
+     "sha256": "5a81242d336bd06fbfc54b0ff4d80ee0adce48b5823f1155203febb33afce0c1",
+     "bytes": 4433,
+     "source": {
+      "archive": "kenney-interface",
+      "path": "Audio/confirmation_001.ogg",
+      "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a"
+     },
+     "processing": {
+      "gainDb": -3.7,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.315,
+      "peakDb": -5.1,
+      "rmsDb": -15.8,
+      "attackMs": 0.2,
+      "centroidHz": 459
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-cancel",
+   "name": "Neon cancel",
+   "kind": "effect",
+   "family": "neon",
+   "role": "cancel",
+   "use": "Back, close or a refused action.",
+   "intensity": "low",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-cancel.mp3",
+     "sha256": "95090f3e98e39ee5c7c0d45aa1e3c9685c33c02740eb7756bc4cef90ae92f680",
+     "bytes": 1612,
+     "source": {
+      "archive": "kenney-interface",
+      "path": "Audio/back_002.ogg",
+      "sha256": "61581c58194e3f19f531072edabbc344204c7e0a2887b8ededce4357bcf09195"
+     },
+     "processing": {
+      "gainDb": 0.9,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.079,
+      "peakDb": -1.3,
+      "rmsDb": -16.3,
+      "attackMs": 0.3,
+      "centroidHz": 1840
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-transition",
+   "name": "Neon transition",
+   "kind": "effect",
+   "family": "neon",
+   "role": "transition",
+   "use": "A scene change or screen sweep.",
+   "intensity": "medium",
+   "volume": 60,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-transition.mp3",
+     "sha256": "b9de03e6189684a80a985d5e0a3de2f8d1f1c5a1564758e4ae87633ad2ba608c",
+     "bytes": 3806,
+     "source": {
+      "archive": "kenney-interface",
+      "path": "Audio/maximize_002.ogg",
+      "sha256": "cc51162cb4506158b953b121bf479aad070056533ade5c5cd2f980183127ceb4"
+     },
+     "processing": {
+      "gainDb": -4.3,
+      "leadingSilenceRemovedMs": 1.4,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.262,
+      "peakDb": -6.5,
+      "rmsDb": -15.6,
+      "attackMs": 130.1,
+      "centroidHz": 3244
+     }
+    }
+   ]
+  },
+  {
+   "id": "neon-achievement",
+   "name": "Neon achievement",
+   "kind": "effect",
+   "family": "neon",
+   "role": "achievement",
+   "use": "An achievement or unlock banner.",
+   "intensity": "medium",
+   "volume": 75,
+   "channel": "ui",
+   "loop": false,
+   "files": [
+    {
+     "file": "neon-achievement.mp3",
+     "sha256": "70fdd168a4e1331e9acc910669095d3f89429bfd2fb6877b78275f73344ea0ab",
+     "bytes": 7254,
+     "source": {
+      "archive": "kenney-interface",
+      "path": "Audio/confirmation_002.ogg",
+      "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c"
+     },
+     "processing": {
+      "gainDb": -0.1,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.55,
+      "peakDb": -1.5,
+      "rmsDb": -15.5,
+      "attackMs": 0.1,
+      "centroidHz": 1362
+     }
+    }
+   ]
+  },
+  {
+   "id": "jingle-victory",
+   "name": "Victory jingle",
+   "kind": "effect",
+   "family": "cue",
+   "role": "victory",
+   "use": "A short winning tune for a level, run or boss won.",
+   "intensity": "high",
+   "volume": 85,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "jingle-victory.mp3",
+     "sha256": "998620df861ceaa39e14bd5e21475514e343895b417bbba970a3c358d806dbf7",
+     "bytes": 12897,
+     "source": {
+      "archive": "kenney-jingles",
+      "path": "OGG/jingles_NES/jingles_NES13.ogg",
+      "sha256": "da3b3d2334dcd7713f06dd3c0af28e224d1df8ee8792d9907f5a77c1630807d7"
+     },
+     "processing": {
+      "gainDb": -4.7,
+      "leadingSilenceRemovedMs": 30.8,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 1.02,
+      "peakDb": -6.3,
+      "rmsDb": -15.4,
+      "attackMs": 18.2,
+      "centroidHz": 4971
+     }
+    }
+   ]
+  },
+  {
+   "id": "jingle-defeat",
+   "name": "Defeat jingle",
+   "kind": "effect",
+   "family": "cue",
+   "role": "defeat",
+   "use": "A short losing tune for game over.",
+   "intensity": "high",
+   "volume": 80,
+   "channel": "effects",
+   "loop": false,
+   "files": [
+    {
+     "file": "jingle-defeat.mp3",
+     "sha256": "e69102ae7edf49184f282c526bdbdc54c8f77aec1608943aab4e7f1d196725eb",
+     "bytes": 9135,
+     "source": {
+      "archive": "kenney-jingles",
+      "path": "OGG/jingles_NES/jingles_NES06.ogg",
+      "sha256": "7b54cb3d789b6f8451ca1a81649ec5d43a4ef87c8be81e6811980dca3d3302d8"
+     },
+     "processing": {
+      "gainDb": -2.4,
+      "leadingSilenceRemovedMs": 40.6,
+      "encoding": "MP3 96 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 0.706,
+      "peakDb": -5.9,
+      "rmsDb": -15.5,
+      "attackMs": 16.6,
+      "centroidHz": 5234
+     }
+    }
+   ]
+  },
+  {
+   "id": "music-menu",
+   "name": "Menu (sporty chiptune)",
+   "kind": "music",
+   "family": "music",
+   "role": "menu",
+   "use": "Title screen and menus: bright and short.",
+   "intensity": "medium",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "loopPoints": {
+    "start": 0,
+    "end": 21.333356,
+    "length": 21.333356,
+    "delay": 0.025057
+   },
+   "files": [
+    {
+     "file": "music-menu.mp3",
+     "sha256": "2ff9cc69526d97b785f22d14d3555516f084683fd0fe43f3023ef687b186926b",
+     "bytes": 213988,
+     "source": {
+      "archive": "juhani-loops",
+      "path": "384 [Misc Extras] bgm_menu_title_6_sporty.ogg",
+      "sha256": "44ea128d2c052cd365c8d6a7dc24a87a74f43a9434c8042d423ceafb8f1796af"
+     },
+     "processing": {
+      "gainDb": -7.1,
+      "encoding": "MP3 80 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 21.343,
+      "peakDb": -2.9,
+      "rmsDb": -16.6,
+      "attackMs": 0.2,
+      "centroidHz": 7066,
+      "lufs": -16.6
+     }
+    }
+   ]
+  },
+  {
+   "id": "music-calm",
+   "name": "Calm (storytime)",
+   "kind": "music",
+   "family": "music",
+   "role": "calm",
+   "use": "Calm moments, tutorials, between waves.",
+   "intensity": "low",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "loopPoints": {
+    "start": 0,
+    "end": 68.571451,
+    "length": 68.571451,
+    "delay": 0.025057
+   },
+   "files": [
+    {
+     "file": "music-calm.mp3",
+     "sha256": "bfb0ebbd8a13dc41568ff2a8693596bb6041a2b2a5f7d3aa51bf32d110b939ec",
+     "bytes": 686543,
+     "source": {
+      "archive": "juhani-loops",
+      "path": "399 [Misc Extras] bgm_storytime.ogg",
+      "sha256": "00ef40d2a71130b3872f189a09a1f88a8c1e89edb951cebc91785655f3c7f9de"
+     },
+     "processing": {
+      "gainDb": 1,
+      "encoding": "MP3 80 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 68.599,
+      "peakDb": -1.2,
+      "rmsDb": -14.7,
+      "attackMs": 0.5,
+      "centroidHz": 1342,
+      "lufs": -16.9
+     }
+    }
+   ]
+  },
+  {
+   "id": "music-energetic",
+   "name": "Energetic (action stage)",
+   "kind": "music",
+   "family": "music",
+   "role": "energetic",
+   "use": "Normal play in a fast arcade game.",
+   "intensity": "medium",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "loopPoints": {
+    "start": 0,
+    "end": 55.384626,
+    "length": 55.384626,
+    "delay": 0.025057
+   },
+   "files": [
+    {
+     "file": "music-energetic.mp3",
+     "sha256": "bd0a99988d597c84abbfbbb4a7a8f55a26ceb6a3442278bc63d0e6faff8b01ce",
+     "bytes": 554625,
+     "source": {
+      "archive": "juhani-loops",
+      "path": "215 [Super Action Chiptunes] bgm_stage_6.ogg",
+      "sha256": "f9f460512b6e22075c97f2aa7a70e09dcb67781306fcee488e8cb631143197d5"
+     },
+     "processing": {
+      "gainDb": -7.4,
+      "encoding": "MP3 80 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 55.407,
+      "peakDb": -3.1,
+      "rmsDb": -14,
+      "attackMs": 4.3,
+      "centroidHz": 2998,
+      "lufs": -16.4
+     }
+    }
+   ]
+  },
+  {
+   "id": "music-intense",
+   "name": "Intense (dangerous encounter)",
+   "kind": "music",
+   "family": "music",
+   "role": "intense",
+   "use": "High pressure: late waves, low health, a timer running out.",
+   "intensity": "high",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "loopPoints": {
+    "start": 0,
+    "end": 19.692336,
+    "length": 19.692336,
+    "delay": 0.025057
+   },
+   "files": [
+    {
+     "file": "music-intense.mp3",
+     "sha256": "09c4104b084780690990dbec4c0e0935aed8d197f02ac81fe61b1493a8a3a26f",
+     "bytes": 197531,
+     "source": {
+      "archive": "juhani-loops",
+      "path": "316 [Chiptune Heroes] bgm_dangerous_encounter_A (faster).ogg",
+      "sha256": "fc10fa7b1da13c6615a860407c36237f7214916d400594e1c5d022e29388bdef"
+     },
+     "processing": {
+      "gainDb": -3.7,
+      "encoding": "MP3 80 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 19.697,
+      "peakDb": -0.8,
+      "rmsDb": -14.5,
+      "attackMs": 1.3,
+      "centroidHz": 2708,
+      "lufs": -16.5
+     }
+    }
+   ]
+  },
+  {
+   "id": "music-boss",
+   "name": "Boss (epic battle)",
+   "kind": "music",
+   "family": "music",
+   "role": "boss",
+   "use": "A boss fight.",
+   "intensity": "high",
+   "volume": 100,
+   "channel": "music",
+   "loop": true,
+   "loopPoints": {
+    "start": 0,
+    "end": 123.428594,
+    "length": 123.428594,
+    "delay": 0.025057
+   },
+   "files": [
+    {
+     "file": "music-boss.mp3",
+     "sha256": "5153b942e19d8ccd9c43f6a8159c17cdabd01475e63dea4f5d60466507834ce2",
+     "bytes": 1235114,
+     "source": {
+      "archive": "juhani-boss",
+      "path": "Juhani Junkala - Epic Boss Battle [Seamlessly Looping].wav",
+      "sha256": "35f75b4381dfbb053992876f7dfc567d9fd959d61b73954d5b1cd519753e7df1"
+     },
+     "processing": {
+      "gainDb": -7,
+      "encoding": "MP3 80 kbps mono 44.1 kHz"
+     },
+     "measured": {
+      "seconds": 123.456,
+      "peakDb": -3.5,
+      "rmsDb": -14.4,
+      "attackMs": 0,
+      "centroidHz": 3588,
+      "lufs": -16.5
+     }
+    }
+   ]
+  }
+ ]
+}

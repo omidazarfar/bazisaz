@@ -1,4 +1,4 @@
-import { isBuiltinMusic, SOUND_NAMES, type AudioMix, type GameProject, type SoundName } from '../format/types';
+import { isBuiltinMusic, SOUND_NAMES, type AudioMix, type GameProject, type LoopPoints, type SoundName } from '../format/types';
 import { builtinMusic, builtinStems, limit } from './music';
 
 /**
@@ -53,24 +53,28 @@ const SOUNDS: Record<SoundName, Layer[]> = {
 
 
 /** How long a sound of this name lasts, in seconds. */
-const length = (name: SoundName) => Math.max(...SOUNDS[name].map((l) => (l.at ?? 0) + l.seconds));
+export const length = (name: SoundName) => Math.max(...SOUNDS[name].map((l) => (l.at ?? 0) + l.seconds));
 
 // ── The audio graph ─────────────────────────────────────────────────────────────────────────────────────────────
 //
 // Without a mix (every game made before `meta.audio`), sounds are wired exactly as they always were: built-in
 // effects through one compressor at 0.32, added clips at 0.8 straight out, music at 0.6. With a mix, music, effects
-// and interface sounds each go through their own level into one shared limiter, the music under a "duck" level.
-// Music now always plays through Web Audio, which loops without a gap, crossfades, and obeys its volume on iPhones
-// (where an <audio> element's volume is ignored); an <audio> element is used only where Web Audio is missing.
+// and interface sounds each go through their own level, then a gentle glue compressor and a hard safety limiter.
+// The music goes under a "duck" level first. Music always plays through Web Audio: it loops without a gap,
+// crossfades, and obeys its volume on iPhones, where an <audio> element's volume is ignored. A long piece of the
+// game's own (over LONG_MUSIC seconds) still streams through an <audio> element routed into the same music level,
+// so it is not decoded whole into memory. An <audio> element alone is used only where Web Audio is missing.
 
-let context: AudioContext | null = null;
+type Ctx = BaseAudioContext;
+let context: Ctx | null = null;
 let output: AudioNode | null = null;
 let noise: AudioBuffer | null = null;
 let mix: AudioMix | null = null;
 let master: AudioNode | null = null;
 let buses: { music: GainNode; duck: GainNode; effects: GainNode; ui: GainNode } | null = null;
+let legacyMusic: GainNode | null = null;
 
-function audioContext(): AudioContext | null {
+function audioContext(): Ctx | null {
   if (!context) {
     const Ctor = (globalThis as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext }).AudioContext
       ?? (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -79,9 +83,13 @@ function audioContext(): AudioContext | null {
   }
   return context;
 }
+const live = (audio: Ctx): audio is AudioContext => 'resume' in audio && !('startRendering' in audio);
+function wake(audio: Ctx): void {
+  if (live(audio) && audio.state === 'suspended' && !musicPaused) void audio.resume().catch(() => {});
+}
 
 /** Everything built in goes through one gentle compressor at a modest level (no mix: as always). */
-function out(audio: AudioContext): AudioNode {
+function out(audio: Ctx): AudioNode {
   if (!output) {
     const squeeze = audio.createDynamicsCompressor();
     squeeze.threshold.value = -18;
@@ -98,17 +106,27 @@ const level = (value: number | undefined, fallback: number) => Math.min(100, Mat
 /** A game's mix with every level filled in. */
 const MIX_DEFAULTS = { music: 60, effects: 100, ui: 80, duck: true, vary: 8, crossfade: 0.8 };
 
-function mixBuses(audio: AudioContext) {
+function mixBuses(audio: Ctx) {
   if (!buses) {
     if (!master) {
-      const limiter = audio.createDynamicsCompressor();
-      limiter.threshold.value = -14;
-      limiter.knee.value = 10;
-      limiter.ratio.value = 4;
-      limiter.attack.value = 0.003;
-      limiter.release.value = 0.2;
-      limiter.connect(audio.destination);
-      master = limiter;
+      // Glue: a gentle compressor that evens out many sounds at once. Then a hard limiter just under full scale, so
+      // a pile of sounds can get louder only up to a point and never clips.
+      const glue = audio.createDynamicsCompressor();
+      glue.threshold.value = -14;
+      glue.knee.value = 10;
+      glue.ratio.value = 4;
+      glue.attack.value = 0.003;
+      glue.release.value = 0.2;
+      const safety = audio.createDynamicsCompressor();
+      safety.threshold.value = -3;
+      safety.knee.value = 0;
+      safety.ratio.value = 20;
+      safety.attack.value = 0.001;
+      safety.release.value = 0.1;
+      const trim = audio.createGain();
+      trim.gain.value = 0.89;
+      glue.connect(safety).connect(trim).connect(audio.destination);
+      master = glue;
     }
     const gain = (to: AudioNode) => {
       const g = audio.createGain();
@@ -123,7 +141,7 @@ function mixBuses(audio: AudioContext) {
 }
 
 /** Where music goes: the music level of the mix, or (no mix) straight out as before. */
-function musicOut(audio: AudioContext): GainNode {
+function musicOut(audio: Ctx): GainNode {
   if (mix) return mixBuses(audio).music;
   if (!legacyMusic) {
     legacyMusic = audio.createGain();
@@ -132,8 +150,11 @@ function musicOut(audio: AudioContext): GainNode {
   applyLevels();
   return legacyMusic;
 }
-let legacyMusic: GainNode | null = null;
 
+/**
+ * The game's volume sliders (effectsVolume, musicVolume) are applied exactly once: on the channel levels with a mix,
+ * on each sound without one (as before). The music slider is always on the music level.
+ */
 function applyLevels(): void {
   const m = mix ? { ...MIX_DEFAULTS, ...mix } : null;
   if (buses && m) {
@@ -150,6 +171,17 @@ function applyLevels(): void {
 export function configureAudio(settings: AudioMix | undefined | null): void {
   mix = settings ? { ...settings } : null;
   applyLevels();
+  if (context) prime(context);
+}
+
+/**
+ * Builds the output (mix channels and compressors, or the old compressor) ahead of the first sound. A compressor
+ * starts out squeezing hard and lets go over its release time, so built at the first sound it made that sound about
+ * 16 dB quieter (measured); built now, it has settled on silence by the time anything plays.
+ */
+function prime(audio: Ctx): void {
+  if (mix) mixBuses(audio);
+  else out(audio);
 }
 
 // ── Unlocking ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -164,7 +196,7 @@ let unlocked = false;
 export function unlockAudio(): void {
   try {
     const audio = audioContext();
-    if (audio) {
+    if (audio && live(audio)) {
       if (audio.state !== 'running') void audio.resume().then(() => { unlocked = audio.state === 'running'; }, () => {});
       if (!unlocked) {
         const silent = audio.createBufferSource();
@@ -173,6 +205,7 @@ export function unlockAudio(): void {
         silent.start();
       }
       unlocked ||= audio.state === 'running';
+      prime(audio);
     }
     if (fallbackMusic?.paused && !musicPaused) void fallbackMusic.play().catch(() => {});
   } catch {
@@ -180,8 +213,8 @@ export function unlockAudio(): void {
   }
 }
 
-/** White noise, made once and reused. */
-function whiteNoise(audio: AudioContext): AudioBuffer {
+/** White noise, made once per audio context and reused. */
+function whiteNoise(audio: Ctx): AudioBuffer {
   if (!noise) {
     noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     const data = noise.getChannelData(0);
@@ -207,18 +240,31 @@ export interface SoundOptions {
   /** 0 to 100: a random difference in pitch (up to ±1.5 semitones at 100) and loudness (up to −30 %) each time. */
   vary?: number;
   channel?: 'effects' | 'ui';
-  /** The music dips under this sound. */
+  /** The music dips under this sound. Also makes it important: it may take the place of an ordinary sound. */
   duck?: boolean;
 }
 
 /** What happened to a sound that was asked for, for the playtest lab and tests. */
-export type SoundOutcome = { played: true; pitch: number; channel: 'effects' | 'ui'; duck: boolean } | { played: false; why: 'silent' | 'limited' | 'merged' | 'missing' | 'unavailable' };
+export type SoundOutcome =
+  | { played: true; pitch: number; channel: 'effects' | 'ui'; duck: boolean; replaced?: boolean; variant?: number }
+  | { played: false; why: 'silent' | 'limited' | 'merged' | 'missing' | 'unavailable' };
 
-/** Sounds playing now, by name: when each started and when it ends, in the audio clock. */
-const voices = new Map<string, number[]>();
+/** A sound playing now: when it started and ends (voice clock), whether it is important, and how to cut it short. */
+interface Voice {
+  name: string;
+  start: number;
+  end: number;
+  important: boolean;
+  stop: () => void;
+}
+let voices: Voice[] = [];
 /** At most this many copies of one sound at once, and all sounds together, in a game with a mix. */
 const SAME_VOICES = 4;
 const ALL_VOICES = 24;
+/** Important sounds may go beyond ALL_VOICES by this many, never more (then they replace ordinary ones). */
+const RESERVED = 4;
+/** For every game, mix or not: no more sounds than this at once, whatever asks for them. */
+const HARD_CAP = 48;
 /** Built-in sounds that duck the music by themselves in a game with a mix: the big moments. */
 const DUCKERS = new Set(['lose', 'win', 'boom']);
 
@@ -230,29 +276,42 @@ const DUCKERS = new Set(['lose', 'win', 'boom']);
 let clock: () => number = () => performance.now() / 1000;
 export function setAudioClock(read: () => number): void {
   clock = read;
+  // A new clock is a new timeline (a restart, another lab session): voices counted on the old one would otherwise
+  // hold their places until the new clock caught up with their end times.
+  voices = [];
 }
 
-/** Whether another copy of `name` may start now; it is counted if so. Only a game with a mix limits. */
-function admit(name: string, seconds: number, important: boolean): 'ok' | 'limited' | 'merged' {
+type Admission = { ok: true; replaced: boolean } | { ok: false; why: 'limited' | 'merged' };
+
+/**
+ * Whether another sound may start now. Bounded for every game (HARD_CAP). With a mix: a second copy within 30 ms
+ * is merged into the first; at most SAME_VOICES copies of one sound and ALL_VOICES in all. An important sound
+ * (one that ducks) is never merged away by ordinary ones and may use RESERVED extra voices; past those it takes the
+ * place of the oldest ordinary sound (faded out in 20 ms); if every voice is important too, it is limited.
+ */
+function admit(name: string, important: boolean): Admission {
   const now = clock();
-  let total = 0;
-  for (const [key, ends] of voices) {
-    const live = ends.filter((end) => end > now);
-    if (live.length) voices.set(key, live);
-    else voices.delete(key);
-    total += live.length;
+  voices = voices.filter((v) => v.end > now);
+  const same = voices.filter((v) => v.name === name);
+  if (mix) {
+    if (same.some((v) => v.start > now - 0.03 && (v.important || !important))) return { ok: false, why: 'merged' };
+    if (same.length >= SAME_VOICES && !important) return { ok: false, why: 'limited' };
+    if (important && same.filter((v) => v.important).length >= SAME_VOICES) return { ok: false, why: 'limited' };
   }
-  const same = voices.get(name) ?? [];
-  if (mix && !important) {
-    // Two copies started within 30 ms are heard as one louder, harsher sound: the second is merged into the first.
-    if (same.some((end) => end - seconds > now - 0.03)) return 'merged';
-    if (same.length >= SAME_VOICES || total >= ALL_VOICES) return 'limited';
+  const cap = mix ? ALL_VOICES + (important ? RESERVED : 0) : HARD_CAP;
+  if (voices.length < cap && voices.length < HARD_CAP) return { ok: true, replaced: false };
+  if (mix && important) {
+    const victim = voices.filter((v) => !v.important).sort((a, b) => a.start - b.start)[0];
+    if (victim) {
+      victim.stop();
+      voices = voices.filter((v) => v !== victim);
+      return { ok: true, replaced: true };
+    }
   }
-  voices.set(name, [...same, now + seconds]);
-  return 'ok';
+  return { ok: false, why: 'limited' };
 }
 
-function duckMusic(audio: AudioContext, seconds: number): void {
+function duckMusic(audio: Ctx, seconds: number): void {
   if (!mix || mix.duck === false || !buses) return;
   const g = buses.duck.gain;
   const now = audio.currentTime;
@@ -265,12 +324,28 @@ function duckMusic(audio: AudioContext, seconds: number): void {
 
 /** Rule volumes are percentages. Older projects play at full volume. */
 export function playEffect(project: GameProject, name: string, volume = 100, options: SoundOptions = {}): SoundOutcome {
-  const loud = (Math.min(100, Math.max(0, volume)) / 100) * effectsVolume;
-  if (!loud) return { played: false, why: 'silent' };
+  // The effects slider: on the channel level with a mix (applyLevels), on the sound itself without one, as before.
+  const loud = (Math.min(100, Math.max(0, volume)) / 100) * (mix ? 1 : effectsVolume);
+  if (!loud || (mix && !effectsVolume)) return { played: false, why: 'silent' };
   if ((SOUND_NAMES as readonly string[]).includes(name)) return playSound(name as SoundName, loud, options);
   const asset = project.assets[name];
-  if (asset?.type === 'sound') return playClip(asset.src, loud, options, name);
+  if (asset?.type === 'sound') {
+    // A sound with variants plays one of them, never the same one twice in a row.
+    const all = [asset.src, ...(asset.variants ?? [])];
+    const pick = all.length > 1 ? nextVariant(name, all.length) : 0;
+    const outcome = playClip(all[pick], loud * (asset.volume === undefined ? 1 : asset.volume / 100), options, name);
+    return outcome.played && all.length > 1 ? { ...outcome, variant: pick } : outcome;
+  }
   return { played: false, why: 'missing' };
+}
+
+const lastVariant = new Map<string, number>();
+function nextVariant(name: string, count: number): number {
+  const last = lastVariant.get(name);
+  let pick = Math.floor(Math.random() * (last === undefined ? count : count - 1));
+  if (last !== undefined && pick >= last) pick++;
+  lastVariant.set(name, pick);
+  return pick;
 }
 
 /** The pitch a play is at, in semitones, and how much quieter it is (0 to 1), with the game's variation. */
@@ -280,20 +355,44 @@ function varied(options: SoundOptions): { semitones: number; quieter: number } {
   return { semitones, quieter: Math.random() * 0.3 * vary };
 }
 
+/** A voice's own level, into the channel; cutting it short fades it in 20 ms and stops its sources. */
+function voiceGain(audio: Ctx, into: AudioNode, sources: AudioScheduledSourceNode[]): { gain: GainNode; stop: () => void } {
+  const gain = audio.createGain();
+  gain.connect(into);
+  return {
+    gain,
+    stop: () => {
+      const now = audio.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(0, now + 0.02);
+      for (const s of sources) {
+        try {
+          s.stop(now + 0.03);
+        } catch {
+          // Already stopped.
+        }
+      }
+    },
+  };
+}
+
 export function playSound(name: SoundName, loud = 1, options: SoundOptions = {}): SoundOutcome {
   try {
     const audio = audioContext();
     if (!audio) return { played: false, why: 'unavailable' };
-    if (audio.state === 'suspended') void audio.resume().catch(() => {});
+    wake(audio);
     const duck = options.duck ?? (Boolean(mix) && DUCKERS.has(name));
-    const admitted = admit(name, length(name), duck);
-    if (admitted !== 'ok') return { played: false, why: admitted };
+    const admitted = admit(name, duck);
+    if (!admitted.ok) return { played: false, why: admitted.why };
     const { semitones, quieter } = varied(options);
     const rate = 2 ** (semitones / 12);
     const channel = options.channel ?? 'effects';
     // With a mix, the built-in level (0.32) and compressor move onto the effects or interface level.
     const into = mix ? mixBuses(audio)[channel] : out(audio);
     const base = mix ? 0.32 : 1;
+    const sources: AudioScheduledSourceNode[] = [];
+    const voice = voiceGain(audio, into, sources);
     const start = audio.currentTime + 0.005;
     for (const layer of SOUNDS[name]) {
       const t = start + (layer.at ?? 0);
@@ -303,7 +402,7 @@ export function playSound(name: SoundName, loud = 1, options: SoundOptions = {})
       gain.gain.setValueAtTime(0.0001, t);
       gain.gain.linearRampToValueAtTime(Math.max(0.0002, (layer.gain ?? 1) * loud * base * (1 - quieter)), t + Math.min(0.006, layer.seconds / 4));
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
-      gain.connect(into);
+      gain.connect(voice.gain);
       let source: AudioScheduledSourceNode;
       let node: AudioNode = gain;
       if (layer.wave === 'noise' || layer.soften) {
@@ -329,9 +428,12 @@ export function playSound(name: SoundName, loud = 1, options: SoundOptions = {})
       source.connect(node);
       source.start(t);
       source.stop(end + 0.02);
+      sources.push(source);
     }
+    const now = clock();
+    voices.push({ name, start: now, end: now + length(name), important: duck, stop: voice.stop });
     if (duck) duckMusic(audio, length(name));
-    return { played: true, pitch: semitones, channel, duck };
+    return { played: true, pitch: semitones, channel, duck, ...(admitted.replaced ? { replaced: true } : {}) };
   } catch {
     // No audio on this device or page; the game plays on silently.
     return { played: false, why: 'unavailable' };
@@ -341,22 +443,36 @@ export function playSound(name: SoundName, loud = 1, options: SoundOptions = {})
 // Sounds the user added are decoded once and then played straight from memory.
 // Starting an <audio> element for every coin costs a noticeable delay on a phone.
 const clips = new Map<string, Promise<AudioBuffer>>();
+const CLIP_CACHE = 96;
+/** Decodes under way: an offline rendering waits for them before its clock moves on. */
+const pending = new Set<Promise<unknown>>();
+function awaited<T>(promise: Promise<T>): Promise<T> {
+  pending.add(promise);
+  const done = () => pending.delete(promise);
+  promise.then(done, done);
+  return promise;
+}
 
 function decoded(src: string): Promise<AudioBuffer> {
   let clip = clips.get(src);
   if (!clip) {
     const audio = audioContext();
     if (!audio) return Promise.reject(new Error('no audio'));
-    clip = fetch(src)
+    clip = awaited(fetch(src)
       .then((response) => response.arrayBuffer())
-      .then((bytes) => audio.decodeAudioData(bytes));
+      .then((bytes) => audio.decodeAudioData(bytes)));
     clips.set(src, clip);
+    // Decoded sounds are kept for quick replays, but not without end (an editor session may go through many).
+    if (clips.size > CLIP_CACHE) clips.delete(clips.keys().next().value!);
+    // A failed decode is not remembered, so a later try (another context) can succeed.
+    clip.catch(() => clips.delete(src));
   }
   return clip;
 }
 
-/** Gets a sound ready ahead of time, so its first play is as quick as its later ones. */
+/** Gets a sound ready ahead of time, so its first play is as quick as its later ones. A long piece is not. */
 export function preloadClip(src: string): void {
+  if (src.length > LONG_MUSIC_BYTES * 1.37) return;
   try {
     decoded(src).catch(() => {});
   } catch {
@@ -364,38 +480,53 @@ export function preloadClip(src: string): void {
   }
 }
 
-/** Plays a sound the user added. The same clip can overlap itself (up to the mix's limits). */
+/** Plays a sound the user added. The same clip can overlap itself (up to the limits). */
 export function playClip(src: string, loud = 1, options: SoundOptions = {}, name = src): SoundOutcome {
   try {
     const audio = audioContext();
     if (!audio) return { played: false, why: 'unavailable' };
     const duck = options.duck ?? false;
-    // Its length is not known before it is decoded: counted as half a second.
-    const admitted = admit(name, 0.5, duck);
-    if (admitted !== 'ok') return { played: false, why: admitted };
+    const admitted = admit(name, duck);
+    if (!admitted.ok) return { played: false, why: admitted.why };
     const { semitones, quieter } = varied(options);
     const channel = options.channel ?? 'effects';
+    const rate = 2 ** (semitones / 12);
+    // Counted as half a second until it is decoded; then its real length.
+    const now = clock();
+    const sources: AudioScheduledSourceNode[] = [];
+    const voice = voiceGain(audio, mix ? mixBuses(audio)[channel] : audio.destination, sources);
+    const entry: Voice = { name, start: now, end: now + 0.5, important: duck, stop: voice.stop };
+    voices.push(entry);
+    let cut = false;
+    const stop = entry.stop;
+    entry.stop = () => {
+      cut = true;
+      stop();
+    };
     decoded(src).then(
       (buffer) => {
-        if (audio.state === 'suspended') void audio.resume().catch(() => {});
+        if (cut) return;
+        wake(audio);
         const source = audio.createBufferSource();
         source.buffer = buffer;
-        source.playbackRate.value = 2 ** (semitones / 12);
-        const gain = audio.createGain();
+        source.playbackRate.value = rate;
+        sources.push(source);
         // With a mix a clip sits with the built-in effects (0.4) instead of well above them (0.8, straight out).
-        gain.gain.value = (mix ? 0.4 : 0.8) * loud * (1 - quieter);
-        source.connect(gain).connect(mix ? mixBuses(audio)[channel] : audio.destination);
+        voice.gain.gain.value = (mix ? 0.4 : 0.8) * loud * (1 - quieter);
+        source.connect(voice.gain);
         source.start();
-        if (duck) duckMusic(audio, buffer.duration);
+        entry.end = entry.start + buffer.duration / rate;
+        if (duck) duckMusic(audio, buffer.duration / rate);
       },
       // A file the browser cannot decode this way may still play as an ordinary audio element.
       () => {
+        if (!live(audio)) return;
         const element = new Audio(src);
         element.volume = Math.min(1, loud);
         void element.play().catch(() => {});
       },
     );
-    return { played: true, pitch: semitones, channel, duck };
+    return { played: true, pitch: semitones, channel, duck, ...(admitted.replaced ? { replaced: true } : {}) };
   } catch {
     // No audio here; carry on silently.
     return { played: false, why: 'unavailable' };
@@ -411,6 +542,8 @@ interface Track {
   parts: { source: AudioBufferSourceNode | null; gain: GainNode }[];
   /** A piece of one's own is filtered softer at low intensity. */
   filter: BiquadFilterNode | null;
+  /** A long piece of one's own, streamed through an <audio> element into the graph. */
+  element?: HTMLAudioElement;
 }
 
 let track: Track | null = null;
@@ -419,10 +552,12 @@ let musicPaused = false;
 /** Only where Web Audio is missing: the music as an <audio> element, as it always was. */
 let fallbackMusic: HTMLAudioElement | null = null;
 const stemBuffers = new Map<string, Promise<AudioBuffer[]>>();
+/** A piece of one's own longer than this many seconds' worth of file streams instead of being decoded whole. */
+const LONG_MUSIC_BYTES = 4_000_000;
 
 /** A curve that applies the same soft limit the music writer gives a whole piece, to its parts added together. */
 let limitCurve: Float32Array | null = null;
-function limiter(audio: AudioContext): WaveShaperNode {
+function limiter(audio: Ctx): WaveShaperNode {
   if (!limitCurve) {
     // Input is scaled to a quarter so a loud moment (up to 4) stays within the curve's −1…1.
     limitCurve = new Float32Array(8193);
@@ -433,7 +568,7 @@ function limiter(audio: AudioContext): WaveShaperNode {
   return shaper;
 }
 
-function builtinBuffers(audio: AudioContext, id: string): Promise<AudioBuffer[]> {
+function builtinBuffers(audio: Ctx, id: string): Promise<AudioBuffer[]> {
   let made = stemBuffers.get(id);
   if (!made) {
     made = new Promise((resolve, reject) => {
@@ -461,7 +596,7 @@ function partLevels(at: number, parts: number): number[] {
 /** A piece of one's own, filtered: full at 100, muffled (600 Hz) at 0. */
 const cutoff = (at: number) => 600 * (20000 / 600) ** (at / 100);
 
-function applyIntensity(audio: AudioContext, seconds: number): void {
+function applyIntensity(audio: Ctx, seconds: number): void {
   if (!track) return;
   const now = audio.currentTime;
   const levels = partLevels(intensity, track.parts.length);
@@ -487,11 +622,25 @@ export function setMusicIntensity(at: number, seconds = 1): void {
 /** The crossfade a change of music gets when the rule does not say: the mix's, or a cut without a mix. */
 export const defaultFade = () => (mix ? (mix.crossfade ?? MIX_DEFAULTS.crossfade) : 0);
 
+/** A piece of one's own: where its loop starts and ends (seconds, to skip MP3 padding) and how loud it is (0–100). */
+export interface MusicOptions {
+  loop?: LoopPoints;
+  volume?: number;
+}
+
+/** The loop points in this decoded buffer: moved by the encoder delay when the browser kept it (a longer buffer). */
+export function loopIn(buffer: AudioBuffer, loop: LoopPoints | undefined): { start: number; end: number } | undefined {
+  if (!loop || !(loop.end > loop.start)) return undefined;
+  const shift = loop.length && buffer.duration - loop.length > 0.005 ? (loop.delay ?? 0) : 0;
+  const end = Math.min(buffer.duration, loop.end + shift);
+  return end > loop.start + shift ? { start: loop.start + shift, end } : undefined;
+}
+
 /**
  * Starts looping music, stops it (null), or leaves it alone if the same piece is already playing. `id` is a
  * built-in piece or a sound asset's id; `src` its file (for an asset). `fade` seconds of crossfade.
  */
-export function setMusic(src: string | null, id: string | null = src, fade = defaultFade()): void {
+export function setMusic(src: string | null, id: string | null = src, fade = defaultFade(), options: MusicOptions = {}): void {
   const key = id ?? src;
   if ((track && track.id === key) || (fallbackMusic && key && fallbackMusic.dataset.id === key)) return;
   const audio = audioContext();
@@ -501,8 +650,12 @@ export function setMusic(src: string | null, id: string | null = src, fade = def
   try {
     const gain = audio.createGain();
     const now = audio.currentTime;
-    gain.gain.setValueAtTime(fade > 0 ? 0.0001 : 1, now);
-    if (fade > 0) gain.gain.exponentialRampToValueAtTime(1, now + fade);
+    const full = Math.max(0.0002, (options.volume ?? 100) / 100);
+    // Silent until its parts start (a piece can take a moment to decode), then faded in over `fade` from there.
+    gain.gain.setValueAtTime(fade > 0 ? 0 : full, now);
+    const fadeIn = (at: number) => {
+      if (fade > 0) gain.gain.setValueCurveAtTime(fadeCurve(full, true), at, fade);
+    };
     const builtin = isBuiltinMusic(key);
     gain.connect(musicOut(audio));
     // A built-in piece's parts meet in the same soft limit its WAV always had; a piece of one's own in a filter.
@@ -520,11 +673,23 @@ export function setMusic(src: string | null, id: string | null = src, fade = def
     }
     const mine: Track = { id: key, gain, parts: [], filter };
     track = mine;
+    // A very long file of one's own streams through an element (as before), into the same level and filter.
+    if (!builtin && live(audio) && src.length > LONG_MUSIC_BYTES * 1.37) {
+      const element = new Audio(src);
+      element.loop = true;
+      audio.createMediaElementSource(element).connect(into);
+      mine.element = element;
+      mine.parts = [{ source: null, gain }];
+      fadeIn(now);
+      if (!musicPaused) void element.play().catch(() => {});
+      return;
+    }
     const ready = builtin ? builtinBuffers(audio, key) : decoded(src).then((b) => [b]);
     ready.then(
       (buffers) => {
         if (track !== mine) return;
         const levels = partLevels(intensity, buffers.length);
+        const loop = builtin ? undefined : loopIn(buffers[0], options.loop);
         // All parts start on the same sample, so they stay in time as they loop.
         const at = audio.currentTime + 0.02;
         mine.parts = buffers.map((buffer, i) => {
@@ -533,24 +698,40 @@ export function setMusic(src: string | null, id: string | null = src, fade = def
           const source = audio.createBufferSource();
           source.buffer = buffer;
           source.loop = true;
+          if (loop) {
+            source.loopStart = loop.start;
+            source.loopEnd = loop.end;
+          }
           source.connect(part).connect(into);
-          source.start(at);
+          source.start(at, loop?.start ?? 0);
           return { source, gain: part };
         });
+        fadeIn(at);
       },
       () => {
         if (track === mine) {
           track = null;
-          playFallback(src, key);
+          if (live(audio)) playFallback(src, key);
         }
       },
     );
   } catch {
-    playFallback(src, key);
+    if (audio && live(audio)) playFallback(src, key);
   }
 }
 
-function stopTrack(audio: AudioContext | null, fade: number): void {
+/**
+ * An equal-power fade, in or out, to or from `level`: the old piece follows a quarter cosine and the new one a quarter
+ * sine, so together they keep the same loudness all through the crossfade. (Increment A used exponential ramps from
+ * 0.0001: halfway through, both pieces were about 40 dB down, a hole in the music the signal tests found.)
+ */
+function fadeCurve(level: number, rising: boolean): Float32Array<ArrayBuffer> {
+  const curve = new Float32Array(65);
+  for (let i = 0; i <= 64; i++) curve[i] = level * (rising ? Math.sin((i / 64) * (Math.PI / 2)) : Math.cos((i / 64) * (Math.PI / 2)));
+  return curve;
+}
+
+function stopTrack(audio: Ctx | null, fade: number): void {
   const old = track;
   track = null;
   if (fallbackMusic) {
@@ -560,10 +741,25 @@ function stopTrack(audio: AudioContext | null, fade: number): void {
   if (!old || !audio) return;
   const now = audio.currentTime;
   const g = old.gain.gain;
-  g.cancelScheduledValues(now);
-  g.setValueAtTime(Math.max(0.0001, g.value), now);
-  g.exponentialRampToValueAtTime(0.0001, now + Math.max(0.02, fade));
-  for (const part of old.parts) part.source?.stop(now + Math.max(0.02, fade) + 0.05);
+  const end = now + Math.max(0.02, fade);
+  // Held where it is now (even halfway through its own fade-in), then faded out from there.
+  const from = g.value;
+  try {
+    // Firefox has no cancelAndHoldAtTime: there the fade starts from the value read just before.
+    const hold = (g as AudioParam & { cancelAndHoldAtTime?: (t: number) => void }).cancelAndHoldAtTime;
+    if (hold) hold.call(g, now);
+    else g.cancelScheduledValues(now);
+    g.setValueCurveAtTime(fadeCurve(from, false), now + 0.003, end - now - 0.003);
+  } catch {
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(from, now);
+    g.linearRampToValueAtTime(0, end);
+  }
+  for (const part of old.parts) part.source?.stop(end + 0.05);
+  if (old.element) {
+    const element = old.element;
+    setTimeout(() => element.pause(), (end - now) * 1000 + 50);
+  }
   // Parts still being made when it was replaced never start (the track is no longer current).
 }
 
@@ -584,31 +780,88 @@ function playFallback(src: string, key: string): void {
 export function pauseMusic(): void {
   musicPaused = true;
   fallbackMusic?.pause();
-  if (context && context.state === 'running') void context.suspend().catch(() => {});
+  track?.element?.pause();
+  if (context && live(context) && context.state === 'running') void context.suspend().catch(() => {});
 }
 
 /** Browsers refuse to start audio before the first touch; this is called again on every touch until it sticks. */
 export function resumeMusic(): void {
   musicPaused = false;
-  if (context && context.state === 'suspended') void context.resume().catch(() => {});
+  if (context && live(context) && context.state === 'suspended') void context.resume().catch(() => {});
   if (fallbackMusic?.paused) void fallbackMusic.play().catch(() => {});
+  if (track?.element?.paused) void track.element.play().catch(() => {});
 }
 
 /** What the audio is doing, for the playtest lab and tests. */
 export function audioState(): { available: boolean; context: string; unlocked: boolean; mix: boolean; music: string | null; intensity: number; parts: number[]; playing: number; voices: number } {
   const now = clock();
-  let live = 0;
-  for (const ends of voices.values()) live += ends.filter((end) => end > now).length;
   return {
     available: Boolean(context) || Boolean(fallbackMusic),
-    context: context?.state ?? 'none',
+    context: context ? (live(context) ? context.state : 'offline') : 'none',
     unlocked,
     mix: Boolean(mix),
     music: track?.id ?? fallbackMusic?.dataset.id ?? null,
     intensity,
     parts: track ? partLevels(intensity, Math.max(1, track.parts.length || (isBuiltinMusic(track.id) ? 3 : 1))) : [],
     /** Parts of the music actually started (decoded and looping), 0 while it is still being made. */
-    playing: track?.parts.filter((p) => p.source).length ?? 0,
-    voices: live,
+    playing: track?.parts.filter((p) => p.source || track?.element).length ?? 0,
+    voices: voices.filter((v) => v.end > now).length,
   };
+}
+
+// ── Rendering without speakers (tests and the audition tools) ──────────────────────────────────────────────────
+
+/** Something to do at a moment of an offline rendering, with the same functions a game uses. */
+export type RenderStep = { at: number; run: () => void };
+
+/**
+ * Renders what these functions would play, into samples, with no speakers: the real graph (the mix, voices, music,
+ * ducking) on an OfflineAudioContext. The live audio is put aside and given back afterwards. This is how the tests
+ * check the signal itself, not only what the engine decided.
+ */
+export async function renderOffline(seconds: number, steps: RenderStep[], options: { mix?: AudioMix | null; sampleRate?: number; volumes?: [number, number] } = {}): Promise<AudioBuffer> {
+  const rate = options.sampleRate ?? 44100;
+  const saved = { context, output, noise, mix, master, buses, legacyMusic, voices, track, intensity, clock, effectsVolume, musicVolume, musicPaused, fallbackMusic };
+  const offline = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+  context = offline;
+  output = null;
+  noise = null;
+  master = null;
+  buses = null;
+  legacyMusic = null;
+  voices = [];
+  track = null;
+  intensity = 100;
+  musicPaused = false;
+  fallbackMusic = null;
+  clock = () => offline.currentTime;
+  [effectsVolume, musicVolume] = options.volumes ?? [1, 1];
+  mix = options.mix ? { ...options.mix } : null;
+  prime(offline);
+  try {
+    const sorted = [...steps].sort((a, b) => a.at - b.at);
+    // Decoding is asynchronous: a step's sounds and music are decoded and started before the clock moves on.
+    const settle = async () => {
+      while (pending.size) await Promise.allSettled([...pending]);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+    for (const step of sorted.filter((s) => s.at <= 0)) step.run();
+    await settle();
+    // A rendering can be stopped only once per 128-sample block: the steps of one block run together, in order.
+    const blocks = new Map<number, RenderStep[]>();
+    for (const step of sorted.filter((s) => s.at > 0)) {
+      const block = Math.ceil((step.at * rate) / 128);
+      blocks.set(block, [...(blocks.get(block) ?? []), step]);
+    }
+    for (const [block, group] of blocks) {
+      void offline.suspend((block * 128) / rate).then(async () => {
+        for (const step of group) step.run();
+        await settle();
+        void offline.resume();
+      });
+    }
+    return await offline.startRendering();
+  } finally {
+    ({ context, output, noise, mix, master, buses, legacyMusic, voices, track, intensity, clock, effectsVolume, musicVolume, musicPaused, fallbackMusic } = saved);
+  }
 }

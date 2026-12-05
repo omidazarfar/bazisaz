@@ -211,6 +211,9 @@ A sound effect or a piece of music the user added.
 | `type` | `'sound'` | yes | One of: `sound`. |  |
 | `src` | `string` | yes |  |  |
 | `name` | `string` | yes | The file's name, shown in the editor's pick lists. |  |
+| `variants` | `string[]` |  | Other takes of the same sound: each play picks one of src and these, never the same one twice in a row. |  |
+| `volume` | `number` |  | How loud it plays, 0 to 100 (a curated sound's recommended level). 100 when left out. |  |
+| `loop` | `LoopPoints` |  | For music: its loop, in seconds of the original sound (`length` long), and the MP3 encoder's `delay`, which a browser that ignores the file's gapless header leaves at the start (the loop then moves by it). |  |
 
 ## References: who and where
 

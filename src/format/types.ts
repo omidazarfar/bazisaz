@@ -96,7 +96,19 @@ export interface AudioMix {
   vary?: number;
   /** Seconds one music crossfades into the next (default 0.8). */
   crossfade?: number;
+  /** The audio profile the sounds came from (set_audio_profile), for people reading the game: "retro-arcade". */
+  profile?: string;
+  /**
+   * The sound for each of the game's moments, answered by the engine (dash, jump, a button, an achievement) and by
+   * the feedback action and feedback profile (attack, hit, damage...): a built-in sound or a sound asset's id, and
+   * how loud (0–100). A moment left out keeps the engine's own sound.
+   */
+  sounds?: Partial<Record<AudioEvent, { sound: string; volume?: number }>>;
 }
+
+/** The moments meta.audio.sounds can give a sound to. */
+export const AUDIO_EVENTS = ['jump', 'land', 'dash', 'attack', 'hit', 'damage', 'collect', 'interact', 'destroy', 'death', 'victory', 'button', 'achievement'] as const;
+export type AudioEvent = (typeof AUDIO_EVENTS)[number];
 
 /** What Android needs to know about the game as an app. */
 export interface AppSettings {
@@ -144,6 +156,20 @@ export interface SoundAsset {
   src: string;
   /** The file's name, shown in the editor's pick lists. */
   name: string;
+  /** Other takes of the same sound: each play picks one of src and these, never the same one twice in a row. */
+  variants?: string[];
+  /** How loud it plays, 0 to 100 (a curated sound's recommended level). 100 when left out. */
+  volume?: number;
+  /** For music: its loop, in seconds of the original sound (`length` long), and the MP3 encoder's `delay`, which a
+   * browser that ignores the file's gapless header leaves at the start (the loop then moves by it). */
+  loop?: LoopPoints;
+}
+
+export interface LoopPoints {
+  start: number;
+  end: number;
+  length?: number;
+  delay?: number;
 }
 
 /** Fonts a game's texts can be drawn in. All are bundled with the player. */

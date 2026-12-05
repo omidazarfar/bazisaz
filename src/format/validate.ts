@@ -5,7 +5,7 @@ import { formulaGroups, formulaNames, formulaProblem } from '../runtime/formula'
 import { BLOCK_SHAPES, type BlockShape } from './blockShapes';
 import { EFFECT_PLACES, effectProblems } from './effects';
 import { closest, namesHint } from './hints';
-import { BUILTIN_MUSIC, FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, SOUND_NAMES, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
+import { AUDIO_EVENTS, BUILTIN_MUSIC, FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, SOUND_NAMES, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
 
 const VARIABLE_NAME = VALUE_NAME;
 export const APP_ID = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/;
@@ -157,6 +157,30 @@ export function validateProject(project: GameProject, options: ValidateOptions =
   };
   const imageIds = Object.entries(project.assets).filter(([, a]) => a?.type === 'image').map(([id]) => id);
   const soundIds = Object.entries(project.assets).filter(([, a]) => a?.type === 'sound').map(([id]) => id);
+  // The sound mix: levels in range, and every moment's sound one that exists.
+  const audio = project.meta.audio;
+  if (audio && typeof audio === 'object') {
+    for (const key of ['music', 'effects', 'ui', 'vary'] as const) {
+      const v = audio[key];
+      if (v !== undefined && !(typeof v === 'number' && v >= 0 && v <= 100)) say(`meta.audio "${key}" is ${JSON.stringify(v)}. Fix: a number from 0 to 100.`);
+    }
+    for (const [event, given] of Object.entries(audio.sounds ?? {})) {
+      if (!(AUDIO_EVENTS as readonly string[]).includes(event)) say(`meta.audio.sounds has "${event}", which is not a moment.${namesHint('The moments', event, AUDIO_EVENTS)} Fix: use one of these.`);
+      const sound = (given as { sound?: unknown } | undefined)?.sound;
+      if (typeof sound !== 'string' || (!(SOUND_NAMES as readonly string[]).includes(sound) && !soundIds.includes(sound))) {
+        say(`meta.audio.sounds "${event}" plays missing sound ${JSON.stringify(sound)}.${namesHint('The sounds', String(sound), [...SOUND_NAMES, ...soundIds])} Fix: {"sound": "<built-in name or sound asset id>", "volume": 0–100}.`);
+      }
+      const volume = (given as { volume?: unknown }).volume;
+      if (volume !== undefined && !(typeof volume === 'number' && volume >= 0 && volume <= 100)) say(`meta.audio.sounds "${event}" has volume ${JSON.stringify(volume)}. Fix: a number from 0 to 100.`);
+    }
+  }
+  for (const [id, asset] of Object.entries(project.assets)) {
+    if (asset?.type !== 'sound') continue;
+    if (asset.variants !== undefined && !(Array.isArray(asset.variants) && asset.variants.every((v) => typeof v === 'string'))) say(`Sound "${id}" has "variants" that are not a list of files. Fix: a list of file URLs, or leave it out.`);
+    if (asset.volume !== undefined && !(typeof asset.volume === 'number' && asset.volume >= 0 && asset.volume <= 100)) say(`Sound "${id}" has volume ${JSON.stringify(asset.volume)}. Fix: a number from 0 to 100.`);
+    const loop = asset.loop;
+    if (loop !== undefined && !(loop && typeof loop.start === 'number' && typeof loop.end === 'number' && loop.end > loop.start && loop.start >= 0)) say(`Sound "${id}" has a "loop" that is not {"start", "end"} in seconds with end after start. Fix: correct it or leave it out.`);
+  }
   const missingImage = (asset: string, where: string) =>
     `${where} uses missing image "${asset}".${namesHint("The game's pictures (image assets)", asset, imageIds)} Fix: store a library picture or add an image asset with that id, or use one of these.`;
   const items = new Set(project.variables.filter((v) => v.item).map((v) => v.name));

@@ -110,6 +110,74 @@ yet reproduced.
 
 (newest first)
 
+### A2 — audio content, sound design and signal review (2026-12-05)
+
+Why: the owner's Android listening test scored audio 0/10 on both BLINKSTRIKE builds ("no difference"). Measured
+explanation (§4 below): increment A changed the *mix* only (±0.12 semitone variation, ducking, merging); every sound
+was still the same short synthesised blip, so the two builds really sounded almost the same.
+
+**§3 Review of increment A (PR #4), with fixes.** All numbers are measured on the real runtime rendered offline
+(`renderOffline` → `audioProbe`), not from telemetry (`audioState` only says what the engine *decided*).
+
+| Finding | Measured before | Fix | Measured after |
+|---|---|---|---|
+| Effects slider applied twice (on the sound and on the bus) | slider 0.5 → −12 dB, 0.25 → −24 dB | applied once, on the bus | −6.02 dB, −12.04 dB; legacy games: slider 0.5 = volume 50 exactly |
+| Important sounds never dropped → unbounded | 60 important sounds → 60 voices | 24 voices, 4 reserved for important ones; past that an important sound replaces the oldest ordinary one (20 ms fade); a hard cap of 48 for every game | 25th ordinary → limited; important: 4 reserve, then replace; legacy cap 48 |
+| Crossfade with exponential ramps from 0.0001 | a hole at −56 dBFS mid-fade | equal-power sin/cos curves, fade-in starts when the decoded parts start | no 100 ms window below −40 dBFS in a 1 s fade |
+| First sound after the graph was built | ≈16 dB quieter (Chrome's compressor starts clamped) | `prime()` builds the graph on configure/unlock | first sound at full level |
+| Pile-up of 60 sounds with a mix | — | safety limiter (−3 dB, ratio 20) after the glue compressor, trim 0.89 | peak −1.79 dBFS, 0 clipped samples |
+| Voices kept across a restart in the lab | 2 stale voices | `setAudioClock` resets voices | 0 |
+| Decoded-clip cache unbounded | — | capped at 96; long music (> 4 MB) streamed through a media element | — |
+| Kenney sounds with forged variants passed provenance | passed | every file (src + variants) compared byte for byte | caught |
+
+Old games without a mix: measured, not changed — the same 60-sound pile-up peaks at +1.17 dBFS with 19 clipped
+samples (as before increment A).
+
+HTML → Web Audio risks (documented, not all fixable here): on iOS the silent switch now mutes the music too (it
+always muted effects); decoded music costs memory (the 123 s boss piece ≈ 24 MB decoded); iOS "interrupted" state is
+resumed on the next touch; not run on a phone yet.
+
+**§4 Audit of the existing audio (measured, offline render, mix on, variation 0).**
+- 20 built-in effects: all synthesised, 0.02–0.76 s long, active RMS −35 dB (whoosh) to −20 dB (boom), peaks −18
+  to −5 dBFS, single dominant tone (e.g. coin 988 Hz, slash 3.1 kHz, boom 103 Hz), none clips. Full table:
+  `scripts/audio-library/README.md`.
+- 8 built-in pieces: RMS −20 to −19 dBFS, peaks −10 to −8 dBFS, brightness −50 (dungeon) to −39 dB (happy).
+- BLINKSTRIKE: 40 audio actions; the most frequent action (blink) layers three sounds (dash feedback + whoosh 55 +
+  knock 40); kills one slash at 45 with no pitch change; 10 buttons `click`; gunners tick + laser at once; title calm,
+  arena tense, game over mystery, boss dungeon. `blinkstrike-engine-a` differed only in `meta.audio`.
+
+**§5 Curated library** (`src/editor/packs/arcade-audio/`, 3.3 MB): 40 effects (59 files with variants) and 5 music
+loops, all CC0 from OpenGameArt: Juhani Junkala (512 SFX, 12 Music Loops, Boss Battle) and Kenney (Sci-Fi Sounds,
+63 Digital SFX, Interface Sounds, 85 Jingles). Every archive and file has its page, author, licence and sha256 in
+`src/format/audio-library.json`; `AUDIO-CREDITS.md` is generated. Built reproducibly by
+`scripts/audio-library/build.mjs` (effects: RMS −15 dBFS, leading silence trimmed, 10 ms fade-out, 96 kbps mono;
+music: −16 LUFS, measured loop points, 80 kbps). Two families (retro, neon) plus shared cues. Music: menu 21 s,
+calm 69 s, energetic 55 s, intense 20 s, boss 123 s. Nothing replaces an existing sound; kenney.nl itself refuses
+automated downloads (403), so the OpenGameArt mirrors of the same CC0 packs were used.
+
+**§6 Profiles** (`src/format/audio-profiles.json`): retro-arcade, neon-arcade, minimal-electronic (engine sounds, no
+files). A profile sets `meta.audio` (mix + `profile` + `sounds`: one sound per moment, played by the engine's moments
+and the `feedback` action) and stores the role sounds; overrides per moment or role. `set_audio_profile` (MCP),
+`game.mjs audio-profile` (CLI).
+
+**§7 Discovery and audition.** `sounds` lists the library (`arcade:` ids with role, family, length, variants,
+author, licence); `use_sound arcade:…` stores one with its variants, volume and loop. `audio_probe` measures a
+rendered scenario. The audition page (`scripts/audio-library/audition.mjs`) plays every sound and variant, music
+with intensity and crossfades, strike ×8, strike ×20 fast, combo 0→12, a ten-second fight per profile (and with the
+old engine sounds), volume sliders and ducking.
+
+**§8 `blinkstrike-audio-designed`.** The neon-arcade profile plus 30 rules' audio redesigned (listed in its README);
+`check-audio-only.mjs` proves the project is identical to `blinkstrike-engine-a` once audio is removed.
+
+**Tests.** `audio.smoke` 63 checks (signal-level: gain, legacy equivalence, non-silence, pitch, clipping, voices,
+loop seam, crossfade, stop fade, intensity, ducking and recovery, library licences and hashes, provenance, profiles);
+`mcp.smoke` +4 (library search, `use_sound arcade:`, `set_audio_profile`, `audio_probe`).
+
+Not done or not verified:
+- **No listening.** Nothing here was heard by anyone; no agent can hear. The choice of sounds is from their names,
+  their authors' descriptions and measurements. The ≥5/10 target is the owner's to judge.
+- Not run on a phone. The editor grows from 4.9 to 9.4 MB (the library is inlined); the player is unchanged.
+
 ### A — audio foundations (2026-12-05)
 
 Done:

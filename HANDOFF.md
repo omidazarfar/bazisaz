@@ -1001,7 +1001,16 @@ look:
     - lab `audio` observation;
     - `check` fixes K1/K2.
   - Comparison build `blinkstrike-engine-a` (bazisaz-playtests, same branch): the design is unchanged, plus the mix.
-  - **Nothing has been listened to by a person.**
+  - **Increment A2 (audio content and review) is done** (owner's Android test: audio 0/10, "no difference"):
+    - PR #4 review fixes measured on the rendered signal: slider applied twice (−12 dB at 0.5 → now −6), bounded
+      priority voices (24 + 4 reserve, hard cap 48), crossfade hole (−56 dBFS) gone, first sound no longer crushed,
+      safety limiter (60 sounds: 0 clipped), lifecycle (voices reset, clip cache capped, long music streamed);
+    - `renderOffline` + `audio_probe` (MCP): measure loudness, peaks, clipping, pitch of what the engine outputs;
+    - curated CC0 library (40 effects, 59 files, 5 music loops; Juhani Junkala + Kenney via OpenGameArt; sha256,
+      `AUDIO-CREDITS.md`, rebuild `scripts/audio-library/build.mjs`), sound `variants`/`volume`/`loop`;
+    - profiles retro-arcade / neon-arcade / minimal-electronic, `meta.audio.sounds`, `set_audio_profile`;
+    - audition page and `blinkstrike-audio-designed` in bazisaz-playtests (audio only changed, proven by script).
+  - **Nothing has been listened to by a person.** No agent can hear; only signal measurements.
   - Increments B–F are not started.
 - **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
   PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
@@ -1188,8 +1197,10 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - The owner listens to `blinkstrike-engine-a` next to `blinkstrike` on the same phone and says whether the sound
-    changed (and how).
+  - The owner opens the audio audition page and `blinkstrike-audio-designed` on the phone (links in the
+    bazisaz-playtests README), compares with `blinkstrike`, scores audio and says which profile fits best and which
+    sounds are wrong. Questions: `QUESTIONS-FOR-OWNER.md`.
+  - Then decide on PR #4 (engine A + A2) and the A2 publication PR in bazisaz-playtests.
   - Then increment B (encounters): first measure BLINKSTRIKE crowding in the lab, then size-aware `chase.spread`,
     spawn constraints (separation, distance from the player, density), concurrent caps, telegraph windows.
   - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
@@ -1354,6 +1365,19 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-05 (later) — Claude (milestone 2, increment A2: audio content, sound design, signal review)
+- **Asked:** A2 brief: review PR #4 (double gain, voices, signal verification, lifecycle), audit, a small curated
+  CC0 library, profiles, discovery and an audition page, `blinkstrike-audio-designed`, publication; no merges.
+- **Changed:** `src/runtime/sound.ts` (gain once, voices with reserve and replacement, hard cap, safety limiter,
+  `prime`, equal-power crossfade, variants, loop points, clip cache, streamed long music, `renderOffline`);
+  `types.ts`/`validate.ts` (sound `variants`/`volume`/`loop`, `meta.audio.profile`/`sounds`, `AUDIO_EVENTS`);
+  `Game.ts` (`momentSound`, mapped moment sounds in `feedback`); `src/editor/packs/arcade.ts` + `arcade-audio/`;
+  `src/editor/audioProbe.ts`; `agentApi` (`audioProfile`, `audioProbe`, `useSound arcade:`); provenance (every
+  variant); `server/sounds.mjs`, MCP `set_audio_profile`, `audio_probe`; CLI `audio-profile`;
+  `scripts/audio-library/` (build, audition, audit, README); `src/audition/`; `AUDIO-CREDITS.md`; docs (AGENTS-GAMES,
+  start-here, GUIDE-fa, milestone doc A2 section, catalogue).
+- **Tests:** audio.smoke 63/63 (signal level), mcp.smoke with the 2 new tools; full `npm test` and CI: see the PR.
+- **Unverified:** how anything sounds (nobody listened); phones. Editor bundle 4.9 → 9.4 MB (library inlined).
 ### 2026-12-05 — Claude (milestone 2, investigation + increment A: audio)
 - **Asked:** milestone 2 "Professional gameplay experience" from the BLINKSTRIKE evidence (audio 0/10 in every
   evaluation, crowding, no tutorial). Draft PRs only; no merges; no independent experiment.

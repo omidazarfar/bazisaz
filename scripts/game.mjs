@@ -17,7 +17,9 @@
 //                                                               the pictures (Kenney's pack found by what you want) and parts
 //   node scripts/game.mjs picture <file.json> <picture id>      stores a library picture in the game; prints the visual to use
 //   node scripts/game.mjs sounds [--search "kill"]              built-in effects and music, and Kenney's recordings, by intent
-//   node scripts/game.mjs sound <file.json> <kenney:id>         stores a Kenney recording in the game; prints how to play it
+//   node scripts/game.mjs sound <file.json> <kenney:id|arcade:id> stores a recording (Kenney's or the curated library's)
+//   node scripts/game.mjs audio-profile <file.json> <profile> [--music] [--set hit=arcade:neon-hit,...]
+//                                                               puts an audio profile on the game (mix + moment sounds)
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
@@ -238,7 +240,20 @@ async function cmdSound() {
   const made = await agentCall('useSound', load(file), id);
   if (made.error) fail(`${made.error}. See: node scripts/game.mjs sounds`);
   save(file, made.project);
-  console.log(`Stored "${id}" in ${file}. Play it with: ${JSON.stringify({ type: 'playSound', sound: made.key })}`);
+  console.log(`Stored "${id}" in ${file}. Play it with: ${JSON.stringify(id.startsWith('arcade:music') ? { type: 'playMusic', music: made.key } : { type: 'playSound', sound: made.key })}`);
+}
+
+async function cmdAudioProfile() {
+  const [file, id] = args;
+  if (!file || !id) usage();
+  const overrides = Object.fromEntries((flags.set ?? '').split(',').filter(Boolean).map((pair) => pair.split('=')));
+  const made = await agentCall('audioProfile', load(file), id, overrides, Boolean(flags.music));
+  if (made.error) fail(`${made.error}. See: node scripts/game.mjs sounds --search profile`);
+  save(file, made.project);
+  console.log(`Audio profile "${id}" put on ${file}.`);
+  console.log(`Moments (meta.audio.sounds): ${Object.entries(made.sounds).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+  console.log(`For rules (playSound): ${Object.entries(made.roles).map(([k, v]) => `${k}=${v}`).join(', ')}`);
+  console.log(`Music${flags.music ? ' (stored)' : ''}: ${Object.entries(made.music).map(([k, v]) => `${k}=${v}`).join(', ')}`);
 }
 
 async function cmdPart() {
@@ -283,7 +298,7 @@ async function cmdPlaytest() {
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
   await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, part: cmdPart, controller: cmdController };
+const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

@@ -133,3 +133,30 @@ checked.
 1. The owner listens to `blinkstrike-engine-a` next to `blinkstrike` on the same phone.
 2. Increment B: measure BLINKSTRIKE crowding in the lab first (density near the hero, time to death), then add
    size-aware separation, spawn constraints and concurrent caps, and test them on BLINKSTRIKE without design changes.
+
+## 8. Increment A2 (Claude Code, 2026-12-05, later): audio content, sound design, signal review
+
+Why: the owner scored audio 0/10 on Android for both `blinkstrike` and `blinkstrike-engine-a` and heard no
+difference. Measured reason: increment A changed only the mix; every sound was the same synthesised blip.
+
+What changed (details and numbers: `docs/milestones/professional-gameplay.md`, section "A2"):
+1. **Review fixes in `src/runtime/sound.ts`, measured on the rendered signal** (OfflineAudioContext, not telemetry):
+   effects slider applied twice (0.5 → −12 dB, now −6.02); important voices unbounded (now 24 + 4 reserve, then
+   replace the oldest ordinary voice; hard cap 48 for every game); crossfade hole at −56 dBFS (now equal-power,
+   no window under −40); first sound ≈16 dB quieter from a fresh compressor (`prime()`); safety limiter (60 sounds,
+   0 clipped samples); voices reset on restart; clip cache capped; music over 4 MB streamed.
+2. **`renderOffline` + `audio_probe`**: an agent can measure loudness, peaks, clipping and pitch of what the engine
+   outputs. It cannot hear. `scripts/audio.smoke.mjs`: 63 signal-level checks.
+3. **Curated library**: 40 effects (59 files with variants) + 5 music loops, CC0 (Juhani Junkala, Kenney; from
+   OpenGameArt, sha256 recorded; kenney.nl refuses automated downloads and was not circumvented). Manifest
+   `src/format/audio-library.json`, rebuild `scripts/audio-library/build.mjs`, credits `AUDIO-CREDITS.md`.
+   Sound assets gained `variants`, `volume`, `loop`.
+4. **Profiles** retro-arcade / neon-arcade / minimal-electronic: `meta.audio.profile` and `meta.audio.sounds`
+   (one sound per moment, played by engine moments and `feedback`). MCP `set_audio_profile`, CLI `audio-profile`.
+5. **Audition page** (`scripts/audio-library/audition.mjs`) and **`blinkstrike-audio-designed`** in
+   bazisaz-playtests: neon-arcade plus redesigned sound actions; `check-audio-only.mjs` proves nothing but audio
+   differs from `blinkstrike-engine-a`.
+
+Not verified: listening (nobody has), phones, iOS silent switch now also mutes music. Editor bundle 9.4 MB (was 4.9).
+Recommendation: wait for the owner's listening scores before increment B; if the scores stay low, the next step is
+choosing different sounds with the owner on the audition page, not more engine work.
