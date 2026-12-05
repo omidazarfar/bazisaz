@@ -45,6 +45,9 @@ other did. **It is the single source of truth for "where are we".**
 
 ## The owner and how to talk to them
 
+- **At the end of every task, send the owner the report file itself** (e.g. `REPORT-FOR-CODEX-M2.md`, updated)
+  and `QUESTIONS-FOR-OWNER.md`, not only a summary in chat (owner's request, 2026-12-05).
+
 - The owner is a **founder, not a programmer**. Explain simply, step by step,
   with examples. Tell them how to see a change (which button, which part).
 - **Reply in Finglish** (Persian written in Latin letters). Persian script
