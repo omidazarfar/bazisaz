@@ -211,6 +211,28 @@ flash, camera punch, hit-stop and vibration together, in proportion; the same mo
 once. Leave `meta.feedback` out to compose effects yourself (old games have none and stay as they were).
 `meta.reducedMotion: true` keeps sound and particles but drops shake, punch, flash and hit-stop.
 
+### Sound and music
+
+Audio is half of how a game feels. Find sounds by intent with `sounds` (MCP) or
+`node scripts/game.mjs sounds --search "kill"`: built-in effects by family (impact, weapon, movement, reward, ui,
+material, outcome), built-in music by mood, and Kenney's CC0 recordings (`use_sound` / `game.mjs sound` stores one).
+
+- **The mix.** `meta.audio` (new games get `{ "music": 60, "effects": 100, "ui": 80, "duck": true, "vary": 8,
+  "crossfade": 0.8 }`) gives the music, effects and interface sounds separate levels. Repeats of a sound vary a little
+  in pitch and loudness, ten copies in one moment play as one, and the music ducks under deaths, wins and explosions.
+  Old games have no `meta.audio` and keep their sound.
+- **`playSound`**: `pitch` (semitones, −24 to 24, a formula too: `{"formula": "min(12, combo)"}` makes a kill rise
+  with the combo), `vary` (0–100), `channel` (`"ui"` for buttons and menus), `duck` (the music dips under it).
+- **Music**: a scene's `music` or `playMusic` (built-in `music:*` or a sound asset; `fade` seconds of crossfade;
+  `""` stops it). `{ "type": "musicIntensity", "level": 40 }` calms the music without restarting it. A built-in piece
+  keeps its bass and chords, brings its drums in from 34 and its tune from 67. A formula works too: `{"formula":
+  "min(100, 30 + wave * 15)"}`. Calm on the title, grow with the waves, full at the boss.
+- Audio starts on the player's first touch or key (phones require it). The engine handles that, so do not add a "tap to
+  enable sound" step.
+- The lab's observation has `audio`: the music, its parts, the intensity, and the last sounds with what became of each
+  (`played`, or `merged`/`limited` when a pile-up was prevented). It cannot tell you how a sound *sounds*. Say that a
+  person must listen.
+
 ### Doors, levers, chests, signs: `interactable` + `interact`
 
 Do not make the player tap a far-away "Activate" button to open a door. Give the door
