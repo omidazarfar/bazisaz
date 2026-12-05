@@ -63,3 +63,21 @@ too list-e kar-haye ba'di-e. Aya tartib-e list (`docs/roadmap/capability-adoptio
 2. Na, avval in (benevisid kodoom).
 
 Javab:
+
+## 6. Baznegari-ye nahayi-e B (hardening) — 2026-12-05
+Eshkal-haye B dorost shod (jozeiat: `REPORT-FOR-CODEX-M2B.md`, bakhsh-e "Final review"). PR-e engine #5 hanooz merge
+nashode. Che konim?
+1. Reviewer (Codex/ChatGPT) baznegari kone, ba'd ba ejaze-ye shoma merge beshe.
+2. Hamin alan ejaze-ye merge midid.
+3. Felan na (benevisid chera).
+
+Javab:
+
+## 7. B2 (rah-yabi-ye doshman-haye bozorg) — budje-ye sor'at
+Shart-e ghabli "hadde aksar 10 % kond-tar" ghabel-e andaze-giri nist (alan zaman-e rah-yabi joda andaze nemishe).
+Pishnahad: bazi-haye ghadimi 0 % taghir; doshman-haye jadid hadde aksar 0.5 ms dar har frame baraye 100 doshman
+(`docs/milestones/b2-navigation-plan.md`, bakhsh 5).
+1. Ghabool.
+2. Na, in budje (benevisid).
+
+Javab:
