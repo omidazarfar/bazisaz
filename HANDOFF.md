@@ -988,6 +988,21 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-05 — milestone 2 "Professional gameplay", Claude, branch `claude/friendly-rubin-qnwfip`** (from main
+  `cdae381`, Good by default merged).
+  - Plan, classified BLINKSTRIKE findings and per-increment record: `docs/milestones/professional-gameplay.md`.
+  - **Increment A (audio) is done:**
+    - the built-in-music fix (`playMusic` with `music:*` used to be ignored at run time);
+    - audio unlocked on a gesture;
+    - Web Audio music with crossfade and intensity parts (`musicIntensity`);
+    - `meta.audio` mix (levels, variation, voice limits, ducking; new games only);
+    - `playSound` pitch/vary/channel/duck;
+    - `sounds`/`use_sound` discovery;
+    - lab `audio` observation;
+    - `check` fixes K1/K2.
+  - Comparison build `blinkstrike-engine-a` (bazisaz-playtests, same branch): the design is unchanged, plus the mix.
+  - **Nothing has been listened to by a person.**
+  - Increments B–F are not started.
 - **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
   PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
   Done: A (PR #2 corrections), B (controller fields + authoring defaults + profiles, `set_controller`), C
@@ -1172,6 +1187,13 @@ look:
 
 ## Next steps (agreed or likely)
 
+- Milestone 2:
+  - The owner listens to `blinkstrike-engine-a` next to `blinkstrike` on the same phone and says whether the sound
+    changed (and how).
+  - Then increment B (encounters): first measure BLINKSTRIKE crowding in the lab, then size-aware `chase.spread`,
+    spawn constraints (separation, distance from the player, density), concurrent caps, telegraph windows.
+  - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
+    `docs/milestones/professional-gameplay.md` §3.
 - Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
   project in the editor) next to the original and say what still feels wrong; decide on PR #1 closure and on
   merging the Good-by-default draft PR; optionally switch Pages to GitHub Actions (proposal in that repo's README).
@@ -1332,6 +1354,24 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-05 — Claude (milestone 2, investigation + increment A: audio)
+- **Asked:** milestone 2 "Professional gameplay experience" from the BLINKSTRIKE evidence (audio 0/10 in every
+  evaluation, crowding, no tutorial). Draft PRs only; no merges; no independent experiment.
+- **Changed:**
+  - `src/runtime/sound.ts` (rewritten: buses, unlock, Web Audio music, voices, duck, log), `music.ts` (stems);
+  - blocks `playSound`, `playMusic`, new `musicIntensity`;
+  - `types.ts` (`AudioMix`, `meta.audio`), authoring defaults, templates, gametools;
+  - `Game.ts` (configure, unlock in handlers, `soundLog`, `audio()`), `playtest.mjs` (observation `audio`);
+  - `src/format/sounds.json`, `server/sounds.mjs`, MCP `sounds`/`use_sound`, CLI `sounds`/`sound`;
+  - GamePanel (mix toggle and levels);
+  - `issues.ts` (K1 custom-behavior spawns, K2 sub-rules under otherwise);
+  - docs.
+  - The Needle Run improved builder now leaves `meta.audio` out, so the scored demo stays as it was played.
+- **Tests (local):** audio.smoke 25/25, mcp.smoke 80/80, demos 10/10, catalogue 35, authoring 20, interaction 7,
+  assets 16, contact 32, fixtures 24. smoke 475/477: the 2 failures are the known local timing flakes "tapped
+  button" and "floating words". Rest: see the PR.
+- **Built WAV check:** at most 1 LSB per sample against the old renderer.
+- **Unverified:** how anything sounds; iOS on a device.
 ### 2026-12-04 (later) — Claude (milestone "Good by default", increments A–I)
 - Asked: make agent-made games good by default (controller, feel, assets, interaction, diagnostics, guidance,
   demos, publication) without breaking old games; draft PRs; no merges; do not run the independent experiment.

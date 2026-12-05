@@ -109,3 +109,58 @@ yet reproduced.
 ## 4. Progress log
 
 (newest first)
+
+### A — audio foundations (2026-12-05)
+
+Done:
+- **A1 fixed.** `playMusic` plays built-in music.
+  - BLINKSTRIKE lab fixture (the run starts at wave 5; labelled, used only to reach the boss): engine `cdae381` gives
+    `tense` throughout; this branch gives `tense → dungeon`.
+- **A2.** `unlockAudio()` runs in pointer down, pointer up and key down, with the silent sample iOS needs.
+- **A3.** Music plays through Web Audio for every game: gapless loops, its volume obeyed on iOS, and crossfades
+  (`playMusic.fade`; 0.8 s under a mix, a cut without one, as before).
+  - Built-in pieces play as three parts (bed, drums, tune) through the same soft-limit curve as their WAV. The parts
+    of `music.ts` add up to the old mix, sample for sample. Measured: the WAV differs by at most 1 LSB of 32767,
+    from float summation order.
+  - An `<audio>` element is kept only as a fallback.
+- **A4/A5.** `meta.audio`, the mix, written for new games by the authoring defaults:
+  - music, effects and UI levels into one limiter;
+  - variation (default 8);
+  - at most 4 copies of a sound, and copies within 30 ms merged;
+  - 24 voices in all;
+  - ducking under `lose`, `win`, `boom` and any sound played with `duck`.
+
+  `playSound` gained `pitch` (semitones, a formula too), `vary`, `channel` and `duck`. Games without `meta.audio`
+  keep their levels; they get pitch and variation only if a rule asks.
+- **A6.** `musicIntensity` (0–100, a formula too, over `seconds`):
+  - built-in pieces: drums come in from 34, the tune from 67;
+  - music of one's own: a low-pass filter from 600 Hz to 20 kHz.
+- **A7.** `sounds` and `use_sound` (MCP), and `game.mjs sounds|sound` (CLI): every built-in effect and piece, and the
+  Kenney CC0 recordings, found by intent (`src/format/sounds.json`). Stored recordings pass restricted provenance.
+- **Lab.** The observation has `audio`: music, parts started, intensity, voices, and the last sounds with
+  played/merged/limited.
+- **Editor.** The game panel turns the mix on and sets its levels; music previews from its parts.
+- **Docs.** AGENTS-GAMES, start-here and GUIDE-fa.
+- **Tests.** New `audio.smoke` (25 checks); `mcp.smoke` +2 (sounds, use_sound).
+- **Tooling (K1, K2).** `check` scans custom behaviors for spawns and warns about sub-rules under `otherwise`.
+- **Comparison build.** `bazisaz-playtests/blinkstrike-engine-a/` is the same project with `meta.audio` added
+  (verified: the only difference), exported and verified by the official exporter. The original is untouched.
+
+Not done or not verified:
+- **No listening.** Nobody has listened to any of this. The levels (music 60 → 0.33 of full scale, clips 0.4,
+  limiter −14 dB) are engineering choices, not tuned by ear.
+- **Not run on a phone.** iOS behaviour (unlock, music volume, the mute switch silencing Web Audio) is not verified on
+  a device.
+- **No new recordings.** The sound collection is not larger: only the existing Kenney recordings were exposed. Better
+  built-in sounds need listening tests first, so that a large number of untried sounds is not added.
+- **Voice priorities beyond "important sounds are never dropped".**
+
+Authoring effort, before and after:
+
+| Task | Before (`cdae381`) | After |
+|---|---|---|
+| Boss music | `playMusic music:dungeon`: accepted, silent at run time | works; `fade` crossfades |
+| Kill sound rising with the combo | not possible | `"pitch": {"formula": "min(12, combo)"}` on the same `playSound` |
+| Music following the waves | not possible (one rendered mix; switching restarts it) | one `musicIntensity` action with a formula |
+| Find a sound for "explosion" | read the 20 names in the catalogue | `sounds` with search `explosion` → `boom`, with what it is |
+| Use a Kenney recording | editor only | `use_sound kenney:magic` (provenance: pack) |
