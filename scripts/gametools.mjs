@@ -21,7 +21,7 @@ export function blankGame(name) {
   return {
     formatVersion: 3,
     lists: [],
-    meta: { name, orientation: 'portrait', width: 720, height: 1280, background: '#8fd3f4', fontFamily: 'Fredoka', transition: 'fade', feedback: 'responsive' },
+    meta: { name, orientation: 'portrait', width: 720, height: 1280, background: '#8fd3f4', fontFamily: 'Fredoka', transition: 'fade', feedback: 'responsive', audio: { music: 60, effects: 100, ui: 80, duck: true, vary: 8, crossfade: 0.8 } },
     app: { appId: `com.example.${name.toLowerCase().replace(/[^a-z0-9]/g, '') || 'game'}`, versionCode: 1, versionName: '1.0', icon: null },
     ads: { enabled: false, testMode: true, banner: false, appId: '', bannerId: '', interstitialId: '', rewardedId: '' },
     sound: true,

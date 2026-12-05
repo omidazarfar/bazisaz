@@ -76,6 +76,26 @@ export interface GameMeta {
   feedback?: 'minimal' | 'subtle' | 'responsive' | 'arcade' | 'heavy';
   /** Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback. */
   reducedMotion?: boolean;
+  /**
+   * The game's sound mix (2026-12-04). Left out (every game made before): sounds and music as loud as they always
+   * were. Present: music, effects and interface sounds each have their own level; music crossfades and gets quieter
+   * under big moments (duck); repeats of a sound vary a little and do not pile up. A game made now gets it.
+   */
+  audio?: AudioMix;
+}
+
+/** Levels are 0 to 100. */
+export interface AudioMix {
+  music?: number;
+  effects?: number;
+  /** Clicks and other interface sounds (playSound with "channel": "ui"). */
+  ui?: number;
+  /** Music gets quieter for a moment under death, victory, explosions and sounds played with "duck". Default on. */
+  duck?: boolean;
+  /** How much repeats of the same sound differ in pitch and loudness, 0 to 100 (default 8): "machine-gun" repeats sound mechanical. */
+  vary?: number;
+  /** Seconds one music crossfades into the next (default 0.8). */
+  crossfade?: number;
 }
 
 /** What Android needs to know about the game as an app. */
@@ -1537,7 +1557,14 @@ export type Action =
   /** Draws an object in front of, or behind, everything else in its layer. */
   | { type: 'layer'; target: Target; to: 'front' | 'back' }
   /** Starts a sound asset looping as music in place of the scene's own; an empty `music` stops the music. */
-  | { type: 'playMusic'; music: string }
+  /** `fade`: seconds the old music fades out while this fades in (a game with meta.audio: 0.8 when left out). */
+  | { type: 'playMusic'; music: string; fade?: number }
+  /**
+   * How intense the music is, 0 to 100 (2026-12-04): a built-in piece keeps its bass and chords always, brings its
+   * drums in from 34 and its tune from 67; music of one's own is filtered softer when low. 100 (the default) is the
+   * whole piece. Changes over `seconds`.
+   */
+  | { type: 'musicIntensity'; level: Amount; seconds?: number }
   /** Zooms the camera smoothly: 2 shows everything twice as big, 0.5 shows twice as much of the world. */
   | { type: 'zoom'; amount: number; seconds: number }
   /** Puts every variable that is not saved back to its starting value. */
@@ -1590,7 +1617,12 @@ export type Action =
   /** Starts this scene again from the beginning. The game's values keep what they have (resetVariables puts them back). */
   | { type: 'restartScene' }
   /** `sound` is one of the built-in SOUND_NAMES or the id of a sound asset. */
-  | { type: 'playSound'; sound: string; volume?: number }
+  /**
+   * `pitch`: semitones up (+) or down (−), -24 to 24, also a formula (a kill sound rising with the combo).
+   * `vary`: 0–100, how much each play differs a little in pitch and loudness (default: the game's audio.vary).
+   * `channel`: "effects" (default) or "ui" (buttons, menus: their own volume). `duck`: the music dips under it.
+   */
+  | { type: 'playSound'; sound: string; volume?: number; pitch?: Amount; vary?: number; channel?: 'effects' | 'ui'; duck?: boolean }
   /** A puff of small pieces flying out from an object and fading. */
   | { type: 'burst'; target: Target; color: string; count: Amount }
   /** Shakes the whole screen for a moment. */

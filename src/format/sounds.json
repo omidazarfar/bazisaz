@@ -1,0 +1,47 @@
+{
+  "about": "Every sound a game can use without adding a file, found by intent (milestone 2, increment A). Effects and music are made by the engine (src/runtime/sound.ts, music.ts); kenney: sounds are Kenney's CC0 recordings in the repository, stored in a game by use_sound. 'about' says how each is made, not how good it sounds: nobody has rated them by listening yet.",
+  "effects": [
+    { "id": "coin", "family": "reward", "seconds": 0.35, "about": "two quick bright square notes (B5, E6) with a high shimmer", "words": "coin pickup collect money point gem reward ding" },
+    { "id": "powerup", "family": "reward", "seconds": 0.35, "about": "five rising notes and a sweep up", "words": "powerup upgrade level up bonus heal unlock charge combo" },
+    { "id": "win", "family": "outcome", "seconds": 0.8, "about": "a rising major chord ending on a held high note", "words": "win victory success clear complete fanfare", "ducks": true },
+    { "id": "lose", "family": "outcome", "seconds": 1.03, "about": "three falling notes and a low falling buzz", "words": "lose game over death fail defeat", "ducks": true },
+    { "id": "hit", "family": "impact", "seconds": 0.16, "about": "a short noise burst over a falling low tone", "words": "hit damage hurt punch strike impact enemy" },
+    { "id": "slash", "family": "weapon", "seconds": 0.23, "about": "a sharp hiss cut short, a thin ring and a low thump", "words": "slash sword blade cut kill strike swing attack" },
+    { "id": "whoosh", "family": "movement", "seconds": 0.34, "about": "filtered noise rising then falling", "words": "whoosh dash blink teleport swipe fast move air swing" },
+    { "id": "jump", "family": "movement", "seconds": 0.16, "about": "a short upward sweep, square and sine", "words": "jump hop leap spring" },
+    { "id": "bounce", "family": "movement", "seconds": 0.12, "about": "a quick upward sine sweep", "words": "bounce spring trampoline boing ball" },
+    { "id": "laser", "family": "weapon", "seconds": 0.2, "about": "a fast downward sweep from high to low", "words": "laser shoot shot gun blaster fire projectile zap" },
+    { "id": "boom", "family": "impact", "seconds": 0.7, "about": "long low noise and a falling sub tone", "words": "boom explosion bomb blast crash big", "ducks": true },
+    { "id": "pop", "family": "impact", "seconds": 0.07, "about": "a very short rising blip", "words": "pop bubble destroy burst small enemy gone appear" },
+    { "id": "puff", "family": "impact", "seconds": 0.45, "about": "soft falling noise", "words": "puff smoke vanish disappear poof cloud" },
+    { "id": "click", "family": "ui", "seconds": 0.035, "about": "a tiny high tick with a noise edge", "words": "click button tap menu ui select" },
+    { "id": "tick", "family": "ui", "seconds": 0.025, "about": "a shorter, higher tick", "words": "tick timer countdown clock step hover" },
+    { "id": "knock", "family": "material", "seconds": 0.09, "about": "hollow wood: a falling triangle tone with noise", "words": "knock wood door box crate tap" },
+    { "id": "clang", "family": "material", "seconds": 0.5, "about": "ringing metal: inharmonic sine partials", "words": "clang metal shield armor bell anvil block parry" },
+    { "id": "thud", "family": "material", "seconds": 0.2, "about": "a heavy low drop", "words": "thud land heavy stone fall drop body" },
+    { "id": "shatter", "family": "material", "seconds": 0.35, "about": "bright noise and scattered high pings", "words": "shatter glass break ice crystal smash" },
+    { "id": "squeak", "family": "material", "seconds": 0.1, "about": "rubber: a short rising and a falling tone", "words": "squeak rubber toy cute small creature" }
+  ],
+  "music": [
+    { "id": "music:calm", "mood": "calm", "bpm": 84, "about": "F major, soft pad chords, triangle tune, light hats", "words": "calm menu title relax peaceful puzzle" },
+    { "id": "music:happy", "mood": "cheerful", "bpm": 128, "about": "C major, arpeggios, square tune, full drums", "words": "happy cheerful bright cute casual platformer" },
+    { "id": "music:adventure", "mood": "driving", "bpm": 140, "about": "D minor, arpeggios, saw tune, full drums", "words": "adventure action quest run heroic" },
+    { "id": "music:tense", "mood": "tense", "bpm": 152, "about": "A minor, fast arpeggios, square tune, full drums", "words": "tense action arena fight danger fast boss wave" },
+    { "id": "music:orbit", "mood": "energetic", "bpm": 144, "about": "E minor, arpeggios, sine tune, full drums", "words": "space arcade energy shooter neon synth" },
+    { "id": "music:dungeon", "mood": "dark", "bpm": 76, "about": "D minor, slow arpeggios, sparse drums", "words": "dungeon dark boss cave creepy slow" },
+    { "id": "music:mystery", "mood": "mysterious", "bpm": 90, "about": "B minor, pad chords, sparse drums", "words": "mystery puzzle explore night game over sad" },
+    { "id": "music:forest", "mood": "gentle", "bpm": 96, "about": "G major, pad chords, soft hats", "words": "forest nature gentle explore farm" }
+  ],
+  "kenney": [
+    { "id": "kenney:coin", "pack": "platformer", "words": "coin pickup collect money" },
+    { "id": "kenney:gem", "pack": "platformer", "words": "gem jewel pickup sparkle reward" },
+    { "id": "kenney:hurt", "pack": "platformer", "words": "hurt damage hit ouch" },
+    { "id": "kenney:jump", "pack": "platformer", "words": "jump hop" },
+    { "id": "kenney:jump-high", "pack": "platformer", "words": "jump high spring super" },
+    { "id": "kenney:bump", "pack": "platformer", "words": "bump hit head block wall" },
+    { "id": "kenney:magic", "pack": "platformer", "words": "magic spell power sparkle teleport" },
+    { "id": "kenney:select", "pack": "platformer", "words": "select menu confirm button ui" },
+    { "id": "kenney:disappear", "pack": "platformer", "words": "disappear vanish destroy gone" },
+    { "id": "kenney:throw", "pack": "platformer", "words": "throw toss swing whoosh" }
+  ]
+}

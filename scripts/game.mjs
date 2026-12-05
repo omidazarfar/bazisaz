@@ -16,6 +16,8 @@
 //   node scripts/game.mjs library [pictures|parts] [--search "a gate"]
 //                                                               the pictures (Kenney's pack found by what you want) and parts
 //   node scripts/game.mjs picture <file.json> <picture id>      stores a library picture in the game; prints the visual to use
+//   node scripts/game.mjs sounds [--search "kill"]              built-in effects and music, and Kenney's recordings, by intent
+//   node scripts/game.mjs sound <file.json> <kenney:id>         stores a Kenney recording in the game; prints how to play it
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
@@ -29,6 +31,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
+import { soundsText } from '../server/sounds.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
@@ -225,6 +228,19 @@ async function cmdPicture() {
   console.log(JSON.stringify(made.visual));
 }
 
+function cmdSounds() {
+  console.log(soundsText(flags.search ?? args[0]));
+}
+
+async function cmdSound() {
+  const [file, id] = args;
+  if (!file || !id) usage();
+  const made = await agentCall('useSound', load(file), id);
+  if (made.error) fail(`${made.error}. See: node scripts/game.mjs sounds`);
+  save(file, made.project);
+  console.log(`Stored "${id}" in ${file}. Play it with: ${JSON.stringify({ type: 'playSound', sound: made.key })}`);
+}
+
 async function cmdPart() {
   const [file, which, id] = args;
   if (!file || !which || !id) usage();
@@ -267,7 +283,7 @@ async function cmdPlaytest() {
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
   await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, part: cmdPart, controller: cmdController };
+const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

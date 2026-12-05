@@ -87,7 +87,8 @@ export function findIssues(project: GameProject): Issue[] {
     // Things that are never brought into the game.
     const spawned = new Set<string>();
     for (const o of all) for (const b of o.behaviors) if (b.type === 'spawner') b.prefabs.forEach((p) => spawned.add(p));
-    for (const r of scene.rules) {
+    // Custom behaviors' rules spawn too (a portal that makes the enemy of its kind).
+    for (const r of [...scene.rules, ...(project.customBehaviors ?? []).flatMap((c) => c.rules)]) {
       for (const a of ruleActions(r)) {
         if (a.type === 'spawn' || a.type === 'slideAll' || a.type === 'shoot') spawned.add(a.prefab);
         if (a.type === 'settle') a.prefabs.forEach((p) => spawned.add(p));
@@ -104,6 +105,8 @@ export function findIssues(project: GameProject): Issue[] {
       const where = { rule: r.id };
       const title = triggerSentence(scene, r.when);
       if (r.then.length === 0 && !r.sub?.length && r.when.type !== 'asked') say(`قانون «${title}» هنوز هیچ کاری انجام نمی‌دهد.`, `Rule "${r.id}" (when ${r.when.type}) does nothing yet. Fix: give it actions in "then", or remove it.`, where);
+      // Sub-rules follow "then" only: under a rule with "otherwise" they never run when its condition fails.
+      for (const s of ruleTree(r)) if (s.otherwise?.length && s.sub?.length && (s.condition || s.also?.length)) say(`زیرقانون‌های «${title}» فقط وقتی اجرا می‌شوند که شرطش درست باشد، نه در «وگرنه».`, `Rule "${s.id}" has "otherwise" and sub-rules: its sub-rules run only when its condition holds, never with "otherwise". Fix: if a sub-rule is meant for the "otherwise" case, give it the opposite condition and move it out of this rule, or into a rule of its own.`, { rule: s.id });
       for (const s of ruleTree(r).slice(1)) if (s.then.length === 0 && !s.sub?.length) say(`یک زیرقانونِ قانون «${title}» هنوز هیچ کاری انجام نمی‌دهد.`, `Sub-rule "${s.id}" of rule "${r.id}" does nothing yet. Fix: give it actions in "then", or remove it.`, { rule: s.id });
       const read = new Set<string>();
       valuesRead(r, read);

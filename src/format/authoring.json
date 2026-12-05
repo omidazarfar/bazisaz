@@ -1,7 +1,8 @@
 {
   "about": "Professional defaults applied when a behavior is AUTHORED (editor, MCP, CLI, recipes, parts), never at run time: old games that leave these fields out keep their old behavior. Only fields that are absent are filled; anything an author wrote is kept. Profiles are presets that write explicit values. Read by src/format/authoring.ts (editor/runtime side) and server/authoring.mjs (MCP/CLI side); scripts/authoring.smoke.mjs checks both give the same result.",
   "game": {
-    "feedback": "responsive"
+    "feedback": "responsive",
+    "audio": { "music": 60, "effects": 100, "ui": 80, "duck": true, "vary": 8, "crossfade": 0.8 }
   },
   "behaviors": {
     "jumper": {

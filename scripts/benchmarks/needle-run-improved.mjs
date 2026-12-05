@@ -18,6 +18,9 @@ const rule = (rid, when, then, extra = {}) => ({ id: rid, when, condition: null,
 export async function buildImproved(engine) {
   let p = blankGame('Needle Run — Relay Crossing (improved demo)');
   Object.assign(p.meta, { orientation: 'landscape', width: 960, height: 540, background: '#9fd8ff', transition: 'fade', feedback: 'responsive' });
+  // This demo was scored by the owner (13.5/100) as built at the end of "Good by default", before the sound mix
+  // existed; it is kept exactly as it was so the score stays tied to what was played.
+  delete p.meta.audio;
   p.variables.push({ name: 'hasKey', initial: 0, saved: false }, { name: 'falls', initial: 0, saved: false });
   const pic = async (picture) => {
     const made = await engine.agent('picture', p, picture);

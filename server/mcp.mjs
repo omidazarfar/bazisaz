@@ -22,6 +22,7 @@ import { root } from '../scripts/browser.mjs';
 import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
 import { authoredObject, CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from './authoring.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
+import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, topics } from './learning.mjs';
 
 const argv = process.argv.slice(2);
@@ -484,7 +485,7 @@ tool('get_details', 'The full JSON of one thing in the open game, to read before
     return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
   }, READ);
 
-tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion; which scene it starts in; sound on or off.',
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion, audio (the sound mix: levels music/effects/ui 0–100, duck, vary, crossfade; null for the sound of old games); which scene it starts in; sound on or off.',
   { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
   ({ meta, startScene, sound }) => change('change settings', (p) => {
     const done = [];
@@ -677,6 +678,25 @@ tool('library', 'The picture library (characters, enemies, items, ground, button
     if (what !== 'pictures' && !(search && what === 'both')) lines.push('', 'PARTS (id: title — what it adds; in Persian, for the owner) — add_part adds one:', ...lib.parts.map((p) => `${p.id}: ${p.title} — ${p.about}`));
     return text(lines.join('\n'));
   }, READ);
+
+tool('sounds', 'The sounds a game can use without a file: built-in effects (by family: impact, weapon, movement, reward, ui, material, outcome), built-in music (by mood; adaptive with musicIntensity) and Kenney\'s CC0 recordings. `search` finds them by what you want: "kill", "explosion", "menu click", "boss music".',
+  { properties: { search: { type: 'string' } } },
+  ({ search }) => text(soundsText(search)), READ);
+
+tool('use_sound', 'Stores one of Kenney\'s CC0 recorded sounds (from sounds, e.g. "kenney:magic") in the open game; playSound then plays it by the key this gives.',
+  { properties: { sound: { type: 'string', description: 'A kenney: id from sounds.' } }, required: ['sound'] },
+  async ({ sound }) => {
+    let key;
+    const result = await change('use sound', async (p) => {
+      const made = await engine.agent('useSound', p, sound);
+      if (made.error) throw new Refused(`${made.error}. See sounds.`);
+      key = made.key;
+      return { project: made.project, said: `Stored sound "${sound}"` };
+    });
+    if (result.isError || !key) return result;
+    result.content[0].text += `\nPlay it with {"type": "playSound", "sound": "${key}"}.`;
+    return result;
+  });
 
 tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
   { properties: { picture: { type: 'string', description: 'A picture id from library.' } }, required: ['picture'] },
