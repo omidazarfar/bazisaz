@@ -88,3 +88,6 @@ PRs and exact commit IDs:
 Tests and evidence (including failures/skips):
 Unverified areas and blockers:
 Next action and acceptance gate:
+
+## B review checkpoint — 2026-12-05
+Engine PR #5 https://github.com/omidazarfar/bazisaz/pull/5 remains draft/unmerged at 960d010449dd0773b89a8db1e6db81d84c83be1a; CI success https://github.com/omidazarfar/bazisaz/actions/runs/47560870476. Playtests PR #5 merged by ChatGPT under owner authorization, merge fe0e364237374c5d419e5fbcd4922be1c6951bae. Three comparison exports share engine 08d4425; verification records inspected, no independent runtime/device test. Owner human ratings pending. Review: same-frame spawn reservations/caps need verification and correction before engine merge; wallTag gates attack initiation, not necessarily every later strike. Pathfinding clearance proposed separately. Upstream adoption roadmap reviewed on PR branch; no additional dependencies approved. Next: human A/B/C evaluation, focused spawn regression fix and review, then engine merge decision. Audio remains deferred.
