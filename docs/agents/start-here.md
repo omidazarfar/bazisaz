@@ -66,6 +66,11 @@ editor (Persian) and exports it to Android or the web. The games themselves are 
   sound for each moment; `sounds` lists the curated library as `arcade:…`. `audio_probe` measures the rendered signal
   (loudness, peaks, clipping, pitch). Nobody can judge how it sounds from the lab or the probe: say so, and ask a
   person to listen.
+- **Enemies in numbers are fair.** Many enemies must not pile up, appear on the player or all strike at once: put
+  `set_encounter` (gentle, fair, intense) on the enemies' group, or set chase `space`, the spawning rules of `spawn`
+  and `spawner`, and the `attack` behavior with the scene's `attackSlots` yourself (AGENTS-GAMES.md, "Enemies in
+  numbers"). Give every attack a `telegraph` of 0.5 s or more and let your rule hurt only while it strikes
+  (`attacking` 1). Read the lab's `encounter`: overlap, pressure, spawn refusals, attacks at once, warnings.
 
 ## When something is missing
 

@@ -432,6 +432,26 @@ export function GamePanel({ editor }: { editor: Editor }) {
           value={scene.cell ?? 0}
           onChange={(cell) => setScene({ cell: Math.max(0, cell) }, 'cell')}
         />
+        {(() => {
+          // Attack turns (milestone 2, B): how many enemies of each kind may attack one target at once.
+          const kinds = [...new Set([...scene.objects, ...scene.prefabs].flatMap((o) => o.behaviors.flatMap((b) => (b.type === 'attack' ? [b.slot || 'attack'] : []))))];
+          if (!kinds.length && !scene.attackSlots) return null;
+          const slots = scene.attackSlots ?? {};
+          const put = (k: string, n: number) => {
+            const next = { ...slots };
+            if (n >= 1) next[k] = Math.min(50, Math.round(n));
+            else delete next[k];
+            setScene({ attackSlots: Object.keys(next).length ? next : undefined }, 'attack slots');
+          };
+          return (
+            <>
+              <p className="control-hint">نوبت‌های حمله: چند دشمن از هر نوع با هم به یک نفر حمله کنند. صفر یعنی بی‌حد. بقیه کمی دورتر منتظر نوبت می‌مانند.</p>
+              {[...kinds, 'total'].map((k) => (
+                <NumberField key={k} label={k === 'total' ? 'همه‌ی نوع‌ها با هم' : `نوبت «${k}»`} value={slots[k] ?? 0} onChange={(n) => put(k, n)} />
+              ))}
+            </>
+          );
+        })()}
         <div className="pair">
           <NumberField label="پهنای دنیا" value={scene.width} onChange={(n) => setScene({ width: Math.max(meta.width, Math.round(n)) }, 'width')} />
           <NumberField label="بلندی دنیا" value={scene.height} onChange={(n) => setScene({ height: Math.max(meta.height, Math.round(n)) }, 'height')} />

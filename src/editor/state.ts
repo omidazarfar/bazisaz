@@ -554,7 +554,11 @@ export function messageNames(scene: Scene): string[] {
 /** Every name used for an object's own value in a scene, for offering them when one is asked for. */
 export function valueNames(scene: Scene): string[] {
   const names = new Set<string>();
-  for (const o of [...scene.objects, ...scene.prefabs]) Object.keys(o.values ?? {}).forEach((n) => names.add(n));
+  for (const o of [...scene.objects, ...scene.prefabs]) {
+    Object.keys(o.values ?? {}).forEach((n) => names.add(n));
+    // The attack behavior (milestone 2, B) keeps "attacking" and "warning" on its object, for rules to read.
+    if (o.behaviors.some((b) => b.type === 'attack')) ['attacking', 'warning'].forEach((n) => names.add(n));
+  }
   return [...names].sort();
 }
 
