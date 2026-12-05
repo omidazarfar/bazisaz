@@ -1,0 +1,379 @@
+[
+ {
+  "scenario": "arena",
+  "n": 25,
+  "mode": "old",
+  "overlappingMean": 70.025,
+  "overlappingMax": 71,
+  "worstOverlap": 1,
+  "pressingMean": 21,
+  "pressingMax": 21,
+  "moving": 1,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.072,
+   "worst": 0.5
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "arena",
+  "n": 25,
+  "mode": "space",
+  "overlappingMean": 0,
+  "overlappingMax": 0,
+  "worstOverlap": 0.016,
+  "pressingMean": 7.004,
+  "pressingMax": 8,
+  "moving": 7.25,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.15,
+   "worst": 1.2
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "arena",
+  "n": 25,
+  "mode": "none",
+  "overlappingMean": 300,
+  "overlappingMax": 300,
+  "worstOverlap": 1,
+  "pressingMean": 25,
+  "pressingMax": 25,
+  "moving": 0,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.04,
+   "worst": 1
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "arena",
+  "n": 100,
+  "mode": "old",
+  "overlappingMean": 500.494,
+  "overlappingMax": 503,
+  "worstOverlap": 1,
+  "pressingMean": 49,
+  "pressingMax": 49,
+  "moving": 1,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.305,
+   "worst": 1.6
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "arena",
+  "n": 100,
+  "mode": "space",
+  "overlappingMean": 0,
+  "overlappingMax": 0,
+  "worstOverlap": 0.05,
+  "pressingMean": 6.375,
+  "pressingMax": 7,
+  "moving": 6.5,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.626,
+   "worst": 2.3
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "arena",
+  "n": 100,
+  "mode": "none",
+  "overlappingMean": 4950,
+  "overlappingMax": 4950,
+  "worstOverlap": 1,
+  "pressingMean": 100,
+  "pressingMax": 100,
+  "moving": 0,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.169,
+   "worst": 0.8
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "melee",
+  "n": 10,
+  "mode": "old",
+  "overlappingMean": 3.777,
+  "overlappingMax": 9,
+  "worstOverlap": 0.719,
+  "pressingMean": 9.173,
+  "pressingMax": 10,
+  "moving": 16.067,
+  "attacksStarted": 0,
+  "mostAtOnce": 0,
+  "longestWait": 0,
+  "shortestWarning": null,
+  "stepMs": {
+   "mean": 0.031,
+   "worst": 1
+  },
+  "errors": 0
+ },
+ {
+  "scenario": "melee",
+  "n": 10,
+  "mode": "slots",
+  "overlappingMean": 0,
+  "overlappingMax": 0,
+  "worstOverlap": 0.004,
+  "pressingMean": 1.466,
+  "pressingMax": 3,
+  "moving": 28.2,
+  "attacksStarted": 22,
+  "mostAtOnce": 2,
+  "longestWait": 11.017,
+  "shortestWarning": 0.6,
+  "stepMs": {
+   "mean": 0.054,
+   "worst": 3
+  },
+  "errors": 0,
+  "turns": [
+   2,
+   3,
+   2,
+   2,
+   2,
+   3,
+   2,
+   2,
+   2,
+   2
+  ]
+ },
+ {
+  "scenario": "ranged",
+  "n": 6,
+  "overlappingMean": 0.082,
+  "overlappingMax": 1,
+  "worstOverlap": 1,
+  "pressingMean": 0.709,
+  "pressingMax": 1,
+  "moving": 51.8,
+  "attacksStarted": 20,
+  "mostAtOnce": 1,
+  "longestWait": 5.833,
+  "shortestWarning": 0.5,
+  "stepMs": {
+   "mean": 0.051,
+   "worst": 5.3
+  },
+  "errors": 0,
+  "gunnerGaps": [
+   297,
+   297,
+   296,
+   298,
+   296,
+   296
+  ]
+ },
+ {
+  "scenario": "obstacles",
+  "n": 12,
+  "gap": 140,
+  "mode": "old",
+  "throughAt5_10_15_30s": [
+   2,
+   8,
+   10,
+   10
+  ],
+  "overlappingNow": 12
+ },
+ {
+  "scenario": "obstacles",
+  "n": 12,
+  "gap": 140,
+  "mode": "space",
+  "throughAt5_10_15_30s": [
+   0,
+   0,
+   4,
+   8
+  ],
+  "overlappingNow": 0
+ },
+ {
+  "scenario": "obstacles",
+  "n": 12,
+  "gap": 140,
+  "mode": "none",
+  "throughAt5_10_15_30s": [
+   2,
+   7,
+   8,
+   8
+  ],
+  "overlappingNow": 34
+ },
+ {
+  "scenario": "obstacles",
+  "n": 12,
+  "gap": 200,
+  "mode": "old",
+  "throughAt5_10_15_30s": [
+   2,
+   11,
+   12,
+   12
+  ],
+  "overlappingNow": 20
+ },
+ {
+  "scenario": "obstacles",
+  "n": 12,
+  "gap": 200,
+  "mode": "space",
+  "throughAt5_10_15_30s": [
+   0,
+   3,
+   8,
+   12
+  ],
+  "overlappingNow": 0
+ },
+ {
+  "scenario": "obstacles",
+  "n": 12,
+  "gap": 200,
+  "mode": "none",
+  "throughAt5_10_15_30s": [
+   2,
+   11,
+   12,
+   12
+  ],
+  "overlappingNow": 66
+ },
+ {
+  "scenario": "perf",
+  "n": 25,
+  "mode": "old",
+  "stepMs": {
+   "mean": 0.065,
+   "worst": 0.8
+  },
+  "overlappingMean": 42.808
+ },
+ {
+  "scenario": "perf",
+  "n": 25,
+  "mode": "space",
+  "stepMs": {
+   "mean": 0.118,
+   "worst": 2.3
+  },
+  "overlappingMean": 0
+ },
+ {
+  "scenario": "perf",
+  "n": 50,
+  "mode": "old",
+  "stepMs": {
+   "mean": 0.131,
+   "worst": 3.9
+  },
+  "overlappingMean": 118.429
+ },
+ {
+  "scenario": "perf",
+  "n": 50,
+  "mode": "space",
+  "stepMs": {
+   "mean": 0.276,
+   "worst": 4.5
+  },
+  "overlappingMean": 0
+ },
+ {
+  "scenario": "perf",
+  "n": 100,
+  "mode": "old",
+  "stepMs": {
+   "mean": 0.284,
+   "worst": 1.2
+  },
+  "overlappingMean": 333.848
+ },
+ {
+  "scenario": "perf",
+  "n": 100,
+  "mode": "space",
+  "stepMs": {
+   "mean": 0.604,
+   "worst": 3
+  },
+  "overlappingMean": 0
+ },
+ {
+  "scenario": "perf",
+  "n": 200,
+  "mode": "old",
+  "stepMs": {
+   "mean": 0.768,
+   "worst": 3
+  },
+  "overlappingMean": 912.879
+ },
+ {
+  "scenario": "perf",
+  "n": 200,
+  "mode": "space",
+  "stepMs": {
+   "mean": 1.485,
+   "worst": 5.3
+  },
+  "overlappingMean": 0
+ },
+ {
+  "scenario": "perf",
+  "n": 300,
+  "mode": "old",
+  "stepMs": {
+   "mean": 1.378,
+   "worst": 6
+  },
+  "overlappingMean": 1626.237
+ },
+ {
+  "scenario": "perf",
+  "n": 300,
+  "mode": "space",
+  "stepMs": {
+   "mean": 2.462,
+   "worst": 6.8
+  },
+  "overlappingMean": 0.059
+ }
+]

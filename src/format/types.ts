@@ -246,6 +246,11 @@ export interface Scene {
   id: string;
   name: string;
   /**
+   * How many enemies with the `attack` behavior may attack one target at once, by their `slot` (e.g. {"melee": 2,
+   * "ranged": 1}), and `total` for all kinds together. A kind not listed is not limited. Absent: no limit.
+   */
+  attackSlots?: Record<string, number>;
+  /**
    * Size of the scene's world. Equal to the screen for a game that fits on one
    * screen; larger for a world the camera travels through.
    */
@@ -1006,8 +1011,18 @@ export interface PatrolBehavior {
  */
 export interface ChaseBehavior {
   type: 'chase';
-  /** Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. */
+  /**
+   * Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no.
+   * Measured centre to centre, so objects wider than `spread` still overlap: for a crowd of enemies use `space`.
+   */
   spread?: number;
+  /**
+   * Room kept from every other chaser with `space`, edge to edge, in px (milestone 2, B2): size-aware, so big and
+   * small enemies never end up on top of each other, and smooth (no shaking). 0 or absent: no.
+   */
+  space?: number;
+  /** Stops this far from its target, edge to edge, in px (and backs off a little if closer): a shooter keeping its distance. 0 or absent: goes all the way. */
+  stopAt?: number;
   targetTag: string;
   speed: number;
   /** Follows in both directions, or only sideways, or only up and down (like the other bat in a tennis game). */
@@ -1154,6 +1169,7 @@ export interface LifetimeBehavior {
  * spawner's x and its bottom edge at the spawner's y, each shifted by a
  * random amount up to `spreadX` and `spreadY`.
  */
+/** A spawner may also follow the spawning rules (milestone 2, B1, see SpawnRules): where its objects may appear and how many at once. */
 export interface SpawnerBehavior {
   type: 'spawner';
   /** Ids of prefabs to pick from at random. */
@@ -1168,6 +1184,25 @@ export interface SpawnerBehavior {
    * screen, this fills a world endlessly as the player moves through it.
    */
   everyDistance: number;
+  /** At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). */
+  maxAlive?: number;
+  countTags?: string[];
+  /** At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). */
+  awayFrom?: string;
+  minDistance?: number;
+  /** At least this far (edge to edge, px) from every object sharing a group with the prefab. */
+  apart?: number;
+  /** At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. */
+  maxNearby?: number;
+  nearbyRadius?: number;
+  /** Not overlapping any object of this group (walls, water). */
+  clearOf?: string;
+  /** Places tried before giving up (1–50, default 12). */
+  tries?: number;
+  /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). */
+  ifNoRoom?: 'skip' | 'anyway';
+  /** Each try moves the place up to this many px from where it would be. */
+  scatter?: number;
 }
 
 /** The camera keeps this object in the middle of the screen, within the scene's world. */
@@ -1552,7 +1587,38 @@ export type Amount =
 
 /** Where something is created: on an object, or where the screen was last touched. */
 /** `offscreen`: a random spot just outside what the camera sees, all around it (gap 10 of Night Survivors). */
-export type Place = Target | 'tap' | 'offscreen';
+/**
+ * Where a new enemy may appear (the `spawn` action and the `spawner` behavior, milestone 2, B1). Every field is
+ * optional; without any of them, spawning is exactly as before.
+ */
+export interface SpawnRules {
+  /** At most this many alive at once of `countTags` (default: the prefab's own groups); more are not made ("full"). */
+  maxAlive?: number;
+  countTags?: string[];
+  /** At least this far (edge to edge, px) from every object of the group `awayFrom` (the player). */
+  awayFrom?: string;
+  minDistance?: number;
+  /** At least this far (edge to edge, px) from every object sharing a group with the prefab (its own kind). */
+  apart?: number;
+  /** At most `maxNearby` of its own kind with their middles within `nearbyRadius` px of its middle. */
+  maxNearby?: number;
+  nearbyRadius?: number;
+  /** Not overlapping any object of this group (walls, water). */
+  clearOf?: string;
+  /** Places tried before giving up (1–50, default 12). */
+  tries?: number;
+  /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place found). */
+  ifNoRoom?: 'skip' | 'anyway';
+  /** Each try moves the place up to this many px from where it would be (spawning on an object or a tap). */
+  scatter?: number;
+}
+
+/**
+ * Where a spawn puts a new object: on objects (a Target), where the screen was last touched, just outside the view,
+ * or (milestone 2, B1) a random place inside what the camera sees now ("inView") or anywhere in the scene ("inScene"),
+ * `margin` px in from the edges.
+ */
+export type Place = Target | 'tap' | 'offscreen' | 'inView' | 'inScene';
 
 export type Action =
   /** Changes one of the game's number values: set, add, subtract, multiply or divide; "max" keeps the larger of the old value and the amount (a best score). Dividing by zero changes nothing. */
@@ -1603,7 +1669,30 @@ export type Action =
   | { type: 'destroy'; target: Target }
   /** Creates a prefab at the position of another object. */
   /** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot. */
-  | { type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount; limit?: number }
+  | {
+      type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount; limit?: number;
+      /** With "inView" or "inScene": how far in from the edges (px). */
+      margin?: number;
+      /** At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). */
+      maxAlive?: number;
+      countTags?: string[];
+      /** At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). */
+      awayFrom?: string;
+      minDistance?: number;
+      /** At least this far (edge to edge, px) from every object sharing a group with the prefab. */
+      apart?: number;
+      /** At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. */
+      maxNearby?: number;
+      nearbyRadius?: number;
+      /** Not overlapping any object of this group (walls, water). */
+      clearOf?: string;
+      /** Places tried before giving up (1–50, default 12). */
+      tries?: number;
+      /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). */
+      ifNoRoom?: 'skip' | 'anyway';
+      /** Each try moves the place up to this many px from where it would be. */
+      scatter?: number;
+    }
   /** Shows objects that were hidden; they touch things again. */
   | { type: 'show'; target: Target }
   /** Hides objects; a hidden object touches nothing until it is shown. */

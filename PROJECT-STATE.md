@@ -32,7 +32,8 @@ Independent game experiment → human playtest → classify root causes (engine,
   - D Visuals: streaks, afterimages, slash/impact, abstract assets.
   - E Touch and lab: aim assist, swept collision, pointer inputs, state observations and diagnostics.
   - F Diagnostics and demonstrations: authoring helpers and controlled comparison.
-  - B–F not started as of last documented milestone.
+  - B Encounters: IN PROGRESS on branch claude/friendly-rubin-qnwfip (engine), see checkpoint B below.
+  - C–F not started.
 
 ## Current checkpoint
 - Playtests PR #4: https://github.com/omidazarfar/bazisaz-playtests/pull/4 — verified merged.
@@ -43,6 +44,16 @@ Independent game experiment → human playtest → classify root causes (engine,
 - Audio target: human score >=5/10; device/listening quality not established by signal tests.
 - Next: Encounters B, per explicit owner decision. Audio A3 deferred; audio quality debt remains (3/10 vs target 5/10).
 - Chat context recovered from repository docs and PRs, not the lost conversation. Full independent source audit/test run not yet performed.
+
+## Checkpoint B (2026-12-05, in progress) — Encounters
+Date / increment / status: 2026-12-05 / M2-B / engine capabilities B1–B4 implemented and tested locally; authoring (B5), docs, comparison builds, PRs still to do. Nothing pushed or merged yet at this checkpoint.
+Owner decision: proceed with B; no audio A3; no new dependency; no folder refactor.
+Baseline (merged engine 44670fb, BLINKSTRIKE, lab bot, labelled wave fixtures): overlap and crowding grow in later waves (wave 7: crowd up to 11, boxes overlapping in 33–44% of steps, worst overlap 0.88–0.94 of the smaller box, up to 3 pressing the player at once). Early waves: little overlap; bot deaths come from single contacts, not crowds. Cause: chase `spread` is centre-to-centre (80 px) while enemies are 84–210 px (poor default/engine defect class), contact = attack (design).
+Changes: B1 spawning rules on spawn/spawner (maxAlive, awayFrom+minDistance, apart, maxNearby, clearOf, bounded tries ≤50, ifNoRoom skip|anyway, scatter, new places inView/inScene); B2 chase `space` (edge-to-edge, size-aware, spatial hash, smoothed steering, post-move overlap resolution respecting walls) and chase `stopAt`; B3/B4 behavior `attack` (slots per target via scene.attackSlots incl. total, fairness by priority then longest wait, prepare/telegraph/active/recover/cooldown, aim locked at telegraph, lunge) + trigger `attackPhase`; lab observation `encounter` (crowd, overlap, pressure, spawns+refusal reasons, attack phases/slots/waits/warnings, step time) and per-entity `attack`; editor warnings; encounter profiles gentle/fair/intense (MCP set_encounter, CLI `encounter`).
+Compatibility: all new fields opt-in; old code paths untouched. Evidence: 5 deterministic fixture games hash identically (every object position every 10 frames, 600 frames) in 44670fb and the new engine.
+Tests: scripts/encounter.smoke.mjs 46 checks pass locally; mcp.smoke 87 pass. Full npm test not yet run.
+Findings: (1) existing grid path finding uses cell = object size from the world corner, so 104 px enemies cannot see a 140 px gap (pre-existing; documented, not changed). (2) Non-overlapping crowds queue at chokepoints (slower than old overlapping crowds: 8/12 vs 12/12 through a 200 px gap at 15 s, 12/12 by 30 s).
+Next: perf 25–300, scenarios, docs/GUIDE-fa, comparison builds, PRs, report. Gate: owner review at the B checkpoint; no merge without approval.
 
 ## Decision log
 - 2026-12-05: Owner confirmed reconstructed project direction and requested a durable, mandatory per-stage checkpoint to survive chat loss. Created this file. Owner reported asking Claude Code to merge and playing the new build; evaluation pending.

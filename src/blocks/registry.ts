@@ -85,6 +85,7 @@ import { touch } from './triggers/touch';
 import { near } from './triggers/near';
 import { land } from './triggers/land';
 import { tweenDone } from './triggers/tweenDone';
+import { attackPhase } from './triggers/attackPhase';
 import { offscreen } from './triggers/offscreen';
 import { noneLeft } from './triggers/noneLeft';
 import { dead } from './triggers/dead';
@@ -122,6 +123,7 @@ import { homing } from './behaviors/homing';
 import { patrol } from './behaviors/patrol';
 import { route } from './behaviors/route';
 import { chase } from './behaviors/chase';
+import { attack } from './behaviors/attack';
 import { guard } from './behaviors/guard';
 import { launch } from './behaviors/launch';
 import { wave } from './behaviors/wave';
@@ -217,6 +219,8 @@ const triggers = [
   called, asked,
   // Tweens (item 1).
   tweenDone,
+  // Encounters (milestone 2, B).
+  attackPhase,
 ] as const;
 export const TRIGGER_BLOCKS = triggers as unknown as readonly TriggerBlock[];
 
@@ -235,7 +239,7 @@ const behaviors = [
   // Finger control.
   jumper, walker, moves, steer, followFinger, draggable, interactable,
   // Moving by itself.
-  mover, homing, patrol, route, chase, guard, launch, wave, attach,
+  mover, homing, patrol, route, chase, attack, guard, launch, wave, attach,
   // Physics and camera.
   body, physics, joint, field, camera,
   // Making and ending.

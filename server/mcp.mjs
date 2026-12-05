@@ -712,6 +712,20 @@ tool('set_audio_style', 'Puts an audio profile on the open game in one step: its
     return result;
   });
 
+tool('set_encounter', 'Puts an encounter profile on a group of enemies in one step (milestone 2, B): their spacing (chase "space": never on top of each other, size-aware), spawning rules on every spawner and spawn action that makes them (not on top of the player, apart, not crowded, bounded tries), the scene\'s attackSlots (how many attack at once, if they have the attack behavior) and warnings at least as long as the profile\'s. It adds no behavior and no rule: what an enemy does and what hurts stay the game\'s design. Profiles: gentle, fair (the default for action games), intense. Read the lab\'s observation "encounter" after it (overlap, pressure, spawn refusals, attacks).',
+  { properties: { profile: { type: 'string', enum: ['gentle', 'fair', 'intense'] }, enemy: { type: 'string', description: 'The enemies\' group (tag).' }, player: { type: 'string', description: 'The group they chase or attack.' }, scene: { type: 'string', description: 'Only this scene (default: all).' } }, required: ['profile', 'enemy', 'player'] },
+  async ({ profile, enemy, player, scene }) => {
+    let made;
+    const result = await change('encounter profile', async (p) => {
+      made = await engine.agent('encounterProfile', p, profile, enemy, player, scene);
+      if (made.error) throw new Refused(made.error);
+      return { project: made.project, said: `Encounter profile "${profile}" on "${enemy}"` };
+    });
+    if (result.isError || !made) return result;
+    result.content[0].text += `\n${made.changes.slice(0, 40).join('\n')}${made.changes.length > 40 ? `\n… and ${made.changes.length - 40} more` : ''}`;
+    return result;
+  });
+
 tool('audio_probe', 'Measures what the engine\'s audio outputs, without speakers: renders a scenario of sounds, music and intensity changes through the real engine (offline) and reports loudness over time, peaks, clipped samples and the strongest frequency in chosen spans. Shows a sound is there, how loud, at what pitch and whether it clips; it cannot judge whether it sounds good. Sound ids are those of the open game.',
   { properties: { seconds: { type: 'number' }, steps: { type: 'array', description: 'Each {"at": seconds, "sound"?, "volume"?, "pitch"?, "channel"?, "duck"?, "music"? (id or null), "fade"?, "intensity"?, "seconds"?}.' }, window: { type: 'number' }, pitchIn: { type: 'array', description: 'Spans {"from", "to"} in seconds.' } }, required: ['seconds', 'steps'] },
   async ({ seconds, steps, window, pitchIn }) => {

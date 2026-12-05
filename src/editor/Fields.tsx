@@ -151,7 +151,7 @@ interface Props {
 // A reference is edited as one pick list, so it travels through the <select> as a string.
 const encode = (ref: Place): string => (typeof ref === 'string' ? ref : ref.by === 'id' ? `id:${ref.id}` : ref.by === 'self' ? 'self' : `tag:${ref.tag}`);
 function decode(value: string): Place {
-  if (value === 'first' || value === 'second' || value === 'tap' || value === 'offscreen') return value;
+  if (value === 'first' || value === 'second' || value === 'tap' || value === 'offscreen' || value === 'inView' || value === 'inScene') return value;
   if (value === 'self') return { by: 'self' };
   return value.startsWith('id:') ? { by: 'id', id: value.slice(3) } : { by: 'tag', tag: value.slice(4) };
 }
@@ -197,7 +197,7 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
     const inBehavior = ctx.behavior !== undefined;
     const options = [
       ...(inBehavior ? [{ value: 'self', label: 'همین شیء (هر شیئی که این رفتار را دارد)' }] : []),
-      ...(withTap ? [{ value: 'tap', label: 'جایی که صفحه لمس شد' }, { value: 'offscreen', label: 'کمی بیرون از صفحه، یک جای تصادفی دورتادور' }] : []),
+      ...(withTap ? [{ value: 'tap', label: 'جایی که صفحه لمس شد' }, { value: 'offscreen', label: 'کمی بیرون از صفحه، یک جای تصادفی دورتادور' }, { value: 'inView', label: 'یک جای تصادفی در همین صفحه‌ای که دیده می‌شود' }, { value: 'inScene', label: 'یک جای تصادفی در کل صحنه' }] : []),
       ...(withSubjects && subjects?.first ? [{ value: 'first', label: subjects.first }] : []),
       ...(withSubjects && subjects?.second ? [{ value: 'second', label: subjects.second }] : []),
       ...(inBehavior ? [] : scene.objects.map((o) => ({ value: `id:${o.id}`, label: `شیء «${o.name}»` }))),

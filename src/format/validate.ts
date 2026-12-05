@@ -254,6 +254,10 @@ export function validateProject(project: GameProject, options: ValidateOptions =
     if (scene.music !== null && project.assets[scene.music]?.type !== 'sound' && !isBuiltinMusic(scene.music)) {
       say(`${where}: its music "${scene.music}" is missing.${hint('music', String(scene.music))} Fix: use one of these, or null for none.`);
     }
+    if (scene.attackSlots !== undefined) {
+      if (!scene.attackSlots || typeof scene.attackSlots !== 'object' || Array.isArray(scene.attackSlots)) say(`${where}: "attackSlots" must be an object of kinds and numbers, e.g. {"melee": 2, "ranged": 1, "total": 3}.`);
+      else for (const [k, v] of Object.entries(scene.attackSlots)) if (!(Number.isInteger(v) && v >= 1 && v <= 50)) say(`${where}: attackSlots "${k}" must be a whole number from 1 to 50 (now ${JSON.stringify(v)}).`);
+    }
     if (scene.width < project.meta.width || scene.height < project.meta.height) {
       say(`${where}: the world (${scene.width}×${scene.height}) cannot be smaller than the screen (${project.meta.width}×${project.meta.height}). Fix: make the scene's width and height at least the screen's.`);
     }

@@ -4,15 +4,15 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 32 triggers, 84 actions, 34 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 33 triggers, 84 actions, 35 behaviors, 9 visuals, 7 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
-- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone)
+- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
 - [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
-- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
+- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
 
@@ -63,6 +63,7 @@ A level or a screen of the game (title, play, game over): its world's size, look
 |---|---|---|---|---|
 | `id` | `string` | yes |  |  |
 | `name` | `string` | yes |  |  |
+| `attackSlots` | `Record<string, number>` |  | How many enemies with the `attack` behavior may attack one target at once, by their `slot` (e.g. {"melee": 2, "ranged": 1}), and `total` for all kinds together. A kind not listed is not limited. Absent: no limit. |  |
 | `width` | `number` | yes | Size of the scene's world. Equal to the screen for a game that fits on one screen; larger for a world the camera travels through. |  |
 | `height` | `number` | yes |  |  |
 | `background` | `string \| null` | yes | Background color of this scene, or null to use the game's. |  |
@@ -235,11 +236,13 @@ One object by id, or the objects of a group. A group can be narrowed to the memb
 
 ### Place
 
-Where something is created: on an object, or where the screen was last touched. `offscreen`: a random spot just outside what the camera sees, all around it (gap 10 of Night Survivors).
+Where a spawn puts a new object: on objects (a Target), where the screen was last touched, just outside the view, or (milestone 2, B1) a random place inside what the camera sees now ("inView") or anywhere in the scene ("inScene"), `margin` px in from the edges.
 
 - `Target`
 - `'tap'`
 - `'offscreen'`
+- `'inView'`
+- `'inScene'`
 
 ### ValueCheck
 
@@ -446,7 +449,7 @@ Example:
 {"type":"interact","target":{"by":"id","id":"player"}}
 ```
 
-Related: [interactable](#behavior-interactable).
+Related: [interactable](#behavior-interactable), [attackPhase](#trigger-attackphase).
 
 ### land
 <a id="trigger-land"></a>
@@ -900,6 +903,26 @@ Example:
 ```
 
 Related: [tween](#action-tween).
+
+### attackPhase
+<a id="trigger-attackphase"></a>
+
+**Fires when an object of `target` with the `attack` behavior enters `phase`: "wait" (no slot free yet), "engage" (got a slot), "prepare", "telegraph" (its warning starts), "active" (it strikes), "recover", "cooldown" or "approach".** That object is "first".
+
+In the editor: «مرحله‌ی حمله‌ی یک دشمن» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `target` | `Ref` | yes | Is one object or a group: {"by":"id","id":…} or {"by":"tag","tag":…}. | کدام شیء یا گروه |
+| `phase` | `'wait' \| 'engage' \| 'prepare' \| 'telegraph' \| 'active' \| 'recover' \| 'cooldown' \| 'approach'` | yes | One of: `wait`, `engage`, `prepare`, `telegraph`, `active`, `recover`, `cooldown`, `approach`. | کدام مرحله |
+
+Example:
+
+```json
+{"type":"attackPhase","target":{"by":"tag","tag":"gunner"},"phase":"active"}
+```
+
+Related: [attack](#behavior-attack), [interact](#trigger-interact).
 
 ## Conditions
 
@@ -2042,7 +2065,7 @@ Related: [spawn](#action-spawn), [shoot](#action-shoot), [show](#action-show), [
 ### show
 <a id="action-show"></a>
 
-**Shows objects that were hidden; they touch things again.**
+**With "inView" or "inScene": how far in from the edges (px).** At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Not overlapping any object of this group (walls, water). Places tried before giving up (1–50, default 12). When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.
 
 In the editor: «نشان دادن شیء» (group «اشیا»).
 
@@ -2322,6 +2345,18 @@ In the editor: «ساختن یک شیء» (group «اشیا»).
 | `ahead` | `boolean` |  | When absent: `false`. Only used with some values of the other fields. | جلوی آن، به طرفی که نگاه می‌کند |
 | `count` | `Amount` |  | When absent: `1`. | چند تا |
 | `limit` | `number` |  | When absent: `0`. | حداکثر چند تا از آن با هم |
+| `margin` | `number` |  | When absent: `0`. Only used with some values of the other fields. | فاصله از لبه‌ها |
+| `maxAlive` | `number` |  |  | حداکثر چند تا زنده با هم |
+| `countTags` | `string[]` |  |  |  |
+| `awayFrom` | `string` |  | Is the name of a group (tag). | دور از گروه |
+| `minDistance` | `number` |  | Only used with some values of the other fields. | دست‌کم چند پیکسل دور از آن گروه |
+| `apart` | `number` |  |  | فاصله از هم‌گروه‌هایش |
+| `maxNearby` | `number` |  |  | حداکثر چند هم‌گروه در اطراف |
+| `nearbyRadius` | `number` |  | When absent: `300`. Only used with some values of the other fields. | اطراف یعنی تا چند پیکسل |
+| `clearOf` | `string` |  | Is the name of a group (tag). | روی این گروه ساخته نشود |
+| `tries` | `number` |  | When absent: `12`. | چند جا را امتحان کند |
+| `ifNoRoom` | `'skip' \| 'anyway'` |  | One of: `skip`, `anyway`. When absent: `"skip"`. | اگر جایی پیدا نشد |
+| `scatter` | `number` |  |  | پخش کردن |
 
 Example:
 
@@ -2838,7 +2873,7 @@ Example:
 {"type":"interactable","prompt":"Open","distance":140,"by":"player"}
 ```
 
-Related: [interact](#trigger-interact).
+Related: [interact](#trigger-interact), [attack](#behavior-attack).
 
 ### mover
 <a id="behavior-mover"></a>
@@ -2937,7 +2972,9 @@ In the editor: «تعقیب» (group «حرکت خودکار»).
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
-| `spread` | `number` |  | Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. Editor range 0 to 200, step 5. When absent: `0`. | از هم‌گروه‌هایش فاصله بگیرد |
+| `spread` | `number` |  | Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. Measured centre to centre, so objects wider than `spread` still overlap: for a crowd of enemies use `space`. Editor range 0 to 200, step 5. When absent: `0`. | از هم‌گروه‌هایش فاصله بگیرد (روش قدیمی) |
+| `space` | `number` |  | Room kept from every other chaser with `space`, edge to edge, in px (milestone 2, B2): size-aware, so big and small enemies never end up on top of each other, and smooth (no shaking). 0 or absent: no. Editor range 0 to 200, step 2. When absent: `0`. | فاصله از بقیه‌ی دشمن‌ها (لبه تا لبه) |
+| `stopAt` | `number` |  | Stops this far from its target, edge to edge, in px (and backs off a little if closer): a shooter keeping its distance. 0 or absent: goes all the way. Editor range 0 to 1000, step 10. When absent: `0`. Only used with some values of the other fields. | در این فاصله از هدف بایستد |
 | `targetTag` | `string` | yes | Is the name of a group (tag). | دنبال این گروه برود |
 | `speed` | `number` | yes | Editor range 10 to 1000, step 10. | سرعت |
 | `axis` | `'both' \| 'x' \| 'y'` |  | Follows in both directions, or only sideways, or only up and down (like the other bat in a tennis game). One of: `both`, `x`, `y`. When absent: `"both"`. | در کدام جهت |
@@ -2954,6 +2991,37 @@ Example:
 ```
 
 Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [guard](#behavior-guard), [launch](#behavior-launch).
+
+### attack
+<a id="behavior-attack"></a>
+
+**Attacks the nearest object of `targetTag` in turns, with a warning first.** Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. A telegraph under 0.25 s is hard for a person to react to.
+
+In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `targetTag` | `string` | yes | Is the name of a group (tag). | به کدام گروه حمله کند |
+| `reach` | `number` | yes | Editor range 0 to 800, step 5. | از چه فاصله‌ای حمله را شروع کند |
+| `slot` | `string` |  | Is a line of text; {name} shows a value. When absent: `"attack"`. | نوع نوبت |
+| `prepare` | `number` |  | Editor range 0 to 3, step 0.05. When absent: `0`. | آماده شدن (پیش از هشدار) |
+| `telegraph` | `number` | yes | Editor range 0 to 3, step 0.05. | هشدار پیش از حمله |
+| `active` | `number` | yes | Editor range 0.05 to 3, step 0.05. | خود حمله |
+| `recover` | `number` |  | Editor range 0 to 3, step 0.05. When absent: `0`. | بازگشت (بعد از حمله، بی‌دفاع) |
+| `cooldown` | `number` | yes | Editor range 0 to 10, step 0.1. | استراحت بعد از حمله |
+| `lunge` | `number` |  | Editor range 0 to 1500, step 10. When absent: `0`. | یورش به سمت هدف |
+| `waitAt` | `number` |  | Editor range 0 to 1000, step 10. When absent: `0`. | فاصله‌ی انتظار نوبت |
+| `warnColor` | `string` |  | Is a colour, "#rrggbb". When absent: `"#ff3b30"`. | رنگ چشمک هشدار |
+| `priority` | `number` |  | When absent: `0`. | اولویت نوبت |
+| `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
+
+Example:
+
+```json
+{"type":"attack","targetTag":"player","reach":40,"slot":"melee","prepare":0.15,"telegraph":0.6,"active":0.25,"recover":0.4,"cooldown":1.2,"lunge":320,"waitAt":180,"warnColor":"#ff3b30"}
+```
+
+Related: [attackPhase](#trigger-attackphase), [interactable](#behavior-interactable).
 
 ### guard
 <a id="behavior-guard"></a>
@@ -3220,7 +3288,7 @@ Related: [body](#behavior-body), [physics](#behavior-physics), [joint](#behavior
 ### spawner
 <a id="behavior-spawner"></a>
 
-**Creates prefabs at random intervals.** A new object's left edge is at the spawner's x and its bottom edge at the spawner's y, each shifted by a random amount up to `spreadX` and `spreadY`.
+**Creates prefabs at random intervals.** A new object's left edge is at the spawner's x and its bottom edge at the spawner's y, each shifted by a random amount up to `spreadX` and `spreadY`. A spawner may also follow the spawning rules (milestone 2, B1, see SpawnRules): where its objects may appear and how many at once.
 
 In the editor: «ساخت خودکار» (group «ساختن و از بین رفتن»).
 
@@ -3232,6 +3300,17 @@ In the editor: «ساخت خودکار» (group «ساختن و از بین رف
 | `spreadX` | `number` |  | Editor range 0 to 720, step 10. When absent: `0`. | پراکندگی افقی |
 | `spreadY` | `number` |  | Editor range 0 to 720, step 10. When absent: `0`. | پراکندگی عمودی |
 | `everyDistance` | `number` |  | If above zero, a new object is created each time the camera has travelled this many pixels, instead of on a timer. With the spawner fixed to the screen, this fills a world endlessly as the player moves through it. Editor range 0 to 1000, step 10. When absent: `0`. | به‌جای زمان، با حرکت دوربین بساز |
+| `maxAlive` | `number` |  | At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). | حداکثر چند تا زنده با هم |
+| `countTags` | `string[]` |  |  |  |
+| `awayFrom` | `string` |  | At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). Is the name of a group (tag). | دور از گروه |
+| `minDistance` | `number` |  | Only used with some values of the other fields. | دست‌کم چند پیکسل دور از آن گروه |
+| `apart` | `number` |  | At least this far (edge to edge, px) from every object sharing a group with the prefab. | فاصله از هم‌گروه‌هایش |
+| `maxNearby` | `number` |  | At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. | حداکثر چند هم‌گروه در اطراف |
+| `nearbyRadius` | `number` |  | When absent: `300`. Only used with some values of the other fields. | اطراف یعنی تا چند پیکسل |
+| `clearOf` | `string` |  | Not overlapping any object of this group (walls, water). Is the name of a group (tag). | روی این گروه ساخته نشود |
+| `tries` | `number` |  | Places tried before giving up (1–50, default 12). When absent: `12`. | چند جا را امتحان کند |
+| `ifNoRoom` | `'skip' \| 'anyway'` |  | When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). One of: `skip`, `anyway`. When absent: `"skip"`. | اگر جایی پیدا نشد |
+| `scatter` | `number` |  | Each try moves the place up to this many px from where it would be. | پخش کردن |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
