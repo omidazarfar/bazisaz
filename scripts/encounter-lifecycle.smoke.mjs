@@ -69,7 +69,7 @@ try {
   }
   {
     // maxNearby counts the new objects of the same frame too.
-    const makers = Array.from({ length: 6 }, (_, i) => box(`maker${i}`, 700, 500, 10, 10, { behaviors: [spawner({ maxNearby: 2, nearbyRadius: 600 })] }));
+    const makers = Array.from({ length: 6 }, (_, i) => box(`maker${i}`, 700, 500, 10, 10, { behaviors: [spawner({ maxNearby: 2, nearbyRadius: 1000 })] }));
     const reads = await watch(project('Same-frame nearby', { width: W, height: W, objects: [hero(700, 1300), ...makers], prefabs }), 40);
     const n = reads.at(-1).foes.length;
     check('(regression) spawners in the same frame respect maxNearby together', n === 2, n);
@@ -139,6 +139,155 @@ try {
     const makers = Array.from({ length: 6 }, (_, i) => box(`maker${i}`, 700, 500, 10, 10, { behaviors: [{ type: 'spawner', prefabs: ['small'], minInterval: 0.5, maxInterval: 0.5, spreadX: 200, spreadY: 200, everyDistance: 0 }] }));
     const reads = await watch(project('Plain', { width: W, height: W, objects: [hero(700, 1200), ...makers], prefabs }), 40);
     check('spawners without rules make one each, as before (6 in the same frame)', reads.at(-1).foes.length === 6, reads.at(-1).foes.length);
+  }
+
+  // ── Attacks: line of sight at every stage, targets and attackers leaving, slots ─────────────────────────────────
+  const PH = ['wait', 'engage', 'prepare', 'telegraph', 'active', 'recover', 'cooldown'];
+  const attack = (extra = {}) => ({ type: 'attack', targetTag: 'hero', reach: 900, slot: 'ranged', prepare: 0.2, telegraph: 0.6, active: 0.1, recover: 0.2, cooldown: 0.8, warnColor: '', ...extra });
+  /** A small arena: the hero at the right, attackers at the left, rules counting each phase into n_<phase>. */
+  const duel = ({ attackers = [attack()], heroes = [hero(1100, 700)], objects = [], rules = [], prefabs: pf = [], slots = undefined, variables = [] } = {}) => {
+    const objs = [...heroes, ...attackers.map((b, i) => box(`gunner${i}`, 200, 600 + i * 90, 56, 56, { tags: ['foe'], color: '#ab47bc', behaviors: [freeBody(), b] })), ...objects];
+    const counting = PH.map((ph) => ({ id: `count_${ph}`, when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: ph }, condition: null, then: [{ type: 'setVariable', name: `n_${ph}`, op: 'add', amount: 1 }] }));
+    return project('Duel', { width: W, height: W, objects: objs, prefabs: pf, rules: [...counting, ...rules], ...(slots ? { attackSlots: slots } : {}) }, [...PH.map((ph) => `n_${ph}`), ...variables]);
+  };
+  /** Plays `frames` (in steps of `every`), returning the counted phases, the lab's encounter totals and the last observation. */
+  async function play(p, frames, { every = 30, options = {}, look } = {}) {
+    const session = (await engine.startPlaytest(p, options)).session;
+    await observe(session, 1);
+    const totals = { started: 0, cancelled: 0, mostAtOnce: 0, shortestWarning: Infinity };
+    let o;
+    for (let f = 0; f < frames; f += every) {
+      await advance(session, every);
+      o = await observe(session, 32);
+      const a = o.encounter.attacks;
+      totals.started += a.started;
+      totals.cancelled += a.cancelled;
+      totals.mostAtOnce = Math.max(totals.mostAtOnce, a.mostAtOnce);
+      if (a.shortestWarning !== null) totals.shortestWarning = Math.min(totals.shortestWarning, a.shortestWarning);
+      look?.(o, f + every);
+    }
+    const names = p.variables.map((v) => v.name);
+    const vars = (await engine.playtest('observe', { session, limit: 1, variables: names })).observation.variables;
+    await close(session);
+    return { vars, totals, o };
+  }
+  const wallPrefab = box('wall', 0, 0, 40, 500, { tags: ['wall'], color: '#546e7a' });
+  const spot = box('spot', 640, 470, 40, 500, { tags: ['spot'], color: '#000000' });
+  {
+    // A wall appears in the line during the warning: by default the strike is cancelled (no "active").
+    const rules = [{ id: 'wallIn', when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: 'telegraph' }, condition: null, then: [{ type: 'spawn', prefab: 'wall', at: { by: 'id', id: 'spot' } }] }];
+    const cancel = await play(duel({ attackers: [attack({ wallTag: 'wall' })], objects: [spot], prefabs: [wallPrefab], rules }), 120);
+    check('(regression) wallTag: a wall closing the line during the warning cancels the strike', cancel.vars.n_telegraph >= 1 && cancel.vars.n_active === 0 && cancel.totals.cancelled >= 1, { vars: cancel.vars, totals: cancel.totals });
+    const strike = await play(duel({ attackers: [attack({ wallTag: 'wall', ifBlocked: 'strike' })], objects: [spot], prefabs: [wallPrefab], rules }), 120);
+    check('wallTag with ifBlocked "strike": it strikes anyway (the shot meets the wall by the game\'s rules)', strike.vars.n_active >= 1, strike.vars);
+    const none = await play(duel({ attackers: [attack()], objects: [spot], prefabs: [wallPrefab], rules }), 120);
+    check('without wallTag walls never matter (old behavior)', none.vars.n_active >= 1 && none.totals.cancelled === 0, { vars: none.vars, totals: none.totals });
+  }
+  {
+    // A wall appears while it gets ready: it never fixes an aim or warns through it.
+    const rules = [{ id: 'wallIn', when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: 'prepare' }, condition: null, then: [{ type: 'spawn', prefab: 'wall', at: { by: 'id', id: 'spot' } }] }];
+    const r = await play(duel({ attackers: [attack({ wallTag: 'wall', prepare: 0.3 })], objects: [spot], prefabs: [wallPrefab], rules }), 120);
+    check('(regression) wallTag: a wall appearing during "prepare" stops the warning from starting', r.vars.n_prepare >= 1 && r.vars.n_telegraph === 0 && r.vars.n_active === 0, r.vars);
+  }
+  {
+    // The target runs behind a wall during the warning: the aim stays where it was (no tracking), the line to that
+    // aim is clear, so the strike goes there and misses; after that it no longer attacks someone behind a wall.
+    const wall = box('wall0', 640, 900, 40, 400, { tags: ['wall'], color: '#546e7a' });
+    const rules = [{ id: 'hideBehind', when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: 'telegraph' }, condition: null, then: [{ type: 'moveTo', target: { by: 'id', id: 'hero' }, x: 1100, y: 1100 }] }];
+    const r = await play(duel({ attackers: [attack({ wallTag: 'wall' })], objects: [wall], rules }), 180);
+    check('wallTag: aim fixed at the warning; a target that moved still sees the strike at the old aim, then no new attack through the wall', r.vars.n_telegraph === 1 && r.vars.n_active === 1, r.vars);
+  }
+  {
+    // The target is destroyed during the warning: cancelled, never redirected to another target mid-warning.
+    const heroes = [hero(1100, 700), box('hero2', 1150, 400, 72, 72, { tags: ['hero'], color: '#4fc3f7' })];
+    const rules = [{ id: 'kill', when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: 'telegraph' }, condition: { name: 'killed', op: '==', value: 0 }, then: [{ type: 'destroy', target: { by: 'id', id: 'hero' } }, { type: 'setVariable', name: 'killed', op: 'set', amount: 1 }] }];
+    const r = await play(duel({ heroes, attackers: [attack({ reach: 1000 })], rules, variables: ['killed'] }), 240);
+    check('(regression) target destroyed during the warning: that attack is cancelled, the next one warns afresh', r.totals.cancelled >= 1 && r.vars.n_telegraph >= 2 && r.vars.n_active === r.vars.n_telegraph - 1, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // The target is hidden during the warning: cancelled; while hidden, nothing strikes; shown again, attacks resume.
+    const rules = [
+      { id: 'hide', when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: 'telegraph' }, condition: { name: 'hidden', op: '==', value: 0 }, then: [{ type: 'hide', target: { by: 'id', id: 'hero' } }, { type: 'setVariable', name: 'hidden', op: 'set', amount: 1 }] },
+      { id: 'back', when: { type: 'after', seconds: 2 }, condition: null, then: [{ type: 'show', target: { by: 'id', id: 'hero' } }, { type: 'setVariable', name: 'hidden', op: 'set', amount: 2 }] },
+      { id: 'struckHidden', when: { type: 'attackPhase', target: { by: 'tag', tag: 'foe' }, phase: 'active' }, condition: { name: 'hidden', op: '==', value: 1 }, then: [{ type: 'setVariable', name: 'bad', op: 'add', amount: 1 }] },
+    ];
+    const r = await play(duel({ rules, variables: ['hidden', 'bad'] }), 240);
+    check('(regression) target hidden during the warning: cancelled, no strike while hidden, attacks resume when shown', r.vars.bad === 0 && r.totals.cancelled >= 1 && r.vars.n_active >= 1, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // An attacker hidden while it holds the only slot: the slot is freed for the others at once; shown again it
+    // starts from the beginning, not mid-warning.
+    const attackers = [attack(), attack(), attack()];
+    const rules = [
+      { id: 'hideOne', when: { type: 'attackPhase', target: { by: 'id', id: 'gunner0' }, phase: 'telegraph' }, condition: { name: 'gone', op: '==', value: 0 }, then: [{ type: 'hide', target: { by: 'id', id: 'gunner0' } }, { type: 'setVariable', name: 'gone', op: 'set', amount: 1 }] },
+      { id: 'showOne', when: { type: 'after', seconds: 3 }, condition: null, then: [{ type: 'show', target: { by: 'id', id: 'gunner0' } }] },
+    ];
+    const seen = [];
+    const r = await play(duel({ attackers, rules, slots: { ranged: 1 }, variables: ['gone'] }), 270, { every: 6, look: (o, f) => { const g = o.entities.find((e) => e.definition === 'gunner0'); if (g?.visible && f > 180 && f < 200) seen.push(g.attack?.phase); } });
+    check('(regression) attacker hidden holding a slot: the others keep attacking, never more than the slot', r.totals.mostAtOnce <= 1 && r.vars.n_active >= 2, { vars: r.vars, totals: r.totals });
+    check('(regression) shown again, it starts afresh (no stale warning or strike)', seen.length > 0 && !['telegraph', 'active', 'recover', 'prepare'].includes(seen[0]), seen);
+  }
+  {
+    // Its attack switched off by a state (onlyIn) while holding a slot: slot freed, "attacking" back to 0.
+    const attackers = [{ ...attack(), onlyIn: [0] }, attack(), attack()];
+    const rules = [
+      { id: 'off', when: { type: 'attackPhase', target: { by: 'id', id: 'gunner0' }, phase: 'active' }, condition: null, then: [{ type: 'setValue', target: { by: 'id', id: 'gunner0' }, name: 'state', op: 'set', amount: 1 }] },
+      { id: 'stuck', when: { type: 'every', seconds: 0.1 }, condition: { name: 'attacking', op: '==', value: 1, of: { by: 'id', id: 'gunner0' } }, also: [{ of: { by: 'id', id: 'gunner0' }, name: 'state', op: '==', value: 1 }], then: [{ type: 'setVariable', name: 'stuck', op: 'add', amount: 1 }] },
+    ];
+    const r = await play(duel({ attackers, rules, slots: { ranged: 1 }, variables: ['stuck'] }), 300);
+    check('(regression) attack switched off by a state while striking: slot freed for the others, "attacking" not left at 1', r.vars.stuck === 0 && r.vars.n_active >= 3 && r.totals.mostAtOnce <= 1, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // A target out of reach that it cannot get to (it does not move): the slot is given back after 3 s, so two such
+    // attackers take turns holding it, and no warning is ever given.
+    const attackers = [attack({ reach: 30, waitAt: 1200 }), attack({ reach: 30, waitAt: 1200 })];
+    const r = await play(duel({ attackers, slots: { ranged: 1 } }), 600, { every: 60 });
+    check('unreachable target: the slot is released and passed on, no warning without reach', r.vars.n_engage >= 2 && r.vars.n_telegraph === 0, r.vars);
+  }
+  {
+    // Two targets: slots are per target. Melee 1 each → at most 2 at once across both.
+    const heroes = [hero(1100, 300), box('hero2', 1064, 1064, 72, 72, { tags: ['hero'], color: '#4fc3f7' })];
+    const attackers = [0, 1, 2, 3].map(() => attack({ slot: 'melee' }));
+    const r = await play(duel({ heroes, attackers, slots: { melee: 1 } }), 300);
+    check('two targets: never more than one attacker per target (slots are per target)', r.totals.mostAtOnce <= 2 && r.vars.n_active >= 2, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // Kinds together with `total`: melee 2 and ranged 2, but total 2 on one target.
+    const attackers = [0, 1, 2].map(() => attack({ slot: 'melee' })).concat([0, 1, 2].map(() => attack()));
+    const r = await play(duel({ attackers, slots: { melee: 2, ranged: 2, total: 2 } }), 300);
+    check('kinds and total: never more than total at once on one target', r.totals.mostAtOnce <= 2 && r.vars.n_active >= 4, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // Priority: a priority-5 attacker gets the slot first whenever it asks; equal ones share by waiting time; with a
+    // cooldown, lower ones still get turns (priority orders, it does not starve while the high one rests).
+    const attackers = [attack({ priority: 5 }), attack(), attack(), attack()];
+    const turns = {};
+    const r = await play(duel({ attackers, slots: { ranged: 1 } }), 1200, { every: 60, look: (o) => { for (const e of o.entities) if (e.attack) turns[e.definition] = e.attack.turns; } });
+    const low = ['gunner1', 'gunner2', 'gunner3'].map((g) => turns[g] ?? 0);
+    check('priority: the high-priority attacker has the most turns, and every other still has turns', (turns.gunner0 ?? 0) >= Math.max(...low) && Math.min(...low) >= 1, turns);
+    check('contention over 20 s: never more than the slot', r.totals.mostAtOnce <= 1, r.totals);
+  }
+  {
+    // Optional phases at 0 (prepare, recover, cooldown): the cycle still runs, the warning keeps its full length.
+    const r = await play(duel({ attackers: [attack({ prepare: 0, recover: 0, cooldown: 0 })] }), 240);
+    check('zero-length optional phases: the cycle runs and the warning is never shortened', r.vars.n_active >= 3 && r.totals.shortestWarning >= 0.6 - 1e-6, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // Low frame rate (15 fps lab clock): warnings are never shorter than set (a phase ends on the first frame after).
+    const r = await play(duel({ attackers: [attack({ telegraph: 0.5 })] }), 120, { every: 15, options: { fps: 15 } });
+    check('15 fps: the warning is never shorter than its 0.5 s', r.vars.n_telegraph >= 1 && r.totals.shortestWarning >= 0.5 - 1e-6, { vars: r.vars, totals: r.totals });
+  }
+  {
+    // Scene transitions back and forth: no stale slots or states, no errors, never more than the slot.
+    const p = duel({ attackers: [attack(), attack(), attack()], slots: { ranged: 1 } });
+    const other = JSON.parse(JSON.stringify(p.scenes[0]));
+    other.id = 't';
+    other.name = 't';
+    other.rules.push({ id: 'back', when: { type: 'after', seconds: 0.7 }, condition: null, then: [{ type: 'goToScene', scene: 's' }] });
+    p.scenes[0].rules.push({ id: 'away', when: { type: 'after', seconds: 1.3 }, condition: null, then: [{ type: 'goToScene', scene: 't' }] });
+    p.scenes.push(other);
+    const r = await play(p, 360);
+    check('scene transitions: no errors, never more than the slot, attacks continue', (r.o.errors ?? []).length === 0 && r.totals.mostAtOnce <= 1 && r.vars.n_active >= 2, { vars: r.vars, totals: r.totals, errors: r.o.errors });
   }
 } finally {
   await engine.close();

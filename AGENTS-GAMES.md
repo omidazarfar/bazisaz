@@ -276,7 +276,17 @@ milestone 2 (B) the engine does this for you; it is all opt-in, and games withou
   readable). The attack hurts nothing by itself: your rule decides, e.g. contact hurts only if
   `{"name": "attacking", "op": "==", "value": 1, "of": "second"}`. Trigger `attackPhase` (target, phase) fires on
   each phase: shoot on `"active"`, play a warning sound on `"telegraph"`. Shooters in a level with walls: give the
-  attack `"wallTag": "wall"` so it attacks only with a clear line to the target (no shots through walls).
+  attack `"wallTag": "wall"`: it takes a turn and fixes its aim only with a clear line (centre to centre) to the
+  target, and at the moment of striking checks the line to that fixed aim again; blocked, the strike is cancelled
+  (`"ifBlocked": "cancel"`, default) or made anyway (`"strike"`). The aim never follows the player during the warning
+  (so dodging works). It does not stop what the attack fires: give shots a rule that destroys them on touching walls.
+- **Guarantees.** Hard: `maxAlive` (counts this frame's spawns from every spawner and spawn action) and `clearOf`
+  (never inside those objects, even with `ifNoRoom: "anyway"`). Soft, relaxed by "anyway": `minDistance`, `apart`,
+  `maxNearby`. An attack is cancelled and its turn freed if its target is destroyed or hidden; an attacker that is
+  destroyed, hidden or has its attack switched off (state `onlyIn`) frees its turn and starts afresh. A destroyed object
+  frees its `maxAlive` place at once; rules run after behaviors, so a spawner sees it the next frame. Phases never end
+  early: each lasts at least its time (a 0 s phase takes one frame). The lab's `encounter.attacks.cancelled` counts
+  cancelled attacks.
 - **Measure it.** The lab's observation has `encounter` (since the last observation): crowd by group, pairs
   overlapping, the worst overlap, enemies pressing on the player, spawns made and refused (why), attack phases, slots
   in use, the most attacking at once, waits, the shortest warning, movement and step time; and each entity its

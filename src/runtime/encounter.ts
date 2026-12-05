@@ -56,6 +56,8 @@ export interface EncounterReading {
     /** At most attacking (telegraph or strike) at once in this stretch. */
     mostAtOnce: number;
     started: number;
+    /** Attacks given up after their slot was granted: the target went, or a wall closed the line (wallTag). */
+    cancelled: number;
     /** Seconds spent waiting for a slot, summed over every waiter, and the longest single wait that ended. */
     waited: number;
     longestWait: number;
@@ -74,6 +76,7 @@ export interface AttackTally {
   phases: Record<string, number>;
   slots: Record<string, { used: number; limit: number }>;
   started: number;
+  cancelled: number;
   waited: number;
   longestWait: number;
   shortestWarning: number | null;
@@ -93,7 +96,7 @@ export class EncounterLog {
   private movedCount = 0;
   private last = new WeakMap<Entity, { x: number; y: number }>();
   spawns = { made: 0, refused: {} as Partial<Record<SpawnRefusal, number>>, tries: 0 };
-  attacks: AttackTally = { phases: {}, slots: {}, started: 0, waited: 0, longestWait: 0, shortestWarning: null, mostAtOnce: 0 };
+  attacks: AttackTally = { phases: {}, slots: {}, started: 0, cancelled: 0, waited: 0, longestWait: 0, shortestWarning: null, mostAtOnce: 0 };
 
   /** A spawn decided (B1): made, or refused for a reason, after so many tries. */
   spawned(made: boolean, tries: number, why?: SpawnRefusal): void {
@@ -189,6 +192,7 @@ export class EncounterLog {
         slots: Object.fromEntries(Object.entries(this.attacks.slots).map(([k, v]) => [k, { ...v }])),
         mostAtOnce: this.attacks.mostAtOnce,
         started: this.attacks.started,
+        cancelled: this.attacks.cancelled,
         waited: round(this.attacks.waited),
         longestWait: round(this.attacks.longestWait),
         shortestWarning: this.attacks.shortestWarning === null ? null : round(this.attacks.shortestWarning),
@@ -206,7 +210,7 @@ export class EncounterLog {
     this.stepMs = 0;
     this.worstMs = 0;
     this.spawns = { made: 0, refused: {}, tries: 0 };
-    this.attacks = { phases: this.attacks.phases, slots: this.attacks.slots, started: 0, waited: 0, longestWait: 0, shortestWarning: null, mostAtOnce: 0 };
+    this.attacks = { phases: this.attacks.phases, slots: this.attacks.slots, started: 0, cancelled: 0, waited: 0, longestWait: 0, shortestWarning: null, mostAtOnce: 0 };
     return reading;
   }
 }

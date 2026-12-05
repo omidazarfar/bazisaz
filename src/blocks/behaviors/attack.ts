@@ -15,7 +15,7 @@ import { behaviorBlock } from '../types';
 declare module '../../format/types' {
   interface MoreBehaviors {
     /**
-     * Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and starts its warning, only when no object of that group lies on the straight line to the target (so a shooter does not fire through walls). A telegraph under 0.25 s is hard for a person to react to.
+     * Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` "cancel", default) or strikes anyway ("strike"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag does not stop projectiles or a lunge: give those their own wall rules or a solid body. A telegraph under 0.25 s is hard for a person to react to.
      * @example
      * {"type":"attack","targetTag":"player","reach":40,"slot":"melee","prepare":0.15,"telegraph":0.6,"active":0.25,"recover":0.4,"cooldown":1.2,"lunge":320,"waitAt":180,"warnColor":"#ff3b30"}
      */
@@ -41,6 +41,8 @@ declare module '../../format/types' {
       priority?: number;
       /** It attacks only with a clear line to the target: no object of this group (walls) in between. ""/absent: walls do not matter. */
       wallTag?: string;
+      /** With `wallTag`: when, at the moment of striking, a wall lies between it and the fixed aim: "cancel" (default: no strike; it rests) or "strike" (it strikes anyway; whatever it fires meets the wall by your rules). */
+      ifBlocked?: 'cancel' | 'strike';
     };
   }
 }
@@ -75,6 +77,8 @@ interface Coordinator {
   asking: { e: Entity; b: AttackBehavior; st: AttackState }[];
   /** Who holds a slot now. */
   holders: Set<Entity>;
+  /** Everyone with an attack state in this scene, checked each step for leaving (destroyed, hidden, attack switched off). */
+  known: Set<Entity>;
 }
 type AttackBehavior = Extract<import('../../format/types').Behavior, { type: 'attack' }>;
 
@@ -82,7 +86,7 @@ const states = new WeakMap<Entity, AttackState>();
 const coordinators = new WeakMap<Game, Coordinator>();
 const coordinator = (game: Game): Coordinator => {
   let c = coordinators.get(game);
-  if (!c) coordinators.set(game, (c = { asking: [], holders: new Set() }));
+  if (!c) coordinators.set(game, (c = { asking: [], holders: new Set(), known: new Set() }));
   return c;
 };
 const stateOf = (e: Entity): AttackState => {
@@ -91,6 +95,8 @@ const stateOf = (e: Entity): AttackState => {
   return st;
 };
 const slotOf = (b: AttackBehavior) => b.slot || 'attack';
+/** Phases with a slot: the target is fixed for them. */
+const LOCKED = new Set<AttackPhase>(['engage', 'prepare', 'telegraph', 'active', 'recover']);
 
 /** How an attack holds its object still or at a distance this step, for its chase behavior; null when it does not. */
 export function attackHold(e: Entity): AttackHold | null {
@@ -165,7 +171,8 @@ export const attack = behaviorBlock({
       { ...slider('waitAt', 'فاصله‌ی انتظار نوبت', 0, 1000, 10, 'دشمنی که نوبت ندارد این‌قدر دور می‌ماند. صفر یعنی کمی بیرون از فاصله‌ی حمله.', 'پیکسل'), fallback: 0, advanced: true },
       { key: 'warnColor', label: 'رنگ چشمک هشدار', hint: 'خالی یعنی چشمک نزند (قانون‌ها می‌توانند با «مرحله‌ی حمله» هشدار خودشان را بدهند).', kind: 'color', fallback: '#ff3b30', advanced: true },
       { key: 'priority', label: 'اولویت نوبت', hint: 'بزرگ‌تر زودتر نوبت می‌گیرد.', kind: 'number', fallback: 0, advanced: true },
-      { key: 'wallTag', label: 'از پشت این گروه حمله نکند', hint: 'مثلاً دیوارها: فقط وقتی حمله می‌کند که دیواری بین او و هدف نباشد (تیرانداز از پشت دیوار شلیک نمی‌کند).', kind: 'tag', fallback: '', advanced: true },
+      { key: 'wallTag', label: 'از پشت این گروه حمله نکند', hint: 'مثلاً دیوارها: فقط وقتی نشانه می‌گیرد که دیواری بین او و هدف نباشد، و اگر لحظه‌ی زدن دیواری جلوی نشانه آمده باشد، نمی‌زند. تیرها را خودشان باید با قانون به دیوار بخورند.', kind: 'tag', fallback: '', advanced: true },
+      { key: 'ifBlocked', label: 'اگر لحظه‌ی زدن دیوار جلویش بود', kind: 'choice', options: [{ value: 'cancel', label: 'نزند (پیش‌فرض)' }, { value: 'strike', label: 'بزند' }], fallback: 'cancel', advanced: true },
     ],
   },
   sentence: (b) => `به ${group(b.targetTag)} با نوبت حمله می‌کند: ${fa(b.telegraph)} ثانیه هشدار، ${fa(b.active)} ثانیه حمله، ${fa(b.cooldown)} ثانیه استراحت${b.wallTag ? `، و از پشت ${group(b.wallTag)} حمله نمی‌کند` : ''}`,
@@ -174,13 +181,27 @@ export const attack = behaviorBlock({
       const v = b[key];
       if (v !== undefined && !(Number.isFinite(v) && (key === 'priority' || v >= 0))) say(`"${object.id}": attack "${key}" must be a number${key === 'priority' ? '' : ' 0 or more'} (now ${JSON.stringify(v)}).`);
     }
+    if (b.ifBlocked !== undefined && b.ifBlocked !== 'cancel' && b.ifBlocked !== 'strike') say(`"${object.id}": attack "ifBlocked" must be "cancel" or "strike" (now ${JSON.stringify(b.ifBlocked)}).`);
     if (!(b.active > 0)) say(`"${object.id}": attack "active" must be above 0 seconds, or the strike never happens. Fix: e.g. "active": 0.25.`);
   },
   step: (game, e, b, frame) => {
     const { dt } = frame;
+    // Hidden, it does nothing (and anything it held was given back after the last step).
+    if (!e.visible) return;
     const st = stateOf(e);
-    // The target: kept while an attack is under way (the warning was about this one), else the nearest.
-    if (!['prepare', 'telegraph', 'active', 'recover'].includes(st.phase) || !st.target?.alive) st.target = game.nearest(e, b.targetTag) ?? null;
+    coordinator(game).known.add(e);
+    const usable = (o: Entity | null): o is Entity => Boolean(o?.alive && o.visible);
+    // The target is fixed from the slot on (engage to recover): the slot and the warning are about that one. If it goes
+    // (destroyed or hidden) the attack is cancelled, never moved to someone else mid-warning.
+    if (LOCKED.has(st.phase)) {
+      if (!usable(st.target)) {
+        release(game, e, st);
+        st.aim = null;
+        st.target = null;
+        if (game.encounters) game.encounters.attacks.cancelled++;
+        enter(game, e, st, 'approach', 0);
+      }
+    } else st.target = game.nearest(e, b.targetTag) ?? null;
     const target = st.target;
     if (!target) {
       release(game, e, st);
@@ -215,7 +236,12 @@ export const attack = behaviorBlock({
         }
         break;
       case 'prepare':
-        if (st.left <= 0 && target) {
+        if (st.left <= 0 && target && !clear()) {
+          // The line closed while it got ready: no aim, no warning; it gives the slot back and tries again later.
+          release(game, e, st);
+          if (game.encounters) game.encounters.attacks.cancelled++;
+          enter(game, e, st, 'approach', 0);
+        } else if (st.left <= 0 && target) {
           st.aim = center(target);
           st.telegraphStart = game.time;
           enter(game, e, st, 'telegraph', b.telegraph);
@@ -228,7 +254,13 @@ export const attack = behaviorBlock({
         }
         if (st.left <= 0) {
           game.encounters?.warned(game.time - st.telegraphStart);
-          enter(game, e, st, 'active', b.active);
+          // Striking: the line to the fixed aim (not to where the target is now) must still be clear, unless "strike".
+          if (b.wallTag && b.ifBlocked !== 'strike' && st.aim && game.blocksView(center(e), st.aim, b.wallTag, e)) {
+            release(game, e, st);
+            st.aim = null;
+            if (game.encounters) game.encounters.attacks.cancelled++;
+            enter(game, e, st, 'cooldown', b.cooldown);
+          } else enter(game, e, st, 'active', b.active);
         }
         break;
       case 'active':
@@ -269,13 +301,23 @@ export const attack = behaviorBlock({
   afterSteps: (game, dt) => {
     const c = coordinators.get(game);
     if (!c) return;
-    // Slots of those gone (destroyed, hidden, or no longer attacking) are free again.
-    for (const e of c.holders) {
+    // Those that left (destroyed, hidden, or their attack switched off by a state): slot free, attack forgotten, so
+    // one shown again or switched back on starts afresh rather than mid-warning.
+    for (const e of c.known) {
+      const has = e.def.behaviors.some((x) => x.type === 'attack');
+      if (e.alive && e.visible && has) continue;
       const st = states.get(e);
-      if (!e.alive || !e.visible || !st?.holding) {
-        c.holders.delete(e);
-        if (st) st.holding = null;
+      if (st) {
+        if (LOCKED.has(st.phase) && game.encounters) game.encounters.attacks.cancelled++;
+        Object.assign(st, { phase: 'approach', left: 0, target: null, aim: null, waitingSince: null, holding: null });
+        e.values.set('attacking', 0);
+        e.values.set('warning', 0);
       }
+      c.holders.delete(e);
+      c.known.delete(e);
+    }
+    for (const e of c.holders) {
+      if (!states.get(e)?.holding) c.holders.delete(e);
     }
     const used = new Map<Entity, Map<string, number>>();
     const count = (target: Entity, kind: string) => used.get(target)?.get(kind) ?? 0;

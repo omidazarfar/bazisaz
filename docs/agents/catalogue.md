@@ -2995,7 +2995,7 @@ Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavio
 ### attack
 <a id="behavior-attack"></a>
 
-**Attacks the nearest object of `targetTag` in turns, with a warning first.** Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and starts its warning, only when no object of that group lies on the straight line to the target (so a shooter does not fire through walls). A telegraph under 0.25 s is hard for a person to react to.
+**Attacks the nearest object of `targetTag` in turns, with a warning first.** Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` "cancel", default) or strikes anyway ("strike"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag does not stop projectiles or a lunge: give those their own wall rules or a solid body. A telegraph under 0.25 s is hard for a person to react to.
 
 In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
 
@@ -3014,6 +3014,7 @@ In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
 | `warnColor` | `string` |  | Is a colour, "#rrggbb". When absent: `"#ff3b30"`. | رنگ چشمک هشدار |
 | `priority` | `number` |  | When absent: `0`. | اولویت نوبت |
 | `wallTag` | `string` |  | Is the name of a group (tag). When absent: `""`. | از پشت این گروه حمله نکند |
+| `ifBlocked` | `'cancel' \| 'strike'` |  | One of: `cancel`, `strike`. When absent: `"cancel"`. | اگر لحظه‌ی زدن دیوار جلویش بود |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
