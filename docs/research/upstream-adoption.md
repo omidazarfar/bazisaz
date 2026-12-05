@@ -86,6 +86,11 @@ tests), **Prototype** (measure first), **Later** (scheduled), **Rejected** (with
 - **Compatibility.** Opt-in. The five position-hash fixtures still match 44670fb.
 - **Limits.** The line is between centres; a wide enemy peeking around a corner is still blocked. Bullets themselves
   still need their own wall rules.
+- **Hardening (2026-12-05, final review).** The first version only gated the start (the reviewer's finding). Now the
+  line is checked when asking for a slot, at prepare, at aim lock (attacker centre → target centre) and at the strike
+  (attacker centre → the locked aim point); `ifBlocked: "cancel"` (default) frees the slot and counts `cancelled`,
+  `"strike"` strikes anyway. The aim does not follow the target during the warning. As in Godot/Box2D a ray query is
+  a query at a moment, not a guarantee about what the strike's own projectile later hits.
 
 ### 2.2 Crowd grid that copes with a boss among a swarm
 
@@ -115,6 +120,12 @@ tests), **Prototype** (measure first), **Later** (scheduled), **Rejected** (with
 - Godot's `avoidance_priority` and Detour's agent priority match B3's `priority`.
 - Phaser `Group.maxSize`/`isFull` and Defold `factory.max_count` ("buffer is full" warning) match B1's `maxAlive` with
   a "full" refusal reported to the lab.
+- **Correction from the final review (2026-12-05).** Phaser's `Group.create` and Defold's factory count an object
+  the moment it is made. B's spawner did not: its spawns joined the scene only at the end of the behaviour step, so
+  two spawns in one frame could exceed `maxAlive` or overlap. Now pending spawns are reserved (`Game.spawnWorld`),
+  matching the upstream semantics (ideas only; nothing copied).
+- Per-system timings (backlog 6) partly exist already: `Game.profile` + `lap()` report per-system milliseconds to
+  the lab (`debug.profile`). Missing: a separate lap for path finding, which B2 needs first.
 
 ## 3. Per-project findings (detail)
 

@@ -8,12 +8,21 @@ Every item needs: a defined problem, a baseline measurement, a bounded design, t
 backward compatibility (position hashes of old games), agent-facing integration (schema, catalogue, editor, docs,
 lab), documented limits and a review checkpoint. Do not resume audio A3 (owner pause).
 
-## Done in increment B (awaiting owner review)
+## Status of adopted items
 
-| Item | Reference | Evidence |
-|---|---|---|
-| Attack line of sight `attack.wallTag` | Godot RayCast2D, Box2D ray cast, Nez Linecast | encounter.smoke: 3 checks |
-| Crowd grid keeps outsize members aside | Nez SpatialHash | boss scenario: 2× step time → ≈ no change; encounter.smoke 1 check |
+Status words (owner instruction 2026-12-05): **proposed** (in this backlog), **implemented** (on a branch, tested),
+**merged** (on main), **human-validated** (the owner played it and judged it). Nothing is human-validated by an agent.
+
+| Item | Reference | Status | Evidence |
+|---|---|---|---|
+| Attack line of sight `attack.wallTag` (+ `ifBlocked`, checked at slot, prepare, aim lock and strike) | Godot RayCast2D, Box2D ray cast, Nez Linecast | implemented (PR #5), not merged | encounter.smoke 3 checks; encounter-lifecycle.smoke 5 checks |
+| Crowd grid keeps outsize members aside | Nez SpatialHash | implemented (PR #5), not merged | boss scenario 2× step time → ≈ no change; encounter.smoke 1 check |
+| Same-frame spawn reservation (pending spawns count for caps and spacing) | Phaser `Group.maxSize` / Defold factory limits (ideas) | implemented (PR #5), not merged | encounter-lifecycle.smoke 10 checks; 8 failed before the fix |
+| Tag index for wall/group queries (`Game.tagged`) | Bevy queries, Phaser groups | implemented (PR #5), not merged | perf table in the B report |
+| Per-system step timings | Bevy diagnostics | partly exists (`Game.profile`/`lap`, lab `debug.profile`); no `path` lap | backlog 6 |
+
+The owner played BLINKSTRIKE A/B/C (waves 3/3/5, prefers C, no ratings): that is a judgement of the builds, not a
+validation of any single item above.
 
 ## Ordered backlog
 
@@ -21,7 +30,7 @@ Priority: P0 blocks a planned milestone or fixes a defect; P1 clear value with e
 
 | Order | Capability | Class | Milestone | Depends on | Acceptance |
 |---|---|---|---|---|---|
-| 1 | Clearance-aware path finding for big enemies (gaps per half-size) | Later, P1 | B-follow-up ("B2") or E | — | 210 px enemy finds a 260 px gap; refuses 140 px with a lab reason; old hashes unchanged; ≤ 10 % more path time |
+| 1 | Clearance-aware path finding for big enemies (gaps per half-size) — **next increment, owner decision 2026-12-05**; plan [`b2-navigation-plan.md`](../milestones/b2-navigation-plan.md) | Proposed, P0 | B2 (after B merges, before C) | `path` profile lap | 210 px enemy passes a 260 px gap at every offset (today 1/7); refuses 140 px with a lab reason; old hashes unchanged; legacy chasers +0 %; fit-chasers ≤ 0.5 ms/frame for 100 in a 2000×1400 maze (replaces "≤ 10 % more path time", not measurable today) |
 | 2 | Declarative `sequence` (timeline of actions with delays) | Later, P1 | C (tutorial steps) and D (boss patterns) | — | a 5-step pattern in one block; exact timings in the lab; editor shows it as one sentence |
 | 3 | VFX primitives with curves over life: slash arc, afterimage, impact ring, energy streak | Later, P0 for D | D | — | each with `@example` + intent search; ≤ 0.3 ms / 100 live particles headless; owner rating in a comparison build |
 | 4 | Swept box cast (`castBox`) for lunges, dashes, fast bullets, swept glide | Later, P1 | E | — | a lunge never ends in a wall; a 2 000 px/s bullet never tunnels a 20 px wall |

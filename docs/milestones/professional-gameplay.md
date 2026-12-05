@@ -110,6 +110,15 @@ yet reproduced.
 
 (newest first)
 
+### B — final review and hardening (2026-12-05)
+
+Owner played A/B/C (waves 3/3/5, prefers C, no ratings; not causal proof) and decided: fix B, merge after review,
+then B2 clearance-aware navigation, then C; audio A3 deferred. Fixed on PR #5: same-frame spawn reservation with
+hard (`maxAlive`, `clearOf`) vs soft limits; the `wallTag` contract (aim lock and strike checks, `ifBlocked`); slot
+leaks for hidden/switched-off attackers and hidden/destroyed targets; crowd resolution budget; repeatable
+`set_encounter`. New `scripts/encounter-lifecycle.smoke.mjs` (36 checks). Report: `encounters-b-report.md` §14;
+B2 plan: [`b2-navigation-plan.md`](b2-navigation-plan.md). Not merged.
+
 ### B — encounters: spawning, spacing, attack turns, telegraphs (2026-12-05)
 
 Full report: [`encounters-b-report.md`](encounters-b-report.md) (baseline, audit, Recast/Detour study, design,

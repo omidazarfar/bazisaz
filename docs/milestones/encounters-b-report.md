@@ -199,8 +199,7 @@ differences are within single-run noise; fairness and fun need the owner's play.
 1. Path finding for big enemies through narrow gaps (section 8): a clearance grid or flow field, as its own increment.
 2. Audio remains 3/10 against a target of 5 (deferred by the owner; not touched here).
 3. Fun is unmeasured: the comparison builds need the owner's play on a phone (checklist in QUESTIONS-FOR-OWNER.md).
-4. Spawns from a spawner in the same frame do not see each other (they are added after the step); rare with
-   realistic intervals.
+4. ~~Spawns from a spawner in the same frame do not see each other~~ — fixed in the final review (§14.1).
 5. `attack` moves only with a `chase`; it does not path-find by itself.
 6. Device performance not measured (headless only).
 7. Recommendation: make `space` the default of new chasing enemies in the editor and recipes (not of old games),
@@ -241,3 +240,109 @@ Local, this container (headless Chromium):
 - A real B regression was caught by CI (agent.smoke): the editor flagged the optional spawn-rule groups
   `awayFrom`/`clearOf` as missing. Fixed (`src/editor/issues.ts`), agent.smoke 16/16 and editor's "nothing to point
   out" check pass.
+
+## 14. Final review and hardening (2026-12-05)
+
+Owner evaluation (recorded, unchanged): A baseline wave 3, B minimal wave 3, C redesigned wave 5; the owner prefers
+C; no numerical ratings were given (none are inferred); not causal proof. Owner decisions: fix B, merge after review;
+then B2 clearance-aware navigation; then C. Audio A3 deferred. The published A/B/C builds are untouched.
+
+New test file `scripts/encounter-lifecycle.smoke.mjs` (36 checks, in `npm test` and CI). "Failed before" logs, run on
+the pre-hardening engine 960d010: `evidence/b-hardening-spawn-before-fix.log` (8 failures),
+`evidence/b-hardening-attack-before-fix.log` (7 regression failures + 1 tally field missing).
+
+### 14.1 Same-frame spawning (P0)
+
+- **Root cause.** A spawner's spawns are collected in the step's `spawned` list and join the scene after every
+  behaviour has run (`insertAbove`). `maxAlive`, `apart`, `maxNearby` and `clearOf` looked only at the scene, so a
+  second spawner — or two prefabs of one spawner — in the same frame neither counted nor avoided them. The `spawn`
+  action inserted immediately, so rules were less exposed (BLINKSTRIKE uses only the action: unchanged).
+- **Fix: reservation.** `Game.spawnWorld()` answers "who is there" as the live members of a group (tag index,
+  alive and visible) plus this step's pending spawns. Both the action and the spawner use it. A place is reserved the
+  moment a spawn is decided; a refused spawn reserves nothing.
+- **Hard vs soft.** Hard limits, never bypassed: `maxAlive` (counting `countTags` groups, else the prefab's own
+  groups/id) and `clearOf` (never overlapped). Soft rules: `awayFrom`/`minDistance`, `apart`, `maxNearby`.
+  `ifNoRoom: "anyway"` relaxes only soft rules: among the tries that keep the hard limits it picks the first with the
+  fewest soft failures; if every try is inside `clearOf`, nothing spawns ("blocked").
+- **Destroy and spawn in one frame.** A destroyed object is gone from the index at once: a spawn later in the same
+  frame may use its place and its `maxAlive` slot. Hidden objects do not count.
+- **Checks (10):** same-frame cap; `apart` across mixed sizes; `maxNearby`; per-group `countTags`; "anyway" keeps
+  `maxAlive`; "anyway" never inside `clearOf`; failed spawn reserves nothing; destroy then refill; scene restart;
+  plain spawners unchanged.
+
+### 14.2 `wallTag` contract (P0)
+
+- One target is locked from `engage` to `recover`; the aim point is fixed when the warning starts and does **not**
+  follow the target.
+- The line is checked: before asking for a slot, at `prepare`, at aim lock (attacker centre → target centre) and at
+  the strike (attacker centre → the locked aim point). Walls made, destroyed, shown or hidden mid-attack are seen at
+  the next of these checks; a moving attacker is checked from where it is.
+- Blocked at aim lock: slot freed, back to approach. Blocked at the strike: `ifBlocked: "cancel"` (default) frees
+  the slot, counts `cancelled`, goes to cooldown; `"strike"` strikes anyway.
+- Target destroyed or hidden during a locked phase: the attack is cancelled (`cancelled`), never redirected.
+- **Not claimed:** `wallTag` does not stop a projectile or a lunge once the strike happens; bullets need their own
+  wall rules. The test is a centre line, not the attacker's full box.
+- Checks: wall during telegraph cancels; `ifBlocked: "strike"` strikes; without `wallTag` walls are ignored; wall
+  during prepare; aim fixed while the target moves.
+
+### 14.3 Attack lifecycle and slots (P0)
+
+| Case | Before | After |
+|---|---|---|
+| Attacker hidden while holding a slot | kept the slot; 2 attacked with 1 slot; resumed mid-warning | step skipped; slot freed; resets to approach |
+| Attack behaviour switched off (state `onlyIn`) | slot leaked forever (`attacking` stuck at 1) | reset and freed at end of step |
+| Attacker destroyed | freed (WeakMap) | freed, counted `cancelled` if mid-attack |
+| Target hidden | still struck | cancelled |
+| Target destroyed mid-warning | redirected to another target | cancelled |
+| Unreachable target, multiple targets, kinds + total, priority/starvation, zero-length phases, 15 fps, scene restart/transition/game restart | already correct | tested (no change) |
+
+### 14.4 Crowd separation (P1)
+
+| Case | Result |
+|---|---|
+| Pile of 20 on one spot | burst at 7 480 px/s → resolution now moves a member at most max(8 px, 20 % of its size) a step: ~1 450 px/s, open by frame 18 |
+| Knockback every 1.5 s | 0 overlap |
+| Fast chasers (600 px/s) | 0 overlap |
+| Half the crowd without `space` | overlap by design (not crowd members) |
+| Four bosses | overlap only during the first 30 frames (initial placement), then 0 |
+| Narrow passage | existing obstacles check; queues at chokepoints (B2) |
+| Spawn fallback ("anyway") | soft overlap only, resolved within frames; never in `clearOf` |
+
+BLINKSTRIKE C bot (wave 7, seed 3), hardened vs as reviewed: overlapping mean 0.01 vs 0.01, share of steps with any
+overlap 0.28–0.39 vs 0.29–0.45. Not a material experience change → no new build.
+
+### 14.5 Authoring (P1)
+
+`set_encounter` (MCP) and `game.mjs encounter` (CLI): write only real changes and report each as `old → new`;
+merge, not replace, the scene's `attackSlots` (its own kinds such as "boss" stay); touch chase/attack only when they
+target the player's group; custom behaviours are edited once ("shared by every scene"); a second identical call
+changes nothing and says so; unknown profiles are refused. 6 checks.
+
+### 14.6 Performance (headless Chromium, same container, relative; `scripts/benchmarks/encounter-ab.mjs`)
+
+| Scenario | 960d010 (ms/step) | hardened (ms/step) |
+|---|---|---|
+| 100 chasers | 0.78 | 0.87 |
+| 300 chasers | 2.77 | 2.95 |
+| 100 + 4 bosses | 0.81 | 0.82–0.99 |
+| 8 spawners | 0.67 | 0.65 |
+| Spawn churn | 0.58 | 0.61 |
+| 60 attackers, 2 slots | 0.37–0.45 | 0.46 |
+
+Alternating-order reruns vary ±15 %; no material regression. Data: `evidence/b-hardening-perf.json`. No device claims.
+
+### 14.7 Compatibility
+
+All new behaviour applies only to games using B's opt-in fields. The five BEFORE_B position-hash fixtures are
+identical; BLINKSTRIKE A/B/C pass `game.mjs check` with no problems.
+
+### 14.8 Limits left
+
+Centre-line sight; bullets are not wall-aware by `wallTag`; big enemies and narrow gaps (B2); crowds queue at
+chokepoints; device performance and fun unmeasured.
+
+## 15. Next: B2 clearance-aware navigation
+
+Plan: [`b2-navigation-plan.md`](b2-navigation-plan.md) (proposed, not built). Baseline: a 210 px chaser passes a 260 px
+gap at 1 of 7 offsets today. The briefed scenarios fit the runtime; "≤ 10 % more path time" does not (path time has
+no lap of its own; a fine grid costs 17× more per search) and is replaced by explicit budgets.

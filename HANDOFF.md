@@ -1023,6 +1023,12 @@ look:
     redesigned}` in bazisaz-playtests. Old games move identically (position hashes vs 44670fb). Also in B, from
     the upstream study: `attack.wallTag` (line of sight) and a crowd grid that copes with bosses
     (`docs/research/upstream-adoption.md`, backlog `docs/roadmap/capability-adoption.md`).
+  - **B final review and hardening (2026-12-05) is done, NOT merged** (engine PR #5): same-frame spawn reservation
+    (`Game.spawnWorld`; hard limits `maxAlive`/`clearOf` never bypassed, "anyway" relaxes soft rules only),
+    `attack.wallTag` checked at aim lock and strike with `ifBlocked`, slot leaks fixed, crowd resolution budget,
+    repeatable `set_encounter`; `scripts/encounter-lifecycle.smoke.mjs` (36 checks). Owner played A/B/C: waves
+    3/3/5, prefers C, no ratings. Report `encounters-b-report.md` §14. B2 plan (not built):
+    `docs/milestones/b2-navigation-plan.md`.
   - Increments C–F are not started.
 - **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
   PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
@@ -1209,12 +1215,11 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - Increment B review: the owner plays `blinkstrike-encounters-{baseline,minimal,redesigned}` (after the playtests
-    PR is merged) and fills the checklist in `QUESTIONS-FOR-OWNER.md`; then decides on both B PRs. Do not merge
-    without the owner's explicit approval.
-  - Candidates after B (owner chooses): path finding with clearance / flow field for big enemies in narrow gaps
-    (report section 8), C onboarding, back to audio (3/10 vs 5). The ordered upstream-adoption backlog is
-    `docs/roadmap/capability-adoption.md`; read `docs/research/upstream-adoption.md` before designing any of it.
+  - Engine PR #5 (B + hardening) waits for owner/reviewer review. Do not merge without explicit approval.
+  - Then (owner decision 2026-12-05): B2 clearance-aware navigation per `docs/milestones/b2-navigation-plan.md`
+    (bounded; add a `path` profile lap first), then C onboarding. Audio A3 stays deferred. The ordered
+    upstream-adoption backlog is `docs/roadmap/capability-adoption.md`; read `docs/research/upstream-adoption.md`
+    before designing any of it.
   - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
     `docs/milestones/professional-gameplay.md` §3.
 - Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
@@ -1376,6 +1381,20 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-05 (night) — Claude Code — Milestone 2, B final review and hardening
+- Asked: fix B before merge (same-frame spawn, `wallTag` contract, slot lifecycle; crowd and authoring edges),
+  perf before/after, B2 plan without building it, docs; continue on engine PR #5; do not merge.
+- Changed: `src/runtime/encounter.ts` (placeSpawn hard/soft, resolve budget, `cancelled` tally), `Game.ts`
+  (`spawnWorld`, pending spawns), `blocks/actions/spawn.ts`, `blocks/behaviors/spawner.ts`, `blocks/behaviors/attack.ts`
+  (`ifBlocked`, locked target, lifecycle cleanup), `editor/encounterProfiles.ts`, `format/types.ts`,
+  `blocks/spawnRules.ts`, `server/mcp.mjs`, AGENTS-GAMES.md, GUIDE-fa.md, catalogue; new
+  `scripts/encounter-lifecycle.smoke.mjs` (npm test + CI), `scripts/benchmarks/{encounter-ab,b2-gap-probe,b2-bfs-cost}.mjs`,
+  evidence logs; docs PROJECT-STATE.md, encounters-b-report.md §14–15, b2-navigation-plan.md, roadmap statuses,
+  upstream-adoption.md.
+- Tests: encounter-lifecycle 36/36 (8 spawn + 7 attack checks failed on the old engine: evidence logs). Final local
+  and CI results with exact SHAs: PR #5 body and REPORT-FOR-CODEX-M2B.md.
+- Left: owner review/merge decision; B2 not started; published A/B/C builds untouched.
 
 ### 2026-12-05 (evening) — Claude Code — Milestone 2, increment B (encounters)
 - Asked: the "Professional Encounter System" brief (B1 spawning rules, B2 size-aware separation, B3 attack
