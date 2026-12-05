@@ -53,7 +53,7 @@ export function findIssues(project: GameProject): Issue[] {
         return info.fields.filter((f) => f.kind === 'tag' && (!f.showIf || f.showIf(value))).map((f) => ({ type: b.type, behavior: info.title, label: f.label, key: f.key, tag: String(value[f.key] ?? f.fallback ?? '') }));
       });
     // Groups that may well be left empty: nothing solid, no walls to go around.
-    const optional = new Set(['solidTag', 'avoidTag', 'roomTag', 'bumpTag', 'passTag', 'shadowTag', 'dashTag', 'poundTag', 'climbTag', 'rollTag', 'wallTag', 'takedownTag', 'hideTag', 'noiseTag']);
+    const optional = new Set(['solidTag', 'avoidTag', 'roomTag', 'bumpTag', 'passTag', 'shadowTag', 'dashTag', 'poundTag', 'climbTag', 'rollTag', 'wallTag', 'takedownTag', 'hideTag', 'noiseTag', 'awayFrom', 'clearOf']);
     // Encounters (milestone 2, B): crowds that will overlap, warnings too short to react to, waiting too close.
     for (const o of all) {
       for (const b of o.behaviors) {
