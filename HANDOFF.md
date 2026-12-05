@@ -1376,7 +1376,12 @@ say so in the log.
   variant); `server/sounds.mjs`, MCP `set_audio_style`, `audio_probe`; CLI `audio-profile`;
   `scripts/audio-library/` (build, audition, audit, README); `src/audition/`; `AUDIO-CREDITS.md`; docs (AGENTS-GAMES,
   start-here, GUIDE-fa, milestone doc A2 section, catalogue).
-- **Tests:** audio.smoke 63/63 (signal level), mcp.smoke with the 2 new tools; full `npm test` and CI: see the PR.
+- **Tests:** audio.smoke 63/63 (signal level), mcp.smoke 84/84. CI green at `7697cef` (Actions run 47517740128, all
+  suites). Locally, the known timing flakes failed (smoke "floating words", "day and night"; art "entrances: a pop
+  waits"; editor "applied particles survive reopening"). The art one fails the same way on `349b710`, before A2.
+- **Renamed:** the MCP tool is `set_audio_style` (the hard-limit test forbids "file" in a tool name: pro*file*).
+- **Publication:** draft https://github.com/omidazarfar/bazisaz-playtests/pull/4 (`audio-audition/`,
+  `blinkstrike-audio-designed/`; the re-export at `7697cef` gave byte-identical HTML and ZIP).
 - **Unverified:** how anything sounds (nobody listened); phones. Editor bundle 4.9 → 9.4 MB (library inlined).
 ### 2026-12-05 — Claude (milestone 2, investigation + increment A: audio)
 - **Asked:** milestone 2 "Professional gameplay experience" from the BLINKSTRIKE evidence (audio 0/10 in every
