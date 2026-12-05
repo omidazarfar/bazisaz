@@ -67,7 +67,7 @@ export function soundsText(search) {
 
 /** The audio profiles as text: what each is, its mix, and which sound answers which moment. */
 export function profilesText() {
-  return ['AUDIO PROFILES (set_audio_profile puts one on the game: mix, a sound for each moment, the rest of the set stored for rules, music suggested):',
+  return ['AUDIO PROFILES (set_audio_style puts one on the game: mix, a sound for each moment, the rest of the set stored for rules, music suggested):',
     ...PROFILES.map((p) => `${p.id} — ${p.name}: ${p.about} Moments: ${Object.entries(p.sounds).map(([k, v]) => `${k}=${v}`).join(', ')}. Also: ${Object.entries(p.roles).map(([k, v]) => `${k}=${v}`).join(', ')}. Music: ${Object.entries(p.music).map(([k, v]) => `${k}=${v}`).join(', ')}.`),
   ].join('\n');
 }

@@ -96,7 +96,7 @@ export interface AudioMix {
   vary?: number;
   /** Seconds one music crossfades into the next (default 0.8). */
   crossfade?: number;
-  /** The audio profile the sounds came from (set_audio_profile), for people reading the game: "retro-arcade". */
+  /** The audio profile the sounds came from (set_audio_style), for people reading the game: "retro-arcade". */
   profile?: string;
   /**
    * The sound for each of the game's moments, answered by the engine (dash, jump, a button, an achievement) and by

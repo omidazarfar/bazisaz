@@ -220,7 +220,7 @@ CC0 recorded effects with variants and looping music, by role (dash, slash, hit,
 damage, collect, powerup, milestone, wave, boss, victory, defeat, select, confirm, cancel, transition, achievement;
 music for menu, calm, energetic, intense, boss). `use_sound` / `game.mjs sound` stores one.
 
-- **Start with a profile.** `set_audio_profile` (CLI: `game.mjs audio-profile <file> <profile>`) puts a coherent set
+- **Start with a profile.** `set_audio_style` (CLI: `game.mjs audio-profile <file> <profile>`) puts a coherent set
   on the game in one step: `retro-arcade` (8-bit), `neon-arcade` (electronic, sci-fi) or `minimal-electronic` (the
   engine's own sounds, no files). It sets the mix, a sound for each moment in `meta.audio.sounds` (dash, attack, hit,
   damage, collect, interact, destroy, death, victory, button, achievement: the engine's moments and the `feedback`

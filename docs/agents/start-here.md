@@ -62,7 +62,7 @@ editor (Persian) and exports it to Android or the web. The games themselves are 
   music"). New games have `meta.audio`: a real mix (music under the effects, varied repeats, no pile-ups, ducking).
   Give the key moments their own sound, a rising `pitch` for combos, `channel: "ui"` for buttons, and let the music
   follow the action with `musicIntensity` (calm on the title, rising with the waves, full at a boss). For recorded
-  sound, start with `set_audio_profile` (retro-arcade, neon-arcade, minimal-electronic): a coherent CC0 set with a
+  sound, start with `set_audio_style` (retro-arcade, neon-arcade, minimal-electronic): a coherent CC0 set with a
   sound for each moment; `sounds` lists the curated library as `arcade:…`. `audio_probe` measures the rendered signal
   (loudness, peaks, clipping, pitch). Nobody can judge how it sounds from the lab or the probe: say so, and ask a
   person to listen.

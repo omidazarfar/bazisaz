@@ -1,5 +1,5 @@
 {
- "about": "Audio profiles (milestone 2, increment A2): a coherent set of sounds for a game's moments plus mix settings, applied in one step by set_audio_profile. 'sounds' answer the engine's own moments and the feedback action (meta.audio.sounds); 'roles' are the other sounds of the set, stored too, for a game's rules (a wave cleared, a boss appearing); 'music' suggests a piece per situation. Any of them can be overridden. Nobody has rated these by listening yet.",
+ "about": "Audio profiles (milestone 2, increment A2): a coherent set of sounds for a game's moments plus mix settings, applied in one step by set_audio_style. 'sounds' answer the engine's own moments and the feedback action (meta.audio.sounds); 'roles' are the other sounds of the set, stored too, for a game's rules (a wave cleared, a boss appearing); 'music' suggests a piece per situation. Any of them can be overridden. Nobody has rated these by listening yet.",
  "profiles": [
   {
    "id": "retro-arcade",

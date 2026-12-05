@@ -152,7 +152,7 @@ What changed (details and numbers: `docs/milestones/professional-gameplay.md`, s
    `src/format/audio-library.json`, rebuild `scripts/audio-library/build.mjs`, credits `AUDIO-CREDITS.md`.
    Sound assets gained `variants`, `volume`, `loop`.
 4. **Profiles** retro-arcade / neon-arcade / minimal-electronic: `meta.audio.profile` and `meta.audio.sounds`
-   (one sound per moment, played by engine moments and `feedback`). MCP `set_audio_profile`, CLI `audio-profile`.
+   (one sound per moment, played by engine moments and `feedback`). MCP `set_audio_style`, CLI `audio-profile`.
 5. **Audition page** (`scripts/audio-library/audition.mjs`) and **`blinkstrike-audio-designed`** in
    bazisaz-playtests: neon-arcade plus redesigned sound actions; `check-audio-only.mjs` proves nothing but audio
    differs from `blinkstrike-engine-a`.

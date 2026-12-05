@@ -1008,7 +1008,7 @@ look:
     - `renderOffline` + `audio_probe` (MCP): measure loudness, peaks, clipping, pitch of what the engine outputs;
     - curated CC0 library (40 effects, 59 files, 5 music loops; Juhani Junkala + Kenney via OpenGameArt; sha256,
       `AUDIO-CREDITS.md`, rebuild `scripts/audio-library/build.mjs`), sound `variants`/`volume`/`loop`;
-    - profiles retro-arcade / neon-arcade / minimal-electronic, `meta.audio.sounds`, `set_audio_profile`;
+    - profiles retro-arcade / neon-arcade / minimal-electronic, `meta.audio.sounds`, `set_audio_style`;
     - audition page and `blinkstrike-audio-designed` in bazisaz-playtests (audio only changed, proven by script).
   - **Nothing has been listened to by a person.** No agent can hear; only signal measurements.
   - Increments B–F are not started.
@@ -1373,7 +1373,7 @@ say so in the log.
   `types.ts`/`validate.ts` (sound `variants`/`volume`/`loop`, `meta.audio.profile`/`sounds`, `AUDIO_EVENTS`);
   `Game.ts` (`momentSound`, mapped moment sounds in `feedback`); `src/editor/packs/arcade.ts` + `arcade-audio/`;
   `src/editor/audioProbe.ts`; `agentApi` (`audioProfile`, `audioProbe`, `useSound arcade:`); provenance (every
-  variant); `server/sounds.mjs`, MCP `set_audio_profile`, `audio_probe`; CLI `audio-profile`;
+  variant); `server/sounds.mjs`, MCP `set_audio_style`, `audio_probe`; CLI `audio-profile`;
   `scripts/audio-library/` (build, audition, audit, README); `src/audition/`; `AUDIO-CREDITS.md`; docs (AGENTS-GAMES,
   start-here, GUIDE-fa, milestone doc A2 section, catalogue).
 - **Tests:** audio.smoke 63/63 (signal level), mcp.smoke with the 2 new tools; full `npm test` and CI: see the PR.

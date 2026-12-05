@@ -157,7 +157,7 @@ automated downloads (403), so the OpenGameArt mirrors of the same CC0 packs were
 
 **§6 Profiles** (`src/format/audio-profiles.json`): retro-arcade, neon-arcade, minimal-electronic (engine sounds, no
 files). A profile sets `meta.audio` (mix + `profile` + `sounds`: one sound per moment, played by the engine's moments
-and the `feedback` action) and stores the role sounds; overrides per moment or role. `set_audio_profile` (MCP),
+and the `feedback` action) and stores the role sounds; overrides per moment or role. `set_audio_style` (MCP),
 `game.mjs audio-profile` (CLI).
 
 **§7 Discovery and audition.** `sounds` lists the library (`arcade:` ids with role, family, length, variants,
@@ -171,7 +171,7 @@ old engine sounds), volume sliders and ducking.
 
 **Tests.** `audio.smoke` 63 checks (signal-level: gain, legacy equivalence, non-silence, pitch, clipping, voices,
 loop seam, crossfade, stop fade, intensity, ducking and recovery, library licences and hashes, provenance, profiles);
-`mcp.smoke` +4 (library search, `use_sound arcade:`, `set_audio_profile`, `audio_probe`).
+`mcp.smoke` +4 (library search, `use_sound arcade:`, `set_audio_style`, `audio_probe`).
 
 Not done or not verified:
 - **No listening.** Nothing here was heard by anyone; no agent can hear. The choice of sounds is from their names,

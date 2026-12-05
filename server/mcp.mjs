@@ -698,7 +698,7 @@ tool('use_sound', 'Stores a recorded sound from sounds in the open game: one of 
     return result;
   });
 
-tool('set_audio_profile', 'Puts an audio profile on the open game in one step: its mix (levels, variation, crossfade), a sound for each of the game\'s moments (dash, attack, hit, damage, collect, destroy, death, victory, button, achievement: played by the engine and the feedback action), and the rest of its set (wave, boss, shot, explosion...) stored for the game\'s rules. `overrides` replaces any moment\'s or role\'s sound. Music is suggested per situation, stored only with `music`: true (music files are large). The profiles: retro-arcade, neon-arcade, minimal-electronic (see sounds "profile").',
+tool('set_audio_style', 'Puts an audio profile on the open game in one step: its mix (levels, variation, crossfade), a sound for each of the game\'s moments (dash, attack, hit, damage, collect, destroy, death, victory, button, achievement: played by the engine and the feedback action), and the rest of its set (wave, boss, shot, explosion...) stored for the game\'s rules. `overrides` replaces any moment\'s or role\'s sound. Music is suggested per situation, stored only with `music`: true (music files are large). The profiles: retro-arcade, neon-arcade, minimal-electronic (see sounds "profile").',
   { properties: { profile: { type: 'string' }, overrides: { type: 'object', description: 'Moment or role → sound: a built-in name, an arcade: id or one of the game\'s sound ids.' }, music: { type: 'boolean' } }, required: ['profile'] },
   async ({ profile, overrides, music }) => {
     let made;
