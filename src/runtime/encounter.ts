@@ -418,33 +418,46 @@ export const hasSpawnRules = (r: SpawnRules): boolean => SPAWN_RULE_KEYS.some((k
 export const DEFAULT_TRIES = 12;
 export const MAX_TRIES = 50;
 
-/** What placing needs from the game, kept small so it can be tested on its own. */
+/**
+ * What placing needs from the game, kept small so it can be tested on its own. Every list holds the objects that
+ * count now: alive and shown, **including those made earlier in this same frame and not yet in the scene's list**
+ * (a spawner's new objects join the scene at the end of the behavior step; before that they still count, so several
+ * spawners deciding in one frame see each other's results, as Phaser's Group and Defold's factory count an instance
+ * the moment it is created).
+ */
 export interface SpawnWorld {
-  /** Alive, shown objects. */
-  objects: () => Entity[];
+  /** The objects of a group. */
+  group: (tag: string) => Entity[];
+  /** The objects made from a prefab (or placed with that id). */
+  made: (id: string) => Entity[];
   log: EncounterLog | null;
 }
 
 /**
  * Finds a place for a new object of size `w`×`h` and groups `tags`, from places `next()` offers (top-left corners),
  * trying at most `tries` times. Returns the place, or null with the reason logged. Bounded: never more than
- * `tries` × objects comparisons, whatever the rules, so an impossible rule costs one bounded search and is skipped.
+ * `tries` × (objects of the groups involved) comparisons, so an impossible rule costs one bounded search and is skipped.
+ *
+ * Hard limits, never relaxed: `maxAlive` (how many), `clearOf` (never inside those objects). Soft placement rules,
+ * relaxed by `ifNoRoom: "anyway"` when no try passes them all: `awayFrom`+`minDistance`, `apart`, `maxNearby`. With
+ * "anyway" the object goes to the try that broke the fewest soft rules (the first such try), among tries that keep
+ * the hard limits; if every try broke a hard limit (or none could be offered), nothing is made.
  */
 export function placeSpawn(world: SpawnWorld, w: number, h: number, tags: string[], prefabId: string, rules: SpawnRules, next: () => { x: number; y: number } | null): { x: number; y: number } | null {
-  const objects = world.objects();
-  const kin = (o: Entity) => o.def.id === prefabId || o.def.tags.some((t) => tags.includes(t));
+  const union = (lists: Entity[][]): Entity[] => (lists.length === 1 ? lists[0] : [...new Set(lists.flat())]);
   if (rules.maxAlive !== undefined && rules.maxAlive >= 0) {
     const counted = rules.countTags?.length ? rules.countTags : tags;
-    const alive = objects.filter((o) => (counted.length ? o.def.tags.some((t) => counted.includes(t)) : o.def.id === prefabId)).length;
+    const alive = counted.length ? union(counted.map(world.group)).length : world.made(prefabId).length;
     if (alive >= rules.maxAlive) {
       world.log?.spawned(false, 0, 'full');
       return null;
     }
   }
   const tries = Math.max(1, Math.min(MAX_TRIES, Math.round(rules.tries ?? DEFAULT_TRIES)));
-  const away = rules.awayFrom && (rules.minDistance ?? 0) > 0 ? objects.filter((o) => o.def.tags.includes(rules.awayFrom!)) : [];
-  const own = (rules.apart ?? 0) > 0 || (rules.maxNearby ?? 0) > 0 ? objects.filter(kin) : [];
-  const walls = rules.clearOf ? objects.filter((o) => o.def.tags.includes(rules.clearOf!)) : [];
+  const away = rules.awayFrom && (rules.minDistance ?? 0) > 0 ? world.group(rules.awayFrom) : [];
+  // Its own kind: the same prefab, or anything sharing one of its groups.
+  const own = (rules.apart ?? 0) > 0 || (rules.maxNearby ?? 0) > 0 ? union([world.made(prefabId), ...tags.map(world.group)]) : [];
+  const walls = rules.clearOf ? world.group(rules.clearOf) : [];
   const tally: Partial<Record<SpawnRefusal, number>> = {};
   let best: { x: number; y: number } | null = null;
   let bestFails = Infinity;
@@ -457,15 +470,21 @@ export function placeSpawn(world: SpawnWorld, w: number, h: number, tags: string
       continue;
     }
     const box = { x: p.x, y: p.y, width: w, height: h };
+    if (walls.some((o) => boxGap(box, o) < 0)) {
+      // A hard limit: this try can never be used, "anyway" or not.
+      tally.blocked = (tally.blocked ?? 0) + 1;
+      continue;
+    }
     const fails: SpawnRefusal[] = [];
     if (away.some((o) => boxGap(box, o) < rules.minDistance!)) fails.push('near');
     if ((rules.apart ?? 0) > 0 && own.some((o) => boxGap(box, o) < rules.apart!)) fails.push('apart');
     if ((rules.maxNearby ?? 0) > 0) {
       const r = rules.nearbyRadius ?? 300;
       const [cx, cy] = [p.x + w / 2, p.y + h / 2];
-      if (own.filter((o) => Math.hypot(o.x + o.width / 2 - cx, o.y + o.height / 2 - cy) <= r).length >= rules.maxNearby!) fails.push('crowded');
+      let near = 0;
+      for (const o of own) if (Math.hypot(o.x + o.width / 2 - cx, o.y + o.height / 2 - cy) <= r) near++;
+      if (near >= rules.maxNearby!) fails.push('crowded');
     }
-    if (walls.some((o) => boxGap(box, o) < 0)) fails.push('blocked');
     if (!fails.length) {
       world.log?.spawned(true, tried);
       return p;

@@ -102,7 +102,7 @@ function spawnWithRules(game: Game, action: Action & { type: 'spawn' }, context:
     const made = game.entities.filter((e) => e.alive && e.spawned && e.def.id === prefab.id);
     for (const old of made.slice(0, Math.max(0, made.length - action.limit + 1))) old.alive = false;
   }
-  const world = { objects: () => game.entities.filter((e) => e.alive && e.visible), log: game.encounters };
+  const world = game.spawnWorld();
   const make = (p: { x: number; y: number }, above: Entity | null) => {
     const entity = game.createEntity(prefab, p.x, p.y);
     entity.spawned = true;

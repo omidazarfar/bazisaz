@@ -46,7 +46,7 @@ export const spawner = behaviorBlock({
       const from = e.def.fixed && !prefab.fixed ? game.inSpace(false, { x: e.x, y: e.y }) : { x: e.x, y: e.y };
       if (hasSpawnRules(b)) {
         // Milestone 2, B1: each try is another spot within the spread; nothing is made where none passes.
-        const world = { objects: () => game.entities.filter((o) => o.alive && o.visible), log: game.encounters };
+        const world = game.spawnWorld();
         const p = placeSpawn(world, prefab.width, prefab.height, prefab.tags, prefab.id, b, () => ({ x: from.x + (Math.random() * 2 - 1) * (b.spreadX + (b.scatter ?? 0)), y: from.y - prefab.height + (Math.random() * 2 - 1) * (b.spreadY + (b.scatter ?? 0)) }));
         if (p) {
           const made = game.createEntity(prefab, p.x, p.y);

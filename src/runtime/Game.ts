@@ -35,7 +35,7 @@ import type {
 } from '../format/types';
 import { ANIMATED_TILE_STYLES, EMPTY_TILE, isBuiltinMusic, MATERIALS, type AudioEvent } from '../format/types';
 import { bagSlots, drawBag, slotAt } from './bag';
-import { CrowdGrid, EncounterLog, resolveCrowd, type EncounterReading } from './encounter';
+import { CrowdGrid, EncounterLog, resolveCrowd, type EncounterReading, type SpawnWorld } from './encounter';
 import { advanceParticle, spawnParticle, type Particle } from './particleView';
 import { shadeOf } from './color';
 import { SkyView } from './sky';
@@ -2654,6 +2654,8 @@ export class Game {
     const tapsOnScreen = this.age > TAP_GRACE ? this.taps.filter((t) => !this.onControl(t)) : [];
     const screenTapped = this.age > TAP_GRACE && (tapsOnScreen.length > 0 || this.keyTap);
     const spawned: { entity: Entity; above: Entity }[] = [];
+    // Made this step, not yet in the list: still counted by spawning rules (B1), so spawners in one frame see each other.
+    this.pendingSpawns = spawned;
     // What the behaviors of one object share during its step (src/blocks/behaviors/); the same each object, reset for it.
     const frame: BehaviorStep = { dt, W, H, screenTapped, spawned, body: null, steered: false, attached: false };
     this.landings = [];
@@ -2825,6 +2827,7 @@ export class Game {
     this.separateBodies();
     // New objects draw just above the spawner that made them.
     for (const { entity, above } of spawned) this.insertAbove(entity, above);
+    this.pendingSpawns = [];
     if (this.profile) t = this.lap('bump separation', t);
     if (this.physics) this.stepPhysics(dt);
     if (this.profile) t = this.lap('real physics', t);
@@ -3021,6 +3024,35 @@ export class Game {
 
   /** The objects of each group, in the game's order; gathered when first asked for in a step, and again after the list changes. */
   private byTag = new Map<string, Entity[]>();
+
+  /** Objects a spawner made in the current step, joining the list at the end of the behavior step. */
+  private pendingSpawns: { entity: Entity }[] = [];
+  private spawnWorldCache: SpawnWorld | null = null;
+
+  /**
+   * What spawning rules count (B1): alive, shown objects of a group or a prefab, including those made earlier this
+   * frame that have not joined the list yet. A group is read through the group index, not the whole list.
+   */
+  spawnWorld(): SpawnWorld {
+    const live = (e: Entity) => e.alive && e.visible;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const game = this;
+    return (this.spawnWorldCache ??= {
+      group: (tag) => {
+        const list = this.tagged(tag).filter(live);
+        for (const { entity } of this.pendingSpawns) if (live(entity) && entity.def.tags.includes(tag)) list.push(entity);
+        return list;
+      },
+      made: (id) => {
+        const list = this.entities.filter((e) => live(e) && e.def.id === id);
+        for (const { entity } of this.pendingSpawns) if (live(entity) && entity.def.id === id) list.push(entity);
+        return list;
+      },
+      get log() {
+        return game.encounters;
+      },
+    } as SpawnWorld);
+  }
 
   /** The objects of a group (alive or not, seen or not: callers check), without looking through every object. */
   tagged(tag: string): Entity[] {
