@@ -1014,7 +1014,14 @@ look:
     - profiles retro-arcade / neon-arcade / minimal-electronic, `meta.audio.sounds`, `set_audio_style`;
     - audition page and `blinkstrike-audio-designed` in bazisaz-playtests (audio only changed, proven by script).
   - **Nothing has been listened to by a person.** No agent can hear; only signal measurements.
-  - Increments B–F are not started.
+  - A/A2 merged (engine PR #4, playtests PR #4); owner rated audio 3/10 (target 5), A3 deferred by the owner.
+  - **Increment B (encounters) is done and waiting at the owner's review checkpoint** (not merged): spawning rules on
+    `spawn`/`spawner` (+ places `inView`/`inScene`), chase `space`/`stopAt`, behavior `attack` + scene
+    `attackSlots` + trigger `attackPhase`, lab `encounter`, editor fields/warnings, `set_encounter` profiles,
+    recipe `enemy-crowd`, `scripts/encounter.smoke.mjs` (in `npm test` and CI). Report:
+    `docs/milestones/encounters-b-report.md`. Comparison builds `blinkstrike-encounters-{baseline,minimal,
+    redesigned}` in bazisaz-playtests. Old games move identically (position hashes vs 44670fb).
+  - Increments C–F are not started.
 - **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
   PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
   Done: A (PR #2 corrections), B (controller fields + authoring defaults + profiles, `set_controller`), C
@@ -1200,12 +1207,11 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - The owner opens the audio audition page and `blinkstrike-audio-designed` on the phone (links in the
-    bazisaz-playtests README), compares with `blinkstrike`, scores audio and says which profile fits best and which
-    sounds are wrong. Questions: `QUESTIONS-FOR-OWNER.md`.
-  - Then decide on PR #4 (engine A + A2) and the A2 publication PR in bazisaz-playtests.
-  - Then increment B (encounters): first measure BLINKSTRIKE crowding in the lab, then size-aware `chase.spread`,
-    spawn constraints (separation, distance from the player, density), concurrent caps, telegraph windows.
+  - Increment B review: the owner plays `blinkstrike-encounters-{baseline,minimal,redesigned}` (after the playtests
+    PR is merged) and fills the checklist in `QUESTIONS-FOR-OWNER.md`; then decides on both B PRs. Do not merge
+    without the owner's explicit approval.
+  - Candidates after B (owner chooses): path finding with clearance / flow field for big enemies in narrow gaps
+    (report section 8), C onboarding, back to audio (3/10 vs 5).
   - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
     `docs/milestones/professional-gameplay.md` §3.
 - Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
@@ -1367,6 +1373,20 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-05 (evening) — Claude Code — Milestone 2, increment B (encounters)
+- Asked: the "Professional Encounter System" brief (B1 spawning rules, B2 size-aware separation, B3 attack
+  coordination, B4 telegraph lifecycle, B5 authoring), with baseline first, no new dependency, no folder refactor,
+  old games unchanged, comparison builds, separate PRs, stop at the review checkpoint.
+- Changed: `src/runtime/encounter.ts` (new), `Game.ts` (afterSteps hooks, crowd resolution, encounter log, attackOf,
+  chaseAim `reached`), `src/blocks/behaviors/attack.ts`, `triggers/attackPhase.ts`, `spawnRules.ts` (new),
+  `chase.ts`, `spawn.ts`, `spawner.ts`, `format/types.ts`, `validate.ts`, `editor/issues.ts`, `state.ts`,
+  `Fields.tsx`, `sentences.ts`, `GamePanel.tsx`, `encounterProfiles.ts` (new), `agentApi.ts`, `server/mcp.mjs`
+  (`set_encounter`), `scripts/game.mjs` (`encounter`), `scripts/playtest.mjs` (observation `encounter`, entity
+  `attack`), benchmarks `encounter-{baseline,fixtures,scenarios}.mjs`, `scripts/encounter.smoke.mjs`, docs
+  (AGENTS-GAMES, start-here, playtest, recipes, catalogue, GUIDE-fa, milestone doc, report, PROJECT-STATE).
+- Tests: encounter.smoke 46/46, mcp.smoke 87/87, learning.smoke 31/31 locally; full `npm test`: see the report.
+- Not verified: device performance, fun (owner's play), live Pages URLs until the playtests PR is merged.
 
 ### 2026-12-05 (later) — Claude (milestone 2, increment A2: audio content, sound design, signal review)
 - **Asked:** A2 brief: review PR #4 (double gain, voices, signal verification, lifecycle), audit, a small curated

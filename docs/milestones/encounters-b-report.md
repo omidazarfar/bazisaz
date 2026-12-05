@@ -142,9 +142,46 @@ section 11. No navmesh dependency is needed for 2D mobile games.
 
 ## 9. BLINKSTRIKE comparison builds
 
-See section 9 of the playtests README (`bazisaz-playtests/blinkstrike-encounters/README.md`) and the table below.
+Three builds from the published audio-designed game (`bazisaz-playtests/blinkstrike-encounters/README.md`), audio and
+visuals proven identical by `compare-projects.mjs`:
 
-BLINKSTRIKE_TABLE
+- **A baseline**: the same project byte for byte, on the new engine.
+- **B minimal**: one `set_encounter fair` call (30 field changes): `space` 16 on every chasing enemy, portal spawns
+  apart 24 / scatter 60 / anyway. Contact still hurts at once.
+- **C redesigned**: B + `attack` on drifters (0.6 s warning, lunge 420) and brutes (0.8 s, lunge 320),
+  `attackSlots` melee 2, and the contact rule hurts only while a drifter or brute strikes (35 field changes).
+
+Same lab bot and seeds for each (game randomness unseeded; the bot does not dodge):
+
+| Run | Build | Lasted | Wave | Score | Crowd max | Overlapping pairs (mean/step) | Worst overlap | Pressing (mean / max) | Attacks (started, most at once, shortest warning) |
+|---|---|---|---|---|---|---|---|---|---|
+| aimed-s1 | A baseline | 59.5 s | 5 | 1990 | 4 | 0.01 | 0.55 | 0.04 / 2 | — |
+| aimed-s1 | B minimal | 61 s | 5 | 2590 | 4 | 0 | 0.4 | 0.03 / 2 | — |
+| aimed-s1 | C redesigned | 48 s | 4 | 1365 | 4 | 0 | 0 | 0.03 / 1 | 33, 1, None s |
+| aimed-s2 | A baseline | 61 s | 5 | 2725 | 5 | 0.01 | 0.74 | 0.03 / 3 | — |
+| aimed-s2 | B minimal | 53 s | 4 | 1770 | 5 | 0 | 0.03 | 0.05 / 1 | — |
+| aimed-s2 | C redesigned | 59 s | 5 | 2220 | 6 | 0 | 0.48 | 0.05 / 2 | 36, 1, 0.6 s |
+| slow-s1 | A baseline | 37.5 s | 3 | 580 | 4 | 0 | 0 | 0.04 / 1 | — |
+| slow-s1 | B minimal | 36.5 s | 3 | 650 | 2 | 0 | 0 | 0.05 / 1 | — |
+| slow-s1 | C redesigned | 40.5 s | 3 | 665 | 6 | 0 | 0.02 | 0.07 / 1 | 22, 1, 0.6 s |
+| passive | A baseline | 13 s | 1 | 0 | 4 | 0 | 0.2 | 0.14 / 2 | — |
+| passive | B minimal | 12.5 s | 1 | 0 | 4 | 0 | 0 | 0.16 / 2 | — |
+| passive | C redesigned | 14.5 s | 1 | 0 | 4 | 0 | 0.64 | 0.03 / 1 | 7, 1, 0.6 s |
+| slow-w4 | A baseline | 15.5 s | 4 | 410 | 7 | 0.12 | 0.76 | 0.09 / 2 | — |
+| slow-w4 | B minimal | 24.5 s | 5 | 485 | 8 | 0 | 0.69 | 0.1 / 2 | — |
+| slow-w4 | C redesigned | 15.5 s | 4 | 285 | 8 | 0 | 0.46 | 0.14 / 2 | 4, 1, 0.6 s |
+| slow-w7 | A baseline | 12.5 s | 7 | 540 | 12 | 0.58 | 0.79 | 0.14 / 3 | — |
+| slow-w7 | B minimal | 13.5 s | 7 | 300 | 11 | 0.01 | 1 | 0.44 / 3 | — |
+| slow-w7 | C redesigned | 15.5 s | 7 | 390 | 11 | 0.01 | 0.74 | 0.49 / 3 | 10, 2, 0.6 s |
+| aimed-w7 | A baseline | 11.5 s | 7 | 60 | 12 | 0.88 | 0.64 | 0.66 / 4 | — |
+| aimed-w7 | B minimal | 12.5 s | 7 | 45 | 11 | 0 | 0.93 | 1.16 / 4 | — |
+| aimed-w7 | C redesigned | 11.5 s | 7 | 325 | 11 | 0.01 | 0.78 | 0.2 / 3 | 8, 0, None s |
+
+Reading: overlap in late waves falls from 0.58–0.88 pairs per step (A) to 0–0.01 (B, C); momentary overlaps remain
+(a portal enemy made "anyway" on a crowded spot, or a strike's push). Pressure on the hero does not fall in B: a crowd
+that cannot stack surrounds the hero (wave 7: 0.44–1.16 pressing on average vs 0.14–0.66), so spacing makes the crowd
+readable, not easier. C caps simultaneous melee attacks and every finished warning lasted its full 0.6 s. Survival
+differences are within single-run noise; fairness and fun need the owner's play.
 
 ## 10. Authoring effort, before and after
 
