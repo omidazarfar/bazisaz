@@ -237,7 +237,7 @@ Local, this container (headless Chromium):
 - editor 370/371: "applied particles survive reopening the editor" fails, and fails identically on the old engine
   44670fb in this container (timing flake, not B).
 - smoke: "day and night" (also fails on 44670fb here) and "floating words" (timing); art 56/57 "entrances pop"
-  (timing). In CI (PR #5, commit ac0a8c9) smoke and art passed; CI's final word on the last commit is in the PR.
+  (timing). CI on `f2df7da`: build and all 21 test jobs pass (editor, smoke and art included).
 - A real B regression was caught by CI (agent.smoke): the editor flagged the optional spawn-rule groups
   `awayFrom`/`clearOf` as missing. Fixed (`src/editor/issues.ts`), agent.smoke 16/16 and editor's "nothing to point
   out" check pass.

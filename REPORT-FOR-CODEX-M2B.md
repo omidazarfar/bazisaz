@@ -26,7 +26,7 @@
 
 | | Repository | Branch | Commit | PR |
 |---|---|---|---|---|
-| Engine | omidazarfar/bazisaz | `claude/friendly-rubin-qnwfip` | ENGINE_SHA | [bazisaz#5](https://github.com/omidazarfar/bazisaz/pull/5) (draft) |
+| Engine | omidazarfar/bazisaz | `claude/friendly-rubin-qnwfip` | `f2df7da` (CI all green; later commits are this report only) | [bazisaz#5](https://github.com/omidazarfar/bazisaz/pull/5) (draft) |
 | Builds | omidazarfar/bazisaz-playtests | `claude/friendly-rubin-qnwfip` | `b200952` | [bazisaz-playtests#5](https://github.com/omidazarfar/bazisaz-playtests/pull/5) (draft) |
 
 Base: engine main `44670fb`, playtests main `ea4eef5`. Builds exported from engine `08d4425` (the engine changes
@@ -65,7 +65,9 @@ Local (this container, headless Chromium), final code:
 - editor 370/371: "applied particles survive reopening the editor" fails the same way on the old engine 44670fb here.
 - smoke "day and night" (also fails on 44670fb here), "floating words"; art "entrances pop": timing in this container.
 - CI found one real B regression (editor called the optional `awayFrom`/`clearOf` groups "missing"); fixed in
-  `c523458`. CI on the final commit: CI_RESULT
+  `c523458`. CI on `f2df7da` ([PR #5](https://github.com/omidazarfar/bazisaz/pull/5)): build + all 21 test jobs
+  **success** (editor, smoke, art included). On `adde2a1` smoke's "parts" save test failed once (a save/reload race
+  in the test, no encounter code involved) and passed on the next commit.
 
 ## Upstream adoption (the 10 points asked)
 
