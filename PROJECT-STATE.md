@@ -101,3 +101,27 @@ PRs and exact commit IDs:
 Tests and evidence (including failures/skips):
 Unverified areas and blockers:
 Next action and acceptance gate:
+
+## B review checkpoint — 2026-12-05
+Engine PR #5 https://github.com/omidazarfar/bazisaz/pull/5 remains draft/unmerged at 960d010449dd0773b89a8db1e6db81d84c83be1a; CI success https://github.com/omidazarfar/bazisaz/actions/runs/47560870476. Playtests PR #5 merged by ChatGPT under owner authorization, merge fe0e364237374c5d419e5fbcd4922be1c6951bae. Three comparison exports share engine 08d4425; verification records inspected, no independent runtime/device test. Owner human ratings pending. Review: same-frame spawn reservations/caps need verification and correction before engine merge; wallTag gates attack initiation, not necessarily every later strike. Pathfinding clearance proposed separately. Upstream adoption roadmap reviewed on PR branch; no additional dependencies approved. Next: human A/B/C evaluation, focused spawn regression fix and review, then engine merge decision. Audio remains deferred.
+
+## B human evaluation — 2026-12-05
+Owner played A baseline (wave 3), B minimal (wave 3), C redesigned (wave 5). Preferred C. All nine qualitative criteria for all three builds were explicitly unevaluated; no per-build comments or numerical quality ratings. Do not assign zero or infer an overall score. Two additional waves and preference are positive but not causal proof: learning/order, randomness, difficulty and differing attack mechanics may contribute. Owner selected `review` (merge engine only after review and fixes) and `recommended` (fix B, then clearance-aware pathfinding, then C onboarding). Engine PR #5 status at recording: open, merged=false, head=960d010449dd0773b89a8db1e6db81d84c83be1a. No merge performed in this evaluation. Next: focused B correction for same-frame spawn reservations including cap/spacing/density semantics; verify wallTag contract and tests for obstruction changes during warning, slot cleanup and legacy compatibility. Re-run CI and review revised PR before merging; then bounded clearance-aware navigation, then C. Preserve comparison builds and scores; audio remains deferred. No independent tests run in this evaluation.
+
+## Permanent upstream adoption tracking — owner instruction 2026-12-05
+The owner explicitly wants the eight selected references kept in this recovery file and revisited throughout development, with useful capabilities actually delivered rather than research abandoned. At each relevant milestone, compare current Bazisaz gaps against the references, record exact upstream revision/source/license, adoption method and rationale, implementation PR, tests and measured agent/game benefit. Track proposed vs implemented vs merged vs human-validated separately. No automatic wholesale engine integration, scope creep, or unnecessary dependency. Respect licensing; Defold ideas only under current assessment, Effekseer assets require individual provenance.
+
+| Reference | Repository | Focus |
+|---|---|---|
+| Phaser | https://github.com/phaserjs/phaser | Web 2D lifecycle, groups, input, camera, authoring |
+| Godot | https://github.com/godotengine/godot | Navigation2D, scene composition, signals, animation, input, editor |
+| Nez | https://github.com/prime31/Nez | Spatial hash, clearance pathfinding, AI, steering |
+| Defold | https://github.com/defold/defold | Spawn limits, resource lifecycle, mobile performance (ideas only) |
+| Box2D | https://github.com/erincatto/box2d | Spatial queries, swept collision, physics; retain Planck unless evidence warrants change |
+| Effekseer | https://github.com/effekseer/Effekseer | Professional VFX, curves, offline generation; evaluate at D |
+| Bevy | https://github.com/bevyengine/bevy | Data-oriented queries, scheduling, profiling; no ECS rewrite |
+| HaxeFlixel | https://github.com/HaxeFlixel/flixel | Pooling, groups, lifecycle, particles |
+
+Claude investigated 31 candidates; detailed research and ordered backlog are currently on unmerged engine PR #5: https://github.com/omidazarfar/bazisaz/blob/960d010449dd0773b89a8db1e6db81d84c83be1a/docs/research/upstream-adoption.md and https://github.com/omidazarfar/bazisaz/blob/960d010449dd0773b89a8db1e6db81d84c83be1a/docs/roadmap/capability-adoption.md . After merge use their main-branch paths. Existing B work includes wallTag line-of-sight initiation, outsize crowd-grid optimization, tag-index query; not yet merged. Backlog: clearance-aware pathfinding, sequence, VFX curves/primitives, swept box cast, named input, per-system timings, object ceiling, pooling prototype, utility attack choice, neighbor cap prototype, prefab groups, terrain autotiling. Recast remains an optional navigation reference. Keep audio A3 deferred.
+
+Next task: final B corrections on existing engine PR #5 (same-frame spawn reservation/caps/spacing/density, wallTag semantics, slot cleanup and regression review); integrate latest main documentation without overwriting human evaluation or this section. Stop at review checkpoint; then merge after owner/reviewer approval, then bounded clearance-aware navigation, then C. No new implementation authorized by this documentation change alone.
