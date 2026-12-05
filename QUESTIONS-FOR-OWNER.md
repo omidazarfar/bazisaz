@@ -4,7 +4,7 @@ Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat.
 
 ## 1. Merge-e PR-e playtests (A2)
 Link-ha-ye zir faghat ba'd az merge-e in PR kar mikonan:
-PLAYTESTS_PR
+https://github.com/omidazarfar/bazisaz-playtests/pull/4
 
 1. Khodam merge mikonam.
 2. Be Claude ejaze midam merge kone.
