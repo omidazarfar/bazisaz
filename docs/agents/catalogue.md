@@ -2065,7 +2065,7 @@ Related: [spawn](#action-spawn), [shoot](#action-shoot), [show](#action-show), [
 ### show
 <a id="action-show"></a>
 
-**With "inView" or "inScene": how far in from the edges (px).** At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Not overlapping any object of this group (walls, water). Places tried before giving up (1–50, default 12). When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.
+**With "inView" or "inScene": how far in from the edges (px).** At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". Places tried before giving up (1–50, default 12). When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.
 
 In the editor: «نشان دادن شیء» (group «اشیا»).
 
@@ -3302,16 +3302,16 @@ In the editor: «ساخت خودکار» (group «ساختن و از بین رف
 | `spreadX` | `number` |  | Editor range 0 to 720, step 10. When absent: `0`. | پراکندگی افقی |
 | `spreadY` | `number` |  | Editor range 0 to 720, step 10. When absent: `0`. | پراکندگی عمودی |
 | `everyDistance` | `number` |  | If above zero, a new object is created each time the camera has travelled this many pixels, instead of on a timer. With the spawner fixed to the screen, this fills a world endlessly as the player moves through it. Editor range 0 to 1000, step 10. When absent: `0`. | به‌جای زمان، با حرکت دوربین بساز |
-| `maxAlive` | `number` |  | At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). | حداکثر چند تا زنده با هم |
+| `maxAlive` | `number` |  | At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). | حداکثر چند تا زنده با هم |
 | `countTags` | `string[]` |  |  |  |
 | `awayFrom` | `string` |  | At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). Is the name of a group (tag). | دور از گروه |
 | `minDistance` | `number` |  | Only used with some values of the other fields. | دست‌کم چند پیکسل دور از آن گروه |
 | `apart` | `number` |  | At least this far (edge to edge, px) from every object sharing a group with the prefab. | فاصله از هم‌گروه‌هایش |
 | `maxNearby` | `number` |  | At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. | حداکثر چند هم‌گروه در اطراف |
 | `nearbyRadius` | `number` |  | When absent: `300`. Only used with some values of the other fields. | اطراف یعنی تا چند پیکسل |
-| `clearOf` | `string` |  | Not overlapping any object of this group (walls, water). Is the name of a group (tag). | روی این گروه ساخته نشود |
+| `clearOf` | `string` |  | Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". Is the name of a group (tag). | روی این گروه ساخته نشود |
 | `tries` | `number` |  | Places tried before giving up (1–50, default 12). When absent: `12`. | چند جا را امتحان کند |
-| `ifNoRoom` | `'skip' \| 'anyway'` |  | When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). One of: `skip`, `anyway`. When absent: `"skip"`. | اگر جایی پیدا نشد |
+| `ifNoRoom` | `'skip' \| 'anyway'` |  | When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). One of: `skip`, `anyway`. When absent: `"skip"`. | اگر جایی پیدا نشد |
 | `scatter` | `number` |  | Each try moves the place up to this many px from where it would be. | پخش کردن |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 

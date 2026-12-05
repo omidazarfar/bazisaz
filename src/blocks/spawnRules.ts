@@ -14,10 +14,10 @@ export const SPAWN_RULE_FIELDS: Field[] = [
   { key: 'apart', label: 'فاصله از هم‌گروه‌هایش', hint: 'چند پیکسل، لبه تا لبه، از چیزهای هم‌گروهِ خودش دور باشد تا روی هم ساخته نشوند.', kind: 'number', advanced: true },
   { key: 'maxNearby', label: 'حداکثر چند هم‌گروه در اطراف', hint: 'اگر این‌قدر هم‌گروه نزدیک آن جا باشد، جای دیگری امتحان می‌شود.', kind: 'number', advanced: true },
   { key: 'nearbyRadius', label: 'اطراف یعنی تا چند پیکسل', kind: 'number', fallback: 300, advanced: true, showIf: (v) => Number(v.maxNearby) > 0 },
-  { key: 'clearOf', label: 'روی این گروه ساخته نشود', hint: 'مثلاً «دیوار».', kind: 'tag', advanced: true },
+  { key: 'clearOf', label: 'روی این گروه ساخته نشود', hint: 'مثلاً «دیوار». این یکی هیچ‌وقت نادیده گرفته نمی‌شود، حتی با «در بهترین جای امتحان‌شده بسازد».', kind: 'tag', advanced: true },
   { key: 'scatter', label: 'پخش کردن', hint: 'هر بار تا این‌قدر پیکسل این‌طرف و آن‌طرف‌تر امتحان می‌کند.', kind: 'number', advanced: true },
   { key: 'tries', label: 'چند جا را امتحان کند', hint: `از ۱ تا ${MAX_TRIES}. اگر هیچ جایی نشد، ساخته نمی‌شود.`, kind: 'number', fallback: 12, advanced: true },
-  { key: 'ifNoRoom', label: 'اگر جایی پیدا نشد', kind: 'choice', options: [{ value: 'skip', label: 'نسازد' }, { value: 'anyway', label: 'در بهترین جای امتحان‌شده بسازد' }], fallback: 'skip', advanced: true },
+  { key: 'ifNoRoom', label: 'اگر جایی پیدا نشد', kind: 'choice', options: [{ value: 'skip', label: 'نسازد' }, { value: 'anyway', label: 'در بهترین جای امتحان‌شده بسازد' }], hint: 'فاصله‌ها و شلوغی را کوتاه می‌آید، ولی هیچ‌وقت بیشتر از «حداکثر چند تا زنده» نمی‌سازد و روی گروه «روی این گروه ساخته نشود» نمی‌سازد.', fallback: 'skip', advanced: true },
 ];
 
 /** Problems with spawning rules that no game could mean; each is said with how to fix it. */

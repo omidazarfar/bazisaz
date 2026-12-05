@@ -4,7 +4,7 @@
  * (chase `space`, the spawning rules of `spawn` and `spawner`, the scene's `attackSlots`, attack `telegraph`); it adds
  * no behavior and no rule, so what an enemy does and what hurts the player stay the game's own design.
  */
-import type { Action, Behavior, GameObject, GameProject, Rule, Scene, SpawnRules } from '../format/types';
+import type { Action, Behavior, GameObject, GameProject, Rule, SpawnRules } from '../format/types';
 import { ruleActions } from '../format/types';
 
 export interface EncounterProfile {
@@ -46,16 +46,36 @@ export interface EncounterResult {
 
 /**
  * Puts a profile on the enemies of group `enemyTag` that chase or attack the group `playerTag`, in every scene (or
- * one). Returns the changed game and one line per change; an unknown profile, or no such enemies, is an error.
+ * one). Returns the changed game and one line per change. Explicit and repeatable:
+ * - it sets only the keys the profile has; any other setting (e.g. a spawner's own `maxAlive`) is kept;
+ * - a value it replaces is reported with the old one ("apart 40 → 24"); a value already equal is not reported;
+ * - the scene's own attack slot kinds (e.g. "boss") are kept beside the profile's;
+ * - chases and attacks aimed at another group are left alone;
+ * - applied again, it changes nothing and says "nothing to change".
+ * Custom behaviors (shared by every scene) are changed even when one scene is named; their lines say so.
+ * An unknown profile, an unknown scene, or no such enemies at all is an error.
  */
 export function applyEncounterProfile(project: GameProject, id: string, enemyTag: string, playerTag: string, sceneId?: string): EncounterResult {
   const profile = ENCOUNTER_PROFILES.find((p) => p.id === id);
   if (!profile) throw new Error(`No encounter profile "${id}". There are: ${ENCOUNTER_PROFILES.map((p) => p.id).join(', ')}`);
   const p: GameProject = structuredClone(project);
   const changes: string[] = [];
+  let matched = 0;
   const scenes = sceneId ? p.scenes.filter((s) => s.id === sceneId) : p.scenes;
   if (sceneId && !scenes.length) throw new Error(`No scene "${sceneId}".`);
   const isEnemy = (o: GameObject) => o.tags.includes(enemyTag);
+  /** Sets each key, noting only real changes, with the old value when there was one. */
+  const set = (target: Record<string, unknown>, values: Record<string, unknown>, who: string) => {
+    const said: string[] = [];
+    for (const [k, v] of Object.entries(values)) {
+      const was = target[k];
+      if (JSON.stringify(was) === JSON.stringify(v)) continue;
+      target[k] = v;
+      said.push(was === undefined ? `${k} ${JSON.stringify(v)}` : `${k} ${JSON.stringify(was)} → ${JSON.stringify(v)}`);
+    }
+    if (said.length) changes.push(`${who}: ${said.join(', ')}`);
+  };
+  const doneCustom = new Set<string>();
   for (const scene of scenes) {
     const enemies = [...scene.objects, ...scene.prefabs].filter(isEnemy);
     const enemyPrefabs = new Set(scene.prefabs.filter(isEnemy).map((o) => o.id));
@@ -63,23 +83,20 @@ export function applyEncounterProfile(project: GameProject, id: string, enemyTag
     for (const o of enemies) {
       for (const b of o.behaviors as Behavior[]) {
         if (b.type === 'chase' && b.targetTag === playerTag && !b.away) {
-          b.space = profile.space;
-          changes.push(`${scene.id}/${o.id}: chase space ${profile.space}`);
+          matched++;
+          set(b as unknown as Record<string, unknown>, { space: profile.space }, `${scene.id}/${o.id} chase`);
         }
-        if (b.type === 'attack') {
+        if (b.type === 'attack' && b.targetTag === playerTag) {
+          matched++;
           attacks = true;
-          if (b.telegraph < profile.minTelegraph) {
-            changes.push(`${scene.id}/${o.id}: attack telegraph ${b.telegraph} → ${profile.minTelegraph} s`);
-            b.telegraph = profile.minTelegraph;
-          }
+          if (b.telegraph < profile.minTelegraph) set(b as unknown as Record<string, unknown>, { telegraph: profile.minTelegraph }, `${scene.id}/${o.id} attack (warning at least ${profile.minTelegraph} s)`);
         }
       }
     }
     // Spawns of the enemies: by spawners, and by rules of the scene and of custom behaviors (a portal).
     const place = (a: SpawnRules, onObject: boolean, who: string) => {
-      const rules: SpawnRules = onObject ? { ...profile.onObject } : { ...profile.placed, awayFrom: playerTag };
-      Object.assign(a, rules);
-      changes.push(`${who}: spawn rules ${JSON.stringify(rules)}`);
+      matched++;
+      set(a as unknown as Record<string, unknown>, onObject ? { ...profile.onObject } : { ...profile.placed, awayFrom: playerTag }, `${who} spawn`);
     };
     for (const o of [...scene.objects, ...scene.prefabs]) {
       for (const b of o.behaviors) if (b.type === 'spawner' && b.prefabs.some((id) => enemyPrefabs.has(id))) place(b, false, `${scene.id}/${o.id} spawner`);
@@ -88,15 +105,20 @@ export function applyEncounterProfile(project: GameProject, id: string, enemyTag
       for (const r of rules) for (const a of ruleActions(r) as Action[]) if (a.type === 'spawn' && enemyPrefabs.has(a.prefab)) place(a, typeof a.at === 'object' || a.at === 'first' || a.at === 'second' || a.at === 'tap', `${who} rule ${r.id}`);
     };
     spawnsIn(scene.rules, scene.id);
-    if (enemies.length) for (const c of p.customBehaviors ?? []) spawnsIn(c.rules, `behavior ${c.id}`);
-    if (enemies.length && (attacks || !scene.attackSlots)) setSlots(scene, profile, attacks, changes);
+    if (enemies.length) {
+      for (const c of p.customBehaviors ?? []) {
+        if (doneCustom.has(c.id)) continue;
+        doneCustom.add(c.id);
+        spawnsIn(c.rules, `custom behavior ${c.id} (shared by every scene)`);
+      }
+    }
+    if (attacks) {
+      // The profile's kinds over the scene's; the scene's own other kinds (e.g. "boss") stay.
+      scene.attackSlots ??= {};
+      set(scene.attackSlots as Record<string, unknown>, { ...profile.attackSlots }, `${scene.id} attackSlots`);
+    }
   }
-  if (!changes.length) throw new Error(`No objects of the group "${enemyTag}" chase or attack "${playerTag}", and none are spawned. Check the groups (game_summary).`);
-  return { project: p, changes: [...new Set(changes)] };
-}
-
-function setSlots(scene: Scene, profile: EncounterProfile, attacks: boolean, changes: string[]): void {
-  if (!attacks) return;
-  scene.attackSlots = { ...profile.attackSlots };
-  changes.push(`${scene.id}: attackSlots ${JSON.stringify(scene.attackSlots)}`);
+  if (!matched) throw new Error(`No objects of the group "${enemyTag}" chase or attack "${playerTag}", and none are spawned. Check the groups (game_summary).`);
+  if (!changes.length) changes.push(`Profile "${id}" is already on these enemies: nothing to change.`);
+  return { project: p, changes };
 }

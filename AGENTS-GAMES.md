@@ -257,7 +257,10 @@ milestone 2 (B) the engine does this for you; it is all opt-in, and games withou
 - **Start with a profile.** `set_encounter` (CLI: `game.mjs encounter <file> fair --enemy foe --player hero`) puts
   `gentle`, `fair` (the default for action games) or `intense` on a group of enemies in one step: spacing on every
   chase of the player, spawning rules on every spawner and spawn action that makes them, the scene's `attackSlots`
-  and warnings at least as long as the profile's (if they have `attack`). It adds no behavior or rule.
+  and warnings at least as long as the profile's (if they have `attack`). It adds no behavior or rule. It sets only
+  the profile's own keys (your other settings, e.g. a spawner's `maxAlive`, stay), lists each value it replaces with
+  the old one ("apart 40 → 24"), keeps your scene's own slot kinds (e.g. "boss"), leaves chases and attacks aimed at
+  other groups alone, and applied again says "nothing to change". Tune after it by hand.
 - **Spacing: chase `space`** (px, edge to edge, e.g. 16). Size-aware and smooth: big and small enemies keep that
   much room and never end a step on top of each other (they do not push into walls of their body's `solidTag`).
   The old `spread` is centre to centre and smaller than most enemies: they still overlap; use `space`. `stopAt` (px)

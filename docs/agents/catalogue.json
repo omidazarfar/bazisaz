@@ -4649,7 +4649,7 @@
    "type": "show",
    "title": "نشان دادن شیء",
    "purpose": "With \"inView\" or \"inScene\": how far in from the edges (px).",
-   "about": "With \"inView\" or \"inScene\": how far in from the edges (px). At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Not overlapping any object of this group (walls, water). Places tried before giving up (1–50, default 12). When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the best place tried). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.",
+   "about": "With \"inView\" or \"inScene\": how far in from the edges (px). At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Never overlapping any object of this group (walls, water), even with ifNoRoom \"anyway\". Places tried before giving up (1–50, default 12). When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.",
    "group": "اشیا",
    "fields": [
     {
@@ -8479,7 +8479,7 @@
      "name": "maxAlive",
      "type": "number",
      "required": false,
-     "about": "At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1).",
+     "about": "At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1).",
      "label": "حداکثر چند تا زنده با هم",
      "advanced": true
     },
@@ -8535,7 +8535,7 @@
      "name": "clearOf",
      "type": "string",
      "required": false,
-     "about": "Not overlapping any object of this group (walls, water).",
+     "about": "Never overlapping any object of this group (walls, water), even with ifNoRoom \"anyway\".",
      "names": "the name of a group (tag)",
      "label": "روی این گروه ساخته نشود",
      "advanced": true
@@ -8553,7 +8553,7 @@
      "name": "ifNoRoom",
      "type": "'skip' | 'anyway'",
      "required": false,
-     "about": "When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the best place tried).",
+     "about": "When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf).",
      "values": [
       "skip",
       "anyway"

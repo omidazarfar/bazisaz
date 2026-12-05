@@ -311,6 +311,33 @@ try {
     check('a pile of 20 on one spot opens within a second, without bursting apart (mean under 2 000 px/s)', open !== null && open <= 60 && fastest < 2000, { open, fastest });
     check('opening a pile never pushes anyone into the wall', inWall === 0, inWall);
   }
+
+  // ── Authoring: set_encounter (encounterProfile) is explicit and repeatable ─────────────────────────────────────
+  {
+    const game = project('Authoring', {
+      width: W, height: W, attackSlots: { boss: 1 },
+      objects: [
+        hero(700, 1200),
+        box('portal', 700, 200, 40, 40, { tags: ['portal'] }),
+        box('maker', 700, 300, 10, 10, { behaviors: [{ type: 'spawner', prefabs: ['bat'], minInterval: 1, maxInterval: 2, spreadX: 100, spreadY: 100, everyDistance: 0, apart: 40, maxAlive: 9 }] }),
+        box('pet', 600, 600, 40, 40, { tags: ['bat'], behaviors: [freeBody(), { type: 'chase', targetTag: 'ball', speed: 100 }, { type: 'attack', targetTag: 'ball', reach: 30, telegraph: 0.1, active: 0.2, cooldown: 1 }] }),
+      ],
+      prefabs: [box('bat', 0, 0, 40, 40, { tags: ['bat'], behaviors: [freeBody(), { type: 'chase', targetTag: 'hero', speed: 100 }, { type: 'attack', targetTag: 'hero', reach: 30, slot: 'melee', telegraph: 0.3, active: 0.2, cooldown: 1 }, { type: 'rotate', speed: 90 }] })],
+    });
+    const one = await engine.agent('encounterProfile', game, 'fair', 'bat', 'hero');
+    const s = one.project.scenes[0];
+    const spawner = s.objects.find((o) => o.id === 'maker').behaviors[0];
+    const bat = s.prefabs[0].behaviors;
+    const pet = s.objects.find((o) => o.id === 'pet').behaviors;
+    check('(regression) set_encounter reports a custom spawn value it replaces (apart 40 → 24) and keeps the rest (maxAlive 9)', spawner.apart === 24 && spawner.maxAlive === 9 && one.changes.some((c) => /apart.*40.*24|was.*40/.test(c)), one.changes);
+    check('(regression) set_encounter keeps the scene\'s own attack slot kinds (boss: 1) beside the profile\'s', s.attackSlots.boss === 1 && s.attackSlots.melee === 2, s.attackSlots);
+    check('(regression) set_encounter leaves attacks on other targets alone (a pet attacking a ball keeps its 0.1 s warning)', pet[2].telegraph === 0.1 && pet[1].space === undefined, pet);
+    check('set_encounter keeps unrelated behaviors and their order', bat.map((b) => b.type).join() === 'body,chase,attack,rotate' && bat[2].telegraph === 0.6, bat);
+    const two = await engine.agent('encounterProfile', one.project, 'fair', 'bat', 'hero');
+    check('(regression) set_encounter applied twice changes nothing the second time, and says so', JSON.stringify(two.project) === JSON.stringify(one.project) && two.changes.length === 1 && /nothing to change/.test(two.changes[0]), two.changes);
+    const bad = await engine.agent('encounterProfile', game, 'brutal', 'bat', 'hero').catch((e) => ({ error: String(e.message ?? e) }));
+    check('an unknown profile is refused with the list of profiles', /gentle, fair, intense/.test(JSON.stringify(bad)), bad);
+  }
 } finally {
   await engine.close();
 }

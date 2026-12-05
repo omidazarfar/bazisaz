@@ -1184,7 +1184,7 @@ export interface SpawnerBehavior {
    * screen, this fills a world endlessly as the player moves through it.
    */
   everyDistance: number;
-  /** At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). */
+  /** At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). */
   maxAlive?: number;
   countTags?: string[];
   /** At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). */
@@ -1195,11 +1195,11 @@ export interface SpawnerBehavior {
   /** At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. */
   maxNearby?: number;
   nearbyRadius?: number;
-  /** Not overlapping any object of this group (walls, water). */
+  /** Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". */
   clearOf?: string;
   /** Places tried before giving up (1–50, default 12). */
   tries?: number;
-  /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). */
+  /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). */
   ifNoRoom?: 'skip' | 'anyway';
   /** Each try moves the place up to this many px from where it would be. */
   scatter?: number;
@@ -1592,7 +1592,7 @@ export type Amount =
  * optional; without any of them, spawning is exactly as before.
  */
 export interface SpawnRules {
-  /** At most this many alive at once of `countTags` (default: the prefab's own groups); more are not made ("full"). */
+  /** At most this many alive (and shown) at once of `countTags` (default: the prefab's own groups), counting what other spawners and spawns made earlier in the same frame; more are not made ("full"). */
   maxAlive?: number;
   countTags?: string[];
   /** At least this far (edge to edge, px) from every object of the group `awayFrom` (the player). */
@@ -1603,7 +1603,7 @@ export interface SpawnRules {
   /** At most `maxNearby` of its own kind with their middles within `nearbyRadius` px of its middle. */
   maxNearby?: number;
   nearbyRadius?: number;
-  /** Not overlapping any object of this group (walls, water). */
+  /** Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". */
   clearOf?: string;
   /** Places tried before giving up (1–50, default 12). */
   tries?: number;
@@ -1673,7 +1673,7 @@ export type Action =
       type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount; limit?: number;
       /** With "inView" or "inScene": how far in from the edges (px). */
       margin?: number;
-      /** At most this many alive at once of `countTags` (default: the prefab's groups); more are not made (B1). */
+      /** At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). */
       maxAlive?: number;
       countTags?: string[];
       /** At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). */
@@ -1684,11 +1684,11 @@ export type Action =
       /** At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. */
       maxNearby?: number;
       nearbyRadius?: number;
-      /** Not overlapping any object of this group (walls, water). */
+      /** Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". */
       clearOf?: string;
       /** Places tried before giving up (1–50, default 12). */
       tries?: number;
-      /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the best place tried). */
+      /** When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). */
       ifNoRoom?: 'skip' | 'anyway';
       /** Each try moves the place up to this many px from where it would be. */
       scatter?: number;
