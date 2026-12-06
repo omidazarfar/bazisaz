@@ -658,6 +658,42 @@ What this shows: an agent with only the docs used the C-final capabilities corre
 onboarding flow on its first complete attempt. Its errors were in the general file format, not in onboarding.
 What it does not show: whether a **person** understands that game; that was not tested.
 
+## F. Tests, commits and CI (deliverables 14, 20)
+
+**Commits on `claude/friendly-rubin-qnwfip`** (after merging main, `2ce8555`):
+
+| SHA | What |
+|---|---|
+| `036b897` | Regression scenarios and the pre-fix baseline: 23 pass, 22 fail (`evidence/c-final/hardening-before-fix.log`) |
+| `67801c8` | Part A fixes (ownership, gates, restore, `play`, order, bounds) |
+| `db7c91c` | Part B UX (callout, entrance, `why`, hint, queue diagnostics) |
+| `6ee9e35` | Docs and the 3 recipes; editor fields |
+| `1a06eb5` | Spark Courier C builder, verify readings, bench compare, stick reserved, wide-target frame |
+| `a88dd79` | Bench heap; C evidence. **The Spark Courier C export was made from this commit** |
+| `d30279a` | Independent authoring evidence; the hint `skippable` fix it found (+ check); docs |
+| (this commit) | Report section F only (docs) |
+
+**CI** (GitHub Actions "Tests", one job per suite):
+
+| Run | Commit | Result | Class |
+|---|---|---|---|
+| [47696381457](https://github.com/omidazarfar/bazisaz/actions/runs/47696381457) | `d30279a` (last code) | **success**: build and all 28 suites pass (including onboarding-hardening, onboarding-ux, sequence, onboarding-checks, learning); 2 skipped (`plan`, `bot`: manual-dispatch only) | success |
+| [47695440506](https://github.com/omidazarfar/bazisaz/actions/runs/47695440506) | `a88dd79` | 24 success, 5 cancelled by the next push, 2 skipped | cancelled (superseded) |
+| [47678479202](https://github.com/omidazarfar/bazisaz/actions/runs/47678479202) | `1a06eb5` | 1 failure: audio.smoke "the slider lowers interface sounds once too" (62/63); every other suite passed | **flake**: no audio file changed on this branch, the `click` sound has a random noise part, it passed on `a88dd79` and `d30279a` and locally |
+| [47676873763](https://github.com/omidazarfar/bazisaz/actions/runs/47676873763) | `67801c8` | 26 success, 2 cancelled by the next push | cancelled (superseded) |
+
+**Local, on the `d30279a` tree** (headless Chromium in this container; each suite on its own so one failure does not
+hide the rest):
+
+| Result | Suites (checks) |
+|---|---|
+| All pass | catalogue 35, amounts 10, authoring 20, interaction 7, assets 16, demos 10, audio 63, encounter 50, encounter-lifecycle 36, navigation-unit 32, navigation 40, onboarding-checks 49, **sequence 80**, **onboarding-hardening 48**, **onboarding-ux 44**, contact 32, fixtures 24, stress 5, web 12, server 33, mcp 87, **learning 42**, playtest 43 |
+| One failure each, known timing flakes | smoke 476/477 ("floating words: they rise"), art 56/57 ("entrances: a pop waits its delay"), editor 370/371 ("applied particles survive reopening"). All three are recorded before C, and all pass in CI. |
+
+The original C checks are all kept and pass: sequence 80/80, onboarding-checks 49/49. No assertion was weakened. In
+hardening tests 14 and 23 the setup was fixed (the reading was taken too late, and the coin started already touching).
+Both still fail on the pre-fix engine (`hardening-before-fix-revised-14-23.log`).
+
 ## G. Limits that remain (deliverable 21)
 
 - **No person has played C.** The owner's ratings are still A = 1/5 and B = 1/5 on objective understanding, with every

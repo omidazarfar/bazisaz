@@ -1,0 +1,30 @@
+# Local run on the d30279a tree, 2026-12-06, headless Chromium in this container, one process per suite
+amounts.smoke: amounts.smoke: 10 passed, 0 failed
+art.smoke: 1 check(s) failed. art.smoke.mjs: 57 executed, 56 passed, 1 failed, 0 skipped
+    FAIL  entrances: a pop waits its delay at nothing, then grows to full size  ([{"popper":0,"slider":-79},{"popper":0,"slider":-64},{"popper":0.06,"slider":-45},{
+assets.smoke: All checks passed. assets.smoke.mjs: 16 executed, 16 passed, 0 failed, 0 skipped
+audio.smoke: All checks passed. audio.smoke.mjs: 63 executed, 63 passed, 0 failed, 0 skipped
+authoring.smoke: All checks passed. authoring.smoke.mjs: 20 executed, 20 passed, 0 failed, 0 skipped
+catalogue.smoke: All checks passed. catalogue.smoke.mjs: 35 executed, 35 passed, 0 failed, 0 skipped
+contact.smoke: All checks passed. contact.smoke.mjs: 32 executed, 32 passed, 0 failed, 0 skipped
+demos.smoke: All checks passed. demos.smoke.mjs: 10 executed, 10 passed, 0 failed, 0 skipped
+editor.smoke: 1 check(s) failed. editor.smoke.mjs: 371 executed, 370 passed, 1 failed, 0 skipped
+    FAIL  applied particles survive reopening the editor
+encounter-lifecycle.smoke: encounter lifecycle smoke: 36 checks passed
+encounter.smoke: encounter smoke: 50 checks passed
+fixtures.smoke: All checks passed. fixtures.smoke.mjs: 24 executed, 24 passed, 0 failed, 0 skipped
+interaction.smoke: All checks passed. interaction.smoke.mjs: 7 executed, 7 passed, 0 failed, 0 skipped
+learning.smoke: All checks passed. learning.smoke.mjs: 42 executed, 42 passed, 0 failed, 0 skipped
+mcp.smoke: All checks passed. mcp.smoke.mjs: 87 executed, 87 passed, 0 failed, 0 skipped
+navigation-unit.smoke: navigation-unit.smoke: 32 passed, 0 failed
+navigation.smoke: navigation.smoke: 40 passed
+onboarding-checks.smoke: onboarding-checks.smoke: 49 passed, 0 failed
+onboarding-hardening.smoke: onboarding-hardening.smoke: 48 passed, 0 failed
+onboarding-ux.smoke: onboarding-ux.smoke: 44 passed, 0 failed
+playtest.smoke: 43 playtest checks passed.
+sequence.smoke: sequence.smoke: 80 passed, 0 failed
+server.smoke: All checks passed. server.smoke.mjs: 33 executed, 33 passed, 0 failed, 0 skipped
+smoke: 1 check(s) failed. smoke.mjs: 477 executed, 476 passed, 1 failed, 0 skipped
+    FAIL  floating words: they rise  (638 → 607)
+stress.smoke: All checks passed. stress.smoke.mjs: 5 executed, 5 passed, 0 failed, 0 skipped
+web.smoke: All checks passed. web.smoke.mjs: 12 executed, 12 passed, 0 failed, 0 skipped
