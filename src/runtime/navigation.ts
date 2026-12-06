@@ -67,6 +67,8 @@ export class NavGrid {
   private readonly frows: number;
   /** Prefix sums of blocked fine cells, (fcols + 1) × (frows + 1). */
   private readonly sat: Int32Array;
+  /** Blocked fine cells (kept so the next grid can copy it and mark again only what changed). */
+  private blocked: Uint8Array | null = null;
   readonly classes = new Map<string, NavClass>();
   /** Size classes made on this grid so far (a new one costs a pass over the grid). */
   made = 0;
@@ -81,19 +83,33 @@ export class NavGrid {
     this.fine = fine;
     const fcols = (this.fcols = Math.max(1, Math.ceil(width / fine)));
     const frows = (this.frows = Math.max(1, Math.ceil(height / fine)));
-    const blocked = new Uint8Array(fcols * frows);
+    // A small change on a grid of the same shape: copy the old mask and sums, mark again only the changed box, and
+    // add up again only the rows from its top down (rows above it are unchanged).
+    const was = prev && prev.grid.fine === fine && prev.grid.fcols === fcols && prev.grid.frows === frows && prev.grid.blocked ? prev.grid : null;
+    const blocked = was ? was.blocked!.slice() : new Uint8Array(fcols * frows);
+    let [bc0, bc1, br0, br1] = [0, fcols - 1, 0, frows - 1];
+    if (was && prev) {
+      const d = prev.dirty;
+      bc0 = Math.max(0, Math.floor(d.x / fine) - 1);
+      bc1 = Math.min(fcols - 1, Math.floor((d.x + d.width) / fine) + 1);
+      br0 = Math.max(0, Math.floor(d.y / fine) - 1);
+      br1 = Math.min(frows - 1, Math.floor((d.y + d.height) / fine) + 1);
+      for (let r = br0; r <= br1; r++) blocked.fill(0, r * fcols + bc0, r * fcols + bc1 + 1);
+    }
     for (const w of walls) {
       // As the old grid: a cell a wall reaches into at all is closed; a hair's overlap (1 px) at its edge does not count.
-      const c0 = Math.max(0, Math.floor((w.x + 1) / fine));
-      const c1 = Math.min(fcols - 1, Math.floor((w.x + w.width - 1) / fine));
-      const r0 = Math.max(0, Math.floor((w.y + 1) / fine));
-      const r1 = Math.min(frows - 1, Math.floor((w.y + w.height - 1) / fine));
+      const c0 = Math.max(bc0, Math.floor((w.x + 1) / fine));
+      const c1 = Math.min(bc1, Math.floor((w.x + w.width - 1) / fine));
+      const r0 = Math.max(br0, Math.floor((w.y + 1) / fine));
+      const r1 = Math.min(br1, Math.floor((w.y + w.height - 1) / fine));
       if (c1 < c0) continue;
       for (let r = r0; r <= r1; r++) blocked.fill(1, r * fcols + c0, r * fcols + c1 + 1);
     }
+    this.blocked = blocked;
     const W = fcols + 1;
-    const sat = new Int32Array(W * (frows + 1));
-    for (let r = 0; r < frows; r++) {
+    const from = was ? br0 : 0;
+    const sat = was ? was.sat.slice() : new Int32Array(W * (frows + 1));
+    for (let r = from; r < frows; r++) {
       let run = 0;
       for (let c = 0; c < fcols; c++) {
         run += blocked[r * fcols + c];
@@ -116,7 +132,6 @@ export class NavGrid {
     return s[(r1 + 1) * W + c1 + 1] - s[r0 * W + c1 + 1] - s[(r1 + 1) * W + c0] + s[r0 * W + c0] > 0;
   }
 
-  /** The walkable cells for one footprint (rx, ry), shared by every field of that size; least recently used dropped. */
   /** Whether a size can be served without making a size class (one kept, or a bigger one when the cache is full). */
   hasClass(hw: number, hh: number): boolean {
     const [rx, ry] = [Math.ceil(hw / 4) * 4, Math.ceil(hh / 4) * 4];
@@ -131,6 +146,7 @@ export class NavGrid {
     this.prev = null;
   }
 
+  /** The walkable cells for one footprint (rx, ry), shared by every field of that size; least recently used dropped. */
   classFor(hw: number, hh: number): NavClass {
     // Sizes are rounded up to 4 px, so near-equal objects share; rounding up only ever closes a way, never opens one.
     const [rx, ry] = [Math.ceil(hw / 4) * 4, Math.ceil(hh / 4) * 4];
@@ -201,26 +217,31 @@ export class NavClass {
     this.walk = walk;
   }
 
-  /** Connected parts of the walkable cells (8 neighbours, no corner cutting), labelled once per class. */
+  /**
+   * Connected parts of the walkable cells, labelled once per class. Four neighbours are enough: a diagonal move needs
+   * both cells beside it free, so it never joins parts that are not already joined straight.
+   */
   components(): Int32Array {
     if (this.comp) return this.comp;
-    const { cols, rows } = this.grid;
-    const comp = new Int32Array(cols * rows).fill(-1);
-    const queue = new Int32Array(cols * rows);
+    const { cols } = this.grid;
+    const walk = this.walk;
+    const n = walk.length;
+    const comp = new Int32Array(n).fill(-1);
+    const queue = new Int32Array(n);
     let id = 0;
-    for (let s = 0; s < comp.length; s++) {
-      if (!this.walk[s] || comp[s] !== -1) continue;
-      let [head, tail] = [0, 0];
+    for (let s = 0; s < n; s++) {
+      if (!walk[s] || comp[s] !== -1) continue;
+      let head = 0;
+      let tail = 0;
       queue[tail++] = s;
       comp[s] = id;
       while (head < tail) {
-        const now = queue[head++];
-        this.neighbours(now, (n) => {
-          if (comp[n] === -1) {
-            comp[n] = id;
-            queue[tail++] = n;
-          }
-        });
+        const i = queue[head++];
+        const c = i % cols;
+        if (c > 0 && walk[i - 1] && comp[i - 1] === -1) (comp[i - 1] = id), (queue[tail++] = i - 1);
+        if (c < cols - 1 && walk[i + 1] && comp[i + 1] === -1) (comp[i + 1] = id), (queue[tail++] = i + 1);
+        if (i >= cols && walk[i - cols] && comp[i - cols] === -1) (comp[i - cols] = id), (queue[tail++] = i - cols);
+        if (i + cols < n && walk[i + cols] && comp[i + cols] === -1) (comp[i + cols] = id), (queue[tail++] = i + cols);
       }
       id++;
     }
@@ -847,11 +868,14 @@ export class NavSystem {
     if (best === undefined) {
       best = here;
       let bestD = Infinity;
+      const { cols, cell } = grid;
       for (let i = 0; i < comps.length; i++) {
         if (comps[i] !== comp) continue;
-        const p = grid.centre(i);
-        const d = (p.x - goalPoint.x) ** 2 + (p.y - goalPoint.y) ** 2;
-        if (d < bestD) [best, bestD] = [i, d];
+        const c = i % cols;
+        const dx = (c + 0.5) * cell - goalPoint.x;
+        const dy = ((i - c) / cols + 0.5) * cell - goalPoint.y;
+        const d = dx * dx + dy * dy;
+        if (d < bestD) (best = i), (bestD = d);
       }
       f.closest.set(comp, best);
     }
