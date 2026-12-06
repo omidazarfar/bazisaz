@@ -161,6 +161,8 @@ try {
     let r = await g.read();
     check('26: the hint shows after the idle time', T(r)?.id === 'nudge' && T(r)?.style === 'hint', T(r));
     check('26: a hint has no Skip and holds nothing back', !T(r)?.skipButton && r.onboarding.inputBlocked.length === 0, { skip: T(r)?.skipButton, blocked: r.onboarding.inputBlocked });
+    // Found by the independent authoring agent (C final §19): the lab said `skippable: true` for a hint it drew no Skip for.
+    check('26: the lab does not call a hint skippable', T(r)?.skippable === false, { skippable: T(r)?.skippable });
     await g.tap(360, 300);
     await g.run(0.1);
     r = await g.read();

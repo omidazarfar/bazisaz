@@ -69,7 +69,12 @@ for (let k = 0; k < 4000; k++) {
     const pl = t2.placement;
     report.tutorialSteps.push({ tutorial: t.id, stepId: t.stepId, scene: o.scene, startedBy: t2.startedBy ?? null, at: +(frame / 60).toFixed(2), text: t.text, why: t2.why ?? null, style: t2.style ?? null, waitingFor: t.waitingFor, completion: t.completion, target: t.target, blocks: t.blocks, skippable: t.skippable, placement: pl ? { mode: pl.mode, side: pl.side, distance: pl.distance, covers: pl.covers, fallback: pl.fallback } : null, overlayObjects: ob.counts.overlayObjects });
     if (shots) {
-      await page.evaluate(() => window.__game.app.render());
+      // After the card's entrance (0.28 s) so the picture shows it as a player reads it. Only with --shots: the bot does
+      // not act during these frames, so a run with pictures is a few frames different from
+      // the check run and is not the check.
+      await run(20);
+      // ...and the drones may hit the bot meanwhile: lives go back to 3 so the pictures run still reaches the Core.
+      await page.evaluate(() => { const g = window.__game; if (g.variables.get('lives') < 3) g.variables.set('lives', 3); g.app.render(); });
       await page.screenshot({ path: resolve(shots, `${String(report.tutorialSteps.length).padStart(2, '0')}-${t.id}-${t.stepId}.png`) });
     }
   }

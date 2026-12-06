@@ -1,0 +1,346 @@
+{
+ "game": "/tmp/claude-0/s/784432144882/scratchpad/indep/game.json",
+ "device": "fresh lab storage per session (bazisaz-playtest/1, layout design, 60 fps)",
+ "timeNote": "startedAtSceneTime = observation sceneTime minus onboarding.tutorial.entrance (seconds since the card appeared); scene time resets on each scene change",
+ "playthrough": {
+  "scenes": [
+   "level-1",
+   "level-2",
+   "win"
+  ],
+  "final": "win",
+  "variables": {
+   "score": 10,
+   "gems": 5,
+   "lives": 3,
+   "hurt": 0
+  },
+  "observations": 66,
+  "lessonSteps": [
+   {
+    "scene": "level-1",
+    "tutorial": "l1-lesson",
+    "step": "goal",
+    "text": "Collect all 5 gems",
+    "why": "Five gems open the exit flag",
+    "style": "lesson",
+    "startedBy": "start \"firstPlay\": not yet seen on this device",
+    "startedAtSceneTime": 0.0,
+    "observedAtSceneTime": 0.03,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "below",
+     "reason": "best",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-1",
+    "tutorial": "l1-lesson",
+    "step": "walk",
+    "text": "Hold \u2192 to walk to the gem",
+    "why": "Gems glow along the trail",
+    "style": "lesson",
+    "startedBy": "start \"firstPlay\": not yet seen on this device",
+    "startedAtSceneTime": 3.0,
+    "observedAtSceneTime": 3.53,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "below",
+     "reason": "best",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": {
+     "id": "goal",
+     "how": "done"
+    }
+   },
+   {
+    "scene": "level-1",
+    "tutorial": "l1-lesson",
+    "step": "jump",
+    "text": "Tap \u2191 to jump onto the ledge",
+    "why": "A gem waits on top",
+    "style": "lesson",
+    "startedBy": "start \"firstPlay\": not yet seen on this device",
+    "startedAtSceneTime": 4.3,
+    "observedAtSceneTime": 4.93,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "below",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": {
+     "id": "walk",
+     "how": "done"
+    }
+   },
+   {
+    "scene": "level-2",
+    "tutorial": "l2-arrive",
+    "step": "goal",
+    "text": "Collect 5 gems again",
+    "why": "You have 3 hearts here: mind them",
+    "style": "lesson",
+    "startedBy": "start \"firstPlay\": not yet seen on this device",
+    "startedAtSceneTime": -0.0,
+    "observedAtSceneTime": 0.42,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "above",
+     "reason": "best",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-2",
+    "tutorial": "l2-saws",
+    "step": "saw",
+    "text": "New: saws! Jump over this one",
+    "why": "A saw costs one heart",
+    "style": "lesson",
+    "startedBy": "the action tutorial (start)",
+    "startedAtSceneTime": 3.0,
+    "observedAtSceneTime": 3.42,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "above",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-2",
+    "tutorial": "l2-rolling",
+    "step": "roll",
+    "text": "This saw rolls: wait, then jump",
+    "why": "Time your jump as it turns back",
+    "style": "lesson",
+    "startedBy": "the action tutorial (start)",
+    "startedAtSceneTime": 5.6,
+    "observedAtSceneTime": 5.67,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "above",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   }
+  ],
+  "recording": "/tmp/claude-0/s/784432144882/scratchpad/indep/lab-play/recording.json"
+ },
+ "skipAndHints": {
+  "scenes": [
+   "level-1",
+   "level-2",
+   "win"
+  ],
+  "final": "win",
+  "variables": {
+   "score": 10,
+   "gems": 5,
+   "lives": 3,
+   "hurt": 0
+  },
+  "observations": 94,
+  "skips": [
+   {
+    "scene": "level-1",
+    "skipped": "l1-lesson",
+    "atStep": "goal",
+    "nowShowing": null,
+    "inputBlocked": [],
+    "notes": [],
+    "endedLast": {
+     "id": "l1-lesson",
+     "how": "skipped",
+     "at": 0.041666666666666664,
+     "step": 1,
+     "reason": "the player pressed Skip"
+    }
+   },
+   {
+    "scene": "level-2",
+    "skipped": "l2-arrive",
+    "atStep": "goal",
+    "nowShowing": null,
+    "inputBlocked": [],
+    "notes": [],
+    "endedLast": {
+     "id": "l2-arrive",
+     "how": "skipped",
+     "at": 0.8916666666666659,
+     "step": 1,
+     "reason": "the player pressed Skip"
+    }
+   },
+   {
+    "scene": "level-2",
+    "skipped": "l2-saws",
+    "atStep": "saw",
+    "nowShowing": null,
+    "inputBlocked": [],
+    "notes": [],
+    "endedLast": {
+     "id": "l2-saws",
+     "how": "skipped",
+     "at": 1.7083333333333297,
+     "step": 1,
+     "reason": "the player pressed Skip"
+    }
+   }
+  ],
+  "stepsSeen": [
+   {
+    "scene": "level-1",
+    "tutorial": "l1-lesson",
+    "step": "goal",
+    "text": "Collect all 5 gems",
+    "why": "Five gems open the exit flag",
+    "style": "lesson",
+    "startedBy": "start \"firstPlay\": not yet seen on this device",
+    "startedAtSceneTime": 0.0,
+    "observedAtSceneTime": 0.03,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "below",
+     "reason": "best",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-1",
+    "tutorial": "l1-move-hint",
+    "step": "go",
+    "text": "Hold \u2192 to walk",
+    "why": null,
+    "style": "hint",
+    "startedBy": "the action tutorial (start)",
+    "startedAtSceneTime": 12.0,
+    "observedAtSceneTime": 13.13,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "below",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-1",
+    "tutorial": "l1-flag-hint",
+    "step": "flag",
+    "text": "The flag is open: walk to it",
+    "why": null,
+    "style": "hint",
+    "startedBy": "the action tutorial (start)",
+    "startedAtSceneTime": 28.23,
+    "observedAtSceneTime": 30.48,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "below",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-2",
+    "tutorial": "l2-arrive",
+    "step": "goal",
+    "text": "Collect 5 gems again",
+    "why": "You have 3 hearts here: mind them",
+    "style": "lesson",
+    "startedBy": "start \"firstPlay\": not yet seen on this device",
+    "startedAtSceneTime": 0.0,
+    "observedAtSceneTime": 0.55,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "above",
+     "reason": "best",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-2",
+    "tutorial": "l2-saws",
+    "step": "saw",
+    "text": "New: saws! Jump over this one",
+    "why": "A saw costs one heart",
+    "style": "lesson",
+    "startedBy": "the action tutorial (start)",
+    "startedAtSceneTime": 1.05,
+    "observedAtSceneTime": 1.47,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "above",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   },
+   {
+    "scene": "level-2",
+    "tutorial": "l2-rolling",
+    "step": "roll",
+    "text": "This saw rolls: wait, then jump",
+    "why": "Time your jump as it turns back",
+    "style": "lesson",
+    "startedBy": "the action tutorial (start)",
+    "startedAtSceneTime": 4.58,
+    "observedAtSceneTime": 5.03,
+    "target": "shown",
+    "placement": {
+     "mode": "callout",
+     "side": "above",
+     "reason": "kept (hysteresis)",
+     "distance": 27,
+     "covers": [],
+     "fallback": null
+    },
+    "lastStep": null
+   }
+  ],
+  "recording": "/tmp/claude-0/s/784432144882/scratchpad/indep/lab-skip/recording.json"
+ }
+}

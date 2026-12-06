@@ -315,3 +315,68 @@ Verbatim owner feedback: "The A doesn'thave any tutorial at all, so nothing from
 Interpretation: A's minimal instruction was not experienced as a tutorial; B's pointing/highlighting was useful to some extent, but instructions were spatially disconnected from the focus and step changes went unnoticed. Neither build communicated the game objective adequately (1/5 each). Onboarding failed to cover subsequent progression/new mechanics. This is negative human evidence about the tested experience, not proof that the underlying reusable system is incapable of contextual tutorials. Do not infer control, timing, skip or progression ratings. Device, exact later level/mechanic and play order were not reported.
 
 Next C hardening must address prior technical review findings AND human usability: (1) reusable target-anchored contextual instruction placement, with collision/safe-area/HUD-aware positioning, sensible fallback for offscreen or missing targets, readable text and proximity to highlight; (2) conspicuous but restrained step-change cue, respecting reduced motion; (3) explicit overall objective and immediate next action, not merely gesture guidance; (4) contextual progressive onboarding for new mechanics, encounters, abilities or stages using existing declarative tutorial/sequence hooks where possible, including later Spark Courier progression/door/boss as applicable after auditing actual design. Do not assume the user identified a particular boss or door. Distinguish engine capability gaps from game authoring/design gaps. Add generic recipes, diagnostics, validation and tests as justified; do not hardcode Spark Courier behavior. Preserve A/B historical builds; create separately named corrected C comparison/demo with same underlying gameplay where practical, verified export, owner retest focusing on objective clarity, instruction proximity/noticeability and new-mechanic guidance. Do not start D before C review checkpoint. No merge performed in this evaluation. Engine PR #7 at recording: open, merged=false, head 8f8ced381f574e93a3cede085b4f5095731cf111. Audio deferred; maintain upstream adoption tracking.
+
+## C final checkpoint — 2026-12-06 (review gate; nothing merged)
+Brief: "Increment C Final: Technical Hardening and Professional Onboarding UX".
+Branch `claude/friendly-rubin-qnwfip`; engine draft PR https://github.com/omidazarfar/bazisaz/pull/7 (updated); new
+playtests draft PR https://github.com/omidazarfar/bazisaz-playtests/pull/8 (`spark-courier-c/`, commit 85f9be9,
+exported from engine a88dd79). Spark Courier A and B were not changed; rebuilt from the same engine they are
+byte-identical to the published ones.
+
+Commits after the merge of main (2ce8555):
+- 036b897 tests and the pre-fix baseline: 23 pass, 22 fail;
+- 67801c8 Part A fixes;
+- db7c91c Part B UX;
+- 6ee9e35 docs and recipes;
+- 1a06eb5 Spark Courier C and the bench compare;
+- a88dd79 bench heap and C evidence;
+- then the final commit with the docs and the agent-found fix (its SHA and CI are in the PR body).
+
+Hardening (each reviewer concern was reproduced by a test before it was fixed):
+- sequence runs have a uid, parent and owner; join without adoption; uid-checked stop; `ifStopped`;
+- gates are intersected across owners; a permitted tap reaches only its target; the essential pause passes;
+- gates are restored by an explicit scene serial;
+- tutorial steps `play` sequences they own;
+- events are judged when they happen; `met` comes before `ifGone`;
+- ends are coalesced and capped at 32 per moment.
+
+Tests: onboarding-hardening 48/48.
+
+UX:
+- the words go next to the target (`callout.ts`: four scored sides, HUD/controls/Skip reserved, hysteresis, edge and
+  panel fallback);
+- each step enters visibly; reduced motion is respected;
+- `why`, `placement`, `style: "hint"`;
+- lesson queue diagnostics;
+- recipes objective-line, lesson-per-level and stuck-hint;
+- AGENTS-GAMES has 14 onboarding principles.
+
+Tests: onboarding-ux 44/44.
+
+Spark Courier C: a GOAL line through 4 stages, door and Core lessons, a move hint. The bot ran on the exported page
+with 3 lives: 10/10 steps sit beside their target and cover nothing; the game is won; no errors.
+
+Performance against the previous C build (headless, not a device): frame time is the same within noise; the card is
+built once per step.
+
+Independent authoring: a clean-context agent working from the docs only (checked from its transcript) made a 2-level
+platformer with progressive onboarding. It completes, and the lessons start on time. This was re-run by the
+implementer. It found 1 diagnostic defect (a hint was reported as skippable), which is fixed and tested, plus several
+doc gaps, which are fixed or in the backlog. It is the same model family, and it is not a human.
+
+Human evidence is unchanged: A = 1/5, B = 1/5 on objective understanding; the other criteria were not rated; there is
+no preferred version. C has not been played. Owner checklist: QUESTIONS-FOR-OWNER §1 (6 questions; the 4/5 target is
+proposed).
+
+Known flakes:
+- local: smoke "floating words" and "day and night", art "entrances pop", editor "applied particles";
+- CI: audio "interface sounds once" failed once (1a06eb5), then passed on a88dd79. It is unchanged code with a random
+  noise source.
+
+Kept:
+- the B2 performance debt;
+- audio A3 deferred;
+- the eight upstream references, with Recast as a supplementary one.
+
+Next: the owner plays C. Then review, and merge only with approval. D only after C reaches the bar.
+Report: docs/milestones/onboarding-c-report.md Part II.

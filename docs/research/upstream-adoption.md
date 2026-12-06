@@ -178,6 +178,23 @@ The pinned clones (§0) were read again for timing, ownership and input; files b
 Rejected for C: full-screen dimming with a cut-out (hides the game being taught; per-frame mask for moving targets).
 Later: named input actions (backlog 5). Effekseer was not relevant to C (increment D).
 
+### 2.7 C final (2026-12-06): ownership, gates, contextual placement
+
+The same pinned clones (§0) were read again, and **nothing was copied**. Report:
+[`onboarding-c-report.md`](../milestones/onboarding-c-report.md) Part II (A2–A5, B1).
+
+| Pattern | Upstream (revision, file) | Licence | Problem in C final | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| Tooltip beside the point; flipped when it would leave the visible rect; then clamped | Godot `5ba7e0a` `scene/main/viewport.cpp` (`Viewport::_gui_show_tooltip_at`) | MIT | The words were in a panel far from what they pointed at (owner) | `src/runtime/callout.ts`: four scored sides with reserved boxes (controls, HUD, Skip) and hysteresis; the result is clamped into the safe area | onboarding-ux 24–37 |
+| UI at scroll factor 0 / camera ignore | Phaser `b7a2fd6` `src/gameobjects/components/ScrollFactor.js` | MIT | The words covered HUD lines that stay on the screen | Bazisaz's `fixed` objects are treated as the HUD and reserved | onboarding-ux 28 |
+| Screen-anchored HUD cameras; eased tweens | HaxeFlixel `8438eb1` (`FlxCamera`, `FlxTween`) | MIT | Step changes went unnoticed (owner) | The card fades in, grows with an overshoot and flashes an accent; reduced motion is respected | onboarding-ux 30, 36 |
+| State-scoped clean-up; entity ownership (parent/children despawn together) | Bevy `f346067` (`state_scoped.rs`, hierarchy) | MIT / Apache-2.0 | Groups adopted running sequences; stop by id after a restart | Runs carry a uid, a parent and an owner; join without adoption; a stop checks the uid; tutorial-owned `play` | onboarding-hardening 1–12 |
+| Messages read for one update, bounded | Bevy `f346067` messages | MIT / Apache-2.0 | 200 ends in one moment gave 200 entries | Ends coalesced per (id, how) with a count, capped at 32 per moment | onboarding-hardening 19–21 |
+| Input focus stack | Defold `712ea9b` (`DispatchInput`) | Defold License (§4a) | One owner's exception opened another owner's block | **Idea only**: allowed = the intersection over the owners that block that kind; independent code | onboarding-hardening 13–18 |
+
+Recast/Detour stays a supplementary reference (B2); Box2D, Nez and Effekseer were not relevant to C final (Effekseer: D).
+Rejected: full-screen dimming with a cut-out; a scripting runtime for tutorials.
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·

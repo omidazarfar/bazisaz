@@ -7208,7 +7208,7 @@
   {
    "type": "patrol",
    "title": "رفت و برگشت",
-   "purpose": "Moves back and forth around where it was placed.",
+   "purpose": "Moves back and forth from where it was placed to `distance` further along its axis (right or down) and back; it does not go to the other side.",
    "group": "حرکت خودکار",
    "fields": [
     {

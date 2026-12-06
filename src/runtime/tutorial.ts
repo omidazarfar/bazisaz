@@ -733,7 +733,7 @@ export class TutorialRunner {
       completedSteps: [...a.completed],
       target: a.target,
       blocks: [...new Set([...(a.tutorial.block ?? []), ...(step?.block ?? [])])],
-      skippable: a.tutorial.skip ?? true,
+      skippable: (a.tutorial.skip ?? true) && a.tutorial.style !== 'hint',
       completion,
       skipButton: this.skipBox && (a.tutorial.skip ?? true) ? { ...this.skipBox } : null,
       overlayVisible: this.view.children.some((c) => c !== this.tick && c.visible),

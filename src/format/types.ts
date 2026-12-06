@@ -1142,7 +1142,7 @@ export interface MoverBehavior {
   atEdge: 'nothing' | 'remove' | 'wrap';
 }
 
-/** Moves back and forth around where it was placed. */
+/** Moves back and forth from where it was placed to `distance` further along its axis (right or down) and back; it does not go to the other side. */
 export interface PatrolBehavior {
   type: 'patrol';
   axis: 'x' | 'y';

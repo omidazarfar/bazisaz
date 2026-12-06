@@ -1,3 +1,72 @@
+# Report — Milestone 2, increment C final "Technical hardening and onboarding UX" (Claude Code, 2026-12-06)
+
+Engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) (same branch, updated) and a **new**
+playtests PR [omidazarfar/bazisaz-playtests#8](https://github.com/omidazarfar/bazisaz-playtests/pull/8). Both are drafts
+and **not merged**. This is the final C review checkpoint; D, E, F and audio A3 were not started. Detail:
+[`docs/milestones/onboarding-c-report.md`](docs/milestones/onboarding-c-report.md) **Part II** (sections A–H below).
+
+## Kholase baraye owner (Finglish)
+
+- **Nazar-e shoma:** "matn bayad nazdik-e jaei bashe ke neshoon mide", "nafahmidam matn avaz mishe", "faghat
+  marhale-ye 1 amoozesh dasht". Emtiaz-e shoma: fahmidan-e hadaf A = 1/5, B = 1/5. Baghi-e soal-ha javab nadashtan.
+  In-ha hanooz hamoon-e; chizi az khodemoon ezafe nakardim.
+- **Chi avaz shod (motor):**
+  1. **Matn kenar-e hadaf:** hala jomle-ye amoozesh mire **kenar-e haman chiz-i ke neshoon mide**, ba ye
+     felesh-e koochik. Az dokme-ha, HUD (mesl-e "Sparks 3/6") va Skip door mimoone. Mesal: "Tap the Core" doghighan
+     zir-e Core miyad.
+  2. **Taghir-e ghadam dide mishe:** har ghadam-e jadid ba fade va bozorg shodan miyad, noghte-haye pishraft
+     neshoon midan kodoom ghadam-i, va vaghti ghadam tamoom mishe ye ✓ miyad.
+  3. **"Chera":** zir-e har jomle ye khat-e koochik-e "chera" (mesal: "Drones take a life if they touch you").
+  4. **Hint:** ye no'-e sabok ke age bazikon gir kard komak mikone, vali chizi ro ghofl nemikone.
+- **Spark Courier C (bazi-e jadid baraye test):** A va B dast nakhordan. C haman bazi-e, vali:
+  - Ye khat-e **GOAL** bala-ye safhe ke har marhale avaz mishe.
+  - Vaghti dar baz mishe ye dars-e koochik miyad.
+  - Vaghti be Hive Core miresi ye dars-e dige miyad.
+  - Age harekat nakoni ye hint miyad.
+  - Bot az aval ta akhar bazi kard: har 10 ghadam kenar-e hadaf boodan va **hich chiz ro napooshoondan**.
+- **Amniyat-e fanni:**
+  - Moshkel-hayi ke reviewer goft hame **ghabl az dorost kardan ba test sabt shodan** (23 ghabool / 22 rad).
+  - Bad az dorost kardan: 48/48.
+  - Test-haye UX: 44/44.
+- **Agent-e mostaghel:**
+  - Ye agent-e joda ke faghat doc-ha ro dasht ye bazi-e platformer-e 2 marhale'i ba amoozesh sakht. Kar kard; man
+    dobare test kardam.
+  - 1 bug-e koochik dar gozaresh-e lab peyda kard ke dorost shod.
+  - Chand ta eshkal dar doc-ha peyda kard ke dorost shodan.
+  - **Vali in agent adam nist** va ham-khanevade-ye haman model-e.
+- **Shoma bayad chi kar konid:** Spark Courier C ro bazi konid va 6 soal-e QUESTIONS-FOR-OWNER.md §1 ro javab bedid
+  (1 ta 5). Hadaf-e pishnahadi 4/5-e, hanooz be dast nayoomade.
+
+## The 23 deliverables (C final)
+
+| # | Deliverable | Where / result |
+|---|---|---|
+| 1 | Verification of every reviewer concern | Part II A1: each one reproduced by a test first. Before the fix: 23 pass, 22 fail (`evidence/c-final/hardening-before-fix.log`). |
+| 2 | Confirmed defects and corrections | Part II intro table and A1–A6. After the fix: onboarding-hardening 48/48. |
+| 3 | Sequence ownership policy | A2: uid, parent, owner; join without adoption; uid-checked stop; `ifStopped`. |
+| 4 | Input gating and pointer restoration | A3: allowed is the intersection over the owners that block; a permitted tap reaches only its target; essential pause passes; scene serial. |
+| 5 | Tutorial-owned work lifecycle | A4: step `play` owned by `tutorial:<id>`, released on next, end, skip or stop. |
+| 6 | Event and missing-target semantics | A5: a condition is judged when its event happened; `met` comes before `ifGone`; `lastStep.how`. |
+| 7 | Contextual placement architecture | B1: `src/runtime/callout.ts`, with four scored sides, reserved HUD, controls and Skip, hysteresis, edge mode and panel fallback. |
+| 8 | Step-transition feedback | B2: fade, grow, accent, dots and ✓; reduced motion respected. |
+| 9 | Objective communication | B3: `why` field; recipe `objective-line` (no new objective field, which the audit showed was not needed). |
+| 10 | Progressive onboarding + recipes | B4: `lesson-per-level`, `stuck-hint`, `style: "hint"`, lesson queue with reasons. |
+| 11 | Agent-authoring guidance | B5: AGENTS-GAMES.md, with 14 principles, genre patterns, a checklist and pitfalls. |
+| 12 | Independent authoring | E: one clean-context agent, docs only (checked from its transcript). The 2-level game completes; lessons start on time. Not a human; same model family. |
+| 13 | Upstream patterns | B1 and `docs/research/upstream-adoption.md` §2.7. Nothing copied; Defold ideas only. |
+| 14 | Regression tests | F: sequence 80, onboarding-checks 49, hardening 48, UX 44, learning 42 (3 new recipes), full suite. |
+| 15 | Performance and resources | C: previous C build vs this one; same frame time within noise; card built once per step; ends bounded. Headless only. |
+| 16 | Verified Spark Courier C | D: exported from `a88dd79`; bot on the exported page from title to finale. |
+| 17 | Screenshots | `docs/milestones/evidence/c-final/spark-courier-c/shots/` (10), `ux-shots/`, `independent-agent/shots/` |
+| 18 | Engine PR #7 updated | [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) |
+| 19 | New playtests draft PR | [omidazarfar/bazisaz-playtests#8](https://github.com/omidazarfar/bazisaz-playtests/pull/8) |
+| 20 | Commit SHAs, full CI | F |
+| 21 | Remaining limitations | G |
+| 22 | Owner checklist | QUESTIONS-FOR-OWNER.md §1: 6 questions (1–5) and free text |
+| 23 | Recommendation for D | H: the owner plays C first; D only if C reaches the bar |
+
+---
+
 # Report — Milestone 2, increment C "Onboarding and declarative sequences" (Claude Code)
 
 Engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) and playtests PR

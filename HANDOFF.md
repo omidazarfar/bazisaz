@@ -991,6 +991,28 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-06 — milestone 2, increment C final (technical hardening + onboarding UX), Claude, same branch
+  `claude/friendly-rubin-qnwfip`. Engine PR #7 (updated) and new playtests PR #8 (`spark-courier-c/`), both draft,
+  NOT merged.**
+
+  Answers the reviewer of `8f8ced3` and the owner's A/B play. The owner rated objective understanding A = 1/5 and
+  B = 1/5. The owner's feedback: "text must come near the pointing area", "didn't notice the text is changing", "only
+  level 1 was taught".
+
+  - **New code:**
+    - `src/runtime/callout.ts` (placement).
+    - Ownership in `sequence.ts`: uid, owner, join.
+    - Gate intersection, scene serial and `tap.only` in `Game.ts`.
+    - Tutorial `play`, `why`, `placement`, `style: "hint"`, the entrance, the queue and `lastStep` in `tutorial.ts`.
+    - Validator rules for these.
+    - Editor fields.
+  - **Tests:** `onboarding-hardening.smoke` 48 and `onboarding-ux.smoke` 44, both in npm test and in the CI matrix.
+  - **Recipes:** objective-line, lesson-per-level, stuck-hint.
+  - **Demo:** `make-spark-courier.mjs` builds A/B/C; `verify-spark-courier.mjs --shots`; the bench has a `--compare`
+    mode.
+  - **Evidence:** `docs/milestones/evidence/c-final/`. It includes `independent-agent/`, a game made by a
+    clean-context agent from the docs only.
+  - **Report:** `docs/milestones/onboarding-c-report.md` Part II; Codex summary `REPORT-FOR-CODEX-M2C.md` (top).
 - **2026-12-06 — milestone 2, increment C (onboarding and declarative sequences), Claude, branch
   `claude/friendly-rubin-qnwfip` (engine and playtests draft PRs, NOT merged).** B2 was merged first (PR #6,
   `624221191b`). New: `scene.sequences` (steps do/wait/when/condition/together, timeouts, ownership; action
@@ -1268,6 +1290,15 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
+  - **C final (engine PR #7, playtests PR #8) waits for the owner's play of Spark Courier C and the checklist
+    (QUESTIONS-FOR-OWNER.md §1, 6 questions, proposed bar 4/5). Do not merge without explicit approval. Do not start
+    D, E, F or A3.** If C misses the bar, do a short C2 on what the owner names. Backlog from C final:
+    - per-lesson `startedAt` and a history of shown steps in the lab;
+    - a CLI way to apply a recipe;
+    - `new` asking before it overwrites;
+    - English part notes for agents;
+    - a "seen" rule for a lesson cut by a scene change;
+    - the GOAL-frame padding.
   - **C (engine + playtests draft PRs) waits for owner/reviewer review. Do not merge without explicit approval.**
     Owner: play Spark Courier A then B and answer the 8-question checklist (QUESTIONS-FOR-OWNER.md). Then D
     (visuals/effects), which should use sequences for effect choreography. Follow-ups found in C: HUD-aware Skip
@@ -1443,6 +1474,47 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-06 (evening) — Claude Code — Milestone 2, increment C final (hardening + onboarding UX)
+
+- **Asked:**
+  - Fix every concern of the independent review of `8f8ced3`: sequence ownership, multi-owner gates, explicit
+    pointer restore, tutorial-owned work, event order, bounds.
+  - Answer the owner's A/B feedback with reusable UX: words next to the target, visible step changes, objectives,
+    progressive lessons, agent guidance, HUD and accessibility, diagnostics.
+  - Build Spark Courier C without overwriting A or B.
+  - An independent authoring trial, performance against the previous C build, export with a bot and shots, a new
+    playtests PR, the docs, and CI.
+  - Do not merge. Stop at the final C checkpoint.
+- **Done:**
+  - Each concern was reproduced by a test before the fix (`evidence/c-final/hardening-before-fix.log`: 23 pass,
+    22 fail). Then fixed: 48/48.
+  - UX scenarios 24–37: 44/44, including a check added for a defect the independent agent found (a hint was
+    reported as skippable).
+  - Spark Courier C exported from `a88dd79`. The bot on the exported page placed 10/10 steps beside their target,
+    covering nothing, and won the game.
+  - Playtests PR #8 opened.
+  - Performance against `8f8ced3`: the same within noise.
+  - Docs updated: report Part II, PROJECT-STATE, REPORT-FOR-CODEX-M2C, professional-gameplay, upstream-adoption
+    §2.7, capability-adoption, AGENTS-GAMES, playtest.md, GUIDE-fa, QUESTIONS-FOR-OWNER.
+- **Independent agent:** a subagent with a clean context and docs only (its transcript was checked: 48 calls, no
+  source reads).
+  - It hit a rate limit and was resumed.
+  - It made a 2-level platformer with lessons per level, action lessons started by `near`, and hints.
+  - It completes, both with and without Skip; I re-ran its bots.
+  - Its doc findings were fixed: `condition: null`, the `effect` fields, the `patrol` wording, lab key and budget
+    notes, and onboarding pitfalls.
+- **Not done / honest limits:**
+  - No person has played C. There is no device measurement.
+  - The door lesson ends "stopped" if the player leaves the yard within 2.5 s.
+  - The independent agent is the same model family, so it is not a human test.
+- **Flakes seen:**
+  - local: smoke "floating words" and "day and night", art "entrances pop", editor "applied particles";
+  - CI: audio "interface sounds once" failed on 1a06eb5 and passed on a88dd79.
+- **Recovery:** everything is on the branch. Rebuild the demo with:
+  1. `node scripts/game.mjs new blank {a,b,c}.json`
+  2. `node docs/milestones/demos/make-spark-courier.mjs a.json b.json c.json`
+  3. `node docs/milestones/demos/verify-spark-courier.mjs c.json`
 
 ### 2026-12-06 — Claude Code — Milestone 2, increment C (onboarding and declarative sequences)
 - **Asked:** a declarative, agent-first sequence and tutorial system (C1–C6), upstream study, authoring support,

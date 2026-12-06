@@ -95,6 +95,7 @@ ticker. Lab advancement uses the runtime at 60 Hz. `frames:0` may enqueue inputs
 - An event at frame N is delivered **before** advancing N → N+1. Frame N must be at least the current lab frame.
   Same-frame events follow array order, then call order. A whole invalid input batch is rejected before enqueueing.
 - `keyDown`/`keyUp` take `code`. A key remains held across calls until `keyUp`, restart, close or cancellation.
+  **A scene change does not release it**: release movement keys when a level ends, or the player walks on in the next one.
   For a one-frame key press, use `hold` with `frames:1`. Repeated keyDown sends `repeat:true`; hold is a convenience expanded into exact down/up records.
   A hold of 10 frames at 30 releases at 40, when frame 40 is actually advanced; observing frame 40 does not release it.
 - Supported codes: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyX, ShiftLeft, ShiftRight, KeyW, KeyS.
@@ -170,9 +171,12 @@ budgets are per step (2 fields, 2 size classes or connectivity passes, ≤ 1 ms 
 a frame may hold more than one step.
 It is null when nothing in the game navigates.
 
-Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;
+Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations
+(observe at decisions, not every few frames: schedule inputs ahead with frame numbers and observe after them);
 16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
-text (dialogue at most 320 characters, with original length). Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
+text (dialogue at most 320 characters, with original length). An `advance` answer has the frame under `result.frame`.
+Objects moved by `patrol` (and tweens) report `vx` 0: their speed is not a body velocity; compare `x` between two
+observations for their direction. Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
 Future scheduled inputs remain in the record with `dispatched:false` until acknowledged. Closing releases held keys
 without simulating another gameplay frame. In-flight cancellation may interrupt part of a 30-frame browser chunk:
 `interruptedChunk` marks that interval as unknown; the final frame is the last fully acknowledged one. Do not treat

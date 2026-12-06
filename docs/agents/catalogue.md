@@ -3070,7 +3070,7 @@ Related: [mover](#behavior-mover), [patrol](#behavior-patrol), [route](#behavior
 ### patrol
 <a id="behavior-patrol"></a>
 
-**Moves back and forth around where it was placed.**
+**Moves back and forth from where it was placed to `distance` further along its axis (right or down) and back; it does not go to the other side.**
 
 In the editor: «رفت و برگشت» (group «حرکت خودکار»).
 

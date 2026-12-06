@@ -1,0 +1,322 @@
+{
+ "build": "/home/user/bazisaz-playtests/spark-courier-c/index.html",
+ "tutorialSteps": [
+  {
+   "tutorial": "courier-basics",
+   "stepId": "welcome",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 0.9,
+   "text": "Your goal: carry 6 sparks to open the door",
+   "why": "The door leads to the Hive Core",
+   "style": "lesson",
+   "waitingFor": "tap to continue",
+   "completion": "a tap anywhere",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 6
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "move",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 1.53,
+   "text": "Drag anywhere (or use the arrow keys) to reach this spark",
+   "why": "Sparks charge your PULSE",
+   "style": "lesson",
+   "waitingFor": "event",
+   "completion": "trigger {\"type\":\"touch\",\"a\":{\"by\":\"id\",\"id\":\"player\"},\"b\":{\"by\":\"id\",\"id\":\"spark1\"}}",
+   "target": "shown",
+   "blocks": [
+    "tap"
+   ],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "right",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "collect",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 2.17,
+   "text": "Collect two more sparks",
+   "why": "Watch the count: Sparks 3/6",
+   "style": "lesson",
+   "waitingFor": "condition",
+   "completion": "condition {\"name\":\"sparks\",\"op\":\">=\",\"value\":3}",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "left",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "zap",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 3.8,
+   "text": "A drone! Tap it to zap it",
+   "why": "Drones take a life if they touch you",
+   "style": "lesson",
+   "waitingFor": "input",
+   "completion": "trigger {\"type\":\"tapObject\",\"target\":{\"by\":\"id\",\"id\":\"dummy\"}}",
+   "target": "shown",
+   "blocks": [
+    "move"
+   ],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "left",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "pulse",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 4.03,
+   "text": "PULSE is charged: tap it",
+   "why": "It clears every drone at once",
+   "style": "lesson",
+   "waitingFor": "input",
+   "completion": "trigger {\"type\":\"tapObject\",\"target\":{\"by\":\"id\",\"id\":\"pulse-btn\"}}",
+   "target": "shown",
+   "blocks": [
+    "move"
+   ],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "together",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 4.27,
+   "text": "Now grab the next spark while drones chase you",
+   "why": "Keep moving: drones are slow",
+   "style": "lesson",
+   "waitingFor": "condition",
+   "completion": "condition {\"name\":\"sparks\",\"op\":\">=\",\"value\":4}",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "go",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 5.3,
+   "text": "Take every spark to open the door. Good luck!",
+   "why": "Your count is at the top left",
+   "style": "lesson",
+   "waitingFor": "tap to continue",
+   "completion": "a tap anywhere",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "door-lesson",
+   "stepId": "open",
+   "scene": "yard",
+   "startedBy": "the action tutorial (start)",
+   "at": 9.03,
+   "text": "New: the door is open! Go through it",
+   "why": "The Hive Core is waiting",
+   "style": "lesson",
+   "waitingFor": "timer",
+   "completion": "2.48 s more",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "hit",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 14.97,
+   "text": "Tap the Core to hit it",
+   "why": "Each hit also charges your PULSE",
+   "style": "lesson",
+   "waitingFor": "input",
+   "completion": "trigger {\"type\":\"tapObject\",\"target\":{\"by\":\"id\",\"id\":\"core\"}}",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "pulse",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 15.17,
+   "text": "Drones keep coming: PULSE when it is charged",
+   "why": "Core 0 wins the game",
+   "style": "lesson",
+   "waitingFor": "input",
+   "completion": "trigger {\"type\":\"tapObject\",\"target\":{\"by\":\"id\",\"id\":\"pulse-btn\"}} and condition {\"name\":\"charge\",\"op\":\">=\",\"value\":3}",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 7
+  }
+ ],
+ "tutorialEnded": {
+  "id": "courier-basics",
+  "how": "completed",
+  "at": 4.931666666666701,
+  "step": 8,
+  "reason": "all its steps were done",
+  "seenAt": 5.9
+ },
+ "tutorialsEnded": [
+  {
+   "id": "courier-basics",
+   "how": "completed",
+   "at": 4.931666666666701,
+   "step": 8,
+   "reason": "all its steps were done",
+   "scene": "yard"
+  },
+  {
+   "id": "door-lesson",
+   "how": "stopped",
+   "at": 0,
+   "step": 1,
+   "reason": "the scene ended",
+   "scene": "core"
+  },
+  {
+   "id": "core-lesson",
+   "how": "completed",
+   "at": 3.5416666666666567,
+   "step": 3,
+   "reason": "all its steps were done",
+   "scene": "core"
+  }
+ ],
+ "goals": [
+  "GOAL: 6 sparks open the door",
+  "GOAL: Go through the open door",
+  "GOAL: Destroy the Hive Core",
+  "GOAL COMPLETE!"
+ ],
+ "gateOwners": [
+  "tutorial:courier-basics",
+  "sequence:door-open",
+  "sequence:core-intro"
+ ],
+ "sequencesEnded": [
+  {
+   "id": "door-open",
+   "how": "finished",
+   "reason": "all its steps were done",
+   "scene": "yard",
+   "at": 9.03
+  },
+  {
+   "id": "core-intro",
+   "how": "finished",
+   "reason": "all its steps were done",
+   "scene": "core",
+   "at": 14.97
+  }
+ ],
+ "scenes": [
+  "start",
+  "yard",
+  "core",
+  "start"
+ ],
+ "zaps": 41,
+ "pulses": 2,
+ "coreBeaten": true,
+ "frames": 1152,
+ "seconds": 19.2,
+ "lastScene": "start",
+ "best": 400,
+ "pageErrors": [],
+ "afterPlay": {
+  "gates": 0,
+  "sequences": 0,
+  "pointers": 0
+ },
+ "outsideRequests": []
+}

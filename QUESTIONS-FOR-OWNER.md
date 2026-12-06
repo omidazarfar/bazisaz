@@ -22,7 +22,9 @@ Har chiz-e dige (matn-e azad): chi gij-konande bood? chi ro dost dashtid?
 Javab:
 
 ## 2. Merge
-Engine PR #7 (be-rooz shode) va playtests PR-e jadid (C) draft hastan.
+Engine PR https://github.com/omidazarfar/bazisaz/pull/7 (be-rooz shode) va playtests PR-e jadid
+https://github.com/omidazarfar/bazisaz-playtests/pull/8 (C) draft hastan. Baraye bazi kardan-e C ghabl az merge,
+faghat merge-e PR #8 lazem-e (mesl-e A/B ke aval playtests merge shod); engine PR #7 mitoone montazer bemoone.
 
 1. Aval reviewer (Codex/ChatGPT) baznegari kone, ba'd ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
 2. Hamin alan ejaze-ye merge midid.

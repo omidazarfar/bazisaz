@@ -112,6 +112,34 @@ yet reproduced.
 
 (newest first)
 
+### C final — technical hardening and onboarding UX (2026-12-06)
+
+Same branch and engine PR #7, not merged. Started from the independent review of `8f8ced3` and the owner's play of
+Spark Courier A and B. Objective understanding was rated A = 1/5 and B = 1/5. The other criteria were not rated, and
+there is no preferred version. The owner's words: "the text must come near the pointing area, I didn't notice that
+the text is changing … for new things it must say something".
+
+- **Hardening:**
+  - Sequence ownership: run uids, owner, join without adoption, uid-checked stop, `ifStopped`.
+  - Gates intersect across owners; a permitted tap reaches only its target; the essential pause button passes.
+  - Gates are restored by an explicit scene serial.
+  - Tutorial steps can `play` a sequence they own.
+  - Events are judged at the moment they happen; `met` is checked before `ifGone`.
+  - Ends are bounded per moment.
+  - Test files: onboarding-hardening.smoke 48, before the fix 23 pass / 22 fail.
+- **UX:**
+  - Words sit next to the target: four scored sides, with the HUD, controls and Skip reserved, and hysteresis.
+  - A pointer joins the card to its target; there is an edge mode and a panel fallback.
+  - Each step enters visibly; reduced motion is respected.
+  - A `why` line on each step; `style: "hint"`.
+  - Lessons are queued, with diagnostics.
+  - Recipes `objective-line`, `lesson-per-level`, `stuck-hint`.
+  - 14 onboarding principles for agents.
+  - Test file: onboarding-ux.smoke 43.
+- **Demo:** Spark Courier C (A and B kept as they were). Bot check on the exported page: all 10 steps beside their
+  target, covering nothing. Not yet played by a person.
+- Report: [`onboarding-c-report.md`](onboarding-c-report.md) Part II.
+
 ### C — onboarding and declarative sequences (2026-12-06)
 
 B2 merged (PR #6) with owner approval. C built on branch `claude/friendly-rubin-qnwfip`, as a draft PR, not merged.

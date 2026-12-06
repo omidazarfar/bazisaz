@@ -94,6 +94,11 @@ project
 │  └─ rules[]     when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub <rules without a trigger>]
 ```
 
+**In the file every rule has `"condition"`**: `null` when there is none (`[if …]` above is optional in meaning, not in
+the JSON). An `effect` action is `{ "type": "effect", "target": …, "kind": "fadeOut", "seconds": 0.6 }`. The MCP tools and
+recipes fill these in; editing JSON by hand, `check` names what is missing. (Both found by an independent authoring
+agent, C final.)
+
 **Groups and notes:** a rule may have `group` (a folder name, e.g. "Weapons") and `note` (what it is for): the editor
 shows rules under their groups, which fold, and finds them by a search. Give a game of more than ~15 rules groups.
 
@@ -143,7 +148,7 @@ characters also get `frames`/`moveFrames`/`airFrames`/`hurtFrames`, `fps` and `f
 | `steer` | moves in any direction, seen from above: a finger dragged anywhere (stick), buttons or swipes |
 | `followFinger` | moves toward the finger (both axes, x only — a paddle — or y only) |
 | `mover` | steady speed (bullets, falling things); `atEdge`: nothing, remove, wrap |
-| `patrol` | back and forth around its place |
+| `patrol` | back and forth from its place to `distance` further right (or down) and back |
 | `chase` | toward the nearest of a group (optionally only in sight, around walls) |
 | `route` | from one marker object to the next |
 | `homing` | turns toward the nearest of a group as it flies |
@@ -436,6 +441,12 @@ something." A tutorial that runs is not enough. The 14 principles:
     important under the Skip button (top right).
 14. **Measure it**: play it in the lab — `placement.covers` empty, `distance` small, each lesson's `startedBy`, no
     `notes` — and with a fresh device (`freshStorage`) as a new player would.
+
+Pitfalls found by an independent authoring agent (C final): a step ending on a `condition` that is **already true**
+when it starts passes at once, unseen (the player walked during the step before): end it with `when` (the walk, the
+jump) or put the read-only step last. Name controls as the player sees them: the `controls` part's jump button is
+an up arrow, so write "Tap ↑ to jump", not "Tap JUMP". A lesson asked for while another shows waits in
+`onboarding.tutorialQueue`; keep lessons short so the next one is not late.
 
 Genre patterns (all with the same blocks):
 

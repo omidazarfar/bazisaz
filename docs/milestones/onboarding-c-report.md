@@ -536,3 +536,162 @@ player and was not tested. Screenshots: [`evidence/c-final/ux-shots/`](evidence/
 covers, fallback, candidates with scores}, `entrance`, `card` {alpha, scale}, `why`, `style`, `startedBy`, `lastStep`,
 `playing`; `onboarding.tutorialQueue`; `inputConflicts`, `inputDecisions`; sequences' `owner`, `waitsWithoutOwning`;
 notes for ownership refusals and limits.
+
+## C. Performance (§21, deliverable 15)
+
+`scripts/benchmarks/c-onboarding-bench.mjs --compare <previous C dist>`: every case on the previous C build (`8f8ced3`,
+built in a separate worktree) and on this one, alternating, 3 runs × 1200 frames each, headless Chromium in this
+container (manual clock, 360×640). Heap: garbage collected before and after the frames through the DevTools
+protocol; "grew" is before the second collection (a rough view of short-lived allocation, not a count: V8 may collect
+during the frames), "kept" after it. Raw numbers: [`evidence/c-final/bench-compare.json`](evidence/c-final/bench-compare.json).
+**No phone or device was measured; nothing here is a device claim.**
+
+| Case | Build | Mean ms | p95 ms | Worst ms | Heap grew KB | Heap kept KB | Overlay objects / built | Instances | Gates | Runs | Ended kept / peak | Queue | Waiting actions |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| no onboarding (current build) | previous C | 0.19 | 0.433 | 3.7 | 2373 | 202 | – / – | 122 | – | – | – / n/a | n/a | – |
+|  | current | 0.172 | 0.433 | 2.6 | 2459 | 224 | – / – | 122 | – | – | – / n/a | n/a | – |
+| a tutorial showing (ring, gesture, panel, gate) | previous C | 0.242 | 0.567 | 3 | 2919 | 261 | 6 / 1 | 122 | 1 | 0 | 0 / n/a | n/a | 0 |
+|  | current | 0.228 | 0.5 | 2.6 | 2437 | 259 | 6 / 1 | 122 | 1 | 0 | 0 / 0 | 0 | 0 |
+| 32 sequences waiting on a touch trigger | previous C | 0.469 | 0.833 | 2.3 | 2058 | 194 | 0 / 0 | 122 | 0 | 32 | 0 / n/a | n/a | 0 |
+|  | current | 0.368 | 0.7 | 2.7 | 2603 | 240 | 0 / 0 | 122 | 0 | 32 | 0 / 0 | 0 | 0 |
+| 32 sequences waiting on a condition | previous C | 0.219 | 0.533 | 4.5 | 1922 | 204 | 0 / 0 | 122 | 0 | 32 | 0 / n/a | n/a | 0 |
+|  | current | 0.186 | 0.433 | 3.7 | 1938 | 190 | 0 / 0 | 122 | 0 | 32 | 0 / 0 | 0 | 0 |
+| 32 sequences restarting every ~0.06 s (timers, events) | previous C | 0.247 | 0.633 | 2.8 | 4451 | 149 | 0 / 0 | 122 | 0 | 32 | 8 / n/a | n/a | 0 |
+|  | current | 0.272 | 0.6 | 3.9 | 4208 | 162 | 0 / 0 | 122 | 0 | 32 | 8 / 32 | 0 | 0 |
+| tutorial + 32 timer sequences | previous C | 0.293 | 0.7 | 3.2 | 4894 | 257 | 6 / 1 | 122 | 1 | 32 | 8 / n/a | n/a | 0 |
+|  | current | 0.289 | 0.733 | 4.6 | 5735 | 255 | 6 / 1 | 122 | 1 | 32 | 8 / 32 | 0 | 0 |
+| tutorial following a moving target (camera, HUD, control) | previous C | 0.269 | 0.6 | 2.8 | 2445 | 289 | 6 / 1 | 125 | 0 | 0 | 0 / n/a | n/a | 0 |
+|  | current | 0.263 | 0.633 | 2.1 | 2840 | 343 | 6 / 1 | 125 | 0 | 0 | 0 / 0 | 0 | 0 |
+
+Reading: frame time is the same within this machine's noise (every mean between 0.17 and 0.47 ms, both builds; the
+largest gap, 32 sequences on a touch trigger, is the current build faster). The card is built once per step
+(`overlayBuilt` 1, also while the target moves: case "tutorial following a moving target", and UX scenario 31); the
+overlay stays at 6 objects. Ended records are bounded: 8 kept, at most 32 in one moment (`ENDED_PER_MOMENT`), where the
+previous build has no peak reading. Heap kept after 1200 frames is 150–340 KB in both builds, including with no
+onboarding at all, so most of it is the renderer, not tutorials. The builds differ by up to ~55 KB per case, in both
+directions (current higher: moving target 343 vs 289, touch trigger 240 vs 194, no onboarding 224 vs 202; current lower:
+condition 190 vs 204, tutorial 259 vs 261); with 3 runs this is within what the no-onboarding case shows, but it was not
+studied further and is not claimed to be zero. Instances, gates and running
+sequences are equal in both builds. The B2 navigation performance debt recorded earlier is unchanged by C final.
+
+## D. Spark Courier C (§18, §22; deliverables 16, 17, 19)
+
+Built by `docs/milestones/demos/make-spark-courier.mjs` as a third build, `C`, from the same blank game; **A and B are
+not overwritten** (rebuilt from the same engine they are byte-identical to the published `spark-courier-a/` and
+`-b/`). `--check a b c`: only onboarding differs (C: the GOAL line and its `goal-`/`teach-` rules and its tutorials).
+
+| Owner's feedback | What C does |
+|---|---|
+| "the text must come near the pointing area" | every step with a target uses the contextual card (`placement: auto`), with a pointer |
+| "I didn't notice that the text is changing" | each step enters (fade, grow, accent), dots show the step, a ✓ when a step is done |
+| "it just was the guide for level1" | a GOAL line (fixed, top left) changes at each stage: "6 sparks open the door" → "Go through the open door" → "Destroy the Hive Core" → "GOAL COMPLETE!" |
+| "for new things it must say something" | `door-lesson` when the door opens (action lesson started by the door rule); `core-lesson` (2 steps) after the Core's entrance; `nudge-move` hint if the player has not moved |
+
+Every step has a short `why` ("The door leads to the Hive Core", "Drones take a life if they touch you", …).
+
+**Export and bot (deliverable 15).** Exported with the verified exporter from engine `a88dd79`
+(`export-game.mjs --press Enter --expect-scene yard`: Enter starts the yard, no page errors, no outside request),
+then `verify-spark-courier.mjs` played the exported page from the title to the finale with the real 3 lives:
+
+- 10 tutorial steps, each `mode: callout`, 27 px from its target, covering **nothing** (no control, HUD line or Skip):
+  welcome below the GOAL line, move right of the spark, collect left, zap left, pulse above the PULSE button, together
+  above, go below the GOAL line, door below the door, Core hit below the Core, Core pulse above PULSE.
+- GOAL line through its 4 stages; both sequences finished; the Core beaten after 19.2 s of game time; back to the title.
+- No page errors, no requests leaving the page, nothing left after play (gates 0, sequences 0, pointers 0).
+- `courier-basics` and `core-lesson` completed; **`door-lesson` "stopped" (the scene ended)**: the bot walks through
+  the door within the lesson's 2.5 s. A stopped lesson is not remembered as seen, so a player who does the same sees
+  it again next time. Kept as found (limitation below).
+
+Pictures, one per step, taken from the exported page after each card's entrance (a separate pictures run, which keeps
+lives at 3 so it reaches the Core; not the check run):
+[`evidence/c-final/spark-courier-c/shots/`](evidence/c-final/spark-courier-c/shots/). Seen in them: the GOAL line's
+frame touches the "Lives" line above it (the frame's padding); cosmetic, noted.
+
+Playtests: new folder `spark-courier-c/` (page, zip, project, `verification.json`, `visitor.png`, `check.json`),
+`games.json`, the index and READMEs, in a new draft PR,
+[omidazarfar/bazisaz-playtests#8](https://github.com/omidazarfar/bazisaz-playtests/pull/8). **Not played by a
+person.** The owner checklist (6 questions, 1–5, and free text) is `QUESTIONS-FOR-OWNER.md` §1; the 4/5 target is a
+proposal, not a result.
+
+## E. Independent authoring (§19, deliverable 12)
+
+**Who.** A separate agent with a **clean context** (a general-purpose subagent started by this session; it did not see
+the implementation conversation, the engine source or the tests). **Limits of the independence:** it is the same model
+family, run from the same session, and its brief was written by the implementer. The brief named the requirements
+(objective with progress, words next to targets, a new thing taught in level 2, a hint, Skip safe). It also named the
+lab fields to measure (`onboarding.tutorial.placement`), so finding that diagnostic was **given, not discovered**. It is
+not a test with a person or with an unrelated tool. Allowed: AGENTS-GAMES.md, CLAUDE.md, `docs/agents/*.md`, and the
+`game.mjs` help and tools. Forbidden: `src/`, tests, benchmarks, `docs/milestones/`. **Checked from its own
+transcript:** 48 tool calls, and none read a forbidden path or ran a build or a test.
+
+**Task.** An original two-level platformer with onboarding.
+
+**Result.** "Pip and the Gem Trail": Start, Gem Meadow, Saw Mill, Win, Game over. Files in
+[`evidence/c-final/independent-agent/`](evidence/c-final/independent-agent/): `game.json`, `log.md` (every command and
+error, verbatim), `verification.json`, `build.mjs`, `shots/`.
+
+| Measure (§19) | Result |
+|---|---|
+| Found the capabilities | Yes. AGENTS-GAMES.md's "Tutorials and timed sequences" and "Onboarding that players understand" led it to the recipes `objective-line`, `lesson-per-level`, `stuck-hint`, `first-run-movement`. It used `why`, `start: "action"` lessons started by `near`, `style: "hint"` and `firstPlay` per level, unprompted. |
+| Authoring operations | 48 tool calls (about 45 shell). 7 edit iterations of the game file. 6 lab sessions. |
+| Validation errors | The first `check` gave 29 problems from 2 causes: `condition: null` missing on rules (the docs wrote it as optional), and a guessed `effect` field name. After that: 0. Quality notes: 2 (controller feel, fixed jump height), fixed with `controller … action`. |
+| Iterations | 7. Some were game design (saw spacing, the rolling-saw lesson split into its own `near`-started lesson, a shorter floatText that was cut off at the screen edge). |
+| Does the flow complete | Yes. `check --restricted`: "It runs, and the editor has no warnings." Lab on a fresh device: Start → L1 → L2 → Win with 3 hearts; and again pressing Skip on three lessons, with both hints shown. **Re-run by me after it finished** (its own bot scripts, fresh lab): both runs reach Win with 3 hearts (66 and 94 observations). |
+| Lessons at the intended times | Yes. Level 1 at 0 / 3.0 / 4.3 s. Level 2 arrival at 0 s. Saw lesson asked at ~0.8 s, shown at 3.0 s, after the arrival lesson (1.05 s when that was skipped). Rolling saw at 5.6 s. Move hint at 12.0 s idle. Flag hint 10 s after the exit opened. Every step: `callout`, 27 px, covers nothing. |
+
+**What it found** (its list of 12), and what was done in C final:
+
+| Finding | Kind | Done |
+|---|---|---|
+| The lab said `skippable: true` for a hint, which is drawn with no Skip | engine diagnostic defect | **Fixed** (`tutorial.ts`). New UX check 26 failed before the fix and passes after: onboarding-ux 44/44. |
+| `patrol` described as "around where it was placed"; it goes from there to +distance | documentation defect | **Fixed** in `types.ts` (catalogue regenerated) and AGENTS-GAMES.md |
+| `condition: null` required, `effect` field names not shown | docs | **Fixed**: AGENTS-GAMES.md format section |
+| A step whose condition is already true passes unseen; the jump button is an arrow, not "JUMP"; a queued lesson can be late | onboarding authoring pitfalls | **Documented** under the 14 principles |
+| Held keys survive a scene change; `advance` frame under `result.frame`; observation budget; patrol `vx` 0 | lab docs | **Documented** in `docs/agents/playtest.md` |
+| `startedAt` per lesson, and a history of the steps shown | diagnostics wish | Backlog (it worked around it with `sceneTime − entrance`) |
+| Recipes are MCP-only (no CLI apply); `new` overwrites without warning | tooling | Backlog |
+| Parts described only in Persian in `library parts`, so it avoided `pause-menu`/`hearts` (its game has no pause menu, which the quality bar asks for) | tooling / docs | Backlog. Not changed here: part notes are user-facing (Persian editor) |
+| AGENTS-GAMES.md points at `src/` files | docs | Noted. Those links are for the owner's agents working on the engine |
+| It chose a look without asking the owner (no one to ask) | process | Noted |
+
+What this shows: an agent with only the docs used the C-final capabilities correctly and produced a working two-stage
+onboarding flow on its first complete attempt. Its errors were in the general file format, not in onboarding.
+What it does not show: whether a **person** understands that game; that was not tested.
+
+## G. Limits that remain (deliverable 21)
+
+- **No person has played C.** The owner's ratings are still A = 1/5 and B = 1/5 on objective understanding, with every
+  other criterion not rated. Whether C fixes "I didn't understand" is unknown until the owner plays it.
+- **No device measurement**: all timings come from headless Chromium in this container.
+- **The door lesson can be cut short**: a lesson whose scene ends while it shows is "stopped", not remembered, and
+  shown again next time. In Spark Courier C a fast player goes through the door within its 2.5 s. Options for later:
+  end it on touching the door (`when`), or have a stop count as seen when the lesson's only step already showed. The
+  engine was not changed for this; the behaviour is documented.
+- **Cosmetic**: the frame around a wide HUD target (the GOAL line) touches the HUD line above it (Spark Courier C shots 01/07).
+- **Persian (RTL) words** in a card are laid out by the browser. Their size and placement are tested, but no person
+  has read them. A "large text" system setting has no equivalent in the canvas player and was not tested.
+- **Lab**: no drag or swipe (E); no `startedAt` per lesson and no history of the steps shown (found by the independent
+  agent; it is backlog).
+- **Tooling found by the independent agent** (backlog): recipes can only be applied through MCP; `new` overwrites
+  without asking; part notes are only in Persian.
+- **Independence**: one clean-context agent of the same model family, with a brief written by the implementer
+  (section E). It is not a human, and it is not an unrelated agent.
+- **The A/B builds were not re-exported**, and are unchanged. The C export is from `a88dd79`. The hint `skippable`
+  reading fix came after it; it changes only the lab reading, not what the page draws or does.
+- **Earlier debt is unchanged**: the B2 navigation performance debt (backlog 1b); audio A3 deferred (audio quality 3/10
+  against a target of 5/10); the 4 local timing flakes in smoke, art and editor.
+
+## H. Recommendation for D (deliverable 23)
+
+**Do not start D yet.** First, the owner plays Spark Courier C and answers `QUESTIONS-FOR-OWNER.md` §1. The proposed bar
+is objective understanding ≥ 4/5, with words-near-target and noticing the step changes rated as well.
+
+- If C reaches the bar: review, then merge engine PR #7 and playtests PR #8 with the owner's approval, then start D.
+- If not: a short C2 pass on what the owner names. Keep it to authoring or defaults where possible; the engine work
+  is general.
+
+For D:
+- Build effect choreography as sequence steps (flash → shake → particles → slow motion), owned by the run.
+  Effects then end and clean up with their owner, the way gates do.
+- Keep the callout's reserved-box idea for effects that must not cover the HUD.
+- Keep the C bench cases as a regression guard.
