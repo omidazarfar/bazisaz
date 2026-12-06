@@ -1,0 +1,6 @@
+Ownership check on engine a95030e (before B2 hardening), scratch script driving src/runtime/navigation.ts in Node:
+1. agent class still in grid cache? false | agent class bytes not counted: 11000
+2. fields holding an evicted class: 3 of 15
+3. new grid retains previous grid object: true | idle agent a still references the old grid: true
+4. agent route cells (not in memoryKB): 94 | memoryKB 912
+5. grids kept after 21 groups used: 21

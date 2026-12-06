@@ -16,6 +16,14 @@
 // Bounded: grids are cells ≤ MAX_CELLS (the cell grows for big worlds: routes are then refused, never unsafe);
 // at most MAX_FIELDS fields and MAX_CLASSES size classes per grid, least recently used dropped first; a grid is
 // rebuilt only when its walls changed (position, size, shown, made, destroyed), at most once a step.
+//
+// Ownership (B2 hardening): the NavSystem owns everything. It keeps at most MAX_GRIDS grids (one per wall group,
+// least recently used dropped with its fields); a grid owns its size classes and its point connectivity; a field
+// belongs to one class and is dropped with it (class evicted, grid rebuilt or dropped), so no field ever keeps a
+// class or grid alive. Agents hold no class or grid: only the key of their class, the grid version and their own
+// route (at most MAX_ROUTE cells), and an agent not seen for AGENT_IDLE_STEPS steps is forgotten. The classes of a
+// replaced grid are kept only as `history` (their walkable cells, to rebuild near a change) for HISTORY_STEPS steps.
+// `read().memory` adds up all of it.
 
 export const NAV_CELL = 16;
 /** The walls' own grid: 4 px, or coarser so it stays within MAX_FINE_CELLS. */
@@ -24,6 +32,27 @@ export const MAX_FINE_CELLS = 250000;
 export const MAX_CELLS = 40000;
 export const MAX_FIELDS = 16;
 export const MAX_CLASSES = 12;
+/**
+ * Wall groups whose grids are kept at once; past it the least recently used is dropped (made again when needed). A soft
+ * limit: a grid used in the last GRID_BUSY_STEPS steps is never dropped (dropping it would rebuild it the next step,
+ * over and over), so a game navigating against more groups than this at the same time keeps one grid per such group;
+ * `read().gridsOver` says by how many, and the memory reading counts them.
+ */
+export const MAX_GRIDS = 8;
+/** A grid used within this many steps is in use and is not dropped to make room. */
+export const GRID_BUSY_STEPS = 30;
+/** A grid not used for this many steps is dropped (its wall group no longer navigated against). */
+export const GRID_IDLE_STEPS = 1200;
+/** How far (px, beyond its own size) an object looks for a way out of a tight spot, and the most places it tries. */
+export const ESCAPE_NODES = 6000;
+/** Cells of its route an agent keeps (it takes the next stretch from the field when it gets near the end). */
+export const MAX_ROUTE = 512;
+/** An agent not navigating for this many steps is forgotten (its route released; it plans afresh if it comes back). */
+export const AGENT_IDLE_STEPS = 600;
+/** The walkable cells of a replaced grid's classes are kept this many steps to rebuild near a change, then dropped. */
+export const HISTORY_STEPS = 120;
+/** Ways out tried when an object stands where its size cannot be anywhere (each a swept-box test). */
+export const RECOVERY_TRIES = 32;
 export const FIELD_BUILDS_PER_STEP = 2;
 export const CLASS_BUILDS_PER_STEP = 2;
 /**
@@ -56,6 +85,8 @@ export type NavReason =
   | 'no room at the target' // the target stands where this size cannot be (an alcove, a gap)
   | 'target outside the world' // the target is outside the scene: aimed at the nearest edge
   | 'no room here' // the object's own place is too tight and no free place is near
+  | 'no safe way out' // clear where it stands, but every way to a place its size fits crosses a wall
+  | 'checking why' // no way for it; the exact reason is worked out when the step's budget allows
   | 'field pending'; // the step's field budget was used: it keeps its last way for now
 
 export class NavGrid {
@@ -72,11 +103,22 @@ export class NavGrid {
   readonly classes = new Map<string, NavClass>();
   /** Size classes made on this grid so far (a new one costs a pass over the grid). */
   made = 0;
+  /** Called with a size class dropped from the cache (its fields go with it). */
+  onEvict: ((k: NavClass) => void) | null = null;
   /**
-   * `prev`: the grid this one replaces, and the box (px) where its walls changed; size classes are then copied from
-   * it and worked out again only near the change (a door opening costs a little, not a pass over the world).
+   * The walkable cells of the replaced grid's classes, by class key, and where its walls changed: a class made again
+   * copies them and works out again only near the change. Dropped entry by entry as classes are made, and all of it
+   * after HISTORY_STEPS steps (NavSystem).
    */
-  constructor(readonly tag: string, readonly cell: number, readonly width: number, readonly height: number, walls: NavBox[], readonly version: number, private prev: { grid: NavGrid; dirty: NavBox } | null = null) {
+  history: { walks: Map<string, Uint8Array>; dirty: NavBox; until: number } | null = null;
+  /** Connected parts for a point-sized object (diagnostics: "too big for the way" or "walled off"). Built on demand. */
+  private pointComp: Int32Array | null = null;
+  /**
+   * `prev`: the grid this one replaces, and the box (px) where its walls changed. Its wall mask and sums are copied and
+   * only the changed box is marked again; its classes' walkable cells are kept as `history`. Nothing else of it is
+   * kept, so it is released.
+   */
+  constructor(readonly tag: string, readonly cell: number, readonly width: number, readonly height: number, walls: NavBox[], readonly version: number, prev: { grid: NavGrid; dirty: NavBox; until: number } | null = null) {
     this.cols = Math.max(1, Math.ceil(width / cell));
     this.rows = Math.max(1, Math.ceil(height / cell));
     const fine = Math.min(cell, Math.max(FINE, Math.ceil(Math.sqrt((width * height) / MAX_FINE_CELLS))));
@@ -117,6 +159,11 @@ export class NavGrid {
       }
     }
     this.sat = sat;
+    if (prev && prev.grid.cols === this.cols && prev.grid.rows === this.rows) {
+      const walks = new Map<string, Uint8Array>();
+      for (const [key, k] of prev.grid.classes) walks.set(key, k.walk);
+      if (walks.size) this.history = { walks, dirty: prev.dirty, until: prev.until };
+    }
   }
 
   /** Whether a box (px) touches any wall; anything reaching outside the world counts as touching. */
@@ -132,6 +179,22 @@ export class NavGrid {
     return s[(r1 + 1) * W + c1 + 1] - s[r0 * W + c1 + 1] - s[(r1 + 1) * W + c0] + s[r0 * W + c0] > 0;
   }
 
+  /**
+   * Whether a box of half size (hw, hh) moved in a straight line from a to b touches no wall: the union of the boxes
+   * at consecutive points at most one fine cell apart covers the swept area, and each union is one O(1) test.
+   */
+  sweepClear(ax: number, ay: number, bx: number, by: number, hw: number, hh: number): boolean {
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay)) / this.fine));
+    let [px, py] = [ax, ay];
+    for (let i = 1; i <= n; i++) {
+      const x = ax + ((bx - ax) * i) / n;
+      const y = ay + ((by - ay) * i) / n;
+      if (this.boxBlocked(Math.min(px, x) - hw, Math.min(py, y) - hh, Math.max(px, x) + hw, Math.max(py, y) + hh)) return false;
+      [px, py] = [x, y];
+    }
+    return true;
+  }
+
   /** Whether a size can be served without making a size class (one kept, or a bigger one when the cache is full). */
   hasClass(hw: number, hh: number): boolean {
     const [rx, ry] = [Math.ceil(hw / 4) * 4, Math.ceil(hh / 4) * 4];
@@ -141,9 +204,9 @@ export class NavGrid {
     return false;
   }
 
-  /** The grid this one replaced is no longer needed once every kept size class has been made again. */
-  forgetPrevious(): void {
-    this.prev = null;
+  /** The replaced grid's walkable cells are no longer kept (HISTORY_STEPS passed). */
+  dropHistory(): void {
+    this.history = null;
   }
 
   /** The walkable cells for one footprint (rx, ry), shared by every field of that size; least recently used dropped. */
@@ -162,13 +225,40 @@ export class NavGrid {
       let cover: NavClass | null = null;
       for (const c of this.classes.values()) if (c.rx >= rx && c.ry >= ry && (!cover || c.rx * c.ry < cover.rx * cover.ry)) cover = c;
       if (cover) return cover;
-      this.classes.delete(this.classes.keys().next().value as string);
+      const oldest = this.classes.keys().next().value as string;
+      const gone = this.classes.get(oldest)!;
+      this.classes.delete(oldest);
+      this.onEvict?.(gone);
     }
-    const old = this.prev?.grid.classes.get(key);
-    k = new NavClass(this, rx, ry, old && this.prev ? { walk: old.walk, dirty: this.prev.dirty } : null);
+    const old = this.history?.walks.get(key);
+    k = new NavClass(this, rx, ry, old && this.history ? { walk: old, dirty: this.history.dirty } : null);
+    if (old) this.history!.walks.delete(key);
     this.made++;
     this.classes.set(key, k);
     return k;
+  }
+
+  /** Whether the connected parts for a point-sized object are worked out (a pass over the grid if not). */
+  hasPointParts(): boolean {
+    return this.pointComp !== null;
+  }
+
+  /**
+   * Connected parts for a point-sized object: a cell is open when its own box is clear. Kept apart from the size
+   * classes, so a diagnostic never pushes a real class out of the cache.
+   */
+  pointParts(): Int32Array {
+    if (this.pointComp) return this.pointComp;
+    const { cols, rows, cell } = this;
+    const open = new Uint8Array(cols * rows);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) open[r * cols + c] = this.boxBlocked(c * cell, r * cell, (c + 1) * cell, (r + 1) * cell) ? 0 : 1;
+    return (this.pointComp = label(open, cols));
+  }
+
+  /** The open cell for a point nearest a cell, within `limit` rings, or -1. */
+  pointNear(i: number, limit: number): number {
+    const comp = this.pointParts();
+    return nearestIn(i, limit, this.cols, this.rows, (j) => comp[j] >= 0);
   }
 
   cellOf(x: number, y: number): number {
@@ -182,11 +272,68 @@ export class NavGrid {
     return { x: (c + 0.5) * this.cell, y: ((i - c) / this.cols + 0.5) * this.cell };
   }
 
-  bytes(): number {
-    let n = this.sat.byteLength + this.fcols * this.frows;
-    for (const k of this.classes.values()) n += k.bytes();
-    return n;
+  /** Memory it holds, by part (typed arrays exactly, plus a small fixed estimate per object). */
+  bytes(): { grid: number; classes: number; components: number; history: number } {
+    let classes = 0;
+    let components = this.pointComp?.byteLength ?? 0;
+    for (const k of this.classes.values()) {
+      classes += k.walk.byteLength + OBJECT_BYTES;
+      components += k.componentBytes();
+    }
+    let history = 0;
+    if (this.history) for (const w of this.history.walks.values()) history += w.byteLength + OBJECT_BYTES;
+    return { grid: this.sat.byteLength + (this.blocked?.byteLength ?? 0) + OBJECT_BYTES, classes, components, history };
   }
+}
+
+/** A rough allowance for one JS object and its small fields (estimates; typed arrays are counted exactly). */
+const OBJECT_BYTES = 96;
+
+/** Labels the connected parts of the open cells (4 neighbours; see NavClass.components). -1 for closed cells. */
+function label(open: Uint8Array, cols: number): Int32Array {
+  const n = open.length;
+  const comp = new Int32Array(n).fill(-1);
+  const queue = new Int32Array(n);
+  let id = 0;
+  for (let s = 0; s < n; s++) {
+    if (!open[s] || comp[s] !== -1) continue;
+    let head = 0;
+    let tail = 0;
+    queue[tail++] = s;
+    comp[s] = id;
+    while (head < tail) {
+      const i = queue[head++];
+      const c = i % cols;
+      if (c > 0 && open[i - 1] && comp[i - 1] === -1) (comp[i - 1] = id), (queue[tail++] = i - 1);
+      if (c < cols - 1 && open[i + 1] && comp[i + 1] === -1) (comp[i + 1] = id), (queue[tail++] = i + 1);
+      if (i >= cols && open[i - cols] && comp[i - cols] === -1) (comp[i - cols] = id), (queue[tail++] = i - cols);
+      if (i + cols < n && open[i + cols] && comp[i + cols] === -1) (comp[i + cols] = id), (queue[tail++] = i + cols);
+    }
+    id++;
+  }
+  return comp;
+}
+
+/** The cell nearest `i` (by rings, then distance) that passes `ok`, within `limit` rings; -1 if none. */
+function nearestIn(i: number, limit: number, cols: number, rows: number, ok: (j: number) => boolean): number {
+  if (ok(i)) return i;
+  const c0 = i % cols;
+  const r0 = (i - c0) / cols;
+  for (let d = 1; d <= limit; d++) {
+    let best = -1;
+    let bestD = Infinity;
+    for (let r = r0 - d; r <= r0 + d; r++) {
+      if (r < 0 || r >= rows) continue;
+      const edge = r === r0 - d || r === r0 + d;
+      for (let c = c0 - d; c <= c0 + d; c += edge ? 1 : 2 * d) {
+        if (c < 0 || c >= cols || !ok(r * cols + c)) continue;
+        const dd = (c - c0) ** 2 + (r - r0) ** 2;
+        if (dd < bestD) [best, bestD] = [r * cols + c, dd];
+      }
+    }
+    if (best >= 0) return best;
+  }
+  return -1;
 }
 
 /**
@@ -222,30 +369,12 @@ export class NavClass {
    * both cells beside it free, so it never joins parts that are not already joined straight.
    */
   components(): Int32Array {
-    if (this.comp) return this.comp;
-    const { cols } = this.grid;
-    const walk = this.walk;
-    const n = walk.length;
-    const comp = new Int32Array(n).fill(-1);
-    const queue = new Int32Array(n);
-    let id = 0;
-    for (let s = 0; s < n; s++) {
-      if (!walk[s] || comp[s] !== -1) continue;
-      let head = 0;
-      let tail = 0;
-      queue[tail++] = s;
-      comp[s] = id;
-      while (head < tail) {
-        const i = queue[head++];
-        const c = i % cols;
-        if (c > 0 && walk[i - 1] && comp[i - 1] === -1) (comp[i - 1] = id), (queue[tail++] = i - 1);
-        if (c < cols - 1 && walk[i + 1] && comp[i + 1] === -1) (comp[i + 1] = id), (queue[tail++] = i + 1);
-        if (i >= cols && walk[i - cols] && comp[i - cols] === -1) (comp[i - cols] = id), (queue[tail++] = i - cols);
-        if (i + cols < n && walk[i + cols] && comp[i + cols] === -1) (comp[i + cols] = id), (queue[tail++] = i + cols);
-      }
-      id++;
-    }
-    return (this.comp = comp);
+    return (this.comp ??= label(this.walk, this.grid.cols));
+  }
+
+  /** Whether the connected parts are worked out already (a pass over the grid if not). */
+  hasComponents(): boolean {
+    return this.comp !== null;
   }
 
   /** Walkable neighbours of a cell, with the cost of the move (5 straight, 7 diagonal; a diagonal needs both sides free). */
@@ -270,25 +399,7 @@ export class NavClass {
 
   /** The walkable cell nearest a cell (by rings), within `limit` rings; -1 if none. */
   nearestWalkable(i: number, limit: number): number {
-    const { cols, rows } = this.grid;
-    if (this.walk[i]) return i;
-    const c0 = i % cols;
-    const r0 = (i - c0) / cols;
-    for (let d = 1; d <= limit; d++) {
-      let best = -1;
-      let bestD = Infinity;
-      for (let r = r0 - d; r <= r0 + d; r++) {
-        if (r < 0 || r >= rows) continue;
-        const edge = r === r0 - d || r === r0 + d;
-        for (let c = c0 - d; c <= c0 + d; c += edge ? 1 : 2 * d) {
-          if (c < 0 || c >= cols || !this.walk[r * cols + c]) continue;
-          const dd = (c - c0) ** 2 + (r - r0) ** 2;
-          if (dd < bestD) [best, bestD] = [r * cols + c, dd];
-        }
-      }
-      if (best >= 0) return best;
-    }
-    return -1;
+    return nearestIn(i, limit, this.grid.cols, this.grid.rows, (j) => this.walk[j] === 1);
   }
 
   /**
@@ -333,8 +444,8 @@ export class NavClass {
     return true;
   }
 
-  bytes(): number {
-    return this.walk.byteLength + (this.comp?.byteLength ?? 0);
+  componentBytes(): number {
+    return this.comp?.byteLength ?? 0;
   }
 }
 
@@ -430,7 +541,7 @@ export class NavField {
   readonly closest = new Map<number, number>();
 
   bytes(): number {
-    return this.dist.byteLength + this.seeds.length * 8;
+    return this.dist.byteLength + this.seeds.length * 8 + this.closest.size * 16 + OBJECT_BYTES;
   }
 }
 
@@ -445,7 +556,7 @@ export interface NavAgentReading {
   replans: number;
 }
 
-/** Per-object navigation state (kept by the Game in a WeakMap). */
+/** Per-object navigation state, owned by the NavSystem (forgotten AGENT_IDLE_STEPS after its last use). */
 export interface NavAgent {
   status: NavStatus;
   reason?: NavReason;
@@ -453,8 +564,12 @@ export interface NavAgent {
   replans: number;
   needs: { width: number; height: number };
   cell: number;
-  /** Its own copy of the route (cells to the goal), taken from a shared field: it keeps moving if the field is dropped. */
-  path: number[];
+  /**
+   * Its own copy of the next stretch of its route (cells toward the goal, at most MAX_ROUTE), taken from a shared
+   * field: it keeps moving if the field is dropped. `truncated`: the route goes on past it.
+   */
+  path: Int32Array;
+  truncated: boolean;
   /** Where on `path` it is. */
   along: number;
   /** The grid, size and goal the path was made for, when, and how it ended ("closest" or "moving"). */
@@ -465,14 +580,41 @@ export interface NavAgent {
   planReason?: NavReason;
   planPoint: { x: number; y: number } | null;
   planFrom: number;
-  /** The last aim, the step it was worked out on, and whether it was the goal itself (which moves with the target). */
+  /**
+   * The last aim, the step it was worked out on, whether it was the goal itself (which moves with the target), and
+   * the goal then. Reused for up to AIM_EVERY steps only while the straight line from where the object is now to the
+   * aim is still safe for its size (it may have been pushed since).
+   */
   aimPoint: { x: number; y: number } | null;
   aimStep: number;
   aimIsGoal: boolean;
   aimGoal: { x: number; y: number };
-  /** Its size class on the current grid, kept so it need not be looked up every step, and the size it was for. */
-  klass: NavClass | null;
+  /** The key of its size class on grid `gridVersion` (no reference: a class dropped from the cache is released). */
+  classKey: string;
+  gridVersion: number;
   size: string;
+  /** The last step it navigated (to forget it when idle). */
+  seen: number;
+  /** Where it heads to step out of a tight spot (a point on a checked way out), and the grid it was chosen on. */
+  recover: { cell: number; point: { x: number; y: number }; version: number } | null;
+}
+
+/** Memory navigation holds, by part, in KB (typed arrays exactly; objects by a fixed estimate). */
+export interface NavMemory {
+  /** Wall masks and their sums, one per kept grid. */
+  gridsKB: number;
+  /** Walkable cells of the kept size classes. */
+  classesKB: number;
+  /** Connected parts (per class when asked for "closest", and for a point, for reasons). */
+  componentsKB: number;
+  /** Shared distance fields. */
+  fieldsKB: number;
+  /** Agents' own route copies and state. */
+  routesKB: number;
+  /** Walkable cells of replaced grids, kept for HISTORY_STEPS steps to rebuild near a change. */
+  historyKB: number;
+  totalKB: number;
+  agents: number;
 }
 
 /** Numbers for the lab: how much navigation cost and what it keeps. */
@@ -487,12 +629,16 @@ export interface NavReading {
   /** Size classes made (each a pass over the grid), and the worst single one (ms). */
   classBuilds: number;
   classWorstMs: number;
-  /** Fields kept now, grids kept now, size classes kept now, and roughly how much memory they hold (KB). */
+  /** Fields kept now, grids kept now, size classes kept now, and the estimated total memory (KB; = memory.totalKB). */
   fields: number;
   grids: number;
+  /** Grids kept beyond MAX_GRIDS because every one is in use (more wall groups navigated against at once). */
+  gridsOver?: number;
   classes: number;
   memoryKB: number;
-  /** Fields that waited for the per-step budget. */
+  /** The same memory by part. */
+  memory?: NavMemory;
+  /** Builds that waited for the per-step budget (fields, classes, connected parts). */
   deferred: number;
   /** Navigating objects by status. */
   agents: Record<string, number>;
@@ -561,11 +707,27 @@ export interface NavRequest {
   ifNoWay: 'closest' | 'wait';
 }
 
-/** The navigation of one scene: grids per wall group, shared fields, budgets. Dropped with the scene. */
+interface GridEntry {
+  grid: NavGrid;
+  /** The walls it was built from, and their places at ¼ px (compared exactly, value by value, to see a change). */
+  walls: NavWall[];
+  places: Float64Array;
+  checked: number;
+  used: number;
+}
+
+/**
+ * The navigation of one scene: grids per wall group, shared fields, agents, budgets. Dropped with the scene.
+ *
+ * Budgets are per engine step (a rendered frame may run more than one step, so a frame may do up to that many times
+ * the work): at most one grid rebuild per wall group, FIELD_BUILDS_PER_STEP fields, and CLASS_BUILDS_PER_STEP passes
+ * over the grid (size classes, connected parts for "closest" and for reasons), each kind after the first only while
+ * the step's navigation has taken less than BUILD_BUDGET_MS (a soft limit: one build is not interrupted).
+ */
 export class NavSystem {
-  private readonly grids = new Map<string, { grid: NavGrid; sig: number; checked: number; walls: NavWall[] }>();
+  private readonly grids = new Map<string, GridEntry>();
   private readonly fields = new Map<string, NavField>();
-  readonly agents = new WeakMap<object, NavAgent>();
+  private readonly agents = new Map<object, NavAgent>();
   private step = 0;
   private time = 0;
   private builds = 0;
@@ -574,6 +736,8 @@ export class NavSystem {
   private version = 0;
   private counts: Record<string, number> = {};
   private lastCounts: Record<string, number> = {};
+  /** Work done so far (for tests and the lab): grid rebuilds, fields, classes, connected parts. */
+  private work = { rebuilds: 0, fields: 0, classes: 0, components: 0 };
   meter: NavMeter | null = null;
 
   constructor(private readonly world: NavWorld) {}
@@ -586,6 +750,22 @@ export class NavSystem {
     this.stepStart = performance.now();
     this.lastCounts = this.counts;
     this.counts = {};
+    if (this.step % 60 === 0) {
+      // Forget agents that stopped navigating (destroyed, chase switched off): their routes are released.
+      for (const [o, a] of this.agents) if (this.step - a.seen > AGENT_IDLE_STEPS) this.agents.delete(o);
+      for (const [t, e] of this.grids) {
+        if (e.grid.history && this.step > e.grid.history.until) e.grid.dropHistory();
+        if (this.step - e.used > GRID_IDLE_STEPS) {
+          this.grids.delete(t);
+          this.dropFields((f) => f.klass.grid === e.grid);
+        }
+      }
+    }
+  }
+
+  /** Cumulative work (grid rebuilds, fields, size classes, connected parts). */
+  workDone(): { rebuilds: number; fields: number; classes: number; components: number } {
+    return { ...this.work };
   }
 
   /** The grid cell for a world: 16 px, or bigger so the grid stays within MAX_CELLS (routes are then refused, never unsafe). */
@@ -595,21 +775,36 @@ export class NavSystem {
     return cell;
   }
 
-  /** The grid of a wall group, rebuilt when any of its walls was made, destroyed, shown, hidden, moved or resized (checked once a step). */
+  /** Whether one more pass over the grid (a size class, connected parts) fits this step's budget; counts it if so. */
+  private passAllowed(): boolean {
+    if (this.classesMade >= CLASS_BUILDS_PER_STEP || (this.classesMade > 0 && performance.now() - this.stepStart >= BUILD_BUDGET_MS)) {
+      if (this.meter) this.meter.deferred++;
+      return false;
+    }
+    this.classesMade++;
+    return true;
+  }
+
+  /** A field, a class and all fields of a class or grid are dropped together. */
+  private dropFields(match: (f: NavField) => boolean): void {
+    for (const [k, f] of this.fields) if (match(f)) this.fields.delete(k);
+  }
+
+  /**
+   * The grid of a wall group, rebuilt when any of its walls was made, destroyed, shown, hidden, moved or resized
+   * (checked once a step, wall by wall at ¼ px; a change under ⅛ px is below the grid's 1 px edge tolerance).
+   */
   grid(tag: string): NavGrid {
     const kept = this.grids.get(tag);
-    if (kept && kept.checked === this.step) return kept.grid;
-    const walls = this.world.walls(tag);
-    let sig = walls.length;
-    for (const w of walls) {
-      sig = Math.imul(sig ^ w.key, 0x01000193);
-      sig = Math.imul(sig ^ Math.round(w.x * 4), 0x01000193);
-      sig = Math.imul(sig ^ Math.round(w.y * 4), 0x01000193);
-      sig = Math.imul(sig ^ Math.round(w.width * 4), 0x01000193);
-      sig = Math.imul(sig ^ Math.round(w.height * 4), 0x01000193);
+    if (kept && kept.checked === this.step) {
+      kept.used = this.step;
+      return kept.grid;
     }
-    if (kept && kept.sig === sig) {
-      kept.checked = this.step;
+    const walls = this.world.walls(tag);
+    const places = new Float64Array(walls.length * 5);
+    walls.forEach((w, i) => places.set([w.key, Math.round(w.x * 4), Math.round(w.y * 4), Math.round(w.width * 4), Math.round(w.height * 4)], i * 5));
+    if (kept && kept.places.length === places.length && kept.places.every((v, i) => v === places[i])) {
+      kept.checked = kept.used = this.step;
       return kept.grid;
     }
     const t0 = performance.now();
@@ -635,13 +830,23 @@ export class NavSystem {
     }
     const dirty = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
     // A change over a quarter of the world or more: everything is worked out afresh.
-    const prev = kept && x1 > x0 && dirty.width * dirty.height < (this.world.width * this.world.height) / 4 ? { grid: kept.grid, dirty } : null;
+    const prev = kept && x1 > x0 && dirty.width * dirty.height < (this.world.width * this.world.height) / 4 ? { grid: kept.grid, dirty, until: this.step + HISTORY_STEPS } : null;
     const grid = new NavGrid(tag, NavSystem.cellFor(this.world.width, this.world.height), this.world.width, this.world.height, walls, ++this.version, prev);
-    // The grid before that one is never needed again.
-    kept?.grid.forgetPrevious();
-    // Fields of the old grid go with it: none can lead through a wall made since.
-    for (const [k, f] of this.fields) if (f.klass.grid.tag === tag) this.fields.delete(k);
-    this.grids.set(tag, { grid, sig, checked: this.step, walls });
+    grid.onEvict = (k) => this.dropFields((f) => f.klass === k);
+    // Fields of the old grid go with it: none can lead through a wall made since. The old grid is no longer referenced.
+    if (kept) this.dropFields((f) => f.klass.grid === kept.grid);
+    if (!kept && this.grids.size >= MAX_GRIDS) {
+      // Too many wall groups at once: the least recently used grid not in use goes, with its fields. All in use: kept.
+      let oldest: string | null = null;
+      for (const [t, e] of this.grids) if (this.step - e.used > GRID_BUSY_STEPS && (oldest === null || e.used < this.grids.get(oldest)!.used)) oldest = t;
+      if (oldest !== null) {
+        const gone = this.grids.get(oldest)!;
+        this.grids.delete(oldest);
+        this.dropFields((f) => f.klass.grid === gone.grid);
+      }
+    }
+    this.grids.set(tag, { grid, walls, places, checked: this.step, used: this.step });
+    this.work.rebuilds++;
     if (this.meter) {
       const ms = performance.now() - t0;
       this.meter.rebuilds++;
@@ -665,6 +870,7 @@ export class NavSystem {
         return null;
       }
       this.builds++;
+      this.work.fields++;
       const t0 = performance.now();
       f = new NavField(klass, goal, point, this.time);
       if (this.meter) {
@@ -697,41 +903,54 @@ export class NavSystem {
     return out;
   }
 
-  private route(owner: object, q: NavRequest): { x: number; y: number } | null {
-    const grid = this.grid(q.tag);
-    const { cell } = grid;
-    let st = this.agents.get(owner);
-    let klass: NavClass;
-    if (st?.klass && st.klass.grid === grid && st.size === `${q.hw},${q.hh}`) klass = st.klass;
-    else {
-      if (!grid.hasClass(q.hw, q.hh)) {
-        // A new size class costs a pass over the grid: CLASS_BUILDS_PER_STEP a step at most, within the time budget.
-        if (this.classesMade >= CLASS_BUILDS_PER_STEP || (this.classesMade > 0 && performance.now() - this.stepStart >= BUILD_BUDGET_MS)) {
-          if (this.meter) this.meter.deferred++;
-          if (st) {
-            st.status = 'waiting';
-            st.reason = 'field pending';
-          }
-          return null;
-        }
-        this.classesMade++;
-      }
-      const made = grid.made;
-      const tc = this.meter ? performance.now() : 0;
-      klass = grid.classFor(q.hw, q.hh);
-      if (this.meter && grid.made !== made) {
+  /** The size class an object uses on this grid: the one it had if still kept, else from the cache or made (budget). */
+  private classOf(st: NavAgent | undefined, grid: NavGrid, q: NavRequest): NavClass | null {
+    const size = `${q.hw},${q.hh}`;
+    if (st && st.gridVersion === grid.version && st.size === size) {
+      const k = grid.classes.get(st.classKey);
+      if (k) return k;
+    }
+    if (!grid.hasClass(q.hw, q.hh) && !this.passAllowed()) return null;
+    const made = grid.made;
+    const tc = this.meter ? performance.now() : 0;
+    const klass = grid.classFor(q.hw, q.hh);
+    if (grid.made !== made) {
+      this.work.classes++;
+      if (this.meter) {
         const ms = performance.now() - tc;
         this.meter.classBuilds++;
         this.meter.classWorstMs = Math.max(this.meter.classWorstMs, ms);
       }
+    }
+    if (st) {
+      st.classKey = `${klass.rx},${klass.ry}`;
+      st.gridVersion = grid.version;
+      st.size = size;
+    }
+    return klass;
+  }
+
+  private route(owner: object, q: NavRequest): { x: number; y: number } | null {
+    const grid = this.grid(q.tag);
+    const { cell } = grid;
+    let st = this.agents.get(owner);
+    if (st) st.seen = this.step;
+    const klass = this.classOf(st, grid, q);
+    if (!klass) {
       if (st) {
-        st.klass = klass;
-        st.size = `${q.hw},${q.hh}`;
+        st.status = 'waiting';
+        st.reason = 'field pending';
       }
+      return null;
     }
     const { rx, ry } = klass;
     if (!st) {
-      st = { status: 'waiting', waypoint: null, replans: 0, needs: { width: 0, height: 0 }, cell, path: [], along: 0, planKey: '', planGoal: -1, plannedAt: -Infinity, planStatus: 'waiting', planPoint: null, planFrom: -1, aimPoint: null, aimStep: -1, aimIsGoal: false, aimGoal: { x: NaN, y: NaN }, klass, size: `${q.hw},${q.hh}` };
+      st = {
+        status: 'waiting', waypoint: null, replans: 0, needs: { width: 0, height: 0 }, cell, path: new Int32Array(0), truncated: false, along: 0,
+        planKey: '', planGoal: -1, plannedAt: -Infinity, planStatus: 'waiting', planPoint: null, planFrom: -1,
+        aimPoint: null, aimStep: -1, aimIsGoal: false, aimGoal: { x: NaN, y: NaN },
+        classKey: `${rx},${ry}`, gridVersion: grid.version, size: `${q.hw},${q.hh}`, seen: this.step, recover: null,
+      };
       this.agents.set(owner, st);
     }
     const agent = st;
@@ -742,77 +961,47 @@ export class NavSystem {
       agent.reason = reason;
     };
     const planKey = `${grid.version}|${rx},${ry}|${q.goalKey}|${q.ifNoWay}`;
-    // The same route, grid and aim as a step or two ago: the same aim (it was checked safe from a point on this line).
-    // (Also at the end of its route, while the goal has not moved: a crowd round a target otherwise works out the same
-    // last stretch every step.)
+    // The same route, grid and aim as a step or two ago, and the straight line from where it is now (a crowd or a
+    // knockback may have moved it) to that aim still safe for its size: the same aim.
     if (
       agent.aimPoint && agent.planKey === planKey && this.step - agent.aimStep < AIM_EVERY && agent.status !== 'waiting' &&
       // A moving target changes the aim only where the aim is the target itself or the route's last stretch.
-      ((Math.abs(q.goal.x - agent.aimGoal.x) < 4 && Math.abs(q.goal.y - agent.aimGoal.y) < 4) || (!agent.aimIsGoal && agent.along + LOOKAHEAD < agent.path.length))
+      ((Math.abs(q.goal.x - agent.aimGoal.x) < 4 && Math.abs(q.goal.y - agent.aimGoal.y) < 4) || (!agent.aimIsGoal && agent.along + LOOKAHEAD < agent.path.length)) &&
+      klass.clearLine(q.x, q.y, agent.aimPoint.x, agent.aimPoint.y)
     ) return agent.aimPoint;
     let here = grid.cellOf(q.x, q.y);
     const inside = q.x >= 0 && q.y >= 0 && q.x < this.world.width && q.y < this.world.height;
     let edge: { x: number; y: number } | null = null;
     if (!inside || !klass.walk[here]) {
-      const free = klass.nearestWalkable(here, Math.ceil((2 * Math.max(rx, ry)) / cell) + 4);
-      if (free < 0) {
-        agent.path = [];
+      const out = this.stepOut(agent, grid, klass, here, q, inside);
+      if (out.kind === 'stay') {
+        agent.path = new Int32Array(0);
         agent.planKey = '';
-        set('waiting', 'no room here');
+        agent.aimPoint = null;
+        set('waiting', out.reason);
         return null;
       }
-      if (!inside || grid.boxBlocked(q.x - q.hw + 1, q.y - q.hh + 1, q.x + q.hw - 1, q.y + q.hh - 1)) {
-        // Its box is in a wall (spawned there, pushed in): first out to the nearest place it fits, then a fresh route.
-        agent.path = [];
+      if (out.kind === 'unstuck') {
+        agent.path = new Int32Array(0);
         agent.planKey = '';
-        set('unstuck');
-        return grid.centre(free);
+        agent.aimPoint = null;
+        set('unstuck', out.reason);
+        return out.point;
       }
-      // Clear, but standing against a wall where its cell is not one it may be anywhere in (a crowd pressed it there):
-      // its route goes on from the nearest such cell, and it first steps onto it.
-      here = free;
-      edge = grid.centre(free);
-    }
+      // Clear, but where its size cannot be anywhere in its cell (a crowd pressed it there): its route goes on from a
+      // cell it fits, reached by a straight move checked safe for its box.
+      here = out.cell;
+      edge = out.point;
+    } else agent.recover = null;
     const outside = q.goal.x < 0 || q.goal.y < 0 || q.goal.x >= this.world.width || q.goal.y >= this.world.height;
     const goalPoint = { x: Math.min(this.world.width - 1, Math.max(0, q.goal.x)), y: Math.min(this.world.height - 1, Math.max(0, q.goal.y)) };
     const goal = grid.cellOf(goalPoint.x, goalPoint.y);
-    // Where it is on its own route (`next`: the index of the cell it heads for); pushed far off it, it has none.
-    let next = -1;
-    if (agent.planKey === planKey) {
-      const path = agent.path;
-      if (agent.along >= path.length) {
-        // Route done: fine while it is still near its end.
-        const end = path.length ? path[path.length - 1] : agent.planFrom;
-        const [ec, er, hc, hr] = [end % grid.cols, Math.floor(end / grid.cols), here % grid.cols, Math.floor(here / grid.cols)];
-        if (Math.max(Math.abs(ec - hc), Math.abs(er - hr)) <= 2) next = path.length;
-      } else {
-        // The route cell nearest it, a little behind to well ahead: a crowd or a push may keep it off the exact
-        // cells, so progress is by nearness, not by standing on them.
-        let [best, bestD] = [-1, Infinity];
-        const { cols } = grid;
-        for (let k = Math.max(0, agent.along - 2); k < Math.min(path.length, agent.along + 24); k++) {
-          const c = path[k] % cols;
-          const dx = (c + 0.5) * cell - q.x;
-          const dy = ((path[k] - c) / cols + 0.5) * cell - q.y;
-          const d = dx * dx + dy * dy;
-          if (d < bestD) {
-            best = k;
-            bestD = d;
-          }
-        }
-        // A route cell within its own half size counts as reached (a crowd can keep two from the same cell). Never one
-        // on the other side of a thin wall: the nearest must be in a straight safe line.
-        const seen = best >= 0 && bestD <= Math.max(1.5 * cell, Math.min(q.hw, q.hh) + cell / 2) ** 2 && klass.clearLine(q.x, q.y, grid.centre(path[best]).x, grid.centre(path[best]).y);
-        if (seen) next = best + 1;
-        else if (best >= 0) {
-          // Farther off: still fine if the cell it heads for is in a straight safe line.
-          const p = grid.centre(path[agent.along]);
-          if (klass.clearLine(q.x, q.y, p.x, p.y)) next = agent.along;
-        }
-      }
-    }
+    // Stepping out: its progress is judged from the cell it steps out to, so its route is kept, not planned each step.
+    let next = this.progress(agent, grid, klass, here, edge ? { ...q, ...grid.centre(here) } : q, planKey);
+    // A route kept only in part: the next stretch is taken from the field before this one runs out.
+    const shortRoute = agent.truncated && next >= 0 && next + LOOKAHEAD >= agent.path.length;
     const usable = next >= 0;
-    const refresh = !usable || (agent.planGoal !== goal && this.time - agent.plannedAt >= REPLAN);
+    const refresh = !usable || shortRoute || (agent.planGoal !== goal && this.time - agent.plannedAt >= REPLAN);
     if (refresh) {
       if (this.plan(agent, klass, here, goal, goalPoint, q, !usable)) {
         agent.planKey = planKey;
@@ -823,12 +1012,24 @@ export class NavSystem {
       }
     }
     agent.along = next;
+    if (agent.planReason === 'checking why') agent.planReason = this.whyNot(grid, here, goal);
     if (agent.planStatus === 'waiting') {
       set('waiting', agent.planReason);
       return null;
     }
     const target = agent.planPoint ?? goalPoint;
-    const aim = edge ?? this.follow(klass, agent.path, agent.along, q, target);
+    let aim = edge ? this.past(grid, agent, q, edge) : this.follow(klass, agent.path, agent.along, q, target);
+    if (aim === LOST) {
+      // Pushed where no cell ahead on its route is in a straight safe line: a fresh route from where it is (its first
+      // cell is a neighbour of its own, always in a safe line).
+      aim = null;
+      if (this.plan(agent, klass, here, goal, goalPoint, q, true)) {
+        agent.planKey = planKey;
+        agent.along = 0;
+        const again = this.follow(klass, agent.path, 0, q, agent.planPoint ?? goalPoint);
+        aim = again === LOST ? null : again;
+      }
+    }
     agent.aimPoint = aim;
     agent.aimStep = this.step;
     agent.aimIsGoal = aim === target;
@@ -838,31 +1039,201 @@ export class NavSystem {
     return aim;
   }
 
+  /**
+   * Stepping out of a tight spot: the farthest cell a little way along its route that a straight move of its own box
+   * reaches clear of the walls (it need not go back to the route first), or else the way out.
+   */
+  private past(grid: NavGrid, agent: NavAgent, q: NavRequest, edge: { x: number; y: number }): { x: number; y: number } {
+    const [hw, hh] = [Math.max(0, q.hw - 1), Math.max(0, q.hh - 1)];
+    for (let k = Math.min(agent.path.length, agent.along + LOOKAHEAD) - 1; k >= agent.along; k--) {
+      const p = grid.centre(agent.path[k]);
+      if (grid.sweepClear(q.x, q.y, p.x, p.y, hw, hh)) return p;
+    }
+    return edge;
+  }
+
+  /** Where it is on its own route (the index of the cell it heads for), or -1 if it has none or was pushed off it. */
+  private progress(agent: NavAgent, grid: NavGrid, klass: NavClass, here: number, q: NavRequest, planKey: string): number {
+    if (agent.planKey !== planKey) return -1;
+    const { cell, cols } = grid;
+    const path = agent.path;
+    if (agent.along >= path.length) {
+      // Route done: fine while it is still near its end.
+      const end = path.length ? path[path.length - 1] : agent.planFrom;
+      const [ec, er, hc, hr] = [end % cols, Math.floor(end / cols), here % cols, Math.floor(here / cols)];
+      return Math.max(Math.abs(ec - hc), Math.abs(er - hr)) <= 2 ? path.length : -1;
+    }
+    // The route cell nearest it, a little behind to well ahead: a crowd or a push may keep it off the exact cells, so
+    // progress is by nearness, not by standing on them.
+    let [best, bestD] = [-1, Infinity];
+    for (let k = Math.max(0, agent.along - 2); k < Math.min(path.length, agent.along + 24); k++) {
+      const c = path[k] % cols;
+      const dx = (c + 0.5) * cell - q.x;
+      const dy = ((path[k] - c) / cols + 0.5) * cell - q.y;
+      const d = dx * dx + dy * dy;
+      if (d < bestD) [best, bestD] = [k, d];
+    }
+    // A route cell within its own half size counts as reached (a crowd can keep two from the same cell). Never one on
+    // the other side of a thin wall: the nearest must be in a straight safe line.
+    if (best < 0) return -1;
+    const b = grid.centre(path[best]);
+    if (bestD <= Math.max(1.5 * cell, Math.min(q.hw, q.hh) + cell / 2) ** 2 && klass.clearLine(q.x, q.y, b.x, b.y)) return best + 1;
+    // Farther off: still fine if the cell it heads for is in a straight safe line.
+    const p = grid.centre(path[agent.along]);
+    return klass.clearLine(q.x, q.y, p.x, p.y) ? agent.along : -1;
+  }
+
+  /**
+   * An object where its size cannot be anywhere in its cell (or outside the world).
+   *
+   * Clear of the walls: it looks for a way out to a cell its size fits, over points `fine` px apart around it where its
+   * whole box is clear (a step between two such neighbours sweeps nothing else), breadth first, at most ESCAPE_NODES
+   * points; it heads for the farthest point of that way that a straight move of its box reaches ("edge"). None within
+   * reach: it stays, "no safe way out" (a crowd or the player may free it; it tries again each step).
+   *
+   * Already overlapping a wall (spawned or pushed into it, a wall moved onto it): the nearest cell its size fits whose
+   * way does not cross any wall other than those it is in ("unstuck"); the body's own collision pushes it out of the one
+   * it is in. No teleport. If every way crosses another wall, towards the nearest such cell all the same, said.
+   */
+  private stepOut(agent: NavAgent, grid: NavGrid, klass: NavClass, here: number, q: NavRequest, inside: boolean):
+    | { kind: 'edge'; cell: number; point: { x: number; y: number } }
+    | { kind: 'unstuck'; point: { x: number; y: number }; reason?: NavReason }
+    | { kind: 'stay'; reason: NavReason } {
+    const { cell } = grid;
+    const [hw, hh] = [Math.max(0, q.hw - 1), Math.max(0, q.hh - 1)];
+    const walls = this.grids.get(q.tag)?.walls ?? [];
+    const touches = (w: NavBox) => w.x < q.x + hw && w.x + w.width > q.x - hw && w.y < q.y + hh && w.y + w.height > q.y - hh;
+    // The world's edge counts as a wall: a box partly outside it (spawned there) gets back in as from a wall.
+    const out = q.x - hw < 0 || q.y - hh < 0 || q.x + hw > this.world.width || q.y + hh > this.world.height;
+    const overlapping = !inside || out || walls.some(touches);
+    // The way chosen a step ago, while a straight move to it is still safe and it is not there yet.
+    const r = agent.recover;
+    if (r && r.version === grid.version && Math.hypot(r.point.x - q.x, r.point.y - q.y) > 1) {
+      const ok = overlapping ? !walls.some((w) => !touches(w) && segmentHitsBox(q.x, q.y, r.point.x, r.point.y, w)) : grid.sweepClear(q.x, q.y, r.point.x, r.point.y, hw, hh);
+      if (ok) return overlapping ? { kind: 'unstuck', point: r.point } : { kind: 'edge', cell: r.cell, point: r.point };
+    }
+    agent.recover = null;
+    if (!overlapping) {
+      const way = this.escape(grid, klass, q.x, q.y, hw, hh);
+      if (!way) return { kind: 'stay', reason: klass.nearestWalkable(here, Math.ceil((2 * Math.max(klass.rx, klass.ry)) / cell) + 4) < 0 ? 'no room here' : 'no safe way out' };
+      agent.recover = { cell: way.cell, point: way.point, version: grid.version };
+      return { kind: 'edge', cell: way.cell, point: way.point };
+    }
+    const limit = Math.ceil((2 * Math.max(klass.rx, klass.ry)) / cell) + 4;
+    const c0 = here % grid.cols;
+    const r0 = (here - c0) / grid.cols;
+    let nearest = -1;
+    let tries = 0;
+    for (let d = 1; d <= limit && tries < RECOVERY_TRIES; d++) {
+      const ring: number[] = [];
+      for (let rr = r0 - d; rr <= r0 + d; rr++) {
+        if (rr < 0 || rr >= grid.rows) continue;
+        const rim = rr === r0 - d || rr === r0 + d;
+        for (let c = c0 - d; c <= c0 + d; c += rim ? 1 : 2 * d) if (c >= 0 && c < grid.cols && klass.walk[rr * grid.cols + c]) ring.push(rr * grid.cols + c);
+      }
+      const dist = (i: number) => {
+        const p = grid.centre(i);
+        return (p.x - q.x) ** 2 + (p.y - q.y) ** 2;
+      };
+      ring.sort((a, b) => dist(a) - dist(b));
+      for (const i of ring) {
+        if (nearest < 0) nearest = i;
+        if (++tries > RECOVERY_TRIES) break;
+        const p = grid.centre(i);
+        if (!walls.some((w) => !touches(w) && segmentHitsBox(q.x, q.y, p.x, p.y, w))) {
+          agent.recover = { cell: i, point: p, version: grid.version };
+          return { kind: 'unstuck', point: p };
+        }
+      }
+    }
+    if (nearest < 0) return { kind: 'stay', reason: 'no room here' };
+    return { kind: 'unstuck', point: grid.centre(nearest), reason: 'no safe way out' };
+  }
+
+  /**
+   * A way out for a clear object of half size (hw, hh) at (x, y): breadth first over points `fine` px apart where its box
+   * is clear, until a point inside a cell its size fits. Returns that cell and the farthest point of the way that a
+   * straight move reaches safely, or null.
+   */
+  private escape(grid: NavGrid, klass: NavClass, x: number, y: number, hw: number, hh: number): { cell: number; point: { x: number; y: number } } | null {
+    const reach = 2 * Math.max(klass.rx, klass.ry) + 4 * grid.cell;
+    const step = Math.max(grid.fine, Math.ceil((2 * reach) / Math.sqrt(ESCAPE_NODES)));
+    const n = 2 * Math.floor(reach / step) + 1;
+    const mid = (n - 1) / 2;
+    const from = new Int32Array(n * n).fill(-2);
+    const queue = new Int32Array(n * n);
+    const start = mid * n + mid;
+    from[start] = -1;
+    let [head, tail] = [0, 0];
+    queue[tail++] = start;
+    const px = (i: number) => x + ((i % n) - mid) * step;
+    const py = (i: number) => y + (Math.floor(i / n) - mid) * step;
+    let found = -1;
+    while (head < tail) {
+      const i = queue[head++];
+      const cx = px(i);
+      const cy = py(i);
+      if (i !== start && cx >= 0 && cy >= 0 && cx < grid.width && cy < grid.height && klass.walk[grid.cellOf(cx, cy)]) {
+        found = i;
+        break;
+      }
+      const c = i % n;
+      for (const j of [c > 0 ? i - 1 : -1, c < n - 1 ? i + 1 : -1, i >= n ? i - n : -1, i + n < n * n ? i + n : -1]) {
+        if (j < 0 || from[j] !== -2) continue;
+        const jx = px(j);
+        const jy = py(j);
+        // A step to a neighbour along one axis sweeps exactly the union of the two boxes.
+        if (grid.boxBlocked(Math.min(cx, jx) - hw, Math.min(cy, jy) - hh, Math.max(cx, jx) + hw, Math.max(cy, jy) + hh)) {
+          from[j] = -3;
+          continue;
+        }
+        from[j] = i;
+        queue[tail++] = j;
+      }
+    }
+    if (found < 0) return null;
+    // The way back from the found point; the farthest point of it in a straight safe move from here.
+    const way: number[] = [];
+    for (let i = found; i >= 0; i = from[i]) way.push(i);
+    way.reverse();
+    let best = way[1] ?? found;
+    for (let k = way.length - 1; k >= 1; k--) {
+      if (grid.sweepClear(x, y, px(way[k]), py(way[k]), hw, hh)) {
+        best = way[k];
+        break;
+      }
+    }
+    return { cell: grid.cellOf(px(found), py(found)), point: { x: px(best), y: py(best) } };
+  }
+
   /** A new route for one object, from a shared field (built if needed and the budget allows). False if it must wait. */
   private plan(agent: NavAgent, klass: NavClass, here: number, goal: number, goalPoint: { x: number; y: number }, q: NavRequest, urgent: boolean): boolean {
     const grid = klass.grid;
     const { rx, ry } = klass;
     const f = this.field(`${q.tag}|${rx},${ry}|${q.goalKey}`, klass, goal, goalPoint, urgent);
     if (!f) return false;
-    agent.plannedAt = this.time;
-    agent.planGoal = goal;
-    agent.planFrom = here;
-    agent.replans++;
     if (f.reaches(here)) {
-      agent.path = this.walk(f, here);
+      this.take(agent, f, here, goal);
       agent.planStatus = 'moving';
       agent.planReason = undefined;
       agent.planPoint = null;
       return true;
     }
-    const reason = this.whyNot(grid, f, here, goal);
-    agent.planReason = reason;
+    // No way. The reachable place nearest the target needs the connected parts of this size (a pass over the grid,
+    // counted in the class budget; it waits a step if the budget is spent).
+    if (q.ifNoWay !== 'wait' && !klass.hasComponents()) {
+      if (!this.passAllowed()) return false;
+      this.work.components++;
+    }
+    const reason = f.seeds.length ? this.whyNot(grid, here, goal) : 'no room at the target';
     if (q.ifNoWay === 'wait') {
-      agent.path = [];
+      this.mark(agent, here, goal);
+      agent.path = new Int32Array(0);
+      agent.truncated = false;
       agent.planStatus = 'waiting';
+      agent.planReason = reason;
       return true;
     }
-    // The reachable place nearest the target, shared by everyone in the same connected part.
     const comps = klass.components();
     const comp = comps[here];
     let best = f.closest.get(comp);
@@ -883,33 +1254,61 @@ export class NavSystem {
     const near = grid.centre(best);
     const g = this.field(`${q.tag}|${rx},${ry}|c:${best}`, klass, best, near, urgent);
     if (!g) return false;
-    agent.path = g.reaches(here) ? this.walk(g, here) : [];
+    if (g.reaches(here)) this.take(agent, g, here, goal);
+    else {
+      this.mark(agent, here, goal);
+      agent.path = new Int32Array(0);
+      agent.truncated = false;
+    }
     agent.planStatus = 'closest';
+    agent.planReason = reason;
     agent.planPoint = near;
     return true;
   }
 
-  /** The cells from one cell down a field to its goal. */
-  private walk(f: NavField, from: number): number[] {
-    const path: number[] = [];
-    for (let i = f.next(from), guard = 0; i >= 0 && guard < f.dist.length; i = f.next(i), guard++) path.push(i);
-    return path;
+  private mark(agent: NavAgent, here: number, goal: number): void {
+    agent.plannedAt = this.time;
+    agent.planGoal = goal;
+    agent.planFrom = here;
+    agent.replans++;
   }
 
-  private whyNot(grid: NavGrid, f: NavField, here: number, goal: number): NavReason {
-    if (!f.seeds.length) return 'no room at the target';
-    // Would the smallest possible object get there? Then this one is too big for every way.
-    const point = grid.classFor(0, 0);
-    const comps = point.components();
-    const from = point.walk[here] ? here : point.nearestWalkable(here, 2);
-    const to = point.walk[goal] ? goal : point.nearestWalkable(goal, 2);
+  /** Its own copy of the next stretch (at most MAX_ROUTE cells) down a field from a cell. */
+  private take(agent: NavAgent, f: NavField, from: number, goal: number): void {
+    this.mark(agent, from, goal);
+    const path: number[] = [];
+    let i = f.next(from);
+    for (let guard = 0; i >= 0 && path.length < MAX_ROUTE && guard < f.dist.length; guard++) {
+      path.push(i);
+      i = f.next(i);
+    }
+    agent.path = Int32Array.from(path);
+    agent.truncated = i >= 0 && path.length >= MAX_ROUTE;
+  }
+
+  /**
+   * Why there is no way: "too big for the way" when a point-sized object would get there, else "target walled off".
+   * That needs the point's connected parts (a pass over the grid, in the class budget): until they are made the reason
+   * is "checking why", worked out again on a later step.
+   */
+  private whyNot(grid: NavGrid, here: number, goal: number): NavReason {
+    if (!grid.hasPointParts()) {
+      if (!this.passAllowed()) return 'checking why';
+      this.work.components++;
+    }
+    const comps = grid.pointParts();
+    const from = grid.pointNear(here, 2);
+    const to = grid.pointNear(goal, 2);
     return from >= 0 && to >= 0 && comps[from] === comps[to] ? 'too big for the way' : 'target walled off';
   }
 
-  /** The farthest of the next cells of its route that a straight line reaches safely; the goal itself once in view. */
-  private follow(klass: NavClass, path: number[], along: number, q: NavRequest, goalPoint: { x: number; y: number }): { x: number; y: number } | null {
+  /**
+   * The farthest of the next cells of its route that a straight line reaches safely; the goal itself once in view.
+   * LOST when none ahead is in a safe straight line (pushed off its route): the caller plans afresh.
+   */
+  private follow(klass: NavClass, path: Int32Array, along: number, q: NavRequest, goalPoint: { x: number; y: number }): { x: number; y: number } | null | typeof LOST {
     const grid = klass.grid;
-    const chain = path.slice(along, along + LOOKAHEAD);
+    const chain = path.subarray(along, along + LOOKAHEAD);
     const atEnd = along + LOOKAHEAD >= path.length;
     if (atEnd && klass.clearLine(q.x, q.y, goalPoint.x, goalPoint.y)) return goalPoint;
     // The farthest cell in a straight safe line: the last first (open ground), else halving (visibility along a route
@@ -929,9 +1328,9 @@ export class NavSystem {
         lo = mid + 1;
       } else hi = mid;
     }
+    if (!found && chain.length) found = ok(0);
     if (found) return found;
-    // None in a straight safe line (pushed off it): back to the last route cell it saw, which was.
-    if (chain.length && along > 0) return grid.centre(path[along - 1]);
+    if (chain.length) return LOST;
     // At the end of its route (the goal's cell, or as near as its size allows): as far toward the goal as is safe.
     [lo, hi] = [0, 1];
     for (let k = 0; k < 8; k++) {
@@ -939,22 +1338,37 @@ export class NavSystem {
       if (klass.clearLine(q.x, q.y, q.x + (goalPoint.x - q.x) * mid, q.y + (goalPoint.y - q.y) * mid)) lo = mid;
       else hi = mid;
     }
-    return { x: q.x + (goalPoint.x - q.x) * lo, y: q.y + (goalPoint.y - q.y) * lo };
+    return lo > 0 ? { x: q.x + (goalPoint.x - q.x) * lo, y: q.y + (goalPoint.y - q.y) * lo } : null;
+  }
+
+  /** Memory held now, by part. */
+  memory(): NavMemory {
+    let [grids, classes, components, history, fields, routes] = [0, 0, 0, 0, 0, 0];
+    for (const { grid, walls } of this.grids.values()) {
+      const b = grid.bytes();
+      grids += b.grid + walls.length * 48;
+      classes += b.classes;
+      components += b.components;
+      history += b.history;
+    }
+    for (const f of this.fields.values()) fields += f.bytes();
+    for (const a of this.agents.values()) routes += a.path.byteLength + 2 * OBJECT_BYTES;
+    const kb = (n: number) => Math.round(n / 1024);
+    const total = grids + classes + components + history + fields + routes;
+    return { gridsKB: kb(grids), classesKB: kb(classes), componentsKB: kb(components), fieldsKB: kb(fields), routesKB: kb(routes), historyKB: kb(history), totalKB: kb(total), agents: this.agents.size };
   }
 
   /** What the lab shows of the system. */
   read(): NavReading {
-    let memory = 0;
     let classes = 0;
     const cellPx: number[] = [];
     for (const { grid } of this.grids.values()) {
-      memory += grid.bytes();
       classes += grid.classes.size;
       cellPx.push(grid.cell);
     }
-    for (const f of this.fields.values()) memory += f.bytes();
+    const memory = this.memory();
     const m = this.meter?.read() ?? { ms: { mean: 0, median: 0, p95: 0, worst: 0, frames: 0 }, rebuilds: 0, rebuildWorstMs: 0, fieldBuilds: 0, fieldWorstMs: 0, classBuilds: 0, classWorstMs: 0, deferred: 0, legacyQueries: 0 };
-    return { ...m, fields: this.fields.size, grids: this.grids.size, classes, memoryKB: Math.round(memory / 1024), agents: { ...this.lastCounts }, cellPx };
+    return { ...m, fields: this.fields.size, grids: this.grids.size, gridsOver: Math.max(0, this.grids.size - MAX_GRIDS), classes, memoryKB: memory.totalKB, memory, agents: { ...this.lastCounts }, cellPx };
   }
 
   agentOf(owner: object): NavAgentReading | null {
@@ -962,6 +1376,29 @@ export class NavSystem {
     if (!st) return null;
     return { status: st.status, ...(st.reason ? { reason: st.reason } : {}), needs: st.needs, cell: st.cell, waypoint: st.waypoint, replans: st.replans };
   }
+}
+
+/** "Pushed off its route": no cell ahead in a straight safe line. */
+const LOST = Symbol('lost');
+
+/** Whether the segment a→b passes through the inside of a box. */
+function segmentHitsBox(ax: number, ay: number, bx: number, by: number, w: NavBox): boolean {
+  let [t0, t1] = [0, 1];
+  const dx = bx - ax;
+  const dy = by - ay;
+  const clip = (p: number, q: number): boolean => {
+    if (p === 0) return q > 0;
+    const t = q / p;
+    if (p < 0) {
+      if (t > t1) return false;
+      if (t > t0) t0 = t;
+    } else {
+      if (t < t0) return false;
+      if (t < t1) t1 = t;
+    }
+    return true;
+  };
+  return clip(-dx, ax - w.x) && clip(dx, w.x + w.width - ax) && clip(-dy, ay - w.y) && clip(dy, w.y + w.height - ay) && t0 < t1;
 }
 
 export function percentile(sorted: number[], p: number): number {
