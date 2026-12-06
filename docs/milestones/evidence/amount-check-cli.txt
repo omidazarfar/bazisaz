@@ -1,0 +1,5 @@
+# node scripts/game.mjs check <example game + one rule with amount {"var":"time"}> (B2 hardening, amount check)
+# Before (a95030e): check passed; the game then stopped at runtime with 'e.random is not iterable'.
+# After:
+It cannot run:
+  - scene "title" ("Title"): rule "bad-amount", then[0]: action setVariable has "amount" that is {"var":"time"}: "var" is not a kind of amount. Fix: write {"variable":"time"} (the kinds: variable, random, count, value, sensor, formula).

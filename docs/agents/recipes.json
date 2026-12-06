@@ -172,9 +172,48 @@
    ],
    "tips": [
     "Calm until near: two behaviors with onlyIn by the object's value state (patrol onlyIn [0], chase onlyIn [1]), and near / near with leave: true rules that set state (Dungeon Escape).",
-    "Many enemies: make the enemy a prefab and spawn it (shooting, Night Survivors' waves), or add_part waves."
+    "Many enemies: make the enemy a prefab and spawn it (shooting, Night Survivors' waves), or add_part waves.",
+    "Big and small enemies in a maze: add fit: true to the chase so each takes only ways its own size fits through (maze-navigation)."
    ],
    "test": { "seconds": 6, "expect": [{ "log": "lives: 3 -> 2" }, { "group": "دشمن", "is": 0 }] }
+  },
+  {
+   "id": "maze-navigation",
+   "title": "Enemies that find their way through a maze by their own size",
+   "use": "Top-down games with walls (dungeons, mazes, arenas with pillars, bosses in rooms): small enemies slip through narrow gaps, big ones go round by wide passages, nobody presses into a wall, and doors that open and close are followed.",
+   "learnedFrom": "Dungeon Escape's skeletons, which stuck on gaps narrower than two of their own size; milestone 2, B2 (clearance-aware navigation).",
+   "how": [
+    "chase avoidTag names the walls' group; fit: true makes the way fit the enemy's own width and height (a 210 px boss passes a 260 px gap and is refused a 140 px one).",
+    "Give the enemy a body whose solidTag is the same group, so walls stop it too.",
+    "When no way fits, ifNoWay \"closest\" (default) waits at the reachable place nearest the target; \"wait\" stays put. Either way it moves on by itself when a door opens (a wall of the group hidden or shown, destroyed or spawned, moved or resized).",
+    "The lab's entity nav says why one is not coming (too big for the way, target walled off, no room at the target); the observation's navigation says what it costs."
+   ],
+   "calls": [
+    ["change_scene", { "scene": "level-1", "changes": { "gravity": 0, "sky": null, "background": "#1c2833" } }],
+    ["add_value", { "name": "lives", "initial": 3 }],
+    ["add_object", { "scene": "level-1", "object": { "id": "player", "name": "Player", "x": 300, "y": 1100, "width": 80, "height": 80, "visual": { "kind": "rect", "color": "#42a5f5", "radius": 16 }, "tags": ["بازیکن"] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "wall1", "name": "Wall 1", "x": 0, "y": 600, "width": 250, "height": 40, "visual": { "kind": "rect", "color": "#546e7a", "radius": 4 }, "tags": ["زمین"] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "wall2", "name": "Wall 2", "x": 330, "y": 600, "width": 230, "height": 40, "visual": { "kind": "rect", "color": "#546e7a", "radius": 4 }, "tags": ["زمین"] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "imp", "name": "Imp", "x": 260, "y": 200, "width": 44, "height": 44, "visual": { "kind": "rect", "color": "#ef5350", "radius": 12 }, "tags": ["دشمن"], "behaviors": [
+     { "type": "body", "gravity": false, "solidTag": "زمین", "bounce": 0, "edges": "stop", "oneWay": false },
+     { "type": "chase", "targetTag": "بازیکن", "speed": 200, "avoidTag": "زمین", "fit": true }
+    ] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "brute", "name": "Brute", "x": 100, "y": 120, "width": 110, "height": 110, "visual": { "kind": "rect", "color": "#ab47bc", "radius": 12 }, "tags": ["دشمن"], "behaviors": [
+     { "type": "body", "gravity": false, "solidTag": "زمین", "bounce": 0, "edges": "stop", "oneWay": false },
+     { "type": "chase", "targetTag": "بازیکن", "speed": 150, "avoidTag": "زمین", "fit": true }
+    ] } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "touch", "a": { "by": "tag", "tag": "بازیکن" }, "b": { "by": "tag", "tag": "دشمن" } }, "then": [
+     { "type": "setVariable", "name": "lives", "op": "subtract", "amount": 1 },
+     { "type": "burst", "target": "second", "color": "#ffca28", "count": 16 },
+     { "type": "destroy", "target": "second" }
+    ] } }]
+   ],
+   "tips": [
+    "Leave a gap about an enemy's width plus 30 px for it to pass; narrower gaps are for smaller enemies only, a way to give each kind its own routes.",
+    "Old games keep the old path finding: fit is off unless set. Turn it on per enemy (set_behavior, or the editor's advanced field under the walls' group).",
+    "A door: a wall object of the same group hidden and shown by rules; enemies re-route within a step, and wait (saying why) while every way is shut."
+   ],
+   "test": { "seconds": 12, "expect": [{ "log": "lives: 3 -> 2" }, { "log": "lives: 2 -> 1" }, { "group": "دشمن", "is": 0 }] }
   },
   {
    "id": "shooting",
@@ -639,7 +678,7 @@
    "tips": [
     "Read the lab's encounter after a few waves: overlapping should stay 0, mostAtOnce at most your attackSlots, shortestWarning at least your telegraph.",
     "Ranged enemies: chase stopAt 260 and an attack with slot ranged; make the shot with a rule on attackPhase active.",
-    "Keep gaps in walls at least twice the biggest enemy: a crowd that cannot overlap queues at a narrow one."
+    "Keep gaps in walls at least twice the biggest enemy: a crowd that cannot overlap queues at a narrow one. With walls, give the chase avoidTag and fit: true so each size takes a way it fits (maze-navigation)."
    ],
    "test": {"seconds": 10, "expect": [{"group": "دشمن", "atLeast": 3}, {"log": "lives: 3 -> 2"}]}
   }

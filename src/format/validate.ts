@@ -5,6 +5,7 @@ import { formulaGroups, formulaNames, formulaProblem } from '../runtime/formula'
 import { BLOCK_SHAPES, type BlockShape } from './blockShapes';
 import { EFFECT_PLACES, effectProblems } from './effects';
 import { closest, namesHint } from './hints';
+import { amountProblem } from './amount';
 import { AUDIO_EVENTS, BUILTIN_MUSIC, FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, SOUND_NAMES, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
 
 const VARIABLE_NAME = VALUE_NAME;
@@ -225,7 +226,14 @@ export function validateProject(project: GameProject, options: ValidateOptions =
 
   /** Strict: a block, object or rule with a field it does not have, without one it must have, or a word not among a field's choices. */
   const shape = (what: string, value: unknown, known: BlockShape | undefined, where: string) => {
-    if (!strict || !known || value === null || typeof value !== 'object') return;
+    if (!known || value === null || typeof value !== 'object') return;
+    // Its amounts, always (not only strict): a wrong one would stop the game when worked out (src/format/amount.ts).
+    for (const key of known.amounts ?? []) {
+      const given = (value as Record<string, unknown>)[key];
+      const problem = given === undefined ? null : amountProblem(given);
+      if (problem) say(`${where}: ${what} has "${key}" that ${problem}`);
+    }
+    if (!strict) return;
     const fieldNames = () => known.fields.map((f) => (known.required.includes(f) ? `${f} (required)` : f)).join(', ');
     for (const key of Object.keys(value)) {
       if (key === 'type' || key === 'kind' || known.fields.includes(key)) continue;

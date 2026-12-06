@@ -1034,6 +1034,20 @@ export interface ChaseBehavior {
   /** Finds a way around the objects of this group (walls) instead of heading straight at the target; empty for straight. */
   avoidTag?: string;
   /**
+   * Size-aware navigation (milestone 2, B2), with `avoidTag`: only ways its own width and height fit through, shared
+   * by every chaser of its size, straightened where safe, and it never steers its box into a wall. Big enemies go
+   * round by wide passages, small ones take the narrow. A door opened or closed is seen within a step. Off or absent:
+   * the old path finding (a grid of cells its own size).
+   * @example {"type":"chase","targetTag":"player","speed":120,"avoidTag":"wall","fit":true}
+   */
+  fit?: boolean;
+  /**
+   * With `fit`, when no way its size fits leads to the target: "closest" (default) goes to the reachable place nearest
+   * the target and waits there; "wait" stays where it is. Either way it never presses into a wall, and it moves on as
+   * soon as a way opens. The lab says why (`nav.reason`).
+   */
+  ifNoWay?: 'closest' | 'wait';
+  /**
    * Only notices the target while it can see it: nothing of the wall group
    * (`avoidTag`, or else the group its body cannot pass through) lies on the
    * straight line between them. Out of sight, it goes to where it last saw the

@@ -1,6 +1,216 @@
-# Report — Milestone 2, increment B "Professional encounter system" (Claude Code, 2026-12-05)
+# Report — Milestone 2, increment B "Professional encounter system" and B2 "Clearance-aware navigation" (Claude Code)
 
-## Final review and hardening (2026-12-05, night) — read this first
+## 17. B2 final review and navigation hardening (2026-12-06) — read this first
+
+Engine PR [omidazarfar/bazisaz#6](https://github.com/omidazarfar/bazisaz/pull/6), still a draft, **not merged**. This is
+the final review checkpoint. C, D, E, F and audio A3 were not started. Full detail is in
+[`docs/milestones/b2-navigation-report.md`](docs/milestones/b2-navigation-report.md) §17.
+
+### Kholase baraye owner (Finglish)
+
+- Reviewer 12 ta negarani dasht. Hame ro ba test va khoondan-e code check kardam: 11 ta vaghean eshkal boodan va
+  dorost shodan; 1 ta (budje "dar har step" na "dar har frame") faghat eshtebah-e neveshtan bood, ke dorost shod.
+- **Hafeze:** ghablan doshman-ha chiz-hayi ro negah midashtan ke cache dooresh rikhte bood (masalan ye naghshe-ye
+  ghadimi). Alan hame-chiz mal-e yek ja-st, mahdood-e, va lab migooyad har bakhsh chand KB-e. Dar test-e 12 000
+  step-i hafeze sabet mimoone.
+- **Imani:** age jam'iyat ya zarbe doshman ro hol bede, ghabl az estefade az masir-e ghadimi dobare check mikone.
+  Ghablan dar ye gooshe 400 bar masir-e "too divar" midad; alan 0.
+- **Gir kardan:** age doshman too ye ja-ye tang gir kone, faghat az rah-i biroon miyad ke vaghean ja mishe. Age
+  hich rahi nabashe, sar-e jash mimoone va lab migooyad «no safe way out». Dige az divar-e nazok rad nemishe.
+- **Check-e meghdar-ha:** `{"var":"score"}` dige ghabool nemishe va migooyad dorostesh `{"variable":"score"}`-e. In
+  ye commit-e joda-ye.
+- **Hazine:** imani kami sor'at gereft. Masalan 100 doshman 0.48 ms (ghablan 0.34; hadaf 0.5). Ba 300 doshman-e
+  motaharek, hodood-e 2 ms. Dar-ha behtar shodan. Hame neveshte shode; roo gooshi andaze gerefte nashode.
+- **Build:** demo-ye Narrow Ways va BLINKSTRIKE dast nakhordan.
+
+### The 15 deliverables
+
+| # | Deliverable | Result (report §17) |
+|---|---|---|
+| 1 | Verification of every concern | 12 checked: 11 confirmed defects, 1 wording issue. Table in §17.1 |
+| 2 | Defects and fixes | §17.2. Commits `ba9410c`, `46d695e`, `1155e29` |
+| 3 | Resource policy | §17.3: owner, bound and removal for each resource. The grid limit is soft (8, excess reported) |
+| 4 | Memory measurements | §17.4: probe before and after; 12 000-step run, reported 2.25–2.49 MB and heap 5.4–6.8 MB, both flat; lab +39 KB (routes now counted) |
+| 5 | Cached-aim evidence | §17.5: 1, 400 and 17 unsafe aims before → 0 of about 70 000 |
+| 6 | Recovery evidence | §17.6: thin wall, corner, crowd, spawned in a wall or outside the world, wall moved onto it, teleport, boxed in |
+| 7 | Budget findings | §17.7: `whyNot` was outside the budget (confirmed); budgets are per step and soft in ms; the lab runs 2 steps per frame |
+| 8 | Validator fix | §17.8: isolated commit `73d3c1d`, `amounts.smoke` 10/10; not reviewed yet; no separate PR (the branch is restricted), can be cherry-picked |
+| 9 | Regression results | §17.10: all 14 mandatory scenarios covered; navigation-unit 32/32, amounts 10/10, navigation 40/40; gap 260/210 still 7/7 |
+| 10 | Performance before and after | §17.11 table (`b2-hardening-perf.json` against the untouched `b2-navigation-perf.json`) |
+| 11 | Final SHA | In the PR body (a file cannot hold its own id) |
+| 12 | CI | In the PR body |
+| 13 | Updated PR #6 | Body rewritten for the hardening; still a draft |
+| 14 | Remaining debt | §17.13; backlog 1b |
+| 15 | Recommendation | Below |
+
+### Local test run (after `npm run build`, headless Chromium)
+
+**Passing suites:**
+
+| Suite | Result |
+|---|---|
+| catalogue | 35/35 |
+| amounts | 10/10 |
+| authoring | 20/20 |
+| interaction | 7/7 |
+| assets | 16/16 |
+| demos | 10/10 |
+| audio | 63/63 |
+| encounter | 50/50 |
+| encounter-lifecycle | 36/36 |
+| navigation-unit | 32/32 |
+| navigation | 40/40 |
+| contact | 32/32 |
+| fixtures | 24/24 |
+| stress | 5/5 |
+| web | 12/12 |
+| server | 33/33 |
+| mcp | 87/87 |
+| learning | 32/32 |
+| playtest | 43/43 |
+| agent | 16/16 |
+| cloud-agent | passed |
+
+**Not fully green: timing flakes.**
+
+- **smoke 475/477:**
+  - the first run failed "floating words" and "amounts in actions: wait for a value's seconds" (the wait fired 2
+    frames early after a restart);
+  - the re-run failed "floating words" and "day and night"; "amounts in actions" passed;
+  - all three are frame-timing checks; "floating words" and "day and night" were already known to fail on old main.
+- **art 56/57:** "entrances pop", a known timing flake.
+- **editor 370/371:** "applied particles survive reopening", which also fails on the base.
+
+None of these touches navigation. The amounts check that failed once checks a timer: an amount that is an object
+(`{"variable": …}`) passes the new runtime guard, which only adds a branch for non-object amounts. CI decides.
+
+**Gap probe:** 260 px gap with a 210 px chaser, 7/7; 140 px, 0/7 with `too big for the way`; 400 px with 210 px,
+7/7; 120 px with 72 px, 7/7. Identical to B2.
+
+### Recommendation
+
+- **Merge.** PR #6 can be merged after review, if the owner accepts the documented performance debt. The correctness
+  and resource problems the review found are fixed and tested, and there are no device claims.
+- **Amount commit.** Review `73d3c1d` on its own; it is independent of the navigation commits.
+- **Then C** (onboarding / `sequence`), as decided.
+- **Backlog 1b.** Take it up only when a game needs many doors or more than 100 chasers; measure first.
+
+
+## 16. B2 — Clearance-aware navigation (2026-12-06) — read this first
+
+B merged (PR #5, `011f6b7`). B2 is on branch `claude/friendly-rubin-qnwfip`, as draft PRs, **not merged**. Stopped at
+the B2 review checkpoint. C, D, E, F and audio A3 are not started. Full detail is in
+[`docs/milestones/b2-navigation-report.md`](docs/milestones/b2-navigation-report.md); its sections match the 16
+deliverables.
+
+### Kholase baraye owner (Finglish)
+
+- **Moshkel:** doshman-e bozorg (masalan 210 px) az shekaf-e 260 px faghat dar 1 az 7 jaygah rad mishod. Dalilesh in
+  bood ke shabake-ye rah-yabi be andaze-ye khod-e doshman bood va az gooshe-ye donya shoroo mishod.
+- **Hal:** tik-e jadid «فقط از راه‌هایی که خودش جا می‌شود» (`chase.fit`). Har doshman faghat az rah-hayi miravad ke
+  vaghean toosh ja mishe, ba pahna va bolandi-ye khodash. Masalan doshman-e deraz-o-barik az shekafi rad mishe ke
+  doshman-e pahn-o-kootah rad nemishe.
+- **Natije:** 260 px: 7/7 jaygah; 140 px: rad nemishe va lab migooyad chera ("too big for the way"); 120 px baraye
+  doshman-e 72 px: 7/7.
+- **Dar:** age dari baste beshe, doshman ta nazdik-tarin ja miyad va sabr mikone; vaghti baz beshe, khodash rah
+  miofte.
+- **Bazi-haye ghadimi:** hich taghiri nemikonan, ta vaghti tik ro nazanid.
+- **Demo:** bazi-ye kuchik-e "Narrow Ways" too repo-ye playtests. Ghermez-ha (kuchik) az shekaf-e barik rad mishan,
+  banafsh-ha (bozorg) dor mizanan, va dar-e talayi har 3 sanie baz o baste mishe.
+
+### The 16 deliverables
+
+| # | Deliverable | Where / result |
+|---|---|---|
+| 1 | Baseline | Reproduced on `87325b5`, identical to the plan's baseline (1/7, 0/7 silent, 6/7, 5/7). Legacy 100 chasers: p95 6–8.5 ms, worst 20–34 ms (rebuild + BFS bursts). Report §1 |
+| 2 | Architecture | NavGrid (4 px wall mask + summed-area table) → NavClass per footprint (safe for any centre in a cell) → shared Dijkstra NavField → agent string pulling with a footprint line test. Report §2 |
+| 3 | Upstream patterns | Adopted (ideas, no code): Godot/Recast erosion by agent size, per-size bake, Nez Dijkstra grid, Detour corridor/string pulling (grid form), Godot arrival tolerances, Box2D overlap, Bevy diagnostics. Rejected: per-agent A*, navmesh, RVO/ORCA, distance transform. Report §3; upstream-adoption.md §2.4 |
+| 4 | API and examples | `chase.fit`, `chase.ifNoWay`; editor fields in Persian; lab `nav` (status, reason, needs, waypoint) and `navigation` (cost, caches, memory). Report §4 |
+| 5 | Scenario results | navigation.smoke 40/40, scenarios A–K plus legacy. Report §5 |
+| 6 | Compatibility | Opt-in; `findPath` unchanged; position-hash fixtures unchanged (encounter.smoke, fixtures.smoke); no format or version change |
+| 7 | Performance | Report §7 and `evidence/b2-navigation-perf.json`. 100 agents, still target: 0.32–0.36 ms/frame (≤ 0.5 met). Moving target: 0.52–0.60 (narrowly missed). Worst rebuild at 40k cells: 2.1–5.7 ms in the lab (≤ 2 missed at the worst; 0.5–0.7 ms in Node). ≤ 1 rebuild per step per group (met). Spikes: cold 11–20 ms, door toggles 6–16 ms |
+| 8 | Cache limits | 16 fields, 12 classes per grid, 1 grid per group, ≤ 40k cells, ≤ 250k fine cells, 2 + 2 builds per step within 1 ms; memory 0.9–2 MB. Report §8 |
+| 9 | Authoring docs | AGENTS-GAMES.md, recipe `maze-navigation` (learning.smoke 32/32), docs/agents/playtest.md, GUIDE-fa.md, catalogue |
+| 10 | Demo | `bazisaz-playtests/narrow-ways-navigation/`: export verified; lab check 0 px penetration, 0 brutes in narrow gaps |
+| 11 | SHAs | Below |
+| 12 | Engine draft PR | Below |
+| 13 | Playtests draft PR | Below |
+| 14 | CI | Below |
+| 15 | Limitations | Report §15 |
+| 16 | Recommendations for C | Report §16 |
+
+### SHAs, PRs, CI, local tests
+
+**Branches:** both repositories use `claude/friendly-rubin-qnwfip`, restarted from main after the PR #5 merge.
+
+**PRs (both draft, not merged):**
+
+- Engine [omidazarfar/bazisaz#6](https://github.com/omidazarfar/bazisaz/pull/6).
+- Playtests [omidazarfar/bazisaz-playtests#6](https://github.com/omidazarfar/bazisaz-playtests/pull/6).
+
+**Engine commits:**
+
+| SHA | What |
+|---|---|
+| `1d45953` | runtime, schema, editor, lab, smoke |
+| `86b6788` | performance, bench, recipe, guides, smoke in CI |
+| `b370d6e` | change-only grid rebuild, faster connected parts |
+| `bf81ad2` | aim cache with a moving target; perf and gap evidence |
+| `5baef36`, `9b9e5c0` | the demo; `9b9e5c0` is the engine the demo was exported from |
+| `37f228a` | the docs |
+
+The last commit is a report-only update that records these results; its SHA and CI are in the PR comment.
+
+**Playtests commit:** `dfc96b0`, which adds `narrow-ways-navigation/`.
+
+**CI on `37f228a` (the code under review):** success, all 22 suites, including the new `navigation.smoke`.
+https://github.com/omidazarfar/bazisaz/actions/runs/47641552612
+
+**Local, the same code** (headless Chromium in a 4 vCPU container; every suite of `npm test`, plus `agent.smoke`
+and `test:cloud-agent`):
+
+- **Passed:**
+
+  | Suite | Result |
+  |---|---|
+  | catalogue | 35 |
+  | authoring | 20 |
+  | interaction | 7 |
+  | assets | 16 |
+  | demos | 10 |
+  | audio | 63 |
+  | encounter | 50 (position hashes unchanged) |
+  | encounter-lifecycle | 36 |
+  | navigation | 40 |
+  | contact | 32 |
+  | fixtures | 24 (hashes unchanged) |
+  | stress | 5 |
+  | web | 12 |
+  | server | 33 |
+  | mcp | 87 |
+  | learning | 32 (new recipe included) |
+  | playtest | 43 |
+  | agent | 16 |
+  | cloud-agent | passed |
+
+- **Failed locally, classified as flaky** (all are known timing checks; none uses navigation; all passed in CI on
+  the same commit):
+
+  | Suite | Result | Checks that failed |
+  |---|---|---|
+  | smoke | 475/477 | "floating words: they rise" (known), and "timers: each object, every" |
+  | art | 56/57 | "entrances: a pop waits its delay" (known) |
+  | editor | 370/371 | "applied particles survive reopening" (known; also fails on main here) |
+
+  `smoke` was re-run alone. "Timers" then passed, and instead the known "a tapped button gives a little" timing
+  check failed, while "floating words" failed again. Both are timing-sensitive on a loaded container.
+
+- **Skipped:** none.
+
+So this is **not** a fully green local run. It is green in CI, with these local timing flakes.
+
+
+## Final review and hardening of B (2026-12-05, night)
 
 Owner evaluation (recorded as given): A wave 3, B wave 3, C wave 5; prefers C; no ratings given (none inferred);
 not causal proof. Decisions: fix B → merge after review → B2 navigation → C. Audio A3 deferred.

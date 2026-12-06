@@ -42,6 +42,7 @@ import { SkyView } from './sky';
 import { animateEffect, isHeavy, makeEffect, remadeFor, setEffectValue, type LiveEffect } from './effects';
 import { EFFECT_PLACES, type EffectKind, type EffectPlace, type VisualEffect } from '../format/effects';
 import { tileTexture, type OpenSides } from './tiles';
+import { amountProblem } from '../format/amount';
 import { validateProject } from '../format/validate';
 import { FALLBACK_FONT } from './fonts';
 import { feel, Physics } from './physics';
@@ -61,6 +62,7 @@ import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackPro
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
 import { attackSummary } from '../blocks/behaviors/attack';
+import { NavMeter, NavSystem, type NavAgentReading, type NavReading } from './navigation';
 
 // Objects far outside the view are not drawn at all, which keeps a big level light on a weak phone.
 extensions.add(CullerPlugin);
@@ -637,6 +639,10 @@ export class Game {
   musicOverride: string | null = null;
   /** For chasers that go around walls: which cells of the world are blocked, by wall group and cell size, found once per step. */
   private readonly blockedCells = new Map<string, { cols: number; rows: number; cell: number; blocked: Uint8Array }>();
+  /** Size-aware navigation of this scene (`chase.fit`, milestone 2, B2): made on first use, dropped with the scene. */
+  private nav: NavSystem | null = null;
+  /** Navigation time per step, old and new, while the lab measures (startProfile). */
+  private navMeter: NavMeter | null = null;
   /** Lines a dragged object is currently snapped to, in the space of that object. */
   private guides: { fixed: boolean; x: number[]; y: number[] } | null = null;
   private spaceHeld = false;
@@ -936,6 +942,8 @@ export class Game {
     }
     const steps = Math.max(1, Math.ceil(total / MAX_STEP));
     const profile = this.profile;
+    // Navigation time is counted per frame (a frame may take more than one step).
+    this.navMeter?.begin();
     for (let i = 0; i < steps; i++) {
       if (!profile && !this.encounterLog) {
         this.update(total / steps);
@@ -970,6 +978,8 @@ export class Game {
    */
   startProfile(): void {
     this.profile = { steps: 0, frames: 0, stepMs: 0, worst: 0, ms: {} };
+    this.navMeter = new NavMeter();
+    if (this.nav) this.nav.meter = this.navMeter;
   }
 
   /** Starts the encounter measurements (src/runtime/encounter.ts): crowd, overlap, pressure, spawns, attacks. */
@@ -1549,6 +1559,7 @@ export class Game {
 
   private loadScene(id: string, keepView = false): void {
     this.scene = this.project.scenes.find((s) => s.id === id) ?? this.project.scenes[0];
+    this.nav = null;
     this.heroSeen = undefined;
     const backdrop = this.scene.background ?? this.project.meta.background;
     this.app.renderer.background.color = backdrop;
@@ -2661,6 +2672,7 @@ export class Game {
     this.landings = [];
     this.marks.clear();
     this.blockedCells.clear();
+    this.nav?.beginStep(this.time);
 
     // Things that move by themselves go first, then bodies (which may be standing on them),
     // then things attached to others, so nothing trails a step behind what it rides on.
@@ -4368,6 +4380,7 @@ export class Game {
 
   amount(amount: Amount, context: Context = {}): number {
     if (typeof amount === 'number') return amount;
+    if (amount === null || typeof amount !== 'object') throw new Error(`An amount ${amountProblem(amount)}`);
     if ('variable' in amount) return this.variables.get(this.nameOf(amount.variable, context)) ?? 0;
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
@@ -4391,6 +4404,9 @@ export class Game {
         },
       });
     }
+    // The checks refuse a game with a wrong amount (src/format/amount.ts); one made while it runs is said plainly.
+    const problem = amountProblem(amount);
+    if (problem) throw new Error(`An amount ${problem}`);
     const [low, high] = [Math.min(...amount.random), Math.max(...amount.random)];
     return Math.floor(low + Math.random() * (high - low + 1));
   }
@@ -4768,7 +4784,7 @@ export class Game {
    * B2) cannot always get within a step of a point another member stands on, so it passes points within its own
    * half size; 0 (the old chase) keeps the old rule, a step's travel.
    */
-  chaseAim(e: Entity, b: ChaseBehavior, dt: number, reached = 0): Point | null {
+  chaseAim(e: Entity, b: ChaseBehavior, dt: number, reached = 0, still = false): Point | null {
     const target = this.nearest(e, b.targetTag);
     e.chasing = b.away ? null : target;
     if (!target) return null;
@@ -4797,11 +4813,26 @@ export class Game {
     }
     // Running away, or with no walls named, it goes straight.
     if (!b.avoidTag || b.away) return goal;
+    // Size-aware navigation (B2), opt-in. Standing still for an attack, it plans nothing.
+    if (b.fit) {
+      if (still) return goal;
+      const seen = target && goal.x === target.x + target.width / 2 && goal.y === target.y + target.height / 2;
+      return this.navigation().aim(e, {
+        x: me.x, y: me.y, hw: e.width / 2, hh: e.height / 2, goal,
+        goalKey: seen ? `e:${this.uids.get(target) ?? 0}` : `p:${Math.round(goal.x)},${Math.round(goal.y)}`,
+        tag: b.avoidTag, ifNoWay: b.ifNoWay === 'wait' ? 'wait' : 'closest',
+      });
+    }
     e.pathIn -= dt;
     if (e.pathIn <= 0) {
       // Looked for again a few times a second: often enough to follow a target that moves.
       e.pathIn = 0.3;
-      e.path = this.findPath(e, goal, b.avoidTag);
+      if (this.navMeter) {
+        const t0 = performance.now();
+        e.path = this.findPath(e, goal, b.avoidTag);
+        this.navMeter.add(performance.now() - t0);
+        this.navMeter.legacyQueries++;
+      } else e.path = this.findPath(e, goal, b.avoidTag);
     }
     // Points already reached, or already passed on the way to the next, are dropped.
     const close = Math.max(2, b.speed * dt, reached);
@@ -4812,6 +4843,35 @@ export class Game {
       else break;
     }
     return e.path[0] ?? goal;
+  }
+
+  /** The scene's size-aware navigation, made on first use. */
+  private navigation(): NavSystem {
+    if (!this.nav) {
+      this.nav = new NavSystem({
+        width: this.scene.width,
+        height: this.scene.height,
+        walls: (tag) =>
+          this.tagged(tag)
+            .filter((w) => w.alive && w.visible && !w.def.fixed)
+            .map((w) => ({ key: this.uids.get(w) ?? 0, x: w.x, y: w.y, width: w.width, height: w.height })),
+      });
+      this.nav.meter = this.navMeter;
+    }
+    return this.nav;
+  }
+
+  /** Navigation for the lab: time per step (old path finding and new), what is kept, objects by status. Null before any. */
+  readNavigation(): NavReading | null {
+    if (this.nav) return this.nav.read();
+    if (!this.navMeter) return null;
+    const m = this.navMeter.read();
+    return m.ms.frames ? { ...m, fields: 0, grids: 0, classes: 0, memoryKB: 0, agents: {}, cellPx: [] } : null;
+  }
+
+  /** One object's navigation as the lab shows it, or null if it does not use `chase.fit`. */
+  navOf(e: Entity): NavAgentReading | null {
+    return this.nav?.agentOf(e) ?? null;
   }
 
   /** Whether anything of a group (other than the two looking at each other) lies across the straight line between two points. */

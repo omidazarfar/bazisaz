@@ -1,8 +1,22 @@
-# B2 — Clearance-aware navigation: plan (not built)
+# B2 — Clearance-aware navigation: plan
 
-Status: **proposed**, 2026-12-05. Nothing here is implemented. It is the next increment after B merges, before C
-(owner decision 2026-12-05). Evidence: [`evidence/b2-gap-baseline.txt`](evidence/b2-gap-baseline.txt), produced by
+Status: **implemented on 2026-12-06** (draft PR, not merged). This file is kept as the plan that was reviewed. What
+was built, how it differs from this plan, and the measurements are in [`b2-navigation-report.md`](b2-navigation-report.md).
+Proposed 2026-12-05 as the next increment after B merged, before C (owner decision 2026-12-05). Evidence:
+[`evidence/b2-gap-baseline.txt`](evidence/b2-gap-baseline.txt), produced by
 `scripts/benchmarks/b2-gap-probe.mjs` and `scripts/benchmarks/b2-bfs-cost.mjs` on engine e9e0c24.
+
+**Deviations from this plan in the build** (each one explained in the report):
+
+- Clearance is a per-axis box test over a 4 px wall mask with a summed-area table, not a chamfer distance transform.
+  It is exact for rectangles, and the fine mask fixed a 120 px gap that a 16 px mask lost.
+- Fields use Dijkstra with diagonals and no corner cutting, not breadth-first search.
+- Caches are bounded: 16 fields, and 12 size classes per grid (the 4 sizes the plan assumed was too few for scenario
+  I). There are per-step build budgets (2 fields + 2 classes, ≤ 1 ms after the first of each).
+- Rebuilds work only on the changed part: the grid mask and the classes are re-done only around a wall change.
+- The lab gives reasons through `nav.reason`, not the `route` field. A target with no way gets `ifNoWay` "closest"
+  (wait at the nearest reachable place), not a straight chase, as the reviewer recommended.
+- The name settled as `chase.fit`.
 
 ## 1. Current architecture (what exists)
 

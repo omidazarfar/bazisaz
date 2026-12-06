@@ -383,6 +383,8 @@ export async function buildCatalogue(engine) {
     fields: members.map((m) => m.name),
     required: members.filter((m) => !m.optional && !absentOk.has(m.name)).map((m) => m.name),
     choices: Object.fromEntries(members.map((m) => [m.name, literals(m.type, source)]).filter(([, v]) => v)),
+    // Fields that hold an amount (a number, {"variable": …}, {"random": …}, …): checked always, as a wrong one stops the game.
+    ...(members.some((m) => /\bAmount\b/.test(m.type)) ? { amounts: members.filter((m) => /\bAmount\b/.test(m.type)).map((m) => m.name) } : {}),
   });
   const blockShapes = { trigger: {}, action: {}, behavior: {}, visual: {}, structure: {} };
   for (const [category, list] of [['trigger', registry.TRIGGER_BLOCKS], ['action', registry.ACTION_BLOCKS], ['behavior', registry.BEHAVIOR_BLOCKS]]) {
@@ -402,7 +404,7 @@ export async function buildCatalogue(engine) {
     '// Made by `npm run catalogue` (scripts/catalogue/build.mjs) from src/format/types.ts and the block files: do not edit',
     '// by hand. For each block, visual and part of a game: its fields, those it must have, and the words a field allows.',
     "// Read by the strict checks (validate.ts), which an AI agent's game gets.",
-    'export interface BlockShape { fields: string[]; required: string[]; choices: Record<string, string[]> }',
+    'export interface BlockShape { fields: string[]; required: string[]; choices: Record<string, string[]>; amounts?: string[] }',
     "export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record<string, BlockShape>; behavior: Record<string, BlockShape>; visual: Record<string, BlockShape>; structure: Record<'scene' | 'object' | 'rule' | 'subRule' | 'condition', BlockShape | undefined> } = {",
     ...Object.entries(blockShapes).flatMap(([category, map]) => [
       `  ${category}: {`,

@@ -13,3 +13,21 @@ where the gap is, not on its width. The 140 px refusal is right but silent (no r
 2000x1400 cell 20: 7000 cells, 0.258 ms/query
 4000x4000 cell 20: 40000 cells, 1.792 ms/query
 4000x4000 cell 40: 10000 cells, 0.314 ms/query
+
+B2 result, engine b370d6e + working tree (B2 navigation), same probe, 2026-12-06.
+Legacy (no chase.fit), unchanged from the baseline above:
+gap 260 size 210: passed 1/7 535,535,535,535,1236,735,735
+gap 140 size 210: passed 0/7 535,535,535,535,535,535,535
+gap 400 size 210: passed 6/7 1236,1236,1236,1236,1236,735,1236
+gap 120 size 72: passed 5/7 1235,604,1235,1235,1235,1235,604
+With chase.fit (third argument "fit"); 520 = waiting at the nearest reachable place, with the lab reason:
+gap 260 size 210: passed 7/7 1236,1235,1236,1236,1235,1236,1236
+gap 140 size 210: passed 0/7 520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way)
+gap 400 size 210: passed 7/7 1236,1236,1236,1236,1236,1236,1236
+gap 120 size 72: passed 7/7 1236,1236,1236,1236,1236,1236,1236
+
+B2 hardening re-run, engine 1155e29 + docs, same probe, 2026-12-06, with chase.fit (identical to B2):
+gap 260 size 210: passed 7/7 1236,1235,1236,1236,1235,1236,1236
+gap 140 size 210: passed 0/7 520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way)
+gap 400 size 210: passed 7/7 1236,1236,1236,1236,1236,1236,1236
+gap 120 size 72: passed 7/7 1236,1236,1236,1236,1236,1236,1236

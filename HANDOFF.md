@@ -991,6 +991,50 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-06 — B2 final review and navigation hardening, Claude, same branch, engine PR #6 (draft, NOT merged).**
+  Every reviewer concern was checked; the confirmed ones are fixed in `src/runtime/navigation.ts`:
+  - **Ownership:** agents keep keys, not class or grid objects; fields die with their class; no old grid is kept.
+    The grid count has a soft limit of 8, with `gridsOver` and trimming. Routes are `Int32Array`s of ≤ 512 cells.
+    `read().memory` gives the breakdown.
+  - **Aims and recovery:** a cached aim is re-checked from the current position, and `LOST` triggers a re-plan.
+    Recovery uses swept-box ways only (`sweepSafe`: the grid, else the wall boxes). If none exists the object stays,
+    with `no safe way out`.
+  - **Budgets and signature:** `whyNot` and connectivity are inside the class budget (`checking why`). The wall
+    signature is an exact compare.
+  - **Amounts:** checked always, in an isolated commit `73d3c1d` with `scripts/amounts.smoke.mjs`.
+  - **New suites:** `scripts/navigation-unit.smoke.mjs` (Node, 32 checks), in npm test and CI.
+  - **Performance:** still 100 agents 0.48–0.49 ms/frame (was 0.32–0.36); moving 300 and the cold first second cost
+    more; door worst frame down. All of it is in the report §17.11 and backlog 1b.
+  - **Builds:** none new. Narrow Ways and BLINKSTRIKE are untouched.
+  - **Report:** `docs/milestones/b2-navigation-report.md` §17.
+- **2026-12-06 — milestone 2, increment B2 (clearance-aware navigation), Claude, branch `claude/friendly-rubin-qnwfip`**
+  (restarted from main `87325b5` after PR #5 merged at `011f6b7`). Implemented and tested; draft PR; **not merged**.
+  Stopped at the B2 review checkpoint. C, D, E, F and audio A3 are not started.
+  - New opt-in `chase.fit` (and `chase.ifNoWay`: `closest` by default, or `wait`), in `src/runtime/navigation.ts`,
+    with three hooks in `Game.ts`.
+    - **Grid:** per wall group, a 4 px wall mask with a summed-area table.
+    - **Walkable cells:** worked out per footprint (rx×ry), safe for any centre in a cell.
+    - **Fields:** Dijkstra fields shared per (size, goal).
+    - **Caches:** ≤ 16 fields, ≤ 12 classes per grid. Build budgets of 2 + 2 a step, ≤ 1 ms.
+    - **Rebuilds:** only around a change, at most one per group per step.
+    - **Movement:** string pulling with a footprint line test.
+    - **Reasons:** `too big for the way`, `target walled off`, `no room at the target`, …
+  - **Lab:** `nav` per entity and `navigation` per observation (docs/agents/playtest.md). Legacy searches are timed
+    while profiling.
+  - **Editor fields (Persian):** «فقط از راه‌هایی که خودش جا می‌شود» and «اگر راهی به اندازه‌اش نبود».
+  - **Authoring:** recipe `maze-navigation`; AGENTS-GAMES.md section; GUIDE-fa section.
+  - **Tests and benchmarks:** `scripts/navigation.smoke.mjs` (40 checks, A–K + legacy; in npm test + CI);
+    `scripts/benchmarks/navigation-bench.mjs` → `docs/milestones/evidence/b2-navigation-perf.json`.
+  - **Demo:** `narrow-ways-navigation/` in bazisaz-playtests (same branch), generator
+    `docs/milestones/demos/make-narrow-ways.py`.
+  - **Report:** `docs/milestones/b2-navigation-report.md`.
+  - **Measured:**
+    - the gap probe went from 1/7 to 7/7;
+    - 100 agents chasing a still target: 0.32–0.36 ms/frame (target met);
+    - chasing a moving target: 0.52–0.60 (narrowly missed);
+    - worst grid rebuild at 40k cells: 2.1–5.7 ms in the lab (missed at the worst), 0.5–0.7 ms in Node;
+    - spikes: cold start 11–20 ms; door toggles 6–16 ms with 100 agents.
+
 - **2026-12-05 — milestone 2 "Professional gameplay", Claude, branch `claude/friendly-rubin-qnwfip`** (from main
   `cdae381`, Good by default merged).
   - Plan, classified BLINKSTRIKE findings and per-increment record: `docs/milestones/professional-gameplay.md`.
@@ -1215,9 +1259,14 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - Engine PR #5 (B + hardening) waits for owner/reviewer review. Do not merge without explicit approval.
-  - Then (owner decision 2026-12-05): B2 clearance-aware navigation per `docs/milestones/b2-navigation-plan.md`
-    (bounded; add a `path` profile lap first), then C onboarding. Audio A3 stays deferred. The ordered
+  - **B2 + hardening (PR #6) waits for owner/reviewer review, including the isolated amount commit `73d3c1d`. Do not
+    merge without explicit approval.** Open owner questions: QUESTIONS-FOR-OWNER.md (demo play, performance debt,
+    merge path).
+  - (Earlier:) **B2 draft PR waits for owner/reviewer review. Do not merge without explicit approval.** After it, C onboarding
+    (`sequence`), unless the review asks for B2 fixes first. Candidate small follow-ups: navigation spike smoothing
+    (backlog 1b) and amount validation in `check` (1c).
+  - (Done: PR #5 merged 2026-12-06 at `011f6b7`; B2 built 2026-12-06.)
+  - Earlier note: B2 clearance-aware navigation per `docs/milestones/b2-navigation-plan.md`, then C onboarding. Audio A3 stays deferred. The ordered
     upstream-adoption backlog is `docs/roadmap/capability-adoption.md`; read `docs/research/upstream-adoption.md`
     before designing any of it.
   - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
@@ -1381,6 +1430,53 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-06 — Claude Code — B2 final review and navigation hardening
+- **Asked:** verify every review concern on PR #6; fix the confirmed defects (resources, memory accounting, cached
+  aims, recovery, budgets, dynamic obstacles); fix the amount validator separately; benchmarks before and after;
+  regression scenarios; docs. Do not merge. Stop at the final review checkpoint.
+- **Changed:**
+  - engine: `src/runtime/navigation.ts`; `src/format/amount.ts` (new), `validate.ts`, `blockShapes.ts`,
+    `scripts/catalogue/build.mjs`, `Game.ts` (amount error message);
+  - tests: `scripts/navigation-unit.smoke.mjs`, `scripts/amounts.smoke.mjs` (both in npm test and the CI matrix);
+  - probe: `scripts/benchmarks/b2-ownership-probe.mjs`;
+  - evidence: `b2-hardening-ownership-before/after.txt`, `b2-hardening-perf.json`, `amount-check-cli.txt`;
+  - docs: B2 report §17, PROJECT-STATE, professional-gameplay, capability-adoption (1b, 1c),
+    upstream-adoption §2.5, AGENTS-GAMES, playtest.md, GUIDE-fa (one line), QUESTIONS-FOR-OWNER (cleaned up),
+    REPORT-FOR-CODEX-M2B §17.
+- **Tests:** navigation-unit 32/32, amounts 10/10, navigation 40/40. The full local run, the gap probe and CI are in
+  REPORT-FOR-CODEX-M2B §17 and the PR body.
+- **Found along the way (fixed):** with the first version of the fix, 20–30 crowd-pressed agents were stuck against
+  walls, because the 4 px grid cannot tell touching from overlapping. Grids over the limit only shrank after 1 200
+  steps.
+- **Left:**
+  - review and merge decision;
+  - performance debt (backlog 1b);
+  - no phone measurements;
+  - Narrow Ways not yet played by the owner.
+
+### 2026-12-06 — Claude Code — Milestone 2, increment B2 (clearance-aware navigation)
+- **Asked:** the B2 brief. A general, size-aware 2D navigation; scenarios A–K; performance targets; authoring; a
+  demo; docs; a draft PR. Do not merge. Stop at the B2 checkpoint.
+- **Changed:**
+  - engine: new `src/runtime/navigation.ts`; `Game.ts` hooks and meter; `format/types.ts` (`fit`, `ifNoWay`);
+    `blocks/behaviors/chase.ts` (editor fields, sentence, warnings);
+  - lab: `scripts/playtest.mjs` (`nav`, `navigation`);
+  - catalogue regenerated;
+  - tests and benchmarks: new `scripts/navigation.smoke.mjs` (npm test + CI matrix);
+    `scripts/benchmarks/navigation-bench.mjs`; `b2-gap-probe.mjs` now takes `fit`;
+  - authoring: recipe `maze-navigation`; AGENTS-GAMES.md, GUIDE-fa.md, docs/agents/playtest.md;
+  - demo files in `docs/milestones/demos/`;
+  - evidence: `b2-navigation-perf.json`, and before/after in `b2-gap-baseline.txt`;
+  - reports: `b2-navigation-report.md`; plan, roadmap, upstream adoption (§2.4), professional-gameplay,
+    PROJECT-STATE, REPORT-FOR-CODEX-M2B §16, QUESTIONS-FOR-OWNER.
+  - playtests: `narrow-ways-navigation/` + games.json/index.html.
+- **Tests:** navigation.smoke 40/40, and learning.smoke 32/32 with the new recipe. The full local suite results
+  are in the report §14 and the PR body, which also give the final SHAs and CI.
+- **Left:**
+  - owner/reviewer review and merge decision for both PRs;
+  - the moving-target and spike targets are only narrowly missed (report §7, §15);
+  - pre-existing `check` gap: an amount written as `{var}` is accepted, then throws when the game runs.
 
 ### 2026-12-05 (night) — Claude Code — Milestone 2, B final review and hardening
 - Asked: fix B before merge (same-frame spawn, `wallTag` contract, slot lifecycle; crowd and authoring edges),

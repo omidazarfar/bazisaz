@@ -1,0 +1,1027 @@
+{
+ "formatVersion": 3,
+ "lists": [],
+ "meta": {
+  "name": "Narrow Ways",
+  "orientation": "portrait",
+  "width": 720,
+  "height": 1280,
+  "background": "#141a22",
+  "fontFamily": "Fredoka",
+  "transition": "fade",
+  "feedback": "responsive",
+  "audio": {
+   "music": 60,
+   "effects": 100,
+   "ui": 80,
+   "duck": true,
+   "vary": 8,
+   "crossfade": 0.8
+  }
+ },
+ "app": {
+  "appId": "com.bazisaz.narrowways",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "icon": null
+ },
+ "ads": {
+  "enabled": false,
+  "testMode": true,
+  "banner": false,
+  "appId": "",
+  "bannerId": "",
+  "interstitialId": "",
+  "rewardedId": ""
+ },
+ "sound": true,
+ "assets": {},
+ "variables": [
+  {
+   "name": "score",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "best",
+   "initial": 0,
+   "saved": true
+  },
+  {
+   "name": "lives",
+   "initial": 3,
+   "saved": false
+  },
+  {
+   "name": "hurt",
+   "initial": 0,
+   "saved": false
+  }
+ ],
+ "scenes": [
+  {
+   "id": "start",
+   "name": "Start",
+   "width": 720,
+   "height": 1280,
+   "background": "#141a22",
+   "music": "music:happy",
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "title",
+     "name": "title",
+     "x": 360,
+     "y": 300,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "NARROW WAYS",
+      "color": "#ffd23f",
+      "size": 84,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "sub1",
+     "name": "sub1",
+     "x": 360,
+     "y": 430,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Small imps slip through narrow gaps.",
+      "color": "#ef9a9a",
+      "size": 30,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "sub2",
+     "name": "sub2",
+     "x": 360,
+     "y": 480,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Big brutes must find a wide way round.",
+      "color": "#ce93d8",
+      "size": 30,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "sub3",
+     "name": "sub3",
+     "x": 360,
+     "y": 530,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "The gold door opens and shuts.",
+      "color": "#ffe082",
+      "size": 30,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "play",
+     "name": "play",
+     "x": 210,
+     "y": 700,
+     "width": 300,
+     "height": 120,
+     "visual": {
+      "kind": "rect",
+      "color": "#43a047",
+      "radius": 30,
+      "shade": true
+     },
+     "tags": [
+      "btn-play"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "play-word",
+     "name": "play-word",
+     "x": 360,
+     "y": 730,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "PLAY",
+      "color": "#ffffff",
+      "size": 56,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [
+      "btn-play"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "best-text",
+     "name": "best-text",
+     "x": 360,
+     "y": 900,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Best {best}",
+      "color": "#b0bec5",
+      "size": 36,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    }
+   ],
+   "prefabs": [],
+   "rules": [
+    {
+     "id": "go",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "btn-play"
+      },
+      "key": "Enter"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "arena"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arena",
+   "name": "Arena",
+   "width": 720,
+   "height": 1280,
+   "background": "#1c2833",
+   "music": "music:happy",
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "a0",
+     "name": "a0",
+     "x": 0,
+     "y": 380,
+     "width": 90,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#546e7a",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "a1",
+     "name": "a1",
+     "x": 160,
+     "y": 380,
+     "width": 270,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#546e7a",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "a2",
+     "name": "a2",
+     "x": 660,
+     "y": 380,
+     "width": 60,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#546e7a",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "b0",
+     "name": "b0",
+     "x": 0,
+     "y": 760,
+     "width": 130,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#546e7a",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "b1",
+     "name": "b1",
+     "x": 370,
+     "y": 760,
+     "width": 220,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#546e7a",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "b2",
+     "name": "b2",
+     "x": 660,
+     "y": 760,
+     "width": 60,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#546e7a",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "door",
+     "name": "door",
+     "x": 130,
+     "y": 760,
+     "width": 240,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffb300",
+      "radius": 4,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "p1",
+     "name": "p1",
+     "x": 250,
+     "y": 560,
+     "width": 60,
+     "height": 80,
+     "visual": {
+      "kind": "rect",
+      "color": "#455a64",
+      "radius": 6,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "p2",
+     "name": "p2",
+     "x": 520,
+     "y": 940,
+     "width": 60,
+     "height": 80,
+     "visual": {
+      "kind": "rect",
+      "color": "#455a64",
+      "radius": 6,
+      "shade": true
+     },
+     "tags": [
+      "wall"
+     ],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "player",
+     "name": "player",
+     "x": 320,
+     "y": 1080,
+     "width": 72,
+     "height": 72,
+     "visual": {
+      "kind": "rect",
+      "color": "#42a5f5",
+      "radius": 18,
+      "shade": true
+     },
+     "tags": [
+      "player"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "wall",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      },
+      {
+       "type": "steer",
+       "speed": 300,
+       "control": "stick",
+       "upTag": "",
+       "downTag": "",
+       "leftTag": "",
+       "rightTag": "",
+       "face": false
+      }
+     ]
+    },
+    {
+     "id": "imp1",
+     "name": "imp1",
+     "x": 120,
+     "y": 120,
+     "width": 40,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#ef5350",
+      "radius": 12
+     },
+     "tags": [
+      "enemy",
+      "imp"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "wall",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      },
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 170,
+       "avoidTag": "wall",
+       "fit": true,
+       "space": 6
+      }
+     ]
+    },
+    {
+     "id": "imp2",
+     "name": "imp2",
+     "x": 520,
+     "y": 150,
+     "width": 40,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#ef5350",
+      "radius": 12
+     },
+     "tags": [
+      "enemy",
+      "imp"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "wall",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      },
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 170,
+       "avoidTag": "wall",
+       "fit": true,
+       "space": 6
+      }
+     ]
+    },
+    {
+     "id": "brute1",
+     "name": "brute1",
+     "x": 280,
+     "y": 80,
+     "width": 130,
+     "height": 130,
+     "visual": {
+      "kind": "rect",
+      "color": "#ab47bc",
+      "radius": 20,
+      "shade": true
+     },
+     "tags": [
+      "enemy",
+      "brute"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "wall",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      },
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 115,
+       "avoidTag": "wall",
+       "fit": true,
+       "space": 6
+      }
+     ]
+    },
+    {
+     "id": "spawn-left",
+     "name": "spawn-left",
+     "x": 60,
+     "y": 40,
+     "width": 10,
+     "height": 10,
+     "visual": {
+      "kind": "rect",
+      "color": "#000000",
+      "radius": 0
+     },
+     "tags": [
+      "spawn-point"
+     ],
+     "visible": false,
+     "behaviors": []
+    },
+    {
+     "id": "spawn-right",
+     "name": "spawn-right",
+     "x": 600,
+     "y": 40,
+     "width": 10,
+     "height": 10,
+     "visual": {
+      "kind": "rect",
+      "color": "#000000",
+      "radius": 0
+     },
+     "tags": [
+      "spawn-point"
+     ],
+     "visible": false,
+     "behaviors": []
+    },
+    {
+     "id": "score-text",
+     "name": "score-text",
+     "x": 24,
+     "y": 24,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Score {score}",
+      "color": "#ffffff",
+      "size": 34,
+      "weight": "bold",
+      "align": "left"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "lives-text",
+     "name": "lives-text",
+     "x": 696,
+     "y": 24,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Lives {lives}",
+      "color": "#ff8a80",
+      "size": 34,
+      "weight": "bold",
+      "align": "right"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    }
+   ],
+   "prefabs": [
+    {
+     "id": "imp",
+     "name": "imp",
+     "x": 0,
+     "y": 0,
+     "width": 40,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#ef5350",
+      "radius": 12
+     },
+     "tags": [
+      "enemy",
+      "imp"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "wall",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      },
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 170,
+       "avoidTag": "wall",
+       "fit": true,
+       "space": 6
+      }
+     ]
+    },
+    {
+     "id": "brute",
+     "name": "brute",
+     "x": 0,
+     "y": 0,
+     "width": 130,
+     "height": 130,
+     "visual": {
+      "kind": "rect",
+      "color": "#ab47bc",
+      "radius": 20,
+      "shade": true
+     },
+     "tags": [
+      "enemy",
+      "brute"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "wall",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      },
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 115,
+       "avoidTag": "wall",
+       "fit": true,
+       "space": 6
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "door-shut",
+     "group": "Door",
+     "note": "The door shuts for 3 s, then opens for 3 s",
+     "when": {
+      "type": "every",
+      "seconds": 6
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "show",
+       "target": {
+        "by": "id",
+        "id": "door"
+       }
+      },
+      {
+       "type": "wait",
+       "seconds": 3
+      },
+      {
+       "type": "hide",
+       "target": {
+        "by": "id",
+        "id": "door"
+       }
+      }
+     ]
+    },
+    {
+     "id": "score",
+     "when": {
+      "type": "every",
+      "seconds": 1
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "score",
+       "op": "add",
+       "amount": 1
+      }
+     ]
+    },
+    {
+     "id": "more-imps",
+     "group": "Waves",
+     "when": {
+      "type": "every",
+      "seconds": 5
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "imp",
+       "at": {
+        "by": "tag",
+        "tag": "spawn-point"
+       },
+       "maxAlive": 8
+      }
+     ]
+    },
+    {
+     "id": "more-brutes",
+     "group": "Waves",
+     "when": {
+      "type": "every",
+      "seconds": 12
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "brute",
+       "at": {
+        "by": "id",
+        "id": "spawn-right"
+       },
+       "maxAlive": 3
+      }
+     ]
+    },
+    {
+     "id": "touch",
+     "group": "Lives",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "player"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "enemy"
+      }
+     },
+     "condition": {
+      "name": "hurt",
+      "op": "==",
+      "value": 0
+     },
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "hurt",
+       "op": "set",
+       "amount": 1
+      },
+      {
+       "type": "setVariable",
+       "name": "lives",
+       "op": "subtract",
+       "amount": 1
+      },
+      {
+       "type": "flash",
+       "target": {
+        "by": "id",
+        "id": "player"
+       },
+       "color": "#ff3b47",
+       "seconds": 0.5
+      },
+      {
+       "type": "playSound",
+       "sound": "hit"
+      },
+      {
+       "type": "shake",
+       "strength": 10
+      },
+      {
+       "type": "destroy",
+       "target": "second"
+      },
+      {
+       "type": "wait",
+       "seconds": 1.2
+      },
+      {
+       "type": "setVariable",
+       "name": "hurt",
+       "op": "set",
+       "amount": 0
+      }
+     ]
+    },
+    {
+     "id": "over",
+     "group": "Lives",
+     "when": {
+      "type": "variable",
+      "name": "lives",
+      "op": "<=",
+      "value": 0
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "best",
+       "op": "max",
+       "amount": {
+        "variable": "score"
+       }
+      },
+      {
+       "type": "playSound",
+       "sound": "lose"
+      },
+      {
+       "type": "goToScene",
+       "scene": "game-over"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "game-over",
+   "name": "Game over",
+   "width": 720,
+   "height": 1280,
+   "background": "#1d1d2b",
+   "music": null,
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "over-title",
+     "name": "over-title",
+     "x": 360,
+     "y": 420,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "GAME OVER",
+      "color": "#ffd23f",
+      "size": 88,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "over-score",
+     "name": "over-score",
+     "x": 360,
+     "y": 560,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Score {score}   Best {best}",
+      "color": "#ffffff",
+      "size": 40,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "again-btn",
+     "name": "again-btn",
+     "x": 180,
+     "y": 700,
+     "width": 360,
+     "height": 120,
+     "visual": {
+      "kind": "rect",
+      "color": "#43a047",
+      "radius": 30,
+      "shade": true
+     },
+     "tags": [
+      "btn-again"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "again",
+     "name": "again",
+     "x": 360,
+     "y": 730,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "PLAY AGAIN",
+      "color": "#ffffff",
+      "size": 48,
+      "weight": "bold",
+      "align": "center"
+     },
+     "tags": [
+      "btn-again"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    }
+   ],
+   "prefabs": [],
+   "rules": [
+    {
+     "id": "again",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "btn-again"
+      },
+      "key": "Enter"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "arena"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "startScene": "start"
+}
