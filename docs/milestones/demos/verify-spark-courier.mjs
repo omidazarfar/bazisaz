@@ -109,6 +109,8 @@ for (let k = 0; k < 4000; k++) {
     }
   }
   if (o.variables && report.goals.at(-1) !== o.goal && o.goal) report.goals.push(o.goal);
+  // When the practice drone went (a step with ifGone "next" is passed by if it is already gone when its turn comes).
+  if (o.scene === 'yard' && report.dummyGone === undefined && !o.entities.some((e) => e.id === 'dummy')) report.dummyGone = { at: +(frame / 60).toFixed(2), step: t?.stepId ?? null, phase: t?.phase ?? null, sparks: o.variables.sparks };
   // Every life lost, and what was going on then (a lesson read, a sequence holding the player, plain play).
   if (typeof o.variables?.lives === 'number' && lastLives !== null && o.variables.lives < lastLives && o.scene !== 'start') (report.livesLost ??= []).push({ at: +(frame / 60).toFixed(2), scene: o.scene, lives: o.variables.lives, step: t?.stepId ?? null, phase: t?.phase ?? null, sequences: (ob?.sequences ?? []).map((q) => q.id), blocked: (ob?.inputBlocked ?? []).map((d) => d.owner) });
   if (typeof o.variables?.lives === 'number') lastLives = o.variables.lives;

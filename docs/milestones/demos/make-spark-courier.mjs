@@ -10,6 +10,8 @@
 //     phase (lessons stand still while read; Continue and Skip in the card), and these changes, each documented:
 //     - the GOAL line says the whole mission in three stages (GOAL 1/3 … 3/3, GOAL COMPLETE!), and the first card says it;
 //     - the PULSE step no longer holds the player still while its drones come (the cause of the lost lives in C);
+//     - the practice drone is a target only (tag "dummy", its own zap rule): in C walking into it destroyed it, and
+//       the zap lesson was then passed by unseen;
 //     - training is safe: until the yard tutorial is over (finished or skipped), a drone that touches the player
 //       is destroyed without costing a life (rule hurt-training, existing conditions; no invulnerability after it);
 //     - the door's cut-scene (which holds the player still) clears the drones first, and none come until it is over;
@@ -98,7 +100,7 @@ function scenes(kind) {
 
   const yard = {
     id: 'yard', name: 'Yard', width: W, height: H, background: '#18223a', music: 'music:happy', gravity: 0, sky: 'none',
-    objects: [...walls, door, exit, ...portals, ...sparks, dummy, player, pulseBtn, pulseWord, ...hud, ...(kind === 'A' ? [hint] : []), ...(kind === 'C' ? [goal('GOAL: 6 sparks open the door')] : []), ...(c2 ? [goal('GOAL 1/3: Collect 6 sparks to open the door')] : [])],
+    objects: [...walls, door, exit, ...portals, ...sparks, c2 ? { ...dummy, tags: ['dummy'] } : dummy, player, pulseBtn, pulseWord, ...hud, ...(kind === 'A' ? [hint] : []), ...(kind === 'C' ? [goal('GOAL: 6 sparks open the door')] : []), ...(c2 ? [goal('GOAL 1/3: Collect 6 sparks to open the door')] : [])],
     prefabs: [drone],
     rules: [...(c2 ? yardRulesC2(yardRules) : yardRules),
       ...(kind === 'A'
@@ -194,7 +196,7 @@ function tutorialC() {
 
 /** C2: the yard's rules with safe training: before the tutorial is over a drone's touch costs no life. */
 function yardRulesC2(rules) {
-  return rules.flatMap((r) => r.id !== 'hurt' ? [r] : [
+  return rules.flatMap((r) => r.id === 'zap' ? [r, { ...r, id: 'zap-dummy', when: { type: 'tapObject', target: id('dummy') } }] : r.id !== 'hurt' ? [r] : [
     { ...r, condition: { name: 'taught', op: '==', value: 1 } },
     rule('hurt-training', r.when, [{ type: 'destroy', target: 'second' }, { type: 'shake', strength: 6 }, { type: 'floatText', target: id('player'), text: 'Training: no life lost', color: '#b3e5fc', size: 34 }], { name: 'taught', op: '==', value: 0 }),
   ]);
