@@ -363,8 +363,19 @@ export type Gesture = (typeof GESTURES)[number];
 export interface TutorialStep {
   /** Unique within the tutorial. */
   id: string;
-  /** What the player reads: short, in the game's language. */
+  /** What the player reads: what to do now, short, in the game's language (the immediate action). */
   text: string;
+  /**
+   * Why, in a few words, under the action in smaller letters: what it is for in the game's goal ("Sparks open the
+   * door"). Optional; the goal itself belongs on the screen (an objective line in the HUD, see the recipe "objective").
+   */
+  why?: string;
+  /**
+   * Where the words go. "auto" (the default): next to the target when there is one (above, below, left or right,
+   * whichever covers least and is nearest, with a pointer to it), the panel otherwise. A side keeps them on that side
+   * (still kept on screen). "panel": the panel across the screen, away from the target (the first C version's layout).
+   */
+  placement?: 'auto' | 'above' | 'below' | 'left' | 'right' | 'panel';
   /** The object to point out: ringed and pointed at, wherever the camera is. */
   target?: Ref;
   /** The gesture hint drawn at the target (or mid-screen without one). */
@@ -412,6 +423,12 @@ export interface Tutorial {
   version?: number;
   /** Whether a Skip button is shown (default true). */
   skip?: boolean;
+  /**
+   * "lesson" (the default): an instruction the player follows, with Skip and progress dots. "hint": an optional nudge
+   * (shown after the player seems stuck, by a rule that starts it): smaller, no Skip, holds nothing back, never takes
+   * a tap — its steps end by their trigger, condition or wait.
+   */
+  style?: 'lesson' | 'hint';
   /** Input held back for the whole tutorial (each step may hold back more). */
   block?: InputKind[];
   /**

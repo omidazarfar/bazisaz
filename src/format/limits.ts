@@ -16,4 +16,4 @@ export const SEQUENCE_LIMITS = {
   history: 16,
 } as const;
 
-export const TUTORIAL_LIMITS = { tutorials: 8, steps: 24, text: 160, queue: 8, history: 12 } as const;
+export const TUTORIAL_LIMITS = { tutorials: 8, steps: 24, text: 160, why: 100, queue: 8, history: 12 } as const;

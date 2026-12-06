@@ -902,6 +902,16 @@
      "about": "Whether a Skip button is shown (default true)."
     },
     {
+     "name": "style",
+     "type": "'lesson' | 'hint'",
+     "required": false,
+     "about": "\"lesson\" (the default): an instruction the player follows, with Skip and progress dots. \"hint\": an optional nudge (shown after the player seems stuck, by a rule that starts it): smaller, no Skip, holds nothing back, never takes a tap — its steps end by their trigger, condition or wait.",
+     "values": [
+      "lesson",
+      "hint"
+     ]
+    },
+    {
      "name": "block",
      "type": "InputKind[]",
      "required": false,
@@ -929,7 +939,27 @@
      "name": "text",
      "type": "string",
      "required": true,
-     "about": "What the player reads: short, in the game's language."
+     "about": "What the player reads: what to do now, short, in the game's language (the immediate action)."
+    },
+    {
+     "name": "why",
+     "type": "string",
+     "required": false,
+     "about": "Why, in a few words, under the action in smaller letters: what it is for in the game's goal (\"Sparks open the door\"). Optional; the goal itself belongs on the screen (an objective line in the HUD, see the recipe \"objective\")."
+    },
+    {
+     "name": "placement",
+     "type": "'auto' | 'above' | 'below' | 'left' | 'right' | 'panel'",
+     "required": false,
+     "about": "Where the words go. \"auto\" (the default): next to the target when there is one (above, below, left or right, whichever covers least and is nearest, with a pointer to it), the panel otherwise. A side keeps them on that side (still kept on screen). \"panel\": the panel across the screen, away from the target (the first C version's layout).",
+     "values": [
+      "auto",
+      "above",
+      "below",
+      "left",
+      "right",
+      "panel"
+     ]
     },
     {
      "name": "target",

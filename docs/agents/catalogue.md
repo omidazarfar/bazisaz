@@ -233,6 +233,7 @@ A tutorial (milestone 2, C2). See `Scene.tutorials`.
 | `start` | `'firstPlay' \| 'always' \| 'action'` |  | When it starts: "firstPlay" (the default: when the scene starts, until the player has finished or skipped this version of it), "always" (every time the scene starts) or "action" (only by the action `tutorial`). One of: `firstPlay`, `always`, `action`. |  |
 | `version` | `number` |  | Raise it (2, 3…) after changing the tutorial, so players who saw the old one see the new one. Default 1. |  |
 | `skip` | `boolean` |  | Whether a Skip button is shown (default true). |  |
+| `style` | `'lesson' \| 'hint'` |  | "lesson" (the default): an instruction the player follows, with Skip and progress dots. "hint": an optional nudge (shown after the player seems stuck, by a rule that starts it): smaller, no Skip, holds nothing back, never takes a tap — its steps end by their trigger, condition or wait. One of: `lesson`, `hint`. |  |
 | `block` | `InputKind[]` |  | Input held back for the whole tutorial (each step may hold back more). |  |
 | `finish` | `Action[]` |  | Actions when it ends, finished or skipped: give what the steps would have given (open the door, set "ready"), so skipping never leaves the game stuck. |  |
 
@@ -243,7 +244,9 @@ One step of a tutorial: words, optionally a highlighted object and a gesture hin
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `id` | `string` | yes | Unique within the tutorial. |  |
-| `text` | `string` | yes | What the player reads: short, in the game's language. |  |
+| `text` | `string` | yes | What the player reads: what to do now, short, in the game's language (the immediate action). |  |
+| `why` | `string` |  | Why, in a few words, under the action in smaller letters: what it is for in the game's goal ("Sparks open the door"). Optional; the goal itself belongs on the screen (an objective line in the HUD, see the recipe "objective"). |  |
+| `placement` | `'auto' \| 'above' \| 'below' \| 'left' \| 'right' \| 'panel'` |  | Where the words go. "auto" (the default): next to the target when there is one (above, below, left or right, whichever covers least and is nearest, with a pointer to it), the panel otherwise. A side keeps them on that side (still kept on screen). "panel": the panel across the screen, away from the target (the first C version's layout). One of: `auto`, `above`, `below`, `left`, `right`, `panel`. |  |
 | `target` | `Ref` |  | The object to point out: ringed and pointed at, wherever the camera is. |  |
 | `gesture` | `Gesture` |  | The gesture hint drawn at the target (or mid-screen without one). One of: `tap`, `hold`, `drag`, `swipeLeft`, `swipeRight`, `swipeUp`, `swipeDown`, `arrow`. |  |
 | `when` | `Trigger` |  | Done when this trigger happens (with `condition`, when it also holds). |  |

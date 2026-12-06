@@ -389,6 +389,8 @@ interface Pointer extends Point {
 export type OnboardingReading = {
   tutorial: OnboardingTutorialReading | null;
   tutorials: { id: string; version: number; seen: number; start: string }[];
+  /** Tutorials waiting to show, first first, and why each was asked for. */
+  tutorialQueue: { id: string; replay: boolean; why: string }[];
   sequences: SequenceReading[];
   inputBlocked: { owner: string; blocks: InputKind[]; allow: Ref | null }[];
   /** Owners that hold back the same input with different exceptions: a tap gets through only where all of them allow it. */
@@ -5286,6 +5288,23 @@ export class Game {
     return this.entities.filter((e) => e.alive && e.visible && e.def.tags.some((t) => tags.has(t))).map((e) => this.screenBoxOf(e));
   }
 
+  /**
+   * What is drawn fixed to the screen (the HUD: score, lives, an objective line), on the screen, so the tutorial's words
+   * keep clear of it. Large fixed pictures (a frame, a dimmer) are not counted: they would leave no room at all.
+   */
+  hudBoxes(): { x: number; y: number; width: number; height: number }[] {
+    const { width: W, height: H } = this.view;
+    const tags = new Set([...this.controlTags, ...this.controlKind.keys()]);
+    const out = [];
+    for (const e of this.entities) {
+      if (!e.alive || !e.visible || !e.def.fixed || e.def.tags.some((t) => tags.has(t))) continue;
+      const b = this.screenBoxOf(e);
+      if (b.width * b.height > 0 && b.width * b.height < W * H * 0.2) out.push(b);
+      if (out.length >= 24) break;
+    }
+    return out;
+  }
+
   /** What the lab shows of sequences, tutorials and held-back input (C6). */
   readOnboarding(): OnboardingReading {
     const gates = [...this.gates].map(([owner, g]) => ({ owner, blocks: [...g.kinds], allow: g.allow }));
@@ -5294,6 +5313,7 @@ export class Game {
     if (!t && !s.length && !gates.length && !this.tutorials.history.length && !this.sequences.history.length && !(this.scene.tutorials?.length) && !(this.scene.sequences?.length)) return null;
     return {
       tutorial: t,
+      tutorialQueue: this.tutorials.queued(),
       tutorials: this.tutorials.known(),
       sequences: s,
       inputBlocked: gates,

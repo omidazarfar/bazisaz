@@ -17,6 +17,7 @@ import type { Action, Gesture, InputKind, Ref, Tutorial, TutorialStep } from '..
 import type { TriggerStep } from '../blocks/types';
 import type { Context, Entity } from './Game';
 import { Waiter, type SequenceHost } from './sequence';
+import { placeCallout, type Obstacle, type Side } from './callout';
 
 import { TUTORIAL_LIMITS } from '../format/limits';
 export { TUTORIAL_LIMITS };
@@ -34,6 +35,8 @@ export interface TutorialHost extends SequenceHost {
   reducedMotion(): boolean;
   /** Objects the player presses on screen (control buttons): the panel keeps clear of them. */
   controlBoxes(): Box[];
+  /** What is fixed to the screen (score, lives, the objective line): the words keep clear of it. */
+  hudBoxes(): Box[];
   /** Starts a sequence owned by `owner` (a step's `play`); its run's uid, or null if it was not started for the step. */
   playSequence(id: string, context: Context, owner: string): number | null;
   /** Stops that run (by uid: never another run of the same sequence), its ifStopped cleaning up unless `quiet`. */
@@ -65,6 +68,8 @@ interface Active {
   playing: { id: string; uid: number } | null;
   /** How the step before ended, for the lab and checks. */
   lastStep: { id: string; how: StepEnd } | null;
+  /** Why it started (§16): first play, always, an action (a rule saw the new mechanic), a replay. */
+  startedBy: string;
 }
 
 export interface TutorialEnded {
@@ -80,7 +85,8 @@ const INPUT_TRIGGERS = new Set(['tap', 'tapObject', 'swipe', 'holding', 'padButt
 export class TutorialRunner {
   private tutorials: Tutorial[] = [];
   private active: Active | null = null;
-  private queue: { id: string; replay: boolean }[] = [];
+  /** Tutorials waiting to show, in the order they were asked for (§13: several eligible lessons show one at a time, first asked first). */
+  private queue: { id: string; replay: boolean; why: string }[] = [];
   private pass = 0;
   /** Ended in this moment and in the one before (for the trigger `tutorialDone`). */
   private endedNow: TutorialEnded[] = [];
@@ -94,16 +100,31 @@ export class TutorialRunner {
 
   // ── The guidance drawn over the game (C3) ──
   readonly view = new Container();
+  /** The card: its background, the action, the reason (why), "Tap to continue" and the progress dots; scaled as one. */
+  private card: Container | null = null;
   private panel: Graphics | null = null;
   private words: Text | null = null;
+  private why: Text | null = null;
   private hint: Text | null = null;
   private skipText: Text | null = null;
+  private skipBg: Graphics | null = null;
   private ring: Graphics | null = null;
   private hand: Graphics | null = null;
+  /** The pointer from the card to its target (or to the arrow at the edge). */
+  private leader: Graphics | null = null;
   private skipBox: Box | null = null;
   private clock = 0;
   private tickLeft = 0;
   private tick: Text | null = null;
+  /** Where the tick shows: where the words of the step just done were. */
+  private tickAt: { x: number; y: number } | null = null;
+  /** Seconds since the step's card appeared (its entrance and accent, §11). */
+  private enterAge = 99;
+  /** The card's place last frame (followed smoothly) and the side chosen (kept unless another is clearly better). */
+  private cardAt: { x: number; y: number } | null = null;
+  private side: Side | null = null;
+  /** How the words were placed this frame, for the lab (§16). */
+  private placement: CalloutReading | null = null;
 
   constructor(private readonly host: TutorialHost) {
     this.view.eventMode = 'none';
@@ -118,7 +139,7 @@ export class TutorialRunner {
     this.tutorials = Array.isArray(tutorials) ? tutorials : [];
     for (const t of this.tutorials) {
       const start = t.start ?? 'firstPlay';
-      if (start === 'always' || (start === 'firstPlay' && !this.seen(t))) this.request(t.id, false);
+      if (start === 'always' || (start === 'firstPlay' && !this.seen(t))) this.request(t.id, false, start === 'always' ? 'start "always": the scene started' : 'start "firstPlay": not yet seen on this device');
     }
   }
 
@@ -187,19 +208,24 @@ export class TutorialRunner {
     const t = this.tutorials.find((x) => x.id === id);
     if (!t) return this.note(`no tutorial "${id}" in this scene`);
     if (op === 'start' && this.seen(t)) return;
-    this.request(id, op === 'replay');
+    this.request(id, op === 'replay', op === 'replay' ? 'the action tutorial (replay)' : 'the action tutorial (start)');
   }
 
-  private request(id: string, replay: boolean): void {
+  private request(id: string, replay: boolean, why: string): void {
     if (this.active?.tutorial.id === id || this.queue.some((q) => q.id === id)) return;
     if (this.queue.length >= TUTORIAL_LIMITS.queue) return this.note(`"${id}" was not queued: ${TUTORIAL_LIMITS.queue} tutorials already wait`);
-    this.queue.push({ id, replay });
+    this.queue.push({ id, replay, why });
   }
 
-  private begin(id: string, replay: boolean): void {
+  /** What waits to show, first first (the lab). */
+  queued(): { id: string; replay: boolean; why: string }[] {
+    return this.queue.map((q) => ({ ...q }));
+  }
+
+  private begin(id: string, replay: boolean, why: string): void {
     const tutorial = this.tutorials.find((x) => x.id === id);
     if (!tutorial || !Array.isArray(tutorial.steps) || tutorial.steps.length === 0) return this.note(`tutorial "${id}" has no steps`);
-    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay, playing: null, lastStep: null };
+    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay, playing: null, lastStep: null, startedBy: why };
     this.stats.started++;
   }
 
@@ -225,6 +251,7 @@ export class TutorialRunner {
       if (a.tutorial.finish?.length) this.host.doActions(a.tutorial.finish, a.context);
     }
     const ended = { id: a.tutorial.id, how, at: this.host.time, step: a.step + 1, reason };
+    this.tickAt = this.cardAt && this.card ? { x: this.cardAt.x + this.card.width / 2, y: this.cardAt.y + this.card.height / 2 } : null;
     this.endedNow.push(ended);
     this.history.push(ended);
     if (this.history.length > TUTORIAL_LIMITS.history) this.history.shift();
@@ -241,7 +268,7 @@ export class TutorialRunner {
    */
   takeTaps<T extends { x: number; y: number }>(taps: T[], keyTap: boolean): { taps: T[]; keyTap: boolean } {
     const a = this.active;
-    if (!a || this.host.paused) return { taps, keyTap };
+    if (!a || this.host.paused || a.tutorial.style === 'hint') return { taps, keyTap };
     const skip = this.skipBox;
     if (skip && (a.tutorial.skip ?? true)) {
       const onSkip = taps.find((t) => t.x >= skip.x && t.x <= skip.x + skip.width && t.y >= skip.y && t.y <= skip.y + skip.height);
@@ -276,7 +303,7 @@ export class TutorialRunner {
   step(trigger: TriggerStep): void {
     if (!this.active && this.queue.length) {
       const next = this.queue.shift()!;
-      this.begin(next.id, next.replay);
+      this.begin(next.id, next.replay, next.why);
     }
     const a = this.active;
     if (!a || this.host.paused || this.host.leaving()) return;
@@ -348,6 +375,8 @@ export class TutorialRunner {
     a.lastNote = null;
     a.lastStep = { id: step.id, how: 'done' };
     this.stats.stepsDone++;
+    // The tick shows where the words were: "done" is seen where the player was looking (§11), apart from the next step.
+    this.tickAt = this.cardAt && this.panel ? { x: this.cardAt.x + this.panel.width / 2, y: this.cardAt.y + this.panel.height / 2 } : null;
     this.tickLeft = this.host.reducedMotion() ? 0.3 : 0.55;
     if (step.done?.length) this.host.doActions(step.done, a.context);
     if (this.active === a) this.next(a, true);
@@ -386,28 +415,68 @@ export class TutorialRunner {
       if (child !== this.tick) child.destroy({ children: true });
     }
     if (this.tick) this.view.addChild(this.tick);
-    this.panel = this.words = this.hint = this.skipText = this.ring = this.hand = null;
+    this.card = this.panel = this.words = this.why = this.hint = this.skipText = this.skipBg = this.ring = this.hand = this.leader = null;
     this.skipBox = null;
+    this.placement = null;
   }
 
+  /** Builds the step's card once (its text is laid out here, never per frame). */
   private build(a: Active, step: TutorialStep): void {
     this.clearOverlay();
     this.stats.overlayBuilt++;
     const { width: W, height: H } = this.host.view;
-    const size = Math.round(Math.max(22, Math.min(W, H) * 0.042));
+    const hintStyle = a.tutorial.style === 'hint';
+    const size = Math.round(Math.max(20, Math.min(W, H) * (hintStyle ? 0.034 : 0.042)));
     const font = this.host.font();
+    // Next to a target the card is narrower, so it fits beside it; across the screen without one.
+    const near = Boolean(step.target) && (step.placement ?? 'auto') !== 'panel';
+    const wrap = Math.round(near ? Math.min(W * 0.66, Math.max(260, W * 0.5)) : W * 0.78);
     this.ring = new Graphics();
     this.hand = new Graphics();
+    this.leader = new Graphics();
+    this.card = new Container();
     this.panel = new Graphics();
-    this.words = new Text({ text: step.text.slice(0, TUTORIAL_LIMITS.text), style: { fontFamily: font, fontSize: size, fill: '#ffffff', fontWeight: 'bold', wordWrap: true, wordWrapWidth: W * 0.78, align: 'center', padding: 6 } });
+    this.words = new Text({ text: step.text.slice(0, TUTORIAL_LIMITS.text), style: { fontFamily: font, fontSize: size, fill: '#ffffff', fontWeight: 'bold', wordWrap: true, wordWrapWidth: wrap, align: 'center', padding: 6 } });
     this.words.anchor.set(0.5, 0);
-    this.hint = new Text({ text: this.readStep(step) ? 'Tap to continue' : '', style: { fontFamily: font, fontSize: Math.round(size * 0.62), fill: '#ffd23f', padding: 4 } });
+    this.why = new Text({ text: (step.why ?? '').slice(0, TUTORIAL_LIMITS.why), style: { fontFamily: font, fontSize: Math.round(size * 0.66), fill: '#b8c4ff', wordWrap: true, wordWrapWidth: wrap, align: 'center', padding: 4 } });
+    this.why.anchor.set(0.5, 0);
+    this.hint = new Text({ text: this.readStep(step) && !hintStyle ? 'Tap to continue' : '', style: { fontFamily: font, fontSize: Math.round(size * 0.62), fill: '#ffd23f', padding: 4 } });
     this.hint.anchor.set(0.5, 0);
-    this.view.addChild(this.ring, this.hand, this.panel, this.words, this.hint);
-    if (a.tutorial.skip ?? true) {
+    this.card.addChild(this.panel, this.words, this.why, this.hint);
+    this.view.addChild(this.ring, this.hand, this.leader, this.card);
+    if ((a.tutorial.skip ?? true) && !hintStyle) {
+      this.skipBg = new Graphics();
       this.skipText = new Text({ text: 'Skip  ›', style: { fontFamily: font, fontSize: Math.round(size * 0.7), fill: '#ffffff', fontWeight: 'bold', padding: 4 } });
-      this.view.addChild(this.skipText);
+      this.view.addChild(this.skipBg, this.skipText);
     }
+    // The card's size and look are fixed for the step: drawn once, moved and scaled per frame.
+    const dots = a.tutorial.steps.length > 1 && !hintStyle ? 18 : 0;
+    const textW = Math.max(this.words.width, this.why.text ? this.why.width : 0, this.hint.text ? this.hint.width : 0);
+    const panelW = Math.min(W * (near ? 0.9 : 0.88), textW + 48);
+    let y = 14;
+    this.words.position.set(panelW / 2, y);
+    y += this.words.height;
+    if (this.why.text) {
+      this.why.position.set(panelW / 2, y + 2);
+      y += this.why.height + 2;
+    }
+    if (this.hint.text) {
+      this.hint.position.set(panelW / 2, y + 4);
+      y += this.hint.height + 4;
+    }
+    const panelH = y + dots + 16;
+    this.panel.roundRect(0, 0, panelW, panelH, hintStyle ? 18 : 24).fill({ color: '#0d1330', alpha: hintStyle ? 0.78 : 0.9 });
+    if (dots) {
+      const n = a.tutorial.steps.length;
+      for (let i = 0; i < n; i++) {
+        const dx = panelW / 2 + (i - (n - 1) / 2) * 20;
+        this.panel.circle(dx, panelH - 18, 5).fill({ color: i < a.step ? '#ffd23f' : '#ffffff', alpha: i <= a.step ? 1 : 0.3 });
+      }
+    }
+    this.card.pivot.set(panelW / 2, panelH / 2);
+    // A new step: its entrance and accent (§11). The place is chosen afresh; the side last used is kept as a hint.
+    this.enterAge = 0;
+    this.cardAt = null;
   }
 
   /** Redraws the guidance for this frame (after the game moved), following the target through the camera. */
@@ -417,58 +486,96 @@ export class TutorialRunner {
     const a = this.active;
     const visible = Boolean(a && a.entered && !this.host.paused);
     for (const child of this.view.children) if (child !== this.tick) child.visible = visible;
-    if (!a || !visible || !this.panel || !this.words || !this.hint || !this.ring || !this.hand) {
+    if (!a || !visible || !this.card || !this.panel || !this.ring || !this.hand || !this.leader) {
       if (!visible) this.skipBox = a ? this.skipBox : null;
       return;
     }
+    this.enterAge += elapsed;
     const step = a.tutorial.steps[a.step];
     const { width: W, height: H } = this.host.view;
     const calm = this.host.reducedMotion();
     const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin(this.clock * 5);
+    const pad = Math.round(Math.max(10, Math.min(W, H) * 0.02));
+    // Skip, top right, always in the same place (reserved: the words keep clear of it).
+    if (this.skipText && this.skipBg) {
+      const sw = this.skipText.width + 28;
+      const sh = this.skipText.height + 14;
+      const sx = W - sw - pad;
+      const sy = pad;
+      this.skipBg.clear().roundRect(sx, sy, sw, sh, sh / 2).fill({ color: '#000000', alpha: 0.5 }).stroke({ width: 2, color: '#ffffff', alpha: 0.6 });
+      this.skipText.position.set(sx + 14, sy + 7);
+      // A finger is wider than the words: the button counts a little beyond its edge.
+      this.skipBox = { x: sx - 12, y: sy - 12, width: sw + 24, height: sh + 24 };
+    }
     // The target, on the screen.
     const found = step.target ? this.host.matching(step.target).find((e) => e.alive && e.visible) : undefined;
     const box = found ? this.host.screenBoxOf(found) : null;
     const centre = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
     const onScreen = Boolean(box && centre && centre.x >= 0 && centre.x <= W && centre.y >= 0 && centre.y <= H);
-    // The panel goes to the half away from the target and from the on-screen buttons.
-    const pad = Math.round(H * 0.02);
-    const panelW = Math.min(W * 0.88, Math.max(this.words.width, this.hint.width) + 64);
-    const dots = a.tutorial.steps.length > 1 ? 18 : 0;
-    const panelH = this.words.height + (this.hint.text ? this.hint.height + 6 : 0) + dots + 34;
+    const size = { width: this.panel.width, height: this.panel.height };
     const controls = this.host.controlBoxes();
-    const topFree = !controls.some((c) => c.y < H * 0.3);
-    let top = !(centre && centre.y < H * 0.45) && topFree;
-    if (!topFree && !(centre && centre.y > H * 0.55)) top = false;
-    let y = top ? Math.round(H * 0.11) : Math.round(H * 0.6 - panelH);
-    if (!top) {
-      // Above the lowest on-screen buttons, if they reach that high.
-      const highest = Math.min(H - pad, ...controls.filter((c) => c.y > H * 0.5).map((c) => c.y));
-      y = Math.min(y, highest - panelH - pad);
+    const avoid: Obstacle[] = [
+      ...controls.map((b) => ({ box: b, label: 'control', weight: 3 })),
+      ...this.host.hudBoxes().filter((b) => !box || !sameBox(b, box)).map((b) => ({ box: b, label: 'HUD', weight: 1.5 })),
+      ...(this.skipBox ? [{ box: this.skipBox, label: 'Skip', weight: 3 }] : []),
+    ];
+    const safe = { x: pad, y: pad, width: W - pad * 2, height: H - pad * 2 };
+    const mode = step.placement ?? 'auto';
+    // The edge arrow when the target is off screen: the words go with it.
+    let edge: { x: number; y: number; angle: number } | null = null;
+    if (box && centre && !onScreen) {
+      const ex = Math.min(W - 44, Math.max(44, centre.x));
+      const ey = Math.min(H - 44, Math.max(44, centre.y));
+      edge = { x: ex, y: ey, angle: Math.atan2(centre.y - ey || centre.y - H / 2, centre.x - ex || centre.x - W / 2) };
     }
-    const x = (W - panelW) / 2;
-    this.panel.clear().roundRect(x, y, panelW, panelH, 26).fill({ color: '#0d1330', alpha: 0.86 }).stroke({ width: 3, color: '#ffd23f', alpha: 0.9 });
-    this.words.position.set(W / 2, y + 16);
-    this.hint.position.set(W / 2, y + 16 + this.words.height + 4);
-    this.hint.alpha = 0.6 + 0.4 * pulse;
-    // Progress: one dot per step, the done ones filled.
-    if (dots) {
-      const n = a.tutorial.steps.length;
-      const dy = y + panelH - 20;
-      for (let i = 0; i < n; i++) {
-        const dx = W / 2 + (i - (n - 1) / 2) * 20;
-        this.panel.circle(dx, dy, 5).fill({ color: i < a.step ? '#ffd23f' : i === a.step ? '#ffffff' : '#ffffff', alpha: i <= a.step ? 1 : 0.3 });
-      }
+    let want: { x: number; y: number };
+    let pointer: { from: { x: number; y: number }; to: { x: number; y: number } } | null = null;
+    if (mode !== 'panel' && (box && onScreen || edge)) {
+      const anchor = edge ? { x: edge.x - 26, y: edge.y - 26, width: 52, height: 52 } : box!;
+      const choice = placeCallout({ target: anchor, size, safe, avoid, gap: Math.round(pad * 1.2) + 10, previous: this.side, force: mode === 'auto' ? null : mode });
+      this.side = choice.side;
+      want = { x: choice.box.x, y: choice.box.y };
+      pointer = { from: choice.from, to: choice.to };
+      const best = choice.candidates.find((c) => c.side === choice.side)!;
+      this.placement = { mode: edge ? 'edge' : 'callout', side: choice.side, reason: choice.reason, box: round(choice.box), target: round(anchor), distance: best.distance, covers: best.covers, fallback: null, candidates: choice.candidates.map((c) => ({ side: c.side, score: c.score, distance: c.distance, covers: c.covers })) };
+    } else {
+      // The panel across the screen (no target, the target gone or hidden, or asked for): the half away from the target.
+      want = this.panelPlace(centre, size, controls, pad);
+      const fallback = mode === 'panel' ? null : step.target ? (a.target === 'hidden' ? 'the target is hidden' : 'the target is gone') : null;
+      this.placement = { mode: fallback ? 'fallback' : 'panel', side: null, reason: mode === 'panel' ? 'asked for (placement "panel")' : fallback ?? 'no target', box: round({ ...want, ...size }), target: box ? round(box) : null, distance: null, covers: avoid.filter((o) => overlaps({ ...want, ...size }, o.box)).map((o) => o.label), fallback, candidates: [] };
     }
-    // Skip, top right, clear of the panel.
-    if (this.skipText) {
-      const sw = this.skipText.width + 28;
-      const sh = this.skipText.height + 14;
-      const sx = W - sw - pad;
-      const sy = top && y < sh + pad * 2 ? y + panelH + pad : pad;
-      this.panel.roundRect(sx, sy, sw, sh, sh / 2).fill({ color: '#000000', alpha: 0.45 }).stroke({ width: 2, color: '#ffffff', alpha: 0.6 });
-      this.skipText.position.set(sx + 14, sy + 7);
-      // A finger is wider than the words: the button counts a little beyond its edge.
-      this.skipBox = { x: sx - 12, y: sy - 12, width: sw + 24, height: sh + 24 };
+    // Followed smoothly (no jumps as the target moves), placed at once when the step begins.
+    if (!this.cardAt || calm) this.cardAt = { ...want };
+    else {
+      const k = 1 - Math.exp(-elapsed * 14);
+      this.cardAt = { x: this.cardAt.x + (want.x - this.cardAt.x) * k, y: this.cardAt.y + (want.y - this.cardAt.y) * k };
+    }
+    // Entrance and accent of a new step (§11): it fades and grows in, its border flashes; with reduced motion only the
+    // fade and a steady bright border (no movement). Only a new step does this, never a moving target.
+    const e = Math.min(1, this.enterAge / 0.28);
+    const ease = 1 - (1 - e) * (1 - e);
+    const accent = Math.max(0, 1 - this.enterAge / 0.9);
+    this.card.alpha = ease;
+    this.card.scale.set(calm ? 1 : 0.86 + 0.14 * ease + 0.04 * Math.sin(Math.min(1, this.enterAge / 0.5) * Math.PI));
+    this.card.position.set(this.cardAt.x + size.width / 2, this.cardAt.y + size.height / 2);
+    this.leader.clear();
+    const border = a.tutorial.style === 'hint' ? '#9fb3ff' : '#ffd23f';
+    this.leader
+      .roundRect(this.cardAt.x - 2, this.cardAt.y - 2, size.width + 4, size.height + 4, 26)
+      .stroke({ width: 3 + (calm ? 2 : 6) * accent, color: accent > 0 ? '#ffffff' : border, alpha: (0.85 + 0.15 * accent) * ease });
+    if (accent > 0 && !calm) this.leader.roundRect(this.cardAt.x - 10 * accent - 6, this.cardAt.y - 10 * accent - 6, size.width + 20 * accent + 12, size.height + 20 * accent + 12, 32).stroke({ width: 3, color: border, alpha: 0.6 * accent });
+    if (pointer) {
+      // The pointer follows the card's smoothed place: shift its base with the card.
+      const dx = this.cardAt.x - want.x;
+      const dy = this.cardAt.y - want.y;
+      const f = { x: pointer.from.x + dx, y: pointer.from.y + dy };
+      const t = pointer.to;
+      const ang = Math.atan2(t.y - f.y, t.x - f.x);
+      const nx = -Math.sin(ang) * 12;
+      const ny = Math.cos(ang) * 12;
+      const len = Math.hypot(t.x - f.x, t.y - f.y);
+      const tip = len > 4 ? t : { x: f.x + Math.cos(ang) * 14, y: f.y + Math.sin(ang) * 14 };
+      this.leader.poly([f.x + nx, f.y + ny, tip.x, tip.y, f.x - nx, f.y - ny]).fill({ color: '#0d1330', alpha: 0.9 * ease }).stroke({ width: 3, color: border, alpha: 0.85 * ease });
     }
     // The ring round the target, or an arrow at the edge pointing to where it is.
     this.ring.clear();
@@ -477,14 +584,25 @@ export class TutorialRunner {
       const r = Math.max(box.width, box.height) / 2 + 16 + (calm ? 0 : 6 * pulse);
       this.ring.circle(centre.x, centre.y, r).stroke({ width: 6, color: '#ffd23f', alpha: 0.55 + 0.45 * pulse });
       this.ring.circle(centre.x, centre.y, r + 10).stroke({ width: 3, color: '#ffffff', alpha: 0.25 * pulse });
-    } else if (box && centre) {
-      const cx = Math.min(W - 40, Math.max(40, centre.x));
-      const cy = Math.min(H - 40, Math.max(40, centre.y));
-      const angle = Math.atan2(centre.y - cy || centre.y - H / 2, centre.x - cx || centre.x - W / 2);
-      this.arrow(this.ring, cx, cy, angle, 34, pulse);
+    } else if (edge) {
+      this.arrow(this.ring, edge.x, edge.y, edge.angle, 34, pulse);
     }
-    const at = box && centre && onScreen ? centre : { x: W / 2, y: top ? H * 0.62 : H * 0.42 };
-    if (step.gesture) this.gesture(step.gesture, at, box, pulse, calm);
+    const at = box && centre && onScreen ? centre : { x: W / 2, y: this.cardAt.y > H / 2 ? H * 0.4 : H * 0.62 };
+    if (step.gesture) this.gesture(step.gesture, at, box && onScreen ? box : null, pulse, calm);
+  }
+
+  /** The first C layout: a panel across the screen, in the half away from the target and above the lowest buttons. */
+  private panelPlace(centre: { x: number; y: number } | null, size: { width: number; height: number }, controls: Box[], pad: number): { x: number; y: number } {
+    const { width: W, height: H } = this.host.view;
+    const topFree = !controls.some((c) => c.y < H * 0.3);
+    let top = !(centre && centre.y < H * 0.45) && topFree;
+    if (!topFree && !(centre && centre.y > H * 0.55)) top = false;
+    let y = top ? Math.round(H * 0.11) : Math.round(H * 0.6 - size.height);
+    if (!top) {
+      const highest = Math.min(H - pad, ...controls.filter((c) => c.y > H * 0.5).map((c) => c.y));
+      y = Math.min(y, highest - size.height - pad);
+    }
+    return { x: (W - size.width) / 2, y: Math.max(pad, y) };
   }
 
   private arrow(g: Graphics, x: number, y: number, angle: number, size: number, pulse: number): void {
@@ -559,7 +677,7 @@ export class TutorialRunner {
       this.view.addChild(this.tick);
     }
     this.tick.visible = !this.host.paused;
-    this.tick.position.set(W / 2, H * 0.38);
+    this.tick.position.set(this.tickAt?.x ?? W / 2, this.tickAt?.y ?? H * 0.38);
     const k = Math.max(0, this.tickLeft);
     this.tick.alpha = Math.min(1, k * 4);
     this.tick.scale.set(this.host.reducedMotion() ? 1 : 1 + 0.25 * Math.max(0, k - 0.3));
@@ -615,6 +733,12 @@ export class TutorialRunner {
       completion,
       skipButton: this.skipBox && (a.tutorial.skip ?? true) ? { ...this.skipBox } : null,
       overlayVisible: this.view.children.some((c) => c !== this.tick && c.visible),
+      placement: this.placement ? { ...this.placement } : null,
+      entrance: +Math.min(this.enterAge, 99).toFixed(3),
+      style: a.tutorial.style ?? 'lesson',
+      startedBy: a.startedBy,
+      card: this.card ? { alpha: +this.card.alpha.toFixed(3), scale: +this.card.scale.x.toFixed(3) } : null,
+      why: step?.why ?? null,
       lastStep: a.lastStep ? { ...a.lastStep } : null,
       playing: a.playing?.id ?? null,
       note: a.lastNote ?? (a.target === 'gone' ? `the target of step "${step?.id}" is gone: no ring; the step still waits (ifGone "wait")` : a.target === 'hidden' ? `the target of step "${step?.id}" is hidden` : null),
@@ -651,6 +775,14 @@ export interface OnboardingTutorialReading {
   /** Where the Skip button is (view pixels, with the margin a finger gets), when one shows. */
   skipButton?: Box | null;
   overlayVisible?: boolean;
+  /** Where the words were put this frame and why (§16). */
+  placement?: CalloutReading | null;
+  /** Seconds since the step's card appeared (its entrance lasts 0.28 s, its accent 0.9 s). */
+  entrance?: number;
+  style?: 'lesson' | 'hint';
+  why?: string | null;
+  startedBy?: string;
+  card?: { alpha: number; scale: number } | null;
   /** How the step before ended: done (the player did it), gone, timeout, skip, stopped. */
   lastStep?: { id: string; how: StepEnd } | null;
   /** The demonstration sequence the step owns and plays now, if any. */
@@ -658,3 +790,22 @@ export interface OnboardingTutorialReading {
   note: string | null;
   replay: boolean;
 }
+
+/** How a step's words were placed (§16): next to the target, at the edge arrow, or the panel (and why). */
+export interface CalloutReading {
+  mode: 'callout' | 'edge' | 'panel' | 'fallback';
+  side: Side | null;
+  reason: string;
+  box: Box;
+  target: Box | null;
+  /** Pixels between the words and the target (null for the panel). */
+  distance: number | null;
+  /** What the words cover (control, HUD, Skip): ideally nothing. */
+  covers: string[];
+  fallback: string | null;
+  candidates: { side: Side; score: number; distance: number; covers: string[] }[];
+}
+
+const round = (b: Box): Box => ({ x: Math.round(b.x), y: Math.round(b.y), width: Math.round(b.width), height: Math.round(b.height) });
+const sameBox = (a: Box, b: Box) => Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1;
+const overlaps = (a: Box, b: Box) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;

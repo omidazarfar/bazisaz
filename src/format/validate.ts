@@ -517,6 +517,8 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (t.start !== undefined && !['firstPlay', 'always', 'action'].includes(t.start)) fix(`${at} has "start": ${JSON.stringify(t.start)}. Fix: "firstPlay" (the default), "always" or "action".`);
       if (t.version !== undefined && !(Number.isInteger(t.version) && t.version >= 1)) fix(`${at} has "version": ${JSON.stringify(t.version)}; it is a whole number from 1. Fix: e.g. "version": 2.`);
       if (t.skip !== undefined && typeof t.skip !== 'boolean') fix(`${at} has "skip": ${JSON.stringify(t.skip)}. Fix: true or false.`);
+      if (t.style !== undefined && t.style !== 'lesson' && t.style !== 'hint') fix(`${at} has "style": ${JSON.stringify(t.style)}. Fix: "lesson" (the default) or "hint".`);
+      if (t.style === 'hint' && (t.block?.length || t.steps.some((st) => st?.block?.length))) fix(`${at} is a hint but holds input back ("block"): a hint only suggests, the player stays free. Fix: remove "block", or make it a lesson ("style": "lesson").`);
       checkBlock(t.block, at);
       checkPart(`${at}, finish`, t.finish, undefined, undefined);
       const stepIds = new Set<string>();
@@ -528,6 +530,9 @@ export function validateProject(project: GameProject, options: ValidateOptions =
         stepIds.add(step.id);
         if (!step.text.trim()) fix(`${part} has no words. Fix: a short "text" saying what to do, e.g. "Tap the enemy to attack".`);
         if (step.text.length > TUTORIAL_LIMITS.text) fix(`${part} has ${step.text.length} letters of text; at most ${TUTORIAL_LIMITS.text} fit on a phone. Fix: say it shorter, or split the step.`);
+        if (step.why !== undefined && (typeof step.why !== 'string' || step.why.length > TUTORIAL_LIMITS.why)) fix(`${part} has "why" ${typeof step.why !== 'string' ? 'that is not words' : `of ${step.why.length} letters; at most ${TUTORIAL_LIMITS.why}`}. Fix: a few words on what it is for, e.g. "why": "Sparks open the door".`);
+        if (step.placement !== undefined && !['auto', 'above', 'below', 'left', 'right', 'panel'].includes(step.placement)) fix(`${part} has "placement": ${JSON.stringify(step.placement)}. Fix: "auto" (the default: next to the target), "above", "below", "left", "right" or "panel".`);
+        if (t.style === 'hint' && step.when === undefined && step.condition === undefined && step.wait === undefined) fix(`${part} is a step of a hint with nothing that ends it: a hint never takes a tap. Fix: add "when", "condition" or "wait".`);
         if (step.gesture !== undefined && !(GESTURES as readonly string[]).includes(step.gesture)) fix(`${part} has "gesture": ${JSON.stringify(step.gesture)}.${namesHint('The gestures', String(step.gesture), [...GESTURES])} Fix: use one of these.`);
         if (step.ifTimeout !== undefined && step.ifTimeout !== 'next' && step.ifTimeout !== 'skip') fix(`${part} has "ifTimeout": ${JSON.stringify(step.ifTimeout)}. Fix: "next" or "skip".`);
         if (step.ifGone !== undefined && step.ifGone !== 'wait' && step.ifGone !== 'next') fix(`${part} has "ifGone": ${JSON.stringify(step.ifGone)}. Fix: "wait" or "next".`);

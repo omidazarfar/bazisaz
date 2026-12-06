@@ -222,7 +222,7 @@ try {
       objects: [hero(), box('drone', 300, 400, 120, 120, { tags: ['drone'], color: '#ef5350' })],
       rules: [{ id: 'hit', when: { type: 'tapObject', target: id('drone') }, condition: null, then: [set('hits', 1, 'add')] }],
       sequences: [{ id: 'intro', autoStart: true, block: ['tap'], steps: [{ wait: 1.5 }] }],
-      tutorials: [{ id: 'zap', start: 'always', skippable: false, steps: [{ id: 'z', text: 'Tap the drone', target: id('drone'), block: ['tap'], when: { type: 'tapObject', target: id('drone') } }] }],
+      tutorials: [{ id: 'zap', start: 'always', skip: false, steps: [{ id: 'z', text: 'Tap the drone', target: id('drone'), block: ['tap'], when: { type: 'tapObject', target: id('drone') } }] }],
     }, ['hits']);
     const g = await play(p);
     await g.run(0.5);
@@ -335,7 +335,7 @@ try {
         { id: 'panel', when: { type: 'tapObject', target: id('panel') }, condition: null, then: [set('panel', 1, 'add')] },
         { id: 'anywhere', when: { type: 'tap' }, condition: null, then: [set('anywhere', 1, 'add')] },
       ],
-      tutorials: [{ id: 't', start: 'always', skippable: false, steps: [{ id: 'z', text: 'Tap the drone', target: id('drone'), block: ['tap'], when: { type: 'tapObject', target: id('drone') } }, { id: 'end', text: 'ok', wait: 5 }] }],
+      tutorials: [{ id: 't', start: 'always', skip: false, steps: [{ id: 'z', text: 'Tap the drone', target: id('drone'), block: ['tap'], when: { type: 'tapObject', target: id('drone') } }, { id: 'end', text: 'ok', wait: 5 }] }],
     }, ['drone', 'panel', 'anywhere']);
     const g = await play(p);
     await g.run(0.5);
