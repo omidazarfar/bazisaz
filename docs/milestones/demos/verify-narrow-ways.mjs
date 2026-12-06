@@ -30,7 +30,6 @@ for (let k = 0; k < 120; k++) {
       if (cy > 760 && cy < 800 && !(cx > 130 && cx < 370)) bruteNarrow++;
     }
   }
-  if (k === 0) console.log('keys', Object.keys(ents[0] ?? {}).join(','));
 }
 const o = (await engine.playtest('observe', { session, limit: 1 })).observation;
 console.log(JSON.stringify({ samples: n, maxEnemies, worstPenetrationPx: +worst.toFixed(1), bruteInNarrowGap: bruteNarrow, statuses, reasons, navigation: o.navigation, errors: o.errors }));

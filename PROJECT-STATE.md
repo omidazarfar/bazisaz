@@ -33,6 +33,7 @@ Independent game experiment → human playtest → classify root causes (engine,
   - E Touch and lab: aim assist, swept collision, pointer inputs, state observations and diagnostics.
   - F Diagnostics and demonstrations: authoring helpers and controlled comparison.
   - B Encounters: IN PROGRESS on branch claude/friendly-rubin-qnwfip (engine), see checkpoint B below.
+  - B2 Clearance-aware navigation (`chase.fit`): implemented 2026-12-06 on branch claude/friendly-rubin-qnwfip, draft PR, NOT merged; see "B2 checkpoint" below.
   - C–F not started.
 
 ## Current checkpoint
@@ -142,3 +143,75 @@ Next action and gate: owner/reviewer reviews PR #5; merge only with explicit app
 
 ## B final merge and B2 authorization — 2026-12-06
 Owner explicitly authorized merge after ChatGPT review and requested the next prompt. Engine PR #5 merged by ChatGPT, reviewed head 757a441ed44b27808fb89de76d043a42cb530d65, merge commit 011f6b7e294fdf2784baf79edaeeb372663cf901. CI at reviewed head successful: https://github.com/omidazarfar/bazisaz/actions/runs/47572496519. Playtests #5 already merged at fe0e364. Human preference C, A/B wave 3, C wave 5; no numerical ratings. B technically accepted for merge, not blanket human quality certification. No independent execution of tests or real-device validation by ChatGPT. Current next task B2 clearance-aware navigation, then C onboarding/sequence; audio A3 remains deferred. Follow docs/milestones/b2-navigation-plan.md, docs/research/upstream-adoption.md and docs/roadmap/capability-adoption.md on main. Reviewer recommends opt-in compatibility, conservative footprint/edge clearance, explicit unreachable behavior rather than blind straight chase, bounded caches and replanning, baseline path instrumentation, <=0.5 ms/frame mean for 100 fit chasers in four sizes in 2000x1400 maze (headless), report p95/max and <=2 ms grid rebuild at 40000 cells as proposed target, legacy code path unchanged with measured compatibility. Validate across seven or more gap offsets, dynamic obstacle invalidation, mixed sizes, target near wall, large world and multiple targets; stop at draft PR review. No B2 implementation performed by ChatGPT.
+
+## B2 checkpoint — 2026-12-06 (review gate)
+
+**Date / increment / status:** 2026-12-06 / M2-B2 clearance-aware navigation / implemented and tested. Draft PRs,
+**NOT merged**. Stopped at the B2 review checkpoint. C, D, E, F and audio A3 were not started.
+
+**Owner decision and scores:** B2 approved by the owner after the PR #5 merge (`011f6b7`). There are no new human
+scores. The demo has not been played by the owner.
+
+**Changes and rationale:**
+
+- **Opt-in `chase.fit`** (plus `ifNoWay`: `closest` by default, or `wait`) in `src/runtime/navigation.ts`.
+  - Per wall group: a 4 px wall mask with a summed-area table (O(1) box test).
+  - Per footprint: walkable cells, safe for any centre in a cell; rectangles per axis.
+  - Dijkstra fields shared per (size, goal).
+  - Bounded caches: 16 fields, 12 classes per grid. Build budgets: 2 + 2 per step, ≤ 1 ms.
+  - Rebuilds happen only around a change, at most one per group per step, with every field of the group dropped.
+  - String pulling with a footprint line test.
+  - Explicit failure with a lab reason.
+- **Legacy `findPath` unchanged.** It is timed only while the lab profiles.
+- **Rationale:** the legacy grid found a gap only when it happened to be aligned with the grid. A 260 px gap passed a
+  210 px chaser at 1 of 7 offsets.
+
+**PRs and exact commit IDs:**
+
+- Engine: draft PR from `claude/friendly-rubin-qnwfip` (link, final SHA and CI run in the PR body and
+  REPORT-FOR-CODEX-M2B.md §16).
+- Playtests: draft PR from the same branch, with the demo `narrow-ways-navigation/` exported from engine `9b9e5c0`.
+
+**Tests and evidence (including failures and skips):**
+
+- `navigation.smoke`: 40/40 (scenarios A–K plus legacy), in npm test and CI.
+- Gap probe:
+  - 260 px gap / 210 px chaser: 1/7 → 7/7;
+  - 140 px gap / 210 px chaser: 0/7, now with the reason `too big for the way`;
+  - 400 px gap / 210 px chaser: 6/7 → 7/7;
+  - 120 px gap / 72 px chaser: 5/7 → 7/7.
+- Performance (`docs/milestones/evidence/b2-navigation-perf.json`; headless, 4 vCPU Xeon, two repeats):
+
+  | Measure | Result | Target |
+  |---|---|---|
+  | 100 agents, 4 sizes, still target | 0.32–0.36 ms/frame | met |
+  | 100 agents, 4 sizes, moving target | 0.52–0.60 ms/frame | narrowly missed |
+  | Grid rebuild at 40k cells, worst in the lab | 2.1–5.7 ms (Node: 0.5–0.7 ms) | ≤ 2 ms missed at the worst |
+  | Rebuilds per group | ≤ 1 per step | met |
+  | Legacy, for comparison | p95 6–8.5 ms, worst 20–34 ms | — |
+  | Fit spikes | cold first second 11–20 ms; door toggles 6–16 ms with 100 agents | — |
+
+- Full local suite: report §14 / PR body.
+
+**Unverified areas and blockers:**
+
+- No phone measurements. No human play of the demo.
+- The spike fixes (backlog 1b) are not done.
+- A pre-existing `check` gap: an amount written as `{var}` is accepted, then throws when the game runs (backlog 1c).
+
+**Next action and acceptance gate:** the owner and reviewer review both draft PRs. Merge only with explicit
+approval. Then C (onboarding / declarative `sequence`), unless the review asks for B2 fixes first. Audio A3 stays
+deferred.
+
+**Upstream tracking:**
+
+| Reference | Status |
+|---|---|
+| Godot agent-radius erosion | implemented (B2), not merged |
+| Recast/Detour corridor and string pulling (ideas) | implemented (B2), not merged |
+| Nez Dijkstra grid | implemented (B2), not merged |
+| Box2D overlap query (idea) | implemented (B2), not merged |
+| Bevy diagnostics | implemented (B2), not merged |
+| Per-agent A*, navmesh, RVO/ORCA, distance transform | rejected, with reasons in docs/research/upstream-adoption.md §2.4 |
+
+Nothing has been human-validated.

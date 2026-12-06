@@ -41,7 +41,7 @@ tests), **Prototype** (measure first), **Later** (scheduled), **Rejected** (with
 | 4 | Avoidance priority | Godot `avoidance_priority`; Detour | `attack.priority` (slot order); `space` is symmetric | **Sufficient** for B | — |
 | 5 | Bounded neighbours per agent | RVO2 `maxNeighbors` (Godot `max_neighbors` default 10) | all neighbours in 3×3 cells | **Prototype** (only if a profile shows dense crowds cost too much) | perf increment |
 | 6 | Velocity-obstacle avoidance (ORCA) | Godot `thirdparty/rvo2` | separation steering + post-move resolution | **Rejected for now**: B's measurements show 0 overlaps and no jitter; ORCA adds Apache code and per-agent cost for no measured gain | — |
-| 7 | Clearance-aware path finding for big enemies | Godot navmesh baked per agent radius; Detour | grid cell = object size from the world corner; big enemies miss gaps < 2 cells | **Later** (clearance grid or flow field) | after B |
+| 7 | Clearance-aware path finding for big enemies | Godot navmesh baked per agent radius; Detour | `chase.fit` (B2): per-size walkable cells over a 4 px wall mask, shared Dijkstra fields, footprint string pulling, explained failures | **Adopted in B2** (see §2.4) | B2 |
 | 8 | Group object cap and "full" | Phaser `Group.maxSize`/`isFull`; Defold `factory.max_count`, `collection.max_instances` | B1 `maxAlive` per spawn/spawner; no global cap | **Sufficient** per spawner; global safety cap **Later** | perf/safety |
 | 9 | Object pooling / recycling | Phaser `Group.get`/`killAndHide`; Flixel `FlxGroup.recycle`; Nez `Pool<T>` | every spawn builds a new entity and Pixi view | **Prototype** (needs a spawn-churn benchmark; stale-state risks listed) | perf increment |
 | 10 | Tag index ("query by component") | Bevy queries/archetypes | `Game.tagged(tag)` cached per change | **Sufficient**; `blocksView` moved onto it in B | B |
@@ -127,6 +127,25 @@ tests), **Prototype** (measure first), **Later** (scheduled), **Rejected** (with
 - Per-system timings (backlog 6) partly exist already: `Game.profile` + `lap()` report per-system milliseconds to
   the lab (`debug.profile`). Missing: a separate lap for path finding, which B2 needs first.
 
+### 2.4 Adopted in increment B2: clearance-aware navigation (`chase.fit`)
+
+Full record: [`docs/milestones/b2-navigation-report.md`](../milestones/b2-navigation-report.md) §3. Nothing was copied;
+the ideas below were written independently in `src/runtime/navigation.ts`. Recast/Detour were not cloned; they are
+cited from their published algorithms (zlib).
+
+| Pattern | Upstream (revision, file) | Licence | Problem | Method in Bazisaz | Tests | Performance | Agent benefit | Limits |
+|---|---|---|---|---|---|---|---|---|
+| Erode walkable space by agent size | Godot `5ba7e0a` `modules/navigation_2d/2d/nav_mesh_generator_2d.cpp` (`agent_radius`); Recast `rcErodeWalkableArea` | MIT / zlib | Big enemies missed gaps depending on where they were (a 260 px gap: 1/7 offsets) | A cell is walkable for (rx, ry) when the box around **any** centre in it is clear: a summed-area table over a 4 px mask; per axis, so rectangles are exact | navigation.smoke A, B, C, E, J | class 0.17 ms at 11k cells, 0.8 ms at 40k (Node) | the same JSON works for any enemy size; "too big for the way" is a reason, not a mystery | box walls only; coarser in huge worlds |
+| One bake per size, shared | Godot navigation maps per radius; Detour shared queries | MIT / zlib | 100 enemies did 100 searches | Size classes cached per grid (≤ 12; a bigger existing class is used when full) | I | 4 classes for 4 sizes | — | 12 classes per grid |
+| Shared Dijkstra / flow field per goal | Nez `f7018c6` `Nez.Portable/AI/Pathfinding/Dijkstra/WeightedGridGraph.cs`, `WeightedPathfinder.cs` | MIT | Legacy spikes: rebuild + many BFS in one frame (p95 6–8.5 ms) | One Dial-queue Dijkstra per (size, goal), ≤ 16 fields LRU, ≤ 2 builds a step within 1 ms | D, H, I, perf | 100 agents 0.32–0.36 ms/frame (still), p95 0.7 | stable, cheap crowds | moving target: 0.52–0.60 ms/frame |
+| Corridor + string pulling | Detour `dtNavMeshQuery::findStraightPath` | zlib | Grid paths zigzag through cell middles | Farthest of the next 12 route cells reached by a footprint supercover line (`clearLine`); no centre-only ray | A–G (penetration ≤ 2 px checked in every scenario) | aim cached 3 steps | straight, natural movement | grid-shaped, not a polygon funnel |
+| Arrival tolerances | Godot `5ba7e0a` `scene/2d/navigation/navigation_agent_2d.h` | MIT | Crowds kept agents off exact cells (stranded) | Progress = nearest route cell within its half size in a clear line | I, H | — | no permanent queues | — |
+| Overlap query | Box2D `4f5245d` `src/physics_world.c` (`b2World_OverlapAABB`) | MIT | Box-vs-walls per cell | O(1) summed-area box test, conservative | all | grid 0.5–0.9 ms | — | walls marked on 4 px cells: a gap can lose up to about 8 px |
+| Bounded caches + diagnostics | Bevy `f346067` diagnostics; Defold resource limits (ideas only, §4a) | MIT/Apache-2.0; Defold | Unbounded memory, invisible cost | `MAX_FIELDS`, `MAX_CLASSES`, budgets, `NavMeter`; lab `nav` and `navigation` | I; lab fields | memory 0.9–2 MB | agents see why and how much | — |
+
+Rejected in B2: per-agent A* (shared fields suffice), polygon navmesh (box walls; complexity), RVO/ORCA (brief; `space`
+suffices), the plan's distance transform (replaced by the exact per-axis box test).
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·
@@ -161,9 +180,9 @@ complexity · performance · compatibility · licence · placement · acceptance
 - **RVO2 avoidance** · `thirdparty/rvo2/rvo2_2d/*` (Apache-2.0) · **Rejected for now** (see §1 #6). Revisit only if a
   game needs fast crossing crowds (e.g. two armies) and the lab shows collisions or jams.
 - **Navmesh per agent radius** · Godot bakes navigation per agent radius, so big agents only see gaps they fit ·
-  Bazisaz gap documented in the B report (§8) · **Later**: clearance per grid cell (distance to the nearest wall),
-  path query with the chaser's half-size · acceptance: a 210 px enemy finds a 260 px gap; a 140 px gap is refused with
-  a lab reason; old games' hashes unchanged.
+  Bazisaz gap documented in the B report (§8) · **Adopted in B2** (§2.4): per-size walkable cells, shared fields;
+  acceptance met: a 210 px enemy finds a 260 px gap at 7/7 offsets; a 140 px gap is refused with a lab reason; old
+  games' hashes unchanged.
 - **RayCast2D / ShapeCast2D** · `scene/2d/physics/ray_cast_2d.h`, `shape_cast_2d.h` · ray: adopted (§2.1) · shape cast:
   **Later** (lunge/dash stops at walls) · acceptance: a lunge never ends inside a wall.
 - **Collision layers/masks** · `scene/2d/physics/collision_object_2d.h` · **Sufficient**: tag roles are clearer to an
@@ -189,7 +208,8 @@ complexity · performance · compatibility · licence · placement · acceptance
   AI increment after D; **Rejected**: general behavior trees/GOAP (an agent would have to author a program as JSON;
   hard to validate, hard to playtest).
 - **A* grid** · `AI/Pathfinding/AStar/AStarPathfinder.cs`, `AstarGridGraph.cs` · Bazisaz has grid path finding ·
-  **Sufficient** apart from clearance (Godot item).
+  **Sufficient**; B2 adopted the Dijkstra variant (`Dijkstra/WeightedGridGraph.cs`) as shared fields, per-agent A*
+  rejected (§2.4).
 
 ### 3.4 Defold (ideas only: licence §4a)
 

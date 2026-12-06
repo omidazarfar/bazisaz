@@ -92,6 +92,8 @@ yet reproduced.
    - telegraph windows.
 
    Starts with lab measurements of BLINKSTRIKE crowding.
+   **B2 — Clearance-aware navigation** (owner decision 2026-12-05, after B merged): `chase.fit`, size-aware routes
+   through walls, shared fields, explained failures. Implemented 2026-12-06 (draft PR).
 3. **C — Onboarding**: a declarative `tutorial` with steps of the form "highlight X, show a gesture, wait for
    action Y, limit input". It can be skipped, replayed and saved.
 4. **D — Visuals**: streak, afterimage, slash, impact ring, glow pulse; an abstract arcade family in the minimal
@@ -109,6 +111,28 @@ yet reproduced.
 ## 4. Progress log
 
 (newest first)
+
+### B2 — clearance-aware navigation (2026-12-06)
+
+B merged (PR #5, 011f6b7) with owner approval. B2 built on branch `claude/friendly-rubin-qnwfip`, as a draft PR, not
+merged. New: opt-in `chase.fit` and `chase.ifNoWay`. Walls of the avoid group give a shared 4 px wall mask with
+O(1) box tests. Each footprint gets its walkable cells, safe for any centre in a cell, rectangles per axis. Dijkstra
+fields are shared per size and goal, with bounded caches and per-step build budgets. Agents follow by string pulling
+with a footprint line test. Failures are explained (`too big for the way`, `target walled off`, …). The lab shows
+`nav` per entity and `navigation` per observation.
+
+Results:
+
+- **Gap probe:** 260 px gap with a 210 px enemy went from 1/7 to 7/7; 140 px is refused with a reason; 120 px with
+  a 72 px enemy went from 5/7 to 7/7.
+- **Tests:** `navigation.smoke` (40 checks, scenarios A–K plus legacy) is in `npm test` and CI.
+- **Performance, headless:** 100 agents, still target 0.32–0.36 ms/frame (target ≤ 0.5 met); moving target
+  0.52–0.60 (narrowly missed); worst rebuild at 40k cells 2.1–5.7 ms in the lab (target ≤ 2 ms missed at the worst,
+  met in Node). Legacy p95 of 6–8.5 ms is gone for `fit` chasers.
+- **Demo:** "Narrow Ways" (playtests branch).
+
+Report: [`b2-navigation-report.md`](b2-navigation-report.md). Stop at the B2 review checkpoint. C, D, E, F and
+audio A3 are not started.
 
 ### B — final review and hardening (2026-12-05)
 

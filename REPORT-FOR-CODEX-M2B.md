@@ -1,6 +1,54 @@
-# Report — Milestone 2, increment B "Professional encounter system" (Claude Code, 2026-12-05)
+# Report — Milestone 2, increment B "Professional encounter system" and B2 "Clearance-aware navigation" (Claude Code)
 
-## Final review and hardening (2026-12-05, night) — read this first
+## 16. B2 — Clearance-aware navigation (2026-12-06) — read this first
+
+B merged (PR #5, `011f6b7`). B2 is on branch `claude/friendly-rubin-qnwfip`, as draft PRs, **not merged**. Stopped at
+the B2 review checkpoint. C, D, E, F and audio A3 are not started. Full detail is in
+[`docs/milestones/b2-navigation-report.md`](docs/milestones/b2-navigation-report.md); its sections match the 16
+deliverables.
+
+### Kholase baraye owner (Finglish)
+
+- **Moshkel:** doshman-e bozorg (masalan 210 px) az shekaf-e 260 px faghat dar 1 az 7 jaygah rad mishod. Dalilesh in
+  bood ke shabake-ye rah-yabi be andaze-ye khod-e doshman bood va az gooshe-ye donya shoroo mishod.
+- **Hal:** tik-e jadid «فقط از راه‌هایی که خودش جا می‌شود» (`chase.fit`). Har doshman faghat az rah-hayi miravad ke
+  vaghean toosh ja mishe, ba pahna va bolandi-ye khodash. Masalan doshman-e deraz-o-barik az shekafi rad mishe ke
+  doshman-e pahn-o-kootah rad nemishe.
+- **Natije:** 260 px: 7/7 jaygah; 140 px: rad nemishe va lab migooyad chera ("too big for the way"); 120 px baraye
+  doshman-e 72 px: 7/7.
+- **Dar:** age dari baste beshe, doshman ta nazdik-tarin ja miyad va sabr mikone; vaghti baz beshe, khodash rah
+  miofte.
+- **Bazi-haye ghadimi:** hich taghiri nemikonan, ta vaghti tik ro nazanid.
+- **Demo:** bazi-ye kuchik-e "Narrow Ways" too repo-ye playtests. Ghermez-ha (kuchik) az shekaf-e barik rad mishan,
+  banafsh-ha (bozorg) dor mizanan, va dar-e talayi har 3 sanie baz o baste mishe.
+
+### The 16 deliverables
+
+| # | Deliverable | Where / result |
+|---|---|---|
+| 1 | Baseline | Reproduced on `87325b5`, identical to the plan's baseline (1/7, 0/7 silent, 6/7, 5/7). Legacy 100 chasers: p95 6–8.5 ms, worst 20–34 ms (rebuild + BFS bursts). Report §1 |
+| 2 | Architecture | NavGrid (4 px wall mask + summed-area table) → NavClass per footprint (safe for any centre in a cell) → shared Dijkstra NavField → agent string pulling with a footprint line test. Report §2 |
+| 3 | Upstream patterns | Adopted (ideas, no code): Godot/Recast erosion by agent size, per-size bake, Nez Dijkstra grid, Detour corridor/string pulling (grid form), Godot arrival tolerances, Box2D overlap, Bevy diagnostics. Rejected: per-agent A*, navmesh, RVO/ORCA, distance transform. Report §3; upstream-adoption.md §2.4 |
+| 4 | API and examples | `chase.fit`, `chase.ifNoWay`; editor fields in Persian; lab `nav` (status, reason, needs, waypoint) and `navigation` (cost, caches, memory). Report §4 |
+| 5 | Scenario results | navigation.smoke 40/40, scenarios A–K plus legacy. Report §5 |
+| 6 | Compatibility | Opt-in; `findPath` unchanged; position-hash fixtures unchanged (encounter.smoke, fixtures.smoke); no format or version change |
+| 7 | Performance | Report §7 and `evidence/b2-navigation-perf.json`. 100 agents, still target: 0.32–0.36 ms/frame (≤ 0.5 met). Moving target: 0.52–0.60 (narrowly missed). Worst rebuild at 40k cells: 2.1–5.7 ms in the lab (≤ 2 missed at the worst; 0.5–0.7 ms in Node). ≤ 1 rebuild per step per group (met). Spikes: cold 11–20 ms, door toggles 6–16 ms |
+| 8 | Cache limits | 16 fields, 12 classes per grid, 1 grid per group, ≤ 40k cells, ≤ 250k fine cells, 2 + 2 builds per step within 1 ms; memory 0.9–2 MB. Report §8 |
+| 9 | Authoring docs | AGENTS-GAMES.md, recipe `maze-navigation` (learning.smoke 32/32), docs/agents/playtest.md, GUIDE-fa.md, catalogue |
+| 10 | Demo | `bazisaz-playtests/narrow-ways-navigation/`: export verified; lab check 0 px penetration, 0 brutes in narrow gaps |
+| 11 | SHAs | Below |
+| 12 | Engine draft PR | Below |
+| 13 | Playtests draft PR | Below |
+| 14 | CI | Below |
+| 15 | Limitations | Report §15 |
+| 16 | Recommendations for C | Report §16 |
+
+### SHAs, PRs, CI, local tests
+
+(Filled in at the end of the session; see below.)
+
+
+## Final review and hardening of B (2026-12-05, night)
 
 Owner evaluation (recorded as given): A wave 3, B wave 3, C wave 5; prefers C; no ratings given (none inferred);
 not causal proof. Decisions: fix B → merge after review → B2 navigation → C. Audio A3 deferred.

@@ -133,6 +133,18 @@ crowd that shakes shows here) and `stepMs` (mean/worst). Each entity with the at
 `phase`, `slot` (held or null) and `turns` (slots granted so far). Headless step times compare settings; they are
 not a phone's frame time.
 
+Navigation (milestone 2, B2): each entity whose chase has `fit` has `nav`: `status` (`moving`, `arrived`, `closest`:
+no way fits, so it waits at the reachable place nearest the target, `waiting`, `unstuck`: pressed into a wall by a
+crowd and stepping out), `reason` when it is not coming (`too big for the way`: the smallest object would get there, so
+every way is too narrow for this one; `target walled off`: nothing gets there; `no room at the target`: the target
+stands where this size never fits; `target outside the world`; `no room here`; `field pending`: this step's build
+budget is spent, it waits a step), `needs` (the width and height of gap it needs, in px), `cell`, `waypoint` (where it
+heads now) and `replans`. The observation's `navigation` says what navigation cost since the previous observation:
+`ms` per frame (mean, median, p95, worst, frames), `rebuilds` of the wall grid (and the worst, ms), `classBuilds` and
+`fieldBuilds` (with the worst), `deferred` (builds left to the next step by the budget), `fields`, `grids`, `classes`
+and `memoryKB` kept, `agents` by status, `cellPx` and `legacyQueries` (old-style searches by chasers without `fit`).
+It is null when nothing in the game navigates.
+
 Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;
 16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
 text (dialogue at most 320 characters, with original length). Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.

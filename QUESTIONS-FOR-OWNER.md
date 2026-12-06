@@ -1,4 +1,4 @@
-# Soal-ha baraye owner (Milestone 2, increment B: doshman-ha — 2026-12-05)
+# Soal-ha baraye owner (Milestone 2: B doshman-ha, B2 rah-yabi — 2026-12-06)
 
 Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat.
 
@@ -81,3 +81,31 @@ Pishnahad: bazi-haye ghadimi 0 % taghir; doshman-haye jadid hadde aksar 0.5 ms d
 2. Na, in budje (benevisid).
 
 Javab:
+
+## 8. B2 (rah-yabi be andaze-ye doshman) — demo ro bazi konid — 2026-12-06
+Bazi-ye "Narrow Ways" too repo-ye playtests (pooshe-ye `narrow-ways-navigation`). Link-e github.io faghat ba'd az
+merge-e PR-e playtests kar mikone. Ta oon moghe, file-e `narrow-ways-navigation-web.zip` ro az PR dar biarid va
+`index.html` ro baz konid. Chi mibinid?
+
+1. Doshman-haye bozorg (banafsh) hamishe az rah-e pahn miran va hichvaght too divar gir nemikonan.
+2. Ye ja gir kardan ya ajib harekat kardan (benevisid koja).
+3. Hanooz bazi nakardam.
+
+## 9. B2 — sor'at
+Do hadaf kami rad shod (gozaresh-e B2, bakhsh-e 7). Doshman-ha vaghti donbal-e bazikon-e dar hal-e harekat-an:
+0.52–0.60 ms be jaye 0.5. Va vaghti dar baz-o-baste mishe, ye laheze kond mishe (6–16 ms ba 100 doshman). Baraye
+bazi-haye mamooli moshkeli nist, vali:
+
+1. Ghabool. Baraye ba'dan (backlog 1b), vaghti bazi-i dar-e ziyad dasht. **Pishnahad-e man.**
+2. Ghabl az merge dorostesh kon.
+
+## 10. B2 — merge
+1. Reviewer (Codex/ChatGPT) baznegari kone, ba'd ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
+2. Hamin alan ejaze-ye merge midid.
+3. Felan na (benevisid chera).
+
+## 11. Ghadam-e ba'di ba'd az B2
+1. C: amoozesh-e bazi (onboarding) ba `sequence`. **Pishnahad-e man** (tebgh-e tasmim-e ghabli-ye shoma).
+2. Avval dorost kardan-e kond-shodan-e dar-ha (backlog 1b) va check-e meghdar-ha (1c).
+3. Chiz-e dige (benevisid).
+
