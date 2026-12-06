@@ -1,6 +1,6 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
@@ -221,3 +221,73 @@ Engine PR #6 draft/unmerged, reviewed head a95030eb50ac7b671d83f9b91677ae7927c63
 
 ## B2 demo publication — 2026-12-06
 Owner requested merge and next steps following review recommendation. Playtests PR #6 merged at 90fe2bfb271912716def1e2d8ccb5afa910fd784; demo https://omidazarfar.github.io/bazisaz-playtests/narrow-ways-navigation/ (live URL not independently verified). Engine PR #6 remains draft pending targeted B2 correctness/resource hardening and review. Human demo evaluation pending. Next: existing PR #6 hardening, separate bounded amount-validator fix before C, then review and merge, then C onboarding/sequence. Performance misses remain documented, no blanket waiver of correctness or resource bounds; no independent tests performed.
+
+## B2 final review and hardening checkpoint — 2026-12-06 (review gate)
+
+**Date / increment / status:** 2026-12-06 / M2-B2 hardening / implemented and tested on engine PR #6
+(https://github.com/omidazarfar/bazisaz/pull/6, branch `claude/friendly-rubin-qnwfip`), draft, **NOT merged**. This is
+the final review checkpoint. No merge was performed. C, D, E, F and audio A3 were not started.
+
+**Owner decisions and scores:** none new. The Narrow Ways demo is published (playtests #6 merged at `90fe2bf`) and
+not yet played by the owner. The scores recorded above are unchanged.
+
+**Changes and rationale:**
+
+- **Review concerns checked against the source and with tests on `a95030e`:**
+  - confirmed: the agent kept an evicted class; a field kept an evicted class; old grids were kept; routes were not
+    counted; there was no group limit; memory exceeded the advertised limits; cached aims were unsafe after
+    displacement (1, 17 and 400 unsafe aims in three tests); the recovery segment was not swept; `whyNot` ran
+    outside the budget; a hash-collision risk existed; the amount validator defect;
+  - a wording issue only: step versus frame budgets.
+- **Fixes, `src/runtime/navigation.ts`:**
+  - owned and bounded resources (policy in the B2 report §17.3);
+  - `read().memory` breakdown (grids, classes, components, fields, routes, history, total), with object overhead
+    estimated at 96 B;
+  - cached aims re-checked from the current position;
+  - swept-box recovery, with `no safe way out`;
+  - diagnostics inside the class budget (`checking why`);
+  - an exact wall signature;
+  - a soft limit of 8 grids, with `gridsOver`.
+- **Amount validation:** an isolated, separately reviewable commit `73d3c1d`, with its own suite `amounts.smoke`.
+  A separate PR was not possible because the session may push only to its branch. It can be cherry-picked.
+
+**PRs and commit IDs:**
+
+- Hardening commits: `ba9410c`, `73d3c1d`, `46d695e`, `1155e29`, then docs.
+- The final SHA and CI run are in the PR #6 body and `REPORT-FOR-CODEX-M2B.md` §17.
+
+**Tests and evidence:**
+
+- `navigation-unit.smoke` 32/32 (new; mandatory scenarios 1–13); `amounts.smoke` 10/10 (scenario 14); `navigation.smoke`
+  40/40.
+- The gap probe and the full local suite are in the report.
+- Evidence files: `b2-hardening-ownership-before.txt` and `-after.txt`, `b2-hardening-perf.json` (the B2
+  `b2-navigation-perf.json` is kept unchanged as "before"), `amount-check-cli.txt`.
+
+**Performance** (headless, same machine, noise about ±20 %, no device claims):
+
+| Measure | Before | After |
+|---|---|---|
+| 100 agents, still target | 0.32–0.36 ms/frame | 0.48–0.49 (target 0.5 met, narrowly) |
+| 100 agents, moving target | 0.52–0.60 | 0.55–0.61 (miss unchanged) |
+| Moving 300 | 1.2–1.3 | 1.9–2.2 |
+| Door worst frame | 6–16.4 ms | 7–7.5 ms |
+| Cold first-second p95 | — | up (still 100: 1.4–1.7 → 5.1–5.2) |
+
+**Unverified and debt:**
+
+- No phone measurements. No owner play of Narrow Ways.
+- Performance debt is in backlog 1b (staggered replanning, warm-up, incremental rebuilds, fewer allocations, shared
+  connectivity, moving-target optimisation).
+- Memory object overhead is an estimate, and there is no hard memory cap.
+- The grid limit is soft by design.
+
+**Next action and gate:**
+
+1. Reviewer and owner review PR #6, including the isolated amount commit.
+2. Merge only with explicit approval.
+3. Then C (onboarding / `sequence`).
+
+Audio A3 stays deferred. Upstream tracking: Detour corridor re-validation (supplementary), the Box2D shape-cast idea,
+the Godot closest point (made reach-safe), Bevy asset ownership and Defold limits (ideas) are implemented, not
+merged, and not human-validated (docs/research/upstream-adoption.md §2.5).

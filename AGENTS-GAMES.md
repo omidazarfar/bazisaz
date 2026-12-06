@@ -311,8 +311,12 @@ Since milestone 2 (B2). Opt-in per chaser; games without it keep the old path fi
 - **No way:** `ifNoWay` `"closest"` (default): it waits at the reachable place nearest its target; `"wait"`: it stays
   where it is. It never presses against a wall. The lab's entity `nav.reason` says why: `too big for the way` (a
   smaller one would get there), `target walled off` (nothing could), `no room at the target` (the target stands where
-  this size cannot), `target outside the world`, `no room here`, or `field pending` (a step's work budget was used;
-  it goes on next step).
+  this size cannot), `target outside the world`, `no room here`, `no safe way out` (pushed into a spot too tight for
+  its size, and every way out crosses a wall: it stays rather than cut through), `checking why` (the exact reason
+  follows within a few steps), or `field pending` (a step's work budget was used; it goes on next step).
+- **Pushed around:** after a crowd push, a knockback or a teleport it re-checks its way from where it now is; it
+  never takes a straight line its box would not fit through. Spawned partly inside a wall or outside the world, it
+  steps back out by the nearest way that crosses no other wall.
 - **Doors and moving walls:** any change to a wall of the group (made, destroyed, shown, hidden, moved, resized, by
   rules or behaviours) is seen by the next step; routes through a door that shut are dropped, and a door that opens is
   used. Walls that move every frame are rebuilt every frame (bounded, but cost: prefer doors that switch). Moving

@@ -137,12 +137,20 @@ Navigation (milestone 2, B2): each entity whose chase has `fit` has `nav`: `stat
 no way fits, so it waits at the reachable place nearest the target, `waiting`, `unstuck`: pressed into a wall by a
 crowd and stepping out), `reason` when it is not coming (`too big for the way`: the smallest object would get there, so
 every way is too narrow for this one; `target walled off`: nothing gets there; `no room at the target`: the target
-stands where this size never fits; `target outside the world`; `no room here`; `field pending`: this step's build
+stands where this size never fits; `target outside the world`; `no room here`; `no safe way out`: it is clear where
+it stands (pushed by a crowd or a knockback into a spot too tight for its size), but every way to a place it fits
+crosses a wall, so it stays rather than cut through, and tries again when it moves or the walls change; `checking
+why`: no way for it, the exact reason follows when a step's budget allows; `field pending`: this step's build
 budget is spent, it waits a step), `needs` (the width and height of gap it needs, in px), `cell`, `waypoint` (where it
 heads now) and `replans`. The observation's `navigation` says what navigation cost since the previous observation:
 `ms` per frame (mean, median, p95, worst, frames), `rebuilds` of the wall grid (and the worst, ms), `classBuilds` and
 `fieldBuilds` (with the worst), `deferred` (builds left to the next step by the budget), `fields`, `grids`, `classes`
-and `memoryKB` kept, `agents` by status, `cellPx` and `legacyQueries` (old-style searches by chasers without `fit`).
+and `memoryKB` kept (`gridsOver`: grids kept beyond the limit of 8 because more wall groups than that are navigated
+against at once), `memory` (KB by part: `gridsKB`, `classesKB`, `componentsKB`, `fieldsKB`, `routesKB`, `historyKB`,
+`totalKB` = `memoryKB`, and `agents` remembered; typed arrays counted exactly, each object's own overhead estimated
+at 96 bytes), `agents` by status, `cellPx` and `legacyQueries` (old-style searches by chasers without `fit`). Build
+budgets are per step (2 fields, 2 size classes or connectivity passes, ≤ 1 ms after the first of each), not per frame:
+a frame may hold more than one step.
 It is null when nothing in the game navigates.
 
 Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;

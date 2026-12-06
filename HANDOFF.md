@@ -991,6 +991,22 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-06 — B2 final review and navigation hardening, Claude, same branch, engine PR #6 (draft, NOT merged).**
+  Every reviewer concern was checked; the confirmed ones are fixed in `src/runtime/navigation.ts`:
+  - **Ownership:** agents keep keys, not class or grid objects; fields die with their class; no old grid is kept.
+    The grid count has a soft limit of 8, with `gridsOver` and trimming. Routes are `Int32Array`s of ≤ 512 cells.
+    `read().memory` gives the breakdown.
+  - **Aims and recovery:** a cached aim is re-checked from the current position, and `LOST` triggers a re-plan.
+    Recovery uses swept-box ways only (`sweepSafe`: the grid, else the wall boxes). If none exists the object stays,
+    with `no safe way out`.
+  - **Budgets and signature:** `whyNot` and connectivity are inside the class budget (`checking why`). The wall
+    signature is an exact compare.
+  - **Amounts:** checked always, in an isolated commit `73d3c1d` with `scripts/amounts.smoke.mjs`.
+  - **New suites:** `scripts/navigation-unit.smoke.mjs` (Node, 32 checks), in npm test and CI.
+  - **Performance:** still 100 agents 0.48–0.49 ms/frame (was 0.32–0.36); moving 300 and the cold first second cost
+    more; door worst frame down. All of it is in the report §17.11 and backlog 1b.
+  - **Builds:** none new. Narrow Ways and BLINKSTRIKE are untouched.
+  - **Report:** `docs/milestones/b2-navigation-report.md` §17.
 - **2026-12-06 — milestone 2, increment B2 (clearance-aware navigation), Claude, branch `claude/friendly-rubin-qnwfip`**
   (restarted from main `87325b5` after PR #5 merged at `011f6b7`). Implemented and tested; draft PR; **not merged**.
   Stopped at the B2 review checkpoint. C, D, E, F and audio A3 are not started.
@@ -1243,7 +1259,10 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - **B2 draft PR waits for owner/reviewer review. Do not merge without explicit approval.** After it, C onboarding
+  - **B2 + hardening (PR #6) waits for owner/reviewer review, including the isolated amount commit `73d3c1d`. Do not
+    merge without explicit approval.** Open owner questions: QUESTIONS-FOR-OWNER.md (demo play, performance debt,
+    merge path).
+  - (Earlier:) **B2 draft PR waits for owner/reviewer review. Do not merge without explicit approval.** After it, C onboarding
     (`sequence`), unless the review asks for B2 fixes first. Candidate small follow-ups: navigation spike smoothing
     (backlog 1b) and amount validation in `check` (1c).
   - (Done: PR #5 merged 2026-12-06 at `011f6b7`; B2 built 2026-12-06.)
@@ -1411,6 +1430,30 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-06 — Claude Code — B2 final review and navigation hardening
+- **Asked:** verify every review concern on PR #6; fix the confirmed defects (resources, memory accounting, cached
+  aims, recovery, budgets, dynamic obstacles); fix the amount validator separately; benchmarks before and after;
+  regression scenarios; docs. Do not merge. Stop at the final review checkpoint.
+- **Changed:**
+  - engine: `src/runtime/navigation.ts`; `src/format/amount.ts` (new), `validate.ts`, `blockShapes.ts`,
+    `scripts/catalogue/build.mjs`, `Game.ts` (amount error message);
+  - tests: `scripts/navigation-unit.smoke.mjs`, `scripts/amounts.smoke.mjs` (both in npm test and the CI matrix);
+  - probe: `scripts/benchmarks/b2-ownership-probe.mjs`;
+  - evidence: `b2-hardening-ownership-before/after.txt`, `b2-hardening-perf.json`, `amount-check-cli.txt`;
+  - docs: B2 report §17, PROJECT-STATE, professional-gameplay, capability-adoption (1b, 1c),
+    upstream-adoption §2.5, AGENTS-GAMES, playtest.md, GUIDE-fa (one line), QUESTIONS-FOR-OWNER (cleaned up),
+    REPORT-FOR-CODEX-M2B §17.
+- **Tests:** navigation-unit 32/32, amounts 10/10, navigation 40/40. The full local run, the gap probe and CI are in
+  REPORT-FOR-CODEX-M2B §17 and the PR body.
+- **Found along the way (fixed):** with the first version of the fix, 20–30 crowd-pressed agents were stuck against
+  walls, because the 4 px grid cannot tell touching from overlapping. Grids over the limit only shrank after 1 200
+  steps.
+- **Left:**
+  - review and merge decision;
+  - performance debt (backlog 1b);
+  - no phone measurements;
+  - Narrow Ways not yet played by the owner.
 
 ### 2026-12-06 — Claude Code — Milestone 2, increment B2 (clearance-aware navigation)
 - **Asked:** the B2 brief. A general, size-aware 2D navigation; scenarios A–K; performance targets; authoring; a

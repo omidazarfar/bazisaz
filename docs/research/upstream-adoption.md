@@ -146,6 +146,20 @@ cited from their published algorithms (zlib).
 Rejected in B2: per-agent A* (shared fields suffice), polygon navmesh (box walls; complexity), RVO/ORCA (brief; `space`
 suffices), the plan's distance transform (replaced by the exact per-axis box test).
 
+### 2.5 B2 hardening (final review, 2026-12-06): patterns newly adopted
+
+Uses the existing study; the eight-project investigation was not repeated. The upstream files were not re-inspected
+in this pass: the patterns below are cited from the projects' public APIs at the revisions pinned in §0, and nothing
+was copied. Recast/Detour stay a supplementary reference (zlib), not one of the eight.
+
+| Pattern | Upstream (API) | Licence | Problem in B2 | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| A corridor is re-validated from where the agent now is | Detour `dtPathCorridor` (`isValid`, `fixPathStart`, `movePosition`) | zlib (supplementary) | A cached aim was reused after a crowd push or knockback without checking the new start (1 unsafe aim of 10 788; 400 in a corner) | The cached aim is reused only if the straight line from the current position is still safe (size-class line test, else the box sweep); no visible route cell → `LOST` → urgent replan | navigation-unit `cached`, `corner`, `crowd` |
+| Swept box test | Box2D `4f5245d` shape cast (`b2ShapeCast`); idea also in backlog 4 | MIT | Recovery moved to the nearest walkable cell in a straight line that could cross a thin wall | `sweepClear` (4 px grid, conservative), confirmed against the wall boxes where the grid is unsure (`sweepSafe`, ≤ 400 walls); breadth-first way out over points whose steps are swept | `thin`, `corner`, `boxed` |
+| Nearest navigable point, but never through a wall | Godot `5ba7e0a` `NavigationServer2D.map_get_closest_point` | MIT | Godot projects to the closest point; that point can be behind a thin wall | Closest reachable, not closest: way-out search, then nearest cell with a swept straight move; none → stays, "no safe way out" | `thin`, `boxed`, `overlap` |
+| The system owns resources; users hold ids | Bevy `f346067` `Assets<T>` with handles; resources owned by the world | MIT / Apache-2.0 | Agents and fields held NavClass/NavGrid objects after eviction (11 KB per agent class, old grids kept alive) | Agents keep class key and grid version only; fields die with their class; one grid object per group; `read().memory` sums what is reachable | ownership probe before/after; navigation-unit `long` (heap after GC) |
+| Bounded counts, reported | Defold resource and factory limits (ideas only, licence §4a) | Defold License | Grids grew one per wall group, without limit | Soft limit `MAX_GRIDS` 8: grids in use kept (reported `gridsOver`), back to 8 once unused, idle grids dropped | navigation-unit `groups` |
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·

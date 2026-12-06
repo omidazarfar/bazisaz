@@ -291,7 +291,7 @@ if (want('caches')) {
     },
   });
   const r = res.sys.read();
-  check('20 sizes × 24 goals: fields and classes stay within their limits', maxFields <= nav.MAX_FIELDS && maxClasses <= nav.MAX_CLASSES + 1, `fields ≤ ${maxFields}, classes ≤ ${maxClasses}`);
+  check('20 sizes × 24 goals: fields and classes stay within their limits', maxFields <= nav.MAX_FIELDS && maxClasses <= nav.MAX_CLASSES, `fields ≤ ${maxFields}, classes ≤ ${maxClasses}`);
   if (process.env.DEBUG) for (const a of agents) if (!res.arrived.has(a)) console.log('stuck', a.x.toFixed(1), a.y.toFixed(1), a.hw, fmt(res.sys.agentOf(a)));
   check('cache eviction while active: everyone still arrives, safely', res.arrived.size === agents.length && res.unsafe === 0 && res.worst <= 1, `${res.arrived.size}/${agents.length}, unsafe ${res.unsafe}, worst ${res.worst.toFixed(1)}`);
   check('memory reading has its parts and a total', r.memory && typeof r.memory.totalKB === 'number' && r.memory.totalKB === r.memoryKB, fmt(r.memory));

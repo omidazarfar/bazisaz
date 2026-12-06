@@ -112,6 +112,28 @@ yet reproduced.
 
 (newest first)
 
+### B2 — final review and navigation hardening (2026-12-06)
+
+Still PR #6, not merged. The review of `a95030e` was checked item by item; 11 of 12 concerns were confirmed and
+fixed, and the 12th (per-step budgets described as per-frame) was a wording issue, now corrected. Details are in
+[`b2-navigation-report.md`](b2-navigation-report.md) §17.
+
+- **Ownership:** agents keep keys, not class or grid objects. Fields die with their class, and no old grid is kept.
+  The grid count has a soft limit of 8, with the excess reported. Routes are capped at 512 cells. `read().memory`
+  breaks memory down by part, with nothing counted twice.
+- **Cached aims:** re-checked from the current position (0 unsafe of about 70 000, against 1, 17 and 400 before).
+- **Recovery:** out of tight spots by swept-box ways only. It stays with `no safe way out` rather than cross a wall.
+- **Budgets:** `whyNot` and connectivity are inside the class budget. Budgets are stated per step, not per frame.
+- **Wall signature:** an exact compare.
+- **Amounts:** checked in every check, in an isolated commit with its own tests.
+- **Tests:** `navigation-unit.smoke` (32) and `amounts.smoke` (10) are new; `navigation.smoke` still passes 40/40.
+- **Performance:**
+  - still 100 agents: 0.48–0.49 ms/frame (was 0.32–0.36; target 0.5);
+  - moving 100: unchanged at 0.55–0.61;
+  - 300 agents and the cold first second cost more;
+  - door worst frame down from 16 to 7.5 ms.
+- **Debt:** listed in backlog 1b. No new build was made.
+
 ### B2 — clearance-aware navigation (2026-12-06)
 
 B merged (PR #5, 011f6b7) with owner approval. B2 built on branch `claude/friendly-rubin-qnwfip`, as a draft PR, not
