@@ -747,7 +747,8 @@ export class NavSystem {
     // last stretch every step.)
     if (
       agent.aimPoint && agent.planKey === planKey && this.step - agent.aimStep < AIM_EVERY && agent.status !== 'waiting' &&
-      Math.abs(q.goal.x - agent.aimGoal.x) < 4 && Math.abs(q.goal.y - agent.aimGoal.y) < 4
+      // A moving target changes the aim only where the aim is the target itself or the route's last stretch.
+      ((Math.abs(q.goal.x - agent.aimGoal.x) < 4 && Math.abs(q.goal.y - agent.aimGoal.y) < 4) || (!agent.aimIsGoal && agent.along + LOOKAHEAD < agent.path.length))
     ) return agent.aimPoint;
     let here = grid.cellOf(q.x, q.y);
     const inside = q.x >= 0 && q.y >= 0 && q.x < this.world.width && q.y < this.world.height;
