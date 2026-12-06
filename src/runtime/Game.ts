@@ -3763,6 +3763,17 @@ export class Game {
     if (this.prompt.parent === this.world && this.world.children[this.world.children.length - 1] !== this.prompt) this.world.addChild(this.prompt);
   }
 
+  /** How many view pixels one CSS pixel of the page is (the canvas is scaled to fit): a finger-sized button is 44 CSS
+   *  px whatever the screen (C final 2). 1 when the canvas is not on a page yet. */
+  viewPerCssPixel(): number {
+    try {
+      const w = this.app?.canvas?.getBoundingClientRect?.().width;
+      return w ? this.view.width / w : 1;
+    } catch {
+      return 1;
+    }
+  }
+
   /** Motion kept small: the game asks for it, or the device's own setting does. */
   reducedMotion(): boolean {
     if (this.project.meta.reducedMotion) return true;

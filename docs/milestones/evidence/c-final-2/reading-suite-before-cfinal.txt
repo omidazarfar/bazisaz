@@ -1,0 +1,38 @@
+FAIL 1: a slow reader (30 s): the chasing drone does not move and the game clock stands still — {"before":{"x":321.3722852454123,"y":569.9865475159692},"after":{"x":327.98212584414154,"y":907.0884180512179},"time":[0.5000000000000007,30.49999999999891]}
+FAIL 2: physics stands still: a falling rock stays where it was — {"before":{"x":100,"y":138.125},"after":{"x":100,"y":139675.625}}
+FAIL 3: a flying shot stays where it was — {"before":{"x":164.99999999999994,"y":400},"after":{"x":614.9999999999819,"y":400}}
+FAIL 4: an "every 1 s" timer does not tick while read — {"before":0,"after":30}
+FAIL 5: a sequence's wait and a rule's wait do not run out while read — {"hits":1,"ticks":30,"taps":0,"waited":1,"seqdone":1,"done":0,"ready":0,"zapped":0,"fight":0,"spawned":0,"pauses":0,"other":0}
+FAIL 6: no damage while read (30 s next to a chaser) — {"hits":1,"ticks":30,"taps":0,"waited":1,"seqdone":1,"done":0,"ready":0,"zapped":0,"fight":0,"spawned":0,"pauses":0,"other":0}
+FAIL 7: the card keeps its own clock (entrance done) and the readout names the freeze and its owner — {"card":{"alpha":1,"scale":1}}
+PASS 4: … and after Continue no burst: at most one tick in the first half second
+FAIL 5: … nor do the waits finish at once (they had 2 s, about 1.5 s are left) — {"hits":1,"ticks":30,"taps":0,"waited":1,"seqdone":1,"done":0,"ready":0,"zapped":0,"fight":0,"spawned":0,"pauses":0,"other":0}
+FAIL 8: Continue on a step with nothing to do completes it; the tap does not reach the game (no "tap" rule) — {"t":"read","taps":0}
+FAIL 9: a tap on the target while reading neither zaps it nor completes the step (it only ends the reading) — {"zapped":0}
+FAIL 9: … the practice starts: the world runs, the card stays, no Continue button now, Skip still there — null
+FAIL 10: the step's timeout (3 s) counts from the practice, after 10 s of reading: still there after 2 s, over after 3.5 s — {"ended":{"tutorials":[{"id":"learn","how":"completed","at":10.008333333333406,"step":3,"reason":"all its steps were done"}],"sequences":[{"id":"clock","how":"finished","at":1.9999999999999953,"step":2,"reason":"all its steps were done"}]}}
+FAIL 10: in practice, doing what it asks completes the step (and its done ran) — {"zapped":1,"t":"read"}
+PASS 11: a double tap does not pass the next card unread (taps in its first 0.6 s are ignored)
+PASS 11: a tap anywhere, once the card has been up a moment, goes on (Continue is not the only way)
+FAIL 12: a held arrow does not move the hero while reading; Enter goes on — {"hero":[320,620],"step":"r0"}
+FAIL 13: the game's own pause button still works while reading; the card is hidden while paused, the lesson waits — {"paused":false,"pauses":0,"t":null}
+PASS 14: Skip in the card ends the lesson as skipped, runs its finish, and lets the world go
+PASS 15: Skip works in practice too (it stays in the card), and nothing is left frozen
+FAIL 16: replaying a lesson while it is read leaves one owner of the freeze, not one per replay — {}
+PASS 17: a scene change while reading lets the freeze go; the new scene runs
+FAIL 18: restarting the scene while reading: the lesson (start "always") reads again, with one owner — {}
+PASS 19: a practice that times out ends as its ifTimeout says, and nothing stays frozen
+FAIL 20: an error while reading stops the lesson and lets the world go (no game stuck frozen) — {"t":{"id":"learn","status":"waiting","step":1,"steps":1,"stepId":"read","text":"Drones chase you. Keep moving!","waitingFor":"tap to continue","waited":0.692,"timeoutIn":null,"completedSteps":[],"target":"none","blocks":[],"skippable":true,"completion":"a tap anywhere","skipButton":{"x":609.3641967773438,"y":2,"width":108.63580322265625,"height":64},"overlayVisible":true,"placement":{"mode":"panel","side":null,"reason":"no target","box":{"x":121,"y":141,"width":478,"height":94},"target":null,"distance":null,"covers":[],"fallback":null,"candidates":[]},"entrance":0.7,"style":"lesson","startedBy":"start \"always\": the scene started","card":{"alpha":1,"scale":1},"why":null,"lastStep":null,"playing":null,"note":null,"replay":false},"ended":[]}
+PASS 21: 25 rounds of Continue and Skip: one freeze owner at most, overlay drawings made = destroyed (+1 showing), no queue left
+FAIL 22: a queued lesson whose condition no longer holds at its turn is not shown (stale), and says why — {"queued":[{"id":"door","replay":false,"why":"the action tutorial (start)"}],"t":"first"}
+FAIL 23: two lessons at once: one reads at a time, each with its own freeze owner in turn — {}
+FAIL 24: a hazard that starts in the lesson's finish comes only after the player read it — {"reading":0,"after":0}
+PASS 25: a hint never stops the game (no freeze, the clock runs, no buttons)
+FAIL 26: portrait 360×640: Continue and Skip are in the card, on the screen, apart, and at least 44 CSS px high — {"card":{"x":176,"y":675,"width":355,"height":85},"skip":{"x":609.3641967773438,"y":2,"width":108.63580322265625,"height":64},"cssSkip":{"w":null,"h":null},"viewPerCss":null}
+FAIL 27: landscape 640×360: Continue and Skip are in the card, on the screen, apart, and at least 44 CSS px high — {"card":{"x":176,"y":675,"width":355,"height":85},"skip":{"x":609.3641967773438,"y":2,"width":108.63580322265625,"height":64},"cssSkip":{"w":null,"h":null},"viewPerCss":null}
+FAIL 28: small portrait 320×568: Continue and Skip are in the card, on the screen, apart, and at least 44 CSS px high — {"card":{"x":176,"y":675,"width":355,"height":85},"skip":{"x":609.3641967773438,"y":2,"width":108.63580322265625,"height":64},"cssSkip":{"w":null,"h":null},"viewPerCss":null}
+FAIL 29: in practice the card stays where it was (no new entrance, no jump), without Continue, with Skip — {"reading":{"x":176,"y":675,"width":355,"height":85},"practice":{"x":176,"y":682,"width":355,"height":85},"c":{"skip":{"x":609.3641967773438,"y":2,"width":108.63580322265625,"height":64}}}
+FAIL 30: the readout tells it all: phase, reading, waiting for Continue, how long, the freeze, the frozen seconds — {"t":{"id":"learn","status":"waiting","step":1,"steps":1,"stepId":"read","text":"Drones chase you. Keep moving!","waitingFor":"tap to continue","waited":1.992,"timeoutIn":null,"completedSteps":[],"target":"none","blocks":[],"skippable":true,"completion":"a tap anywhere","skipButton":{"x":609.3641967773438,"y":2,"width":108.63580322265625,"height":64},"overlayVisible":true,"placement":{"mode":"panel","side":null,"reason":"no target","box":{"x":121,"y":141,"width":478,"height":94},"target":null,"distance":null,"covers":[],"fallback":null,"candidates":[]},"entrance":2,"style":"lesson","startedBy":"start \"always\": the scene started","card":{"alpha":1,"scale":1},"why":null,"lastStep":null,"playing":null,"note":null,"replay":false}}
+PASS 31: "reading": "none" keeps the earlier behaviour: the game runs, no Continue, Skip in the corner, "tap to continue"
+FAIL 32: a step's "reading" wins over the tutorial's (none in a pause lesson, pause in a none lesson) — {"a":["read",null],"b":["r2",null,null]}
+onboarding-reading.smoke: 10 passed, 27 failed

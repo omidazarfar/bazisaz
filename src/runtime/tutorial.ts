@@ -33,6 +33,8 @@ export interface TutorialHost extends SequenceHost {
   savedKey(name: string): string;
   font(): string[];
   reducedMotion(): boolean;
+  /** View pixels per CSS pixel: buttons are at least 44 CSS px, a finger's size, on any screen. */
+  viewPerCssPixel(): number;
   /** Objects the player presses on screen (control buttons): the panel keeps clear of them. */
   controlBoxes(): Box[];
   /** What is fixed to the screen (score, lives, the objective line): the words keep clear of it. */
@@ -521,11 +523,19 @@ export class TutorialRunner {
     this.stats.overlayBuilt++;
     const { width: W, height: H } = this.host.view;
     const hintStyle = a.tutorial.style === 'hint';
-    const size = Math.round(Math.max(20, Math.min(W, H) * (hintStyle ? 0.034 : 0.042)));
+    // C final 2: a step that stops the game carries its own buttons in the card — Continue while it is read, Skip while
+    // the tutorial may be skipped — where the player is already looking (the owner did not see Skip in its corner).
+    const buttons = this.pauses(a.tutorial, step);
+    const reading = buttons && a.phase === 'reading';
+    const canSkip = (a.tutorial.skip ?? true) && !hintStyle;
+    // ...and words a player can read on a small screen: at least 16 CSS px (a portrait game shown on a landscape
+    // phone is drawn small, so its view pixels are not the page's).
+    const css = buttons ? this.host.viewPerCssPixel() : 0;
+    const size = Math.round(Math.max(20, Math.min(W, H) * (hintStyle ? 0.034 : 0.042), 16 * css));
     const font = this.host.font();
     // Next to a target the card is narrower, so it fits beside it; across the screen without one.
     const near = Boolean(step.target) && (step.placement ?? 'auto') !== 'panel';
-    const wrap = Math.round(near ? Math.min(W * 0.66, Math.max(260, W * 0.5)) : W * 0.78);
+    const wrap = Math.round(near ? Math.min(W * (buttons ? 0.8 : 0.66), Math.max(260, W * 0.5)) : W * 0.78);
     this.ring = new Graphics();
     this.hand = new Graphics();
     this.leader = new Graphics();
@@ -533,19 +543,14 @@ export class TutorialRunner {
     this.panel = new Graphics();
     this.words = new Text({ text: step.text.slice(0, TUTORIAL_LIMITS.text), style: { fontFamily: font, fontSize: size, fill: '#ffffff', fontWeight: 'bold', wordWrap: true, wordWrapWidth: wrap, align: 'center', padding: 6 } });
     this.words.anchor.set(0.5, 0);
-    this.why = new Text({ text: (step.why ?? '').slice(0, TUTORIAL_LIMITS.why), style: { fontFamily: font, fontSize: Math.round(size * 0.66), fill: '#b8c4ff', wordWrap: true, wordWrapWidth: wrap, align: 'center', padding: 4 } });
+    this.why = new Text({ text: (step.why ?? '').slice(0, TUTORIAL_LIMITS.why), style: { fontFamily: font, fontSize: Math.round(Math.max(size * 0.66, 13 * css)), fill: '#b8c4ff', wordWrap: true, wordWrapWidth: wrap, align: 'center', padding: 4 } });
     this.why.anchor.set(0.5, 0);
-    // C final 2: a step that stops the game carries its own buttons in the card — Continue while it is read, Skip while
-    // the tutorial may be skipped — where the player is already looking (the owner did not see Skip in its corner).
-    const buttons = this.pauses(a.tutorial, step);
-    const reading = buttons && a.phase === 'reading';
-    const canSkip = (a.tutorial.skip ?? true) && !hintStyle;
     this.hint = new Text({ text: this.readStep(step) && !hintStyle && !buttons ? 'Tap to continue' : '', style: { fontFamily: font, fontSize: Math.round(size * 0.62), fill: '#ffd23f', padding: 4 } });
     this.hint.anchor.set(0.5, 0);
     this.card.addChild(this.panel, this.words, this.why, this.hint);
     this.view.addChild(this.ring, this.hand, this.leader, this.card);
-    const contText = reading ? new Text({ text: 'Continue  ›', style: { fontFamily: font, fontSize: Math.round(size * 0.72), fill: '#0d1330', fontWeight: 'bold', padding: 4 } }) : null;
-    const skipInCard = buttons && canSkip ? new Text({ text: 'Skip', style: { fontFamily: font, fontSize: Math.round(size * (reading ? 0.66 : 0.6)), fill: '#ffffff', fontWeight: 'bold', padding: 4 } }) : null;
+    const contText = reading ? new Text({ text: 'Continue  ›', style: { fontFamily: font, fontSize: Math.round(Math.max(size * 0.72, 15 * css)), fill: '#0d1330', fontWeight: 'bold', padding: 4 } }) : null;
+    const skipInCard = buttons && canSkip ? new Text({ text: 'Skip', style: { fontFamily: font, fontSize: Math.round(Math.max(size * (reading ? 0.66 : 0.6), 14 * css)), fill: '#ffffff', fontWeight: 'bold', padding: 4 } }) : null;
     if (!buttons && canSkip) {
       this.skipBg = new Graphics();
       this.skipText = new Text({ text: 'Skip  ›', style: { fontFamily: font, fontSize: Math.round(size * 0.7), fill: '#ffffff', fontWeight: 'bold', padding: 4 } });
@@ -554,9 +559,10 @@ export class TutorialRunner {
     // The card's size and look are fixed for the step: drawn once, moved and scaled per frame.
     const dots = a.tutorial.steps.length > 1 && !hintStyle ? 18 : 0;
     // The buttons' row: big enough for a finger (≥ 44 px high), Continue the brighter one.
-    const bh = Math.max(44, Math.round(size * 1.6));
-    const contW = contText ? contText.width + 40 : 0;
-    const skipW = skipInCard ? skipInCard.width + 36 : 0;
+    const finger = 44 * this.host.viewPerCssPixel();
+    const bh = Math.round(Math.max(finger, size * 1.6));
+    const contW = contText ? Math.max(finger * 1.6, contText.width + 40) : 0;
+    const skipW = skipInCard ? Math.max(finger * 1.4, skipInCard.width + 36) : 0;
     const rowW = contW + skipW + (contW && skipW ? 16 : 0);
     const textW = Math.max(this.words.width, this.why.text ? this.why.width : 0, this.hint.text ? this.hint.width : 0, rowW);
     const panelW = Math.min(W * (near ? 0.9 : 0.88), textW + 48);
