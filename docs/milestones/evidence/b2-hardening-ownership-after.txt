@@ -1,0 +1,8 @@
+Ownership check on the hardened engine (B2 hardening), scratch script driving src/runtime/navigation.ts in Node; retained objects found by walking everything reachable from the NavSystem:
+1. NavClass objects reachable: 12 | all in a grid cache: true | the agent's evicted class still reachable: false
+2. fields holding a class not in its grid cache: 0 of 12
+3. NavGrid objects reachable after a wall change: 1 | old grid reachable: false | old classes reachable: false
+4. routes in the memory reading: routesKB 9 | totalKB 1051 = 1051 (sum of parts, ±rounding)
+5. grids kept after 21 groups used one step each: 21 (MAX_GRIDS 8; groups used in the last 30 steps are kept)
+   after 30 quiet steps and 3 more groups: 8 grids (over the limit: 0)
+   after 1200 idle steps: 0 grids, 0 NavGrid objects reachable, 0 agents kept

@@ -321,10 +321,15 @@ if (want('groups')) {
   // Once those groups are no longer navigated against, their grids go (idle, then over the limit).
   const sys2 = res.sys;
   let after = null;
+  let quiet = null;
   if (sys2) {
-    for (let s = 0; s < nav.GRID_IDLE_STEPS + 60; s++) sys2.beginStep(s / 60 + 100);
+    for (let s = 0; s < nav.GRID_IDLE_STEPS + 60; s++) {
+      sys2.beginStep(s / 60 + 100);
+      if (s === nav.GRID_BUSY_STEPS + 2) quiet = sys2.read().grids;
+    }
     after = sys2.read().grids;
   }
+  if (quiet !== null) check('10 wall groups: back within the limit once no longer in use', quiet <= nav.MAX_GRIDS, `${quiet} grids ${nav.GRID_BUSY_STEPS + 2} steps later`);
   // A soft limit: grids in use are kept (dropping one would rebuild it the next step); never more than the groups in use.
   check('10 wall groups: one grid per group in use, no more, and the excess is reported', maxGrids <= 10 && over === maxGrids - nav.MAX_GRIDS, `max ${maxGrids} (limit ${nav.MAX_GRIDS}, over ${over})`);
   if (after !== null) check('10 wall groups: idle grids are dropped afterwards', after === 0, `${after} grids left`);

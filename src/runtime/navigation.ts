@@ -761,6 +761,15 @@ export class NavSystem {
         }
       }
     }
+    if (this.grids.size > MAX_GRIDS) {
+      // Over the limit (groups were all in use at once): back down to it as soon as they are no longer in use.
+      const quiet = [...this.grids].filter(([, e]) => this.step - e.used > GRID_BUSY_STEPS).sort((x, y) => x[1].used - y[1].used);
+      for (const [t, e] of quiet) {
+        if (this.grids.size <= MAX_GRIDS) break;
+        this.grids.delete(t);
+        this.dropFields((f) => f.klass.grid === e.grid);
+      }
+    }
   }
 
   /** Cumulative work (grid rebuilds, fields, size classes, connected parts). */
