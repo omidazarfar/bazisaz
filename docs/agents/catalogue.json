@@ -918,6 +918,22 @@
      "about": "Input held back for the whole tutorial (each step may hold back more)."
     },
     {
+     "name": "reading",
+     "type": "'pause' | 'none'",
+     "required": false,
+     "about": "Whether the game stops while the player reads (C final 2): \"pause\" (the default for a lesson) or \"none\" (the game keeps running; the only choice for a hint). A step's own `reading` wins. See `TutorialStep.reading`.",
+     "values": [
+      "pause",
+      "none"
+     ]
+    },
+    {
+     "name": "condition",
+     "type": "Condition",
+     "required": false,
+     "about": "Shown only if this still holds when its turn comes (it may wait behind another lesson): a lesson about the open door is dropped if the door closed again, one about PULSE if the player already used it. Checked when it would start."
+    },
+    {
      "name": "finish",
      "type": "Action[]",
      "required": false,
@@ -1049,6 +1065,16 @@
      "values": [
       "wait",
       "next"
+     ]
+    },
+    {
+     "name": "reading",
+     "type": "'pause' | 'none'",
+     "required": false,
+     "about": "Whether the game stops while the player reads this step (C final 2). \"pause\" (the default for a lesson; the tutorial's `reading` sets it for all its steps): the game world stands still — nothing moves, no clock runs, no damage — while the words show, with a Continue button (a tap anywhere, Enter or Space also go on). A step to read (no `when`, no `condition`) is then done; a step that asks the player to do something goes on to practice: the game runs again and the step waits for it as usual. \"none\": the game keeps running while the words show (a hint always does). Never a way to win: the player still has to do what the step asks once the game runs.",
+     "values": [
+      "pause",
+      "none"
      ]
     }
    ]

@@ -11,6 +11,12 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, openPage, root } from './lib.mjs';
+
+/** C final 2: these checks were written for tutorials that keep the game running while a card is read. Lessons now
+ *  stand still by default (`"reading": "pause"`), so every tutorial here that does not say otherwise is given
+ *  `"reading": "none"`: the same behaviour these assertions were written for. The reading phase has its own suite
+ *  (onboarding-reading.smoke.mjs). */
+const legacyReading = (p) => { for (const s of p?.scenes ?? []) for (const t of s.tutorials ?? []) if (t.style !== 'hint' && t.reading === undefined) t.reading = 'none'; return p; };
 import { box, project as encounterProject } from './benchmarks/encounter-fixtures.mjs';
 
 const url = pathToFileURL(resolve(root, 'dist/index.html')).href;
@@ -49,7 +55,7 @@ const overlap = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.
 const browser = await launch();
 async function play(p, { viewport = { width: 360, height: 640 } } = {}) {
   const ctx = await browser.createBrowserContext();
-  const { page, errors } = await openPage(ctx, url, { project: p, manual: true, freshStorage: true, viewport });
+  const { page, errors } = await openPage(ctx, url, { project: legacyReading(p), manual: true, freshStorage: true, viewport });
   await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 120000 });
   const loadError = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
   if (loadError) throw new Error(loadError);

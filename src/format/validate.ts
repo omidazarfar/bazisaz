@@ -521,6 +521,10 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (t.style === 'hint' && (t.block?.length || t.steps.some((st) => st?.block?.length))) fix(`${at} is a hint but holds input back ("block"): a hint only suggests, the player stays free. Fix: remove "block", or make it a lesson ("style": "lesson").`);
       checkBlock(t.block, at);
       checkPart(`${at}, finish`, t.finish, undefined, undefined);
+      // C final 2: reading with the game held still; a hint never stops the game.
+      if (t.reading !== undefined && t.reading !== 'pause' && t.reading !== 'none') fix(`${at} has "reading": ${JSON.stringify(t.reading)}. Fix: "pause" (the default for a lesson: the game stands still while the player reads, until Continue) or "none" (the game keeps running).`);
+      if (t.style === 'hint' && (t.reading === 'pause' || t.steps.some((st) => st?.reading === 'pause'))) fix(`${at} is a hint but stops the game ("reading": "pause"): a hint must never interrupt play. Fix: remove "reading", or make it a lesson ("style": "lesson").`);
+      if (t.condition !== undefined) checkPart(`${at}, condition`, undefined, undefined, t.condition);
       const stepIds = new Set<string>();
       t.steps.forEach((step, i) => {
         const part = `${at}, step ${i + 1}${step && typeof step.id === 'string' ? ` ("${step.id}")` : ''}`;
@@ -532,6 +536,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
         if (step.text.length > TUTORIAL_LIMITS.text) fix(`${part} has ${step.text.length} letters of text; at most ${TUTORIAL_LIMITS.text} fit on a phone. Fix: say it shorter, or split the step.`);
         if (step.why !== undefined && (typeof step.why !== 'string' || step.why.length > TUTORIAL_LIMITS.why)) fix(`${part} has "why" ${typeof step.why !== 'string' ? 'that is not words' : `of ${step.why.length} letters; at most ${TUTORIAL_LIMITS.why}`}. Fix: a few words on what it is for, e.g. "why": "Sparks open the door".`);
         if (step.placement !== undefined && !['auto', 'above', 'below', 'left', 'right', 'panel'].includes(step.placement)) fix(`${part} has "placement": ${JSON.stringify(step.placement)}. Fix: "auto" (the default: next to the target), "above", "below", "left", "right" or "panel".`);
+        if (step.reading !== undefined && step.reading !== 'pause' && step.reading !== 'none') fix(`${part} has "reading": ${JSON.stringify(step.reading)}. Fix: "pause" (the game stands still while it is read, until Continue) or "none" (the game keeps running).`);
         if (t.style === 'hint' && step.when === undefined && step.condition === undefined && step.wait === undefined) fix(`${part} is a step of a hint with nothing that ends it: a hint never takes a tap. Fix: add "when", "condition" or "wait".`);
         if (step.gesture !== undefined && !(GESTURES as readonly string[]).includes(step.gesture)) fix(`${part} has "gesture": ${JSON.stringify(step.gesture)}.${namesHint('The gestures', String(step.gesture), [...GESTURES])} Fix: use one of these.`);
         if (step.ifTimeout !== undefined && step.ifTimeout !== 'next' && step.ifTimeout !== 'skip') fix(`${part} has "ifTimeout": ${JSON.stringify(step.ifTimeout)}. Fix: "next" or "skip".`);

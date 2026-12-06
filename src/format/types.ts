@@ -407,6 +407,15 @@ export interface TutorialStep {
   ifTimeout?: 'next' | 'skip';
   /** When the target is gone (destroyed, never made): keep waiting without the ring (the default), or go on. */
   ifGone?: 'wait' | 'next';
+  /**
+   * Whether the game stops while the player reads this step (C final 2). "pause" (the default for a lesson; the
+   * tutorial's `reading` sets it for all its steps): the game world stands still — nothing moves, no clock runs, no
+   * damage — while the words show, with a Continue button (a tap anywhere, Enter or Space also go on). A step to read
+   * (no `when`, no `condition`) is then done; a step that asks the player to do something goes on to practice: the game
+   * runs again and the step waits for it as usual. "none": the game keeps running while the words show (a hint always
+   * does). Never a way to win: the player still has to do what the step asks once the game runs.
+   */
+  reading?: 'pause' | 'none';
 }
 
 /** A tutorial (milestone 2, C2). See `Scene.tutorials`. */
@@ -431,6 +440,16 @@ export interface Tutorial {
   style?: 'lesson' | 'hint';
   /** Input held back for the whole tutorial (each step may hold back more). */
   block?: InputKind[];
+  /**
+   * Whether the game stops while the player reads (C final 2): "pause" (the default for a lesson) or "none" (the game
+   * keeps running; the only choice for a hint). A step's own `reading` wins. See `TutorialStep.reading`.
+   */
+  reading?: 'pause' | 'none';
+  /**
+   * Shown only if this still holds when its turn comes (it may wait behind another lesson): a lesson about the open door
+   * is dropped if the door closed again, one about PULSE if the player already used it. Checked when it would start.
+   */
+  condition?: Condition;
   /**
    * Actions when it ends, finished or skipped: give what the steps would have given (open the door, set "ready"),
    * so skipping never leaves the game stuck.

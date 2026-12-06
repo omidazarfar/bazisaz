@@ -1,4 +1,7 @@
 // Usage: npm run build && node docs/milestones/demos/verify-spark-courier.mjs <project.json | exported index.html> [--out file.json] [--shots dir]
+//        [--read <seconds>]   a slow reader (C final 2, §4): at each new lesson step, no input at all for that long, then
+//                             go on; records lives, the nearest drone, the game clock and the step's state meanwhile.
+//                             With a project file the real 3 lives are kept in this mode (a loss ends the run).
 // Plays Spark Courier in the real player on a manual clock with a simple bot: the title, the tutorial (B) or the hint
 // (A), every spark, the door's sequence, and the boss's entrance and fight. Lives are raised (project only) so a slow
 // bot cannot lose. Reports what the onboarding observation (C6) said at each tutorial step, how each sequence and the
@@ -11,9 +14,10 @@ const args = process.argv.slice(2);
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
 const exported = args[0].endsWith('.html');
 let p = null;
+const readFor = args.includes('--read') ? Number(args[args.indexOf('--read') + 1]) : 0;
 if (!exported) {
   p = JSON.parse(readFileSync(args[0], 'utf8'));
-  p.variables.find((v) => v.name === 'lives').initial = 99;
+  if (!readFor) p.variables.find((v) => v.name === 'lives').initial = 99;
 }
 const url = exported ? pathToFileURL(resolve(args[0])).href : pathToFileURL(resolve(root, 'dist/index.html')).href;
 const browser = await launch();
@@ -68,6 +72,27 @@ for (let k = 0; k < 4000; k++) {
     const t2 = (await page.evaluate(() => window.__game.readOnboarding()?.tutorial)) ?? t;
     const pl = t2.placement;
     report.tutorialSteps.push({ tutorial: t.id, stepId: t.stepId, scene: o.scene, startedBy: t2.startedBy ?? null, at: +(frame / 60).toFixed(2), text: t.text, why: t2.why ?? null, style: t2.style ?? null, waitingFor: t.waitingFor, completion: t.completion, target: t.target, blocks: t.blocks, skippable: t.skippable, placement: pl ? { mode: pl.mode, side: pl.side, distance: pl.distance, covers: pl.covers, fallback: pl.fallback } : null, overlayObjects: ob.counts.overlayObjects });
+    if (readFor > 0 && t2.style !== 'hint') {
+      // The slow reader: nothing pressed, nothing tapped, for `readFor` seconds; one look a second.
+      await steer(new Set());
+      const r = { tutorial: t.id, stepId: t.stepId, scene: o.scene, readFor, livesBefore: o.variables.lives, samples: [] };
+      const gameT0 = await page.evaluate(() => window.__game.time);
+      for (let s = 0; s < readFor; s++) {
+        await run(60);
+        const q = await look();
+        const pl = q.entities.find((e) => e.id === 'player');
+        const ds = q.entities.filter((e) => e.tags.includes('drone'));
+        const near = pl && ds.length ? Math.round(Math.min(...ds.map((d) => Math.hypot(centre(d).x - centre(pl).x, centre(d).y - centre(pl).y)))) : null;
+        const tq = q.onboarding?.tutorial;
+        r.samples.push({ s: s + 1, scene: q.scene, lives: q.variables.lives, drones: ds.length, nearestDrone: near, step: tq?.stepId ?? null, phase: tq?.phase ?? null, frozen: q.onboarding?.frozen ?? null, blocks: tq?.blocks ?? [], skip: tq?.skipButton ?? null, cont: tq?.continueButton ?? null });
+        if (q.scene !== o.scene || (tq?.stepId !== t.stepId)) break;
+      }
+      r.gameSecondsPassed = +((await page.evaluate(() => window.__game.time)) - gameT0).toFixed(2);
+      r.livesAfter = r.samples.at(-1)?.lives;
+      r.lostWhileReading = r.samples.some((x) => x.lives < r.livesBefore) || r.samples.some((x) => x.scene !== o.scene);
+      (report.reading ??= []).push(r);
+      if (r.samples.at(-1)?.scene !== o.scene && r.samples.at(-1)?.scene === 'start') { report.lostDuringTutorial = r; break; }
+    }
     if (shots) {
       // After the card's entrance (0.28 s) so the picture shows it as a player reads it. Only with --shots: the bot does
       // not act during these frames, so a run with pictures is a few frames different from

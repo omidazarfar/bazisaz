@@ -89,6 +89,25 @@ export function qualityNotes(project: GameProject): QualityNote[] {
   if (playable.length && !finishes) {
     notes.push({ id: 'no-ending', sceneId: null, confidence: 'medium', en: 'No rule leads anywhere (another scene, a win screen): the player cannot finish or win.', fix: 'Add a goal: a rule that goes to the next scene or opens a win screen.' });
   }
+  // C final 2: a lesson must never punish a player for reading or for doing what it asks.
+  for (const scene of project.scenes) {
+    for (const t of scene.tutorials ?? []) {
+      if (t.style === 'hint') continue;
+      for (const st of t.steps ?? []) {
+        const spawned = (st.do ?? []).filter((a) => a.type === 'spawn').map((a) => scene.prefabs.find((p) => p.id === (a as { prefab: string }).prefab)).filter((p): p is GameObject => !!p);
+        const chasers = spawned.filter((p) => behavior(p, 'chase'));
+        if (chasers.length && (st.block ?? t.block ?? []).includes('move')) {
+          notes.push({ id: 'dangerous-practice', sceneId: scene.id, confidence: 'high', en: `Tutorial "${t.id}", step "${st.id}" brings in something that chases the player (${chasers.map((p) => p.id).join(', ')}) while it stops the player moving: the player can be hurt and cannot get away while practising.`, fix: 'Leave "move" out of the step\'s "block", spawn the hazard after the step (its "finish"), or keep it harmless until the lesson is over (a rule condition).' });
+        }
+        if ((st.reading ?? t.reading) === 'none' && chasers.length && st.when === undefined && st.condition === undefined) {
+          notes.push({ id: 'dangerous-reading', sceneId: scene.id, confidence: 'medium', en: `Tutorial "${t.id}", step "${st.id}" keeps the game running ("reading": "none") while a chaser is on its way: a slow reader can be hurt before reading the words.`, fix: 'Remove "reading": "none" so the game waits while the player reads.' });
+        }
+        if ((st.reading ?? t.reading ?? 'pause') === 'pause' && st.wait !== undefined && st.when === undefined && st.condition === undefined) {
+          notes.push({ id: 'reading-wait-ignored', sceneId: scene.id, confidence: 'low', en: `Tutorial "${t.id}", step "${st.id}" has "wait" but the game stands still while it is read: the player goes on with Continue, the wait does not count.`, fix: 'Remove "wait", or set "reading": "none" on the step if it should go on by itself.' });
+        }
+      }
+    }
+  }
   return notes;
 }
 

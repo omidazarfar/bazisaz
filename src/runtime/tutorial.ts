@@ -37,6 +37,9 @@ export interface TutorialHost extends SequenceHost {
   controlBoxes(): Box[];
   /** What is fixed to the screen (score, lives, the objective line): the words keep clear of it. */
   hudBoxes(): Box[];
+  /** Holds the game world still for `owner` while a lesson is read (C final 2), and lets it go. */
+  setFreeze(owner: string, reason: string): void;
+  releaseFreeze(owner: string): void;
   /** Starts a sequence owned by `owner` (a step's `play`); its run's uid, or null if it was not started for the step. */
   playSequence(id: string, context: Context, owner: string): number | null;
   /** Stops that run (by uid: never another run of the same sequence), its ifStopped cleaning up unless `quiet`. */
@@ -49,7 +52,7 @@ export type StepEnd = 'done' | 'gone' | 'timeout' | 'skip' | 'stopped';
 export type TutorialEnd = 'completed' | 'skipped' | 'stopped';
 
 /** Why the current step is not over yet, for the lab (C6). */
-export type TutorialWait = 'input' | 'event' | 'condition' | 'timer' | 'tap to continue';
+export type TutorialWait = 'input' | 'event' | 'condition' | 'timer' | 'tap to continue' | 'continue';
 
 interface Active {
   tutorial: Tutorial;
@@ -70,6 +73,13 @@ interface Active {
   lastStep: { id: string; how: StepEnd } | null;
   /** Why it started (§16): first play, always, an action (a rule saw the new mechanic), a replay. */
   startedBy: string;
+  /**
+   * C final 2: "reading" while the player reads with the world held still (until Continue), "practice" after Continue
+   * while the world runs and the step waits for what it asks; null for a step that does not stop the game.
+   */
+  phase: 'reading' | 'practice' | null;
+  /** The UI clock when reading began (the game clock does not run then). */
+  readSince: number;
 }
 
 export interface TutorialEnded {
@@ -113,6 +123,9 @@ export class TutorialRunner {
   /** The pointer from the card to its target (or to the arrow at the edge). */
   private leader: Graphics | null = null;
   private skipBox: Box | null = null;
+  /** C final 2: Skip and Continue inside the card (their places in the card, before it is moved), and on the screen. */
+  private inCard: { skip: Box | null; cont: Box | null } | null = null;
+  private continueBox: Box | null = null;
   private clock = 0;
   private tickLeft = 0;
   private tick: Text | null = null;
@@ -225,8 +238,33 @@ export class TutorialRunner {
   private begin(id: string, replay: boolean, why: string): void {
     const tutorial = this.tutorials.find((x) => x.id === id);
     if (!tutorial || !Array.isArray(tutorial.steps) || tutorial.steps.length === 0) return this.note(`tutorial "${id}" has no steps`);
-    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay, playing: null, lastStep: null, startedBy: why };
+    // A lesson that no longer applies when its turn comes (it waited behind another) is dropped, not shown late.
+    if (tutorial.condition && !this.host.holdsCondition(tutorial.condition, {})) {
+      const ended = { id, how: 'stopped' as const, at: this.host.time, step: 0, reason: 'its condition no longer held when its turn came: not shown' };
+      this.endedNow.push(ended);
+      this.history.push(ended);
+      if (this.history.length > TUTORIAL_LIMITS.history) this.history.shift();
+      return this.note(`"${id}" was not shown: its condition no longer held when its turn came`);
+    }
+    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay, playing: null, lastStep: null, startedBy: why, phase: null, readSince: 0 };
     this.stats.started++;
+  }
+
+  /** Whether this step stops the game while it is read (C final 2): a lesson by default; a hint never. */
+  private pauses(t: Tutorial, step: TutorialStep): boolean {
+    if (t.style === 'hint') return false;
+    return (step.reading ?? t.reading ?? 'pause') === 'pause';
+  }
+
+  /** For the lab: a note from the game (a freeze let go because its tutorial was gone). */
+  noteFrom(text: string): void {
+    this.note(text);
+  }
+
+  /** The tutorial threw while it was read: it stops (not remembered), so the game is never left frozen. */
+  stopForError(message: string): void {
+    this.note(`the tutorial stopped after an error: ${message.slice(0, 120)}`);
+    if (this.active) this.end('stopped', `an error: ${message.slice(0, 80)}`);
   }
 
   /** Skip: the Skip button, the action, or a step that gave up with ifTimeout "skip". `finish` still runs. */
@@ -245,6 +283,7 @@ export class TutorialRunner {
     // What the step owned goes with it (the scene ending takes the objects anyway: no clean-up actions then).
     this.release(a, `the tutorial "${a.tutorial.id}" ${how === 'skipped' ? 'was skipped' : how === 'stopped' ? 'stopped' : 'ended'}`, how === 'stopped');
     this.host.releaseGate(`tutorial:${a.tutorial.id}`);
+    this.host.releaseFreeze(`tutorial:${a.tutorial.id}`);
     if (how !== 'stopped') {
       this.remember(a.tutorial);
       // Whatever the steps would have given, so skipping never leaves the game stuck.
@@ -266,9 +305,22 @@ export class TutorialRunner {
    * Called with the moment's taps before anything else sees them (the gates come after): a tap on Skip skips; on a
    * step to read, any tap goes on. Those taps are the tutorial's and are taken out. Returns the rest.
    */
-  takeTaps<T extends { x: number; y: number }>(taps: T[], keyTap: boolean): { taps: T[]; keyTap: boolean } {
+  takeTaps<T extends { x: number; y: number }>(taps: T[], keyTap: boolean, confirm = false): { taps: T[]; keyTap: boolean } {
     const a = this.active;
     if (!a || this.host.paused || a.tutorial.style === 'hint') return { taps, keyTap };
+    if (a.entered && a.phase === 'reading') {
+      // Reading (C final 2): every tap is the tutorial's — none reaches the game, so the tap that goes on never also
+      // zaps a drone, presses the target or jumps. Skip (in the card) skips; Continue, a tap anywhere, Enter or Space go
+      // on, once the card has been up a moment (a tap the player meant for the game as the card appeared does not).
+      const inside = (b: Box | null) => (t: T) => Boolean(b && t.x >= b.x && t.x <= b.x + b.width && t.y >= b.y && t.y <= b.y + b.height);
+      const read = this.clock - a.readSince;
+      if (this.skipBox && (a.tutorial.skip ?? true) && taps.some(inside(this.skipBox)) && read > 0.25) {
+        this.skip('the player pressed Skip');
+      } else if ((taps.some(inside(this.continueBox)) && read > 0.3) || ((taps.length > 0 || confirm) && read > 0.6)) {
+        this.acknowledge(taps.some(inside(this.continueBox)) ? 'the player pressed Continue' : confirm && !taps.length ? 'the player pressed Enter/Space' : 'the player tapped to go on');
+      }
+      return { taps: [], keyTap: false };
+    }
     const skip = this.skipBox;
     if (skip && (a.tutorial.skip ?? true)) {
       const onSkip = taps.find((t) => t.x >= skip.x && t.x <= skip.x + skip.width && t.y >= skip.y && t.y <= skip.y + skip.height);
@@ -289,6 +341,35 @@ export class TutorialRunner {
   /** A step with nothing to do but read: it goes on with a tap. */
   private readStep(step: TutorialStep): boolean {
     return !step.when && !step.condition && step.wait === undefined;
+  }
+
+  /**
+   * Continue (C final 2): the world runs again. A step to read (no `when`, no `condition`) is done; a step that asks the
+   * player to do something starts listening for it now (its `timeout` counts from here) — Continue never does it.
+   */
+  private acknowledge(why: string): void {
+    const a = this.active;
+    if (!a || a.phase !== 'reading') return;
+    const step = a.tutorial.steps[a.step];
+    a.phase = 'practice';
+    this.host.releaseFreeze(`tutorial:${a.tutorial.id}`);
+    if (!step) return;
+    if (!step.when && !step.condition) return this.complete(why);
+    a.stepStarted = this.host.time;
+    const w = new Waiter(this.host, `tut:${a.tutorial.id}:${step.id}`, step.when, step.condition, this.pass);
+    if (step.timeout !== undefined) w.deadline = this.host.time + Math.max(0, this.host.amount(step.timeout, a.context));
+    a.waiter = w;
+    // The same card, now without Continue (Skip stays): no new entrance, where it was.
+    const at = this.cardAt;
+    this.build(a, step);
+    this.cardAt = at;
+    this.enterAge = 1;
+  }
+
+  /** Called each moment the world stands still (Game.updateFrozen): a reading lesson's freeze is kept only while it reads. */
+  reading(_dt: number): void {
+    const a = this.active;
+    if (a && a.phase !== 'reading') this.host.releaseFreeze(`tutorial:${a.tutorial.id}`);
   }
 
   // ── Each moment ──
@@ -329,6 +410,7 @@ export class TutorialRunner {
         continue;
       }
       if (this.readStep(step) || !w) return;
+      if (a.phase === 'reading') return;
       if (w.timedOut()) {
         a.lastNote = `step "${step.id}" timed out after ${(this.host.time - a.stepStarted).toFixed(2)} s`;
         a.lastStep = { id: step.id, how: 'timeout' };
@@ -346,10 +428,19 @@ export class TutorialRunner {
     const kinds = [...new Set([...(a.tutorial.block ?? []), ...(step.block ?? [])])];
     if (kinds.length) this.host.setGate(`tutorial:${a.tutorial.id}`, kinds, step.target ?? null);
     else this.host.releaseGate(`tutorial:${a.tutorial.id}`);
-    const w = new Waiter(this.host, `tut:${a.tutorial.id}:${step.id}`, step.when, step.condition, this.pass);
-    if (step.wait !== undefined && !step.when && !step.condition) w.wakeAt = this.host.time + Math.max(0, this.host.amount(step.wait, a.context));
-    if (step.timeout !== undefined) w.deadline = this.host.time + Math.max(0, this.host.amount(step.timeout, a.context));
-    a.waiter = w;
+    if (this.pauses(a.tutorial, step)) {
+      // Read first, with the world still (C final 2); the step listens for what it asks only after Continue.
+      a.phase = 'reading';
+      a.readSince = this.clock;
+      a.waiter = null;
+      this.host.setFreeze(`tutorial:${a.tutorial.id}`, `the player reads step "${step.id}"`);
+    } else {
+      a.phase = null;
+      const w = new Waiter(this.host, `tut:${a.tutorial.id}:${step.id}`, step.when, step.condition, this.pass);
+      if (step.wait !== undefined && !step.when && !step.condition) w.wakeAt = this.host.time + Math.max(0, this.host.amount(step.wait, a.context));
+      if (step.timeout !== undefined) w.deadline = this.host.time + Math.max(0, this.host.amount(step.timeout, a.context));
+      a.waiter = w;
+    }
     this.build(a, step);
     if (step.do?.length) this.host.doActions(step.do, a.context);
     if (step.play && this.active === a) {
@@ -385,6 +476,8 @@ export class TutorialRunner {
   private next(a: Active, _done: boolean): void {
     a.waiter?.close();
     a.waiter = null;
+    a.phase = null;
+    this.host.releaseFreeze(`tutorial:${a.tutorial.id}`);
     this.release(a, `its step "${a.tutorial.steps[a.step]?.id}" ended`, false);
     a.step++;
     a.entered = false;
@@ -417,6 +510,8 @@ export class TutorialRunner {
     if (this.tick) this.view.addChild(this.tick);
     this.card = this.panel = this.words = this.why = this.hint = this.skipText = this.skipBg = this.ring = this.hand = this.leader = null;
     this.skipBox = null;
+    this.continueBox = null;
+    this.inCard = null;
     this.placement = null;
   }
 
@@ -440,18 +535,30 @@ export class TutorialRunner {
     this.words.anchor.set(0.5, 0);
     this.why = new Text({ text: (step.why ?? '').slice(0, TUTORIAL_LIMITS.why), style: { fontFamily: font, fontSize: Math.round(size * 0.66), fill: '#b8c4ff', wordWrap: true, wordWrapWidth: wrap, align: 'center', padding: 4 } });
     this.why.anchor.set(0.5, 0);
-    this.hint = new Text({ text: this.readStep(step) && !hintStyle ? 'Tap to continue' : '', style: { fontFamily: font, fontSize: Math.round(size * 0.62), fill: '#ffd23f', padding: 4 } });
+    // C final 2: a step that stops the game carries its own buttons in the card — Continue while it is read, Skip while
+    // the tutorial may be skipped — where the player is already looking (the owner did not see Skip in its corner).
+    const buttons = this.pauses(a.tutorial, step);
+    const reading = buttons && a.phase === 'reading';
+    const canSkip = (a.tutorial.skip ?? true) && !hintStyle;
+    this.hint = new Text({ text: this.readStep(step) && !hintStyle && !buttons ? 'Tap to continue' : '', style: { fontFamily: font, fontSize: Math.round(size * 0.62), fill: '#ffd23f', padding: 4 } });
     this.hint.anchor.set(0.5, 0);
     this.card.addChild(this.panel, this.words, this.why, this.hint);
     this.view.addChild(this.ring, this.hand, this.leader, this.card);
-    if ((a.tutorial.skip ?? true) && !hintStyle) {
+    const contText = reading ? new Text({ text: 'Continue  ›', style: { fontFamily: font, fontSize: Math.round(size * 0.72), fill: '#0d1330', fontWeight: 'bold', padding: 4 } }) : null;
+    const skipInCard = buttons && canSkip ? new Text({ text: 'Skip', style: { fontFamily: font, fontSize: Math.round(size * (reading ? 0.66 : 0.6)), fill: '#ffffff', fontWeight: 'bold', padding: 4 } }) : null;
+    if (!buttons && canSkip) {
       this.skipBg = new Graphics();
       this.skipText = new Text({ text: 'Skip  ›', style: { fontFamily: font, fontSize: Math.round(size * 0.7), fill: '#ffffff', fontWeight: 'bold', padding: 4 } });
       this.view.addChild(this.skipBg, this.skipText);
     }
     // The card's size and look are fixed for the step: drawn once, moved and scaled per frame.
     const dots = a.tutorial.steps.length > 1 && !hintStyle ? 18 : 0;
-    const textW = Math.max(this.words.width, this.why.text ? this.why.width : 0, this.hint.text ? this.hint.width : 0);
+    // The buttons' row: big enough for a finger (≥ 44 px high), Continue the brighter one.
+    const bh = Math.max(44, Math.round(size * 1.6));
+    const contW = contText ? contText.width + 40 : 0;
+    const skipW = skipInCard ? skipInCard.width + 36 : 0;
+    const rowW = contW + skipW + (contW && skipW ? 16 : 0);
+    const textW = Math.max(this.words.width, this.why.text ? this.why.width : 0, this.hint.text ? this.hint.width : 0, rowW);
     const panelW = Math.min(W * (near ? 0.9 : 0.88), textW + 48);
     let y = 14;
     this.words.position.set(panelW / 2, y);
@@ -464,8 +571,31 @@ export class TutorialRunner {
       this.hint.position.set(panelW / 2, y + 4);
       y += this.hint.height + 4;
     }
+    const rowY = y + 12;
+    if (rowW) y = rowY + bh;
     const panelH = y + dots + 16;
     this.panel.roundRect(0, 0, panelW, panelH, hintStyle ? 18 : 24).fill({ color: '#0d1330', alpha: hintStyle ? 0.78 : 0.9 });
+    this.inCard = null;
+    if (rowW) {
+      // Continue on the right (where a thumb is), Skip on the left; centred as a pair; drawn once with the card.
+      let x = (panelW - rowW) / 2;
+      const skip = skipInCard ? { x, y: rowY, width: skipW, height: bh } : null;
+      if (skip && skipInCard) {
+        this.panel.roundRect(skip.x, skip.y, skip.width, skip.height, bh / 2).fill({ color: '#000000', alpha: 0.35 }).stroke({ width: 3, color: '#ffffff', alpha: 0.9 });
+        skipInCard.anchor.set(0.5);
+        skipInCard.position.set(skip.x + skip.width / 2, skip.y + bh / 2);
+        this.card.addChild(skipInCard);
+        x += skipW + 16;
+      }
+      const cont = contText ? { x, y: rowY, width: contW, height: bh } : null;
+      if (cont && contText) {
+        this.panel.roundRect(cont.x, cont.y, cont.width, cont.height, bh / 2).fill({ color: '#ffd23f' }).stroke({ width: 3, color: '#ffffff' });
+        contText.anchor.set(0.5);
+        contText.position.set(cont.x + cont.width / 2, cont.y + bh / 2);
+        this.card.addChild(contText);
+      }
+      this.inCard = { skip, cont };
+    }
     if (dots) {
       const n = a.tutorial.steps.length;
       for (let i = 0; i < n; i++) {
@@ -517,7 +647,7 @@ export class TutorialRunner {
     const avoid: Obstacle[] = [
       ...controls.map((b) => ({ box: b, label: 'control', weight: 3 })),
       ...this.host.hudBoxes().filter((b) => !box || !sameBox(b, box)).map((b) => ({ box: b, label: 'HUD', weight: 1.5 })),
-      ...(this.skipBox ? [{ box: this.skipBox, label: 'Skip', weight: 3 }] : []),
+      ...(this.skipBox && !this.inCard ? [{ box: this.skipBox, label: 'Skip', weight: 3 }] : []),
     ];
     const safe = { x: pad, y: pad, width: W - pad * 2, height: H - pad * 2 };
     const mode = step.placement ?? 'auto';
@@ -558,6 +688,22 @@ export class TutorialRunner {
     this.card.alpha = ease;
     this.card.scale.set(calm ? 1 : 0.86 + 0.14 * ease + 0.04 * Math.sin(Math.min(1, this.enterAge / 0.5) * Math.PI));
     this.card.position.set(this.cardAt.x + size.width / 2, this.cardAt.y + size.height / 2);
+    // Buttons in the card (C final 2): where they are on the screen this frame (a finger gets a little margin).
+    if (this.inCard) {
+      const sc = this.card.scale.x;
+      const toScreen = (b: Box): Box => {
+        const cx = this.cardAt ? this.cardAt.x : 0;
+        const cy = this.cardAt ? this.cardAt.y : 0;
+        const w = this.panel!.width;
+        const h = this.panel!.height;
+        // The card is scaled about its centre during its entrance.
+        const x = cx + w / 2 + (b.x - w / 2) * sc;
+        const yy = cy + h / 2 + (b.y - h / 2) * sc;
+        return { x: x - 8, y: yy - 8, width: b.width * sc + 16, height: b.height * sc + 16 };
+      };
+      this.skipBox = this.inCard.skip ? toScreen(this.inCard.skip) : null;
+      this.continueBox = this.inCard.cont ? toScreen(this.inCard.cont) : null;
+    } else this.continueBox = null;
     this.leader.clear();
     const border = a.tutorial.style === 'hint' ? '#9fb3ff' : '#ffd23f';
     this.leader
@@ -706,7 +852,10 @@ export class TutorialRunner {
     let waitingFor: TutorialWait | null = null;
     let completion: string | null = null;
     if (step) {
-      if (this.readStep(step)) {
+      if (a.phase === 'reading') {
+        waitingFor = 'continue';
+        completion = !step.when && !step.condition ? 'Continue (the step is then done)' : 'Continue, then what the step asks (the game stands still until Continue)';
+      } else if (this.readStep(step)) {
         waitingFor = 'tap to continue';
         completion = 'a tap anywhere';
       } else if (step.when) {
@@ -722,7 +871,7 @@ export class TutorialRunner {
     }
     return {
       id: a.tutorial.id,
-      status: a.entered ? (this.host.paused ? 'paused' : 'waiting') : 'starting',
+      status: a.entered ? (this.host.paused ? 'paused' : a.phase === 'reading' ? 'reading' : 'waiting') : 'starting',
       step: a.step + 1,
       steps: a.tutorial.steps.length,
       stepId: step?.id ?? null,
@@ -736,6 +885,11 @@ export class TutorialRunner {
       skippable: (a.tutorial.skip ?? true) && a.tutorial.style !== 'hint',
       completion,
       skipButton: this.skipBox && (a.tutorial.skip ?? true) ? { ...this.skipBox } : null,
+      phase: a.phase,
+      reading: step ? (this.pauses(a.tutorial, step) ? 'pause' : 'none') : null,
+      continueButton: this.continueBox ? { ...this.continueBox } : null,
+      readingFor: a.phase === 'reading' ? +(this.clock - a.readSince).toFixed(2) : null,
+      buttonsInCard: Boolean(this.inCard),
       overlayVisible: this.view.children.some((c) => c !== this.tick && c.visible),
       placement: this.placement ? { ...this.placement } : null,
       entrance: +Math.min(this.enterAge, 99).toFixed(3),
@@ -763,7 +917,7 @@ export class TutorialRunner {
 
 export interface OnboardingTutorialReading {
   id: string;
-  status: 'starting' | 'waiting' | 'paused' | 'queued';
+  status: 'starting' | 'waiting' | 'paused' | 'queued' | 'reading';
   step: number;
   steps: number;
   stepId: string | null;
@@ -778,6 +932,16 @@ export interface OnboardingTutorialReading {
   completion: string | null;
   /** Where the Skip button is (view pixels, with the margin a finger gets), when one shows. */
   skipButton?: Box | null;
+  /** C final 2: "reading" (the world stands still until Continue), "practice" (after Continue), null (does not stop the game). */
+  phase?: 'reading' | 'practice' | null;
+  /** Whether this step stops the game while it is read ("pause") or not ("none"). */
+  reading?: 'pause' | 'none' | null;
+  /** Where Continue is (view pixels, with a finger's margin), while the step is read. */
+  continueButton?: Box | null;
+  /** Seconds the player has been reading this step (UI clock), while reading. */
+  readingFor?: number | null;
+  /** Whether Skip (and Continue) are inside the card (steps that stop the game) or Skip is in its corner. */
+  buttonsInCard?: boolean;
   overlayVisible?: boolean;
   /** Where the words were put this frame and why (§16). */
   placement?: CalloutReading | null;

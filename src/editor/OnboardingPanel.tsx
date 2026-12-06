@@ -19,6 +19,10 @@ const PLACEMENT_OPTIONS = [
   { value: 'right', label: 'راست آن' },
   { value: 'panel', label: 'کادر پهن وسط صفحه (روش قبلی)' },
 ];
+const READING_OPTIONS = [
+  { value: 'pause', label: 'بازی می‌ایستد تا بازیکن بخواند و «Continue» بزند (پیشنهادی)' },
+  { value: 'none', label: 'بازی موقع خواندن ادامه دارد (روش قدیمی)' },
+];
 const STYLE_OPTIONS = [
   { value: 'lesson', label: 'درس (با Skip)' },
   { value: 'hint', label: 'راهنمایی کوچک (بی Skip، چیزی را نمی‌بندد)' },
@@ -90,6 +94,14 @@ export function OnboardingPanel({ editor }: { editor: Editor }) {
           </p>
           <Select label="کی نشان داده شود" value={t.start ?? 'firstPlay'} options={START_OPTIONS} onChange={(start) => setTutorial(t.id, { start: start as Tutorial['start'] }, 'start')} />
           <Select label="نوع" value={t.style ?? 'lesson'} options={STYLE_OPTIONS} onChange={(style) => setTutorial(t.id, { style: style === 'lesson' ? undefined : (style as Tutorial['style']) }, 'style')} />
+          {(t.style ?? 'lesson') === 'lesson' && (
+            <Select
+              label="موقع خواندن"
+              value={t.reading ?? 'pause'}
+              options={READING_OPTIONS}
+              onChange={(reading) => setTutorial(t.id, { reading: reading === 'pause' ? undefined : (reading as Tutorial['reading']) }, 'reading')}
+            />
+          )}
           <Check label="دکمه‌ی «Skip» (رد کردن) نشان داده شود" value={t.skip ?? true} onChange={(skip) => setTutorial(t.id, { skip }, 'skip')} />
           <NumberField
             label="نسخه"

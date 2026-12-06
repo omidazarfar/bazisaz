@@ -393,6 +393,10 @@ export type OnboardingReading = {
   tutorialQueue: { id: string; replay: boolean; why: string }[];
   sequences: SequenceReading[];
   inputBlocked: { owner: string; blocks: InputKind[]; allow: Ref | null }[];
+  /** Who holds the game world still now (a lesson being read), why and for how long (s); null when it runs (C final 2). */
+  frozen: { owners: { owner: string; reason: string; for: number }[]; worldClock: 'stopped' } | null;
+  /** Seconds the world stood still for readers since the game started. */
+  frozenSeconds: number;
   /** Owners that hold back the same input with different exceptions: a tap gets through only where all of them allow it. */
   inputConflicts: string[];
   /** The last taps a gate decided on: let through (and for which objects) or held back, and by which owner (§16). */
@@ -857,6 +861,15 @@ export class Game {
   private controlKind = new Map<string, InputKind>();
   /** Input held back, by owner ("tutorial:<id>", "sequence:<id>"); the kinds held back now are their union (C4). */
   private readonly gates = new Map<string, { kinds: Set<InputKind>; allow: Ref | null }>();
+  /**
+   * Who holds the game world still (C final 2: a lesson being read), and since when (game age, s). While any owner
+   * does, nothing in the world moves and no game clock runs, but the screen is drawn and the tutorial's card, its
+   * Continue and Skip work. Not the ordinary pause (which hides the tutorial and answers only tap rules): both may be
+   * on at once, and each is let go by its own owner only.
+   */
+  private readonly freezes = new Map<string, { reason: string; since: number }>();
+  /** Game time skipped by freezes so far (the world's clock did not run then), for the lab. */
+  private frozenSeconds = 0;
   private gateKinds = new Set<InputKind>();
   /** Counts scene starts: restoreGates knows from it, not from an empty map, that a scene began during the step (§6). */
   private sceneSerial = 0;
@@ -971,7 +984,7 @@ export class Game {
       total = 1 / 60;
     }
     if (this.fade) this.stepFade(total);
-    if (this.slowLeft > 0 && !this.paused) {
+    if (this.slowLeft > 0 && !this.paused && !this.freezes.size) {
       // Counted in real time, so a freeze (0) still ends.
       const slowed = Math.min(elapsed, this.slowLeft);
       this.slowLeft -= slowed;
@@ -1005,8 +1018,9 @@ export class Game {
     this.drawHealthBars();
     this.drawSightCones();
     if (profile) t = this.lap('frame: joints and health bars', t);
-    this.skyView?.update(this.camera, this.z, this.scene.height, this.paused ? 0 : total);
-    this.weather.update(this.paused ? 0 : total, this.camera, this.z);
+    const still = this.paused || this.freezes.size > 0;
+    this.skyView?.update(this.camera, this.z, this.scene.height, still ? 0 : total);
+    this.weather.update(still ? 0 : total, this.camera, this.z);
     if (profile) t = this.lap('frame: sky and weather', t);
     this.drawShade();
     if (profile) t = this.lap('frame: darkness and lights', t);
@@ -1759,6 +1773,8 @@ export class Game {
     // Sequences and tutorials (C1–C5) belong to the scene: what ran in the scene before is let go here.
     this.gates.clear();
     this.gateKinds = new Set();
+    // A reading freeze belongs to the scene's tutorial: a new scene (or a restart) never starts frozen.
+    this.freezes.clear();
     if (this.mode.kind === 'play') {
       this.sequences.reset(this.scene.sequences);
       this.tutorials.reset(this.scene.tutorials);
@@ -2720,6 +2736,7 @@ export class Game {
     if (this.mode.kind !== 'play') return;
     this.age += dt;
     if (this.paused) return this.updatePaused(dt);
+    if (this.freezes.size) return this.updateFrozen(dt);
     this.time += dt;
     // The tutorial's own taps first (its Skip button, a tap to go on), then the gates (C4): for this step only, the
     // input held back is taken out of what the game reads; what is held (keys, fingers) is given back after the step.
@@ -3017,6 +3034,52 @@ export class Game {
     this.padPressed = [];
     this.inputDone = [];
     this.started = true;
+    this.changeScene();
+  }
+
+  /**
+   * While a lesson is read (C final 2): the world stands still — no game clock (so no `wait`, `every`, timer, sequence,
+   * spawn or tween is due later because of the reading), no behaviors, physics, contacts or damage — and no input
+   * reaches the game. Only the tutorial acts (Continue, Skip) and the game's own pause button still pauses. Held keys
+   * and fingers stay held (they act again when the world runs); presses and taps of this moment are dropped, so nothing
+   * done while reading is played back afterwards. If the tutorial throws, its freeze goes with it: the game never stays
+   * frozen.
+   */
+  private updateFrozen(dt: number): void {
+    this.frozenSeconds += dt;
+    try {
+      // A freeze whose owner is no longer there (a tutorial that ended in an unusual way) is let go.
+      for (const owner of [...this.freezes.keys()]) {
+        if (owner.startsWith('tutorial:') && owner !== `tutorial:${this.tutorials.activeId()}`) {
+          this.freezes.delete(owner);
+          this.tutorials.noteFrom(`the freeze of ${owner} was let go: that tutorial no longer shows`);
+        }
+      }
+      // The game's own pause button keeps working while reading (essential navigation, as with the gates): its taps
+      // are set aside before the tutorial takes the rest.
+      const pauseTaps = this.taps.filter((t) => this.essentialAt(t));
+      const confirm = this.pressed.has('Enter') || this.pressed.has('NumpadEnter') || this.pressed.has('Space');
+      this.tutorials.takeTaps(this.taps.filter((t) => !pauseTaps.includes(t)), this.keyTap, confirm);
+      if (pauseTaps.length && !this.paused) {
+        this.taps = pauseTaps;
+        for (const rule of this.scene.rules) {
+          if (rule.when.type !== 'tapObject' || !ruleActions(rule).some((a) => a?.type === 'pause')) continue;
+          for (const context of this.fired(rule, { dt: 0, screenTapped: true, left: [] })) this.runRule(rule, context);
+        }
+      }
+      this.tutorials.reading(dt);
+    } catch (error) {
+      for (const owner of [...this.freezes.keys()]) if (owner.startsWith('tutorial:')) this.freezes.delete(owner);
+      this.tutorials.stopForError(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.taps = [];
+      this.drops = [];
+      this.swipes = [];
+      this.keyTap = false;
+      this.pressed.clear();
+      this.padPressed = [];
+    }
+    for (const e of this.entities) this.syncView(e);
     this.changeScene();
   }
 
@@ -5142,6 +5205,20 @@ export class Game {
     this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
   }
 
+  /** Holds the game world still for an owner (a lesson being read) until that owner lets go (C final 2). */
+  setFreeze(owner: string, reason: string): void {
+    if (!this.freezes.has(owner)) this.freezes.set(owner, { reason, since: this.age });
+  }
+
+  releaseFreeze(owner: string): void {
+    this.freezes.delete(owner);
+  }
+
+  /** Whether the game world stands still for a reader (not the ordinary pause). */
+  get frozen(): boolean {
+    return this.freezes.size > 0;
+  }
+
   /** Whether input of this kind is held back now (C4). Behaviors that read input themselves ask this. */
   blocked(kind: InputKind): boolean {
     return this.gateKinds.has(kind);
@@ -5322,6 +5399,8 @@ export class Game {
       tutorials: this.tutorials.known(),
       sequences: s,
       inputBlocked: gates,
+      frozen: this.freezes.size ? { owners: [...this.freezes].map(([owner, f]) => ({ owner, reason: f.reason, for: +(this.age - f.since).toFixed(2) })), worldClock: 'stopped' } : null,
+      frozenSeconds: +this.frozenSeconds.toFixed(2),
       inputConflicts: this.inputConflicts(),
       inputDecisions: [...this.inputDecisions],
       storage: this.tutorials.storageWorks ? 'device' : 'memory only (storage unavailable)',
