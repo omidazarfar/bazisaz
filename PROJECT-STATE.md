@@ -392,3 +392,37 @@ Owner submitted actual ratings (1–5): objective understanding 3; instruction p
 Verbatim owner feedback: "من اسکیپی ندیدم که بزنم، اما موقع آموزش بازی استاپ نمیشه، باید استاپ بشه که متن رو بخونم، موقع اموزش شکست خوردم چون داشتم متن رو میخوندم، اما بهتر بود و اوکیه"
 Interpretation: owner reports improved experience and broadly positive qualitative acceptance, but did not see Skip and lost while reading instructions because gameplay continued. Do not infer Skip was absent/broken or controls independently failed; combined rating 1/5. No explicit merge authorization or waiver of human targets in this evaluation. Device and exact failure step not reported.
 Recommended focused C follow-up before engine merge: generic opt-in/appropriate default reading-phase world freeze for instructional lessons (not ordinary pause that hides overlay), keep tutorial UI/Skip and explicit Continue responsive, preserve input/lifecycle ownership; resume gameplay when actual interaction is required so event/condition steps cannot deadlock. Consider author-configurable safe practice or staged threats for active learning; hints remain nonintrusive and non-pausing by default. Separate simulation time from tutorial UI time, prevent damage/death during reading, no accumulated time catch-up, restore correctly on skip, completion, timeout, restart, scene transition and overlapping owners; test keyboard and synthetic touch, document real-device limits. Investigate actual Skip visibility/discoverability and safe-area/HUD contrast/placement and timing; verify early and later lessons occur before danger/new mechanic, clarify goal/action/reason. Distinguish engine defaults from Spark Courier authoring gaps. Preserve A/B/C builds; use narrowly scoped corrected demo if needed, retest human criteria without inventing scores. D not started; audio deferred, upstream tracking and B2 debt retained. Engine PR #7 state=open, merged=false, head=ca453b4d02a74b2d4fc35c518d6e745623ee1f54. No PR merged or source changed in this evaluation.
+
+## C final 2 checkpoint — 2026-12-06 (review gate; nothing merged)
+Brief: "Increment C Final 2: Tutorial Safety, Readability and Contextual Timing". Principle: a player must never be
+punished merely for taking the time to understand an instruction. Engine PR #7 (same branch `claude/friendly-rubin-qnwfip`,
+draft, NOT merged; head recorded in HANDOFF and the PR); new playtests PR
+https://github.com/omidazarfar/bazisaz-playtests/pull/9 (`spark-courier-c2/`, draft, NOT merged). A, B and C builds
+are unchanged. Report: docs/milestones/onboarding-c-report.md Part III; REPORT-FOR-CODEX-M2C.md (top section).
+
+Reproduced first (slow-reader bot on C, evidence c-final-2/slow-reader-c-*.json): reading the PULSE card cost 2 lives
+(the step's `do` brought chasers while its `block` held the player); the Hive Core lesson and its waves started
+together (3 → 0 lives); Skip was small, top right and far from the card. Root causes split: engine defaults (nothing
+stopped while reading; Skip placement) and Spark Courier authoring (blocked practice with chasers; waves before the
+lesson).
+
+Engine: a reading phase (`reading: "pause" | "none"`, default pause for lessons, never for hints): game time and the
+whole world stop while a card is read; the card's UI clock runs; Continue (yellow) and Skip (outlined) are inside the
+card, ≥ 44 CSS px; Continue starts practice (the step's waiter and timeout begin then) or completes a read-only step;
+freezes have owners (`tutorial:<id>`) released on every exit path; `Tutorial.condition` drops a stale queued lesson;
+validation and quality notes (`dangerous-practice`, `dangerous-reading`, `reading-wait-ignored`); diagnostics
+(`phase`, `readingFor`, `frozen`, `frozenSeconds`); editor, catalogue, MCP `run_game`, recipes (`safe-new-hazard` new),
+AGENTS-GAMES, GUIDE-fa. Old A/B/C projects keep their published behaviour (`reading: "none"`); old games have no
+tutorials; no migration change.
+
+Tests: new onboarding-reading.smoke 40/40 (scenarios 1–35); the same scenarios on the C-final build: 10 pass, 27 fail.
+Earlier onboarding suites 221/221 unchanged assertions. Spark Courier C2 on the exported page with real lives: normal,
+30 s-per-card slow reader and Skip paths all won with 0 lives lost, 0.00 s game time per read card, 0 errors.
+Performance (headless, not a device): reading frame 0.045 ms mean vs 0.233 ms when the world ran; other cases within
+noise. Open finding: card rebuilds retain heap (~60 KB per card with drawing), same on the C-final build; cause not
+established (Pixi deferred clean-up or a leak).
+
+Human: C ratings as given (3,4,4,4,2,1; mean 3.0/5); C2 not played. Owner checklist QUESTIONS-FOR-OWNER §1 (6
+questions; proposed 4/5 on reading safety, Skip, mechanic timing, objective). Kept: B2 debt, audio A3 deferred, the 8
+upstream references + Recast, known flakes. D, E, F and A3 not started. Next: owner plays C2; review; merge only with
+approval.

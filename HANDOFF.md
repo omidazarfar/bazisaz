@@ -991,6 +991,22 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-06 — milestone 2, increment C final 2 (tutorial safety, readability, contextual timing), Claude, same
+  branch `claude/friendly-rubin-qnwfip`. Engine PR #7 (updated) and new playtests PR #9 (`spark-courier-c2/`), both
+  draft, NOT merged.**
+
+  Answers the owner's C play (ratings 3,4,4,4,2,1; "I did not see Skip… the game should stop so I can read… I lost
+  while reading"). Reading phase: lessons stop the world while a card is read (`reading: "pause"` default for lessons,
+  never hints); Continue and Skip inside the card (≥ 44 CSS px); Continue → practice; freeze owners released on every
+  exit; `Tutorial.condition`; quality notes `dangerous-practice` / `dangerous-reading` / `reading-wait-ignored`.
+  - Code: `src/runtime/tutorial.ts`, `Game.ts` (freezes, `updateFrozen`, `viewPerCssPixel`), `format/types.ts`,
+    `validate.ts`, `editor/quality.ts`, `OnboardingPanel.tsx`, `scripts/gametools.mjs` (`run_game` continues cards).
+  - Tests: `onboarding-reading.smoke` 40/40 (scenarios 1–35; on the C-final build 10 pass / 27 fail). Earlier
+    onboarding suites set `reading: "none"` in fixtures; assertions unchanged.
+  - Spark Courier C2: bot on export (normal, 30 s slow reader, Skip) all won, 0 lives lost.
+  - Open: heap retained per card rebuild (also on C final; not established). No human/device play of C2.
+  - Report: `docs/milestones/onboarding-c-report.md` Part III, `REPORT-FOR-CODEX-M2C.md` top.
+
 - **2026-12-06 — milestone 2, increment C final (technical hardening + onboarding UX), Claude, same branch
   `claude/friendly-rubin-qnwfip`. Engine PR #7 (updated) and new playtests PR #8 (`spark-courier-c/`), both draft,
   NOT merged.**
@@ -1290,6 +1306,10 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
+  - **C final 2 (engine PR #7, playtests PR #9) waits for the owner's play of Spark Courier C2 (QUESTIONS-FOR-OWNER
+    §1, 6 questions, proposed bar 4/5 on reading safety, Skip, mechanic timing, objective). Do not merge without
+    explicit approval. Do not start D, E, F or A3.** Follow-ups: heap retention probe with real rendering; consider
+    whether a tap anywhere should continue (owner's play decides).
   - **C final (engine PR #7, playtests PR #8) waits for the owner's play of Spark Courier C and the checklist
     (QUESTIONS-FOR-OWNER.md §1, 6 questions, proposed bar 4/5). Do not merge without explicit approval. Do not start
     D, E, F or A3.** If C misses the bar, do a short C2 on what the owner names. Backlog from C final:
@@ -1474,6 +1494,19 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-06 (night) — Claude Code — Milestone 2, increment C final 2 (reading safety)
+
+- **Asked:** reproduce "I lost while reading"; a reusable reading phase (world frozen, UI running, Continue/Skip in
+  the card, distinct from pause), reading → practice, owned freezes, safe practice without invulnerability,
+  contextual timing, objective text, defaults, focused upstream study, agent docs/recipes, tests 1–35, Spark
+  Courier C2, perf, owner checklist, full regression and CI. Do not merge; stop at the review checkpoint.
+- **Done:** reproduced first (slow-reader bot on C: PULSE card cost 2 lives, Core waves with the lesson). Engine
+  reading phase + validation + quality notes + editor + catalogue + MCP + recipes (`safe-new-hazard` new) +
+  AGENTS-GAMES + GUIDE-fa + upstream §2.8. `onboarding-reading.smoke` 40/40. SC-C2 exported and pushed to playtests
+  PR #9. Docs: report Part III, PROJECT-STATE, REPORT-FOR-CODEX-M2C, professional-gameplay, capability-adoption,
+  QUESTIONS-FOR-OWNER. Full regression: see the PR #7 body and report Part III (CI table).
+- **Unverified:** no person/device played C2; synthetic taps; heap retention cause.
 
 ### 2026-12-06 (evening) — Claude Code — Milestone 2, increment C final (hardening + onboarding UX)
 

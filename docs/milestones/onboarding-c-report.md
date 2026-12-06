@@ -731,3 +731,209 @@ For D:
   Effects then end and clean up with their owner, the way gates do.
 - Keep the callout's reserved-box idea for effects that must not cover the HUD.
 - Keep the C bench cases as a regression guard.
+
+---
+
+# Part III — C final 2: tutorial safety, readability and contextual timing (2026-12-06)
+
+Same branch `claude/friendly-rubin-qnwfip`, engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7)
+(updated, draft, **not merged**); new playtests PR
+[omidazarfar/bazisaz-playtests#9](https://github.com/omidazarfar/bazisaz-playtests/pull/9) (`spark-courier-c2/`,
+draft, **not merged**). Playtests PR #8 (Spark Courier C) was merged by ChatGPT at `55237cc`. The human evaluation of
+C is recorded on `main` at `fa111c3`. D, E, F and audio A3 were not started.
+
+Principle: **a player must never be punished merely for taking the time to understand an instruction.**
+
+## III.1 The owner's evaluation of C (recorded as given)
+
+| Criterion | C |
+|---|---|
+| Objective understanding | 3/5 |
+| Instruction proximity | 4/5 |
+| Noticeability of step changes | 4/5 |
+| Second stage | 4/5 |
+| Timely new mechanics | 2/5 |
+| Skip/control | 1/5 |
+
+Descriptive mean 3.0/5. A and B were rated 1/5 on objective understanding only; their other criteria were not rated,
+so no improvement percentage is computed. Verbatim: "من اسکیپی ندیدم که بزنم، اما موقع آموزش بازی استاپ نمیشه، باید
+استاپ بشه که متن رو بخونم، موقع اموزش شکست خوردم چون داشتم متن رو میخوندم، اما بهتر بود و اوکیه" — "I did not see a
+Skip button to press. The game does not stop during the tutorial, but it should stop so I can read the text. I lost
+during the tutorial because I was reading the text. However, it was better and generally okay." The device and the
+step at which the owner lost were not reported; "did not see Skip" does not prove Skip was absent or broken.
+
+## III.2 Reproduction (P0) — before any change
+
+A slow-reader mode was added to the bot (`verify-spark-courier.mjs --read <s>`: no input for that long at each new
+lesson card, real 3 lives). On C (evidence `c-final-2/slow-reader-c-before.json`, `slow-reader-c-core-before.json`):
+
+- welcome, move, collect, zap: safe (no hazard yet).
+- **pulse: lives 3 → 1.** 29.8 s of game time passed while the card was read; the nearest drone came to 75 px. The
+  step's `do` spawned two chasers while its `block: ["move"]` held the player still.
+- together: 1 → 0, the run lost during the tutorial.
+- Hive Core (started there): `core-lesson` and the waves started at the same moment (the intro set `fight = 1`);
+  lives 3 → 0 while the lesson was read, with up to 5 drones. PULSE was taught after the drones were already there.
+- Skip: drawn top right, small, black at 50 % opacity, far from the card the player was reading (pictures
+  `c-final-2/shots-before-cfinal/`).
+
+Root causes:
+
+| Problem | Kind |
+|---|---|
+| Nothing stopped while a card was read | engine default-design problem |
+| Skip far from the card, low contrast | engine default-design problem |
+| A step blocking move while its `do` brought chasers | agent-authoring problem (now a quality note) |
+| Core waves starting with the lesson; PULSE taught late | agent-authoring problem |
+| Door lesson running while drones moved (`wait: 2.5`) | authoring + engine default |
+| A queued lesson shown after its moment had passed | engine capability gap (`Tutorial.condition`) |
+
+## III.3 The reading phase (engine)
+
+`reading: "pause" | "none"` on a tutorial and on a step (the step wins). **Default `pause` for lessons**; a hint never
+pauses (and `pause` on a hint is refused).
+
+- **Reading:** `Game.update` checks the freezes after the pause check; a frozen frame runs `updateFrozen` instead of
+  the world: game time does not advance; no rules, sequences, waiting actions, behaviors, physics, spawns or effects;
+  slow motion, sky and weather hold. The card draws on the real elapsed time (the UI clock), so its entrance, ring and
+  pointer animate. Every tap and key press goes to the card except the game's own pause button (taps on it are set
+  aside first). Held keys stay held; nothing is "pressed" for the world (`taps`, `pressed`, swipes, drops are cleared
+  each frozen frame).
+- **Continue** (yellow, in the card), **Skip** (outlined, in the card). Both ≥ 44 CSS px (`viewPerCssPixel`: the
+  canvas is scaled to fit, so view pixels are not the page's); the words are at least 16 CSS px. Continue answers
+  after 0.3 s, Skip after 0.25 s; a tap anywhere or Enter/Space after 0.6 s also continues (so a double tap does not pass
+  the next card unread).
+- **Practice:** a step with nothing to do completes on Continue. A step with something to do starts its practice: its
+  waiter (and timeout) is created then, the freeze is released, the card is rebuilt in place without an entrance, with
+  "Your turn!" where Continue was and Skip at the same place. The Continue tap never reaches the target or the next step.
+- **Ownership:** `freezes: Map<owner, {reason, since}>`, owner `tutorial:<id>`; released in `end()` (completion,
+  Skip, stop, timeout), `next()`, Continue, a replay; `loadScene` clears all freezes; a freeze whose owner is no
+  longer the active tutorial is dropped with a note; an exception in the frozen frame clears tutorial freezes and stops
+  the lesson (`stopForError`). Two lessons never freeze together: the queue shows them in turn.
+- **Contextual timing:** `Tutorial.condition`, checked when the lesson's turn comes; if false it is not shown
+  (`ended` how `stopped`, reason "its condition no longer held when its turn came").
+
+Clock policy:
+
+| Clock | Reading | Practice / play |
+|---|---|---|
+| Game time (`every`, `after`, sequence `wait`, action `wait`, slow motion, sky, weather) | stopped | runs from where it stopped (no catch-up) |
+| World (behaviors, physics, rules, sequences, spawns, damage) | not run | runs |
+| Tutorial UI clock (entrance, ring, pointer) | runs | runs |
+| Pause menu (ordinary `pause`) | can open; card hidden | as before |
+| `frozenSeconds` (diagnostic) | counts | — |
+
+Validation: `reading` must be `pause`/`none` (tutorial and step); a hint with `pause` is an error; `Tutorial.condition`
+is checked like any condition. Quality notes: `dangerous-practice` (high: a step blocks `move` while its `do` spawns a
+chaser), `dangerous-reading` (medium: `reading: "none"` with a chaser coming), `reading-wait-ignored` (low). On the C
+project the new check reports `dangerous-practice` for its PULSE step (`c-final-2/sc-c-quality-notes-now.txt`); C2 has
+none. Exposed through the schema (`types.ts`), catalogue/`blockShapes` (`npm run catalogue`), the editor ("موقع
+خواندن" per lesson), MCP (`run_game` passes reading cards with Continue and logs where Skip is), CLI checks and the lab
+(`phase`, `reading`, `readingFor`, `continueButton`, `buttonsInCard`, `frozen` {owners, worldClock}, `frozenSeconds`).
+
+Compatibility: tutorials were never on `main` before C, old games have none and migration adds none; published pages
+carry their own player. A, B and C are generated with `reading: "none"` (as they were published); rebuilt, they equal
+the published projects apart from that field. The earlier suites set `reading: "none"` in their fixtures to keep
+testing the earlier behaviour; no assertion was changed.
+
+## III.4 Tests (scenarios 1–35)
+
+`scripts/onboarding-reading.smoke.mjs`, in `npm test` and in the CI matrix: **40 checks, 40 pass.** The same
+scenarios 1–32 on the C-final build (`DIST=… SOFT=1`, `c-final-2/reading-suite-before-cfinal.txt`): 10 pass, 27 fail
+(the 10 that pass are lifecycle checks that held before too: Skip, scene change, timeout, cycles, hints, legacy mode).
+33–35 check source (validation, migration, quality notes) and were not run against the old build.
+
+| # | Scenario | Result |
+|---|---|---|
+| 1–7 | 30 s slow reader: chaser, falling rock, flying shot, `every` timer, sequence and rule waits, damage all hold; the card animates; the freeze names its owner; no burst after Continue | pass |
+| 8–13 | Continue completes a read step without a leaked tap; a tap on the target while reading only ends the reading; practice after Continue; timeout counts from practice; double tap does not pass a card; held arrow does not move, Enter continues; the game's pause button works | pass |
+| 14–21 | Skip in reading and in practice; replay during reading (one owner); scene change; restart; practice timeout; an error while reading (game not left frozen); 25 rounds of Continue/Skip (owners ≤ 1, overlays made = destroyed + 1, empty queue) | pass |
+| 22–25 | stale queued lesson dropped with its reason; two lessons in turn, one owner each; hazard started by the lesson's finish comes after reading; hints never freeze | pass |
+| 26–30 | Continue/Skip in the card, on screen, apart, ≥ 44 CSS px on 360×640, 640×360, 320×568; in practice the card stays, Skip at the same place in it; the readout | pass |
+| 31–35 | `reading: "none"` keeps the old behaviour; the step's `reading` wins; validation; no freeze without tutorials and migration adds no `reading`; quality notes | pass |
+
+The 221 earlier onboarding checks (onboarding-checks 49, sequence 80, onboarding-hardening 48, onboarding-ux 44) pass
+unchanged. Screens are emulated viewports in headless Chromium; taps are synthetic. **This is not real-device
+testing.**
+
+## III.5 Spark Courier C2
+
+Built by `make-spark-courier.mjs` as a fourth build (`C2`); A, B and C unchanged and not re-exported. Changes beyond
+the reading phase, each documented in the generator: GOAL 1/3–3/3 and GOAL COMPLETE, and a first card that names the
+whole mission; the PULSE step no longer blocks move; the practice drone is a target only (tag `dummy`, its own zap
+rule — in C walking into it removed it and the zap lesson was passed unseen); until the yard tutorial ends a drone's
+touch costs no life ("Training: no life lost", rule `hurt-training`, existing conditions, no invulnerability after);
+the door cut-scene (which holds the player) clears the drones first and none come until it ends; `door-lesson` read
+with the game still and dropped if the door is not open; at the Core the drones start after `core-lesson` (variable
+`waves` from its finish, or at once on a later play via `coretaught`), and the lesson explains PULSE before them.
+
+Exported with `export-game.mjs --press Enter --expect-scene yard` from `7d186ce`; the bot on the exported page, real 3
+lives (`c-final-2/sc-c2-export-*.json`, pictures `sc-c2-shots/`):
+
+| Path | Cards | Lives lost | Game time while reading | Won | Errors / outside requests | Left after play |
+|---|---|---|---|---|---|---|
+| Normal | 10 | 0 | — | yes | 0 / 0 | gates 0, sequences 0, pointers 0 |
+| Slow reader (30 s per card) | 10 | 0 | 0.00 s on every card | yes | 0 / 0 | same |
+| Skip at the first card | 4 | 0 | — | yes | 0 / 0 | same |
+
+All 10 cards: `callout`, covering nothing. **Not yet played by a person.**
+
+## III.6 Performance (`c-final-2/bench-c2-vs-cfinal.json`, headless Chromium in this container; not a phone)
+
+Each case: 20 s of a game with 120 movers, 3 runs, interleaved with the C-final build. The C cases now set
+`reading: "none"` so they measure what they measured before.
+
+| Case | C final 2 mean / p95 ms | C final mean / p95 ms |
+|---|---|---|
+| no onboarding | 0.224 / 0.533 | 0.202 / 0.533 |
+| a tutorial showing | 0.240 / 0.567 | 0.285 / 0.633 |
+| 32 sequences waiting on a touch | 0.429 / 0.800 | 0.374 / 0.800 |
+| 32 sequences waiting on a condition | 0.221 / 0.500 | 0.196 / 0.467 |
+| 32 sequences restarting | 0.269 / 0.633 | 0.269 / 0.733 |
+| tutorial + 32 timer sequences | 0.322 / 0.800 | 0.284 / 0.700 |
+| tutorial following a moving target | 0.255 / 0.633 | 0.325 / 0.700 |
+| a lesson being read (world frozen) | **0.045 / 0.167** | 0.233 / 0.600 (no reading phase: the world runs) |
+| a lesson in practice after Continue | 0.240 / 0.600 | 0.275 / 0.700 |
+| Continue and Skip again and again | 0.103 / 0.433 | 0.248 / 0.567 |
+
+Differences of a few hundredths of a millisecond in both directions are within this machine's run-to-run noise.
+Ownership at the end of each case: freeze owners 0 (or 1 while a card is up), overlay drawings made = destroyed (+1
+showing), waiting actions 0, tutorial queue 0.
+
+Heap (an open finding, not caused by this change): repeated card rebuilds retain heap. Without drawing, ~11 KB per
+card; when drawing every 15th frame, ~60–80 KB per card, mostly Pixi batching and buffer objects of destroyed
+Graphics. The C-final build shows the same growth in the same probe (`heap-old-render`: +1.2 MB per 21 cards, current
++1.6 MB). Engine-side owners and overlays are released (counts above). It may be Pixi's deferred GPU clean-up; this
+was not established. Proposed follow-up: a long run with real rendering to see whether it levels off.
+
+## III.7 Upstream (focused)
+
+`docs/research/upstream-adoption.md` §2.8: Godot `5ba7e0a` (`Node::_can_process`, `SceneTree::process_timers`,
+`Timer`, `CanvasLayer`), Phaser `b7a2fd6` (`Systems.pause`/`sleep`, `Clock.update`), Bevy `f346067` (`virt.rs`
+max delta, `state_scoped.rs`), HaxeFlixel `8438eb1` (`FlxState.persistentUpdate/Draw`, `FlxSubState`), Defold
+`712ea9b` input focus (idea only, §4a). Nothing copied; no dependency added; Effekseer stays reserved for D; Recast
+remains supplementary.
+
+## III.8 Agents
+
+AGENTS-GAMES: "Reading safely" (principles, clock policy table, reading vs practice, safe practice without
+invulnerability, checks, diagnostics, compatibility); principle 14 and the checklist. Recipes updated rather than
+duplicated: `first-run-movement` (reading → practice), `tap-to-attack` (safe explanation), `contextual-ability`
+(ability before combat, `condition` for stale lessons), `skip-and-replay` (Skip in the card; its test taps the card's
+Skip); one new recipe, `safe-new-hazard` (explain, then let it come; first touches harmless by a rule). `playtest.md`
+documents the readings. GUIDE-fa has a section for the owner. `run_game` passes cards with Continue. The independent
+authoring trial was not repeated for C2: the same session writing another example would not be independent.
+
+## III.9 Owner checklist (QUESTIONS-FOR-OWNER §1)
+
+Six questions, 1–5, plus free text: read without losing? Continue clear? Skip visible? mechanics explained before
+needed? objective clear? reading → practice natural? Proposed bar: 4/5 on reading safety, Skip, mechanic timing and
+objective. Reading safety also passes deterministic tests (III.4, III.5); the human part is open.
+
+## III.10 Limits
+
+- No person has played C2; no device; synthetic taps only.
+- The heap finding in III.6 is open.
+- A tap anywhere also continues (after 0.6 s): a player who taps the target while reading ends the reading and must
+  tap again in practice. Chosen so Continue is never the only way; noted for the owner's play.
+- Training safety in C2 is authored (a rule), not an engine feature, by design (no blanket invulnerability).
+- B2 debt and A3 remain as recorded; nothing else reopened.

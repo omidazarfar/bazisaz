@@ -1,3 +1,51 @@
+# Report — Milestone 2, increment C final 2 "Tutorial safety, readability and contextual timing" (Claude Code, 2026-12-06)
+
+Engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) (same branch, updated) and a **new**
+playtests PR [omidazarfar/bazisaz-playtests#9](https://github.com/omidazarfar/bazisaz-playtests/pull/9)
+(`spark-courier-c2/`). Both drafts, **not merged**. Review checkpoint; D, E, F and audio A3 not started. Detail:
+[`docs/milestones/onboarding-c-report.md`](docs/milestones/onboarding-c-report.md) **Part III**.
+
+## Kholase baraye owner (Finglish)
+
+- **Nazar-e shoma rooye C (hamoon-tor ke goftid):** fahm-e hadaf 3/5, nazdiki-e matn 4/5, taghir-e ghadam 4/5,
+  marhale-ye dovvom 4/5, dars-e be-moghe 2/5, Skip/kontrol 1/5. "Skip nadidam… bazi bayad vaiste ta matn ro
+  bekhoonam… moghe-ye khoondan bakhtam… vali behtar bood." Dastgah va ghadam-i ke bakhtid gofte nashode.
+- **Aval moshkel ro sakhtim (bedoon-e dast zadan be kod):** ye bot ke rooye har kart 30 sanie mimoone. Rooye C:
+  moghe-ye khoondan-e kart-e PULSE, 2 jun raft; dar Hive Core dars va doshman-ha ba ham shoroo mishodan (3 → 0 jun).
+  Skip koochik va door az kart bood.
+- **Chi avaz shod (motor, baraye hame-ye bazi-ha):**
+  1. **Vaghti kart-e dars rooye safhe-st, bazi mi-iste.** Mesal: ye doshman dar hal-e oomadan-e; ta vaghti matn ro
+     mikhoonid, sar-e jash mimoone. Faghat khod-e kart (felesh, halghe) tekoon mikhore.
+  2. **Continue** (zard) va **Skip** dakhel-e khod-e kart, ba andaze-ye angosht (hadaghal 44 pixel).
+  3. Bad az Continue: "Your turn!" — hala bazi rah mioftad va nobat-e shomast.
+  4. Dars-i ke vaghtesh gozashte, dige neshoon dade nemishe (`condition`).
+  5. Barname check mikone: age ye dars bazikon ro negah dare va doshman befreste, hoshdar mide.
+- **Spark Courier C2:** A, B va C dast nakhordan. C2: GOAL 1/3, 2/3, 3/3; ta amoozesh tamoom nashode, barkhord ba
+  doshman jun kam nemikone ("Training: no life lost"); dar Core aval dars, bad doshman-ha.
+- **Test-ha:** 40/40 test-e jadid (rooye nesakhe-ye ghabli 27 ta fail mishan — yani test-ha vaghean moshkel ro
+  migiran). Bot rooye bazi-e export shode: 3 masir (adi, khoondan-e aheste 30 sanie, Skip) — har 3 bord, **0 jun az
+  dast raft**, zaman-e bazi moghe-ye khoondan 0.00 sanie.
+- **Hanooz tayid nashode:** hich adam-i C2 ro bazi nakarde; rooye goshi-e vaghei test nashode.
+- **Kar-e shoma:** C2 ro yek bar aheste bazi konid va 6 soal-e `QUESTIONS-FOR-OWNER.md` ro javab bedid.
+
+## What changed (for the reviewer)
+
+- Reading phase: `reading: "pause" | "none"` (tutorial and step; default pause for lessons; hints never). Frozen frames
+  run `updateFrozen`: no world, no game time, the card's UI clock runs, taps/keys go to the card except the pause button.
+- Continue (0.3 s guard; tap anywhere / Enter / Space after 0.6 s) and Skip (0.25 s) in the card, ≥ 44 CSS px via
+  `viewPerCssPixel()`; practice keeps the layout with "Your turn!"; the waiter and timeout start at practice.
+- Freeze ownership `tutorial:<id>`; released in end/next/continue/replay; `loadScene` clears; stale owners dropped;
+  exceptions clear and stop the lesson.
+- `Tutorial.condition` checked at its turn; validation; quality notes `dangerous-practice`, `dangerous-reading`,
+  `reading-wait-ignored`; readout fields; editor select; catalogue; `run_game`; recipes; AGENTS-GAMES; GUIDE-fa.
+- Upstream (focused, nothing copied): Godot, Phaser, Bevy, HaxeFlixel; Defold ideas only (upstream-adoption §2.8).
+- Compatibility: A/B/C projects carry `reading: "none"`; earlier suites set it in fixtures, assertions unchanged.
+- Performance (headless, not a device): reading frame 0.045 ms vs 0.233 ms; others within noise. Open: heap retained
+  per card rebuild, also on the C-final build; cause not established.
+- Regression and CI: see report Part III and the PR #7 body.
+
+---
+
 # Report — Milestone 2, increment C final "Technical hardening and onboarding UX" (Claude Code, 2026-12-06)
 
 Engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) (same branch, updated) and a **new**
