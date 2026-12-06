@@ -94,6 +94,9 @@ export function sampleProject() {
           rule('fn-reset', { type: 'called', name: 'reset', in1: '' }, [{ type: 'setVariable', name: 'score', op: 'set', amount: 0 }]),
           rule('ask-alive', { type: 'asked', name: 'alive', in1: '' }),
         ],
+        // Milestone 2, C: one sequence and one tutorial, for the examples of the blocks that name them.
+        sequences: [{ id: 'boss-intro', autoStart: true, steps: [{ do: [{ type: 'shake', strength: 12 }] }, { wait: 1 }] }],
+        tutorials: [{ id: 'basics', steps: [{ id: 'coin', text: 'Grab the coin!', target: { by: 'id', id: 'coin' }, gesture: 'arrow', when: { type: 'touch', a: { by: 'id', id: 'player' }, b: { by: 'id', id: 'coin' } } }] }],
       },
       { id: 'game-over', name: 'Game Over', width: 720, height: 1280, background: '#1b3a4b', music: null, gravity: 0, objects: [], prefabs: [], rules: [] },
     ],
@@ -359,7 +362,7 @@ export async function buildCatalogue(engine) {
     const alias = source.aliases.get(name);
     return { name, about: alias.doc.text, type: alias.type, ...(alias.union.length > 1 ? { forms: alias.union.map((u) => ({ type: u.type, ...(u.doc.text ? { about: u.doc.text } : {}) })) } : {}) };
   };
-  const structure = ['GameProject', 'GameMeta', 'Scene', 'GameObject', 'Variable', 'ListVariable', 'Rule', 'SubRule', 'CustomBehavior', 'CustomSetting', 'ImageAsset', 'SoundAsset'].map(describe);
+  const structure = ['GameProject', 'GameMeta', 'Scene', 'GameObject', 'Variable', 'ListVariable', 'Rule', 'SubRule', 'CustomBehavior', 'CustomSetting', 'Sequence', 'SequenceStep', 'Tutorial', 'TutorialStep', 'ImageAsset', 'SoundAsset'].map(describe);
   const references = ['Target', 'Ref', 'Place', 'ValueCheck', 'Spot', 'Comparison'].map(describe);
   for (const x of [...structure, ...references]) if (!x.about) problems.push(`${x.name}: no note. Write a /** */ note above it in src/format/types.ts.`);
 
@@ -397,7 +400,7 @@ export async function buildCatalogue(engine) {
     const iface = source.interfaces.get(name);
     blockShapes.visual[iface.members.find((m) => m.name === 'kind').type.replace(/'/g, '')] = shapeOf(iface.members.filter((m) => m.name !== 'kind'));
   }
-  for (const [key, name] of [['scene', 'Scene'], ['object', 'GameObject'], ['rule', 'Rule'], ['subRule', 'SubRule'], ['condition', 'Condition']]) {
+  for (const [key, name] of [['scene', 'Scene'], ['object', 'GameObject'], ['rule', 'Rule'], ['subRule', 'SubRule'], ['condition', 'Condition'], ['sequence', 'Sequence'], ['sequenceStep', 'SequenceStep'], ['tutorial', 'Tutorial'], ['tutorialStep', 'TutorialStep']]) {
     blockShapes.structure[key] = shapeOf(source.interfaces.get(name).members);
   }
   const shapesModule = [
@@ -405,7 +408,7 @@ export async function buildCatalogue(engine) {
     '// by hand. For each block, visual and part of a game: its fields, those it must have, and the words a field allows.',
     "// Read by the strict checks (validate.ts), which an AI agent's game gets.",
     'export interface BlockShape { fields: string[]; required: string[]; choices: Record<string, string[]>; amounts?: string[] }',
-    "export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record<string, BlockShape>; behavior: Record<string, BlockShape>; visual: Record<string, BlockShape>; structure: Record<'scene' | 'object' | 'rule' | 'subRule' | 'condition', BlockShape | undefined> } = {",
+    "export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record<string, BlockShape>; behavior: Record<string, BlockShape>; visual: Record<string, BlockShape>; structure: Record<'scene' | 'object' | 'rule' | 'subRule' | 'condition' | 'sequence' | 'sequenceStep' | 'tutorial' | 'tutorialStep', BlockShape | undefined> } = {",
     ...Object.entries(blockShapes).flatMap(([category, map]) => [
       `  ${category}: {`,
       ...Object.entries(map).map(([type, s]) => `    ${/^w+$/.test(type) ? type : JSON.stringify(type)}: ${JSON.stringify(s)},`),

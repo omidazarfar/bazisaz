@@ -2,7 +2,7 @@
 // by hand. For each block, visual and part of a game: its fields, those it must have, and the words a field allows.
 // Read by the strict checks (validate.ts), which an AI agent's game gets.
 export interface BlockShape { fields: string[]; required: string[]; choices: Record<string, string[]>; amounts?: string[] }
-export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record<string, BlockShape>; behavior: Record<string, BlockShape>; visual: Record<string, BlockShape>; structure: Record<'scene' | 'object' | 'rule' | 'subRule' | 'condition', BlockShape | undefined> } = {
+export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record<string, BlockShape>; behavior: Record<string, BlockShape>; visual: Record<string, BlockShape>; structure: Record<'scene' | 'object' | 'rule' | 'subRule' | 'condition' | 'sequence' | 'sequenceStep' | 'tutorial' | 'tutorialStep', BlockShape | undefined> } = {
   trigger: {
     "tap": {"fields":[],"required":[],"choices":{}},
     "tapObject": {"fields":["target","key"],"required":["target"],"choices":{}},
@@ -28,6 +28,8 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "message": {"fields":["name"],"required":["name"],"choices":{}},
     "value": {"fields":["target","name","op","value"],"required":["target","name","op","value"],"choices":{"op":[">=","<=","==","!=",">","<"]}},
     "line": {"fields":["target","name","length","diagonal"],"required":["target","name","length","diagonal"],"choices":{}},
+    "sequenceDone": {"fields":["name","how"],"required":["name","how"],"choices":{"how":["any","finished","stopped","timedOut"]}},
+    "tutorialDone": {"fields":["name","how"],"required":["name","how"],"choices":{"how":["any","completed","skipped"]}},
     "variable": {"fields":["name","op","value"],"required":["name","op","value"],"choices":{"op":[">=","<=","==","!=",">","<"]}},
     "textEquals": {"fields":["name","text"],"required":["name","text"],"choices":{}},
     "reward": {"fields":[],"required":[],"choices":{}},
@@ -123,6 +125,8 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "listSet": {"fields":["list","at","value","text"],"required":["list","at","value","text"],"choices":{},"amounts":["at","value"]},
     "listShuffle": {"fields":["list"],"required":["list"],"choices":{}},
     "repeat": {"fields":["times","into","name"],"required":["times","into","name"],"choices":{},"amounts":["times"]},
+    "sequence": {"fields":["name","op"],"required":["name","op"],"choices":{"op":["start","restart","stop"]}},
+    "tutorial": {"fields":["name","op"],"required":["name","op"],"choices":{"op":["start","replay","skip","forget"]}},
   },
   behavior: {
     "jumper": {"fields":["jumpSpeed","maxJumps","on","buttonTag","variable","feel","coyote","buffer","cut","onlyIn"],"required":["jumpSpeed","maxJumps","on","buttonTag"],"choices":{"on":["tap","button","none"],"feel":["classic","pro"]}},
@@ -173,10 +177,14 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "input": {"fields":["variable","placeholder","size","color","background","maxLength"],"required":["variable","placeholder","size","color","background"],"choices":{}},
   },
   structure: {
-    "scene": {"fields":["id","name","attackSlots","width","height","background","music","gravity","cell","darkness","look","vignette","sky","bloom","weather","retro","dayLength","effects","objects","prefabs","rules"],"required":["id","name","width","height","background","music","gravity","objects","prefabs","rules"],"choices":{"look":["none","warm","cold","gray","old","night","dream","vivid"],"sky":["none","day","sunset","night","space","underwater","forest","desert","city","cave","snow","dusk","dawn","mist","twilight"],"weather":["none","rain","storm","snow","leaves","embers","fog"],"retro":["none","pixel","crt","film"]}},
+    "scene": {"fields":["id","name","attackSlots","width","height","background","music","gravity","cell","darkness","look","vignette","sky","bloom","weather","retro","dayLength","effects","objects","prefabs","rules","sequences","tutorials"],"required":["id","name","width","height","background","music","gravity","objects","prefabs","rules"],"choices":{"look":["none","warm","cold","gray","old","night","dream","vivid"],"sky":["none","day","sunset","night","space","underwater","forest","desert","city","cave","snow","dusk","dawn","mist","twilight"],"weather":["none","rain","storm","snow","leaves","embers","fog"],"retro":["none","pixel","crt","film"]}},
     "object": {"fields":["id","name","x","y","width","height","visual","tags","visible","hitboxInset","health","template","invincible","healthBar","round","rotation","locked","screen","z","opacity","fixed","anchor","enter","parallax","values","slope","shadow","glow","effects","behaviors"],"required":["id","name","x","y","width","height","visual","tags","visible","behaviors"],"choices":{"anchor":["top-left","top","top-right","left","center","right","bottom-left","bottom","bottom-right"],"slope":["rise","fall"]}},
     "rule": {"fields":["id","when","condition","also","then","otherwise","sub","group","note"],"required":["id","when","condition","then"],"choices":{}},
     "subRule": {"fields":["id","condition","also","then","otherwise","sub"],"required":["id","condition","then"],"choices":{}},
     "condition": {"fields":["name","op","value","of","check","answer","touching","a1","a2","a3"],"required":["name","op","value"],"choices":{"op":[">=","<=","==","!=",">","<"]},"amounts":["value","a1","a2","a3"]},
+    "sequence": {"fields":["id","steps","again","autoStart","block"],"required":["id","steps"],"choices":{"again":["ignore","restart"]}},
+    "sequenceStep": {"fields":["name","do","wait","when","condition","together","timeout","ifTimeout"],"required":[],"choices":{"ifTimeout":["next","stop"]},"amounts":["wait","timeout"]},
+    "tutorial": {"fields":["id","steps","start","version","skip","block","finish"],"required":["id","steps"],"choices":{"start":["firstPlay","always","action"]}},
+    "tutorialStep": {"fields":["id","text","target","gesture","when","condition","wait","block","do","done","timeout","ifTimeout","ifGone"],"required":["id","text"],"choices":{"gesture":["tap","hold","drag","swipeLeft","swipeRight","swipeUp","swipeDown","arrow"],"ifTimeout":["next","skip"],"ifGone":["wait","next"]},"amounts":["wait","timeout"]},
   },
 };

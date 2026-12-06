@@ -1,0 +1,215 @@
+{
+  "machine": "headless Chromium, this container",
+  "framesPerRun": 1200,
+  "runsPerCase": 3,
+  "results": [
+    {
+      "case": "no onboarding (current build)",
+      "meanFrameMs": 0.161,
+      "p95FrameMs": 0.4,
+      "worstFrameMs": 3.6,
+      "runs": [
+        0.161,
+        0.155,
+        0.166
+      ],
+      "owned": {
+        "triggerMemory": 1
+      }
+    },
+    {
+      "case": "no onboarding (baseline build)",
+      "meanFrameMs": 0.23,
+      "p95FrameMs": 0.5,
+      "worstFrameMs": 2.4,
+      "runs": [
+        0.256,
+        0.181,
+        0.254
+      ],
+      "owned": {
+        "triggerMemory": 1
+      }
+    },
+    {
+      "case": "a tutorial showing (ring, gesture, panel, gate)",
+      "meanFrameMs": 0.18,
+      "p95FrameMs": 0.433,
+      "worstFrameMs": 2.9,
+      "runs": [
+        0.2,
+        0.168,
+        0.17
+      ],
+      "owned": {
+        "runs": 0,
+        "gates": 1,
+        "overlayObjects": 6,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      }
+    },
+    {
+      "case": "32 sequences waiting on a touch trigger",
+      "meanFrameMs": 0.434,
+      "p95FrameMs": 0.733,
+      "worstFrameMs": 3.5,
+      "runs": [
+        0.334,
+        0.479,
+        0.488
+      ],
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "triggerMemory": 33,
+        "endedKept": 0,
+        "counts": {
+          "sequences": {
+            "started": 32,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 32,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      }
+    },
+    {
+      "case": "32 sequences waiting on a condition",
+      "meanFrameMs": 0.226,
+      "p95FrameMs": 0.533,
+      "worstFrameMs": 3.7,
+      "runs": [
+        0.25,
+        0.251,
+        0.176
+      ],
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "counts": {
+          "sequences": {
+            "started": 32,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 32,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      }
+    },
+    {
+      "case": "32 sequences restarting every ~0.06 s (timers, events)",
+      "meanFrameMs": 0.243,
+      "p95FrameMs": 0.567,
+      "worstFrameMs": 2.6,
+      "runs": [
+        0.288,
+        0.217,
+        0.224
+      ],
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "triggerMemory": 1,
+        "endedKept": 8,
+        "counts": {
+          "sequences": {
+            "started": 10168,
+            "ended": 10136,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 20272,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      }
+    },
+    {
+      "case": "tutorial + 32 timer sequences",
+      "meanFrameMs": 0.333,
+      "p95FrameMs": 0.767,
+      "worstFrameMs": 2.5,
+      "runs": [
+        0.315,
+        0.337,
+        0.347
+      ],
+      "owned": {
+        "runs": 32,
+        "gates": 1,
+        "overlayObjects": 6,
+        "triggerMemory": 1,
+        "endedKept": 8,
+        "counts": {
+          "sequences": {
+            "started": 10168,
+            "ended": 10136,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 20272,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      }
+    }
+  ]
+}

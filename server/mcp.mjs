@@ -513,7 +513,7 @@ tool('add_scene', 'Adds a scene (a level or a screen), empty or as a copy of ano
     p.scenes.splice(at, 0, s);
     return `Added scene "${s.id}" ("${s.name}")${copyOf ? ` as a copy of "${copyOf}"` : ''}, number ${at + 1} of ${p.scenes.length}`;
   }));
-tool('change_scene', 'Changes a scene\'s settings (name, size, background, music, gravity, sky, weather, look…; its objects and rules have their own tools).',
+tool('change_scene', 'Changes a scene\'s settings (name, size, background, music, gravity, sky, weather, look…; its objects and rules have their own tools). Also its "tutorials" (teaching steps with words, a ringed target, a gesture hint, input held back, Skip; shown once per player) and "sequences" (steps over time: do, wait, when, condition, together): give the whole list; AGENTS-GAMES.md "Tutorials and timed sequences" and the recipes first-run-movement, tap-to-attack, boss-intro.',
   { properties: { scene: SCENE_ID, changes: CHANGES('scene') }, required: ['scene', 'changes'] },
   ({ scene: which, changes }) => change('change scene', (p) => {
     const s = sceneIn(p, which);

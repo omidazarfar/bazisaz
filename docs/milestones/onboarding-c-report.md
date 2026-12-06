@@ -1,0 +1,344 @@
+# C — Onboarding and declarative sequences: report
+
+Milestone 2, increment C. Date 2026-12-06. Branch `claude/friendly-rubin-qnwfip` from main `82ec0c3` (B2 merged).
+**Status: implemented and tested; draft PRs; not merged.** This is the C review checkpoint. D, E, F and audio A3
+have not been started.
+
+The aim was not to put words on the screen. It was to give game-making agents one reliable, reusable way to teach a
+mechanic and to run a timed gameplay moment (a boss's entrance, a door opening, a reward), without rebuilding the
+timers, flags, highlight objects, input locks and their clean-up in rules for every game.
+
+Code: `src/runtime/sequence.ts` (sequences and the shared `Waiter`), `src/runtime/tutorial.ts` (tutorials, overlay,
+persistence), input gates and hooks in `src/runtime/Game.ts`, the blocks in `src/blocks/actions/sequence.ts` and
+`src/blocks/triggers/sequenceDone.ts`, limits in `src/format/limits.ts`, checks in `src/format/validate.ts`
+(`checkOnboarding`), the editor section `src/editor/OnboardingPanel.tsx`. Evidence: [`evidence/c/`](evidence/c/).
+
+## 1. Baseline (what existed before C)
+
+Read before writing anything: the rule engine (`runRules`, triggers keyed by rule id), the `wait` action, messages,
+input, the on-screen UI, saving, the playtest lab, and BLINKSTRIKE's own onboarding.
+
+| Area | What there was | Why it fell short for onboarding |
+|---|---|---|
+| Timing | `wait` inside a rule: the rest of that rule's actions are queued at `time + seconds` (`Game.waiting`). | No step that waits for an *event*; no timeout; nothing owns the queued actions, so a scene change or a second start cannot cancel or restart them; no way to ask "is it running?". |
+| Coordination | Messages (`send` → next step), variables as flags. | A 3-step lesson needs a step variable and one rule per step guarded by it (§7). Every exit path (done, skip, scene end) must be written by hand. |
+| Input | Taps, swipes, keys, the stick, pad buttons, all always live. | No way to hold input back during a lesson, or to let only the taught target through. Turning a behaviour off by setting its speed to 0 works but must be undone on every exit. |
+| UI | Text objects, `say`, `floatText`, screens. | No highlight, no pointer that follows a target or points off-screen, no gesture hint, no Skip, no progress. Everything is a hand-placed object. |
+| Saving | Saved variables (`save:<appId>:<name>`), guarded localStorage. | Enough to remember "seen", but the author writes it; no versioning ("show it again after I changed it"). |
+| Lab | Observes variables, objects, rules fired. | Cannot say which lesson step is showing, what it waits for, or what input is held. |
+| BLINKSTRIKE | A one-line how-to on the title and wave banners. Owner: "no effective tutorial, it took me a while to understand the game". | Findings C1 in [`professional-gameplay.md`](professional-gameplay.md). |
+
+## 2. Architecture
+
+```
+scene.sequences[]  ── SequenceDirector (one per game, reset with the scene)
+   run: step index, Waiter | do | wait | together(children), owner of its gate and its children
+scene.tutorials[]  ── TutorialRunner (one showing at a time, queue ≤ 8)
+   active: step, Waiter, overlay (Pixi Container in screen space), gate "tutorial:<id>"
+Waiter (shared): a trigger asked as a rule with its own id (seq:<id>:<n>, tut:<id>:<step>), a condition,
+   a wait, a timeout. Listens from the pass after the step began. Asked with the rules (observe), read after them.
+Game: gates (per owner: kinds + allowed target) → applyGates() before play, restoreGates() in finally
+```
+
+Order within one game step: `takeTaps` (Skip and "tap to continue") → `applyGates` → physics/behaviours →
+`runRules` (ended sequences/tutorials become visible to `sequenceDone`/`tutorialDone`; waiting steps **observe**
+their triggers; the rules run) → queued `wait` actions → `sequences.step` → `tutorials.step` → effects →
+`restoreGates` (finally). The overlay is drawn after the shade, in screen space, hidden while paused.
+
+### C1 Sequences
+
+A sequence is a list of steps; each step is exactly one of `do` (actions, run at once), `wait` (seconds or an
+amount), `when` (+ optional `condition`), `condition` (waits until it holds) or `together` (start other sequences
+and wait for all). Any waiting step may have `timeout` with `ifTimeout` `next` | `stop`. Options: `autoStart`,
+`again` (`ignore` | `restart`), `block` (input kinds held while it runs).
+
+Semantics (each guarded by a test, §5):
+
+- **One run per sequence.** Starting a running one does nothing (`again: ignore`) or stops and restarts it.
+- **Same-moment rules.** A run started during a pass first moves in the next pass; any number of immediate steps
+  (`do`, satisfied waits) run in one moment, capped at 64 per run per moment (the rest continue next moment).
+- **A trigger listens from the next pass**, so the tap that ended one step never ends the next.
+- **Waits are anchored** to when the step began, so a chain of waits does not drift with frame time.
+- **The step sees what the rules saw.** Waiting steps ask their trigger at the same moment as the scene's rules,
+  before any rule acts. Found by the authoring benchmark (§7): a rule that destroys the coin the player touched
+  used to hide the touch from a step listed after it. Test S.
+- **Ownership.** A `together` group owns its children: stopping the group stops them. Stopping a run releases its
+  trigger memory (`forgetRule`), its gate and its children. A scene change ends everything.
+- **Ends are events.** `sequenceDone {name, how: any|finished|stopped|timedOut}` fires once, in the next step.
+
+### C2 Tutorials
+
+A tutorial is a list of steps shown one at a time: `text` (≤ 160 characters), optional `target` (ringed), `gesture`
+(`tap`, `doubleTap`, `hold`, `drag`, `swipeLeft/Right/Up/Down`, `arrow`), `block`, `do` (on entering), `done` (on
+completing), and what ends it: `when` and/or `condition`, `wait` (seconds), or nothing (a tap continues). Options:
+`start` (`firstPlay` default, `always`, `action`), `version`, `skippable` (default true), `finish` (actions on both
+complete and skip), `ifGone` (`wait` | `next`), `timeout` + `ifTimeout` (`next` | `skip`).
+
+One shows at a time; others queue (≤ 8). `tutorialDone {name, how: any|completed|skipped}`. The action
+`tutorial {name, op: start|replay|skip|forget}`.
+
+### C3 Visual guidance
+
+Drawn by the engine, nothing for the author to place: an instruction panel that moves away from the target and from
+the on-screen controls; progress dots; a pulsing ring around the target, or an arrow at the screen edge when the
+target is off-screen; an animated gesture hint; a Skip button; a tick when a step is done. Respects reduced motion,
+hidden while the game is paused. At most 6–7 overlay objects at a time (measured, §8).
+
+Rejected: dimming the rest of the screen. It hides the game the player is being taught to read, and for a moving
+target it would need a per-frame mask; the ring and the panel were enough in every recipe.
+
+### C4 Input gating
+
+Kinds: `move`, `jump`, `tap`, `swipe`, `drag`, `keys`, `pad`. Each owner (`tutorial:<id>`, `sequence:<id>`) holds a
+set; the game holds the union. `applyGates()` drops held-back taps, swipes, drags, pad presses and key presses, and
+swaps the live key, pointer and tilt maps for filtered views for the step; `restoreGates()` puts them back in
+`finally`, so nothing is lost even if a rule throws. A tap on the step's own target always gets through. The jumper,
+the climb code and on-screen controls respect `blocked('jump')` and the control kind. Released on every exit (done,
+skipped, timed out, stopped, scene end); a key still held then counts again, so nothing sticks. Not applied while
+paused.
+
+### C5 Skip, replay, persistence
+
+Skip: the button, or `tutorial {op: skip}`; runs `finish`. Persistence: when a tutorial completes or is skipped,
+its `version` is stored under `save:<appId>:#tutorial.<id>`; `firstPlay` starts it only if the stored version is
+lower. Raising `version` shows it again to everyone. Storage that throws (private mode) falls back to memory and the
+lab says so. `replay` starts it again whatever was stored; `forget` deletes the stored version. The editor's
+"دوباره نشان دادن در پیش‌نمایش" deletes it for the preview.
+
+### C6 Lab diagnostics
+
+`observe` returns `onboarding`: the tutorial showing (step id, text, what it waits for — `input` | `event` |
+`condition` | `timer` | `tap to continue` —, the completion in words, waited seconds, timeout left, target state
+`shown` | `offscreen` | `hidden` | `gone` | `none`, held input, Skip box, overlay visible, a note saying why a step
+was passed or what is missing), the known tutorials with stored versions, each running sequence (step, kind, wait
+left, children, held input), input gates by owner, storage mode, the last ended runs with how and why, and counts
+(started, ended, steps, overlay built/destroyed, overlay objects). Null for a scene with none (old games unchanged).
+
+## 3. Schema and example
+
+```json
+"tutorials": [{ "id": "basics", "version": 1, "finish": [{ "type": "setVariable", "name": "ready", "op": "set", "amount": 1 }],
+  "steps": [
+    { "id": "hello", "text": "Welcome! Tap to begin." },
+    { "id": "move", "text": "Drag to reach the flag", "target": { "by": "id", "id": "flag" }, "gesture": "drag",
+      "when": { "type": "touch", "a": { "by": "id", "id": "player" }, "b": { "by": "id", "id": "flag" } } },
+    { "id": "zap", "text": "Tap the drone!", "target": { "by": "id", "id": "drone" }, "gesture": "tap", "block": ["move"],
+      "when": { "type": "tapObject", "target": { "by": "id", "id": "drone" } }, "ifGone": "next" }
+  ] }],
+"sequences": [{ "id": "door-open", "block": ["move"], "steps": [
+  { "do": [{ "type": "shake", "strength": 8 }] }, { "wait": 0.6 },
+  { "do": [{ "type": "glide", "target": { "by": "id", "id": "door" }, "x": 250, "y": -80, "seconds": 0.8 }] },
+  { "wait": 0.9 }, { "do": [{ "type": "setVariable", "name": "open", "op": "set", "amount": 1 }] } ] }]
+```
+
+The catalogue (`docs/agents/catalogue.*`) documents `Sequence`, `SequenceStep`, `Tutorial`, `TutorialStep`, the two
+actions and the two triggers, with examples taken from the sample game it validates.
+
+**Validation** (`checkOnboarding`, the same checks for the CLI, MCP, editor and player) refuses, with where and how to
+fix: unknown fields and wrong types; over the limits; a step that is not exactly one kind; `wait` inside `do`;
+triggers that cannot work in a step (`start`, `called`, `asked`); `together` naming a missing sequence, itself, a
+circle, or nesting deeper than 4; a sequence that restarts itself with no time between (a zero-time loop); tutorial
+ids not unique in the game; a target or gesture that does not exist; a `wait` mixed with `when`/`condition`; a
+timeout without something to wait for; a step that blocks the very input it waits for (e.g. `block: ["tap"]` and a
+`tap` trigger). 49 checks in `onboarding-checks.smoke.mjs` (N, Q).
+
+A strict "this sequence is never started" check was tried and removed: building a game step by step through MCP
+adds the sequence before the rule that starts it, so the check refused every second call (found while writing the
+recipes).
+
+## 4. Upstream patterns: adopted and rejected
+
+Sparse clones at the revisions listed in [`../research/upstream-adoption.md`](../research/upstream-adoption.md) §0.
+**No code was copied**; the files below were read as design references.
+
+| Source (revision, file) | Pattern | Decision |
+|---|---|---|
+| Phaser `b7a2fd6`, `src/time/Timeline.js` | Every event that is due runs in the same update, not one per frame. | **Adopted**: immediate steps run in one moment (capped at 64). |
+| Godot `5ba7e0a`, `scene/animation/tween.cpp` | Time left over after a step is carried into the next; an infinite-loop guard; tweens bound to a node die with it; pause modes. | **Adopted**: anchored waits; the zero-time loop check and the per-moment cap; runs owned by the scene; nothing moves while paused. |
+| HaxeFlixel `8438eb1`, `flixel/util/FlxTimer.hx` | A looping timer subtracts its period rather than resetting to zero (no drift). | **Adopted** (same idea as anchoring). |
+| Bevy `f346067`, `crates/bevy_state/src/state_scoped.rs` | Entities scoped to a state are removed when it is left. | **Adopted**: sequences, tutorials, gates and trigger memory are scene-scoped and cleared on reset. |
+| Bevy `f346067`, `crates/bevy_ecs` messages (double buffer) | A message is readable for exactly the update after it was sent. | **Adopted**: `sequenceDone`/`tutorialDone` see an end in the next step, once (`endedNow`/`endedLast`), as messages already did. |
+| Bevy `f346067`, `crates/bevy_time/src/virt.rs` | A pausable virtual clock separate from real time. | **Confirmed**: game time already stops on pause; the overlay's own animation uses the unscaled clock. |
+| Defold `712ea9b`, `engine/gameobject/src/gameobject/gameobject.cpp` (`DispatchInput`, input focus stack) | Whoever holds input focus may consume an action; consumed actions do not reach those below. | **Idea only** (licence §4a): gates are owners that consume input kinds; implemented independently, no code or structure taken. |
+| Effekseer `b570008` | — | Not relevant to C (effects: increment D). Not consulted. |
+| Full-screen dimming with a cut-out (common in mobile tutorial kits) | — | **Rejected** (§2, C3). |
+| Named input actions (Godot InputMap, Defold input bindings) | Gate by action name instead of by kind. | **Later**: Bazisaz has no named actions; kinds cover every control it has. |
+
+## 5. Test results
+
+`scripts/sequence.smoke.mjs` plays every scenario in the real player on a manual clock, with games made only of
+official blocks: **80 checks, 80 passed** (A–M, O, P, R, and S added in this increment). `scripts/onboarding-checks.smoke.mjs`:
+**49 checks, 49 passed** (N invalid configurations, Q backward compatibility). Both run in `npm test` and CI.
+
+| | Scenario | Guards against |
+|---|---|---|
+| A | Steps in order, waits anchored | drift, skipped steps |
+| B | A trigger step does not end on the event that ended the previous step | double advance |
+| C | Timeouts: `next` and `stop` | stuck runs |
+| D | `together`: waits for all; stopping the group stops the children | orphans |
+| E | Restart and ignore | duplicate runs |
+| F | Scene change mid-run | leaks across scenes |
+| G | Tutorial: one at a time, queue | overlapping lessons |
+| H | Input gates: held kinds dropped, the target's tap allowed, released on every exit | stuck input |
+| I | Persistence: first play, version raise, replay, forget | lesson every time / never again |
+| J | Storage that throws | crash in private mode |
+| K | Pause | lesson moving while paused |
+| L | Skip button and "tap to continue" do not leak a tap to the game | accidental actions |
+| M | Tap grace after a scene starts | the PLAY tap ending step 1 |
+| O | 15 fps | frame-rate dependence |
+| P | Stress: 32 sequences restarting each other, tutorial started/skipped 20×/s, 20 s | unbounded growth |
+| R | A tutorial step spawning enemies that navigate round a wall (B2) under attack slots (B) | integration |
+| S | A step waiting for the event a rule answers by destroying an object | missed events |
+| N | Invalid configurations refused with where and how to fix | silent failure |
+| Q | Every shipped game passes exactly as before; a game with none starts none | silent enabling |
+
+The 7 recipes (§6) are each built with the MCP tools and played by `learning.smoke.mjs`.
+
+## 6. Authoring support
+
+- **Recipes** (`docs/agents/recipes.json`/`.md`): `first-run-movement`, `tap-to-attack`, `collect-and-unlock`,
+  `contextual-ability`, `gameplay-sequence`, `boss-intro`, `skip-and-replay`.
+- **AGENTS-GAMES.md**: section "Tutorials and timed sequences". **docs/agents/playtest.md**: the `onboarding`
+  observation. **GUIDE-fa.md**: "آموزش قدم‌به‌قدم و دنباله‌ی کارها".
+- **MCP**: no new tool. `change_scene` takes `tutorials` and `sequences` (its description says so); a tool only to
+  raise the count was not added.
+- **Editor**: section "آموزش و دنباله‌ها" in the game panel: a tutorial's start, Skip, version and each step's words;
+  add a read step, remove a step or tutorial; reset "seen" for the preview; sequences described in words with
+  `autoStart` and `again`. Targets, triggers and blocks are edited as JSON by agents (limit, §10).
+
+## 7. Authoring productivity (measured, not claimed)
+
+`scripts/benchmarks/c-authoring-bench.mjs`, output in [`evidence/c/authoring-bench.json`](evidence/c/authoring-bench.json).
+The same 3-step tutorial (reach the flag, collect the coin, tap the enemy with movement held), first play only,
+with Skip and replay, written (1) with the rules that existed before C and (2) with a tutorial. Both pass the
+validator; both are then played in the real player.
+
+| Onboarding part only (the game is the same) | Rules before C | Tutorial |
+|---|---|---|
+| Rules | 6 | 1 (replay) |
+| Actions | 35 | 2 |
+| Helper objects (hint text, pointer, Skip button) | 3 | 0 |
+| Helper variables (step, done) | 2 | 0 |
+| Lifecycle actions (show/hide, move pointer, step and done flags, speed lock/unlock) | 28 | 0 |
+| Conditions on the step number | 4 | 0 |
+| JSON written | 3 698 bytes | 808 bytes |
+| MCP calls (one per rule/object/value, one `change_scene`) | 11 | 2 |
+| First draft worked | **No**: step 2 never ended (rule order) | Yes |
+| Drafts to a working tutorial | 2 | 1 |
+| Ends only when done · movement held on step 3 · completes · movement back · stays finished after reload · replay · Skip · movement back after Skip | all yes (2nd draft) | all yes |
+
+What the numbers do not show: the rule version's "highlight" is a box moved by hand (no ring, no off-screen arrow,
+no gesture, no progress, no panel placement), and each new exit path needs its own clean-up actions. The first
+draft failed because the coin rule, listed first, destroyed the coin before the tutorial's rule asked about it;
+the same failure existed in the engine's tutorial too, and is fixed (§2, test S).
+
+Iterations recorded while writing the 7 recipes with the MCP tools (every one caught by the validator with a fix):
+`floatText` needs `size`; `flash` needs `seconds`; `"powerUp"` is not a feedback event; a rule naming a tutorial or
+sequence before it exists; plus one test-length fix. None reached the player. Not measured: wall-clock time of a
+person or a model (no controlled experiment was run).
+
+## 8. Performance
+
+Headless Chromium in this container (not a phone; no device claims). `scripts/benchmarks/c-onboarding-bench.mjs`:
+a game of 120 moving objects, 1200 frames at 60 fps on a manual clock, 3 runs per case; time per game step.
+
+Final run (`bench-3.json`, engine with the observe fix), ms per game step; "runs" are the three run means:
+
+| Case | Mean | p95 | Worst | Runs | Owned at the end |
+|---|---|---|---|---|---|
+| No onboarding, this build | 0.161 | 0.40 | 3.6 | 0.161 / 0.155 / 0.166 | trigger memory 1 |
+| No onboarding, baseline build `82ec0c3` (before C) | 0.230 | 0.50 | 2.4 | 0.256 / 0.181 / 0.254 | trigger memory 1 |
+| A tutorial showing (ring, gesture, panel, gate) | 0.180 | 0.43 | 2.9 | 0.200 / 0.168 / 0.170 | 1 gate, 6 overlay objects |
+| 32 sequences waiting on a touch trigger | 0.434 | 0.73 | 3.5 | 0.334 / 0.479 / 0.488 | 32 runs, trigger memory 33 |
+| 32 sequences waiting on a condition | 0.226 | 0.53 | 3.7 | 0.250 / 0.251 / 0.176 | 32 runs |
+| 32 sequences restarting every ~0.06 s | 0.243 | 0.57 | 2.6 | 0.288 / 0.217 / 0.224 | 32 runs, ~10 000 started/ended |
+| Tutorial + 32 timer sequences | 0.333 | 0.77 | 2.5 | 0.315 / 0.337 / 0.347 | 32 runs, 1 gate, 6 overlay |
+
+Reading: **idle cost is nil** — with no onboarding this build is not slower than the build before C (the difference
+is within the run-to-run spread, e.g. 0.181–0.256 ms for the baseline). A tutorial showing adds about 0.02 ms. A
+waiting `when` step costs what the same trigger costs in a rule: 32 touch waits add about 0.27 ms (each is a touch
+query), conditions and timers about 0.07–0.08 ms. Worst frames (2.4–3.7 ms) are of the same size in every case,
+including the baseline (garbage collection and the headless browser), not caused by onboarding. Earlier runs
+(`bench-1.json`, `bench-2.json`) agree within noise.
+
+Ownership after 20 s: trigger memory 1 + one per waiting `when` step (33 with 32 touch waits), overlay objects ≤ 6,
+`started = ended + running` in every case; the history of ended runs is capped at 16 (the reading shows the last 8). The stress test P (20 s, 3 000+
+sequences, 400 tutorials) ends with overlay built − destroyed = 1 (the one showing).
+`bench-1.json` is kept as recorded; its "touch" case was invalid (the 32 sequences finished at once because the
+movers touched the hero), fixed in `bench-2.json` by an unreachable target.
+
+## 9. Backward compatibility
+
+`sequences` and `tutorials` are optional. A game without them: no runner work (an early return), `readOnboarding()`
+null, nothing drawn, no input filtered. Every game and fixture in the repository passes `validateProject` exactly as
+before (Q). No tutorial is ever added to an old project (no migration, no default). The catalogue's counts grew by 2
+triggers and 2 actions.
+
+## 10. Demo
+
+**Spark Courier** (`docs/milestones/demos/make-spark-courier.mjs`): an original portrait game. Collect six sparks
+(they charge PULSE), zap drones by tapping, PULSE clears every drone; when all sparks are taken, the door-opening
+**sequence** runs (camera, shake, the door glides away, "DOOR OPEN"); past the door, the Hive Core's entrance
+**sequence** (input held, it glides in, title, shake, then the fight).
+
+- **Build A — minimal onboarding**: one line of instructions that disappears after 5 s, as a game had before C.
+- **Build B — tutorial**: welcome → move (ring on the spark, drag hint, taps held) → collect two more (condition) →
+  zap the drone (movement held) → PULSE (two drones appear, movement held) → a combined step (grab a spark while a
+  drone chases; 25 s timeout) → good luck. First play only; Skip throughout.
+
+The builds differ only in onboarding (`make-spark-courier.mjs --check`). Both pass `game.mjs check` with no
+warnings. `verify-spark-courier.mjs` plays each from the title to the boss's defeat in the real player: B shows all
+7 steps in order and completes; both sequences finish in both builds; no page errors. Exported through the editor's
+exporter into the playtests repository (`spark-courier-a/`, `spark-courier-b/`). Not yet played by a person.
+
+BLINKSTRIKE (all builds) and Narrow Ways were not touched.
+
+## 11. Commits, PRs, CI
+
+Engine branch `claude/friendly-rubin-qnwfip` (from main `82ec0c3`), draft PR
+[omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7):
+
+| Commit | What |
+|---|---|
+| `eaf89934a30d1afbb2c9ddeb03048e864290fb31` | C1–C5: sequences, tutorials, guidance overlay, input gates, persistence |
+| `cb5cb71d08e604723a587275accdcc5940cacf62` | Authoring: 7 recipes, docs, editor panel, MCP description, lab doc, benchmark |
+| `825a745af3207460938ad18887528430238249fb` | Steps observe their triggers with the rules (test S); authoring benchmark; demo; report and docs |
+| `34398a29eaf95e4b36fff4effa9c03a97ee8a4a6` | CI matrix runs `onboarding-checks.smoke` and `sequence.smoke` (the demos are exported from this engine) |
+| `539aa4a523c487520cbf87b7a1157e3bea1fd5d3` | Codex report (last commit CI ran on) |
+| later commits | report and handoff text only |
+
+Playtests: branch `claude/friendly-rubin-qnwfip`, commit `6164dcf1594a99fcd0c244a6c860beb5649aa7de`, draft PR
+[omidazarfar/bazisaz-playtests#7](https://github.com/omidazarfar/bazisaz-playtests/pull/7).
+
+**CI** on `539aa4a`: [run 47669799837](https://github.com/omidazarfar/bazisaz/actions/runs/47669799837): build
+success, **26 of 26 test suites success**, including the new `onboarding-checks.smoke` and `sequence.smoke`.
+`navigation.smoke` took 31 min (15 min on the previous run); it passed, and the slower run is classified as runner
+speed, not a failure. The run on `34398a2` was cancelled by the next push (concurrency), not failed.
+
+**Local run** (this container, `CHROME_PATH=/opt/pw-browsers/chromium`): every suite of the `npm test` chain was run.
+Everything passed except 4 checks, all **known timing flakes** recorded as failing in this container before C
+(PROJECT-STATE, B checkpoint): smoke "floating words: they rise" and "day and night"; art "entrances: a pop waits
+its delay"; editor "applied particles survive reopening the editor". They are real-clock checks; all pass in CI.
+`npm test` itself stops at the first failing suite (smoke.mjs), so the suites after it were run one by one.
+Totals: catalogue … navigation all pass; onboarding-checks 49/49; sequence 80/80; smoke 475/477; contact 32/32;
+fixtures 24/24; stress 5/5; art 56/57; editor 370/371; web 12/12; server 33/33; mcp 87/87; learning 39/39 (with
+the 7 new recipes); playtest passes.
+
+## 12. Limits and what is not done
+
+- **Gestures**: the lab can tap but cannot drag or swipe, so drag/swipe steps are tested through the keyboard and
+  triggers, not as real drags. Real-touch gestures belong to E.
+- **No named input actions**: gating is by kind (`move`, `tap`…); "hold back only the dash button" is done by
+  `block: ["tap"]` plus the button as the step's target.
+- **Editor**: edits texts and settings; targets, triggers, blocks and sequence steps are JSON (agents write them).
+- **Overlay vs HUD**: the panel avoids the target and the on-screen controls, but the Skip button sits top-right
+  regardless of the game's own HUD (in the demo the Lives text was moved). A HUD-aware placement is a follow-up.
+- **One tutorial at a time** by design; a second waits in the queue.
+- **No human rating yet**; no device measurement.
+
+## 13. Recommendations for D
+
+- Use sequences for effect choreography (a hit's flash → shake → particles → slow-motion as steps) instead of
+  `wait` chains, so D's effects inherit ownership and clean-up.
+- Effects started by a sequence step should end with it (owner = the run), as gates do.
+- Keep the overlay's draw budget (≤ 7 objects) as a reference for D's effect budgets.

@@ -6,6 +6,8 @@ import { BLOCK_SHAPES, type BlockShape } from './blockShapes';
 import { EFFECT_PLACES, effectProblems } from './effects';
 import { closest, namesHint } from './hints';
 import { amountProblem } from './amount';
+import { GESTURES, INPUT_KINDS, type Action, type Condition, type Sequence, type Trigger } from './types';
+import { SEQUENCE_LIMITS, TUTORIAL_LIMITS } from './limits';
 import { AUDIO_EVENTS, BUILTIN_MUSIC, FORMAT_VERSION, isBuiltinMusic, nameGroups, ruleActions, ruleConditions, ruleTree, SOUND_NAMES, VALUE_NAME, type GameObject, type GameProject, type Place, type Ref, type Rule, type Scene, type SubRule } from './types';
 
 const VARIABLE_NAME = VALUE_NAME;
@@ -219,6 +221,8 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       case 'question': return namesHint("The scene's questions (rules with the trigger asked)", wrong, named('asked'));
       case 'message': return namesHint('The messages its rules wait for', wrong, named('message'));
       case 'screen': return namesHint("The scene's screens over the game (its objects' screen)", wrong, scene.objects.map((o) => o.screen ?? ''));
+      case 'sequence': return namesHint("The scene's sequences", wrong, (scene.sequences ?? []).map((q) => q?.id ?? ''));
+      case 'tutorial': return namesHint("The scene's tutorials", wrong, (scene.tutorials ?? []).map((q) => q?.id ?? ''));
       case 'behavior': return namesHint('The behaviors', wrong, [...behaviorBlocks.keys()]);
       case 'customBehavior': return namesHint("The game's custom behaviors", wrong, customIds);
     }
@@ -351,6 +355,17 @@ export function validateProject(project: GameProject, options: ValidateOptions =
     scene.prefabs.forEach(checkObject);
 
     checkRules(scene.rules, scene, where, ids, prefabIds, null);
+    checkOnboarding(scene, where, ids, prefabIds);
+  }
+  // Tutorial ids are the device's memory of what each player saw: unique in the whole game.
+  const tutorialIds = new Map<string, string>();
+  for (const scene of project.scenes) {
+    for (const t of Array.isArray(scene.tutorials) ? scene.tutorials : []) {
+      if (!t || typeof t.id !== 'string') continue;
+      const other = tutorialIds.get(t.id);
+      if (other !== undefined) say(`scene "${scene.id}": tutorial id "${t.id}" is also used in scene "${other}". The device remembers each tutorial by its id. Fix: give each tutorial an id of its own in the whole game.`);
+      else tutorialIds.set(t.id, scene.id);
+    }
   }
 
   // Custom behaviors (item 3): a name, settings with names like values', and rules about "this object" and groups.
@@ -386,10 +401,166 @@ export function validateProject(project: GameProject, options: ValidateOptions =
   return problems;
 
   /**
+   * Sequences and tutorials of a scene (milestone 2, C): their shape, their limits, the blocks in their steps (checked
+   * as the rules' are, said by where they are), the sequences they name, and what would make one impossible to finish.
+   */
+  function checkOnboarding(scene: Scene, where: string, ids: Set<string>, prefabIds: Set<string>): void {
+    const fix = (text: string): void => {
+      say(`${where}: ${text}`);
+    };
+    const kinds = INPUT_KINDS as readonly string[];
+    const checkBlock = (block: unknown, at: string) => {
+      if (block === undefined) return;
+      if (!Array.isArray(block) || block.some((k) => !kinds.includes(k as string))) fix(`${at} has "block": ${JSON.stringify(block)}; it is a list of kinds of input. Fix: use some of ${INPUT_KINDS.map((k) => `"${k}"`).join(', ')}, e.g. "block": ["tap"].`);
+    };
+    const amountAt = (value: unknown, key: string, at: string) => {
+      // Its shape is checked with the step's (shape: amounts); a time also cannot be below zero.
+      if (value === undefined) return;
+      if (typeof value === 'number' && value < 0) fix(`${at} has "${key}": ${value}, a time below zero. Fix: a number of seconds, 0 or more.`);
+    };
+    /** Actions, a trigger and a condition of one step, checked by the same code as a rule's, said as the step. */
+    const checkPart = (part: string, actions: Action[] | undefined, when: Trigger | undefined, condition: Condition | undefined) => {
+      if (actions !== undefined && !Array.isArray(actions)) return fix(`${part} has "do" (or "done", "finish") that is not a list of actions. Fix: write a list, e.g. [{"type": "shake", "strength": 12}].`);
+      for (const a of actions ?? []) {
+        if (a?.type === 'wait') fix(`${part} has the action "wait" in a list of actions; there it would set the rest aside outside the sequence. Fix: make the wait a step of its own: {"wait": ${JSON.stringify((a as { seconds?: unknown }).seconds ?? 1)}}.`);
+      }
+      if (when !== undefined && (when === null || typeof when !== 'object')) return fix(`${part} has "when" that is not a trigger. Fix: e.g. "when": {"type": "tap"}.`);
+      if (when && ['start', 'called', 'asked'].includes(when.type)) fix(`${part} waits for the trigger "${when.type}", which never happens while a step waits. Fix: start the sequence from a rule with that trigger instead, or wait for another trigger.`);
+      const rule: Rule = { id: part, when: when ?? { type: 'start' }, condition: condition ?? null, then: actions ?? [] };
+      checkRules([rule], scene, where, ids, prefabIds, null, part);
+    };
+    // ── Sequences ──
+    const sequences = scene.sequences;
+    if (sequences !== undefined && !Array.isArray(sequences)) return fix('"sequences" must be a list. Fix: write "sequences": [...], or leave it out.');
+    const seqIds = new Set<string>();
+    const list = (sequences ?? []).filter((q) => {
+      if (q && typeof q === 'object' && typeof q.id === 'string' && q.id && Array.isArray(q.steps)) return true;
+      fix(`a sequence (${JSON.stringify(q)?.slice(0, 80)}) needs an id and a list of steps. Fix: write it as {"id": "intro", "steps": [{"do": [...]}, {"wait": 1}]}.`);
+      return false;
+    });
+    if (list.length > SEQUENCE_LIMITS.sequences) fix(`has ${list.length} sequences; a scene can have ${SEQUENCE_LIMITS.sequences}. Fix: join some, or move some to other scenes.`);
+    for (const q of list) {
+      const at = `sequence "${q.id}"`;
+      if (seqIds.has(q.id)) fix(`${at}: the id is used by two sequences. Fix: give each sequence of the scene its own id.`);
+      seqIds.add(q.id);
+      shape('the sequence', q, BLOCK_SHAPES.structure.sequence, `${where}: ${at}`);
+      if (q.steps.length === 0) fix(`${at} has no steps. Fix: add steps, e.g. [{"do": [...]}, {"wait": 1}].`);
+      if (q.steps.length > SEQUENCE_LIMITS.steps) fix(`${at} has ${q.steps.length} steps; a sequence can have ${SEQUENCE_LIMITS.steps}. Fix: split it into sequences run one after another (sequenceDone) or together.`);
+      if (q.again !== undefined && q.again !== 'ignore' && q.again !== 'restart') fix(`${at} has "again": ${JSON.stringify(q.again)}. Fix: "ignore" or "restart".`);
+      checkBlock(q.block, at);
+      q.steps.forEach((step, i) => {
+        const part = `${at}, step ${i + 1}${step && typeof step === 'object' && typeof step.name === 'string' ? ` ("${step.name}")` : ''}`;
+        if (!step || typeof step !== 'object' || Array.isArray(step)) return fix(`${part} is not a step. Fix: a step is {"do": [...]}, {"wait": 1}, {"when": {...}}, {"condition": {...}} or {"together": [...]}.`);
+        shape('the step', step, BLOCK_SHAPES.structure.sequenceStep, `${where}: ${part}`);
+        const has = (['do', 'wait', 'when', 'together'] as const).filter((k) => step[k] !== undefined);
+        const kindsOf = has.length + (step.condition !== undefined && step.when === undefined ? 1 : 0);
+        if (kindsOf !== 1) return fix(`${part} is ${kindsOf === 0 ? 'none' : `${has.join(' and ')}${step.condition !== undefined && step.when === undefined ? ' and condition' : ''} at once`}; a step is one kind. Fix: one of {"do": [...]}, {"wait": 1}, {"when": {...}} (with "condition" if it must also hold), {"condition": {...}} or {"together": [...]}; split the rest into steps of their own.`);
+        if ((step.timeout !== undefined || step.ifTimeout !== undefined) && (step.do !== undefined || step.wait !== undefined)) fix(`${part} has a timeout, but a ${step.do ? '"do"' : '"wait"'} step never waits for anything else. Fix: remove "timeout"/"ifTimeout".`);
+        if (step.ifTimeout !== undefined && step.ifTimeout !== 'next' && step.ifTimeout !== 'stop') fix(`${part} has "ifTimeout": ${JSON.stringify(step.ifTimeout)}. Fix: "next" or "stop".`);
+        amountAt(step.wait, 'wait', part);
+        amountAt(step.timeout, 'timeout', part);
+        if (step.together !== undefined) {
+          if (!Array.isArray(step.together) || step.together.length === 0 || step.together.some((x) => typeof x !== 'string')) fix(`${part} has "together" that is not a list of sequence ids. Fix: e.g. "together": ["door", "music"].`);
+          else if (step.together.length > SEQUENCE_LIMITS.together) fix(`${part} starts ${step.together.length} sequences together; at most ${SEQUENCE_LIMITS.together}. Fix: group some in a sequence of their own.`);
+          for (const child of Array.isArray(step.together) ? step.together : []) {
+            if (child === q.id) fix(`${part} starts its own sequence "${child}" together with itself, which can never end. Fix: name other sequences.`);
+            else if (!list.some((o) => o.id === child)) fix(`${part} starts sequence "${child}", which the scene does not have.${namesHint("The scene's sequences", child, list.map((o) => o.id))} Fix: name one of these, or add it.`);
+          }
+        }
+        checkPart(part, step.do, step.when, step.condition);
+      });
+    }
+    // Groups inside groups: no circle, and no deeper than the limit.
+    const childrenOf = (id: string) => list.find((o) => o.id === id)?.steps.flatMap((st) => (st && Array.isArray(st.together) ? st.together : [])) ?? [];
+    const depthOf = (id: string, path: string[]): number => {
+      if (path.includes(id)) {
+        fix(`sequences start each other in a circle: ${[...path, id].join(' → ')}; it would never end. Fix: break the circle.`);
+        return Infinity;
+      }
+      const kids = childrenOf(id).filter((c) => c !== id && list.some((o) => o.id === c));
+      return 1 + Math.max(0, ...kids.map((c) => depthOf(c, [...path, id])));
+    };
+    for (const q of list) {
+      const depth = depthOf(q.id, []);
+      if (Number.isFinite(depth) && depth > SEQUENCE_LIMITS.depth) fix(`sequence "${q.id}" starts sequences ${depth} deep together; at most ${SEQUENCE_LIMITS.depth}. Fix: flatten some of them.`);
+      if (!Number.isFinite(depth)) break;
+    }
+    // A sequence that takes no time and starts itself again would run 120 times a second for ever.
+    const takesTime = (q: Sequence) => q.steps.some((st) => st && (st.wait !== undefined || st.when !== undefined || st.condition !== undefined || st.together !== undefined));
+    const startsIt = (actions: Action[] | undefined, id: string) => (actions ?? []).some((a) => a?.type === 'sequence' && a.name === id && a.op !== 'stop');
+    for (const q of list) {
+      if (takesTime(q)) continue;
+      const self = q.steps.some((st) => st && startsIt(st.do, q.id) && (q.again === 'restart' || st.do?.some((a) => a?.type === 'sequence' && a.name === q.id && a.op === 'restart')));
+      const onEnd = scene.rules.some((r) => r.when.type === 'sequenceDone' && r.when.name === q.id && startsIt(ruleActions(r), q.id));
+      if (self || onEnd) fix(`sequence "${q.id}" takes no time and is started again ${self ? 'by its own steps' : 'when it ends'}: it would repeat for ever, 120 times a second. Fix: give it a {"wait": …} step, or do not start it again.`);
+    }
+    // A sequence no rule starts yet is not refused: an agent adds a sequence and then the rule that starts it, one
+    // checked change at a time (the recipes found that refusing it made neither order possible). The lab shows it.
+    // ── Tutorials ──
+    const tutorials = scene.tutorials;
+    if (tutorials !== undefined && !Array.isArray(tutorials)) return fix('"tutorials" must be a list. Fix: write "tutorials": [...], or leave it out.');
+    const tutList = (tutorials ?? []).filter((t) => {
+      if (t && typeof t === 'object' && typeof t.id === 'string' && t.id && Array.isArray(t.steps)) return true;
+      fix(`a tutorial (${JSON.stringify(t)?.slice(0, 80)}) needs an id and a list of steps. Fix: write it as {"id": "basics", "steps": [{"id": "move", "text": "Drag to move", "when": {...}}]}.`);
+      return false;
+    });
+    if (tutList.length > TUTORIAL_LIMITS.tutorials) fix(`has ${tutList.length} tutorials; a scene can have ${TUTORIAL_LIMITS.tutorials}. Fix: join some.`);
+    for (const t of tutList) {
+      const at = `tutorial "${t.id}"`;
+      shape('the tutorial', t, BLOCK_SHAPES.structure.tutorial, `${where}: ${at}`);
+      if (t.steps.length === 0) fix(`${at} has no steps. Fix: add steps, e.g. [{"id": "move", "text": "Drag to move", "when": {...}}].`);
+      if (t.steps.length > TUTORIAL_LIMITS.steps) fix(`${at} has ${t.steps.length} steps; a tutorial can have ${TUTORIAL_LIMITS.steps}. Fix: split it into tutorials started one after another (tutorialDone).`);
+      if (t.start !== undefined && !['firstPlay', 'always', 'action'].includes(t.start)) fix(`${at} has "start": ${JSON.stringify(t.start)}. Fix: "firstPlay" (the default), "always" or "action".`);
+      if (t.version !== undefined && !(Number.isInteger(t.version) && t.version >= 1)) fix(`${at} has "version": ${JSON.stringify(t.version)}; it is a whole number from 1. Fix: e.g. "version": 2.`);
+      if (t.skip !== undefined && typeof t.skip !== 'boolean') fix(`${at} has "skip": ${JSON.stringify(t.skip)}. Fix: true or false.`);
+      checkBlock(t.block, at);
+      checkPart(`${at}, finish`, t.finish, undefined, undefined);
+      const stepIds = new Set<string>();
+      t.steps.forEach((step, i) => {
+        const part = `${at}, step ${i + 1}${step && typeof step.id === 'string' ? ` ("${step.id}")` : ''}`;
+        if (!step || typeof step !== 'object' || typeof step.id !== 'string' || !step.id || typeof step.text !== 'string') return fix(`${part} needs an id and a text. Fix: write it as {"id": "move", "text": "Drag to move", "when": {...}}.`);
+        shape('the step', step, BLOCK_SHAPES.structure.tutorialStep, `${where}: ${part}`);
+        if (stepIds.has(step.id)) fix(`${part}: the id "${step.id}" is used by two steps. Fix: give each step its own id.`);
+        stepIds.add(step.id);
+        if (!step.text.trim()) fix(`${part} has no words. Fix: a short "text" saying what to do, e.g. "Tap the enemy to attack".`);
+        if (step.text.length > TUTORIAL_LIMITS.text) fix(`${part} has ${step.text.length} letters of text; at most ${TUTORIAL_LIMITS.text} fit on a phone. Fix: say it shorter, or split the step.`);
+        if (step.gesture !== undefined && !(GESTURES as readonly string[]).includes(step.gesture)) fix(`${part} has "gesture": ${JSON.stringify(step.gesture)}.${namesHint('The gestures', String(step.gesture), [...GESTURES])} Fix: use one of these.`);
+        if (step.ifTimeout !== undefined && step.ifTimeout !== 'next' && step.ifTimeout !== 'skip') fix(`${part} has "ifTimeout": ${JSON.stringify(step.ifTimeout)}. Fix: "next" or "skip".`);
+        if (step.ifGone !== undefined && step.ifGone !== 'wait' && step.ifGone !== 'next') fix(`${part} has "ifGone": ${JSON.stringify(step.ifGone)}. Fix: "wait" or "next".`);
+        if (step.ifGone !== undefined && !step.target) fix(`${part} has "ifGone" but no "target" that could be gone. Fix: add a "target", or remove "ifGone".`);
+        if (step.target !== undefined) {
+          if (!step.target || typeof step.target !== 'object') fix(`${part} has a "target" that is not a reference. Fix: {"by": "id", "id": "<object>"} or {"by": "tag", "tag": "<group>"}.`);
+          else if (step.target.by === 'id' && !ids.has(step.target.id)) fix(`${part} points at missing object "${step.target.id}".${namesHint("The scene's objects and prefabs", step.target.id, [...ids])} Fix: use one of these ids, or a group: {"by": "tag", "tag": "<group>"}.`);
+          else if (step.target.by === 'self') fix(`${part} points at "this object", which only a custom behavior's rules can. Fix: {"by": "id", …} or {"by": "tag", …}.`);
+        }
+        if (step.wait !== undefined && (step.when !== undefined || step.condition !== undefined)) fix(`${part} has "wait" and ${step.when ? '"when"' : '"condition"'}: a step goes on by itself after a wait only when the player has nothing to do. Fix: remove "wait" (use "timeout" to stop waiting), or remove "${step.when ? 'when' : 'condition'}".`);
+        if (step.timeout !== undefined && step.when === undefined && step.condition === undefined) fix(`${part} has a timeout but waits for nothing the player does (it goes on with a tap${step.wait !== undefined ? ' or after its wait' : ''}). Fix: remove "timeout", or add a "when"/"condition".`);
+        amountAt(step.wait, 'wait', part);
+        amountAt(step.timeout, 'timeout', part);
+        checkBlock(step.block, part);
+        checkPart(part, step.do, step.when, step.condition);
+        checkPart(`${part}, done`, step.done, undefined, undefined);
+        // Contradictions: the step holds back the very input it waits for (C4).
+        const blocked = new Set([...(Array.isArray(t.block) ? t.block : []), ...(Array.isArray(step.block) ? step.block : [])]);
+        const w = step.when;
+        const sameTarget = (ref: Ref | undefined) => Boolean(ref && step.target && JSON.stringify(ref) === JSON.stringify(step.target));
+        const clash =
+          w?.type === 'tap' && blocked.has('tap') ? 'a tap on the screen, while it holds back taps (only a tap on its target gets through)' :
+          w?.type === 'tapObject' && blocked.has('tap') && !sameTarget(w.target) ? 'a tap on an object that is not its target, while it holds back taps' :
+          w?.type === 'swipe' && blocked.has('swipe') ? 'a swipe, while it holds back swipes' :
+          w?.type === 'padButton' && blocked.has('pad') ? 'a gamepad button, while it holds back the gamepad' :
+          w?.type === 'holding' && blocked.has('move') ? 'a finger held on the screen, while it holds back moving (a free finger moves)' :
+          step.when === undefined && step.condition === undefined && step.wait === undefined && blocked.has('tap') && false ? '' : null;
+        if (clash) fix(`${part} can never be done: it waits for ${clash}. Fix: remove "${w?.type === 'swipe' ? 'swipe' : w?.type === 'padButton' ? 'pad' : w?.type === 'holding' ? 'move' : 'tap'}" from "block"${w?.type === 'tapObject' ? ', or make the step\'s "target" the object to tap' : ''}.`);
+      });
+    }
+  }
+
+  /**
    * The rules of a scene, or of a custom behavior (`behavior`, its id), seen from that scene: dangling references,
    * duplicate ids, and what every block checks itself.
    */
-  function checkRules(rules: Rule[], scene: Scene, where: string, ids: Set<string>, prefabIds: Set<string>, behavior: string | null): void {
+  function checkRules(rules: Rule[], scene: Scene, where: string, ids: Set<string>, prefabIds: Set<string>, behavior: string | null, part?: string): void {
     const hint = hintIn(scene);
     const checkRef = (ref: Ref | Place, rule: string) => {
       if (typeof ref !== 'object' || ref === null) return;
@@ -400,7 +571,9 @@ export function validateProject(project: GameProject, options: ValidateOptions =
     };
     const ruleIds = new Set(rules.map((r) => r.id));
     for (const rule of rules) {
-      const name = `rule "${rule.id}" (when ${rule.when.type})`;
+      // `part`: the actions and waits of a sequence or tutorial step, checked as a rule but said as what they are.
+      const name = part ?? `rule "${rule.id}" (when ${rule.when.type})`;
+      const label = part ?? `rule "${rule.id}"`;
       if (behavior !== null && (rule.when.type === 'called' || rule.when.type === 'asked')) {
         say(`${where}: ${name} is a function or a question; those belong to a scene's rules, not a behavior's. Fix: move it to the scene's rules.`);
       }
@@ -423,10 +596,10 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       };
       // Every trigger is a block in its own file (src/blocks/triggers/), which checks itself.
       const trigger = triggerBlocks.get(w.type);
-      if (!trigger) unknownBlock('trigger', w.type, `${where}: rule "${rule.id}"`);
+      if (!trigger) unknownBlock('trigger', w.type, `${where}: ${label}`);
       else {
         if ('target' in w) checkRef(w.target, name);
-        shape(`its trigger (${w.type})`, w, BLOCK_SHAPES.trigger[w.type], `${where}: rule "${rule.id}"`);
+        shape(`its trigger (${w.type})`, w, BLOCK_SHAPES.trigger[w.type], `${where}: ${label}`);
         trigger.check?.(w as never, kit);
       }
       // Sub-rules (item 2): each a rule without a trigger, with its own id, conditions and actions.
@@ -439,8 +612,8 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       for (const r of ruleTree(rule)) {
         if (r !== rule && ruleIds.has(r.id)) say(`${where}: ${name} has a sub-rule "${r.id}" whose id is used twice. Fix: give it an id of its own.`);
         ruleIds.add(r.id);
-        const at = r === rule ? `${where}: rule "${rule.id}"` : `${where}: rule "${rule.id}", sub-rule "${r.id}"`;
-        shape(r === rule ? 'the rule' : 'the sub-rule', r, r === rule ? BLOCK_SHAPES.structure.rule : BLOCK_SHAPES.structure.subRule, at);
+        const at = r === rule ? `${where}: ${label}` : `${where}: ${label}, sub-rule "${r.id}"`;
+        if (part === undefined) shape(r === rule ? 'the rule' : 'the sub-rule', r, r === rule ? BLOCK_SHAPES.structure.rule : BLOCK_SHAPES.structure.subRule, at);
         // Each action, said by where it is in the rule (then[0], otherwise[1]).
         for (const list of ['then', 'otherwise'] as const) {
           (r[list] ?? []).forEach((a, i) => {

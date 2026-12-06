@@ -1,0 +1,111 @@
+// Usage: npm run build && node docs/milestones/demos/verify-spark-courier.mjs <project.json | exported index.html> [--out file.json]
+// Plays Spark Courier in the real player on a manual clock with a simple bot: the title, the tutorial (B) or the hint
+// (A), every spark, the door's sequence, and the boss's entrance and fight. Lives are raised (project only) so a slow
+// bot cannot lose. Reports what the onboarding observation (C6) said at each tutorial step, how each sequence and the
+// tutorial ended, and page errors. (The lab's 128-observation budget is too small for a whole play, hence the page.)
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const { launch, openPage, root } = await import(new URL('../../../scripts/lib.mjs', import.meta.url));
+const args = process.argv.slice(2);
+const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+const exported = args[0].endsWith('.html');
+let p = null;
+if (!exported) {
+  p = JSON.parse(readFileSync(args[0], 'utf8'));
+  p.variables.find((v) => v.name === 'lives').initial = 99;
+}
+const url = exported ? pathToFileURL(resolve(args[0])).href : pathToFileURL(resolve(root, 'dist/index.html')).href;
+const browser = await launch();
+const ctx = await browser.createBrowserContext();
+const { page, errors } = await openPage(ctx, url, { ...(p ? { project: p } : {}), manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
+await page.waitForFunction(() => window.__game, { timeout: 120000 });
+let frame = 0;
+const run = async (frames) => {
+  await page.evaluate((n) => { for (let i = 0; i < n; i++) window.__game.stepManualFrame(1 / 60); }, frames);
+  frame += frames;
+};
+const tap = (x, y) => page.evaluate(({ x, y }) => window.__game.tap(x, y), { x, y });
+const key = (code, down) => page.evaluate(({ code, down }) => document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code, bubbles: true })), { code, down });
+const look = () => page.evaluate(() => {
+  const g = window.__game;
+  const s = g.getState();
+  return { scene: s.scene, variables: s.variables, onboarding: g.readOnboarding(), entities: s.entities.filter((e) => ['player', 'dummy', 'core', 'exit'].includes(e.id) || e.tags.includes('spark') || e.tags.includes('drone')).map((e) => ({ id: e.id, tags: e.tags, x: e.x, y: e.y, width: e.width, height: e.height })) };
+});
+const centre = (e) => ({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
+const held = new Set();
+const steer = async (want) => {
+  for (const code of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) {
+    if (want.has(code) && !held.has(code)) { await key(code, true); held.add(code); }
+    if (!want.has(code) && held.has(code)) { await key(code, false); held.delete(code); }
+  }
+};
+const toward = (from, to) => {
+  const want = new Set();
+  const dx = to.x - from.x, dy = to.y - from.y;
+  if (Math.abs(dx) > 14) want.add(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+  if (Math.abs(dy) > 14) want.add(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+  return want;
+};
+const report = { build: args[0], tutorialSteps: [], tutorialEnded: null, sequencesEnded: [], scenes: [], zaps: 0, pulses: 0, coreBeaten: false };
+
+await run(40);
+await tap(360, 700);
+for (let k = 0; k < 4000; k++) {
+  const o = await look();
+  if (report.scenes.at(-1) !== o.scene) report.scenes.push(o.scene);
+  if (o.scene === 'start' && report.scenes.includes('core')) break;
+  const ob = o.onboarding;
+  const t = ob?.tutorial;
+  if (t && report.tutorialSteps.at(-1)?.stepId !== t.stepId) {
+    report.tutorialSteps.push({ stepId: t.stepId, at: +(frame / 60).toFixed(2), waitingFor: t.waitingFor, completion: t.completion, target: t.target, blocks: t.blocks, skippable: t.skippable, overlayObjects: ob.counts.overlayObjects });
+  }
+  for (const e of ob?.ended?.sequences ?? []) if (!report.sequencesEnded.some((x) => x.id === e.id)) report.sequencesEnded.push({ id: e.id, how: e.how, reason: e.reason, scene: o.scene, at: +(frame / 60).toFixed(2) });
+  for (const e of ob?.ended?.tutorials ?? []) report.tutorialEnded ??= { ...e, seenAt: +(frame / 60).toFixed(2) };
+  const v = o.variables;
+  const find = (id) => o.entities.find((e) => e.id === id);
+  const player = find('player');
+  let want = new Set();
+  if (t?.waitingFor === 'tap to continue') {
+    await steer(want);
+    await run(30);
+    await tap(360, 700);
+    await run(6);
+    continue;
+  }
+  if (t?.stepId === 'zap' && find('dummy')) { await steer(want); const c = centre(find('dummy')); await tap(c.x, c.y); await run(12); continue; }
+  if (t?.stepId === 'pulse') { await steer(want); await tap(605, 1185); report.pulses++; await run(12); continue; }
+  const drones = o.entities.filter((e) => e.tags.includes('drone'));
+  if (player && drones.length && !(t && ['move', 'collect'].includes(t.stepId))) {
+    const pc = centre(player);
+    const near = drones.map((d) => ({ d, dist: Math.hypot(centre(d).x - pc.x, centre(d).y - pc.y) })).sort((a, b) => a.dist - b.dist)[0];
+    if (v.charge >= 3 && drones.length >= 3) { await tap(605, 1185); report.pulses++; await run(4); continue; }
+    // Zap the nearest close drone, and keep moving in the same moment.
+    if (near.dist < 280) { const c = centre(near.d); await tap(c.x, c.y); report.zaps++; }
+  }
+  if (o.scene === 'yard' && player) {
+    const pc = centre(player);
+    const sparks = o.entities.filter((e) => e.tags.includes('spark'));
+    // A player following the tutorial goes where it points (the ringed spark).
+    if (t?.stepId === 'move' && find('spark1')) want = toward(pc, centre(find('spark1')));
+    else if (sparks.length) want = toward(pc, centre(sparks.map((e) => ({ e, d: Math.hypot(centre(e).x - pc.x, centre(e).y - pc.y) })).sort((a, b) => a.d - b.d)[0].e));
+    else if (v.open === 1) want = toward(pc, centre(find('exit')));
+  }
+  if (o.scene === 'core') {
+    const core = find('core');
+    if (v.fight === 1 && core) { await steer(new Set()); const c = centre(core); await tap(c.x, c.y); await run(10); if (v.corehp <= 1) report.coreBeaten = true; continue; }
+  }
+  await steer(want);
+  await run(6);
+}
+await steer(new Set());
+const last = await look();
+report.frames = frame;
+report.seconds = +(frame / 60).toFixed(1);
+report.lastScene = last.scene;
+report.best = last.variables.best;
+report.pageErrors = errors;
+await browser.close();
+console.log(JSON.stringify(report, null, 1));
+if (out) writeFileSync(out, JSON.stringify(report, null, 1) + '\n');
+process.exit(0);

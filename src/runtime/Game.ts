@@ -26,6 +26,7 @@ import type {
   Ref,
   Rule,
   SubRule,
+  InputKind,
   Scene,
   Target,
   TileKind,
@@ -62,6 +63,8 @@ import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackPro
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
 import { attackSummary } from '../blocks/behaviors/attack';
+import { SequenceDirector, type SequenceEnded, type SequenceReading } from './sequence';
+import { TutorialRunner, type OnboardingTutorialReading, type TutorialEnded } from './tutorial';
 import { NavMeter, NavSystem, type NavAgentReading, type NavReading } from './navigation';
 
 // Objects far outside the view are not drawn at all, which keeps a big level light on a weak phone.
@@ -377,6 +380,18 @@ interface Pointer extends Point {
 }
 
 /** The objects a trigger was about, which "first" and "second" in an action refer to. */
+/** The lab's reading of sequences, tutorials and held-back input (C6); null when the scene has none and none ran. */
+export type OnboardingReading = {
+  tutorial: OnboardingTutorialReading | null;
+  tutorials: { id: string; version: number; seen: number; start: string }[];
+  sequences: SequenceReading[];
+  inputBlocked: { owner: string; blocks: InputKind[]; allow: Ref | null }[];
+  storage: string;
+  ended: { tutorials: TutorialEnded[]; sequences: SequenceEnded[] };
+  notes: string[];
+  counts: Record<string, unknown>;
+} | null;
+
 export interface Context {
   first?: Entity;
   second?: Entity;
@@ -791,7 +806,7 @@ export class Game {
   arrival: { at: string; bring: string } | null = null;
 
   // Input since the last frame, and what is being held right now. All in screen coordinates.
-  readonly pointers = new Map<number, Pointer>();
+  pointers = new Map<number, Pointer>();
   // Fingers already on the screen when a new scene began: a paddle or a ship that follows the finger
   // keeps following them into the next level. Nothing else sees them (no taps, no jumps, no buttons).
   readonly heldOver = new Map<number, Point>();
@@ -801,7 +816,7 @@ export class Game {
   /** Keys pressed down since the last step (not held from before). */
   /** Keys newly pressed since the last step (KeyboardEvent codes). */
   readonly pressed = new Set<string>();
-  readonly keys = new Set<string>();
+  keys = new Set<string>();
   /** The keys held on the keyboard, and the ones a gamepad holds for it (item 6); `keys` is both together. */
   private readonly keyboard = new Set<string>();
   private padKeys = new Set<string>();
@@ -812,7 +827,7 @@ export class Game {
    * How far the phone is tilted (item 6), each from -1 to 1 (a tilt of 30 degrees or more is 1): x to the left and
    * right, y toward the player and away, from how it was held at the first reading. Turned with the screen.
    */
-  readonly tilt = { x: 0, y: 0 };
+  tilt = { x: 0, y: 0 };
   private tiltBase: number | null = null;
   /** For tests, and a computer without a tilt sensor: sets the tilt as the phone would. */
   setTilt(x: number, y: number): void {
@@ -823,6 +838,14 @@ export class Game {
   fakePads: { buttons: boolean[]; axes: number[] }[] | null = null;
   /** Groups used as on-screen buttons; a touch on one of them is not a tap on the screen. */
   private controlTags = new Set<string>();
+  /** The kind of input each on-screen button gives (C4): walking buttons move, a jump button jumps. */
+  private controlKind = new Map<string, InputKind>();
+  /** Input held back, by owner ("tutorial:<id>", "sequence:<id>"); the kinds held back now are their union (C4). */
+  private readonly gates = new Map<string, { kinds: Set<InputKind>; allow: Ref | null }>();
+  private gateKinds = new Set<InputKind>();
+  /** Sequences (C1) and tutorials (C2–C5) of the scene being played. */
+  readonly sequences: SequenceDirector = new SequenceDirector(this);
+  readonly tutorials: TutorialRunner = new TutorialRunner(this);
 
   // What each rule remembers between frames.
   readonly ruleClock = new Map<string, number>();
@@ -872,7 +895,7 @@ export class Game {
     this.mount.appendChild(this.app.canvas);
     this.scenery.addChild(this.backdrop, this.world, this.physicsView, this.weather.view, this.shade, this.glow, this.weather.flash, this.vignette, this.hud);
     this.weather.onThunder = () => this.sound('boom', 30);
-    this.app.stage.addChild(this.scenery, this.stick, this.debugView, this.curtain, this.overlay);
+    this.app.stage.addChild(this.scenery, this.stick, this.tutorials.view, this.debugView, this.curtain, this.overlay);
     this.vignette.texture = softSpot(512, 'rgba(0,0,0,0)', 'rgba(0,0,0,0.65)', 0.45);
     this.resetVariables(true);
     this.fitToMount(false);
@@ -968,6 +991,7 @@ export class Game {
     if (profile) t = this.lap('frame: sky and weather', t);
     this.drawShade();
     if (profile) t = this.lap('frame: darkness and lights', t);
+    this.tutorials.draw(Math.min(elapsed, MAX_FRAME));
     this.drawDebug();
     if (profile) profile.frames += 1;
   }
@@ -1696,13 +1720,29 @@ export class Game {
     this.editDrag = null;
 
     this.controlTags = new Set();
+    this.controlKind = new Map();
     for (const def of [...this.scene.objects, ...this.scene.prefabs]) {
       for (const b of def.behaviors) {
         if (b.type === 'jumper' && b.on === 'button') this.controlTags.add(b.buttonTag);
         if (b.type === 'walker' && b.control === 'buttons') this.controlTags.add(b.leftTag).add(b.rightTag);
         if (b.type === 'steer' && b.roll && b.rollTag) this.controlTags.add(b.rollTag);
         if (b.type === 'guard' && b.takedownTag) this.controlTags.add(b.takedownTag);
+        // What kind of input each on-screen button is, for the gates (C4).
+        if (b.type === 'jumper' && b.on === 'button') this.controlKind.set(b.buttonTag, 'jump');
+        if (b.type === 'walker' && b.control === 'buttons') this.controlKind.set(b.leftTag, 'move').set(b.rightTag, 'move');
+        if (b.type === 'steer') for (const tag of [b.leftTag, b.rightTag, b.upTag, b.downTag, b.roll ? b.rollTag : '']) if (tag) this.controlKind.set(tag, 'move');
+        if (b.type === 'guard' && b.takedownTag) this.controlKind.set(b.takedownTag, 'tap');
       }
+    }
+    // Sequences and tutorials (C1–C5) belong to the scene: what ran in the scene before is let go here.
+    this.gates.clear();
+    this.gateKinds = new Set();
+    if (this.mode.kind === 'play') {
+      this.sequences.reset(this.scene.sequences);
+      this.tutorials.reset(this.scene.tutorials);
+    } else {
+      this.sequences.reset(undefined);
+      this.tutorials.reset(undefined);
     }
 
     if (this.mode.kind === 'edit') this.addSelectedPrefabSample();
@@ -2659,6 +2699,19 @@ export class Game {
     this.age += dt;
     if (this.paused) return this.updatePaused(dt);
     this.time += dt;
+    // The tutorial's own taps first (its Skip button, a tap to go on), then the gates (C4): for this step only, the
+    // input held back is taken out of what the game reads; what is held (keys, fingers) is given back after the step.
+    if (this.tutorials.isActive) ({ taps: this.taps, keyTap: this.keyTap } = this.tutorials.takeTaps(this.taps, this.keyTap));
+    const held = this.gateKinds.size ? this.applyGates() : null;
+    try {
+      this.updatePlaying(dt);
+    } finally {
+      if (held) this.restoreGates(held);
+    }
+  }
+
+  /** One step of play (see update). */
+  private updatePlaying(dt: number): void {
     this.listChanged();
     let t = this.profile ? performance.now() : 0;
     const { width: W, height: H } = this.view;
@@ -2873,6 +2926,9 @@ export class Game {
     const due = this.waiting.filter((w) => w.at <= this.time);
     this.waiting = this.waiting.filter((w) => w.at > this.time);
     for (const w of due) this.runActions(w.actions, w.context);
+    // Sequences and tutorials move after the rules, in the order the scene lists them (C1, C2).
+    this.sequences.step({ dt, screenTapped, left });
+    this.tutorials.step({ dt, screenTapped, left });
     if (this.profile) t = this.lap('rules', t);
     this.stepEffects(dt);
     if (this.profile) t = this.lap('effects and particles', t);
@@ -3732,9 +3788,15 @@ export class Game {
     // Messages sent since the rules last ran arrive now; ones sent now arrive next step, so a message can never loop forever within one step.
     this.inbox = this.outbox;
     this.outbox = [];
+    // The same for sequences and tutorials that ended: their triggers see them now, once.
+    this.sequences.beginStep();
+    this.tutorials.beginStep();
     // Everything moved since the rules last asked where things are.
     this.contacts.stale();
     const step: TriggerStep = { dt, screenTapped, left };
+    // Steps of sequences and tutorials that wait for a trigger ask it now, with the rules, before any rule acts.
+    this.sequences.observe(step);
+    this.tutorials.observe(step);
     for (const rule of this.scene.rules) {
       for (const context of this.fired(rule, step)) {
         this.runRule(rule, context);
@@ -4176,7 +4238,7 @@ export class Game {
     if (m.climbTag) {
       const ladder = this.entities.find((o) => o !== e && o.alive && o.visible && o.def.tags.includes(m.climbTag) &&
         e.x < o.x + o.width && e.x + e.width > o.x && e.y < o.y + o.height && e.y + e.height > o.y);
-      const up = ['ArrowUp', 'KeyW', 'Space'].some((k) => this.keys.has(k)) || Boolean(jumper?.on === 'button' && this.held(jumper.buttonTag));
+      const up = (['ArrowUp', 'KeyW'].some((k) => this.keys.has(k)) || (!this.blocked('jump') && this.keys.has('Space'))) || Boolean(jumper?.on === 'button' && this.held(jumper.buttonTag));
       const down = ['ArrowDown', 'KeyS'].some((k) => this.keys.has(k)) || (m.poundTag !== '' && this.held(m.poundTag));
       if (!ladder || e.rising) e.climbing = false;
       else if (up || down || e.climbing) {
@@ -4997,8 +5059,154 @@ export class Game {
     );
   }
 
+  // ── Sequences, tutorials and the input they hold back (milestone 2, C1–C6) ──────────────────────────
+
+  /** Runs actions as a rule would (a sequence's `do`, a tutorial's `do`, `done` and `finish`). */
+  doActions(actions: Action[], context: Context): void {
+    this.runActions(actions, context);
+  }
+
+  /** The occasions, this step, on which a trigger happened, asked as a rule with this id would ask it. */
+  triggerFired(rule: Rule, step: TriggerStep): Context[] {
+    return this.fired(rule, step);
+  }
+
+  holdsCondition(condition: Condition, context: Context): boolean {
+    return this.holds(condition, context);
+  }
+
+  /** Lets go of what triggers remembered under a rule id (clocks, truths, objects held or touching). */
+  forgetRule(id: string): void {
+    this.ruleClock.delete(id);
+    this.ruleDone.delete(id);
+    this.ruleTruth.delete(id);
+    this.ruleHeld.delete(id);
+    this.touching.delete(id);
+  }
+
+  /** Whether the scene changes at the end of this step (an action asked for another scene): nothing more should start. */
+  leaving(): boolean {
+    return this.nextScene !== null;
+  }
+
+  /** Holds back input of these kinds for an owner until it lets go (`allow`: taps on this object still count). */
+  setGate(owner: string, kinds: readonly InputKind[], allow: Ref | null = null): void {
+    this.gates.set(owner, { kinds: new Set(kinds), allow });
+    this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
+  }
+
+  releaseGate(owner: string): void {
+    if (!this.gates.delete(owner)) return;
+    this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
+  }
+
+  /** Whether input of this kind is held back now (C4). Behaviors that read input themselves ask this. */
+  blocked(kind: InputKind): boolean {
+    return this.gateKinds.has(kind);
+  }
+
+  /** An on-screen button a gate lets through: it is the target of the tutorial step that holds the input back. */
+  private allowedButton(tag: string): boolean {
+    for (const g of this.gates.values()) if (g.allow?.by === 'tag' && g.allow.tag === tag) return true;
+    return false;
+  }
+
+  /** Whether a tap at this point lands on an object some gate lets through (the step's target). */
+  private allowedTap(screen: Point): boolean {
+    for (const g of this.gates.values()) {
+      if (!g.allow) continue;
+      for (const e of this.matching(g.allow)) if (e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))) return true;
+    }
+    return false;
+  }
+
+  /**
+   * For one step, takes the input held back out of what the game reads. Events of the step (taps, swipes, drops,
+   * key presses, pad buttons) are simply dropped: a held-back tap is not kept for later. What is held (keys down,
+   * fingers on the screen, the tilt) is replaced by a filtered view for the step and given back by restoreGates, so
+   * nothing is ever stuck when the gate opens: a key still held then counts again, a key let go is not held.
+   */
+  private applyGates(): { keys: Set<string>; pointers: Map<number, Pointer>; tilt: { x: number; y: number } } {
+    const k = this.gateKinds;
+    const raw = { keys: this.keys, pointers: this.pointers, tilt: this.tilt };
+    if (k.has('tap')) {
+      this.taps = this.taps.filter((t) => this.allowedTap(t));
+      this.keyTap = false;
+    }
+    if (k.has('swipe')) this.swipes = [];
+    if (k.has('drag')) this.drops = [];
+    if (k.has('pad')) this.padPressed = [];
+    const moveKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS'];
+    const jumpKeys = ['Space'];
+    if (k.has('keys')) for (const code of [...this.pressed]) if (!moveKeys.includes(code) && !jumpKeys.includes(code)) this.pressed.delete(code);
+    if (k.has('move') || k.has('keys')) {
+      this.keys = new Set([...raw.keys].filter((code) => (moveKeys.includes(code) ? !k.has('move') : jumpKeys.includes(code) ? true : !k.has('keys'))));
+    }
+    if (k.has('move') || k.has('drag')) {
+      // A free finger (not on a button, not dragging) steers (stick, halves, follow-finger): "move". A drag: "drag".
+      this.pointers = new Map([...raw.pointers].filter(([, p]) => (p.drag ? !k.has('drag') : this.onControl({ x: p.startX, y: p.startY }) || !k.has('move'))));
+    }
+    if (k.has('move')) this.tilt = { x: 0, y: 0 };
+    return raw;
+  }
+
+  private restoreGates(raw: { keys: Set<string>; pointers: Map<number, Pointer>; tilt: { x: number; y: number } }): void {
+    // A scene that changed during the step let go of every finger (see loadScene): so must the held state.
+    if (this.pointers !== raw.pointers && this.pointers.size === 0 && raw.pointers.size) {
+      for (const [id, p] of raw.pointers) if (!this.heldOver.has(id)) this.heldOver.set(id, { x: p.x, y: p.y });
+      raw.pointers.clear();
+    }
+    this.keys = raw.keys;
+    this.pointers = raw.pointers;
+    this.tilt = raw.tilt;
+  }
+
+  /** An object's box on the screen, in view pixels: through the camera, or on the screen for a fixed one. */
+  screenBoxOf(e: Entity): { x: number; y: number; width: number; height: number } {
+    const b = this.boxOf(e);
+    if (e.def.fixed) {
+      const o = this.hudOrigin();
+      return { x: o.x + b.x * this.hudZ, y: o.y + b.y * this.hudZ, width: b.width * this.hudZ, height: b.height * this.hudZ };
+    }
+    const z = this.z;
+    return { x: (b.x - this.camera.x) * z, y: (b.y - this.camera.y) * z, width: b.width * z, height: b.height * z };
+  }
+
+  font(): string[] {
+    return [this.project.meta.fontFamily, FALLBACK_FONT, 'sans-serif'];
+  }
+
+  /** The on-screen buttons the player presses, on the screen: the tutorial's panel keeps clear of them. */
+  controlBoxes(): { x: number; y: number; width: number; height: number }[] {
+    const tags = new Set([...this.controlTags, ...this.controlKind.keys()]);
+    if (!tags.size) return [];
+    return this.entities.filter((e) => e.alive && e.visible && e.def.tags.some((t) => tags.has(t))).map((e) => this.screenBoxOf(e));
+  }
+
+  /** What the lab shows of sequences, tutorials and held-back input (C6). */
+  readOnboarding(): OnboardingReading {
+    const gates = [...this.gates].map(([owner, g]) => ({ owner, blocks: [...g.kinds], allow: g.allow }));
+    const t = this.tutorials.read();
+    const s = this.sequences.read();
+    if (!t && !s.length && !gates.length && !this.tutorials.history.length && !this.sequences.history.length && !(this.scene.tutorials?.length) && !(this.scene.sequences?.length)) return null;
+    return {
+      tutorial: t,
+      tutorials: this.tutorials.known(),
+      sequences: s,
+      inputBlocked: gates,
+      storage: this.tutorials.storageWorks ? 'device' : 'memory only (storage unavailable)',
+      ended: { tutorials: this.tutorials.history.slice(-6), sequences: this.sequences.history.slice(-8) },
+      notes: [...this.tutorials.notes, ...this.sequences.notes].slice(-8),
+      counts: { sequences: { ...this.sequences.stats, running: this.sequences.running }, tutorials: { ...this.tutorials.stats }, overlayObjects: this.tutorials.view.children.length },
+    };
+  }
+
   /** Whether some finger is on an object of this group right now. */
   held(tag: string): boolean {
+    if (this.gateKinds.size) {
+      const kind = this.controlKind.get(tag);
+      if (kind && this.gateKinds.has(kind) && !this.allowedButton(tag)) return false;
+    }
     return [...this.pointers.values()].some((p) => this.hitsTag(p, tag));
   }
 

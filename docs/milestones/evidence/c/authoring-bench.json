@@ -1,0 +1,71 @@
+{
+  "about": "the same 3-step tutorial written with pre-C rules and with a C tutorial; see the header of c-authoring-bench.mjs",
+  "results": {
+    "legacy": {
+      "problems": [],
+      "rules": 6,
+      "actions": 35,
+      "helperObjects": 3,
+      "helperVariables": 2,
+      "lifecycleActions": 28,
+      "conditionsOnStepNumber": 4,
+      "jsonBytes": 3698,
+      "toolCalls": 11,
+      "behaviour": {
+        "waitingDoesNotAdvance": true,
+        "moveHeldOnAttackStep": false,
+        "reachedAttackStep": false,
+        "completed": false,
+        "movementGivenBack": true,
+        "staysFinishedAfterReload": false,
+        "replays": true,
+        "skipEnds": true,
+        "movementGivenBackAfterSkip": true
+      }
+    },
+    "legacy (second draft)": {
+      "problems": [],
+      "rules": 6,
+      "actions": 35,
+      "helperObjects": 3,
+      "helperVariables": 2,
+      "lifecycleActions": 28,
+      "conditionsOnStepNumber": 4,
+      "jsonBytes": 3698,
+      "toolCalls": 11,
+      "behaviour": {
+        "waitingDoesNotAdvance": true,
+        "moveHeldOnAttackStep": true,
+        "reachedAttackStep": true,
+        "completed": true,
+        "movementGivenBack": true,
+        "staysFinishedAfterReload": true,
+        "replays": true,
+        "skipEnds": true,
+        "movementGivenBackAfterSkip": true
+      }
+    },
+    "tutorial": {
+      "problems": [],
+      "rules": 1,
+      "actions": 2,
+      "helperObjects": 0,
+      "helperVariables": 0,
+      "lifecycleActions": 0,
+      "conditionsOnStepNumber": 0,
+      "jsonBytes": 808,
+      "toolCalls": 2,
+      "behaviour": {
+        "waitingDoesNotAdvance": true,
+        "moveHeldOnAttackStep": true,
+        "reachedAttackStep": true,
+        "completed": true,
+        "movementGivenBack": true,
+        "staysFinishedAfterReload": true,
+        "replays": true,
+        "skipEnds": true,
+        "movementGivenBackAfterSkip": true
+      }
+    }
+  }
+}

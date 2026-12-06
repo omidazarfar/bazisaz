@@ -389,6 +389,14 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             if (!options.some((o) => o.value === v)) options.unshift({ value: String(v ?? ''), label: v ? String(v) : 'هنوز صفحه‌ای نیست' });
             return <Select {...common} value={String(v ?? '')} options={options} onChange={set} />;
           }
+          case 'sequence':
+          case 'tutorial': {
+            // The scene's sequences or tutorials (milestone 2, C), by id.
+            const ids = ((field.kind === 'sequence' ? scene.sequences : scene.tutorials) ?? []).map((x) => x.id);
+            const options = ids.map((id) => ({ value: id, label: id }));
+            if (!options.some((o) => o.value === v)) options.unshift({ value: String(v ?? ''), label: v ? String(v) : field.kind === 'sequence' ? 'هنوز دنباله‌ای نیست' : 'هنوز آموزشی نیست' });
+            return <Select {...common} value={String(v ?? '')} options={options} onChange={set} />;
+          }
           case 'behaviorType': {
             // Every behavior there is, by its Persian name (gap 1); the custom ones are changed through their own values.
             const options = [...behaviorBlocks.values()].filter((b) => b.type !== 'custom').map((b) => ({ value: b.type, label: b.editor.title }));

@@ -112,6 +112,24 @@ yet reproduced.
 
 (newest first)
 
+### C — onboarding and declarative sequences (2026-12-06)
+
+B2 merged (PR #6) with owner approval. C built on branch `claude/friendly-rubin-qnwfip`, as a draft PR, not merged.
+Report: [`onboarding-c-report.md`](onboarding-c-report.md). Finding C1 (no tutorial mechanism) is addressed.
+
+- **Sequences** (`scene.sequences`): steps `do`, `wait`, `when`, `condition`, `together`, with timeouts; one run per
+  sequence; anchored waits; a run owns its children, its trigger memory and its held input; `sequenceDone`.
+- **Tutorials** (`scene.tutorials`): steps with words, target, gesture, held input and what ends them; drawn by the
+  engine (panel, ring or edge arrow, gesture, progress, Skip, tick); first play, versioned, skip, replay, forget;
+  `tutorialDone`.
+- **Input gates** by kind, per owner, released on every exit; the taught target's tap gets through.
+- **Lab**: `onboarding` in every observation. **Authoring**: 7 recipes, docs, editor section, catalogue, checks.
+- **Tests**: sequence.smoke 80, onboarding-checks 49. **Authoring benchmark**: the same 3-step tutorial is 6 rules,
+  35 actions, 3 helper objects, 3 698 bytes and 2 drafts with rules; 1 rule, 2 actions, 808 bytes, 1 draft with a
+  tutorial. It also found a real defect (a step missing an event a rule answered first), fixed (test S).
+- **Demo**: Spark Courier A (one-line hint) and B (tutorial), same game otherwise, with two sequences (door, boss
+  entrance). Not yet played by a person; no device measurement.
+
 ### B2 — final review and navigation hardening (2026-12-06)
 
 Still PR #6, not merged. The review of `a95030e` was checked item by item; 11 of 12 concerns were confirmed and

@@ -16,6 +16,7 @@ import { FeelPanel } from './FeelPanel';
 import { EffectList } from './EffectList';
 import { EFFECT_PLACE_LABEL, EFFECT_PLACES, type EffectPlace } from '../format/effects';
 import { PlaytestPanel } from './PlaytestPanel';
+import { OnboardingPanel } from './OnboardingPanel';
 import { SfxMaker } from './SfxMaker';
 import { MusicMaker } from './MusicMaker';
 import { SceneMap } from './SceneMap';
@@ -542,6 +543,8 @@ export function GamePanel({ editor }: { editor: Editor }) {
           </button>
         )}
       </Section>
+
+      <OnboardingPanel editor={editor} />
 
       <Section title="عکس‌ها" about="همه‌ی عکس‌هایی که در این بازی هستند، و اینکه در چند جا به کار رفته‌اند. عکسی که دیگر جایی به کار نمی‌رود فقط فایل بازی را سنگین می‌کند؛ «حذف عکس‌های بی‌استفاده» همه‌شان را با هم برمی‌دارد (با «یک قدم به عقب» برمی‌گردند).">
         {(() => {

@@ -2,8 +2,8 @@
  "about": "Every block a Bazisaz game is made of, made from the engine code by `npm run catalogue`. Do not edit by hand.",
  "formatVersion": 3,
  "counts": {
-  "triggers": 33,
-  "actions": 84,
+  "triggers": 35,
+  "actions": 86,
   "behaviors": 35,
   "visuals": 9,
   "amounts": 7
@@ -342,6 +342,18 @@
      "name": "rules",
      "type": "Rule[]",
      "required": true
+    },
+    {
+     "name": "sequences",
+     "type": "Sequence[]",
+     "required": false,
+     "about": "Sequences (milestone 2, C1): named lists of steps that run one after another over time — actions, waits, waits for an event or a condition, and groups of other sequences run together. Started by the action `sequence` (or `autoStart`); each runs at most once at a time; all stop when the scene ends. Absent: none."
+    },
+    {
+     "name": "tutorials",
+     "type": "Tutorial[]",
+     "required": false,
+     "about": "Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one."
     }
    ]
   },
@@ -745,6 +757,257 @@
      "type": "number",
      "required": true,
      "about": "What an object that does not set it starts with."
+    }
+   ]
+  },
+  {
+   "name": "Sequence",
+   "about": "A named list of steps run over time (milestone 2, C1). See `Scene.sequences`.",
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "required": true,
+     "about": "Unique among the scene's sequences; the action `sequence` and the trigger `sequenceDone` name it."
+    },
+    {
+     "name": "steps",
+     "type": "SequenceStep[]",
+     "required": true
+    },
+    {
+     "name": "again",
+     "type": "'ignore' | 'restart'",
+     "required": false,
+     "about": "Starting it while it runs: \"ignore\" (the default: it carries on) or \"restart\" (it starts again from its first step).",
+     "values": [
+      "ignore",
+      "restart"
+     ]
+    },
+    {
+     "name": "autoStart",
+     "type": "boolean",
+     "required": false,
+     "about": "Starts by itself when the scene starts."
+    },
+    {
+     "name": "block",
+     "type": "InputKind[]",
+     "required": false,
+     "about": "Input held back while it runs (a cut-scene), given back when it ends however it ends."
+    }
+   ]
+  },
+  {
+   "name": "SequenceStep",
+   "about": "One step of a sequence, of exactly one kind: `do` (actions, done at once), `wait` (seconds of game time), `when` (wait for a trigger, optionally also `condition`), `condition` alone (wait until it holds) or `together` (start other sequences and wait until all of them have ended). A waiting step may give up after `timeout` seconds.",
+   "fields": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": false,
+     "about": "A name for the step, shown by the lab's diagnostics. Optional."
+    },
+    {
+     "name": "do",
+     "type": "Action[]",
+     "required": false,
+     "about": "Actions done at once, then the next step (in the same moment). \"wait\" and \"say\" are steps of their own here."
+    },
+    {
+     "name": "wait",
+     "type": "Amount",
+     "required": false,
+     "about": "Seconds of game time to wait (paused while the game is paused)."
+    },
+    {
+     "name": "when",
+     "type": "Trigger",
+     "required": false,
+     "about": "Waits until this trigger happens (a tap, a message, an object touched, …). With `condition`, it must hold too."
+    },
+    {
+     "name": "condition",
+     "type": "Condition",
+     "required": false,
+     "about": "Waits until this holds (alone), or is also needed for `when`."
+    },
+    {
+     "name": "together",
+     "type": "string[]",
+     "required": false,
+     "about": "Sequences of the same scene to start together; the step ends when every one of them has ended."
+    },
+    {
+     "name": "timeout",
+     "type": "Amount",
+     "required": false,
+     "about": "Seconds after which a `when`, `condition` or `together` step gives up."
+    },
+    {
+     "name": "ifTimeout",
+     "type": "'next' | 'stop'",
+     "required": false,
+     "about": "When it gives up: go on with the next step (the default), or stop the sequence (it then ends \"timedOut\").",
+     "values": [
+      "next",
+      "stop"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tutorial",
+   "about": "A tutorial (milestone 2, C2). See `Scene.tutorials`.",
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "required": true,
+     "about": "Unique in the whole game: the device remembers it under this id."
+    },
+    {
+     "name": "steps",
+     "type": "TutorialStep[]",
+     "required": true
+    },
+    {
+     "name": "start",
+     "type": "'firstPlay' | 'always' | 'action'",
+     "required": false,
+     "about": "When it starts: \"firstPlay\" (the default: when the scene starts, until the player has finished or skipped this version of it), \"always\" (every time the scene starts) or \"action\" (only by the action `tutorial`).",
+     "values": [
+      "firstPlay",
+      "always",
+      "action"
+     ]
+    },
+    {
+     "name": "version",
+     "type": "number",
+     "required": false,
+     "about": "Raise it (2, 3…) after changing the tutorial, so players who saw the old one see the new one. Default 1."
+    },
+    {
+     "name": "skip",
+     "type": "boolean",
+     "required": false,
+     "about": "Whether a Skip button is shown (default true)."
+    },
+    {
+     "name": "block",
+     "type": "InputKind[]",
+     "required": false,
+     "about": "Input held back for the whole tutorial (each step may hold back more)."
+    },
+    {
+     "name": "finish",
+     "type": "Action[]",
+     "required": false,
+     "about": "Actions when it ends, finished or skipped: give what the steps would have given (open the door, set \"ready\"), so skipping never leaves the game stuck."
+    }
+   ]
+  },
+  {
+   "name": "TutorialStep",
+   "about": "One step of a tutorial: words, optionally a highlighted object and a gesture hint, and what makes it done — a trigger (`when`), a condition, both, or (with none of them) a tap to go on; `wait` moves on by itself after some seconds instead. While it shows, `block` holds back input it does not teach (a tap on the step's target is let through). `do` runs when it starts, `done` when the player did it.",
+   "fields": [
+    {
+     "name": "id",
+     "type": "string",
+     "required": true,
+     "about": "Unique within the tutorial."
+    },
+    {
+     "name": "text",
+     "type": "string",
+     "required": true,
+     "about": "What the player reads: short, in the game's language."
+    },
+    {
+     "name": "target",
+     "type": "Ref",
+     "required": false,
+     "about": "The object to point out: ringed and pointed at, wherever the camera is."
+    },
+    {
+     "name": "gesture",
+     "type": "Gesture",
+     "required": false,
+     "about": "The gesture hint drawn at the target (or mid-screen without one).",
+     "values": [
+      "tap",
+      "hold",
+      "drag",
+      "swipeLeft",
+      "swipeRight",
+      "swipeUp",
+      "swipeDown",
+      "arrow"
+     ]
+    },
+    {
+     "name": "when",
+     "type": "Trigger",
+     "required": false,
+     "about": "Done when this trigger happens (with `condition`, when it also holds)."
+    },
+    {
+     "name": "condition",
+     "type": "Condition",
+     "required": false,
+     "about": "Done when this holds (alone), or also needed for `when`."
+    },
+    {
+     "name": "wait",
+     "type": "Amount",
+     "required": false,
+     "about": "Done by itself after this many seconds (only without `when` and `condition`: a step to read)."
+    },
+    {
+     "name": "block",
+     "type": "InputKind[]",
+     "required": false,
+     "about": "Input held back during this step, besides the tutorial's own `block`."
+    },
+    {
+     "name": "do",
+     "type": "Action[]",
+     "required": false,
+     "about": "Actions when the step starts (show the coin to collect, make an enemy)."
+    },
+    {
+     "name": "done",
+     "type": "Action[]",
+     "required": false,
+     "about": "Actions when the player did it (a sound, a pop, points)."
+    },
+    {
+     "name": "timeout",
+     "type": "Amount",
+     "required": false,
+     "about": "Seconds after which the step stops waiting."
+    },
+    {
+     "name": "ifTimeout",
+     "type": "'next' | 'skip'",
+     "required": false,
+     "about": "When it stops waiting: go on to the next step (the default), or end the tutorial as skipped.",
+     "values": [
+      "next",
+      "skip"
+     ]
+    },
+    {
+     "name": "ifGone",
+     "type": "'wait' | 'next'",
+     "required": false,
+     "about": "When the target is gone (destroyed, never made): keep waiting without the ring (the default), or go on.",
+     "values": [
+      "wait",
+      "next"
+     ]
     }
    ]
   },
@@ -1278,6 +1541,8 @@
    },
    "related": [
     "behavior interactable",
+    "trigger sequenceDone",
+    "trigger tutorialDone",
     "trigger attackPhase"
    ]
   },
@@ -1771,6 +2036,77 @@
    ]
   },
   {
+   "type": "sequenceDone",
+   "title": "یک دنباله تمام می‌شود",
+   "purpose": "A sequence of the scene ended: all its steps done (\"finished\"), stopped, or gave up waiting (\"timedOut\"); \"any\" for each.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "label": "کدام دنباله"
+    },
+    {
+     "name": "how",
+     "type": "'any' | 'finished' | 'stopped' | 'timedOut'",
+     "required": true,
+     "values": [
+      "any",
+      "finished",
+      "stopped",
+      "timedOut"
+     ],
+     "label": "چطور"
+    }
+   ],
+   "example": {
+    "type": "sequenceDone",
+    "name": "boss-intro",
+    "how": "finished"
+   },
+   "related": [
+    "trigger interact",
+    "trigger tutorialDone",
+    "trigger attackPhase"
+   ]
+  },
+  {
+   "type": "tutorialDone",
+   "title": "یک آموزش تمام می‌شود",
+   "purpose": "A tutorial ended: the player did every step (\"completed\"), skipped it, or \"any\" (not when the scene just ended).",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "label": "کدام آموزش"
+    },
+    {
+     "name": "how",
+     "type": "'any' | 'completed' | 'skipped'",
+     "required": true,
+     "values": [
+      "any",
+      "completed",
+      "skipped"
+     ],
+     "label": "چطور"
+    }
+   ],
+   "example": {
+    "type": "tutorialDone",
+    "name": "basics",
+    "how": "any"
+   },
+   "related": [
+    "trigger interact",
+    "trigger sequenceDone",
+    "trigger attackPhase"
+   ]
+  },
+  {
    "type": "variable",
    "title": "یک مقدار به حدی می‌رسد",
    "purpose": "Fires at the moment one of the game's number values comes to pass the test, such as the score reaching 10.",
@@ -2100,7 +2436,9 @@
    },
    "related": [
     "behavior attack",
-    "trigger interact"
+    "trigger interact",
+    "trigger sequenceDone",
+    "trigger tutorialDone"
    ]
   }
  ],
@@ -2388,7 +2726,9 @@
     "seconds": 1
    },
    "related": [
-    "action feedback"
+    "action feedback",
+    "action sequence",
+    "action tutorial"
    ]
   },
   {
@@ -2869,7 +3209,9 @@
     }
    },
    "related": [
-    "action musicIntensity"
+    "action musicIntensity",
+    "action sequence",
+    "action tutorial"
    ]
   },
   {
@@ -5980,6 +6322,78 @@
     "action listGet",
     "action listSet",
     "action listCount"
+   ]
+  },
+  {
+   "type": "sequence",
+   "title": "شروع یا توقف یک دنباله",
+   "purpose": "Starts, restarts or stops one of the scene's sequences.",
+   "about": "Starts, restarts or stops one of the scene's sequences. Starting one that runs does what its `again` says (default: nothing). Its steps act on the objects of the rule that started it (\"first\", \"second\").",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "label": "کدام دنباله"
+    },
+    {
+     "name": "op",
+     "type": "'start' | 'restart' | 'stop'",
+     "required": true,
+     "values": [
+      "start",
+      "restart",
+      "stop"
+     ],
+     "label": "چه کار"
+    }
+   ],
+   "example": {
+    "type": "sequence",
+    "name": "boss-intro",
+    "op": "start"
+   },
+   "related": [
+    "action musicIntensity",
+    "action feedback",
+    "action tutorial"
+   ]
+  },
+  {
+   "type": "tutorial",
+   "title": "آموزش: شروع، دوباره، رد کردن",
+   "purpose": "Starts a tutorial of the scene (not if this player already finished or skipped it), replays it even so, skips it while it shows (its `finish` still runs), or forgets that it was seen (it shows again on the next play).",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "name",
+     "type": "string",
+     "required": true,
+     "label": "کدام آموزش"
+    },
+    {
+     "name": "op",
+     "type": "'start' | 'replay' | 'skip' | 'forget'",
+     "required": true,
+     "values": [
+      "start",
+      "replay",
+      "skip",
+      "forget"
+     ],
+     "label": "چه کار"
+    }
+   ],
+   "example": {
+    "type": "tutorial",
+    "name": "basics",
+    "op": "replay"
+   },
+   "related": [
+    "action musicIntensity",
+    "action feedback",
+    "action sequence"
    ]
   }
  ],
