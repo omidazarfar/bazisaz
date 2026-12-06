@@ -6,9 +6,12 @@
 // clearly better (hysteresis), so the words do not jump as a target moves. A pure function: the lab and the tests
 // call it with boxes and read why it chose what it chose.
 //
-// Ideas taken (independent code, nothing copied): Godot's Control anchors/offsets and its tooltip that flips to stay
-// on screen (scene/gui/control.cpp, scene/main/viewport.cpp: the popup is moved inside the visible rect); Defold's GUI
-// anchoring of nodes to screen edges and safe areas (ideas only, licence restrictions in upstream-adoption §4a).
+// Ideas taken (independent code, nothing copied): Godot's tooltip placement (5ba7e0a, scene/main/viewport.cpp,
+// Viewport::_gui_show_tooltip_at: placed beside the point, flipped to the other side when it would leave the visible
+// rect, then clamped inside it), here generalised to four scored sides with hysteresis; Phaser's scroll factor 0 /
+// camera ignore (b7a2fd6, src/gameobjects/components/ScrollFactor.js) for UI that stays on the screen while the world
+// scrolls — Bazisaz's `fixed` objects, which the words keep clear of; Defold's GUI anchoring to screen edges (ideas
+// only, licence restrictions in upstream-adoption §4a).
 
 export type Box = { x: number; y: number; width: number; height: number };
 export type Side = 'above' | 'below' | 'left' | 'right';

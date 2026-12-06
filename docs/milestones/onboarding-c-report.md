@@ -342,3 +342,197 @@ the 7 new recipes); playtest passes.
   `wait` chains, so D's effects inherit ownership and clean-up.
 - Effects started by a sequence step should end with it (owner = the run), as gates do.
 - Keep the overlay's draw budget (≤ 7 objects) as a reference for D's effect budgets.
+
+---
+
+# Part II — C final: technical hardening and onboarding UX (2026-12-06)
+
+Started from the independent review of engine head `8f8ced3` and the owner's evaluation recorded on main `6a65198`
+(merged into this branch, all records kept). Human result so far: objective understanding **A = 1/5, B = 1/5**; the
+other 7 criteria were **not rated**; no preferred version. Owner's words (verbatim): "The A doesn'thave any tutorial at
+all, so nothing from that, but the tutorial on B was not that good, it was ok at pointing and showing something, but
+the text must come near the pointing area, I didn't notice that the text is changing. Also it just was the guide for
+level1, I didn'tknow what to do in next level, for new things it must say something". A bot completing B was never
+taken to mean B was understood.
+
+What each problem was (§3 of the brief):
+
+| Problem | Kind |
+|---|---|
+| Groups adopting running sequences; stop by id after a restart; parent losing a restarted child | engine capability defect |
+| One gate owner's exception opening another owner's block; a permitted tap reaching objects underneath and "tap anywhere" | engine capability defect |
+| `restoreGates` guessing a scene change from an empty filtered map (a finger held through a move gate was lost) | engine capability defect |
+| `ifGone: next` pre-empting the player's observed tap; condition judged only after the rules | engine capability defect |
+| Unbounded `endedNow` under churn (200 ends in one moment = 200 entries, `sequenceDone` fired 200 times) | engine capability defect |
+| The words in a panel far from the pointed object; a step change hard to notice | engine default-design problem |
+| No way to say *why*; no lesson queue diagnostics; no hint style | engine default-design / capability gap |
+| Only level 1 taught; nothing when the door opened or at the Hive Core | agent-authoring / game-specific design problem (the engine already allowed per-scene and `start: "action"` lessons) |
+| Objective not on screen | agent-authoring problem (recipe, no new field) |
+
+## A. Technical hardening
+
+### A1. Verification of every concern (deliverable 1) — before/after
+
+`scripts/onboarding-hardening.smoke.mjs` (48 checks, scenarios 1–3, 5–23) was written **before** the fixes and run on
+the unfixed engine: [`evidence/c-final/hardening-before-fix.log`](evidence/c-final/hardening-before-fix.log) — 23 pass,
+**22 fail**, confirming: adoption (2), parent lost on restart (3), no ownership note (1), unbounded ends (6), exception
+bypass and missing conflict diagnostics (11–13), lost held finger (14), overlap leak (18), no tutorial-owned
+demonstration (7), `ifGone` pre-empting the tap (19–20), gone/done not distinguished (21), condition after the rules
+(23). Two scenario set-ups were wrong at first and were corrected (14 read the position after steering began; 23's
+coin touched the hero before the step existed); the corrected scenarios were re-run on the unfixed engine and fail
+there too ([`hardening-before-fix-revised-14-23.log`](evidence/c-final/hardening-before-fix-revised-14-23.log): 3 of
+6 fail — finger lost, condition). After the fixes: [`hardening-after-fix.log`](evidence/c-final/hardening-after-fix.log)
+**48/48**. Scenario 4 (restart invalidating the parent) is covered by 3; 9–10 by the scene-change scenario.
+
+### A2. Sequence ownership policy (deliverables 2–3)
+
+- Every run has a **uid**; a restart is a new run. A `together` step keeps `{id, uid, owned}` per child.
+- A group **owns only the runs it starts**. A sequence already running (on its own, or owned by another group) is
+  **waited for by uid, never adopted, restarted or stopped** by that group; the lab note says who owns it
+  (`"group-b" waits for "child", owned by "sequence:group-a"; it does not own it …`).
+- A child is done when no run with its uid exists. `again: "restart"` by an action keeps the run's owner and parent,
+  and the group's entry takes the new uid, so the group waits for the new run.
+- Stop and timeout stop only **owned** children **with the matching uid** (recursively); a bystander or a run started
+  again by someone else survives.
+- Nesting is bounded (depth 4, as before); a group that would wait for one of its own ancestors is refused at runtime
+  with a note (the validator already refused static cycles).
+- `ifStopped` (new, optional): actions when a run is stopped or times out (not on finish, not on scene end); nested
+  stops bounded (8).
+- Ends are coalesced: one `sequenceDone` entry per sequence and outcome per moment, with `count`; at most 32 distinct
+  per moment (note if more); `endedKept()` reports the peak (scenario 6: 200 start/stop pairs → peak ≤ 32, the rule
+  fires once).
+
+### A3. Gating and pointer semantics (deliverable 4)
+
+- **Intersection**: input of a kind gets through only where every owner holding it allows it. A tap allowed by the
+  tutorial on the drone is held back while a cut-scene holds all taps; when the cut-scene ends the tutorial's own
+  exception works again; releasing one owner keeps the others (scenarios 11–13).
+- A tap let through carries `only` (the objects it may reach): `tapObject`, `hitsTag` (jump buttons, `asked`), the
+  interact prompt honour it; `useItem` and "tap anywhere" (`tap`, `screenTapped`) ignore it (scenario 18).
+- **Essential navigation**: an object a `tapObject` rule answers with `pause` is never held back; Skip is the
+  tutorial's own and is taken before the gates.
+- On-screen buttons pass only if every owner holding their kind names their group.
+- Lab: `inputConflicts` (owners whose exceptions cannot all hold) and `inputDecisions` (last 8 taps: let through for
+  which objects, or held back by which owner).
+- **Pointers**: `restoreGates` now knows a scene began during the step from a scene counter set by `loadScene`, not
+  from an empty filtered map. Held through a gate → steers again after (14); released while held back → not
+  resurrected (15); two fingers, one dragging during a move gate → both survive (16); scene change → fingers held
+  over, none live, no gate (17); restore runs in `finally` (an exception in the step still restores). Pointer cancel
+  takes the same window listener path as pointer up. Pause: gates are not applied while paused (the step does not
+  run). These are synthetic PointerEvents in headless Chromium (pointerType touch); **no real-touch validation**.
+- Not done: named input actions (increment E).
+
+### A4. Tutorial-owned work (deliverable 5)
+
+Contract: a step's **`play: "<sequence>"`** is a demonstration owned by `tutorial:<id>`, started when the step begins
+and stopped (by uid, with its `ifStopped` clean-up) when the step ends in any way: done, Skip, timeout, target gone,
+replay, scene change (scene change: quietly, the objects go anyway). If that sequence already runs, the step does not
+take it (note). Everything in `do`, `done`, `finish` is the game's and persists (scenario 8: a sequence started by
+`do` survives Skip). The validator refuses `play` of a missing or `autoStart` sequence. Scenarios 7–10: no orphaned
+sequence, gate, queued action, trigger memory or shown object; replaying twice never runs two demonstrations.
+
+### A5. Event and missing-target semantics (deliverable 6)
+
+Order in one moment: Skip / tap-to-continue → gates → waiting steps **observe** their triggers with the scene's rules,
+before any rule acts → rules → queued actions → sequences → tutorial: **an observed event first** (done), then
+`ifGone` (gone), then timeout. `lastStep.how`: `done` | `gone` | `timeout` | `skip` | `stopped`; `done` actions run
+only for `done`, exactly once (19–21). Hidden is not gone (22: `target: "hidden"`, the step waits). A condition with
+an observed trigger counts if it held **at the event** or **after that moment's rules** (23 and sequence.smoke B both
+hold).
+
+### A6. Bounds (§9)
+
+| What | Bound |
+|---|---|
+| runs | one per sequence, 32 sequences per scene |
+| `together` | 8 wide, 4 deep; ancestor refused at runtime |
+| ended per moment | 32 distinct (sequence × outcome), counted |
+| history | 16 sequences, 12 tutorials (consecutive identical ends coalesced) |
+| immediate steps | 64 per run per moment |
+| nested stops (`ifStopped`) | 8 |
+| tutorial queue | 8 |
+| notes | 8 each |
+| input decisions | 8 |
+| HUD boxes considered | 24 |
+| contexts | one per run / tutorial, replaced (not accumulated) |
+
+
+## B. Onboarding UX
+
+### B1. Placement architecture (deliverable 7) — "the text must come near the pointing area"
+
+`src/runtime/callout.ts` (pure, testable) + `tutorial.ts`:
+
+- With a `target`, four candidates (below, above, right, left) at a gap from the target's screen box, each pushed
+  inside the safe area (screen minus a margin). Score = distance to the target (normalised) + covering the target ×4
+  + covering a reserved box (on-screen controls incl. the resting stick ×3, HUD = `fixed` objects ×1.5, Skip ×3; any
+  cover costs at least half its weight) + how far it was pushed from the edge ×0.6; a tiny order bias breaks ties.
+- **Hysteresis**: the side used last stays unless another is better by 0.25 or the kept one covers something; the
+  card follows its place smoothly (exponential, ~70 ms), snapping only on a new step or with reduced motion.
+- A **pointer** (triangle) joins the card's facing edge to the target; wide targets (HUD lines) get a rounded frame,
+  not a huge ring.
+- **Off screen**: the edge arrow, and the words placed next to the arrow (`mode: "edge"`).
+- **Gone or hidden target**: the panel (the first layout) with `fallback` "the target is gone/hidden" in the lab.
+- `placement`: `auto` (default) | `above` | `below` | `left` | `right` (forced, still kept on screen) | `panel` (the
+  first C layout, for a game that wants it). No target → the panel as before. Old projects without tutorials are not
+  touched; a project with a targeted step gets the contextual card (no migration needed).
+- Text is laid out **once per step** (card built on step entry; per frame only position, alpha, scale and a few
+  Graphics redrawn): scenario 31 checks `overlayBuilt` does not change while the target moves.
+
+Upstream (ideas, no code; §17): Godot `5ba7e0a` `scene/main/viewport.cpp` `Viewport::_gui_show_tooltip_at` (place
+beside, flip on overflow, clamp to the visible rect — re-read for this); Phaser `b7a2fd6`
+`src/gameobjects/components/ScrollFactor.js` and camera `ignore` (UI at scroll factor 0 = Bazisaz's `fixed`, reserved
+here); Godot `Control` anchors / `CanvasLayer` (the overlay is screen-space over the camera, as in C3); HaxeFlixel
+HUD cameras and `FlxTween` (screen-space HUD; eased entrance); Bevy state-scoped clean-up and events (ownership and the
+one-moment `sequenceDone`, §A); Defold input focus and GUI anchoring (**ideas only**, licence §4a). Effekseer is kept for
+D. Rejected: full-screen dimming with a cut-out (hides the game; per-frame mask).
+
+### B2. Noticeable step changes (deliverable 8) — "I didn't notice that the text is changing"
+
+A new step's card fades in (0.28 s) and grows from 0.86 with a small overshoot; its border flashes white and a halo
+shrinks over 0.9 s (accent). Reduced motion (`meta.reducedMotion` or the system setting): fade and a steady bright
+border only, no scaling. Only a new step does this — a moving target never replays it (36). Completion is distinct:
+the ✓ appears where the words were, and the step's `done` actions (feedback, sound) run; the next card enters after.
+No new audio work: games use their existing `done` sounds.
+
+### B3. Objectives (deliverable 9)
+
+Audit: text objects already show values (`"Sparks {sparks}/6"`), `setText` changes them, `fixed` keeps them on the
+screen, rules give feedback. That covers goal text, progress, updates from rules and completion feedback, so **no
+objective field** was added: recipe `objective-line`. The engine gap was the *reason*: new step field **`why`** (≤ 100
+letters, smaller, under the action), so goal (HUD line), action (`text`) and reason (`why`) are separate. A step can
+target the objective line itself (fixed HUD target) to introduce it.
+
+### B4. Progressive onboarding (deliverable 10)
+
+Already possible and now documented as the pattern (recipes `lesson-per-level`, `contextual-ability`): one tutorial
+per scene with `firstPlay` (stage entry), and `start: "action"` lessons started by the rule that makes the new thing
+appear. Each lesson is remembered on its own id (25). Several eligible lessons show one at a time, in the order asked
+(24; lab `tutorialQueue` with each one's reason, and `startedBy` on the active one). New: **`style: "hint"`** for
+optional nudges — no Skip, never takes a tap, may not `block` (validator), ends by trigger/condition/wait; started by
+an ordinary rule (`after` + a condition, recipe `stuck-hint`) (26). No global movement lock; no AI director.
+
+### B5. Agent guidance (deliverable 11)
+
+AGENTS-GAMES.md "Onboarding that players understand": the owner's feedback, **14 principles**, genre patterns
+(action, puzzle, platformer, collection) and a quality checklist; the tutorial section documents `why`, `placement`,
+`style`, `play`, `ifStopped`, the ownership and gate policies and the order in one moment. Recipes (built by the MCP
+tools and played by `learning.smoke`): `objective-line`, `lesson-per-level`, `stuck-hint`. Lab doc
+(`docs/agents/playtest.md`) lists the new readings. Editor: "why", "placement" (for targeted steps) and "type"
+(lesson / hint) fields; GUIDE-fa updated.
+
+### B6. HUD and accessibility (§15)
+
+Reserved: Skip (top right, fixed place), the card itself, progress dots inside it, the objective/HUD (`fixed`
+objects), on-screen controls and the resting stick. Tested (`scripts/onboarding-ux.smoke.mjs`, 43 checks): small
+portrait 320×568 and wide landscape 960×540 (34), the longest allowed text and Persian RTL words (35, shaped by the
+browser; size and placement checked, not read by a person), a target next to a jump button and a HUD line (28), a
+target under Skip (29), reduced motion (36). "Large text" (a system text-size setting) has no equivalent in the canvas
+player and was not tested. Screenshots: [`evidence/c-final/ux-shots/`](evidence/c-final/ux-shots/).
+
+### B7. Diagnostics (§16)
+
+`onboarding.tutorial.placement` {mode, side, reason (best / kept (hysteresis) / forced), box, target, distance,
+covers, fallback, candidates with scores}, `entrance`, `card` {alpha, scale}, `why`, `style`, `startedBy`, `lastStep`,
+`playing`; `onboarding.tutorialQueue`; `inputConflicts`, `inputDecisions`; sequences' `owner`, `waitsWithoutOwning`;
+notes for ownership refusals and limits.

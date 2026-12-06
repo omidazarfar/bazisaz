@@ -5284,8 +5284,13 @@ export class Game {
   /** The on-screen buttons the player presses, on the screen: the tutorial's panel keeps clear of them. */
   controlBoxes(): { x: number; y: number; width: number; height: number }[] {
     const tags = new Set([...this.controlTags, ...this.controlKind.keys()]);
-    if (!tags.size) return [];
-    return this.entities.filter((e) => e.alive && e.visible && e.def.tags.some((t) => tags.has(t))).map((e) => this.screenBoxOf(e));
+    const out = tags.size ? this.entities.filter((e) => e.alive && e.visible && e.def.tags.some((t) => tags.has(t))).map((e) => this.screenBoxOf(e)) : [];
+    // The resting stick in the lower left (drawn by the engine for stick steering) is a control too.
+    if (this.hasStick) {
+      const H = this.view.height;
+      out.push({ x: 40, y: H - 60 - STICK_REACH * 2, width: STICK_REACH * 2, height: STICK_REACH * 2 });
+    }
+    return out;
   }
 
   /**

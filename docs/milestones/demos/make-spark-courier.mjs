@@ -1,17 +1,21 @@
-// Builds the increment-C demo "Spark Courier" in two builds that differ only in how the game is taught:
+// Builds the increment-C demo "Spark Courier" in builds that differ only in how the game is taught:
 //   A (minimal): one line of instructions that fades after a few seconds — what a game had before C.
 //   B (tutorial): a first-play tutorial (C2–C5): move, collect, zap a drone, use PULSE, then a combined challenge.
-// Both builds have the same game, including two timed sequences (C1): the door opening when every spark is taken,
+//   C (C final, after the owner's feedback on B): the same tutorial with its words next to what they point at
+//     (the engine's default now), the reason under each action (`why`), an objective line on the screen that changes
+//     at each stage, a lesson when the door opens, a lesson when the player reaches the Hive Core (after its entrance),
+//     and a hint if the player has not moved. Same gameplay, art and audio as B.
+// All builds have the same game, including two timed sequences (C1): the door opening when every spark is taken,
 // and the boss's entrance.
 //
-//   node scripts/game.mjs new blank a.json && node scripts/game.mjs new blank b.json
-//   node docs/milestones/demos/make-spark-courier.mjs a.json b.json      (rewrites both in place)
-//   node docs/milestones/demos/make-spark-courier.mjs --check a.json b.json   (only onboarding differs)
+//   node scripts/game.mjs new blank a.json && node scripts/game.mjs new blank b.json && node scripts/game.mjs new blank c.json
+//   node docs/milestones/demos/make-spark-courier.mjs a.json b.json [c.json]      (rewrites them in place)
+//   node docs/milestones/demos/make-spark-courier.mjs --check a.json b.json [c.json]   (only onboarding differs)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const checkOnly = args[0] === '--check';
-const [pathA, pathB] = checkOnly ? args.slice(1) : args;
+const [pathA, pathB, pathC] = checkOnly ? args.slice(1) : args;
 const W = 720, H = 1280;
 const rect = (color, radius = 10, shade = true) => ({ kind: 'rect', color, radius, shade });
 const ellipse = (color, outline = null) => ({ kind: 'ellipse', color, outline, shade: true });
@@ -53,6 +57,8 @@ function scenes(kind) {
   const hud = [obj('score-text', 24, 24, 0, 0, text('Sparks {sparks}/6', 34, '#ffe066', 'left'), [], [], { fixed: true }),
     obj('lives-text', 24, 70, 0, 0, text('Lives {lives}', 30, '#ff8a80', 'left'), [], [], { fixed: true })];
   const hint = obj('hint', 360, 170, 0, 0, text('Move, collect sparks, tap drones, PULSE when charged', 26, '#ffffff'), [], [], { fixed: true });
+  // C: the objective line (recipe objective-line): the goal of this stage, changed by rules as the game moves on.
+  const goal = (words) => obj('goal-text', 24, 112, 0, 0, text(words, 26, '#ffffff', 'left'), ['objective'], [], { fixed: true });
 
   const yardRules = [
     rule('collect', { type: 'touch', a: id('player'), b: tag('spark') }, [{ type: 'destroy', target: 'second' }, set('sparks', 1, 'add'), set('score', 10, 'add'), set('charge', 1, 'add'), { type: 'feedback', event: 'collect', target: 'second' }, { type: 'floatText', target: id('player'), text: '+10', color: '#ffe066', size: 40 }]),
@@ -77,7 +83,7 @@ function scenes(kind) {
 
   const yard = {
     id: 'yard', name: 'Yard', width: W, height: H, background: '#18223a', music: 'music:happy', gravity: 0, sky: 'none',
-    objects: [...walls, door, exit, ...portals, ...sparks, dummy, player, pulseBtn, pulseWord, ...hud, ...(kind === 'A' ? [hint] : [])],
+    objects: [...walls, door, exit, ...portals, ...sparks, dummy, player, pulseBtn, pulseWord, ...hud, ...(kind === 'A' ? [hint] : []), ...(kind === 'C' ? [goal('GOAL: 6 sparks open the door')] : [])],
     prefabs: [drone],
     rules: [...yardRules,
       ...(kind === 'A'
@@ -86,9 +92,15 @@ function scenes(kind) {
         // B: the drones come when the tutorial is over (finished or skipped), and at once on later plays.
         : [rule('begin', { type: 'tutorialDone', name: 'courier-basics', how: 'any' }, [set('ready', 1)]),
           rule('later-plays', { type: 'start' }, [set('ready', 1)], { name: 'taught', op: '==', value: 1 })]),
+      ...(kind === 'C' ? [
+        // The objective changes when the door is open, and that new state gets a lesson of its own (once per player).
+        rule('goal-door', { type: 'sequenceDone', name: 'door-open', how: 'finished' }, [{ type: 'setText', target: id('goal-text'), text: 'GOAL: Go through the open door' }, { type: 'flash', target: id('goal-text'), color: '#7cfc8a', seconds: 0.4 }, { type: 'tutorial', name: 'door-lesson', op: 'start' }]),
+        // A hint (not a lesson) for a player who skipped everything and has not taken a spark after a while.
+        rule('teach-stuck', { type: 'after', seconds: 12 }, [{ type: 'tutorial', name: 'nudge-move', op: 'start' }], { name: 'sparks', op: '==', value: 0 }),
+      ] : []),
     ],
     sequences: [doorSequence],
-    tutorials: kind === 'A' ? [] : [{
+    tutorials: kind === 'A' ? [] : kind === 'C' ? tutorialC() : [{
       id: 'courier-basics', version: 1, finish: [set('taught', 1), set('charge', 0)],
       steps: [
         { id: 'welcome', text: 'Welcome, courier! Tap anywhere to begin.' },
@@ -108,7 +120,7 @@ function scenes(kind) {
   const coreScene = {
     id: 'core', name: 'Core', width: W, height: H, background: '#1a1030', music: 'music:happy', gravity: 0, sky: 'none',
     objects: [{ ...player, x: 320, y: 1040 }, core, obj('pillar-l', 120, 640, 90, 90, rect('#455a64', 12), ['wall']), obj('pillar-r', 510, 640, 90, 90, rect('#455a64', 12), ['wall']), ...portals.map((p) => ({ ...p, y: 420 })), pulseBtn, pulseWord, ...hud.slice(1),
-      obj('core-hp', 360, 24, 0, 0, text('Core {corehp}', 34, '#e040fb'), [], [], { fixed: true }), bossTitle],
+      obj('core-hp', 360, 24, 0, 0, text('Core {corehp}', 34, '#e040fb'), [], [], { fixed: true }), bossTitle, ...(kind === 'C' ? [goal('GOAL: Destroy the Hive Core')] : [])],
     prefabs: [drone],
     rules: [
       rule('hp', { type: 'start' }, [set('corehp', 12)]),
@@ -116,6 +128,11 @@ function scenes(kind) {
       rule('core-hit', { type: 'tapObject', target: id('core') }, [{ type: 'damage', target: id('core'), amount: 1 }, set('corehp', -1, 'add'), set('charge', 1, 'add'), { type: 'flash', target: id('core'), color: '#ffffff', seconds: 0.15 }, { type: 'playSound', sound: 'hit' }], { name: 'fight', op: '==', value: 1 }),
       rule('core-waves', { type: 'every', seconds: 3 }, [{ type: 'spawn', prefab: 'drone', at: tag('portal'), maxAlive: 5 }], { name: 'fight', op: '==', value: 1 }),
       rule('won', { type: 'variable', name: 'corehp', op: '<=', value: 0 }, [set('score', 100, 'add'), { type: 'slowMotion', amount: 0.3, seconds: 1 }, { type: 'wait', seconds: 1.2 }, { type: 'goToScene', scene: 'start' }]),
+      ...(kind === 'C' ? [
+        // Stage-entry guidance: after the Core's entrance (not over it), a short lesson for the boss, once per player.
+        rule('teach-core', { type: 'sequenceDone', name: 'core-intro', how: 'any' }, [{ type: 'tutorial', name: 'core-lesson', op: 'start' }]),
+        rule('goal-won', { type: 'variable', name: 'corehp', op: '<=', value: 0 }, [{ type: 'setText', target: id('goal-text'), text: 'GOAL COMPLETE!' }]),
+      ] : []),
     ],
     sequences: [{ id: 'core-intro', autoStart: true, block: ['move', 'tap'], steps: [
       { wait: 0.4 },
@@ -125,13 +142,40 @@ function scenes(kind) {
       { wait: 1.5 },
       { do: [{ type: 'hide', target: id('boss-title') }, set('fight', 1), { type: 'floatText', target: id('player'), text: 'Tap the Core!', color: '#ffffff', size: 44 }] },
     ] }],
+    ...(kind === 'C' ? { tutorials: [{
+      id: 'core-lesson', start: 'action', version: 1,
+      steps: [
+        { id: 'hit', text: 'Tap the Core to hit it', why: 'Each hit also charges your PULSE', target: id('core'), gesture: 'tap', when: { type: 'tapObject', target: id('core') }, ifGone: 'next', done: [{ type: 'feedback', event: 'collect', target: id('core') }] },
+        { id: 'pulse', text: 'Drones keep coming: PULSE when it is charged', why: 'Core 0 wins the game', target: id('pulse-btn'), when: { type: 'tapObject', target: id('pulse-btn') }, condition: { name: 'charge', op: '>=', value: 3 }, timeout: 15 },
+      ],
+    }] } : {}),
   };
   return [start, yard, coreScene];
 }
 
+/** C: the yard's tutorial (B's steps, each with its reason and its target), the door lesson and the hint. */
+function tutorialC() {
+  return [
+    {
+      id: 'courier-basics', version: 1, finish: [set('taught', 1), set('charge', 0)],
+      steps: [
+        { id: 'welcome', text: 'Your goal: carry 6 sparks to open the door', why: 'The door leads to the Hive Core', target: id('goal-text') },
+        { id: 'move', text: 'Drag anywhere (or use the arrow keys) to reach this spark', why: 'Sparks charge your PULSE', target: id('spark1'), gesture: 'drag', block: ['tap'], when: { type: 'touch', a: id('player'), b: id('spark1') } },
+        { id: 'collect', text: 'Collect two more sparks', why: 'Watch the count: Sparks 3/6', target: tag('spark'), gesture: 'arrow', condition: { name: 'sparks', op: '>=', value: 3 } },
+        { id: 'zap', text: 'A drone! Tap it to zap it', why: 'Drones take a life if they touch you', target: id('dummy'), gesture: 'tap', block: ['move'], when: { type: 'tapObject', target: id('dummy') }, ifGone: 'next' },
+        { id: 'pulse', text: 'PULSE is charged: tap it', why: 'It clears every drone at once', do: [set('charge', 3), { type: 'spawn', prefab: 'drone', at: id('spawn-l') }, { type: 'spawn', prefab: 'drone', at: id('spawn-r') }], target: id('pulse-btn'), gesture: 'tap', block: ['move'], when: { type: 'tapObject', target: id('pulse-btn') } },
+        { id: 'together', text: 'Now grab the next spark while drones chase you', why: 'Keep moving: drones are slow', do: [{ type: 'spawn', prefab: 'drone', at: id('spawn-r') }], target: tag('spark'), gesture: 'arrow', condition: { name: 'sparks', op: '>=', value: 4 }, timeout: 25, ifTimeout: 'next' },
+        { id: 'go', text: 'Take every spark to open the door. Good luck!', why: 'Your count is at the top left', target: id('goal-text') },
+      ],
+    },
+    { id: 'door-lesson', start: 'action', version: 1, steps: [{ id: 'open', text: 'New: the door is open! Go through it', why: 'The Hive Core is waiting', target: id('exit'), gesture: 'arrow', wait: 2.5 }] },
+    { id: 'nudge-move', start: 'action', style: 'hint', steps: [{ id: 'go', text: 'Drag anywhere to move to a spark', target: tag('spark'), gesture: 'drag', condition: { name: 'sparks', op: '>=', value: 1 }, timeout: 10 }] },
+  ];
+}
+
 function build(path, kind) {
   const p = JSON.parse(readFileSync(path, 'utf8'));
-  p.meta = { ...p.meta, name: `Spark Courier (${kind === 'A' ? 'minimal onboarding' : 'tutorial'})`, background: '#10162a' };
+  p.meta = { ...p.meta, name: `Spark Courier (${kind === 'A' ? 'minimal onboarding' : kind === 'B' ? 'tutorial' : 'contextual onboarding'})`, background: '#10162a' };
   p.app = { ...p.app, appId: `com.bazisaz.sparkcourier${kind.toLowerCase()}` };
   p.variables = ['score', 'sparks', 'charge', 'ready', 'open', 'fight', 'corehp', 'taught'].map((name) => ({ name, initial: 0, saved: name === 'taught' }))
     .concat([{ name: 'lives', initial: 3, saved: false }, { name: 'best', initial: 0, saved: true }]);
@@ -148,22 +192,25 @@ function differences(a, b) {
     delete q.meta.name;
     delete q.app.appId;
     q.variables = q.variables.filter((v) => v.name !== 'taught');
-    const yard = q.scenes.find((s) => s.id === 'yard');
-    yard.objects = yard.objects.filter((o) => o.id !== 'hint');
-    yard.rules = yard.rules.filter((r) => !['begin', 'later-plays'].includes(r.id));
-    yard.tutorials = [];
+    for (const scene of q.scenes) {
+      scene.objects = scene.objects.filter((o) => !['hint', 'goal-text'].includes(o.id));
+      scene.rules = scene.rules.filter((r) => !['begin', 'later-plays'].includes(r.id) && !/^(goal|teach)-/.test(r.id));
+      delete scene.tutorials;
+    }
     return JSON.stringify(q);
   };
   return strip(a) === strip(b) ? [] : ['the builds differ outside their onboarding'];
 }
 
 if (checkOnly) {
-  const d = differences(JSON.parse(readFileSync(pathA, 'utf8')), JSON.parse(readFileSync(pathB, 'utf8')));
-  console.log(d.length ? d.join('\n') : 'Only the onboarding differs: the hint line and its rule (A); the tutorial, its two rules and "taught" (B).');
+  const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
+  const d = [...differences(read(pathA), read(pathB)), ...(pathC ? differences(read(pathB), read(pathC)).map((x) => `${x} (B and C)`) : [])];
+  console.log(d.length ? d.join('\n') : `Only the onboarding differs: the hint line and its rule (A); the tutorial, its two rules and "taught" (B)${pathC ? '; the objective line, its goal-/teach- rules and the tutorials (C)' : ''}.`);
   process.exit(d.length ? 1 : 0);
 }
 const a = build(pathA, 'A');
 const b = build(pathB, 'B');
 writeFileSync(pathA, JSON.stringify(a, null, 1) + '\n');
 writeFileSync(pathB, JSON.stringify(b, null, 1) + '\n');
-console.log(`Wrote ${pathA} (A) and ${pathB} (B).`);
+if (pathC) writeFileSync(pathC, JSON.stringify(build(pathC, 'C'), null, 1) + '\n');
+console.log(`Wrote ${pathA} (A) and ${pathB} (B)${pathC ? ` and ${pathC} (C)` : ''}.`);

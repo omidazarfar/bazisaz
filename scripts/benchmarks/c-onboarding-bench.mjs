@@ -1,6 +1,7 @@
 // Increment C (milestone 2): what sequences, tutorials, guidance and input gates cost, and what they own.
 //
 //   npm run build && node scripts/benchmarks/c-onboarding-bench.mjs [--baseline <dist/index.html of another build>]
+//        [--compare <dist/index.html of another build>]   every case on both builds, runs interleaved (C final, §21)
 //
 // Headless Chrome on this machine: the numbers compare settings and builds with each other; they are not a phone.
 // Each case plays 20 s (1200 frames at 60 fps, manual clock) of a game of 120 moving objects, three times, and reports
@@ -14,6 +15,7 @@ import { box, project } from './encounter-fixtures.mjs';
 const args = process.argv.slice(2);
 const baseline = args.includes('--baseline') ? args[args.indexOf('--baseline') + 1] : null;
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
+const compare = args.includes('--compare') ? pathToFileURL(resolve(args[args.indexOf('--compare') + 1])).href : null;
 const current = pathToFileURL(resolve(root, 'dist/index.html')).href;
 
 const movers = Array.from({ length: 120 }, (_, i) => box(`m${i}`, 40 + (i % 12) * 55, 100 + Math.floor(i / 12) * 100, 30, 30, { tags: ['m'], behaviors: [{ type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, atEdge: 'bounce' }] }));
@@ -40,12 +42,22 @@ const cases = [
   ['32 sequences waiting on a condition', base({ sequences: sequences(32, 'condition') }), current],
   ['32 sequences restarting every ~0.06 s (timers, events)', base({ sequences: sequences(32, 'timers') }), current],
   ['tutorial + 32 timer sequences', base({ tutorials: [tutorial], sequences: sequences(32, 'timers') }), current],
+  // C final: the words follow a target moving through a scrolling world, with HUD lines and a control to keep clear of.
+  ['tutorial following a moving target (camera, HUD, control)', base({ width: 2400, objects: [
+    { ...hero, behaviors: [...hero.behaviors, { type: 'camera', lock: 'free', smooth: 0 }] }, ghost, ...movers,
+    box('runner', 400, 600, 90, 90, { tags: ['runner'], behaviors: [{ type: 'mover', vx: 140, vy: 0, atEdge: 'bounce' }] }),
+    { ...box('hud1', 24, 24, 0, 0), fixed: true, visual: { kind: 'text', text: 'Sparks {tick}/6', color: '#ffffff', size: 34, align: 'left', outline: '#000000' } },
+    { ...box('hud2', 24, 70, 0, 0), fixed: true, visual: { kind: 'text', text: 'Lives 3', color: '#ffffff', size: 30, align: 'left', outline: '#000000' } },
+  ], rules: [{ id: 'tick', when: { type: 'every', seconds: 0.5 }, condition: null, then: [{ type: 'setVariable', name: 'tick', op: 'add', amount: 1 }] }, { id: 'follow', when: { type: 'every', seconds: 0.1 }, condition: null, then: [{ type: 'moveTo', target: { by: 'id', id: 'hero' }, x: { formula: 'tick * 30' }, y: 1000 }] }],
+  tutorials: [{ id: 'chase', steps: [{ id: 'c', text: 'Follow the runner to the door at the end', why: 'It knows the way', target: { by: 'id', id: 'runner' }, gesture: 'arrow', when: { type: 'message', name: 'never' } }] }] }), current],
 ];
+// With --compare, each case also runs on the other build (the previous C build), alternating builds run by run.
+const plan = compare ? cases.filter(([, , url]) => url === current).flatMap(([name, p]) => [[name, p, current, 'current'], [name, p, compare, 'previous C']]) : cases.map((c) => [...c, 'current']);
 
 const browser = await launch();
 const results = [];
 try {
-  for (const [name, p, url] of cases) {
+  for (const [name, p, url, build] of plan) {
     const runs = [];
     let own = null;
     for (let r = 0; r < 3; r++) {
@@ -67,7 +79,7 @@ try {
         times.sort((a, b) => a - b);
         const o = g.readOnboarding?.() ?? null;
         const memo = (g.ruleTruth?.size ?? 0) + (g.ruleClock?.size ?? 0) + (g.ruleHeld?.size ?? 0) + (g.touching?.size ?? 0);
-        return { meanFrameMs: frameMs / 1200, p95FrameMs: times[Math.floor(times.length * 0.95)], worstFrameMs: times.at(-1), own: o ? { runs: o.sequences.length, gates: o.inputBlocked.length, overlayObjects: o.counts.overlayObjects, triggerMemory: memo, endedKept: o.ended.sequences.length + o.ended.tutorials.length, counts: o.counts } : { triggerMemory: memo } };
+        return { meanFrameMs: frameMs / 1200, p95FrameMs: times[Math.floor(times.length * 0.95)], worstFrameMs: times.at(-1), own: o ? { runs: o.sequences.length, gates: o.inputBlocked.length, overlayObjects: o.counts.overlayObjects, overlayBuilt: o.counts.tutorials?.overlayBuilt ?? null, triggerMemory: memo, endedKept: o.ended.sequences.length + o.ended.tutorials.length, endedPeak: g.sequences.endedKept?.() ?? null, instances: g.entities.length, waitingActions: g.waiting.length, queuedTutorials: o.tutorialQueue?.length ?? null, counts: o.counts } : { triggerMemory: memo, instances: g.entities.length } };
       });
       if (errors.length) throw new Error(`${name}: ${errors.join('\n')}`);
       runs.push(m);
@@ -75,7 +87,7 @@ try {
       await ctx.close();
     }
     const mean = (k) => runs.reduce((s, x) => s + x[k], 0) / runs.length;
-    const row = { case: name, meanFrameMs: +mean('meanFrameMs').toFixed(3), p95FrameMs: +mean('p95FrameMs').toFixed(3), worstFrameMs: +Math.max(...runs.map((x) => x.worstFrameMs)).toFixed(2), runs: runs.map((x) => +x.meanFrameMs.toFixed(3)), owned: own };
+    const row = { case: name, build, meanFrameMs: +mean('meanFrameMs').toFixed(3), p95FrameMs: +mean('p95FrameMs').toFixed(3), worstFrameMs: +Math.max(...runs.map((x) => x.worstFrameMs)).toFixed(2), runs: runs.map((x) => +x.meanFrameMs.toFixed(3)), owned: own };
     results.push(row);
     console.log(JSON.stringify(row));
   }

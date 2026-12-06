@@ -580,7 +580,11 @@ export class TutorialRunner {
     // The ring round the target, or an arrow at the edge pointing to where it is.
     this.ring.clear();
     this.hand.clear();
-    if (box && centre && onScreen) {
+    if (box && centre && onScreen && Math.max(box.width, box.height) > 1.6 * Math.min(box.width, box.height)) {
+      // A wide or tall target (a HUD line, a bar): a rounded frame round it, not a huge circle.
+      const m = 10 + (calm ? 0 : 4 * pulse);
+      this.ring.roundRect(box.x - m, box.y - m, box.width + m * 2, box.height + m * 2, 14).stroke({ width: 5, color: '#ffd23f', alpha: 0.55 + 0.45 * pulse });
+    } else if (box && centre && onScreen) {
       const r = Math.max(box.width, box.height) / 2 + 16 + (calm ? 0 : 6 * pulse);
       this.ring.circle(centre.x, centre.y, r).stroke({ width: 6, color: '#ffd23f', alpha: 0.55 + 0.45 * pulse });
       this.ring.circle(centre.x, centre.y, r + 10).stroke({ width: 3, color: '#ffffff', alpha: 0.25 * pulse });

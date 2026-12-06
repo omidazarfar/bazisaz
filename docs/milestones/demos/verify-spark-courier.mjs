@@ -1,9 +1,9 @@
-// Usage: npm run build && node docs/milestones/demos/verify-spark-courier.mjs <project.json | exported index.html> [--out file.json]
+// Usage: npm run build && node docs/milestones/demos/verify-spark-courier.mjs <project.json | exported index.html> [--out file.json] [--shots dir]
 // Plays Spark Courier in the real player on a manual clock with a simple bot: the title, the tutorial (B) or the hint
 // (A), every spark, the door's sequence, and the boss's entrance and fight. Lives are raised (project only) so a slow
 // bot cannot lose. Reports what the onboarding observation (C6) said at each tutorial step, how each sequence and the
 // tutorial ended, and page errors. (The lab's 128-observation budget is too small for a whole play, hence the page.)
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 const { launch, openPage, root } = await import(new URL('../../../scripts/lib.mjs', import.meta.url));
@@ -19,6 +19,8 @@ const url = exported ? pathToFileURL(resolve(args[0])).href : pathToFileURL(reso
 const browser = await launch();
 const ctx = await browser.createBrowserContext();
 const { page, errors } = await openPage(ctx, url, { ...(p ? { project: p } : {}), manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
+const requests = [];
+page.on('request', (r) => requests.push(r.url()));
 await page.waitForFunction(() => window.__game, { timeout: 120000 });
 let frame = 0;
 const run = async (frames) => {
@@ -30,7 +32,8 @@ const key = (code, down) => page.evaluate(({ code, down }) => document.body.disp
 const look = () => page.evaluate(() => {
   const g = window.__game;
   const s = g.getState();
-  return { scene: s.scene, variables: s.variables, onboarding: g.readOnboarding(), entities: s.entities.filter((e) => ['player', 'dummy', 'core', 'exit'].includes(e.id) || e.tags.includes('spark') || e.tags.includes('drone')).map((e) => ({ id: e.id, tags: e.tags, x: e.x, y: e.y, width: e.width, height: e.height })) };
+  const goal = g.entities.find((e) => e.alive && e.def.id === 'goal-text');
+  return { scene: s.scene, variables: s.variables, onboarding: g.readOnboarding(), goal: goal ? goal.view.text ?? goal.view.children?.find?.((c) => c.text)?.text ?? null : null, entities: s.entities.filter((e) => ['player', 'dummy', 'core', 'exit'].includes(e.id) || e.tags.includes('spark') || e.tags.includes('drone')).map((e) => ({ id: e.id, tags: e.tags, x: e.x, y: e.y, width: e.width, height: e.height })) };
 });
 const centre = (e) => ({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
 const held = new Set();
@@ -47,7 +50,9 @@ const toward = (from, to) => {
   if (Math.abs(dy) > 14) want.add(dy > 0 ? 'ArrowDown' : 'ArrowUp');
   return want;
 };
-const report = { build: args[0], tutorialSteps: [], tutorialEnded: null, sequencesEnded: [], scenes: [], zaps: 0, pulses: 0, coreBeaten: false };
+const shots = args.includes('--shots') ? resolve(args[args.indexOf('--shots') + 1]) : null;
+if (shots) mkdirSync(shots, { recursive: true });
+const report = { build: args[0], tutorialSteps: [], tutorialEnded: null, tutorialsEnded: [], goals: [], gateOwners: [], sequencesEnded: [], scenes: [], zaps: 0, pulses: 0, coreBeaten: false };
 
 await run(40);
 await tap(360, 700);
@@ -57,9 +62,20 @@ for (let k = 0; k < 4000; k++) {
   if (o.scene === 'start' && report.scenes.includes('core')) break;
   const ob = o.onboarding;
   const t = ob?.tutorial;
-  if (t && report.tutorialSteps.at(-1)?.stepId !== t.stepId) {
-    report.tutorialSteps.push({ stepId: t.stepId, at: +(frame / 60).toFixed(2), waitingFor: t.waitingFor, completion: t.completion, target: t.target, blocks: t.blocks, skippable: t.skippable, overlayObjects: ob.counts.overlayObjects });
+  if (t && (report.tutorialSteps.at(-1)?.stepId !== t.stepId || report.tutorialSteps.at(-1)?.tutorial !== t.id)) {
+    // One frame later the card has been placed: read where the words went.
+    await run(2);
+    const t2 = (await page.evaluate(() => window.__game.readOnboarding()?.tutorial)) ?? t;
+    const pl = t2.placement;
+    report.tutorialSteps.push({ tutorial: t.id, stepId: t.stepId, scene: o.scene, startedBy: t2.startedBy ?? null, at: +(frame / 60).toFixed(2), text: t.text, why: t2.why ?? null, style: t2.style ?? null, waitingFor: t.waitingFor, completion: t.completion, target: t.target, blocks: t.blocks, skippable: t.skippable, placement: pl ? { mode: pl.mode, side: pl.side, distance: pl.distance, covers: pl.covers, fallback: pl.fallback } : null, overlayObjects: ob.counts.overlayObjects });
+    if (shots) {
+      await page.evaluate(() => window.__game.app.render());
+      await page.screenshot({ path: resolve(shots, `${String(report.tutorialSteps.length).padStart(2, '0')}-${t.id}-${t.stepId}.png`) });
+    }
   }
+  if (o.variables && report.goals.at(-1) !== o.goal && o.goal) report.goals.push(o.goal);
+  for (const e of ob?.ended?.tutorials ?? []) if (!report.tutorialsEnded.some((x) => x.id === e.id && x.at === e.at)) report.tutorialsEnded.push({ ...e, scene: o.scene });
+  for (const d of ob?.inputBlocked ?? []) if (!report.gateOwners.includes(d.owner)) report.gateOwners.push(d.owner);
   for (const e of ob?.ended?.sequences ?? []) if (!report.sequencesEnded.some((x) => x.id === e.id)) report.sequencesEnded.push({ id: e.id, how: e.how, reason: e.reason, scene: o.scene, at: +(frame / 60).toFixed(2) });
   for (const e of ob?.ended?.tutorials ?? []) report.tutorialEnded ??= { ...e, seenAt: +(frame / 60).toFixed(2) };
   const v = o.variables;
@@ -105,6 +121,10 @@ report.seconds = +(frame / 60).toFixed(1);
 report.lastScene = last.scene;
 report.best = last.variables.best;
 report.pageErrors = errors;
+// After the play: every gate let go, nothing left running, and the requests the page made (no outside requests).
+const after = await page.evaluate(() => ({ gates: window.__game.readOnboarding()?.inputBlocked?.length ?? 0, sequences: window.__game.readOnboarding()?.sequences?.length ?? 0, pointers: window.__game.pointers.size }));
+report.afterPlay = after;
+report.outsideRequests = requests.filter((u) => !u.startsWith('file:') && !u.startsWith('data:') && !u.startsWith('blob:') && !u.startsWith('http://127.0.0.1') && !u.startsWith('http://localhost'));
 await browser.close();
 console.log(JSON.stringify(report, null, 1));
 if (out) writeFileSync(out, JSON.stringify(report, null, 1) + '\n');
