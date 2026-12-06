@@ -34,7 +34,14 @@ export interface TutorialHost extends SequenceHost {
   reducedMotion(): boolean;
   /** Objects the player presses on screen (control buttons): the panel keeps clear of them. */
   controlBoxes(): Box[];
+  /** Starts a sequence owned by `owner` (a step's `play`); its run's uid, or null if it was not started for the step. */
+  playSequence(id: string, context: Context, owner: string): number | null;
+  /** Stops that run (by uid: never another run of the same sequence), its ifStopped cleaning up unless `quiet`. */
+  stopSequence(id: string, uid: number, reason: string, quiet: boolean): void;
 }
+
+/** How a step ended (§8): the player did it, its target went, it timed out, the tutorial was skipped or stopped. */
+export type StepEnd = 'done' | 'gone' | 'timeout' | 'skip' | 'stopped';
 
 export type TutorialEnd = 'completed' | 'skipped' | 'stopped';
 
@@ -54,6 +61,10 @@ interface Active {
   /** Why the last step ended without being done (timed out, target gone), for the lab. */
   lastNote: string | null;
   replay: boolean;
+  /** The demonstration the current step plays (`play`), owned by the step. */
+  playing: { id: string; uid: number } | null;
+  /** How the step before ended, for the lab and checks. */
+  lastStep: { id: string; how: StepEnd } | null;
 }
 
 export interface TutorialEnded {
@@ -188,7 +199,7 @@ export class TutorialRunner {
   private begin(id: string, replay: boolean): void {
     const tutorial = this.tutorials.find((x) => x.id === id);
     if (!tutorial || !Array.isArray(tutorial.steps) || tutorial.steps.length === 0) return this.note(`tutorial "${id}" has no steps`);
-    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay };
+    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay, playing: null, lastStep: null };
     this.stats.started++;
   }
 
@@ -203,6 +214,10 @@ export class TutorialRunner {
     if (!a) return;
     this.active = null;
     a.waiter?.close();
+    const step = a.tutorial.steps[a.step];
+    if (step && a.entered) a.lastStep = { id: step.id, how: how === 'skipped' ? 'skip' : how === 'stopped' ? 'stopped' : 'done' };
+    // What the step owned goes with it (the scene ending takes the objects anyway: no clean-up actions then).
+    this.release(a, `the tutorial "${a.tutorial.id}" ${how === 'skipped' ? 'was skipped' : how === 'stopped' ? 'stopped' : 'ended'}`, how === 'stopped');
     this.host.releaseGate(`tutorial:${a.tutorial.id}`);
     if (how !== 'stopped') {
       this.remember(a.tutorial);
@@ -255,7 +270,7 @@ export class TutorialRunner {
   observe(trigger: TriggerStep): void {
     const a = this.active;
     if (!a || !a.entered || this.host.paused || this.host.leaving()) return;
-    a.waiter?.observe(trigger, this.pass + 1);
+    a.waiter?.observe(trigger, this.pass + 1, a.context);
   }
 
   step(trigger: TriggerStep): void {
@@ -273,20 +288,23 @@ export class TutorialRunner {
       if (!a.entered) this.enter(a, step);
       if (this.active !== a || this.host.paused || this.host.leaving()) return;
       a.target = this.targetState(step);
-      if (a.target === 'gone' && step.ifGone === 'next') {
-        a.lastNote = `step "${step.id}": its target is gone, went on (ifGone "next")`;
-        this.next(a, false);
-        continue;
-      }
-      if (this.readStep(step)) return;
-      const w = a.waiter!;
-      if (w.met(trigger, this.pass, a.context)) {
+      // An event observed this moment comes first: the player tapped the drone and a rule destroyed it — done, not gone.
+      const w = a.waiter;
+      if (w && !this.readStep(step) && w.met(trigger, this.pass, a.context)) {
         if (w.context) a.context = { ...a.context, ...w.context };
         this.complete('done');
         continue;
       }
+      if (a.target === 'gone' && step.ifGone === 'next') {
+        a.lastNote = `step "${step.id}": its target is gone, went on (ifGone "next")`;
+        a.lastStep = { id: step.id, how: 'gone' };
+        this.next(a, false);
+        continue;
+      }
+      if (this.readStep(step) || !w) return;
       if (w.timedOut()) {
         a.lastNote = `step "${step.id}" timed out after ${(this.host.time - a.stepStarted).toFixed(2)} s`;
+        a.lastStep = { id: step.id, how: 'timeout' };
         if (step.ifTimeout === 'skip') return this.skip(a.lastNote);
         this.next(a, false);
         continue;
@@ -307,6 +325,18 @@ export class TutorialRunner {
     a.waiter = w;
     this.build(a, step);
     if (step.do?.length) this.host.doActions(step.do, a.context);
+    if (step.play && this.active === a) {
+      const uid = this.host.playSequence(step.play, a.context, `tutorial:${a.tutorial.id}`);
+      a.playing = uid === null ? null : { id: step.play, uid };
+      if (uid === null) this.note(`step "${step.id}" did not play "${step.play}": it already runs, and the step does not own it`);
+    }
+  }
+
+  /** Stops what the step owns (its demonstration), by run: a run started again by someone else is left alone. */
+  private release(a: Active, reason: string, quiet: boolean): void {
+    const p = a.playing;
+    a.playing = null;
+    if (p) this.host.stopSequence(p.id, p.uid, reason, quiet);
   }
 
   /** The step was done by the player: its `done` actions, a tick, then the next step. */
@@ -316,6 +346,7 @@ export class TutorialRunner {
     const step = a.tutorial.steps[a.step];
     a.completed.push(step.id);
     a.lastNote = null;
+    a.lastStep = { id: step.id, how: 'done' };
     this.stats.stepsDone++;
     this.tickLeft = this.host.reducedMotion() ? 0.3 : 0.55;
     if (step.done?.length) this.host.doActions(step.done, a.context);
@@ -325,6 +356,7 @@ export class TutorialRunner {
   private next(a: Active, _done: boolean): void {
     a.waiter?.close();
     a.waiter = null;
+    this.release(a, `its step "${a.tutorial.steps[a.step]?.id}" ended`, false);
     a.step++;
     a.entered = false;
     if (a.step >= a.tutorial.steps.length) this.end('completed', 'all its steps were done');
@@ -583,6 +615,8 @@ export class TutorialRunner {
       completion,
       skipButton: this.skipBox && (a.tutorial.skip ?? true) ? { ...this.skipBox } : null,
       overlayVisible: this.view.children.some((c) => c !== this.tick && c.visible),
+      lastStep: a.lastStep ? { ...a.lastStep } : null,
+      playing: a.playing?.id ?? null,
       note: a.lastNote ?? (a.target === 'gone' ? `the target of step "${step?.id}" is gone: no ring; the step still waits (ifGone "wait")` : a.target === 'hidden' ? `the target of step "${step?.id}" is hidden` : null),
       replay: a.replay,
     };
@@ -617,6 +651,10 @@ export interface OnboardingTutorialReading {
   /** Where the Skip button is (view pixels, with the margin a finger gets), when one shows. */
   skipButton?: Box | null;
   overlayVisible?: boolean;
+  /** How the step before ended: done (the player did it), gone, timeout, skip, stopped. */
+  lastStep?: { id: string; how: StepEnd } | null;
+  /** The demonstration sequence the step owns and plays now, if any. */
+  playing?: string | null;
   note: string | null;
   replay: boolean;
 }

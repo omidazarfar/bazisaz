@@ -448,6 +448,10 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (q.steps.length > SEQUENCE_LIMITS.steps) fix(`${at} has ${q.steps.length} steps; a sequence can have ${SEQUENCE_LIMITS.steps}. Fix: split it into sequences run one after another (sequenceDone) or together.`);
       if (q.again !== undefined && q.again !== 'ignore' && q.again !== 'restart') fix(`${at} has "again": ${JSON.stringify(q.again)}. Fix: "ignore" or "restart".`);
       checkBlock(q.block, at);
+      if (q.ifStopped !== undefined) {
+        if (!Array.isArray(q.ifStopped)) fix(`${at} has "ifStopped" that is not a list of actions. Fix: e.g. "ifStopped": [{"type": "hide", "target": {...}}].`);
+        else checkPart(`${at}, ifStopped`, q.ifStopped, undefined, undefined);
+      }
       q.steps.forEach((step, i) => {
         const part = `${at}, step ${i + 1}${step && typeof step === 'object' && typeof step.name === 'string' ? ` ("${step.name}")` : ''}`;
         if (!step || typeof step !== 'object' || Array.isArray(step)) return fix(`${part} is not a step. Fix: a step is {"do": [...]}, {"wait": 1}, {"when": {...}}, {"condition": {...}} or {"together": [...]}.`);
@@ -538,6 +542,11 @@ export function validateProject(project: GameProject, options: ValidateOptions =
         amountAt(step.wait, 'wait', part);
         amountAt(step.timeout, 'timeout', part);
         checkBlock(step.block, part);
+        if (step.play !== undefined) {
+          if (typeof step.play !== 'string' || !step.play) fix(`${part} has "play": ${JSON.stringify(step.play)}; it names a sequence of the scene. Fix: e.g. "play": "show-jump".`);
+          else if (!list.some((o) => o.id === step.play)) fix(`${part} plays sequence "${step.play}", which the scene does not have.${namesHint("The scene's sequences", step.play, list.map((o) => o.id))} Fix: name one of these, or add it.`);
+          else if (list.find((o) => o.id === step.play)?.autoStart) fix(`${part} plays sequence "${step.play}", which also starts by itself with the scene: the step would not own it. Fix: remove "autoStart" from it, or play another sequence.`);
+        }
         checkPart(part, step.do, step.when, step.condition);
         checkPart(`${part}, done`, step.done, undefined, undefined);
         // Contradictions: the step holds back the very input it waits for (C4).

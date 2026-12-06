@@ -1,0 +1,8 @@
+# Pre-fix engine (2ce8555) with the two scenario setups corrected after the first baseline (14: read x before the finger; 23: the coin glides in).
+PASS 14: the held finger steers before the gate
+PASS 14: movement held back while the step holds it (finger still down)
+FAIL 14: after the step, the finger still held steers again — {"x2":412.5,"x3":412.5}
+FAIL 14: the held finger was never lost — 0
+PASS 15: a finger let go while held back does not come back
+FAIL 23: a condition with an observed trigger is judged when the event happened — {"score":0,"done":0}
+onboarding-hardening.smoke: 3 passed, 3 failed

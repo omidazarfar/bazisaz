@@ -252,15 +252,17 @@ try {
     });
     const g = await play(p);
     await g.run(0.5);
+    const x0 = at(await g.read(), 'hero').x;
     await g.pointer('pointerdown', 1, 360, 900);
     await g.pointer('pointermove', 1, 560, 900);
     await g.run(0.3);
-    const x0 = at(await g.read(), 'hero').x;
     await g.eval(() => window.__game.outbox.push({ name: 'freeze', context: {} }));
     await g.run(0.1);
     const x1 = at(await g.read(), 'hero').x;
     await g.run(0.3);
     const x2 = at(await g.read(), 'hero').x;
+    // (Fixed after the baseline: x0 was read after steering began, so the check compared two moments that were both
+    // already near the gate; it now reads the position before the finger went down.)
     check('14: the held finger steers before the gate', x1 > x0 + 10, { x0, x1 });
     check('14: movement held back while the step holds it (finger still down)', Math.abs(x2 - x1) < 2, { x1, x2 });
     await g.run(0.5);
@@ -442,8 +444,10 @@ try {
     // 23: condition attached to an observed trigger: the condition is judged on the values at the moment of the event,
     // before the rules change them (a coin collected when score reaches 3; a rule resets score in the same step).
     const p = project('E23', {
-      objects: [hero(), box('coin', 330, 910, 40, 40, { color: '#ffd23f', tags: ['coin'] })],
-      rules: [{ id: 'take', when: { type: 'touch', a: id('hero'), b: tag('coin') }, condition: null, then: [{ type: 'destroy', target: 'second' }, set('score', 0)] }],
+      // The coin glides into the hero after the step began, so the touch happens in the world's step (as when the
+      // player walks into it), before the rules run; a rule then takes it and resets the score in that same moment.
+      objects: [hero(), box('coin', 330, 500, 40, 40, { color: '#ffd23f', tags: ['coin'] })],
+      rules: [{ id: 'bring', when: { type: 'after', seconds: 0.2 }, condition: null, then: [{ type: 'glide', target: id('coin'), x: 330, y: 910, seconds: 0.2, ease: 'linear' }] }, { id: 'take', when: { type: 'touch', a: id('hero'), b: tag('coin') }, condition: null, then: [{ type: 'destroy', target: 'second' }, set('score', 0)] }],
       tutorials: [{ id: 't', start: 'always', steps: [{ id: 'c', text: 'Take the coin', when: { type: 'touch', a: id('hero'), b: tag('coin') }, condition: { name: 'score', op: '>=', value: 3 }, done: [set('done', 1)] }, { id: 'n', text: 'n', wait: 3 }] }],
     }, ['score', 'done']);
     p.variables.find((x) => x.name === 'score').initial = 3;

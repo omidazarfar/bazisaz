@@ -205,6 +205,7 @@ A named list of steps run over time (milestone 2, C1). See `Scene.sequences`.
 | `again` | `'ignore' \| 'restart'` |  | Starting it while it runs: "ignore" (the default: it carries on) or "restart" (it starts again from its first step). One of: `ignore`, `restart`. |  |
 | `autoStart` | `boolean` |  | Starts by itself when the scene starts. |  |
 | `block` | `InputKind[]` |  | Input held back while it runs (a cut-scene), given back when it ends however it ends. |  |
+| `ifStopped` | `Action[]` |  | Actions when it is stopped or gives up before its last step (not when it finishes, not when the scene ends): clean up what it showed, e.g. hide the ghost hand a demonstration made visible. Runs once per run. |  |
 
 ### SequenceStep
 
@@ -249,7 +250,8 @@ One step of a tutorial: words, optionally a highlighted object and a gesture hin
 | `condition` | `Condition` |  | Done when this holds (alone), or also needed for `when`. |  |
 | `wait` | `Amount` |  | Done by itself after this many seconds (only without `when` and `condition`: a step to read). |  |
 | `block` | `InputKind[]` |  | Input held back during this step, besides the tutorial's own `block`. |  |
-| `do` | `Action[]` |  | Actions when the step starts (show the coin to collect, make an enemy). |  |
+| `do` | `Action[]` |  | Actions when the step starts (show the coin to collect, make an enemy). They are the game's: what they start keeps running after the step (a sequence started here is not stopped by Skip). For temporary work, use `play`. |  |
+| `play` | `string` |  | A sequence of the scene the step plays while it shows (a demonstration: a ghost hand, a door opening and closing), owned by the step: stopped when the step ends in any way (done, skipped, timed out, target gone, replayed, the scene ended), with its `ifStopped` actions cleaning up what it showed. If it is already running, the step does not take it. |  |
 | `done` | `Action[]` |  | Actions when the player did it (a sound, a pop, points). |  |
 | `timeout` | `Amount` |  | Seconds after which the step stops waiting. |  |
 | `ifTimeout` | `'next' \| 'skip'` |  | When it stops waiting: go on to the next step (the default), or end the tutorial as skipped. One of: `next`, `skip`. |  |

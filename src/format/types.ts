@@ -343,6 +343,11 @@ export interface Sequence {
   autoStart?: boolean;
   /** Input held back while it runs (a cut-scene), given back when it ends however it ends. */
   block?: InputKind[];
+  /**
+   * Actions when it is stopped or gives up before its last step (not when it finishes, not when the scene ends): clean
+   * up what it showed, e.g. hide the ghost hand a demonstration made visible. Runs once per run.
+   */
+  ifStopped?: Action[];
 }
 
 /** The hint drawn at a tutorial step's target: a finger tapping, holding, dragging or swiping, or an arrow. */
@@ -372,8 +377,17 @@ export interface TutorialStep {
   wait?: Amount;
   /** Input held back during this step, besides the tutorial's own `block`. */
   block?: InputKind[];
-  /** Actions when the step starts (show the coin to collect, make an enemy). */
+  /**
+   * Actions when the step starts (show the coin to collect, make an enemy). They are the game's: what they start keeps
+   * running after the step (a sequence started here is not stopped by Skip). For temporary work, use `play`.
+   */
   do?: Action[];
+  /**
+   * A sequence of the scene the step plays while it shows (a demonstration: a ghost hand, a door opening and closing),
+   * owned by the step: stopped when the step ends in any way (done, skipped, timed out, target gone, replayed, the scene
+   * ended), with its `ifStopped` actions cleaning up what it showed. If it is already running, the step does not take it.
+   */
+  play?: string;
   /** Actions when the player did it (a sound, a pop, points). */
   done?: Action[];
   /** Seconds after which the step stops waiting. */

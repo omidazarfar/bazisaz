@@ -34,7 +34,7 @@ import type {
   InputVisual,
   TileStyle,
 } from '../format/types';
-import { ANIMATED_TILE_STYLES, EMPTY_TILE, isBuiltinMusic, MATERIALS, type AudioEvent } from '../format/types';
+import { ANIMATED_TILE_STYLES, EMPTY_TILE, isBuiltinMusic, MATERIALS, ruleActions, type AudioEvent } from '../format/types';
 import { bagSlots, drawBag, slotAt } from './bag';
 import { CrowdGrid, EncounterLog, resolveCrowd, type EncounterReading, type SpawnWorld } from './encounter';
 import { advanceParticle, spawnParticle, type Particle } from './particleView';
@@ -155,6 +155,11 @@ export interface DebugSettings {
 export interface Point {
   x: number;
   y: number;
+}
+
+/** A tap of one step; `only` when an input gate let it through for these objects alone (see Game.taps). */
+export interface Tap extends Point {
+  only?: Entity[];
 }
 
 /** A live object in the running scene. Several entities can share one definition when it is spawned repeatedly. */
@@ -386,6 +391,10 @@ export type OnboardingReading = {
   tutorials: { id: string; version: number; seen: number; start: string }[];
   sequences: SequenceReading[];
   inputBlocked: { owner: string; blocks: InputKind[]; allow: Ref | null }[];
+  /** Owners that hold back the same input with different exceptions: a tap gets through only where all of them allow it. */
+  inputConflicts: string[];
+  /** The last taps a gate decided on: let through (and for which objects) or held back, and by which owner (§16). */
+  inputDecisions: { at: number; x: number; y: number; result: string }[];
   storage: string;
   ended: { tutorials: TutorialEnded[]; sequences: SequenceEnded[] };
   notes: string[];
@@ -810,7 +819,11 @@ export class Game {
   // Fingers already on the screen when a new scene began: a paddle or a ship that follows the finger
   // keeps following them into the next level. Nothing else sees them (no taps, no jumps, no buttons).
   readonly heldOver = new Map<number, Point>();
-  taps: Point[] = [];
+  /**
+   * Taps of this step. `only`: a tap a gate let through for these objects alone (the tutorial's target): it reaches
+   * them and nothing else — not an object underneath, not "tap anywhere" (§5).
+   */
+  taps: Tap[] = [];
   swipes: string[] = [];
   keyTap = false;
   /** Keys pressed down since the last step (not held from before). */
@@ -843,6 +856,10 @@ export class Game {
   /** Input held back, by owner ("tutorial:<id>", "sequence:<id>"); the kinds held back now are their union (C4). */
   private readonly gates = new Map<string, { kinds: Set<InputKind>; allow: Ref | null }>();
   private gateKinds = new Set<InputKind>();
+  /** Counts scene starts: restoreGates knows from it, not from an empty map, that a scene began during the step (§6). */
+  private sceneSerial = 0;
+  /** The last few taps a gate decided on, for the lab. */
+  private readonly inputDecisions: { at: number; x: number; y: number; result: string }[] = [];
   /** Sequences (C1) and tutorials (C2–C5) of the scene being played. */
   readonly sequences: SequenceDirector = new SequenceDirector(this);
   readonly tutorials: TutorialRunner = new TutorialRunner(this);
@@ -1712,6 +1729,9 @@ export class Game {
     this.heldOver.clear();
     for (const [id, p] of this.pointers) this.heldOver.set(id, { x: p.x, y: p.y });
     this.pointers.clear();
+    // While a gate filters this step's input, the fingers above were the filtered view: restoreGates sees this count
+    // change and carries the rest over too (explicit, rather than guessing from an empty map).
+    this.sceneSerial++;
     this.ruleClock.clear();
     this.ruleDone.clear();
     this.ruleTruth.clear();
@@ -2706,6 +2726,7 @@ export class Game {
     try {
       this.updatePlaying(dt);
     } finally {
+      // Always given back, even if the step threw: a held key or finger is never lost to a gate.
       if (held) this.restoreGates(held);
     }
   }
@@ -2715,7 +2736,8 @@ export class Game {
     this.listChanged();
     let t = this.profile ? performance.now() : 0;
     const { width: W, height: H } = this.view;
-    const tapsOnScreen = this.age > TAP_GRACE ? this.taps.filter((t) => !this.onControl(t)) : [];
+    // A tap a gate let through for its target alone is not a tap "anywhere on the screen".
+    const tapsOnScreen = this.age > TAP_GRACE ? this.taps.filter((t) => !t.only && !this.onControl(t)) : [];
     const screenTapped = this.age > TAP_GRACE && (tapsOnScreen.length > 0 || this.keyTap);
     const spawned: { entity: Entity; above: Entity }[] = [];
     // Made this step, not yet in the list: still counted by spawning rules (B1), so spawners in one frame see each other.
@@ -3632,6 +3654,7 @@ export class Game {
       const keys = b.key ? [b.key] : ['KeyE', 'Enter', 'NumpadEnter'];
       const promptBox = this.prompt?.visible ? this.prompt.getBounds() : null;
       const tapped = this.age > TAP_GRACE && this.taps.some((t) => {
+        if (t.only) return t.only.includes(e) && contains(this.boxOf(e), this.inSpaceOf(e, t));
         if (promptBox && t.x >= promptBox.x && t.x <= promptBox.x + promptBox.width && t.y >= promptBox.y && t.y <= promptBox.y + promptBox.height) return true;
         return contains(this.boxOf(e), this.inSpaceOf(e, t));
       });
@@ -5053,9 +5076,10 @@ export class Game {
 
   // ── Input ────────────────────────────────────────────────────────────────
 
-  hitsTag(screen: Point, tag: string): boolean {
+  hitsTag(screen: Point | Tap, tag: string): boolean {
+    const only = (screen as Tap).only;
     return this.entities.some(
-      (e) => e.alive && e.visible && e.def.tags.includes(tag) && contains(this.boxOf(e), this.inSpaceOf(e, screen)),
+      (e) => e.alive && e.visible && e.def.tags.includes(tag) && (!only || only.includes(e)) && contains(this.boxOf(e), this.inSpaceOf(e, screen)),
     );
   }
 
@@ -5064,6 +5088,17 @@ export class Game {
   /** Runs actions as a rule would (a sequence's `do`, a tutorial's `do`, `done` and `finish`). */
   doActions(actions: Action[], context: Context): void {
     this.runActions(actions, context);
+  }
+
+  /** A tutorial step's demonstration (`play`): started owned by the step, unless it already runs (then not taken). */
+  playSequence(id: string, context: Context, owner: string): number | null {
+    if (this.sequences.isRunning(id)) return null;
+    if (!this.sequences.start(id, context, null, owner)) return null;
+    return this.sequences.runOf(id)?.uid ?? null;
+  }
+
+  stopSequence(id: string, uid: number, reason: string, quiet: boolean): void {
+    this.sequences.stop(id, 'stopped', reason, quiet, uid);
   }
 
   /** The occasions, this step, on which a trigger happened, asked as a rule with this id would ask it. */
@@ -5089,7 +5124,12 @@ export class Game {
     return this.nextScene !== null;
   }
 
-  /** Holds back input of these kinds for an owner until it lets go (`allow`: taps on this object still count). */
+  /**
+   * Holds back input of these kinds for an owner until it lets go (`allow`: taps on this object still count, as far as
+   * this owner is concerned). Several owners hold back together (§5): input of a kind gets through only where every
+   * owner holding that kind back allows it — one owner's exception never opens another owner's block, and letting one
+   * owner go keeps every other owner's gate as it was.
+   */
   setGate(owner: string, kinds: readonly InputKind[], allow: Ref | null = null): void {
     this.gates.set(owner, { kinds: new Set(kinds), allow });
     this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
@@ -5105,19 +5145,72 @@ export class Game {
     return this.gateKinds.has(kind);
   }
 
-  /** An on-screen button a gate lets through: it is the target of the tutorial step that holds the input back. */
+  /** An on-screen button gets through only if every owner holding its kind back names its group as the exception. */
   private allowedButton(tag: string): boolean {
-    for (const g of this.gates.values()) if (g.allow?.by === 'tag' && g.allow.tag === tag) return true;
-    return false;
+    const kind = this.controlKind.get(tag);
+    let any = false;
+    for (const g of this.gates.values()) {
+      if (kind && !g.kinds.has(kind)) continue;
+      if (!(g.allow?.by === 'tag' && g.allow.tag === tag)) return false;
+      any = true;
+    }
+    return any;
   }
 
-  /** Whether a tap at this point lands on an object some gate lets through (the step's target). */
-  private allowedTap(screen: Point): boolean {
-    for (const g of this.gates.values()) {
-      if (!g.allow) continue;
-      for (const e of this.matching(g.allow)) if (e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))) return true;
+  /**
+   * Essential navigation (§5): the game's pause button — an object a "tapped" rule answers with the action `pause` —
+   * is never held back, so a player can always stop the game. Skip is the tutorial's own and is taken before gates.
+   */
+  private essentialAt(screen: Point): Entity | null {
+    for (const rule of this.scene.rules) {
+      if (rule.when.type !== 'tapObject' || !ruleActions(rule).some((a) => a?.type === 'pause')) continue;
+      const hit = this.matching(rule.when.target).find((e) => e.visible && e.tappable && contains(this.boxOf(e), this.inSpaceOf(e, screen)));
+      if (hit) return hit;
     }
-    return false;
+    return null;
+  }
+
+  /**
+   * What a tap at this point may reach while taps are held back: the objects every owner holding taps back allows
+   * there (the intersection), or the essential pause button; null when it is held back. The decision is remembered
+   * for the lab.
+   */
+  private tapThrough(screen: Point): Entity[] | null {
+    const essential = this.essentialAt(screen);
+    let allowed: Entity[] | null = null;
+    let by = '';
+    for (const [owner, g] of this.gates) {
+      if (!g.kinds.has('tap')) continue;
+      const here = g.allow ? this.matching(g.allow).filter((e) => e.alive && e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))) : [];
+      allowed = allowed === null ? here : allowed.filter((e) => here.includes(e));
+      if (!allowed.length) {
+        by = owner;
+        break;
+      }
+    }
+    const result = essential ? [essential] : allowed && allowed.length ? allowed : null;
+    this.decide(screen, result ? `let through for ${result.map((e) => `"${e.def.id}"`).join(', ')}${essential ? ' (essential: pause)' : ''}` : `held back by ${by}`);
+    return result;
+  }
+
+  private decide(screen: Point, result: string): void {
+    this.inputDecisions.push({ at: +this.time.toFixed(3), x: Math.round(screen.x), y: Math.round(screen.y), result });
+    if (this.inputDecisions.length > 8) this.inputDecisions.shift();
+  }
+
+  /** Owners whose exceptions cannot all hold at once: one allows taps on an object another holds back (§16). */
+  private inputConflicts(): string[] {
+    const out: string[] = [];
+    const tapGates = [...this.gates].filter(([, g]) => g.kinds.has('tap'));
+    for (const [owner, g] of tapGates) {
+      if (!g.allow) continue;
+      for (const [other, h] of tapGates) {
+        if (other === owner || (h.allow && JSON.stringify(h.allow) === JSON.stringify(g.allow))) continue;
+        const what = g.allow.by === 'id' ? `"${g.allow.id}"` : g.allow.by === 'tag' ? `group "${g.allow.tag}"` : 'its target';
+        out.push(`${owner} lets taps on ${what} through, but ${other} holds back ${h.allow ? 'taps elsewhere' : 'every tap'}: the tap is held back until ${other} lets go`);
+      }
+    }
+    return out.slice(0, 8);
   }
 
   /**
@@ -5126,11 +5219,16 @@ export class Game {
    * fingers on the screen, the tilt) is replaced by a filtered view for the step and given back by restoreGates, so
    * nothing is ever stuck when the gate opens: a key still held then counts again, a key let go is not held.
    */
-  private applyGates(): { keys: Set<string>; pointers: Map<number, Pointer>; tilt: { x: number; y: number } } {
+  private applyGates(): { keys: Set<string>; pointers: Map<number, Pointer>; tilt: { x: number; y: number }; scene: number } {
     const k = this.gateKinds;
-    const raw = { keys: this.keys, pointers: this.pointers, tilt: this.tilt };
+    const raw = { keys: this.keys, pointers: this.pointers, tilt: this.tilt, scene: this.sceneSerial };
     if (k.has('tap')) {
-      this.taps = this.taps.filter((t) => this.allowedTap(t));
+      const through: Tap[] = [];
+      for (const t of this.taps) {
+        const only = this.tapThrough(t);
+        if (only) through.push({ x: t.x, y: t.y, only });
+      }
+      this.taps = through;
       this.keyTap = false;
     }
     if (k.has('swipe')) this.swipes = [];
@@ -5150,9 +5248,14 @@ export class Game {
     return raw;
   }
 
-  private restoreGates(raw: { keys: Set<string>; pointers: Map<number, Pointer>; tilt: { x: number; y: number } }): void {
-    // A scene that changed during the step let go of every finger (see loadScene): so must the held state.
-    if (this.pointers !== raw.pointers && this.pointers.size === 0 && raw.pointers.size) {
+  /**
+   * Gives back what applyGates filtered (§6). The fingers are the browser's: a finger lifted during the step was taken
+   * out of the held map by its pointerup (it is not resurrected); one still down counts again. A scene that began
+   * during the step (told by the scene counter, not guessed from an empty map) carried its fingers over as held-over
+   * fingers: the held map is emptied the same way.
+   */
+  private restoreGates(raw: { keys: Set<string>; pointers: Map<number, Pointer>; tilt: { x: number; y: number }; scene: number }): void {
+    if (this.sceneSerial !== raw.scene) {
       for (const [id, p] of raw.pointers) if (!this.heldOver.has(id)) this.heldOver.set(id, { x: p.x, y: p.y });
       raw.pointers.clear();
     }
@@ -5194,6 +5297,8 @@ export class Game {
       tutorials: this.tutorials.known(),
       sequences: s,
       inputBlocked: gates,
+      inputConflicts: this.inputConflicts(),
+      inputDecisions: [...this.inputDecisions],
       storage: this.tutorials.storageWorks ? 'device' : 'memory only (storage unavailable)',
       ended: { tutorials: this.tutorials.history.slice(-6), sequences: this.sequences.history.slice(-8) },
       notes: [...this.tutorials.notes, ...this.sequences.notes].slice(-8),

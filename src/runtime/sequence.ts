@@ -70,17 +70,27 @@ export class Waiter {
     host.forgetRule(id);
   }
 
-  /** What the trigger saw, asked alongside the scene's rules (observe), for the pass it was asked for. */
-  private seen: { pass: number; contexts: Context[] } | null = null;
+  /** What the trigger saw, asked alongside the scene's rules (observe), and whether its condition held then. */
+  private seen: { pass: number; contexts: Context[]; heldThen: boolean[] } | null = null;
 
   /**
    * Asks the trigger at the moment the scene's rules are asked, before any of their actions: so an event a rule
    * answers by changing the world (the coin touched is destroyed, the enemy tapped dies) is seen by the step too,
    * exactly as by a rule. `pass` is the pass that will read it (met).
+   *
+   * A condition with an observed trigger (§8) counts if it held when the event happened (here, before the rules: a rule
+   * that resets the score in the same moment does not undo it) or once that moment's rules answered it (met: the tap
+   * that makes the score 5 counts for "score ≥ 5").
+   *
+   * Order within one moment: input taken (Skip, tap to continue) → gates → observe (trigger, condition then) → the
+   * scene's rules → queued actions → sequences move → the tutorial moves (an observed event first, then a target gone,
+   * then a timeout).
    */
-  observe(step: TriggerStep, pass: number): void {
+  observe(step: TriggerStep, pass: number, context: Context = {}): void {
     if (!this.rule || pass < this.listenFrom) return;
-    this.seen = { pass, contexts: this.host.triggerFired(this.rule, step) };
+    const contexts = this.host.triggerFired(this.rule, step);
+    const heldThen = contexts.map((c) => !this.condition || this.host.holdsCondition(this.condition, { ...context, ...c }));
+    this.seen = { pass, contexts, heldThen };
   }
 
   /** Whether the wait is over now: the trigger happened (and the condition holds), or the condition holds alone. */
@@ -89,11 +99,12 @@ export class Waiter {
       if (pass < this.listenFrom) return false;
       // Asked every moment it waits, like a rule: triggers that see a change (became true, started touching) need it.
       // Asked once a moment: with the rules (observe) when it was listening then, here otherwise.
-      const fired = this.seen?.pass === pass ? this.seen.contexts : this.host.triggerFired(this.rule, step);
+      const seen = this.seen?.pass === pass ? this.seen : null;
+      const fired = seen ? seen.contexts : this.host.triggerFired(this.rule, step);
       this.seen = null;
-      for (const c of fired) {
-        const merged = { ...context, ...c };
-        if (!this.condition || this.host.holdsCondition(this.condition, merged)) {
+      for (let i = 0; i < fired.length; i++) {
+        const c = fired[i];
+        if (seen?.heldThen[i] || !this.condition || this.host.holdsCondition(this.condition, { ...context, ...c })) {
           this.context = c;
           return true;
         }
@@ -128,15 +139,30 @@ interface Run {
   waitKind: WaitKind;
   /** The objects of the rule (or event) that started it, extended by the events it waited for. */
   context: Context;
-  /** Sequences it started with `together`, owned: stopped when it stops. */
-  children: string[];
+  /**
+   * What its `together` step waits for: one entry per run, by that run's uid (a run started again is a new run). It
+   * owns (stops when it stops) only the runs it started itself; a run that already ran is waited for, never taken.
+   */
+  children: ChildRun[];
+  /** The group that started it and owns it, if any; its owner otherwise ("tutorial:<id>" for a step's demonstration). */
   parent: string | null;
+  owner: string | null;
+  /** Unique for each run in the game's life: a restart is a new run with a new uid. */
+  uid: number;
   depth: number;
   /** Starts of this sequence so far in the scene (the first is 1), for the lab. */
   number: number;
   /** The pass in which it was started: a run started during a pass first moves in the next one. */
   bornIn: number;
   startedAt: number;
+}
+
+/** One run a `together` step waits for. */
+interface ChildRun {
+  id: string;
+  uid: number;
+  /** Started by this group (stopped with it), or a run already going that it only waits for. */
+  owned: boolean;
 }
 
 /** A sequence that ended, for the trigger `sequenceDone` and the lab. */
@@ -146,7 +172,14 @@ export interface SequenceEnded {
   at: number;
   step: number;
   reason: string;
+  /** Ends of this sequence with this outcome in the same moment, counted on one entry (bounded, §9). */
+  count?: number;
 }
+
+/** Most distinct ended entries kept for one moment (one per sequence and outcome: at most 32 × 3 in theory). */
+const ENDED_PER_MOMENT = 32;
+/** How many stops may run inside each other (ifStopped actions stopping other sequences). */
+const STOP_NESTING = 8;
 
 /** What the lab shows of one run (C6). */
 export interface SequenceReading {
@@ -162,7 +195,11 @@ export interface SequenceReading {
   /** Seconds left of a `wait`. */
   wakeIn: number | null;
   parent: string | null;
+  /** Who owns the run: "sequence:<group>", "tutorial:<id>", or null (it runs on its own). */
+  owner: string | null;
   children: string[];
+  /** Of `children`, those it only waits for (it did not start them and will not stop them). */
+  waitsWithoutOwning: string[];
   number: number;
 }
 
@@ -176,6 +213,10 @@ export class SequenceDirector {
   private pass = 0;
   private passing = false;
   private readonly starts = new Map<string, number>();
+  private uids = 0;
+  private stopping = 0;
+  /** The most ended entries kept at once in this scene (bounded by ENDED_PER_MOMENT). */
+  private endedPeak = 0;
   /** Counters for the lab and the resource checks: what was made and let go. */
   readonly stats = { started: 0, ended: 0, immediateCapped: 0, refused: 0, stepsTaken: 0 };
   /** Problems met while running (a start of a sequence that is not there, too deep), for the lab. */
@@ -185,12 +226,13 @@ export class SequenceDirector {
 
   /** The scene starts: every run of the scene before is let go (its timers, subscriptions and held input), not run on. */
   reset(sequences: Sequence[] | undefined, reason = 'the scene ended'): void {
-    for (const id of [...this.runs.keys()]) this.stop(id, 'stopped', reason);
+    for (const id of [...this.runs.keys()]) this.stop(id, 'stopped', reason, true);
     this.sequences = Array.isArray(sequences) ? sequences : [];
     this.endedNow = [];
     this.endedLast = [];
     this.starts.clear();
     this.notes.length = 0;
+    this.endedPeak = 0;
     for (const s of this.sequences) if (s.autoStart) this.start(s.id, {}, null);
   }
 
@@ -208,54 +250,140 @@ export class SequenceDirector {
     return this.runs.has(id);
   }
 
-  /** Starts a sequence (the action `sequence`, `autoStart`, a `together` step). Returns whether it is running now. */
-  start(id: string, context: Context, parent: string | null): boolean {
+  /** The most ended entries this scene kept at once (scenario 6: bounded however often runs end in a moment). */
+  endedKept(): number {
+    return this.endedPeak;
+  }
+
+  /** The run of a sequence now, with its uid (a tutorial step remembers which run it owns). */
+  runOf(id: string): { uid: number; owner: string | null } | null {
+    const run = this.runs.get(id);
+    return run ? { uid: run.uid, owner: run.owner } : null;
+  }
+
+  /**
+   * Starts a sequence (the action `sequence`, `autoStart`, a tutorial step's `play`). Returns whether it is running now.
+   *
+   * Ownership policy (§4): a run has at most one owner. A group (`together`) owns the runs it starts and only those;
+   * see `join`. Started again by an action while it runs: `again: "ignore"` keeps the run; `again: "restart"` stops it
+   * and starts a new run that keeps the old run's owner, so a group waiting for it waits for the new run.
+   */
+  start(id: string, context: Context, parent: string | null, owner: string | null = null): boolean {
+    if (parent) return this.join(id, context, parent) !== null;
     const sequence = this.sequences.find((s) => s.id === id);
     if (!sequence) return this.note(`no sequence "${id}" in this scene`);
-    const depth = parent ? (this.runs.get(parent)?.depth ?? 0) + 1 : 0;
-    if (depth >= SEQUENCE_LIMITS.depth) return this.note(`"${id}" was not started: sequences started inside each other more than ${SEQUENCE_LIMITS.depth} deep`);
     const running = this.runs.get(id);
+    let inherit: { parent: string | null; owner: string | null; depth: number } = { parent: null, owner, depth: 0 };
     if (running) {
-      if (parent && running.parent === null) {
-        // Already running on its own: the group waits for it and now owns it.
-        running.parent = parent;
-        running.depth = depth;
+      if ((sequence.again ?? 'ignore') === 'ignore') {
+        if (owner && running.owner !== owner) this.note(`"${id}" already runs${running.owner ? `, owned by "${running.owner}"` : ' on its own'}: "${owner}" does not take it`);
         return true;
       }
-      if ((sequence.again ?? 'ignore') === 'ignore') return true;
+      inherit = { parent: running.parent, owner: running.owner ?? owner, depth: running.depth };
+      const old = running.uid;
       this.stop(id, 'stopped', 'started again (again: "restart")');
+      const run = this.create(sequence, context, inherit.parent, inherit.owner, inherit.depth);
+      // The group that owned the old run owns the new one, and waits for it.
+      const group = inherit.parent ? this.runs.get(inherit.parent) : undefined;
+      for (const c of group?.children ?? []) if (c.id === id && c.uid === old) c.uid = run.uid;
+      return true;
     }
-    const number = (this.starts.get(id) ?? 0) + 1;
-    this.starts.set(id, number);
-    this.runs.set(id, {
-      sequence, step: 0, entered: false, anchor: this.host.time, stepStarted: this.host.time, waiter: null, waitKind: null,
-      context: { ...context }, children: [], parent, depth, number, bornIn: this.passing ? this.pass : -1, startedAt: this.host.time,
-    });
-    this.stats.started++;
-    if (sequence.block?.length) this.host.setGate(`sequence:${id}`, sequence.block);
+    this.create(sequence, context, null, owner, 0);
     return true;
   }
 
-  /** Stops a run and everything it owns: its children, its trigger's memory, its held input. */
-  stop(id: string, how: SequenceEnd, reason: string): void {
+  /**
+   * A `together` step of `parent` asks for `id`. Not running: started, owned by the group. Already running (on its
+   * own, or owned by another group): waited for by its uid, not taken — the group neither restarts nor stops it, and
+   * the lab is told who owns it. Refused: itself, one of its own groups (a cycle), or nested deeper than the limit.
+   */
+  private join(id: string, context: Context, parent: string): ChildRun | null {
+    const sequence = this.sequences.find((s) => s.id === id);
+    if (!sequence) return this.note(`no sequence "${id}" in this scene`) || null;
+    const group = this.runs.get(parent);
+    const depth = (group?.depth ?? 0) + 1;
+    for (let up: Run | undefined = group, guard = 0; up && guard <= SEQUENCE_LIMITS.depth; up = up.parent ? this.runs.get(up.parent) : undefined, guard++) {
+      if (up.sequence.id === id) return this.note(`"${parent}" cannot wait for "${id}": "${id}" is one of the groups it runs inside (a loop)`) || null;
+    }
+    const running = this.runs.get(id);
+    if (running) {
+      const who = running.parent ? `owned by "${running.parent}"` : running.owner ? `owned by "${running.owner}"` : 'running on its own';
+      this.note(`"${parent}" waits for "${id}", ${who}; it does not own it (stopping "${parent}" leaves "${id}" running)`);
+      return { id, uid: running.uid, owned: false };
+    }
+    if (depth >= SEQUENCE_LIMITS.depth) return this.note(`"${id}" was not started: sequences started inside each other more than ${SEQUENCE_LIMITS.depth} deep`) || null;
+    const run = this.create(sequence, context, parent, `sequence:${parent}`, depth);
+    return { id, uid: run.uid, owned: true };
+  }
+
+  private create(sequence: Sequence, context: Context, parent: string | null, owner: string | null, depth: number): Run {
+    const id = sequence.id;
+    const number = (this.starts.get(id) ?? 0) + 1;
+    this.starts.set(id, number);
+    const run: Run = {
+      sequence, step: 0, entered: false, anchor: this.host.time, stepStarted: this.host.time, waiter: null, waitKind: null,
+      context: { ...context }, children: [], parent, owner, uid: ++this.uids, depth, number, bornIn: this.passing ? this.pass : -1, startedAt: this.host.time,
+    };
+    this.runs.set(id, run);
+    this.stats.started++;
+    if (sequence.block?.length) this.host.setGate(`sequence:${id}`, sequence.block);
+    return run;
+  }
+
+  /**
+   * Stops a run and everything it owns: the children it started (by uid: a run restarted since, or one it only waited
+   * for, is left alone), its trigger's memory, its held input. Its `ifStopped` actions run (cleaning up what it
+   * showed), except when the scene ends (`quiet`: the scene's objects go anyway).
+   */
+  stop(id: string, how: SequenceEnd, reason: string, quiet = false, uid?: number): void {
     const run = this.runs.get(id);
-    if (!run) return;
+    if (!run || (uid !== undefined && run.uid !== uid)) return;
     this.runs.delete(id);
     run.waiter?.close();
     run.waiter = null;
-    for (const child of run.children) this.stop(child, 'stopped', `its group "${id}" ended`);
-    this.host.releaseGate(`sequence:${id}`);
-    const ended: SequenceEnded = { id, how, at: this.host.time, step: run.step, reason };
-    this.endedNow.push(ended);
-    this.history.push(ended);
-    if (this.history.length > SEQUENCE_LIMITS.history) this.history.shift();
-    this.stats.ended++;
+    this.stopping++;
+    try {
+      for (const child of run.children) if (child.owned) this.stop(child.id, 'stopped', `its group "${id}" ended`, quiet, child.uid);
+      this.host.releaseGate(`sequence:${id}`);
+      this.ended({ id, how, at: this.host.time, step: run.step, reason });
+      this.stats.ended++;
+      if (!quiet && how !== 'finished' && run.sequence.ifStopped?.length) {
+        if (this.stopping > STOP_NESTING) this.note(`"${id}": its ifStopped actions were not run: stops nested more than ${STOP_NESTING} deep`);
+        else this.host.doActions(run.sequence.ifStopped, run.context);
+      }
+    } finally {
+      this.stopping--;
+    }
+  }
+
+  /** Keeps an ended run for `sequenceDone` and the lab: one entry per sequence and outcome per moment, counted. */
+  private ended(e: SequenceEnded): void {
+    const same = this.endedNow.find((x) => x.id === e.id && x.how === e.how);
+    if (same) {
+      same.count = (same.count ?? 1) + 1;
+      same.at = e.at;
+      same.reason = e.reason;
+      same.step = e.step;
+    } else if (this.endedNow.length >= ENDED_PER_MOMENT) {
+      this.note(`more than ${ENDED_PER_MOMENT} different sequences ended in one moment: "${e.id}" (${e.how}) was not kept for sequenceDone`);
+    } else {
+      this.endedNow.push(e);
+    }
+    this.endedPeak = Math.max(this.endedPeak, this.endedNow.length + this.endedLast.length);
+    const last = this.history.at(-1);
+    if (last && last.id === e.id && last.how === e.how && same) {
+      last.count = (last.count ?? 1) + 1;
+      last.at = e.at;
+    } else {
+      this.history.push({ ...e });
+      if (this.history.length > SEQUENCE_LIMITS.history) this.history.shift();
+    }
   }
 
   /** Asks the waiting steps' triggers with the scene's rules, before their actions change the world (Waiter.observe). */
   observe(trigger: TriggerStep): void {
     if (this.runs.size === 0 || this.host.paused) return;
-    for (const run of this.runs.values()) run.waiter?.observe(trigger, this.pass + 1);
+    for (const run of this.runs.values()) run.waiter?.observe(trigger, this.pass + 1, run.context);
   }
 
   /** Moves every run on as far as it can this moment. Called once per game step, after the rules. */
@@ -321,7 +449,8 @@ export class SequenceDirector {
           this.note(`"${child}" cannot run together with itself`);
           continue;
         }
-        if (this.start(child, ctx, run.sequence.id)) run.children.push(child);
+        const joined = this.join(child, ctx, run.sequence.id);
+        if (joined) run.children.push(joined);
       }
     } else if (step.wait !== undefined) {
       run.waitKind = 'timer';
@@ -335,7 +464,8 @@ export class SequenceDirector {
     const waiter = run.waiter;
     if (!waiter) return 'done';
     if (step.together) {
-      if (run.children.every((c) => this.runs.get(c)?.parent !== run.sequence.id)) return 'done';
+      // Each run it waits for has ended (that run, by uid: a restart owned by this group gave the entry the new uid).
+      if (run.children.every((c) => this.runs.get(c.id)?.uid !== c.uid)) return 'done';
     } else if (step.when || step.condition || step.wait !== undefined) {
       if (waiter.met(trigger, this.pass, run.context)) {
         if (waiter.context) run.context = { ...run.context, ...waiter.context };
@@ -353,7 +483,7 @@ export class SequenceDirector {
     run.waiter = null;
     if (step.together) {
       // A group that gave up stops what it still owns.
-      for (const child of run.children) if (this.runs.get(child)?.parent === run.sequence.id) this.stop(child, 'stopped', `its group "${run.sequence.id}" gave up waiting`);
+      for (const child of run.children) if (child.owned) this.stop(child.id, 'stopped', `its group "${run.sequence.id}" gave up waiting`, false, child.uid);
       run.children = [];
     }
     run.step++;
@@ -389,7 +519,9 @@ export class SequenceDirector {
         timeoutIn: w?.deadline !== null && w?.deadline !== undefined ? +(w.deadline - now).toFixed(3) : null,
         wakeIn: w?.wakeAt !== null && w?.wakeAt !== undefined ? +(w.wakeAt - now).toFixed(3) : null,
         parent: run.parent,
-        children: [...run.children],
+        owner: run.owner,
+        children: run.children.map((c) => c.id),
+        waitsWithoutOwning: run.children.filter((c) => !c.owned).map((c) => c.id),
         number: run.number,
       };
     });

@@ -28,7 +28,7 @@ export const tapObject = triggerBlock({
     for (const tap of game.taps) {
       const first = game.matching(w.target)
         .reverse()
-        .find((e) => e.tappable && contains(game.boxOf(e), game.inSpaceOf(e, tap)));
+        .find((e) => e.tappable && (!tap.only || tap.only.includes(e)) && contains(game.boxOf(e), game.inSpaceOf(e, tap)));
       if (first) {
         hits.push({ first });
         // A tapped button gives a little under the finger, so a tap is felt to have landed.

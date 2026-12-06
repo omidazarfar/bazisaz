@@ -182,9 +182,9 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "rule": {"fields":["id","when","condition","also","then","otherwise","sub","group","note"],"required":["id","when","condition","then"],"choices":{}},
     "subRule": {"fields":["id","condition","also","then","otherwise","sub"],"required":["id","condition","then"],"choices":{}},
     "condition": {"fields":["name","op","value","of","check","answer","touching","a1","a2","a3"],"required":["name","op","value"],"choices":{"op":[">=","<=","==","!=",">","<"]},"amounts":["value","a1","a2","a3"]},
-    "sequence": {"fields":["id","steps","again","autoStart","block"],"required":["id","steps"],"choices":{"again":["ignore","restart"]}},
+    "sequence": {"fields":["id","steps","again","autoStart","block","ifStopped"],"required":["id","steps"],"choices":{"again":["ignore","restart"]}},
     "sequenceStep": {"fields":["name","do","wait","when","condition","together","timeout","ifTimeout"],"required":[],"choices":{"ifTimeout":["next","stop"]},"amounts":["wait","timeout"]},
     "tutorial": {"fields":["id","steps","start","version","skip","block","finish"],"required":["id","steps"],"choices":{"start":["firstPlay","always","action"]}},
-    "tutorialStep": {"fields":["id","text","target","gesture","when","condition","wait","block","do","done","timeout","ifTimeout","ifGone"],"required":["id","text"],"choices":{"gesture":["tap","hold","drag","swipeLeft","swipeRight","swipeUp","swipeDown","arrow"],"ifTimeout":["next","skip"],"ifGone":["wait","next"]},"amounts":["wait","timeout"]},
+    "tutorialStep": {"fields":["id","text","target","gesture","when","condition","wait","block","do","play","done","timeout","ifTimeout","ifGone"],"required":["id","text"],"choices":{"gesture":["tap","hold","drag","swipeLeft","swipeRight","swipeUp","swipeDown","arrow"],"ifTimeout":["next","skip"],"ifGone":["wait","next"]},"amounts":["wait","timeout"]},
   },
 };
