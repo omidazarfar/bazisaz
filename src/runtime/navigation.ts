@@ -44,7 +44,7 @@ export const GRID_BUSY_STEPS = 30;
 /** A grid not used for this many steps is dropped (its wall group no longer navigated against). */
 export const GRID_IDLE_STEPS = 1200;
 /** How far (px, beyond its own size) an object looks for a way out of a tight spot, and the most places it tries. */
-export const ESCAPE_NODES = 6000;
+export const ESCAPE_NODES = 1500;
 /** Cells of its route an agent keeps (it takes the next stretch from the field when it gets near the end). */
 export const MAX_ROUTE = 512;
 /** An agent not navigating for this many steps is forgotten (its route released; it plans afresh if it comes back). */
@@ -53,6 +53,13 @@ export const AGENT_IDLE_STEPS = 600;
 export const HISTORY_STEPS = 120;
 /** Ways out tried when an object stands where its size cannot be anywhere (each a swept-box test). */
 export const RECOVERY_TRIES = 32;
+/** A failed look for a way out is not repeated for this many steps unless the object moved or the walls changed. */
+export const RECOVERY_RETRY_STEPS = 15;
+/** Route cells tried, at most, for a straight move out of a tight spot onto its route. */
+export const PAST_TRIES = 4;
+/** Up to this many walls in a group, a move the 4 px wall grid is unsure of (within one of its cells of a wall) is
+ * checked against the walls themselves; with more, the grid's conservative answer stands. */
+export const EXACT_WALLS = 400;
 export const FIELD_BUILDS_PER_STEP = 2;
 export const CLASS_BUILDS_PER_STEP = 2;
 /**
@@ -597,6 +604,8 @@ export interface NavAgent {
   seen: number;
   /** Where it heads to step out of a tight spot (a point on a checked way out), and the grid it was chosen on. */
   recover: { cell: number; point: { x: number; y: number }; version: number } | null;
+  /** Where and when a look for a way out last failed (not repeated at once: it is the costliest search). */
+  stuck?: { x: number; y: number; version: number; step: number };
 }
 
 /** Memory navigation holds, by part, in KB (typed arrays exactly; objects by a fixed estimate). */
@@ -976,7 +985,10 @@ export class NavSystem {
       agent.aimPoint && agent.planKey === planKey && this.step - agent.aimStep < AIM_EVERY && agent.status !== 'waiting' &&
       // A moving target changes the aim only where the aim is the target itself or the route's last stretch.
       ((Math.abs(q.goal.x - agent.aimGoal.x) < 4 && Math.abs(q.goal.y - agent.aimGoal.y) < 4) || (!agent.aimIsGoal && agent.along + LOOKAHEAD < agent.path.length)) &&
-      klass.clearLine(q.x, q.y, agent.aimPoint.x, agent.aimPoint.y)
+      // Its size class's line test, or, where that cannot say (pressed into a cell too tight for its size class), its
+      // own box swept along the line.
+      (klass.clearLine(q.x, q.y, agent.aimPoint.x, agent.aimPoint.y) ||
+        this.sweepSafe(grid, this.grids.get(q.tag)?.walls ?? [], q.x, q.y, agent.aimPoint.x, agent.aimPoint.y, Math.max(0, q.hw - 1), Math.max(0, q.hh - 1)))
     ) return agent.aimPoint;
     let here = grid.cellOf(q.x, q.y);
     const inside = q.x >= 0 && q.y >= 0 && q.x < this.world.width && q.y < this.world.height;
@@ -1049,14 +1061,60 @@ export class NavSystem {
   }
 
   /**
+   * Whether a straight move of a box of half size (hw, hh) from a to b stays clear of the walls and in the world: the
+   * grid's quick, conservative test; where it says no, the walls themselves (up to EXACT_WALLS), as an object pressed
+   * against a wall is within one 4 px grid cell of it and the grid cannot tell touching from overlapping.
+   */
+  private sweepSafe(grid: NavGrid, walls: NavBox[], ax: number, ay: number, bx: number, by: number, hw: number, hh: number): boolean {
+    if (grid.sweepClear(ax, ay, bx, by, hw, hh)) return true;
+    if (walls.length > EXACT_WALLS) return false;
+    const inWorld = (x: number, y: number) => x - hw >= 0 && y - hh >= 0 && x + hw <= grid.width && y + hh <= grid.height;
+    if (!inWorld(ax, ay) || !inWorld(bx, by)) return false;
+    return !walls.some((w) => segmentHitsBox(ax, ay, bx, by, { x: w.x - hw, y: w.y - hh, width: w.width + 2 * hw, height: w.height + 2 * hh }));
+  }
+
+  /**
+   * The nearest cell its size fits that a straight move of its box reaches clear of the walls (at most RECOVERY_TRIES
+   * cells, ring by ring): when the way-out search found none (e.g. it is pressed against a wall in a narrow spot).
+   */
+  private nearestSafe(grid: NavGrid, walls: NavBox[], klass: NavClass, here: number, x: number, y: number, hw: number, hh: number): { cell: number; point: { x: number; y: number } } | null {
+    const limit = Math.ceil((2 * Math.max(klass.rx, klass.ry)) / grid.cell) + 4;
+    const c0 = here % grid.cols;
+    const r0 = (here - c0) / grid.cols;
+    let tries = 0;
+    for (let d = 1; d <= limit && tries < RECOVERY_TRIES; d++) {
+      const ring: number[] = [];
+      for (let rr = r0 - d; rr <= r0 + d; rr++) {
+        if (rr < 0 || rr >= grid.rows) continue;
+        const rim = rr === r0 - d || rr === r0 + d;
+        for (let c = c0 - d; c <= c0 + d; c += rim ? 1 : 2 * d) if (c >= 0 && c < grid.cols && klass.walk[rr * grid.cols + c]) ring.push(rr * grid.cols + c);
+      }
+      const dist = (i: number) => {
+        const p = grid.centre(i);
+        return (p.x - x) ** 2 + (p.y - y) ** 2;
+      };
+      ring.sort((a, b) => dist(a) - dist(b));
+      for (const i of ring) {
+        if (++tries > RECOVERY_TRIES) break;
+        const p = grid.centre(i);
+        if (this.sweepSafe(grid, walls, x, y, p.x, p.y, hw, hh)) return { cell: i, point: p };
+      }
+    }
+    return null;
+  }
+
+  /**
    * Stepping out of a tight spot: the farthest cell a little way along its route that a straight move of its own box
    * reaches clear of the walls (it need not go back to the route first), or else the way out.
    */
   private past(grid: NavGrid, agent: NavAgent, q: NavRequest, edge: { x: number; y: number }): { x: number; y: number } {
     const [hw, hh] = [Math.max(0, q.hw - 1), Math.max(0, q.hh - 1)];
-    for (let k = Math.min(agent.path.length, agent.along + LOOKAHEAD) - 1; k >= agent.along; k--) {
+    // At most PAST_TRIES cells, farthest first, spread over the look-ahead.
+    const end = Math.min(agent.path.length, agent.along + LOOKAHEAD) - 1;
+    const stride = Math.max(1, Math.ceil((end - agent.along + 1) / PAST_TRIES));
+    for (let k = end; k >= agent.along; k -= stride) {
       const p = grid.centre(agent.path[k]);
-      if (grid.sweepClear(q.x, q.y, p.x, p.y, hw, hh)) return p;
+      if (this.sweepSafe(grid, this.grids.get(q.tag)?.walls ?? [], q.x, q.y, p.x, p.y, hw, hh)) return p;
     }
     return edge;
   }
@@ -1118,13 +1176,20 @@ export class NavSystem {
     // The way chosen a step ago, while a straight move to it is still safe and it is not there yet.
     const r = agent.recover;
     if (r && r.version === grid.version && Math.hypot(r.point.x - q.x, r.point.y - q.y) > 1) {
-      const ok = overlapping ? !walls.some((w) => !touches(w) && segmentHitsBox(q.x, q.y, r.point.x, r.point.y, w)) : grid.sweepClear(q.x, q.y, r.point.x, r.point.y, hw, hh);
+      const ok = overlapping ? !walls.some((w) => !touches(w) && segmentHitsBox(q.x, q.y, r.point.x, r.point.y, w)) : this.sweepSafe(grid, walls, q.x, q.y, r.point.x, r.point.y, hw, hh);
       if (ok) return overlapping ? { kind: 'unstuck', point: r.point } : { kind: 'edge', cell: r.cell, point: r.point };
     }
     agent.recover = null;
     if (!overlapping) {
-      const way = this.escape(grid, klass, q.x, q.y, hw, hh);
-      if (!way) return { kind: 'stay', reason: klass.nearestWalkable(here, Math.ceil((2 * Math.max(klass.rx, klass.ry)) / cell) + 4) < 0 ? 'no room here' : 'no safe way out' };
+      const s = agent.stuck;
+      const reason: NavReason = klass.nearestWalkable(here, Math.ceil((2 * Math.max(klass.rx, klass.ry)) / cell) + 4) < 0 ? 'no room here' : 'no safe way out';
+      if (s && s.version === grid.version && this.step - s.step < RECOVERY_RETRY_STEPS && Math.abs(s.x - q.x) < 2 && Math.abs(s.y - q.y) < 2) return { kind: 'stay', reason };
+      const way = this.escape(grid, walls, klass, q.x, q.y, hw, hh) ?? this.nearestSafe(grid, walls, klass, here, q.x, q.y, hw, hh);
+      if (!way) {
+        agent.stuck = { x: q.x, y: q.y, version: grid.version, step: this.step };
+        return { kind: 'stay', reason };
+      }
+      agent.stuck = undefined;
       agent.recover = { cell: way.cell, point: way.point, version: grid.version };
       return { kind: 'edge', cell: way.cell, point: way.point };
     }
@@ -1164,7 +1229,7 @@ export class NavSystem {
    * is clear, until a point inside a cell its size fits. Returns that cell and the farthest point of the way that a
    * straight move reaches safely, or null.
    */
-  private escape(grid: NavGrid, klass: NavClass, x: number, y: number, hw: number, hh: number): { cell: number; point: { x: number; y: number } } | null {
+  private escape(grid: NavGrid, walls: NavBox[], klass: NavClass, x: number, y: number, hw: number, hh: number): { cell: number; point: { x: number; y: number } } | null {
     const reach = 2 * Math.max(klass.rx, klass.ry) + 4 * grid.cell;
     const step = Math.max(grid.fine, Math.ceil((2 * reach) / Math.sqrt(ESCAPE_NODES)));
     const n = 2 * Math.floor(reach / step) + 1;
@@ -1192,7 +1257,8 @@ export class NavSystem {
         const jx = px(j);
         const jy = py(j);
         // A step to a neighbour along one axis sweeps exactly the union of the two boxes.
-        if (grid.boxBlocked(Math.min(cx, jx) - hw, Math.min(cy, jy) - hh, Math.max(cx, jx) + hw, Math.max(cy, jy) + hh)) {
+        // From where it stands (maybe within a grid cell of a wall it touches): checked against the walls if unsure.
+        if (i === start ? !this.sweepSafe(grid, walls, cx, cy, jx, jy, hw, hh) : grid.boxBlocked(Math.min(cx, jx) - hw, Math.min(cy, jy) - hh, Math.max(cx, jx) + hw, Math.max(cy, jy) + hh)) {
           from[j] = -3;
           continue;
         }
@@ -1207,7 +1273,7 @@ export class NavSystem {
     way.reverse();
     let best = way[1] ?? found;
     for (let k = way.length - 1; k >= 1; k--) {
-      if (grid.sweepClear(x, y, px(way[k]), py(way[k]), hw, hh)) {
+      if (this.sweepSafe(grid, walls, x, y, px(way[k]), py(way[k]), hw, hh)) {
         best = way[k];
         break;
       }
