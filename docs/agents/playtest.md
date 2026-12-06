@@ -141,6 +141,14 @@ since the card appeared), `card` {alpha, scale}, `lastStep` {id, how = `done` | 
 fresh for each lab session and restart, so a firstPlay tutorial shows every time: press Skip (or let a rule skip it)
 to play as a returning player would.
 
+Reading (C final 2): a lesson's card is read with the game standing still. While it is, `tutorial.phase` is
+`reading`, `waitingFor` is `continue`, `readingFor` counts the seconds on this card, `continueButton` and `skipButton`
+are in the card (`buttonsInCard`: true; tap the middle of one to press it), and `onboarding.frozen` is {`owners`:
+[{`owner` "tutorial:<id>", `reason`, `for`}], `worldClock`: `stopped`}; `frozenSeconds` adds up the time held still.
+After Continue a step with something to do is in `practice` (the world runs, `frozen` is null, no `continueButton`).
+`tutorial.reading` is the step's mode (`pause` or `none`). A good onboarding loses nothing to a slow reader: wait
+seconds on a card and check that game time, lives and positions did not change.
+
 Encounters (milestone 2, B): `encounter` measures the stretch since the previous observation (the lab turns it on
 for every session; a game played by a person never pays for it): `crowd` (members chasing something, now/max and by
 group), `overlapping` (pairs whose boxes overlap by more than a quarter of the smaller one: now/max/mean per step),

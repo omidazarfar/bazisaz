@@ -1,5 +1,5 @@
 {
- "build": "/tmp/claude-0/s/784432144882/scratchpad/c2/c2.json",
+ "build": "/tmp/claude-0/s/784432144882/scratchpad/c2/spark-courier-c2/index.html",
  "tutorialSteps": [
   {
    "tutorial": "courier-basics",
@@ -29,7 +29,7 @@
    "stepId": "open",
    "scene": "yard",
    "startedBy": "the action tutorial (start)",
-   "at": 7.4,
+   "at": 7.3,
    "text": "The door is open! Go through it",
    "why": "The Hive Core is waiting",
    "style": "lesson",
@@ -52,7 +52,7 @@
    "stepId": "hit",
    "scene": "core",
    "startedBy": "the action tutorial (start)",
-   "at": 13.33,
+   "at": 13.13,
    "text": "Tap the Core to hit it",
    "why": "Each hit also charges your PULSE",
    "style": "lesson",
@@ -75,7 +75,7 @@
    "stepId": "drones",
    "scene": "core",
    "startedBy": "the action tutorial (start)",
-   "at": 13.93,
+   "at": 13.73,
    "text": "Drones come next. At PULSE 3/3, tap PULSE to clear them all",
    "why": "Core 0 wins the game",
    "style": "lesson",
@@ -114,7 +114,7 @@
   {
    "id": "door-lesson",
    "how": "completed",
-   "at": 5.931666666666751,
+   "at": 5.941666666666752,
    "step": 2,
    "reason": "all its steps were done",
    "scene": "yard"
@@ -144,14 +144,14 @@
    "how": "finished",
    "reason": "all its steps were done",
    "scene": "yard",
-   "at": 7.27
+   "at": 7.17
   },
   {
    "id": "core-intro",
    "how": "finished",
    "reason": "all its steps were done",
    "scene": "core",
-   "at": 13.33
+   "at": 13.13
   }
  ],
  "scenes": [
@@ -160,7 +160,7 @@
   "core",
   "start"
  ],
- "zaps": 10,
+ "zaps": 0,
  "pulses": 0,
  "coreBeaten": true,
  "skippedAt": {
@@ -174,23 +174,12 @@
    "height": 105.76
   }
  },
- "livesLost": [
-  {
-   "at": 2.27,
-   "scene": "yard",
-   "lives": 2,
-   "step": null,
-   "phase": null,
-   "sequences": [],
-   "blocked": []
-  }
- ],
  "continues": 3,
- "frames": 1090,
- "seconds": 18.2,
+ "frames": 1078,
+ "seconds": 18,
  "lastScene": "start",
- "best": 210,
- "livesAtEnd": 2,
+ "best": 160,
+ "livesAtEnd": 3,
  "pageErrors": [],
  "afterPlay": {
   "gates": 0,

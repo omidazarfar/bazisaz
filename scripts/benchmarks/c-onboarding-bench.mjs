@@ -27,7 +27,9 @@ const base = (extra = {}) => {
   p.app.appId = 'com.example.cbench';
   return p;
 };
-const tutorial = { id: 'bench', block: ['tap', 'swipe'], steps: [
+// The C cases keep the game running while their card shows ("reading": "none"), as when they were first measured; the
+// C final 2 cases below measure the reading phase itself.
+const tutorial = { id: 'bench', reading: 'none', block: ['tap', 'swipe'], steps: [
   { id: 'a', text: 'Reach the top of the screen to go on', target: { by: 'id', id: 'hero' }, gesture: 'tap', when: { type: 'message', name: 'never' }, block: ['jump'] },
 ] };
 const sequences = (n, kind) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, autoStart: true, again: 'restart', steps:
@@ -49,15 +51,20 @@ const cases = [
     { ...box('hud1', 24, 24, 0, 0), fixed: true, visual: { kind: 'text', text: 'Sparks {tick}/6', color: '#ffffff', size: 34, align: 'left', outline: '#000000' } },
     { ...box('hud2', 24, 70, 0, 0), fixed: true, visual: { kind: 'text', text: 'Lives 3', color: '#ffffff', size: 30, align: 'left', outline: '#000000' } },
   ], rules: [{ id: 'tick', when: { type: 'every', seconds: 0.5 }, condition: null, then: [{ type: 'setVariable', name: 'tick', op: 'add', amount: 1 }] }, { id: 'follow', when: { type: 'every', seconds: 0.1 }, condition: null, then: [{ type: 'moveTo', target: { by: 'id', id: 'hero' }, x: { formula: 'tick * 30' }, y: 1000 }] }],
-  tutorials: [{ id: 'chase', steps: [{ id: 'c', text: 'Follow the runner to the door at the end', why: 'It knows the way', target: { by: 'id', id: 'runner' }, gesture: 'arrow', when: { type: 'message', name: 'never' } }] }] }), current],
+  tutorials: [{ id: 'chase', reading: 'none', steps: [{ id: 'c', text: 'Follow the runner to the door at the end', why: 'It knows the way', target: { by: 'id', id: 'runner' }, gesture: 'arrow', when: { type: 'message', name: 'never' } }] }] }), current],
+  // C final 2 (§17): a lesson being read (the world held still, the card's clock running), its practice after Continue,
+  // and a player going through cards with Continue and Skip again and again (owners, overlays and timers must not grow).
+  ['C2: a lesson being read (world frozen, card animating)', base({ tutorials: [{ id: 'read', steps: [{ id: 'r', text: 'Drones chase you: keep moving', why: 'They are slow', target: { by: 'id', id: 'hero' } }] }] }), current],
+  ['C2: a lesson in practice after Continue', base({ tutorials: [{ id: 'prac', steps: [{ id: 'p', text: 'Reach the top of the screen', target: { by: 'id', id: 'hero' }, gesture: 'arrow', when: { type: 'message', name: 'never' } }] }] }), current, `if (i === 40) { const b = g.readOnboarding()?.tutorial?.continueButton; if (b) g.tap(b.x + b.width / 2, b.y + b.height / 2); }`],
+  ['C2: Continue and Skip again and again (4 cards, replayed)', base({ tutorials: [{ id: 'cyc', start: 'always', steps: [0, 1, 2, 3].map((k) => ({ id: `c${k}`, text: `Card ${k + 1}: read me` })) }] }), current, `if (i % 45 === 44) { const t = g.readOnboarding()?.tutorial; const b = t ? ((i / 45) % 7 === 6 ? t.skipButton : t.continueButton) : null; if (b) g.tap(b.x + b.width / 2, b.y + b.height / 2); else if (!t) g.tutorials.command('cyc', 'replay'); }`],
 ];
 // With --compare, each case also runs on the other build (the previous C build), alternating builds run by run.
-const plan = compare ? cases.filter(([, , url]) => url === current).flatMap(([name, p]) => [[name, p, current, 'current'], [name, p, compare, 'previous C']]) : cases.map((c) => [...c, 'current']);
+const plan = compare ? cases.filter(([, , url]) => url === current).flatMap(([name, p, , drive]) => [[name, p, current, 'current', drive], [name, p, compare, 'previous C', drive]]) : cases.map(([name, p, url, drive]) => [name, p, url, 'current', drive]);
 
 const browser = await launch();
 const results = [];
 try {
-  for (const [name, p, url, build] of plan) {
+  for (const [name, p, url, build, drive] of plan) {
     const runs = [];
     let own = null;
     for (let r = 0; r < 3; r++) {
@@ -74,11 +81,14 @@ try {
       };
       await page.evaluate(() => { for (let i = 0; i < 60; i++) window.__game.stepManualFrame(1 / 60); });
       const heap0 = await heap(true);
-      const m = await page.evaluate(() => {
+      const m = await page.evaluate((drive) => {
         const g = window.__game;
+        // A case's player (C final 2): taps Continue or Skip, or replays, at given frames; outside the timed step.
+        const act = drive ? new Function('g', 'i', drive) : null;
         const times = [];
         let frameMs = 0;
         for (let i = 0; i < 1200; i++) {
+          if (act) act(g, i);
           const t0 = performance.now();
           g.stepManualFrame(1 / 60);
           const dt = performance.now() - t0;
@@ -88,8 +98,8 @@ try {
         times.sort((a, b) => a - b);
         const o = g.readOnboarding?.() ?? null;
         const memo = (g.ruleTruth?.size ?? 0) + (g.ruleClock?.size ?? 0) + (g.ruleHeld?.size ?? 0) + (g.touching?.size ?? 0);
-        return { meanFrameMs: frameMs / 1200, p95FrameMs: times[Math.floor(times.length * 0.95)], worstFrameMs: times.at(-1), own: o ? { runs: o.sequences.length, gates: o.inputBlocked.length, overlayObjects: o.counts.overlayObjects, overlayBuilt: o.counts.tutorials?.overlayBuilt ?? null, triggerMemory: memo, endedKept: o.ended.sequences.length + o.ended.tutorials.length, endedPeak: g.sequences.endedKept?.() ?? null, instances: g.entities.length, waitingActions: g.waiting.length, queuedTutorials: o.tutorialQueue?.length ?? null, counts: o.counts } : { triggerMemory: memo, instances: g.entities.length } };
-      });
+        return { meanFrameMs: frameMs / 1200, p95FrameMs: times[Math.floor(times.length * 0.95)], worstFrameMs: times.at(-1), own: o ? { runs: o.sequences.length, gates: o.inputBlocked.length, overlayObjects: o.counts.overlayObjects, overlayBuilt: o.counts.tutorials?.overlayBuilt ?? null, triggerMemory: memo, endedKept: o.ended.sequences.length + o.ended.tutorials.length, endedPeak: g.sequences.endedKept?.() ?? null, instances: g.entities.length, waitingActions: g.waiting.length, queuedTutorials: o.tutorialQueue?.length ?? null, freezeOwners: o.frozen?.owners?.length ?? 0, frozenSeconds: o.frozenSeconds ?? null, gameTime: +g.time.toFixed(2), overlayChildren: g.tutorials.view.children.length, endedTutorials: o.ended.tutorials.length, counts: o.counts } : { triggerMemory: memo, instances: g.entities.length } };
+      }, drive ?? null);
       m.heapGrewKB = ((await heap(false)) - heap0) / 1024;
       m.heapRetainedKB = ((await heap(true)) - heap0) / 1024;
       if (errors.length) throw new Error(`${name}: ${errors.join('\n')}`);

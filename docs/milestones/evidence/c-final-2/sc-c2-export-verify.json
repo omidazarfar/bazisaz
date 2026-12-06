@@ -1,5 +1,5 @@
 {
- "build": "/tmp/claude-0/s/784432144882/scratchpad/c2/c2.json",
+ "build": "/tmp/claude-0/s/784432144882/scratchpad/c2/spark-courier-c2/index.html",
  "tutorialSteps": [
   {
    "tutorial": "courier-basics",
@@ -74,10 +74,35 @@
   },
   {
    "tutorial": "courier-basics",
-   "stepId": "pulse",
+   "stepId": "zap",
    "scene": "yard",
    "startedBy": "start \"firstPlay\": not yet seen on this device",
    "at": 4.5,
+   "text": "A drone! Tap it to zap it",
+   "why": "Drones take a life if they touch you",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [
+    "move"
+   ],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "left",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "pulse",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 5.13,
    "text": "Two drones are coming. PULSE is charged: tap it",
    "why": "It clears every drone at once. Training: no life lost",
    "style": "lesson",
@@ -100,7 +125,7 @@
    "stepId": "together",
    "scene": "yard",
    "startedBy": "start \"firstPlay\": not yet seen on this device",
-   "at": 5.13,
+   "at": 5.77,
    "text": "Now grab the next spark while a drone chases you",
    "why": "Keep moving: drones are slow",
    "style": "lesson",
@@ -123,7 +148,7 @@
    "stepId": "go",
    "scene": "yard",
    "startedBy": "start \"firstPlay\": not yet seen on this device",
-   "at": 6.57,
+   "at": 7.2,
    "text": "Training over: drones now cost a life. Take every spark to open the door!",
    "why": "Your count is at the top left",
    "style": "lesson",
@@ -146,7 +171,7 @@
    "stepId": "open",
    "scene": "yard",
    "startedBy": "the action tutorial (start)",
-   "at": 10.4,
+   "at": 11.03,
    "text": "The door is open! Go through it",
    "why": "The Hive Core is waiting",
    "style": "lesson",
@@ -169,7 +194,7 @@
    "stepId": "hit",
    "scene": "core",
    "startedBy": "the action tutorial (start)",
-   "at": 15.23,
+   "at": 15.87,
    "text": "Tap the Core to hit it",
    "why": "Each hit also charges your PULSE",
    "style": "lesson",
@@ -192,7 +217,7 @@
    "stepId": "drones",
    "scene": "core",
    "startedBy": "the action tutorial (start)",
-   "at": 15.83,
+   "at": 16.47,
    "text": "Drones come next. At PULSE 3/3, tap PULSE to clear them all",
    "why": "Core 0 wins the game",
    "style": "lesson",
@@ -214,16 +239,16 @@
  "tutorialEnded": {
   "id": "courier-basics",
   "how": "completed",
-  "at": 3.358333333333324,
+  "at": 3.3949999999999907,
   "step": 8,
   "reason": "all its steps were done",
-  "seenAt": 6.97
+  "seenAt": 7.6
  },
  "tutorialsEnded": [
   {
    "id": "courier-basics",
    "how": "completed",
-   "at": 3.358333333333324,
+   "at": 3.3949999999999907,
    "step": 8,
    "reason": "all its steps were done",
    "scene": "yard"
@@ -231,7 +256,7 @@
   {
    "id": "door-lesson",
    "how": "completed",
-   "at": 6.68500000000012,
+   "at": 6.721666666666789,
    "step": 2,
    "reason": "all its steps were done",
    "scene": "yard"
@@ -262,14 +287,14 @@
    "how": "finished",
    "reason": "all its steps were done",
    "scene": "yard",
-   "at": 10.4
+   "at": 11.03
   },
   {
    "id": "core-intro",
    "how": "finished",
    "reason": "all its steps were done",
    "scene": "core",
-   "at": 15.23
+   "at": 15.87
   }
  ],
  "scenes": [
@@ -278,15 +303,15 @@
   "core",
   "start"
  ],
- "zaps": 11,
+ "zaps": 12,
  "pulses": 1,
  "coreBeaten": true,
- "continues": 9,
- "frames": 1204,
- "seconds": 20.1,
+ "continues": 10,
+ "frames": 1242,
+ "seconds": 20.7,
  "lastScene": "start",
- "best": 230,
- "livesAtEnd": 99,
+ "best": 240,
+ "livesAtEnd": 3,
  "pageErrors": [],
  "afterPlay": {
   "gates": 0,

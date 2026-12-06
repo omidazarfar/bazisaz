@@ -93,7 +93,7 @@ try {
           : e.group !== undefined ? (e.is !== undefined ? (end.groups[e.group] ?? 0) === e.is : (end.groups[e.group] ?? 0) >= e.atLeast)
           : e.player !== undefined ? Boolean(player) && (e.moreThan !== undefined ? player[e.player] > e.moreThan : player[e.player] < e.lessThan)
           : false;
-        if (!ok) fail.push(`expected ${JSON.stringify(e)}; end ${JSON.stringify(end)}`);
+        if (!ok) fail.push(`expected ${JSON.stringify(e)}; end ${JSON.stringify(end)}; log ${JSON.stringify(log.split('\n').slice(-6))}`);
       }
       // Pictures of its scenes, for a person to look at (test-output/learning/<id>-<n>.png).
       const pic = await call('take_pictures', { seconds: 1 });

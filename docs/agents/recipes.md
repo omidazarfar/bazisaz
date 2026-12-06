@@ -33,6 +33,7 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 - [An objective on the screen: the goal, its progress, and when it is done](#an-objective-on-the-screen-the-goal-its-progress-and-when-it-is-done) (`objective-line`)
 - [A lesson for each new level and each new thing](#a-lesson-for-each-new-level-and-each-new-thing) (`lesson-per-level`)
 - [A hint when the player seems stuck](#a-hint-when-the-player-seems-stuck) (`stuck-hint`)
+- [Introduce a new hazard safely: explain, then let it come](#introduce-a-new-hazard-safely-explain-then-let-it-come) (`safe-new-hazard`)
 
 ## A platform player: walk, jump, on-screen buttons
 
@@ -675,6 +676,7 @@ Tested: `run_game` for 10 s: the group دشمن has at least 3; the log says "li
 - "start" is firstPlay by default: it starts when the scene starts, until this player finished or skipped this "version". Raise "version" after changing it.
 - Reaching a place is a touch trigger (player touches the flag). The step does not go on by time: only by doing it.
 - "finish" runs when it is completed AND when it is skipped: set what the game needs there (here "ready").
+- Reading, then practice (C final 2): a lesson's card is read with the game standing still, with Continue and Skip in the card. Continue starts the practice (the game runs, the card stays); the step ends by doing it. Nothing can hurt the player while they read; leave "reading" out ("pause" is the default).
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 
@@ -718,6 +720,7 @@ Tips:
 
 - A step that blocks taps but waits for a screen tap can never be done: check_game refuses it and says so.
 - floatText, feedback and playSound in "done" make success felt.
+- Safe explanation (C final 2): the card is read with the game still; "block": ["move"] is only safe here because the enemy stands still. Never hold the player still while something chases them (the quality note dangerous-practice says so).
 
 Tested: `run_game` for 3 s, tapping every 0.5 s at (360, 345): ready is 1; score is at least 1.
 
@@ -774,7 +777,8 @@ add_rule {"scene":"level-1","rule":{"when":{"type":"tutorialDone","name":"dash",
 
 Tips:
 
-- Never make a tutorial start during a fight the player cannot pause: start it from a calm moment (a level start, an unlock screen).
+- Never make a tutorial start during a fight the player cannot pause: start it from a calm moment (a level start, an unlock screen). A lesson now holds the game still while it is read, but its practice runs: teach the ability before the combat that needs it, and let the enemies come in the lesson's finish (or from tutorialDone, as here), not alongside it.
+- If the moment can pass while the lesson waits its turn (another lesson is showing), give the tutorial a "condition" that says it still makes sense; it is checked when its turn comes and the lesson is dropped if not.
 
 Tested: `run_game` for 3 s, tapping every 0.4 s at (360, 900): power is 1.
 
@@ -836,13 +840,14 @@ Tested: `run_game` for 3 s: fight is 1.
 
 ## Skip and replay a tutorial
 
-`skip-and-replay` — Every game with a tutorial: players can skip it (top right) and see it again from a menu or a help button.
+`skip-and-replay` — Every game with a tutorial: players can skip it (the Skip button in the lesson's card) and see it again from a menu or a help button.
 
 *Learned from:* BLINKSTRIKE's onboarding (the owner: "no effective tutorial, it took me a while to understand the game"); milestone 2, C.
 
-- "skip" is true by default: a Skip button shows; it ends the tutorial as skipped, runs "finish", and remembers it as seen.
+- "skip" is true by default: a Skip button shows in the lesson's card, next to Continue, while it is read and while it is practised; it ends the tutorial as skipped, runs "finish", and remembers it as seen. (With "reading": "none" it is in the top right corner, as before C final 2.)
 - The action tutorial op "replay" shows it again even if seen; op "forget" makes the next play show it again; op "skip" skips it from a rule.
 - tutorialDone how "skipped" or "completed" tells them apart.
+- To press Skip in a test, tap the middle of the readout's skipButton; run_game's log says where it is (here 258, 251 on its 360x640 screen).
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 
@@ -862,7 +867,7 @@ Tips:
 - Put the replay button where the tutorial's Skip button (top right) and panel are not.
 - Skip is a button at the top right of the screen, so test it with the lab: observe onboarding.tutorial.skipButton, tap its middle.
 
-Tested: `run_game` for 3 s, tapping every 1 s at (655, 52): skipped is at least 1.
+Tested: `run_game` for 3 s, tapping every 1 s at (258, 251): skipped is at least 1.
 
 ## An objective on the screen: the goal, its progress, and when it is done
 
@@ -958,3 +963,35 @@ Tips:
 - A hint is remembered like a lesson (once per player); use op replay to show it again.
 
 Tested: `run_game` for 3 s: hinted is 1; moved is 0.
+
+## Introduce a new hazard safely: explain, then let it come
+
+`safe-new-hazard` — Any game with enemies or traps: a new danger is explained while the game stands still, and it starts only after the player has read about it (and, if it must be practised, the first touch costs nothing).
+
+*Learned from:* The owner's Spark Courier C feedback ("the game does not stop during the tutorial … I lost during the tutorial because I was reading the text"); milestone 2, C final 2.
+
+- The lesson is read with the game standing still (the default for a lesson): Continue goes on, Skip is in the card.
+- The danger waits for a variable (here "danger"); the lesson's "finish" sets it, so it comes after the player read about it, also when they skip.
+- To practise against it safely, let a rule with a condition on a "taught" variable make the first touches harmless; never make the player invulnerable for the whole game.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"danger","initial":0}
+add_value {"name":"lives","initial":3}
+add_value {"name":"spawned","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":315,"y":1000,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"portal","name":"Portal","x":315,"y":80,"width":90,"height":90,"visual":{"kind":"ellipse","color":"#7e57c2"},"tags":["portal"]}}
+add_prefab {"scene":"level-1","prefab":{"id":"rock","name":"Rock","x":0,"y":0,"width":60,"height":60,"visual":{"kind":"rect","color":"#ef5350","radius":12},"tags":["دشمن"],"behaviors":[{"type":"mover","vx":0,"vy":120,"speedVariable":"","atEdge":"remove"}]}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"rocks","finish":[{"type":"setVariable","name":"danger","op":"set","amount":1}],"steps":[{"id":"warn","text":"Rocks fall from the portal. Move aside!","why":"A rock takes a life","target":{"by":"id","id":"portal"}}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.8},"condition":{"name":"danger","op":"==","value":1},"then":[{"type":"spawn","prefab":"rock","at":{"by":"id","id":"portal"}},{"type":"setVariable","name":"spawned","op":"add","amount":1}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"tag","tag":"دشمن"}},"then":[{"type":"destroy","target":"second"},{"type":"setVariable","name":"lives","op":"add","amount":-1}]}}
+```
+
+Tips:
+
+- Check with a slow reader: wait on the card for many seconds; game time and lives must not change (the lab's onboarding.frozen says the world is stopped).
+- If the hazard is started by a rule rather than a lesson's finish, start the lesson from the same rule and let the hazard wait for tutorialDone.
+
+Tested: `run_game` for 4 s, tapping every 0.7 s at (100, 700): danger is 1; spawned is at least 1; lives is 3.

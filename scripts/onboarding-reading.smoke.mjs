@@ -403,7 +403,8 @@ try {
     await g.close();
   }
   if (want(29)) {
-    const g = await play(busy([lesson([zapStep(), readStep()])]));
+    // The target stands still here (the hero, no input), so the card does not follow anything while it is compared.
+    const g = await play(busy([lesson([{ id: 'go', text: 'Walk to the top of the screen', target: id('hero'), gesture: 'arrow', when: { type: 'message', name: 'never' } }, readStep()])]));
     await g.run(0.6);
     const a = await g.read();
     await pressContinue(g);
@@ -413,7 +414,11 @@ try {
     const c = await g.read();
     await g.shot('reading-29-practice');
     const pa = T(a)?.placement?.box, pb = T(b)?.placement?.box;
-    check('29: in practice the card stays where it was (no new entrance, no jump), without Continue, with Skip', pa && pb && Math.abs(pa.y - pb.y) < 40 && Math.abs(pa.x - pb.x) < 40 && !T(c)?.continueButton && T(c)?.skipButton && T(c)?.buttonsInCard, { reading: pa, practice: pb, c: T(c) && { skip: T(c).skipButton, cont: T(c).continueButton } });
+    // Skip is compared with the card it is in.
+    const pc = T(c)?.placement?.box;
+    const sa = T(a)?.skipButton && pa && { x: T(a).skipButton.x - pa.x, y: T(a).skipButton.y - pa.y };
+    const sc = T(c)?.skipButton && pc && { x: T(c).skipButton.x - pc.x, y: T(c).skipButton.y - pc.y };
+    check('29: in practice the card stays where it was (no new entrance, no jump), without Continue, with Skip at the same place in the card', pa && pb && Math.abs(pa.y - pb.y) < 40 && Math.abs(pa.x - pb.x) < 40 && !T(c)?.continueButton && sa && sc && Math.abs(sa.x - sc.x) < 3 && Math.abs(sa.y - sc.y) < 3 && T(c)?.buttonsInCard, { reading: pa, practice: pb, skip: [sa, sc], cont: T(c)?.continueButton });
     await g.close();
   }
   if (want(30)) {

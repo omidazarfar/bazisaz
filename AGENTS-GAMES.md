@@ -341,9 +341,10 @@ replaced, so send every item). Recipes: `first-run-movement`, `tap-to-attack`, `
 `contextual-ability`, `gameplay-sequence`, `boss-intro`, `skip-and-replay`, `objective-line`, `lesson-per-level`,
 `stuck-hint` (`read_guide`/`docs/agents/recipes.md`). Read "Onboarding that players understand" below first.
 
-- **Tutorial**: `{"id", "steps": [...], "start"?, "version"?, "skip"?, "style"?, "block"?, "finish"?}`. Each step:
-  `{"id", "text", "why"?, "target"?, "placement"?, "gesture"?, "when"?, "condition"?, "wait"?, "block"?, "do"?,
-  "play"?, "done"?, "timeout"?, "ifTimeout"?, "ifGone"?}`. `text` is the action now ("Tap the drone"); `why` (≤ 100
+- **Tutorial**: `{"id", "steps": [...], "start"?, "version"?, "skip"?, "style"?, "block"?, "reading"?, "condition"?,
+  "finish"?}`. Each step: `{"id", "text", "why"?, "target"?, "placement"?, "gesture"?, "when"?, "condition"?, "wait"?,
+  "block"?, "do"?, "play"?, "done"?, "timeout"?, "ifTimeout"?, "ifGone"?, "reading"?}`. A lesson's cards are read
+  with the game standing still (see "Reading safely" below). `text` is the action now ("Tap the drone"); `why` (≤ 100
   letters, smaller, under it) the reason ("Drones steal your sparks"). `style` `hint`: no Skip, never takes a tap,
   may not `block`; its steps end by `when`/`condition`/`wait`. A step is done by `when` (any trigger: `tapObject`, `touch`, `message`, `swipe`…; with
   `condition`, it must also hold), by `condition` alone (done the moment it holds), by `wait` seconds (a step to read
@@ -415,11 +416,61 @@ replaced, so send every item). Recipes: `first-run-movement`, `tap-to-attack`, `
   `waited`, `timeoutIn`, `wakeIn`, `parent`, `children`), `inputBlocked` (owner and kinds), `ended`, `notes` (a start
   refused, too deep), `storage`, `counts`. To press Skip, tap the middle of `skipButton`.
 
+### Reading safely: the reading phase (C final 2: the owner's feedback on C)
+
+The owner played Spark Courier C: "I did not see a Skip button to press. The game does not stop during the tutorial,
+but it should stop so I can read the text. I lost during the tutorial because I was reading the text." The rule: **a
+player is never punished for taking the time to read an instruction.**
+
+- **A lesson stands still while it is read** (`"reading": "pause"`, the default for every lesson; a step's
+  `reading` wins over its tutorial's). Each card then has two finger-sized buttons **in the card**: **Continue**
+  (yellow) and **Skip** (outlined; absent with `"skip": false`). Enter or Space, or a tap anywhere once the card has
+  been up 0.6 s, also continues; a tap in the card's first moments never does (a double tap does not pass a card
+  unread).
+- **Reading, then practice.** A step with nothing to do (no `when`, no `condition`) is done by Continue. A step with
+  something to do starts its **practice** after Continue: the game runs, the card stays where it was without Continue
+  (Skip stays), and the step ends as before (`when`/`condition`); its `timeout` counts from the practice. The tap
+  that pressed Continue never reaches the game, the target, a rule or the next step.
+- **What "stands still" means** (the world clock is stopped; the tutorial's own clock runs):
+
+  | Clock or system | While a card is read | After Continue |
+  |---|---|---|
+  | Game time (`every`, `after`, sequence `wait`, the `wait` action, slow motion, sky, weather) | stopped | goes on from where it was: no catch-up, no burst of spawns, no expired timers |
+  | Movement, physics, chasers, projectiles, spawns, damage, rules, sequences | not run | run |
+  | The card (entrance, ring, pointer, dots), Continue and Skip | animated, answer at once | the card stays for the practice |
+  | Input | taken by the card (held keys stay held, nothing is pressed for the game) | the step's `block` applies |
+  | The game's pause button (`tapObject` + `pause`) | works (the card hides while paused) | works |
+
+- **One owner**: the freeze belongs to the lesson (`tutorial:<id>`) and is let go on every way out: Continue, Skip,
+  completion, timeout, replay, a scene change or restart, and an error (the lesson then stops; the game is never left
+  frozen). Two lessons never freeze together: the next one reads after the first.
+- **Hints never stop the game** (`"reading": "pause"` on a hint is refused). `"reading": "none"` keeps the earlier
+  behaviour (the game runs; "Tap to continue"; Skip top right): only for a card shown while nothing can hurt the
+  player. A game without `tutorials` never freezes.
+- **A lesson whose moment has passed is not shown**: give it `condition` (on the tutorial); it is checked when its
+  turn comes (a door lesson queued behind another, when the door is already open, is dropped; the lab says why).
+- **Safe practice, not invulnerability.** Reading is frozen, but practice runs: design it so the first try is safe.
+  Bring hazards in *after* the lesson (its `finish` sets the variable a spawning rule waits for), do not hold the
+  player still (`block: ["move"]`) while something chases them, and if a hazard must be practised, make it cost
+  nothing until the lesson ends (a rule with `condition` on a `taught` variable). Never make the player invulnerable
+  for the whole game. A cut-scene that holds the player still (`block: ["move"]`) clears or pauses the hazards first.
+- **Checks and notes**: a wrong `reading`, a hint that pauses and a `condition` on a missing variable are refused.
+  Quality notes: `dangerous-practice` (a step that blocks `move` while its `do` brings a chaser), `dangerous-reading`
+  (`reading: "none"` with a chaser coming), `reading-wait-ignored` (a `wait` on a step that is read with Continue).
+- **Measure it** (`onboarding`): `tutorial.phase` `reading`/`practice`, `reading` (the step's mode), `waitingFor`
+  `continue`, `readingFor` (seconds on this card), `continueButton` and `skipButton` (boxes, to tap their middle),
+  `buttonsInCard`; `frozen` {`owners` [{`owner`, `reason`, `for`}], `worldClock`: `stopped`} or null; `frozenSeconds`.
+  A playtest bot passes a card by tapping the middle of `continueButton`; a slow-reader check waits seconds on each
+  card and expects no change in game time or lives.
+- **Compatibility**: before C final 2 a lesson kept the game running. Tutorials were not on `main` before C and old
+  games have none (migration adds none), and a published page carries its own player, so no published game changes.
+  A project written for the earlier behaviour gets it back with `"reading": "none"`.
+
 ### Onboarding that players understand (C final: the owner's feedback)
 
 The owner played Spark Courier B: "the text must come near the pointing area, I didn't notice that the text is
 changing… it was just the guide for level 1, I didn't know what to do in the next level, for new things it must say
-something." A tutorial that runs is not enough. The 14 principles:
+something." A tutorial that runs is not enough. The 15 principles:
 
 1. **Goal, action, reason are three things.** The goal stays on screen (an objective line, `objective-line`); the
    step's `text` is the action now; `why` says what it is for.
@@ -439,7 +490,9 @@ something." A tutorial that runs is not enough. The 14 principles:
 12. **Short lessons**: one or two steps each; several eligible lessons show in turn.
 13. **Keep the screen readable**: HUD as `fixed` objects (the words avoid them), on-screen buttons as controls, nothing
     important under the Skip button (top right).
-14. **Measure it**: play it in the lab — `placement.covers` empty, `distance` small, each lesson's `startedBy`, no
+14. **Never punish reading** (C final 2): lessons stand still while read (the default); hazards come after the
+    lesson that explains them; practice costs nothing the first time.
+15. **Measure it**: play it in the lab — `placement.covers` empty, `distance` small, each lesson's `startedBy`, no
     `notes` — and with a fresh device (`freshStorage`) as a new player would.
 
 Pitfalls found by an independent authoring agent (C final): a step ending on a `condition` that is **already true**
@@ -463,7 +516,9 @@ Checklist before handing a game over: ☐ an objective line with progress; ☐ e
 ☐ the lab shows `placement.mode` `callout` with empty `covers`; ☐ each level that adds something has a lesson; ☐
 each new enemy/ability/hazard has a lesson started when it appears; ☐ Skip at every step leaves the game playable
 (`finish`); ☐ no step blocks input it does not teach; ☐ hints are `style: "hint"`; ☐ completion feedback on goals;
-☐ played start to finish on a fresh device in the lab.
+☐ no lesson has `reading: "none"` while something can hurt the player; ☐ no
+`dangerous-practice` note; ☐ a slow reader (seconds on each card) loses nothing; ☐ played start to finish on a fresh
+device in the lab.
 
 ### Doors, levers, chests, signs: `interactable` + `interact`
 

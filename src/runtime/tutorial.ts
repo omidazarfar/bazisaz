@@ -549,7 +549,8 @@ export class TutorialRunner {
     this.hint.anchor.set(0.5, 0);
     this.card.addChild(this.panel, this.words, this.why, this.hint);
     this.view.addChild(this.ring, this.hand, this.leader, this.card);
-    const contText = reading ? new Text({ text: 'Continue  ›', style: { fontFamily: font, fontSize: Math.round(Math.max(size * 0.72, 15 * css)), fill: '#0d1330', fontWeight: 'bold', padding: 4 } }) : null;
+    // Measured in practice too (not shown then): the row keeps its layout, so Skip stays where the player saw it.
+    const contText = buttons && (reading || canSkip) ? new Text({ text: 'Continue  ›', style: { fontFamily: font, fontSize: Math.round(Math.max(size * 0.72, 15 * css)), fill: '#0d1330', fontWeight: 'bold', padding: 4 } }) : null;
     const skipInCard = buttons && canSkip ? new Text({ text: 'Skip', style: { fontFamily: font, fontSize: Math.round(Math.max(size * (reading ? 0.66 : 0.6), 14 * css)), fill: '#ffffff', fontWeight: 'bold', padding: 4 } }) : null;
     if (!buttons && canSkip) {
       this.skipBg = new Graphics();
@@ -594,13 +595,21 @@ export class TutorialRunner {
         x += skipW + 16;
       }
       const cont = contText ? { x, y: rowY, width: contW, height: bh } : null;
-      if (cont && contText) {
+      if (cont && contText && !reading) {
+        // Practice: where Continue was, the words "Your turn!" (no button): the player now does what the card says.
+        contText.text = 'Your turn!';
+        contText.style.fill = '#ffd23f';
+        contText.anchor.set(0.5);
+        contText.position.set(cont.x + cont.width / 2, cont.y + bh / 2);
+        this.card.addChild(contText);
+      }
+      if (cont && contText && reading) {
         this.panel.roundRect(cont.x, cont.y, cont.width, cont.height, bh / 2).fill({ color: '#ffd23f' }).stroke({ width: 3, color: '#ffffff' });
         contText.anchor.set(0.5);
         contText.position.set(cont.x + cont.width / 2, cont.y + bh / 2);
         this.card.addChild(contText);
       }
-      this.inCard = { skip, cont };
+      this.inCard = { skip, cont: reading ? cont : null };
     }
     if (dots) {
       const n = a.tutorial.steps.length;

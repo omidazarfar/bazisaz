@@ -863,7 +863,7 @@ function tryOf(project, { values, move, scene }) {
   return p;
 }
 
-tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through. To try one part, start with other values or put the player elsewhere (`values`, `move`): the game file is not changed.',
+tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through; a lesson card that holds the game still while it is read is passed with its Continue button (the log says so, and where its Skip is). To try one part, start with other values or put the player elsewhere (`values`, `move`): the game file is not changed.',
   {
     properties: {
       seconds: { type: 'number', minimum: 0.1, maximum: 60, description: 'How long to play (default 10, at most 60).' },
