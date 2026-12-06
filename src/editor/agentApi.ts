@@ -19,6 +19,7 @@ import { packAnimation, packCharacter, packSound, packTrimmed, SOUNDS as PACK_SO
 import { PACK_PICTURES, searchPack, type PackEntry } from './packs/library';
 import { applyAudioProfile, librarySound, type ProfileResult } from './packs/arcade';
 import { audioProbe, type ProbeResult, type ProbeScenario } from './audioProbe';
+import { applyEncounterProfile, ENCOUNTER_PROFILES, type EncounterResult } from './encounterProfiles';
 import { provenance, type AssetOrigin } from './provenance';
 import { qualityNotes, type QualityNote } from './quality';
 import { canExportWeb, webFileName, webPage, zip } from './webExport';
@@ -49,6 +50,10 @@ export interface AgentApi {
   useSound: (project: GameProject, id: string) => Promise<{ project: GameProject; key: string }>;
   /** Puts an audio profile (src/format/audio-profiles.json) on a game: mix, moment sounds and the rest of its set. */
   audioProfile: (project: GameProject, id: string, overrides?: Record<string, string>, withMusic?: boolean) => Promise<ProfileResult>;
+  /** Puts an encounter profile (gentle, fair, intense) on a group of enemies: spacing, spawning rules, attack turns, warning times (milestone 2, B5). */
+  encounterProfile: (project: GameProject, id: string, enemyTag: string, playerTag: string, sceneId?: string) => EncounterResult;
+  /** The encounter profiles, with what each does. */
+  encounterProfiles: () => { id: string; about: string }[];
   /** Renders a scenario through the engine's real audio, offline, and measures the signal (src/editor/audioProbe.ts). */
   audioProbe: (scenario: ProbeScenario) => Promise<ProbeResult>;
   /** Adds a ready-made part (score, hearts, pause menu, on-screen buttons, ...) to a scene, around a point. */
@@ -100,6 +105,8 @@ export const agentApi: AgentApi = {
   },
   audioProfile: (project, id, overrides, withMusic) => applyAudioProfile(project, id, overrides, withMusic),
   audioProbe,
+  encounterProfile: (project, id, enemyTag, playerTag, sceneId) => applyEncounterProfile(project, id, enemyTag, playerTag, sceneId),
+  encounterProfiles: () => ENCOUNTER_PROFILES.map((p) => ({ id: p.id, about: p.about })),
   picture: async (project, id) => {
     const entry = PACK_PICTURES.find((e) => e.id === id);
     if (entry) {

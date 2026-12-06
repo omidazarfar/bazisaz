@@ -249,6 +249,52 @@ music for menu, calm, energetic, intense, boss). `use_sound` / `game.mjs sound` 
   clipping. Neither tool can tell you how a sound *sounds*: say that a person must listen (the audition page plays
   every library sound and profile: `node scripts/audio-library/audition.mjs <folder>`).
 
+### Enemies in numbers: spacing, spawning, attack turns (encounters)
+
+A crowd of enemies must not pile up on one another, appear on top of the player, or all hit at once. Since
+milestone 2 (B) the engine does this for you; it is all opt-in, and games without it play exactly as before.
+
+- **Start with a profile.** `set_encounter` (CLI: `game.mjs encounter <file> fair --enemy foe --player hero`) puts
+  `gentle`, `fair` (the default for action games) or `intense` on a group of enemies in one step: spacing on every
+  chase of the player, spawning rules on every spawner and spawn action that makes them, the scene's `attackSlots`
+  and warnings at least as long as the profile's (if they have `attack`). It adds no behavior or rule. It sets only
+  the profile's own keys (your other settings, e.g. a spawner's `maxAlive`, stay), lists each value it replaces with
+  the old one ("apart 40 → 24"), keeps your scene's own slot kinds (e.g. "boss"), leaves chases and attacks aimed at
+  other groups alone, and applied again says "nothing to change". Tune after it by hand.
+- **Spacing: chase `space`** (px, edge to edge, e.g. 16). Size-aware and smooth: big and small enemies keep that
+  much room and never end a step on top of each other (they do not push into walls of their body's `solidTag`).
+  The old `spread` is centre to centre and smaller than most enemies: they still overlap; use `space`. `stopAt` (px)
+  keeps a shooter at a distance. A crowd that cannot overlap queues at a narrow gap: leave gaps of at least twice
+  the biggest enemy (the grid path finding of `avoidTag` does not see narrower ones for big enemies).
+- **Spawning rules** on `spawn` and `spawner`: `awayFrom` + `minDistance` (not near the player), `apart` (from its
+  own kind), `maxNearby` within `nearbyRadius`, `clearOf` (not on walls), `maxAlive` (+ `countTags`), `tries`
+  (1–50, default 12), `ifNoRoom` (`"skip"`, default, or `"anyway"`: the best place tried), `scatter`. New places for
+  `spawn`: `"inView"` and `"inScene"` (with `margin`). A spawn that finds no place is not made, at a bounded cost,
+  and the lab says why (`encounter.spawns.refused`: full, near, apart, crowded, blocked, noArea).
+- **Readable attacks: behavior `attack`** (with a `chase` to move): within `reach` it asks for an attack slot of its
+  target (the scene's `attackSlots`, e.g. `{"melee": 2, "ranged": 1, "total": 3}`; fair turns: `priority`, then who
+  waited longest), then `prepare` → `telegraph` (it flashes `warnColor`; its aim is fixed now, so the player can
+  dodge) → `active` (value `attacking` is 1; `lunge` dashes at the aim) → `recover` (an opening) → `cooldown`.
+  Without a slot it waits `waitAt` px off. Keep `telegraph` ≥ 0.25 s (a person needs that to react; 0.5–0.8 is
+  readable). The attack hurts nothing by itself: your rule decides, e.g. contact hurts only if
+  `{"name": "attacking", "op": "==", "value": 1, "of": "second"}`. Trigger `attackPhase` (target, phase) fires on
+  each phase: shoot on `"active"`, play a warning sound on `"telegraph"`. Shooters in a level with walls: give the
+  attack `"wallTag": "wall"`: it takes a turn and fixes its aim only with a clear line (centre to centre) to the
+  target, and at the moment of striking checks the line to that fixed aim again; blocked, the strike is cancelled
+  (`"ifBlocked": "cancel"`, default) or made anyway (`"strike"`). The aim never follows the player during the warning
+  (so dodging works). It does not stop what the attack fires: give shots a rule that destroys them on touching walls.
+- **Guarantees.** Hard: `maxAlive` (counts this frame's spawns from every spawner and spawn action) and `clearOf`
+  (never inside those objects, even with `ifNoRoom: "anyway"`). Soft, relaxed by "anyway": `minDistance`, `apart`,
+  `maxNearby`. An attack is cancelled and its turn freed if its target is destroyed or hidden; an attacker that is
+  destroyed, hidden or has its attack switched off (state `onlyIn`) frees its turn and starts afresh. A destroyed object
+  frees its `maxAlive` place at once; rules run after behaviors, so a spawner sees it the next frame. Phases never end
+  early: each lasts at least its time (a 0 s phase takes one frame). The lab's `encounter.attacks.cancelled` counts
+  cancelled attacks.
+- **Measure it.** The lab's observation has `encounter` (since the last observation): crowd by group, pairs
+  overlapping, the worst overlap, enemies pressing on the player, spawns made and refused (why), attack phases, slots
+  in use, the most attacking at once, waits, the shortest warning, movement and step time; and each entity its
+  `attack` (phase, slot held, turns had). Overlap 0, a few pressing, and warnings ≥ your telegraph are the aim.
+
 ### Doors, levers, chests, signs: `interactable` + `interact`
 
 Do not make the player tap a far-away "Activate" button to open a door. Give the door

@@ -110,6 +110,40 @@ yet reproduced.
 
 (newest first)
 
+### B — final review and hardening (2026-12-05)
+
+Owner played A/B/C (waves 3/3/5, prefers C, no ratings; not causal proof) and decided: fix B, merge after review,
+then B2 clearance-aware navigation, then C; audio A3 deferred. Fixed on PR #5: same-frame spawn reservation with
+hard (`maxAlive`, `clearOf`) vs soft limits; the `wallTag` contract (aim lock and strike checks, `ifBlocked`); slot
+leaks for hidden/switched-off attackers and hidden/destroyed targets; crowd resolution budget; repeatable
+`set_encounter`. New `scripts/encounter-lifecycle.smoke.mjs` (36 checks). Report: `encounters-b-report.md` §14;
+B2 plan: [`b2-navigation-plan.md`](b2-navigation-plan.md). Not merged.
+
+### B — encounters: spawning, spacing, attack turns, telegraphs (2026-12-05)
+
+Full report: [`encounters-b-report.md`](encounters-b-report.md) (baseline, audit, Recast/Detour study, design,
+compatibility proof, scenarios, performance, path-finding evaluation, BLINKSTRIKE builds, authoring effort, open
+issues).
+
+- Baseline (engine 44670fb, lab bot): from wave 4 enemies overlap in a third to half of the steps, nearly fully
+  (worst 0.9 of the smaller box), up to 3–4 pressing the hero. Findings B1–B3 above confirmed; B4 (impossible
+  progress) is mostly single-contact precision in early waves, crowding in later ones.
+- Built (opt-in): spawning rules on `spawn`/`spawner` and places `inView`/`inScene`; chase `space` and `stopAt`;
+  behavior `attack` with scene `attackSlots` and the phases prepare → telegraph → active → recover → cooldown;
+  trigger `attackPhase`; lab `encounter` measurements; editor fields and warnings; encounter profiles (MCP
+  `set_encounter`, CLI `encounter`); recipe `enemy-crowd`.
+- Evidence: old games' positions hash identically to 44670fb (5 fixtures); arena of 100: 500 overlapping pairs → 0;
+  melee: at most the slots attack, every warning full length, fair turns; 300 chasers 2.5 ms per step headless.
+- Limits: big enemies cannot path-find through gaps narrower than two of their cells (pre-existing); crowds that
+  cannot overlap queue at chokepoints; device performance and fun unmeasured.
+- BLINKSTRIKE: baseline / minimal / redesigned builds in the playtests repository; overlap in late waves 0.58–0.88
+  pairs per step → 0–0.01. Awaiting the owner's play.
+- Upstream study (owner's supplementary brief): `docs/research/upstream-adoption.md`, backlog
+  `docs/roadmap/capability-adoption.md`. Adopted into B: `attack.wallTag` (line of sight) and a crowd grid that
+  copes with bosses. Later increments here (C–F) take their items from that backlog where they fit (C: `sequence`;
+  D: native VFX primitives with curves; E: swept box cast, named input actions; F: per-system timings, object
+  ceiling).
+
 ### A2 — audio content, sound design and signal review (2026-12-05)
 
 Why: the owner's Android listening test scored audio 0/10 on both BLINKSTRIKE builds ("no difference"). Measured

@@ -32,7 +32,8 @@ Independent game experiment → human playtest → classify root causes (engine,
   - D Visuals: streaks, afterimages, slash/impact, abstract assets.
   - E Touch and lab: aim assist, swept collision, pointer inputs, state observations and diagnostics.
   - F Diagnostics and demonstrations: authoring helpers and controlled comparison.
-  - B–F not started as of last documented milestone.
+  - B Encounters: IN PROGRESS on branch claude/friendly-rubin-qnwfip (engine), see checkpoint B below.
+  - C–F not started.
 
 ## Current checkpoint
 - Playtests PR #4: https://github.com/omidazarfar/bazisaz-playtests/pull/4 — verified merged.
@@ -43,6 +44,18 @@ Independent game experiment → human playtest → classify root causes (engine,
 - Audio target: human score >=5/10; device/listening quality not established by signal tests.
 - Next: Encounters B, per explicit owner decision. Audio A3 deferred; audio quality debt remains (3/10 vs target 5/10).
 - Chat context recovered from repository docs and PRs, not the lost conversation. Full independent source audit/test run not yet performed.
+
+## Checkpoint B (2026-12-05, at the owner review gate) — Encounters + upstream adoption
+Date / increment / status: 2026-12-05 / M2-B / implemented, tested, draft PRs open, NOT merged. Waiting for the owner's play of the three BLINKSTRIKE builds and an explicit merge decision.
+PRs (draft): engine https://github.com/omidazarfar/bazisaz/pull/5 (branch claude/friendly-rubin-qnwfip); playtests https://github.com/omidazarfar/bazisaz-playtests/pull/5 (same branch, commit b200952; builds exported from engine 08d4425).
+Owner decision: proceed with B; no audio A3; no new dependency; no folder refactor. Supplementary brief (same day): strategic open-source capability adoption (Phaser, Godot, Nez, Defold, Box2D, Effekseer, Bevy, HaxeFlixel); research + B-relevant adoption only; later items go to the backlog.
+Baseline (merged engine 44670fb, BLINKSTRIKE, lab bot): from wave 4 enemies overlap in 22–64% of steps (worst 0.9 of the smaller box), up to 3–4 pressing the player. Cause: chase `spread` centre-to-centre (80 px) vs 84–210 px enemies; contact = attack.
+Changes: B1 spawning rules on spawn/spawner (maxAlive, awayFrom+minDistance, apart, maxNearby, clearOf, tries ≤50, ifNoRoom, scatter, inView/inScene); B2 chase `space`/`stopAt`, crowd resolution; B3/B4 behavior `attack` + scene attackSlots + trigger attackPhase; lab `encounter` + entity `attack`; editor fields/warnings; profiles gentle/fair/intense (MCP set_encounter, CLI encounter); recipe enemy-crowd; docs. From the upstream study: `attack.wallTag` (line of sight) and the crowd grid keeping outsize members aside (2 bosses no longer double step time: 100 chasers 1.48→0.9 ms, 200: 3.7→2.0 ms).
+Compatibility: all opt-in; 5 deterministic fixtures hash identically to 44670fb.
+Tests: encounter.smoke 50/50 (in npm test + CI). Local suites pass except known flakes: editor "applied particles survive reopening" (also fails on 44670fb here), smoke "day and night" (also fails on 44670fb here), smoke "floating words", art "entrances pop" (timing). CI on PR #5 decides; one real B regression found by CI (optional spawn-rule groups flagged as missing) was fixed in c523458.
+Research: docs/research/upstream-adoption.md (pinned upstream SHAs, licences, 31 items classified); backlog docs/roadmap/capability-adoption.md. Licence note: Defold License §4a forbids derivative game engine products → ideas only; Godot's rvo2 is Apache-2.0. Nothing copied from upstream.
+Findings / limits: big enemies cannot path-find through gaps < 2 of their cells (pre-existing; backlog #1); crowds queue at chokepoints; device performance and fun unmeasured.
+Next: owner plays baseline/minimal/redesigned and fills QUESTIONS-FOR-OWNER.md; owner decides on both PRs. Then the owner picks the next increment from the backlog (clearance path finding, C onboarding, D visuals with native VFX primitives). Gate: no merge without explicit approval.
 
 ## Decision log
 - 2026-12-05: Owner confirmed reconstructed project direction and requested a durable, mandatory per-stage checkpoint to survive chat loss. Created this file. Owner reported asking Claude Code to merge and playing the new build; evaluation pending.
@@ -112,3 +125,17 @@ The owner explicitly wants the eight selected references kept in this recovery f
 Claude investigated 31 candidates; detailed research and ordered backlog are currently on unmerged engine PR #5: https://github.com/omidazarfar/bazisaz/blob/960d010449dd0773b89a8db1e6db81d84c83be1a/docs/research/upstream-adoption.md and https://github.com/omidazarfar/bazisaz/blob/960d010449dd0773b89a8db1e6db81d84c83be1a/docs/roadmap/capability-adoption.md . After merge use their main-branch paths. Existing B work includes wallTag line-of-sight initiation, outsize crowd-grid optimization, tag-index query; not yet merged. Backlog: clearance-aware pathfinding, sequence, VFX curves/primitives, swept box cast, named input, per-system timings, object ceiling, pooling prototype, utility attack choice, neighbor cap prototype, prefab groups, terrain autotiling. Recast remains an optional navigation reference. Keep audio A3 deferred.
 
 Next task: final B corrections on existing engine PR #5 (same-frame spawn reservation/caps/spacing/density, wallTag semantics, slot cleanup and regression review); integrate latest main documentation without overwriting human evaluation or this section. Stop at review checkpoint; then merge after owner/reviewer approval, then bounded clearance-aware navigation, then C. No new implementation authorized by this documentation change alone.
+
+## B hardening checkpoint — 2026-12-05 (final review gate)
+Date / increment / status: 2026-12-05 / M2-B final review and hardening / implemented and tested on engine PR #5 (draft, NOT merged). Stop at owner/reviewer review. Owner evaluation recorded above is unchanged (A wave 3, B wave 3, C wave 5, C preferred, no ratings given, not causal proof).
+PR: https://github.com/omidazarfar/bazisaz/pull/5, branch claude/friendly-rubin-qnwfip. Final SHA and CI run: in the PR body and REPORT-FOR-CODEX-M2B.md (a file cannot hold its own commit id). Playtests PR #5 merged at fe0e364; the three published builds are untouched (no material experience change → no new build).
+Spawn (P0): root cause — spawner spawns wait in the step's `spawned` list until the end of the behaviour step, so a second spawner (or a second spawn of the same spawner) in the same frame did not count or avoid them. Fix: `Game.spawnWorld()` = live tagged index + pending spawns of this step (reservation); used by spawn action and spawner. Hard limits (maxAlive incl. countTags, clearOf) are never bypassed, even with ifNoRoom "anyway"; soft rules (near/awayFrom, apart, maxNearby) are relaxed by "anyway", picking the try with fewest soft failures. Destroy frees its place at once; a failed spawn reserves nothing. 8 regression checks failed before the fix (evidence/b-hardening-spawn-before-fix.log).
+wallTag (P0): one target locked from engage to recover; aim fixed at telegraph start (does not follow the player); line of sight (attacker centre → target centre at aim lock, aim point at strike) checked when asking for a slot, at prepare, at aim lock and at the strike; ifBlocked "cancel" (default, slot freed, tally `cancelled`) or "strike". wallTag does not stop projectiles or lunges; walls made/destroyed mid-attack are seen at the next check.
+Slots (P0): fixed leaks — hidden attacker kept its slot (2 attacked with 1 slot), attack switched off by state `onlyIn` leaked its slot forever, hidden target still struck, destroyed target redirected mid-warning. Now: hidden attacker skips its step; afterSteps resets any known attacker that is dead/hidden/without attack and frees its slot. Already correct (tested): unreachable target, multiple targets, kinds + total, priority without starvation, zero-length phases, 15 fps, scene restart/transition.
+Crowd (P1): end-of-step resolution moves a member at most max(8 px, 20 % of its size) per step (pile of 20 burst at 7 480 px/s → ~1 450 px/s). Knockback, fast chasers, 4 bosses: no lasting overlap. Members without `space` are not crowd members (by design).
+Authoring (P1): set_encounter/CLI encounter only write real changes and report old → new, keep scene slot kinds, ignore other targets, are repeatable, refuse unknown profiles.
+Tests: scripts/encounter-lifecycle.smoke.mjs 36 checks (in npm test + CI); encounter.smoke unchanged and passing; old games' position hashes unchanged.
+Performance (headless, relative, same machine, ±15 % run noise): arena100 0.78→0.87, arena300 2.77→2.95, bosses4 0.81→0.82–0.99, spawners8 0.67→0.65, churn 0.58→0.61, slots60 0.37–0.45→0.46 ms/step. No device claims.
+B2 plan: docs/milestones/b2-navigation-plan.md (proposed, not built). Baseline: a 210 px chaser passes a 260 px gap at only 1 of 7 offsets today; "≤ 10 % more path time" is not measurable as written and is replaced by explicit budgets.
+Upstream tracking status (proposed / implemented / merged / human-validated): see docs/roadmap/capability-adoption.md.
+Next action and gate: owner/reviewer reviews PR #5; merge only with explicit approval; then B2 (bounded), then C. Audio A3 stays deferred.

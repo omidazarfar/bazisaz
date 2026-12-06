@@ -35,6 +35,7 @@ import type {
 } from '../format/types';
 import { ANIMATED_TILE_STYLES, EMPTY_TILE, isBuiltinMusic, MATERIALS, type AudioEvent } from '../format/types';
 import { bagSlots, drawBag, slotAt } from './bag';
+import { CrowdGrid, EncounterLog, resolveCrowd, type EncounterReading, type SpawnWorld } from './encounter';
 import { advanceParticle, spawnParticle, type Particle } from './particleView';
 import { shadeOf } from './color';
 import { SkyView } from './sky';
@@ -59,6 +60,7 @@ import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackProfile } from './feedback';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
+import { attackSummary } from '../blocks/behaviors/attack';
 
 // Objects far outside the view are not drawn at all, which keeps a big level light on a weak phone.
 extensions.add(CullerPlugin);
@@ -155,6 +157,8 @@ export interface Point {
 export interface Entity extends Box {
   def: GameObject;
   view: Container;
+  /** What it chased this step (chase behavior), for the encounter measurements; null when nothing. */
+  chasing?: Entity | null;
   /** Speed in pixels per second, set by walking, following, chasing, jumping or a push. */
   vx: number;
   vy: number;
@@ -510,6 +514,9 @@ const LOST_DISTANCE = 2000;
 const CROWD_CELL = 100;
 /** A cell of that grid as one number (cells from -50000 to 50000 each way). */
 const crowdKey = (x: number, y: number) => (x + 50000) * 100003 + (y + 50000);
+/** The group an object counts in when the encounter measurements count the crowd (its first tag), or null: not crowd. */
+const crowdGroup = (e: Entity): string | null =>
+  e.def.behaviors.some((b) => b.type === 'chase' && !b.away) ? e.def.tags[0] ?? e.def.id : null;
 const HIDDEN_ALPHA_IN_EDITOR = 0.35;
 /** A finger must travel this far, this quickly, to count as a swipe rather than a tap. */
 const SWIPE_DISTANCE = 60;
@@ -656,6 +663,8 @@ export class Game {
   private markView: Graphics | null = null;
   /** What is being measured, when the performance budget asks (Phase 5). */
   private profile: Profile | null = null;
+  /** The encounter measurements (milestone 2, B), on only when the playtest lab or a test asks for them. */
+  private encounterLog: EncounterLog | null = null;
   /** How deep functions and questions are calling each other now; a call past 32 deep is not made. */
   private callDepth = 0;
   /**
@@ -694,6 +703,8 @@ export class Game {
   /** Tweens of any number (item 1, tweens.ts), and those that ended last step, for "a tween finished". */
   propTweens: PropTween[] = [];
   tweenEnds: { entity: Entity | null; label: string }[] = [];
+  /** Attacks that entered a phase this step (the attack behavior, B3), for the trigger attackPhase. */
+  attackEvents: { entity: Entity; phase: string }[] = [];
   paused = false;
   /**
    * Seconds since the scene started, counting the time it was paused (`time` stops then). The tap that started a
@@ -926,13 +937,15 @@ export class Game {
     const steps = Math.max(1, Math.ceil(total / MAX_STEP));
     const profile = this.profile;
     for (let i = 0; i < steps; i++) {
-      if (!profile) {
+      if (!profile && !this.encounterLog) {
         this.update(total / steps);
         continue;
       }
       const start = performance.now();
       this.update(total / steps);
       const took = performance.now() - start;
+      if (this.encounterLog && this.mode.kind === 'play' && !this.paused) this.encounterLog.sample(this.entities, crowdGroup, (e) => (e.chasing?.alive ? e.chasing : null), took, total / steps);
+      if (!profile) continue;
       profile.steps += 1;
       profile.stepMs += took;
       profile.worst = Math.max(profile.worst, took);
@@ -957,6 +970,26 @@ export class Game {
    */
   startProfile(): void {
     this.profile = { steps: 0, frames: 0, stepMs: 0, worst: 0, ms: {} };
+  }
+
+  /** Starts the encounter measurements (src/runtime/encounter.ts): crowd, overlap, pressure, spawns, attacks. */
+  startEncounterLog(): void {
+    this.encounterLog = new EncounterLog();
+  }
+
+  /** One object's attack as the lab shows it (phase, slot held, turns had), or null if it has none (milestone 2, B). */
+  attackOf(e: Entity): ReturnType<typeof attackSummary> {
+    return attackSummary(e);
+  }
+
+  /** The encounter measurements since the last reading (null when they are off); each reading starts a new stretch. */
+  readEncounter(): EncounterReading | null {
+    return this.encounterLog?.read() ?? null;
+  }
+
+  /** The encounter measurements being collected, for the parts of the engine that report into them. */
+  get encounters(): EncounterLog | null {
+    return this.encounterLog;
   }
 
   /** What was measured since startProfile: milliseconds per part (summed), and per step on average and at worst. */
@@ -1601,6 +1634,8 @@ export class Game {
     this.openScreens.clear();
     this.propTweens = [];
     this.tweenEnds = [];
+    this.attackEvents = [];
+    for (const block of behaviorBlocks.values()) block.sceneStart?.(this);
     // Entrances (pop, slide, fade) start now that the old scene's tweens are gone.
     if (this.mode.kind === 'play') this.enterAll();
     this.died = [];
@@ -2619,6 +2654,8 @@ export class Game {
     const tapsOnScreen = this.age > TAP_GRACE ? this.taps.filter((t) => !this.onControl(t)) : [];
     const screenTapped = this.age > TAP_GRACE && (tapsOnScreen.length > 0 || this.keyTap);
     const spawned: { entity: Entity; above: Entity }[] = [];
+    // Made this step, not yet in the list: still counted by spawning rules (B1), so spawners in one frame see each other.
+    this.pendingSpawns = spawned;
     // What the behaviors of one object share during its step (src/blocks/behaviors/); the same each object, reset for it.
     const frame: BehaviorStep = { dt, W, H, screenTapped, spawned, body: null, steered: false, attached: false };
     this.landings = [];
@@ -2648,6 +2685,8 @@ export class Game {
       return a ? 2 + depthOf(a.targetTag) : e.def.behaviors.some((b) => b.type === 'body') ? 1 : 0;
     };
     const order = this.entities.map((e) => ({ e, turn: turn(e) })).sort((a, b) => a.turn - b.turn);
+    this.attackEvents = [];
+    this.stepCount++;
     for (const { e } of order) {
       if (!e.alive) continue;
       e.age += dt;
@@ -2780,9 +2819,15 @@ export class Game {
     }
 
     if (this.profile) t = this.lap('behaviors and bodies', t);
+    for (const block of behaviorBlocks.values()) block.afterSteps?.(this, dt);
+    // A crowd that keeps its room (chase `space`) never ends a step on top of each other.
+    const crowd = this.spaceMembers();
+    if (crowd.length > 1) resolveCrowd(crowd, (e, dx, dy) => this.blockedAt(e, dx, dy));
+    if (this.profile) t = this.lap('encounters', t);
     this.separateBodies();
     // New objects draw just above the spawner that made them.
     for (const { entity, above } of spawned) this.insertAbove(entity, above);
+    this.pendingSpawns = [];
     if (this.profile) t = this.lap('bump separation', t);
     if (this.physics) this.stepPhysics(dt);
     if (this.profile) t = this.lap('real physics', t);
@@ -2979,6 +3024,35 @@ export class Game {
 
   /** The objects of each group, in the game's order; gathered when first asked for in a step, and again after the list changes. */
   private byTag = new Map<string, Entity[]>();
+
+  /** Objects a spawner made in the current step, joining the list at the end of the behavior step. */
+  private pendingSpawns: { entity: Entity }[] = [];
+  private spawnWorldCache: SpawnWorld | null = null;
+
+  /**
+   * What spawning rules count (B1): alive, shown objects of a group or a prefab, including those made earlier this
+   * frame that have not joined the list yet. A group is read through the group index, not the whole list.
+   */
+  spawnWorld(): SpawnWorld {
+    const live = (e: Entity) => e.alive && e.visible;
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const game = this;
+    return (this.spawnWorldCache ??= {
+      group: (tag) => {
+        const list = this.tagged(tag).filter(live);
+        for (const { entity } of this.pendingSpawns) if (live(entity) && entity.def.tags.includes(tag)) list.push(entity);
+        return list;
+      },
+      made: (id) => {
+        const list = this.entities.filter((e) => live(e) && e.def.id === id);
+        for (const { entity } of this.pendingSpawns) if (live(entity) && entity.def.id === id) list.push(entity);
+        return list;
+      },
+      get log() {
+        return game.encounters;
+      },
+    } as SpawnWorld);
+  }
 
   /** The objects of a group (alive or not, seen or not: callers check), without looking through every object. */
   tagged(tag: string): Entity[] {
@@ -4689,8 +4763,14 @@ export class Game {
    * of its target, or, when it goes around walls, the next point on its way
    * there. A target out of range is not noticed.
    */
-  chaseAim(e: Entity, b: ChaseBehavior, dt: number): Point | null {
+  /**
+   * `reached`: how near a point of its path counts as reached (px). A crowd that keeps its room (`space`, milestone 2,
+   * B2) cannot always get within a step of a point another member stands on, so it passes points within its own
+   * half size; 0 (the old chase) keeps the old rule, a step's travel.
+   */
+  chaseAim(e: Entity, b: ChaseBehavior, dt: number, reached = 0): Point | null {
     const target = this.nearest(e, b.targetTag);
+    e.chasing = b.away ? null : target;
     if (!target) return null;
     const goal = { x: target.x + target.width / 2, y: target.y + target.height / 2 };
     const me = { x: e.x + e.width / 2, y: e.y + e.height / 2 };
@@ -4724,7 +4804,7 @@ export class Game {
       e.path = this.findPath(e, goal, b.avoidTag);
     }
     // Points already reached, or already passed on the way to the next, are dropped.
-    const close = Math.max(2, b.speed * dt);
+    const close = Math.max(2, b.speed * dt, reached);
     while (e.path.length > 0) {
       const [p, q] = e.path;
       if (Math.hypot(p.x - me.x, p.y - me.y) <= close) e.path.shift();
@@ -4736,8 +4816,8 @@ export class Game {
 
   /** Whether anything of a group (other than the two looking at each other) lies across the straight line between two points. */
   blocksView(from: Point, to: Point, tag: string, ...except: Entity[]): boolean {
-    return this.entities.some((w) => {
-      if (!w.alive || !w.visible || except.includes(w) || !w.def.tags.includes(tag)) return false;
+    return this.tagged(tag).some((w) => {
+      if (!w.alive || !w.visible || except.includes(w)) return false;
       // The line against the box, by clipping the line's span to the box on each axis in turn.
       let [t0, t1] = [0, 1];
       const d = { x: to.x - from.x, y: to.y - from.y };
@@ -5586,6 +5666,43 @@ export class Game {
   }
   private crowdGrid: Map<number, Entity[]> | null = null;
   private crowdStamp = -1;
+  /** Steps run since the game started: a stamp for what is worked out once a step. */
+  private stepCount = 0;
+  private spaceStamp = -1;
+  private spaceList: Entity[] = [];
+  private spaceGrid: CrowdGrid | null = null;
+
+  /** The room an object keeps from its crowd (chase `space`, B2), or 0. */
+  roomOf(e: Entity): number {
+    for (const b of e.def.behaviors) if (b.type === 'chase' && (b.space ?? 0) > 0) return b.space!;
+    return 0;
+  }
+
+  /** The objects that keep room from each other this step (chase with `space`), alive and shown. */
+  spaceMembers(): Entity[] {
+    if (this.spaceStamp !== this.stepCount) {
+      this.spaceStamp = this.stepCount;
+      this.spaceList = this.entities.filter((e) => e.alive && e.visible && this.roomOf(e) > 0);
+      this.spaceGrid = null;
+    }
+    return this.spaceList;
+  }
+
+  /** Calls `visit` for each member of the crowd near one (B2), through a grid made once a step. */
+  forSpaceNear(e: Entity, visit: (o: Entity) => void): void {
+    const members = this.spaceMembers();
+    this.spaceGrid ??= new CrowdGrid(members, (o) => Math.max(o.width, o.height) + this.roomOf(o));
+    this.spaceGrid.near(e, visit);
+  }
+
+  /** Whether moving an object by (dx, dy) would put it into a wall of its body's solid group. */
+  blockedAt(e: Entity, dx: number, dy: number): boolean {
+    const solid = this.bodyOf(e)?.solidTag;
+    if (!solid) return false;
+    const [x, y] = [e.x + dx, e.y + dy];
+    return this.tagged(solid).some((s) => s !== e && s.alive && s.visible && !s.def.slope &&
+      x < s.x + s.width - 0.01 && x + e.width > s.x + 0.01 && y < s.y + s.height - 0.01 && y + e.height > s.y + 0.01);
+  }
 
   boxOf(e: Entity): Box {
     if (e.def.visual.kind !== 'text') return { x: e.x, y: e.y, width: e.width, height: e.height };

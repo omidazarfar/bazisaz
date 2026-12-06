@@ -616,6 +616,32 @@
     "Custom behaviors give many objects the same rules with their own numbers (AGENTS-GAMES.md: Custom behaviors)."
    ],
    "test": { "seconds": 3, "hold": ["ArrowRight"], "expect": [{ "value": "score", "is": 11 }] }
+  },
+  {
+   "id": "enemy-crowd",
+   "title": "Many enemies: spacing, fair spawns, attacks in turns with a warning",
+   "use": "Survivors, arena and brawler games: a crowd that never piles up, never appears on the player, and attacks a few at a time after a readable warning.",
+   "learnedFrom": "Night Survivors' crowds of bats (they piled up and appeared at once) and BLINKSTRIKE's later waves; milestone 2, B.",
+   "how": [
+    "chase space keeps enemies apart edge to edge (size-aware); the old spread is centre to centre and lets big enemies overlap.",
+    "The spawn's rules (awayFrom + minDistance, apart, maxAlive) refuse a place near the player or on another enemy; a spawn that finds none is not made, and the lab's encounter.spawns says why.",
+    "The attack behavior waits for one of the scene's attackSlots, flashes for its telegraph, then strikes (value attacking is 1) and rests; the touch rule hurts only while attacking is 1.",
+    "One call does the spacing and spawning part on any game: set_encounter with profile fair."
+   ],
+   "calls": [
+    ["change_scene", {"scene": "level-1", "changes": {"gravity": 0, "sky": null, "background": "#1b1b2f", "attackSlots": {"melee": 1}}}],
+    ["add_value", {"name": "lives", "initial": 3}],
+    ["add_object", {"scene": "level-1", "object": {"id": "player", "name": "Player", "x": 320, "y": 600, "width": 80, "height": 80, "visual": {"kind": "rect", "color": "#42a5f5", "radius": 16}, "tags": ["بازیکن"]}}],
+    ["add_prefab", {"scene": "level-1", "prefab": {"id": "bat", "name": "Bat", "x": 0, "y": 0, "width": 70, "height": 50, "visual": {"kind": "ellipse", "color": "#ab47bc"}, "tags": ["دشمن"], "behaviors": [{"type": "body", "gravity": false, "solidTag": "", "bounce": 0, "edges": "stop", "oneWay": false}, {"type": "chase", "targetTag": "بازیکن", "speed": 160, "space": 16}, {"type": "attack", "targetTag": "بازیکن", "reach": 20, "slot": "melee", "telegraph": 0.6, "active": 0.3, "recover": 0.4, "cooldown": 1.2, "lunge": 360, "waitAt": 140, "warnColor": "#ff3b30"}]}}],
+    ["add_rule", {"scene": "level-1", "rule": {"when": {"type": "every", "seconds": 0.5}, "then": [{"type": "spawn", "prefab": "bat", "at": "inView", "margin": 20, "awayFrom": "بازیکن", "minDistance": 220, "apart": 16, "maxAlive": 6}]}}],
+    ["add_rule", {"scene": "level-1", "rule": {"when": {"type": "touch", "a": {"by": "tag", "tag": "بازیکن"}, "b": {"by": "tag", "tag": "دشمن"}}, "condition": {"name": "attacking", "op": "==", "value": 1, "of": "second"}, "then": [{"type": "setVariable", "name": "lives", "op": "subtract", "amount": 1}, {"type": "burst", "target": "second", "color": "#ff3b30", "count": 16}, {"type": "destroy", "target": "second"}]}}]
+   ],
+   "tips": [
+    "Read the lab's encounter after a few waves: overlapping should stay 0, mostAtOnce at most your attackSlots, shortestWarning at least your telegraph.",
+    "Ranged enemies: chase stopAt 260 and an attack with slot ranged; make the shot with a rule on attackPhase active.",
+    "Keep gaps in walls at least twice the biggest enemy: a crowd that cannot overlap queues at a narrow one."
+   ],
+   "test": {"seconds": 10, "expect": [{"group": "دشمن", "atLeast": 3}, {"log": "lives: 3 -> 2"}]}
   }
  ]
 }

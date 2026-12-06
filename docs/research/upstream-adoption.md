@@ -1,0 +1,254 @@
+# Upstream adoption: what Bazisaz takes from eight mature engines, and what it does not
+
+Started 2026-12-05 during milestone 2, increment B. **Consult this file before designing any system it covers.**
+It is a research record: where an item says "adopted", the code, tests and measurements are named; everything else
+is a decision or a candidate, not a capability.
+
+Plan and order: [`docs/roadmap/capability-adoption.md`](../roadmap/capability-adoption.md).
+
+## 0. Method, revisions examined and licences
+
+Each repository was cloned shallow and sparse (only the subsystems read), at these commits:
+
+| Project | Revision examined | Licence (at that revision) | What may be done with it |
+|---|---|---|---|
+| Phaser | [`b7a2fd6`](https://github.com/phaserjs/phaser/tree/b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7) (2026-12-04) | MIT (`LICENSE.md`) | Code may be adapted with the copyright notice kept. |
+| Godot | [`5ba7e0a`](https://github.com/godotengine/godot/tree/5ba7e0ac415f3c73859c42241a0c4c174f7d29a1) (2026-12-03) | MIT (`LICENSE.txt`, `COPYRIGHT.txt`); bundled `thirdparty/rvo2` is **Apache-2.0** | MIT code with notice. RVO2 code only with Apache-2.0 notice + NOTICE handling. |
+| Nez | [`f7018c6`](https://github.com/prime31/Nez/tree/f7018c6c1c185bc623d0bce7a0e3cd79fd5211ad) (2026-10-25) | MIT (`LICENSE`); UI code separately (`UI_LICENSE`) | Code may be adapted with notice; the UI part is not needed. |
+| Defold | [`712ea9b`](https://github.com/defold/defold/tree/712ea9bacb6605aa162b19168f8f6c249f80a28e) (2026-12-05, 1.14.3) | **Defold License 1.0**: Apache-2.0-like, but §4a forbids selling or commercialising the Work or derivatives "as a Game Engine Product" | **No code, no derivative works.** Ideas and published behaviour only, implemented independently. |
+| Box2D | [`4f5245d`](https://github.com/erincatto/box2d/tree/4f5245d96d23c235d2a185cbeee1b0d3f4182322) (2026-12-03, v3 API) | MIT | Code may be adapted with notice. Bazisaz uses Planck (a JS port of Box2D v2.3, MIT) as a dependency. |
+| Effekseer | [`b570008`](https://github.com/effekseer/Effekseer/tree/b5700082b49bc5f919610880dafddc90211a9a4e) (2026-10-30) | MIT (runtime `LICENSE`, tool `LICENSE_TOOL`); DirectX/Vulkan runtimes have their own files; third-party libraries in the tool have their own (nlohmann MIT, tinygltf MIT, ufbx) | Tool output is ours; **sample/effect assets need per-asset licence checks** (none found at the root of `ResourceData/`). |
+| Bevy | [`f346067`](https://github.com/bevyengine/bevy/tree/f3460677832bae83212e5c674f25d1993695838a) (2026-12-05) | MIT or Apache-2.0 (dual) | Ideas; Rust code is not portable as-is. |
+| HaxeFlixel | [`8438eb1`](https://github.com/HaxeFlixel/flixel/tree/8438eb10d12cee4bd631f7416b6afa94e1278776) (2026-11-23) | MIT (`LICENSE.md`) | Code may be adapted with notice. |
+
+**Provenance rule for Bazisaz.** Nothing has been copied from any of these repositories. The two changes made in
+increment B (§2) are independent TypeScript written against Bazisaz's own data, following general, widely published
+ideas (ray/segment tests, spatial hashing); the upstream files are cited as the design reference, not as a source.
+If code is ever adapted (not just the idea), the file gets a header naming the upstream file, URL, commit and licence,
+and `THIRD-PARTY-NOTICES.md` gets the notice. Defold code is never adapted (licence §4a). Godot's RVO2 is
+Apache-2.0: adapting it requires the Apache notice and marking changed files.
+
+Classes used below: **Sufficient** (Bazisaz already has it well enough), **Adopted now** (in increment B, with
+tests), **Prototype** (measure first), **Later** (scheduled), **Rejected** (with the reason).
+
+## 1. Summary
+
+| # | Capability | Upstream (main reference) | Bazisaz today | Class | Where |
+|---|---|---|---|---|---|
+| 1 | Line-of-sight gate for attacks | Godot `RayCast2D`, Box2D `b2World_CastRayClosest`, Nez `SpatialHash.Linecast` | `Game.blocksView` existed, used only by `guard`; `attack` fired through walls | **Adopted now** | B |
+| 2 | Spatial hash that copes with mixed sizes | Nez `SpatialHash` (registers a collider in every cell it covers) | `CrowdGrid` cell = largest member's reach | **Adopted now** (bounded variant) | B |
+| 3 | Arrival radius for path waypoints | Godot `NavigationAgent2D.path_desired_distance` (20) / `target_desired_distance` (10) | `chaseAim(..., reached)` added in B before this study | **Sufficient** (design confirmed) | B |
+| 4 | Avoidance priority | Godot `avoidance_priority`; Detour | `attack.priority` (slot order); `space` is symmetric | **Sufficient** for B | — |
+| 5 | Bounded neighbours per agent | RVO2 `maxNeighbors` (Godot `max_neighbors` default 10) | all neighbours in 3×3 cells | **Prototype** (only if a profile shows dense crowds cost too much) | perf increment |
+| 6 | Velocity-obstacle avoidance (ORCA) | Godot `thirdparty/rvo2` | separation steering + post-move resolution | **Rejected for now**: B's measurements show 0 overlaps and no jitter; ORCA adds Apache code and per-agent cost for no measured gain | — |
+| 7 | Clearance-aware path finding for big enemies | Godot navmesh baked per agent radius; Detour | grid cell = object size from the world corner; big enemies miss gaps < 2 cells | **Later** (clearance grid or flow field) | after B |
+| 8 | Group object cap and "full" | Phaser `Group.maxSize`/`isFull`; Defold `factory.max_count`, `collection.max_instances` | B1 `maxAlive` per spawn/spawner; no global cap | **Sufficient** per spawner; global safety cap **Later** | perf/safety |
+| 9 | Object pooling / recycling | Phaser `Group.get`/`killAndHide`; Flixel `FlxGroup.recycle`; Nez `Pool<T>` | every spawn builds a new entity and Pixi view | **Prototype** (needs a spawn-churn benchmark; stale-state risks listed) | perf increment |
+| 10 | Tag index ("query by component") | Bevy queries/archetypes | `Game.tagged(tag)` cached per change | **Sufficient**; `blocksView` moved onto it in B | B |
+| 11 | Change detection / dirty flags | Bevy `change_detection` | partial (`listChanged`, contact staleness) | **Later**, only with a profile | perf |
+| 12 | Full ECS | Bevy | object + behavior list | **Rejected**: schema change, no measured need | — |
+| 13 | Collision layers/masks | Godot `CollisionObject2D` layers; Box2D `b2Filter` category/mask/group | tags per role (`solidTag`, `avoidTag`, `wallTag`, …) | **Sufficient** (declarative, readable by agents) | — |
+| 14 | Shape cast / swept test | Box2D `b2World_CastShape`, `b2World_CastMover`; Godot `ShapeCast2D` | none general | **Later**: dash/lunge stop at walls, swept glide (milestone E) | D/E |
+| 15 | Continuous collision for fast bodies | Box2D `isBullet` | Planck `bullet` used for slings only | **Later** with 14 | E |
+| 16 | Area overlap query | Box2D `b2World_OverlapAABB`; Nez `OverlapRectangle`; Phaser `overlapRect` | `near` trigger, `nearest`, spawn rules' `maxNearby` | **Sufficient** for B | — |
+| 17 | Finite state machines | Godot `AnimationNodeStateMachine`; Nez `FSM/StateMachine` | values + rules; `guard` and `attack` are built-in FSMs | **Sufficient** now; a declarative `states` block **Later** if authoring data shows rule bloat | AI increment |
+| 18 | Behavior trees / utility AI / GOAP | Nez `AI/BehaviorTree`, `AI/UtilityAI`, `AI/GOAP` | none | **Later** at most utility-style choice among attacks; **Rejected**: general BT/GOAP framework (no demonstrated need; hard for agents to author) | AI increment |
+| 19 | Timelines | Phaser `time/Timeline.js` | `tween` action, `wait`, `after` | **Later** (boss patterns, tutorials in C) | C/D |
+| 20 | Signals / messages | Godot signals; Defold message passing; Bevy events | `send` action + `message` trigger; `attackPhase` | **Sufficient** | — |
+| 21 | Scene composition / reusable sub-scenes | Godot scene instancing; Defold collection factories | prefabs, library parts | **Later**: evaluate "prefab groups" for big projects; no folder migration | later |
+| 22 | Input mapping | Godot `InputMap` | `padButton`, keys, pointers per trigger | **Later** (touch/lab milestone E) | E |
+| 23 | Animation state | Phaser `AnimationState`; Godot `AnimationTree`; Flixel `FlxAnimationController` | `animate` behavior, frame sets by value | **Sufficient** for now | — |
+| 24 | Camera behaviours | Phaser cameras; Flixel `FlxCamera` deadzones; Nez camera | `camera` behavior, `shake`, `zoom`, `zoomPunch`, `focus` | **Sufficient** | — |
+| 25 | Tilemaps | Phaser tilemaps; Godot terrain; Flixel `FlxTilemap` | `tiles.ts` | **Sufficient** for now; terrain autotiling **Later** | later |
+| 26 | Arcade physics broadphase | Phaser `World` with RTree | Planck + own contact grid | **Sufficient** | — |
+| 27 | Fixed step | Phaser `fixedStep`; Box2D sub-stepping | `MAX_STEP = 1/120`, manual 1/60 stepping in the lab | **Sufficient** | — |
+| 28 | Particle emitters | Flixel `FlxEmitter` (rotating recycle); Effekseer | `particles.ts`, `burst`, `blast`, `shockwave`, `trail` | **Sufficient** to keep; quality work in D | D |
+| 29 | Trails, slashes, afterimages, rings | Effekseer `EffectNodeRibbon`, `EffectNodeTrack` | `trail`, `shockwave` | **Later** (increment D, path A/B below) | D |
+| 30 | Effekseer runtime in the page | Effekseer WebGL runtime | — | **Rejected for now**: second renderer next to Pixi, WASM size, agents cannot author `.efk` | D review |
+| 31 | Profiling | Defold profiler; Bevy diagnostics | lab `encounter.stepMs` | **Later**: per-system timings in the lab | F |
+
+## 2. Adopted in increment B (implemented and tested)
+
+### 2.1 Attack line of sight (`attack.wallTag`)
+
+- **Problem.** A ranged enemy with `attack` warned and fired through walls. `guard` already respected walls through
+  `Game.blocksView`, but `attack` did not use it.
+- **Upstream.** Godot `scene/2d/physics/ray_cast_2d.h` (a node that reports the first hit on a segment), Box2D
+  `include/box2d/box2d.h` `b2World_CastRayClosest`, Nez `Nez.Portable/Physics/SpatialHash.cs` `Linecast` (DDA through
+  the hash). All three engines gate "can I shoot that" on a ray query.
+- **Design.** No new query: `attack` gets an optional `wallTag`. It asks for a slot, and starts its warning, only when
+  no object of that group lies on the segment between the two centres. Checked only when within range (cheap).
+  `blocksView` now looks only at the group's members (`Game.tagged`) instead of every object.
+- **Agent use.** Catalogue field `wallTag` with an example in the block's docs; editor field "از پشت این گروه حمله
+  نکند" (advanced); sentence; AGENTS-GAMES "Enemies in numbers"; GUIDE-fa.
+- **Tests.** `scripts/encounter.smoke.mjs`: behind a wall with `wallTag` → no attack started in 5 s; same without
+  `wallTag` → attacks (old behaviour kept); wall destroyed after 2 s → attacks.
+- **Compatibility.** Opt-in. The five position-hash fixtures still match 44670fb.
+- **Limits.** The line is between centres; a wide enemy peeking around a corner is still blocked. Bullets themselves
+  still need their own wall rules.
+- **Hardening (2026-12-05, final review).** The first version only gated the start (the reviewer's finding). Now the
+  line is checked when asking for a slot, at prepare, at aim lock (attacker centre → target centre) and at the strike
+  (attacker centre → the locked aim point); `ifBlocked: "cancel"` (default) frees the slot and counts `cancelled`,
+  `"strike"` strikes anyway. The aim does not follow the target during the warning. As in Godot/Box2D a ray query is
+  a query at a moment, not a guarantee about what the strike's own projectile later hits.
+
+### 2.2 Crowd grid that copes with a boss among a swarm
+
+- **Problem (measured).** `CrowdGrid` sized every cell to the largest member's reach. Two 360 × 300 bosses in an
+  arena of chasers doubled the step time: 100 chasers 0.74 → 1.48 ms, 200 chasers 1.82 → 3.68 ms (mean of two runs
+  each, headless Chromium, relative).
+- **Upstream.** Nez `SpatialHash.Register` enters a collider in every cell its bounds cover, so cell size is
+  independent of the largest object. Phaser uses an R-tree (`src/structs/RTree.js`) for the same reason.
+- **Design (bounded).** Tried first: Nez's multi-cell registration with a median cell. It fixed the boss case but made
+  the common case slower (100: 0.74 → ~0.95 ms) because every member then sits in ~4 cells. Kept instead: members
+  whose reach is over 2.5× the median (in crowds of 8 or more) are kept in a short side list that everyone checks;
+  the rest use the original grid, so ordinary crowds behave and cost as before.
+- **Measured after.** 100 + 2 bosses: 0.87–0.93 ms; 200 + 2 bosses: 1.88–2.20 ms; no-boss cases within run-to-run
+  noise of before. Data: `docs/milestones/evidence/encounter-scenarios.json` (scenario `boss`), script
+  `scripts/benchmarks/encounter-scenarios.mjs --only boss`.
+- **Tests.** `encounter.smoke`: "a boss among the swarm: nothing ends up on top of it, or of each other" (60 chasers
+  + 2 bosses, 0 overlapping pairs).
+- **Correctness argument.** An ordinary member's neighbours are found exactly as before; an outsize member searches
+  the cells its whole box covers plus one ring, which contains every ordinary member's centre within reach; every
+  member checks the outsize list.
+
+### 2.3 Confirmed by the study (built before it)
+
+- Godot `NavigationAgent2D` advances to the next path point within `path_desired_distance` (20 px) and stops within
+  `target_desired_distance`; Bazisaz's `chaseAim(…, reached)` added in B for steered chasers is the same idea (it
+  fixed chasers stalling on a shared waypoint).
+- Godot's `avoidance_priority` and Detour's agent priority match B3's `priority`.
+- Phaser `Group.maxSize`/`isFull` and Defold `factory.max_count` ("buffer is full" warning) match B1's `maxAlive` with
+  a "full" refusal reported to the lab.
+- **Correction from the final review (2026-12-05).** Phaser's `Group.create` and Defold's factory count an object
+  the moment it is made. B's spawner did not: its spawns joined the scene only at the end of the behaviour step, so
+  two spawns in one frame could exceed `maxAlive` or overlap. Now pending spawns are reserved (`Game.spawnWorld`),
+  matching the upstream semantics (ideas only; nothing copied).
+- Per-system timings (backlog 6) partly exist already: `Game.profile` + `lap()` report per-system milliseconds to
+  the lab (`debug.profile`). Missing: a separate lap for path finding, which B2 needs first.
+
+## 3. Per-project findings (detail)
+
+Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·
+complexity · performance · compatibility · licence · placement · acceptance tests.
+
+### 3.1 Phaser (TypeScript/JS, closest ecosystem)
+
+- **Groups and pooling** · `src/gameobjects/group/Group.js` (`maxSize`, `isFull`, `createCallback`, `get`,
+  `getFirstDead`, `killAndHide`) · Bazisaz: spawn builds a fresh entity; `maxAlive` caps · gap: allocation per spawn is
+  unmeasured; no evidence yet · **Prototype**: a spawn-churn benchmark (e.g. 30 bullets/s for 60 s) measuring step time
+  and GC pauses, before any pool · benefit: smoother bullet-heavy games / none for agents (internal) · complexity:
+  medium-high (reset of timers, behaviours, attack slots, contacts, filters, values) · licence: idea only ·
+  placement: performance increment · acceptance: no stale state (test that a reused object has fresh values, no slot,
+  no contacts, no running tweens), ≥ 20 % fewer long frames in the churn benchmark, position hashes unchanged.
+- **Arcade physics broadphase** · `src/physics/arcade/World.js` (`useTree`, RTree, `OVERLAP_BIAS`, `fixedStep`) ·
+  Bazisaz: Planck for physics bodies, own contact grid for kinematic objects · **Sufficient**.
+- **Timeline** · `src/time/Timeline.js` · Bazisaz: `tween`, `wait`, `after`, rules · gap: sequencing a boss pattern or
+  a tutorial needs chains of rules · **Later** (C onboarding, D visuals): a declarative `sequence` of timed actions ·
+  acceptance: a 5-step pattern in one block, deterministic timing in the lab.
+- **Animation state** · `src/animations/AnimationState.js` · Bazisaz: `animate`, frame sets by value (`frameBy`) ·
+  **Sufficient**.
+- **Cameras, tilemaps, input, loader** · `src/cameras/2d`, `src/tilemaps/components` · Bazisaz has camera, zoom,
+  shake, focus, tiles, pointer/keys · **Sufficient**; no Phaser runtime (would duplicate Pixi + our runtime).
+
+### 3.2 Godot
+
+- **Navigation agent** · `scene/2d/navigation/navigation_agent_2d.h`, `modules/navigation_2d/nav_agent_2d.cpp`,
+  `tests/scene/test_navigation_agent_2d.cpp` · fields `path_desired_distance`, `target_desired_distance`,
+  `avoidance_priority`, `neighbor_distance`, `max_neighbors`, `time_horizon_agents/obstacles`, `avoidance_layers` ·
+  Bazisaz: chase with `avoidTag` path finding, `space`, `stopAt`, `reached` · see §2.3 · `max_neighbors`:
+  **Prototype** · `avoidance_layers`: **Sufficient** (tags).
+- **RVO2 avoidance** · `thirdparty/rvo2/rvo2_2d/*` (Apache-2.0) · **Rejected for now** (see §1 #6). Revisit only if a
+  game needs fast crossing crowds (e.g. two armies) and the lab shows collisions or jams.
+- **Navmesh per agent radius** · Godot bakes navigation per agent radius, so big agents only see gaps they fit ·
+  Bazisaz gap documented in the B report (§8) · **Later**: clearance per grid cell (distance to the nearest wall),
+  path query with the chaser's half-size · acceptance: a 210 px enemy finds a 260 px gap; a 140 px gap is refused with
+  a lab reason; old games' hashes unchanged.
+- **RayCast2D / ShapeCast2D** · `scene/2d/physics/ray_cast_2d.h`, `shape_cast_2d.h` · ray: adopted (§2.1) · shape cast:
+  **Later** (lunge/dash stops at walls) · acceptance: a lunge never ends inside a wall.
+- **Collision layers/masks** · `scene/2d/physics/collision_object_2d.h` · **Sufficient**: tag roles are clearer to an
+  agent than bit masks.
+- **AnimationNodeStateMachine** · `scene/animation/animation_node_state_machine.h` · see §1 #17.
+- **InputMap** · `core/input/input_map.h` · **Later** (E): named actions ("jump", "fire") bound to keys, pad and touch.
+- **Signals, Node lifecycle, scene instancing** · `core/object/object.h`, `scene/main/node.h` · messages and
+  `attackPhase` cover events; sub-scene instancing: **Later** evaluation, keeping the single-file game package and
+  the restricted MCP model.
+
+### 3.3 Nez
+
+- **SpatialHash** · `Nez.Portable/Physics/SpatialHash.cs` (`Register`, `AabbBroadphase`, `Linecast`,
+  `OverlapRectangle`) · adopted as §2.2 (bounded) and §2.1 (ray gate).
+- **Pool<T>** · `Nez.Portable/Utils/Collections/Pool.cs` (`WarmCache`, `Obtain`, `Free`, `IPoolable.Reset`) · same as
+  Phaser pooling: **Prototype**. Lesson kept: every pooled type needs an explicit `Reset`.
+- **AI** · `Nez.Portable/AI/FSM/StateMachine.cs`, `AI/BehaviorTree/*` (Selector, Sequence, Parallel, decorators,
+  abort types), `AI/UtilityAI/*` (Reasoners, Considerations, Actions), `AI/GOAP/*` (ActionPlanner, A*) · Bazisaz:
+  rules + built-in FSM behaviours (`guard`, `attack`, `patrol`, `chase`) · the question "how do agents make smart
+  enemies without hundreds of rules" is answered first by **more built-in, declarative enemy behaviours** (B's
+  `attack` replaced what would have been ~10 rules), then by a **utility-style choice among a few attacks** (e.g.
+  "use the lunge when near, the shot when far, the ring when surrounded"), declared as data with weights · placement:
+  AI increment after D; **Rejected**: general behavior trees/GOAP (an agent would have to author a program as JSON;
+  hard to validate, hard to playtest).
+- **A* grid** · `AI/Pathfinding/AStar/AStarPathfinder.cs`, `AstarGridGraph.cs` · Bazisaz has grid path finding ·
+  **Sufficient** apart from clearance (Godot item).
+
+### 3.4 Defold (ideas only: licence §4a)
+
+- **Instance limits** · `engine/gameobject/src/gameobject/gameobject.h` (`NewCollection(..., max_instances)`),
+  `engine/gamesys/src/gamesys/components/comp_factory.cpp` (`factory.max_count`, warning "Gameobject buffer is full",
+  `RESULT_OUT_OF_RESOURCES`) · Bazisaz: per-spawner `maxAlive`; no global ceiling, so a mistaken rule (spawn every
+  frame) grows without bound · **Later** (safety): a scene-wide ceiling (e.g. 2 000 objects) that refuses spawns with
+  reason "limit" in the lab and an editor warning; acceptance: a runaway spawn rule stops at the ceiling, no crash,
+  reason reported; no existing game reaches it (check all demos).
+- **Deferred deletion, update order, message passing** · `gameobject.h` (`PostUpdate`) · Bazisaz already removes
+  objects at a known point (`entities.filter(alive)`) and delays death triggers by a frame · **Sufficient**.
+- **Mobile discipline** · allocation-free hot paths; bounded queues · used as a review checklist for B (grid reused
+  within a step; tries bounded at 50; slots in fixed maps).
+
+### 3.5 Box2D (vs Planck)
+
+- Planck (dependency, MIT) follows Box2D v2.3: has `rayCast`, `queryAABB`, `bullet`, filter category/mask/group,
+  sensors, fixed step. Box2D v3 (`include/box2d/box2d.h`) adds `b2World_CastShape`, `b2World_CastMover` (a capsule
+  mover for character controllers), `b2World_OverlapShape`, sensor events, sub-stepping solver.
+- Bazisaz's non-physics objects (most enemies, kinematic movers) do not live in Planck, so ray and shape queries are
+  better as engine-level geometry over tagged boxes (as `blocksView`) than as Planck calls · **Adopted** ray gate
+  (§2.1); **Later** swept box (`castBox(from, delta, tag)`) for lunges, dashes, fast bullets and swept glide (E).
+- **Not replacing Planck**: no measured defect in B. A Box2D-v3 WASM build would add size for features we can do in a
+  few hundred lines of TypeScript over boxes.
+
+### 3.6 Effekseer (increment D)
+
+- Runtime (`Dev/Cpp/Effekseer/Effekseer/Effekseer.Manager.h`, `Effekseer.EffectNodeRibbon.h`,
+  `Effekseer.EffectNodeTrack.h`) shows the vocabulary of professional effects: emitters with curves over life, ribbons
+  and tracks (trails, slashes), rings, sprite sequences, timing per node.
+- Paths: **A. Offline** — author effects in the Effekseer tool and export sprite sheets; licence: our own output is
+  ours, but bundled sample effects need per-asset checks (no licence file found under `ResourceData/` at this
+  revision, so **do not use samples**). **B. Native primitives** — slash arc, afterimage, impact ring, energy streak,
+  colour/scale curves over life, as Bazisaz effect blocks with intent search (fits the agent model best). **C. Runtime
+  integration** — Effekseer for WebGL is a second renderer with WASM; agents cannot author its binary effect files.
+- **Decision**: D starts with B (native primitives with curves), uses A only for hand-made textures if needed;
+  C **Rejected for now**. Acceptance (D): each primitive has an `@example`, intent-search entry, ≤ 0.3 ms per 100 live
+  particles headless, and an owner rating in a comparison build.
+
+### 3.7 Bevy
+
+- `crates/bevy_ecs/src/archetype.rs`, `query/mod.rs`, `change_detection/mod.rs`, `schedule/mod.rs`,
+  `message/mod.rs` · the lesson for Bazisaz is targeted: index by what systems ask for (done: `tagged`), skip work for
+  what did not change, and measure per system.
+- **Rejected**: an ECS rewrite (would change the public schema and every block). **Later**: per-system step timings in
+  the lab (which behaviours cost what), then change-detection only where a profile shows waste.
+
+### 3.8 HaxeFlixel
+
+- `flixel/group/FlxGroup.hx` `recycle()` (rotating recycling when `maxSize > 0`, as `FlxEmitter` uses; grow-style
+  when 0) and `revive()`; `flixel/util/FlxPool.hx`; `flixel/effects/particles/FlxEmitter.hx`; `flixel/path/FlxPath.hx`;
+  `flixel/system/FlxQuadTree.hx`; `flixel/FlxCamera.hx` (deadzones, follow styles); `flixel/tile/FlxTilemap.hx`.
+- Lessons: rotating recycling is right for short-lived things (particles, bullets) and wrong for enemies (state).
+  **Prototype** pooling for prefabs that have only `lifetime`/movement behaviours (bullets), not for objects with
+  `attack`, `guard`, values or timers. Camera deadzone styles: **Sufficient** (our camera has smoothing and lock).
+
+## 4. Agent-first translation (rules for anything adopted later)
+
+Every adopted capability ships with: a JSON field or block with `@example`; `block.check` validation for impossible
+values; editor field in Persian; catalogue entry (`npm run catalogue`); a recipe or a section in AGENTS-GAMES;
+lab observability (a number the agent can read); an editor warning for the likely mistake; a smoke test; GUIDE-fa.
+Increment B's `attack.wallTag` and spawn rules follow this; the crowd grid is internal and needs only tests and data.

@@ -1,0 +1,15 @@
+B2 baseline, engine e9e0c24 (B hardening), scripts/benchmarks/b2-gap-probe.mjs, 2026-12-05.
+Chaser centre y after 900 frames; wall y 640..700; > 760 = passed; 535 = pressed against the wall above;
+735 = stuck in the gap; 604 (72 px chaser) = pressed against the wall above.
+gap 260 size 210: passed 1/7 535,535,535,535,1236,735,735
+gap 140 size 210: passed 0/7 535,535,535,535,535,535,535
+gap 400 size 210: passed 6/7 1236,1236,1236,1236,1236,735,1236
+gap 120 size  72: passed 5/7 1235,604,1235,1235,1235,1235,604
+Reading: today's path grid (cell = the chaser's size, aligned to the world origin, any touched cell closed) finds a
+gap only when the gap happens to contain a whole grid column. Whether a 260 px gap passes a 210 px chaser depends on
+where the gap is, not on its width. The 140 px refusal is right but silent (no reason in the lab).
+2000x1400 cell 210: 70 cells, 0.015 ms/query
+2000x1400 cell 40: 1750 cells, 0.060 ms/query
+2000x1400 cell 20: 7000 cells, 0.258 ms/query
+4000x4000 cell 20: 40000 cells, 1.792 ms/query
+4000x4000 cell 40: 10000 cells, 0.314 ms/query

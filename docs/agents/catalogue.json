@@ -2,9 +2,9 @@
  "about": "Every block a Bazisaz game is made of, made from the engine code by `npm run catalogue`. Do not edit by hand.",
  "formatVersion": 3,
  "counts": {
-  "triggers": 32,
+  "triggers": 33,
   "actions": 84,
-  "behaviors": 34,
+  "behaviors": 35,
   "visuals": 9,
   "amounts": 7
  },
@@ -188,6 +188,12 @@
      "name": "name",
      "type": "string",
      "required": true
+    },
+    {
+     "name": "attackSlots",
+     "type": "Record<string, number>",
+     "required": false,
+     "about": "How many enemies with the `attack` behavior may attack one target at once, by their `slot` (e.g. {\"melee\": 2, \"ranged\": 1}), and `total` for all kinds together. A kind not listed is not limited. Absent: no limit."
     },
     {
      "name": "width",
@@ -854,8 +860,8 @@
   },
   {
    "name": "Place",
-   "about": "Where something is created: on an object, or where the screen was last touched. `offscreen`: a random spot just outside what the camera sees, all around it (gap 10 of Night Survivors).",
-   "type": "Target | 'tap' | 'offscreen'",
+   "about": "Where a spawn puts a new object: on objects (a Target), where the screen was last touched, just outside the view, or (milestone 2, B1) a random place inside what the camera sees now (\"inView\") or anywhere in the scene (\"inScene\"), `margin` px in from the edges.",
+   "type": "Target | 'tap' | 'offscreen' | 'inView' | 'inScene'",
    "forms": [
     {
      "type": "Target"
@@ -865,6 +871,12 @@
     },
     {
      "type": "'offscreen'"
+    },
+    {
+     "type": "'inView'"
+    },
+    {
+     "type": "'inScene'"
     }
    ]
   },
@@ -1265,7 +1277,8 @@
     }
    },
    "related": [
-    "behavior interactable"
+    "behavior interactable",
+    "trigger attackPhase"
    ]
   },
   {
@@ -2044,6 +2057,50 @@
    },
    "related": [
     "action tween"
+   ]
+  },
+  {
+   "type": "attackPhase",
+   "title": "مرحله‌ی حمله‌ی یک دشمن",
+   "purpose": "Fires when an object of `target` with the `attack` behavior enters `phase`: \"wait\" (no slot free yet), \"engage\" (got a slot), \"prepare\", \"telegraph\" (its warning starts), \"active\" (it strikes), \"recover\", \"cooldown\" or \"approach\".",
+   "about": "Fires when an object of `target` with the `attack` behavior enters `phase`: \"wait\" (no slot free yet), \"engage\" (got a slot), \"prepare\", \"telegraph\" (its warning starts), \"active\" (it strikes), \"recover\", \"cooldown\" or \"approach\". That object is \"first\".",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "target",
+     "type": "Ref",
+     "required": true,
+     "names": "one object or a group: {\"by\":\"id\",\"id\":…} or {\"by\":\"tag\",\"tag\":…}",
+     "label": "کدام شیء یا گروه"
+    },
+    {
+     "name": "phase",
+     "type": "'wait' | 'engage' | 'prepare' | 'telegraph' | 'active' | 'recover' | 'cooldown' | 'approach'",
+     "required": true,
+     "values": [
+      "wait",
+      "engage",
+      "prepare",
+      "telegraph",
+      "active",
+      "recover",
+      "cooldown",
+      "approach"
+     ],
+     "label": "کدام مرحله"
+    }
+   ],
+   "example": {
+    "type": "attackPhase",
+    "target": {
+     "by": "tag",
+     "tag": "gunner"
+    },
+    "phase": "active"
+   },
+   "related": [
+    "behavior attack",
+    "trigger interact"
    ]
   }
  ],
@@ -4591,7 +4648,8 @@
   {
    "type": "show",
    "title": "نشان دادن شیء",
-   "purpose": "Shows objects that were hidden; they touch things again.",
+   "purpose": "With \"inView\" or \"inScene\": how far in from the edges (px).",
+   "about": "With \"inView\" or \"inScene\": how far in from the edges (px). At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Never overlapping any object of this group (walls, water), even with ifNoRoom \"anyway\". Places tried before giving up (1–50, default 12). When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.",
    "group": "اشیا",
    "fields": [
     {
@@ -5139,6 +5197,102 @@
      "required": false,
      "whenAbsent": 0,
      "label": "حداکثر چند تا از آن با هم",
+     "advanced": true
+    },
+    {
+     "name": "margin",
+     "type": "number",
+     "required": false,
+     "whenAbsent": 0,
+     "label": "فاصله از لبه‌ها",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "maxAlive",
+     "type": "number",
+     "required": false,
+     "label": "حداکثر چند تا زنده با هم",
+     "advanced": true
+    },
+    {
+     "name": "countTags",
+     "type": "string[]",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "awayFrom",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "label": "دور از گروه",
+     "advanced": true
+    },
+    {
+     "name": "minDistance",
+     "type": "number",
+     "required": false,
+     "label": "دست‌کم چند پیکسل دور از آن گروه",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "apart",
+     "type": "number",
+     "required": false,
+     "label": "فاصله از هم‌گروه‌هایش",
+     "advanced": true
+    },
+    {
+     "name": "maxNearby",
+     "type": "number",
+     "required": false,
+     "label": "حداکثر چند هم‌گروه در اطراف",
+     "advanced": true
+    },
+    {
+     "name": "nearbyRadius",
+     "type": "number",
+     "required": false,
+     "whenAbsent": 300,
+     "label": "اطراف یعنی تا چند پیکسل",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "clearOf",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "label": "روی این گروه ساخته نشود",
+     "advanced": true
+    },
+    {
+     "name": "tries",
+     "type": "number",
+     "required": false,
+     "whenAbsent": 12,
+     "label": "چند جا را امتحان کند",
+     "advanced": true
+    },
+    {
+     "name": "ifNoRoom",
+     "type": "'skip' | 'anyway'",
+     "required": false,
+     "values": [
+      "skip",
+      "anyway"
+     ],
+     "whenAbsent": "skip",
+     "label": "اگر جایی پیدا نشد",
+     "advanced": true
+    },
+    {
+     "name": "scatter",
+     "type": "number",
+     "required": false,
+     "label": "پخش کردن",
      "advanced": true
     }
    ],
@@ -6470,7 +6624,8 @@
     "by": "player"
    },
    "related": [
-    "trigger interact"
+    "trigger interact",
+    "behavior attack"
    ]
   },
   {
@@ -6724,15 +6879,44 @@
      "name": "spread",
      "type": "number",
      "required": false,
-     "about": "Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no.",
+     "about": "Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. Measured centre to centre, so objects wider than `spread` still overlap: for a crowd of enemies use `space`.",
      "range": {
       "min": 0,
       "max": 200,
       "step": 5
      },
      "whenAbsent": 0,
-     "label": "از هم‌گروه‌هایش فاصله بگیرد",
+     "label": "از هم‌گروه‌هایش فاصله بگیرد (روش قدیمی)",
      "advanced": true
+    },
+    {
+     "name": "space",
+     "type": "number",
+     "required": false,
+     "about": "Room kept from every other chaser with `space`, edge to edge, in px (milestone 2, B2): size-aware, so big and small enemies never end up on top of each other, and smooth (no shaking). 0 or absent: no.",
+     "range": {
+      "min": 0,
+      "max": 200,
+      "step": 2
+     },
+     "whenAbsent": 0,
+     "label": "فاصله از بقیه‌ی دشمن‌ها (لبه تا لبه)",
+     "advanced": true
+    },
+    {
+     "name": "stopAt",
+     "type": "number",
+     "required": false,
+     "about": "Stops this far from its target, edge to edge, in px (and backs off a little if closer): a shooter keeping its distance. 0 or absent: goes all the way.",
+     "range": {
+      "min": 0,
+      "max": 1000,
+      "step": 10
+     },
+     "whenAbsent": 0,
+     "label": "در این فاصله از هدف بایستد",
+     "advanced": true,
+     "onlySometimes": true
     },
     {
      "name": "targetTag",
@@ -6831,6 +7015,189 @@
     "behavior route",
     "behavior guard",
     "behavior launch"
+   ]
+  },
+  {
+   "type": "attack",
+   "title": "حمله با نوبت و هشدار",
+   "purpose": "Attacks the nearest object of `targetTag` in turns, with a warning first.",
+   "about": "Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` \"cancel\", default) or strikes anyway (\"strike\"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag does not stop projectiles or a lunge: give those their own wall rules or a solid body. A telegraph under 0.25 s is hard for a person to react to.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "targetTag",
+     "type": "string",
+     "required": true,
+     "names": "the name of a group (tag)",
+     "label": "به کدام گروه حمله کند"
+    },
+    {
+     "name": "reach",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0,
+      "max": 800,
+      "step": 5
+     },
+     "label": "از چه فاصله‌ای حمله را شروع کند"
+    },
+    {
+     "name": "slot",
+     "type": "string",
+     "required": false,
+     "names": "a line of text; {name} shows a value",
+     "whenAbsent": "attack",
+     "label": "نوع نوبت"
+    },
+    {
+     "name": "prepare",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+     },
+     "whenAbsent": 0,
+     "label": "آماده شدن (پیش از هشدار)",
+     "advanced": true
+    },
+    {
+     "name": "telegraph",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+     },
+     "label": "هشدار پیش از حمله"
+    },
+    {
+     "name": "active",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0.05,
+      "max": 3,
+      "step": 0.05
+     },
+     "label": "خود حمله"
+    },
+    {
+     "name": "recover",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 3,
+      "step": 0.05
+     },
+     "whenAbsent": 0,
+     "label": "بازگشت (بعد از حمله، بی‌دفاع)",
+     "advanced": true
+    },
+    {
+     "name": "cooldown",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0,
+      "max": 10,
+      "step": 0.1
+     },
+     "label": "استراحت بعد از حمله"
+    },
+    {
+     "name": "lunge",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 1500,
+      "step": 10
+     },
+     "whenAbsent": 0,
+     "label": "یورش به سمت هدف",
+     "advanced": true
+    },
+    {
+     "name": "waitAt",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0,
+      "max": 1000,
+      "step": 10
+     },
+     "whenAbsent": 0,
+     "label": "فاصله‌ی انتظار نوبت",
+     "advanced": true
+    },
+    {
+     "name": "warnColor",
+     "type": "string",
+     "required": false,
+     "names": "a colour, \"#rrggbb\"",
+     "whenAbsent": "#ff3b30",
+     "label": "رنگ چشمک هشدار",
+     "advanced": true
+    },
+    {
+     "name": "priority",
+     "type": "number",
+     "required": false,
+     "whenAbsent": 0,
+     "label": "اولویت نوبت",
+     "advanced": true
+    },
+    {
+     "name": "wallTag",
+     "type": "string",
+     "required": false,
+     "names": "the name of a group (tag)",
+     "whenAbsent": "",
+     "label": "از پشت این گروه حمله نکند",
+     "advanced": true
+    },
+    {
+     "name": "ifBlocked",
+     "type": "'cancel' | 'strike'",
+     "required": false,
+     "values": [
+      "cancel",
+      "strike"
+     ],
+     "whenAbsent": "cancel",
+     "label": "اگر لحظه‌ی زدن دیوار جلویش بود",
+     "advanced": true
+    },
+    {
+     "name": "onlyIn",
+     "type": "number[]",
+     "required": false,
+     "about": "Works only while the object's own value `state` is one of these numbers; absent: always.",
+     "notInEditor": true
+    }
+   ],
+   "example": {
+    "type": "attack",
+    "targetTag": "player",
+    "reach": 40,
+    "slot": "melee",
+    "prepare": 0.15,
+    "telegraph": 0.6,
+    "active": 0.25,
+    "recover": 0.4,
+    "cooldown": 1.2,
+    "lunge": 320,
+    "waitAt": 180,
+    "warnColor": "#ff3b30"
+   },
+   "related": [
+    "trigger attackPhase",
+    "behavior interactable"
    ]
   },
   {
@@ -8035,7 +8402,7 @@
    "type": "spawner",
    "title": "ساخت خودکار",
    "purpose": "Creates prefabs at random intervals.",
-   "about": "Creates prefabs at random intervals. A new object's left edge is at the spawner's x and its bottom edge at the spawner's y, each shifted by a random amount up to `spreadX` and `spreadY`.",
+   "about": "Creates prefabs at random intervals. A new object's left edge is at the spawner's x and its bottom edge at the spawner's y, each shifted by a random amount up to `spreadX` and `spreadY`. A spawner may also follow the spawning rules (milestone 2, B1, see SpawnRules): where its objects may appear and how many at once.",
    "group": "ساختن و از بین رفتن",
    "fields": [
     {
@@ -8106,6 +8473,101 @@
      },
      "whenAbsent": 0,
      "label": "به‌جای زمان، با حرکت دوربین بساز",
+     "advanced": true
+    },
+    {
+     "name": "maxAlive",
+     "type": "number",
+     "required": false,
+     "about": "At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1).",
+     "label": "حداکثر چند تا زنده با هم",
+     "advanced": true
+    },
+    {
+     "name": "countTags",
+     "type": "string[]",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "awayFrom",
+     "type": "string",
+     "required": false,
+     "about": "At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player).",
+     "names": "the name of a group (tag)",
+     "label": "دور از گروه",
+     "advanced": true
+    },
+    {
+     "name": "minDistance",
+     "type": "number",
+     "required": false,
+     "label": "دست‌کم چند پیکسل دور از آن گروه",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "apart",
+     "type": "number",
+     "required": false,
+     "about": "At least this far (edge to edge, px) from every object sharing a group with the prefab.",
+     "label": "فاصله از هم‌گروه‌هایش",
+     "advanced": true
+    },
+    {
+     "name": "maxNearby",
+     "type": "number",
+     "required": false,
+     "about": "At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle.",
+     "label": "حداکثر چند هم‌گروه در اطراف",
+     "advanced": true
+    },
+    {
+     "name": "nearbyRadius",
+     "type": "number",
+     "required": false,
+     "whenAbsent": 300,
+     "label": "اطراف یعنی تا چند پیکسل",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "clearOf",
+     "type": "string",
+     "required": false,
+     "about": "Never overlapping any object of this group (walls, water), even with ifNoRoom \"anyway\".",
+     "names": "the name of a group (tag)",
+     "label": "روی این گروه ساخته نشود",
+     "advanced": true
+    },
+    {
+     "name": "tries",
+     "type": "number",
+     "required": false,
+     "about": "Places tried before giving up (1–50, default 12).",
+     "whenAbsent": 12,
+     "label": "چند جا را امتحان کند",
+     "advanced": true
+    },
+    {
+     "name": "ifNoRoom",
+     "type": "'skip' | 'anyway'",
+     "required": false,
+     "about": "When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf).",
+     "values": [
+      "skip",
+      "anyway"
+     ],
+     "whenAbsent": "skip",
+     "label": "اگر جایی پیدا نشد",
+     "advanced": true
+    },
+    {
+     "name": "scatter",
+     "type": "number",
+     "required": false,
+     "about": "Each try moves the place up to this many px from where it would be.",
+     "label": "پخش کردن",
      "advanced": true
     },
     {

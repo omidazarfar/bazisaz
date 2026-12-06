@@ -1,0 +1,11 @@
+FAIL (regression) spawners in the same frame never make more than maxAlive between them — 6
+FAIL (regression) spawners in the same frame keep `apart` from each other's new objects (mixed sizes) — {"made":5,"tooClose":[6]}
+FAIL (regression) spawners in the same frame respect maxNearby together — 6
+FAIL (regression) each group is capped by its own count, in the same frame — {"red":4,"blue":4}
+FAIL "anyway" still never makes more than maxAlive (a hard cap), even with an impossible apart — 6
+FAIL (regression) "anyway" never places inside a clearOf wall; the refusal says "blocked" — {"made":3,"refused":{}}
+PASS a refused spawn holds no place: the others fill all of maxAlive in the same frame
+FAIL destroying and spawning around the same frames never exceeds maxAlive, and places are refilled — {"most":3,"refilled":0}
+FAIL scene restarts: the cap holds afterwards, nothing stale, no errors — {"most":5,"errors":[]}
+PASS spawners without rules make one each, as before (6 in the same frame)
+encounter lifecycle smoke: 2 checks passed, 8 FAILED

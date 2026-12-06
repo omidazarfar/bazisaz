@@ -123,6 +123,16 @@ profile counters help diagnose failure. Runtime instance IDs distinguish copies 
 session and run (a fresh restart can reuse IDs). Filters name **definition** ids. Players come first by default.
 Profiles measure runtime CPU work in this browser, not device input latency or a general performance guarantee.
 
+Encounters (milestone 2, B): `encounter` measures the stretch since the previous observation (the lab turns it on
+for every session; a game played by a person never pays for it): `crowd` (members chasing something, now/max and by
+group), `overlapping` (pairs whose boxes overlap by more than a quarter of the smaller one: now/max/mean per step),
+`worstOverlap` (0–1), `pressing` (members within 24 px of what they chase), `spawns` (`made`, `tries`, `refused` by
+reason: full, near, apart, crowded, blocked, noArea), `attacks` (`phases` now, `slots` used/limit, `mostAtOnce`
+striking, `started`, `waited` seconds, `longestWait`, `shortestWarning`), `moving` (mean px/s of the crowd: a settled
+crowd that shakes shows here) and `stepMs` (mean/worst). Each entity with the attack behavior also has `attack`:
+`phase`, `slot` (held or null) and `turns` (slots granted so far). Headless step times compare settings; they are
+not a phone's frame time.
+
 Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;
 16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
 text (dialogue at most 320 characters, with original length). Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.

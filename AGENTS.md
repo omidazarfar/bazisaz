@@ -4,6 +4,10 @@ This project is worked on by two agents in turn, Claude Code and Codex.
 
 0. **Asked to make a game (not to change the engine)?** Read `AGENTS-GAMES.md`: a game is one JSON
    file, and `scripts/game.mjs` makes, checks, plays and photographs it.
+   **Designing an engine system** (path finding, crowds, spatial queries, pooling, AI, effects, timelines, input,
+   profiling)? First read `docs/research/upstream-adoption.md` (what eight mature engines do, licences, decisions)
+   and `docs/roadmap/capability-adoption.md` (the ordered backlog). Defold code must never be copied (its licence
+   forbids derivative game engines); other upstream code only with its notice and an entry there.
 1. **First, read `HANDOFF.md` in full.** It has where the work stands, how
    to talk to the owner, how to build, test and *see* your work, and the
    session log.

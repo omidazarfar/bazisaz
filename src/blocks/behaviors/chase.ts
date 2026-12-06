@@ -1,4 +1,6 @@
+import { steerInCrowd } from '../../runtime/encounter';
 import { fa, slider } from '../fields';
+import { attackHold } from './attack';
 import { group } from '../say';
 import { behaviorBlock } from '../types';
 
@@ -19,7 +21,9 @@ export const chase = behaviorBlock({
       { ...slider('range', 'فقط از این فاصله نزدیک‌تر', 0, 2000, 10, 'صفر یعنی از هر جای دنیا دنبالش می‌کند. با ۳۰۰، فقط وقتی بازیکن نزدیک‌تر از ۳۰۰ پیکسل بیاید متوجهش می‌شود.'), fallback: 0, advanced: true },
       { key: 'away', label: 'به‌جای دنبال کردن، فرار کند', hint: 'مثل موشی که از گربه دور می‌شود.', kind: 'bool', fallback: false, advanced: true },
       { key: 'avoidTag', label: 'دیوارهای این گروه را دور بزند', hint: 'دشمن به‌جای اینکه مستقیم به دیوار بخورد، راهش را در هزارتو پیدا می‌کند. خالی یعنی مستقیم برود.', kind: 'tag', fallback: '', advanced: true, showIf: (v) => !v.away },
-      { ...slider('spread', 'از هم‌گروه‌هایش فاصله بگیرد', 0, 200, 5, 'برای دسته‌ای از دشمن‌ها که دنبال بازیکن می‌کنند: به‌جای اینکه روی هم جمع شوند، تا این فاصله از هم دور می‌مانند. صفر یعنی نه.', 'پیکسل'), fallback: 0, advanced: true },
+      { ...slider('space', 'فاصله از بقیه‌ی دشمن‌ها (لبه تا لبه)', 0, 200, 2, 'برای دسته‌ای از دشمن‌ها: هر کدام این‌قدر از لبه‌ی بقیه دور می‌ماند، بزرگ یا کوچک، و هیچ‌وقت روی هم نمی‌افتند. حرکتشان نرم است و نمی‌لرزند. حدود ۱۶ خوب است. صفر یعنی نه.', 'پیکسل'), fallback: 0, advanced: true },
+      { ...slider('stopAt', 'در این فاصله از هدف بایستد', 0, 1000, 10, 'لبه تا لبه. برای دشمنی که از دور تیر می‌زند: نزدیک‌تر نمی‌آید و اگر بازیکن نزدیکش شود کمی عقب می‌رود. صفر یعنی تا خود هدف می‌رود.', 'پیکسل'), fallback: 0, advanced: true, showIf: (v) => !v.away },
+      { ...slider('spread', 'از هم‌گروه‌هایش فاصله بگیرد (روش قدیمی)', 0, 200, 5, 'وسط تا وسط حساب می‌شود، پس دشمن‌های بزرگ‌تر از این عدد باز هم روی هم می‌افتند. به‌جایش «فاصله از بقیه‌ی دشمن‌ها» را بگذار.', 'پیکسل'), fallback: 0, advanced: true },
       { key: 'sight', label: 'فقط وقتی ببیند', hint: 'اگر دیواری بین آن‌ها باشد، بازیکن را نمی‌بیند و دنبالش نمی‌کند؛ تا جایی که آخرین بار دیدش می‌رود، کمی آنجا می‌گردد و بعد بی‌خیال می‌شود. برای بازی‌های مخفی‌کاری. دیوار همان گروه بالا است، یا گروهی که از آن رد نمی‌شود.', kind: 'bool', fallback: false, advanced: true, showIf: (v) => !v.away },
     ],
   },
@@ -29,7 +33,17 @@ export const chase = behaviorBlock({
   },
   step: (game, e, b, frame) => {
     const { dt } = frame;
-    const aim = game.chaseAim(e, b, dt);
+    const hold = attackHold(e);
+    const steered = !b.away && ((b.space ?? 0) > 0 || (b.stopAt ?? 0) > 0 || Boolean(hold));
+    const aim = game.chaseAim(e, b, dt, steered ? Math.min(e.width, e.height) / 2 + (b.space ?? 0) : 0);
+    // A crowd that keeps its room, a shooter that keeps its distance, or an attack holding it (milestone 2, B):
+    // steered smoothly. Without any of them, the old way below, unchanged.
+    if (steered) {
+      const target = e.chasing ?? null;
+      const point = aim && b.axis !== 'y' && b.axis !== 'x' ? aim : aim && { x: b.axis === 'y' ? e.x + e.width / 2 : aim.x, y: b.axis === 'x' ? e.y + e.height / 2 : aim.y };
+      steerInCrowd(e, b, point, target, hold, (visit) => game.forSpaceNear(e, visit), (o) => game.roomOf(o), dt);
+      return;
+    }
     const dx = aim && b.axis !== 'y' ? aim.x - (e.x + e.width / 2) : 0;
     const dy = aim && b.axis !== 'x' ? aim.y - (e.y + e.height / 2) : 0;
     const distance = Math.hypot(dx, dy);

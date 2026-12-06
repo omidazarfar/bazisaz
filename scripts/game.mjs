@@ -19,6 +19,7 @@
 //   node scripts/game.mjs sounds [--search "kill"]              built-in effects and music, and Kenney's recordings, by intent
 //   node scripts/game.mjs sound <file.json> <kenney:id|arcade:id> stores a recording (Kenney's or the curated library's)
 //   node scripts/game.mjs audio-profile <file.json> <profile> [--music] [--set hit=arcade:neon-hit,...]
+//   node scripts/game.mjs encounter <file.json> <gentle|fair|intense> --enemy <group> --player <group> [--scene id]
 //                                                               puts an audio profile on the game (mix + moment sounds)
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
@@ -256,6 +257,21 @@ async function cmdAudioProfile() {
   console.log(`Music${flags.music ? ' (stored)' : ''}: ${Object.entries(made.music).map(([k, v]) => `${k}=${v}`).join(', ')}`);
 }
 
+async function cmdEncounter() {
+  const [file, id] = args;
+  if (!file || !id || !flags.enemy || !flags.player) {
+    const profiles = await agentCall('encounterProfiles');
+    console.log('Encounter profiles (spacing, spawning rules, attack turns, warning times):');
+    for (const p of profiles) console.log(`  ${p.id}: ${p.about}`);
+    usage();
+  }
+  const made = await agentCall('encounterProfile', load(file), id, flags.enemy, flags.player, flags.scene);
+  if (made.error) fail(made.error);
+  save(file, made.project);
+  console.log(`Encounter profile "${id}" put on the group "${flags.enemy}" of ${file}:`);
+  for (const line of made.changes) console.log(`  ${line}`);
+}
+
 async function cmdPart() {
   const [file, which, id] = args;
   if (!file || !which || !id) usage();
@@ -298,7 +314,7 @@ async function cmdPlaytest() {
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
   await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, part: cmdPart, controller: cmdController };
+const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

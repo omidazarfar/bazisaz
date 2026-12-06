@@ -1014,7 +1014,22 @@ look:
     - profiles retro-arcade / neon-arcade / minimal-electronic, `meta.audio.sounds`, `set_audio_style`;
     - audition page and `blinkstrike-audio-designed` in bazisaz-playtests (audio only changed, proven by script).
   - **Nothing has been listened to by a person.** No agent can hear; only signal measurements.
-  - Increments B–F are not started.
+  - A/A2 merged (engine PR #4, playtests PR #4); owner rated audio 3/10 (target 5), A3 deferred by the owner.
+  - **Increment B (encounters) is done and waiting at the owner's review checkpoint** (not merged): spawning rules on
+    `spawn`/`spawner` (+ places `inView`/`inScene`), chase `space`/`stopAt`, behavior `attack` + scene
+    `attackSlots` + trigger `attackPhase`, lab `encounter`, editor fields/warnings, `set_encounter` profiles,
+    recipe `enemy-crowd`, `scripts/encounter.smoke.mjs` (in `npm test` and CI). Report:
+    `docs/milestones/encounters-b-report.md`. Comparison builds `blinkstrike-encounters-{baseline,minimal,
+    redesigned}` in bazisaz-playtests. Old games move identically (position hashes vs 44670fb). Also in B, from
+    the upstream study: `attack.wallTag` (line of sight) and a crowd grid that copes with bosses
+    (`docs/research/upstream-adoption.md`, backlog `docs/roadmap/capability-adoption.md`).
+  - **B final review and hardening (2026-12-05) is done, NOT merged** (engine PR #5): same-frame spawn reservation
+    (`Game.spawnWorld`; hard limits `maxAlive`/`clearOf` never bypassed, "anyway" relaxes soft rules only),
+    `attack.wallTag` checked at aim lock and strike with `ifBlocked`, slot leaks fixed, crowd resolution budget,
+    repeatable `set_encounter`; `scripts/encounter-lifecycle.smoke.mjs` (36 checks). Owner played A/B/C: waves
+    3/3/5, prefers C, no ratings. Report `encounters-b-report.md` §14. B2 plan (not built):
+    `docs/milestones/b2-navigation-plan.md`.
+  - Increments C–F are not started.
 - **2026-12-04 (later) — milestone "Good by default", Claude, branch `claude/friendly-rubin-qnwfip`** (starts from
   PR #2's head; Paper Alibi not included). Plan and per-increment record: `docs/milestones/good-by-default.md`.
   Done: A (PR #2 corrections), B (controller fields + authoring defaults + profiles, `set_controller`), C
@@ -1200,12 +1215,11 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - The owner opens the audio audition page and `blinkstrike-audio-designed` on the phone (links in the
-    bazisaz-playtests README), compares with `blinkstrike`, scores audio and says which profile fits best and which
-    sounds are wrong. Questions: `QUESTIONS-FOR-OWNER.md`.
-  - Then decide on PR #4 (engine A + A2) and the A2 publication PR in bazisaz-playtests.
-  - Then increment B (encounters): first measure BLINKSTRIKE crowding in the lab, then size-aware `chase.spread`,
-    spawn constraints (separation, distance from the player, density), concurrent caps, telegraph windows.
+  - Engine PR #5 (B + hardening) waits for owner/reviewer review. Do not merge without explicit approval.
+  - Then (owner decision 2026-12-05): B2 clearance-aware navigation per `docs/milestones/b2-navigation-plan.md`
+    (bounded; add a `path` profile lap first), then C onboarding. Audio A3 stays deferred. The ordered
+    upstream-adoption backlog is `docs/roadmap/capability-adoption.md`; read `docs/research/upstream-adoption.md`
+    before designing any of it.
   - Then C (onboarding), D (visuals), E (touch and lab inputs), F (diagnostics and demos), in that order. Plan:
     `docs/milestones/professional-gameplay.md` §3.
 - Owner: play `needle-run-improved` (bazisaz-playtests branch, or `npm run demo:needle-improved` then open the
@@ -1367,6 +1381,43 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-05 (night) — Claude Code — Milestone 2, B final review and hardening
+- Asked: fix B before merge (same-frame spawn, `wallTag` contract, slot lifecycle; crowd and authoring edges),
+  perf before/after, B2 plan without building it, docs; continue on engine PR #5; do not merge.
+- Changed: `src/runtime/encounter.ts` (placeSpawn hard/soft, resolve budget, `cancelled` tally), `Game.ts`
+  (`spawnWorld`, pending spawns), `blocks/actions/spawn.ts`, `blocks/behaviors/spawner.ts`, `blocks/behaviors/attack.ts`
+  (`ifBlocked`, locked target, lifecycle cleanup), `editor/encounterProfiles.ts`, `format/types.ts`,
+  `blocks/spawnRules.ts`, `server/mcp.mjs`, AGENTS-GAMES.md, GUIDE-fa.md, catalogue; new
+  `scripts/encounter-lifecycle.smoke.mjs` (npm test + CI), `scripts/benchmarks/{encounter-ab,b2-gap-probe,b2-bfs-cost}.mjs`,
+  evidence logs; docs PROJECT-STATE.md, encounters-b-report.md §14–15, b2-navigation-plan.md, roadmap statuses,
+  upstream-adoption.md.
+- Tests: encounter-lifecycle 36/36 (8 spawn + 7 attack checks failed on the old engine: evidence logs). Final local
+  and CI results with exact SHAs: PR #5 body and REPORT-FOR-CODEX-M2B.md.
+- Left: owner review/merge decision; B2 not started; published A/B/C builds untouched.
+
+### 2026-12-05 (evening) — Claude Code — Milestone 2, increment B (encounters)
+- Asked: the "Professional Encounter System" brief (B1 spawning rules, B2 size-aware separation, B3 attack
+  coordination, B4 telegraph lifecycle, B5 authoring), with baseline first, no new dependency, no folder refactor,
+  old games unchanged, comparison builds, separate PRs, stop at the review checkpoint.
+- Changed: `src/runtime/encounter.ts` (new), `Game.ts` (afterSteps hooks, crowd resolution, encounter log, attackOf,
+  chaseAim `reached`), `src/blocks/behaviors/attack.ts`, `triggers/attackPhase.ts`, `spawnRules.ts` (new),
+  `chase.ts`, `spawn.ts`, `spawner.ts`, `format/types.ts`, `validate.ts`, `editor/issues.ts`, `state.ts`,
+  `Fields.tsx`, `sentences.ts`, `GamePanel.tsx`, `encounterProfiles.ts` (new), `agentApi.ts`, `server/mcp.mjs`
+  (`set_encounter`), `scripts/game.mjs` (`encounter`), `scripts/playtest.mjs` (observation `encounter`, entity
+  `attack`), benchmarks `encounter-{baseline,fixtures,scenarios}.mjs`, `scripts/encounter.smoke.mjs`, docs
+  (AGENTS-GAMES, start-here, playtest, recipes, catalogue, GUIDE-fa, milestone doc, report, PROJECT-STATE).
+- Then (same session) the owner's supplementary "Strategic open-source capability adoption" brief: studied Phaser,
+  Godot, Nez, Defold, Box2D, Effekseer, Bevy, HaxeFlixel at pinned commits (sparse clones, licences checked) →
+  `docs/research/upstream-adoption.md` (gap analysis, 31 items classified) and `docs/roadmap/capability-adoption.md`
+  (ordered backlog). Adopted into B: `attack.wallTag` (line of sight; ray casts) and the crowd grid keeping outsize
+  members aside (Nez spatial hash; 2 bosses no longer double the step time). Defold's licence forbids derivative
+  game engines: ideas only. AGENTS.md and CLAUDE.md point to the research.
+- Fixed a B regression found by CI: the editor called the optional spawn-rule groups `awayFrom`/`clearOf` "missing"
+  (agent.smoke "example game has no warnings"; editor.smoke "finished game has nothing to point out").
+- Tests: encounter.smoke 50/50, agent 16/16, mcp 87/87, learning 31/31, catalogue 35/35 locally; editor 370/371
+  (only "applied particles survive reopening", which fails identically on 44670fb here); full list in the report.
+- Not verified: device performance, fun (owner's play), live Pages URLs until the playtests PR is merged.
 
 ### 2026-12-05 (later) — Claude (milestone 2, increment A2: audio content, sound design, signal review)
 - **Asked:** A2 brief: review PR #4 (double gain, voices, signal verification, lifecycle), audit, a small curated

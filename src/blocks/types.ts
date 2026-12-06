@@ -148,6 +148,10 @@ export interface BehaviorBlock<T extends Behavior['type'] = Behavior['type']> {
    * dragging, special moves, animation).
    */
   step?: (game: Game, e: Entity, behavior: Extract<Behavior, { type: T }>, frame: BehaviorStep) => void;
+  /** Once a step, after every object's behaviors have run (e.g. attack slots handed out among all who asked). */
+  afterSteps?: (game: Game, dt: number) => void;
+  /** When a scene starts (or starts again): state kept across objects is let go. */
+  sceneStart?: (game: Game) => void;
 }
 
 /** Declares a behavior block, keeping its fields typed to its own behavior. */

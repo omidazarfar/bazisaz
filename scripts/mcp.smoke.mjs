@@ -34,7 +34,7 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller', 'sounds', 'use_sound', 'set_audio_style', 'audio_probe'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller', 'sounds', 'use_sound', 'set_audio_style', 'audio_probe', 'set_encounter'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
   check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => {
@@ -234,6 +234,18 @@ try {
   check('save_game: a copy under a new name, opened; list_games shows both', r.ok && existsSync(resolve(games, 'mini-copy.json')) && listed.text.includes('mini-copy  (open)') && listed.text.includes('- mini '), listed.text);
   r = await call('save_game', { as: '../mini-escape' });
   check('hard limit: save_game cannot write outside the folder', !r.ok && !existsSync(resolve(work, 'mini-escape.json')), r.text);
+
+  // Encounters (milestone 2, B): one call puts spacing, spawning rules and attack turns on a group of enemies.
+  r = await call('set_encounter', { profile: 'fair', enemy: 'bat', player: 'player' });
+  check('set_encounter: refused, with why, when no enemy of that group chases the player', !r.ok && r.text.includes('"bat"'), r.text);
+  r = await call('add_prefab', { scene: 'level-1', prefab: { id: 'bat', name: 'Bat', x: 0, y: 0, width: 70, height: 50, visual: { kind: 'ellipse', color: '#7e57c2' }, tags: ['bat'], behaviors: [{ type: 'chase', targetTag: 'player', speed: 120 }, { type: 'attack', targetTag: 'player', reach: 30, telegraph: 0.2, active: 0.2, cooldown: 1 }] } });
+  r = await call('add_rule', { scene: 'level-1', rule: { id: 'bats', when: { type: 'every', seconds: 2 }, condition: null, then: [{ type: 'spawn', prefab: 'bat', at: 'inView' }] } });
+  r = await call('set_encounter', { profile: 'fair', enemy: 'bat', player: 'player' });
+  const bat = file('mini-copy').scenes[0].prefabs.find((o) => o.id === 'bat');
+  const bats = file('mini-copy').scenes[0].rules.find((x) => x.id === 'bats').then[0];
+  check('set_encounter: chase space, spawn rules, attack slots and a readable warning, in one call', r.ok && bat.behaviors[0].space === 16 && bat.behaviors[1].telegraph === 0.6 && bats.awayFrom === 'player' && bats.minDistance === 200 && file('mini-copy').scenes[0].attackSlots?.total === 3, r.text.slice(0, 600));
+  r = await call('search_catalogue', { search: 'attack warning telegraph' });
+  check('search_catalogue finds the attack behavior and its trigger', r.ok && r.text.includes('attackPhase') && r.text.includes('telegraph'), r.text.slice(0, 300));
 
   // A genre game, as the editor's genre helper makes it.
   r = await call('create_game', { name: 'plat', from: 'platform', style: 'classic' });

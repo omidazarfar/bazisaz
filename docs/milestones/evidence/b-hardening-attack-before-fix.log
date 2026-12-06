@@ -1,0 +1,20 @@
+PASS scene restarts: the cap holds afterwards, nothing stale, no errors
+PASS spawners without rules make one each, as before (6 in the same frame)
+FAIL (regression) wallTag: a wall closing the line during the warning cancels the strike — {"vars":{"n_wait":1,"n_engage":1,"n_prepare":1,"n_telegraph":1,"n_active":1,"n_recover":1,"n_cooldown":1},"totals":{"started":1,"cancelled":null,"mostAtOnce":1,"shortestWarning":0.6}}
+FAIL without wallTag walls never matter (old behavior) — {"vars":{"n_wait":2,"n_engage":2,"n_prepare":2,"n_telegraph":1,"n_active":1,"n_recover":1,"n_cooldown":1},"totals":{"started":2,"cancelled":null,"mostAtOnce":1,"shortestWarning":0.6}}
+FAIL (regression) wallTag: a wall appearing during "prepare" stops the warning from starting — {"n_wait":1,"n_engage":1,"n_prepare":1,"n_telegraph":1,"n_active":1,"n_recover":1,"n_cooldown":1}
+PASS wallTag: aim fixed at the warning; a target that moved still sees the strike at the old aim, then no new attack through the wall
+FAIL (regression) target destroyed during the warning: that attack is cancelled, the next one warns afresh — {"vars":{"n_wait":3,"n_engage":3,"n_prepare":3,"n_telegraph":2,"n_active":2,"n_recover":2,"n_cooldown":2,"killed":1},"totals":{"started":3,"cancelled":null,"mostAtOnce":1,"shortestWarning":0.6}}
+FAIL (regression) target hidden during the warning: cancelled, no strike while hidden, attacks resume when shown — {"vars":{"n_wait":3,"n_engage":3,"n_prepare":3,"n_telegraph":2,"n_active":2,"n_recover":2,"n_cooldown":2,"hidden":2,"bad":1},"totals":{"started":3,"cancelled":null,"mostAtOnce":1,"shortestWarning":0.6}}
+FAIL (regression) attacker hidden holding a slot: the others keep attacking, never more than the slot — {"vars":{"n_wait":8,"n_engage":6,"n_prepare":6,"n_telegraph":6,"n_active":6,"n_recover":5,"n_cooldown":5,"gone":1},"totals":{"started":6,"cancelled":null,"mostAtOnce":2,"shortestWarning":0.6}}
+FAIL (regression) shown again, it starts afresh (no stale warning or strike) — ["telegraph","telegraph","telegraph"]
+FAIL (regression) attack switched off by a state while striking: slot freed for the others, "attacking" not left at 1 — {"vars":{"n_wait":3,"n_engage":1,"n_prepare":1,"n_telegraph":1,"n_active":1,"n_recover":0,"n_cooldown":0,"stuck":41},"totals":{"started":1,"cancelled":null,"mostAtOnce":1,"shortestWarning":0.6}}
+PASS unreachable target: the slot is released and passed on, no warning without reach
+PASS two targets: never more than one attacker per target (slots are per target)
+PASS kinds and total: never more than total at once on one target
+PASS priority: the high-priority attacker has the most turns, and every other still has turns
+PASS contention over 20 s: never more than the slot
+PASS zero-length optional phases: the cycle runs and the warning is never shortened
+PASS 15 fps: the warning is never shorter than its 0.5 s
+PASS scene transitions: no errors, never more than the slot, attacks continue
+encounter lifecycle smoke: 19 checks passed, 8 FAILED

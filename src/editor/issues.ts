@@ -53,7 +53,22 @@ export function findIssues(project: GameProject): Issue[] {
         return info.fields.filter((f) => f.kind === 'tag' && (!f.showIf || f.showIf(value))).map((f) => ({ type: b.type, behavior: info.title, label: f.label, key: f.key, tag: String(value[f.key] ?? f.fallback ?? '') }));
       });
     // Groups that may well be left empty: nothing solid, no walls to go around.
-    const optional = new Set(['solidTag', 'avoidTag', 'roomTag', 'bumpTag', 'passTag', 'shadowTag', 'dashTag', 'poundTag', 'climbTag', 'rollTag', 'wallTag', 'takedownTag', 'hideTag', 'noiseTag']);
+    const optional = new Set(['solidTag', 'avoidTag', 'roomTag', 'bumpTag', 'passTag', 'shadowTag', 'dashTag', 'poundTag', 'climbTag', 'rollTag', 'wallTag', 'takedownTag', 'hideTag', 'noiseTag', 'awayFrom', 'clearOf']);
+    // Encounters (milestone 2, B): crowds that will overlap, warnings too short to react to, waiting too close.
+    for (const o of all) {
+      for (const b of o.behaviors) {
+        if (b.type === 'chase' && (b.spread ?? 0) > 0 && !(b.space ?? 0) && b.spread! < Math.max(o.width, o.height)) {
+          say(`«${o.name}»: «فاصله از هم‌گروه‌ها» (${b.spread}) از اندازه‌ی خودش (${Math.max(o.width, o.height)}) کمتر است، پس دشمن‌ها روی هم می‌افتند. «فاصله از بقیه‌ی دشمن‌ها» را بگذار.`, `"${o.id}": chase "spread" (${b.spread} px) is measured centre to centre and is smaller than the object (${Math.max(o.width, o.height)} px), so these chasers will still overlap. Fix: use "space" (edge to edge, size-aware), e.g. "space": 16.`, { object: o.id });
+        }
+        if (b.type === 'attack') {
+          if (b.telegraph < 0.25) say(`«${o.name}»: هشدار حمله فقط ${b.telegraph} ثانیه است؛ آدم حدود ۰٫۲۵ ثانیه لازم دارد تا واکنش نشان دهد.`, `"${o.id}": its attack warns only ${b.telegraph} s before striking; a person needs about 0.25 s to react. Fix: "telegraph": 0.4 or more, unless this attack cannot hurt.`, { object: o.id });
+          if (b.waitAt && b.waitAt > 0 && b.waitAt < b.reach) say(`«${o.name}»: فاصله‌ی انتظار نوبت از فاصله‌ی حمله کمتر است.`, `"${o.id}": it waits for its turn at ${b.waitAt} px, closer than its reach (${b.reach} px), so waiting enemies still crowd the target. Fix: "waitAt" above "reach".`, { object: o.id });
+          const slots = scene.attackSlots ?? {};
+          const kind = b.slot || 'attack';
+          if (Object.keys(slots).length && slots[kind] === undefined && slots.total === undefined) say(`«${o.name}»: نوبت «${kind}» در تنظیم صحنه نیست، پس تعدادشان محدود نیست.`, `"${o.id}": its attack slot "${kind}" is not in the scene's attackSlots (${Object.keys(slots).join(', ')}), so any number of them may attack at once. Fix: add "${kind}" to the scene's "attackSlots", or use one of those kinds.`, { object: o.id });
+        }
+      }
+    }
     for (const o of all) {
       for (const f of tagFields(o)) {
         if (f.tag === '' && !optional.has(f.key)) say(`«${o.name}»: در رفتار «${f.behavior}» هنوز گروهی برای «${f.label}» انتخاب نشده.`, `"${o.id}": its behavior ${f.type} has no group for "${f.key}" yet. Fix: set "${f.key}" to the group it works with.`, { object: o.id });
@@ -93,6 +108,17 @@ export function findIssues(project: GameProject): Issue[] {
         if (a.type === 'spawn' || a.type === 'slideAll' || a.type === 'shoot') spawned.add(a.prefab);
         if (a.type === 'settle') a.prefabs.forEach((p) => spawned.add(p));
       }
+    }
+    // Spawning rules (milestone 2, B1) that cannot do what they seem to say.
+    const ruleSpawns: { rules: import('../format/types').SpawnRules; who: string; prefabs: string[]; where: { object?: string; rule?: string } }[] = [];
+    for (const o of all) for (const b of o.behaviors) if (b.type === 'spawner') ruleSpawns.push({ rules: b, who: o.id, prefabs: b.prefabs, where: { object: o.id } });
+    for (const r of scene.rules) for (const a of ruleActions(r)) if (a.type === 'spawn') ruleSpawns.push({ rules: a, who: `rule ${r.id}`, prefabs: [a.prefab], where: { rule: r.id } });
+    for (const { rules, who, prefabs, where } of ruleSpawns) {
+      if (rules.minDistance !== undefined && !rules.awayFrom) say('«دست‌کم چند پیکسل دور» گذاشته شده ولی «دور از گروه» نه، پس اثری ندارد.', `${who}: "minDistance" without "awayFrom" does nothing. Fix: add "awayFrom": "<player group>".`, where);
+      if (rules.awayFrom && missing(rules.awayFrom)) say(`گروه «${rules.awayFrom}» برای «دور از گروه» هیچ شیئی ندارد.`, `${who}: "awayFrom" names the group "${rules.awayFrom}", which no object has.`, where);
+      if (rules.maxAlive === 0) say('«حداکثر چند تا زنده» صفر است، پس هیچ‌وقت چیزی ساخته نمی‌شود.', `${who}: "maxAlive": 0 means nothing is ever made. Fix: 1 or more, or leave it out.`, where);
+      const biggest = Math.max(0, ...prefabs.map((id) => scene.prefabs.find((p) => p.id === id)).map((p) => (p ? Math.max(p.width, p.height) : 0)));
+      if ((rules.minDistance ?? 0) > Math.max(scene.width, scene.height) - biggest) say('«دست‌کم چند پیکسل دور» از کل صحنه بزرگ‌تر است، پس هیچ جایی پیدا نمی‌شود.', `${who}: "minDistance" ${rules.minDistance} px is more than the scene allows (${Math.max(scene.width, scene.height)} px), so no place can pass and nothing is made. Fix: a smaller distance.`, where);
     }
     for (const p of scene.prefabs) {
       if (!spawned.has(p.id)) say(`«${p.name}» هیچ‌وقت ساخته نمی‌شود. به یک شیء رفتار «ساخت خودکار» بده یا در یک قانون کار «ساختن یک شیء» را بگذار.`, `Prefab "${p.id}" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "${p.id}".`, { object: p.id });
