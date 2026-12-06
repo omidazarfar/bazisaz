@@ -42,6 +42,7 @@ import { SkyView } from './sky';
 import { animateEffect, isHeavy, makeEffect, remadeFor, setEffectValue, type LiveEffect } from './effects';
 import { EFFECT_PLACES, type EffectKind, type EffectPlace, type VisualEffect } from '../format/effects';
 import { tileTexture, type OpenSides } from './tiles';
+import { amountProblem } from '../format/amount';
 import { validateProject } from '../format/validate';
 import { FALLBACK_FONT } from './fonts';
 import { feel, Physics } from './physics';
@@ -4379,6 +4380,7 @@ export class Game {
 
   amount(amount: Amount, context: Context = {}): number {
     if (typeof amount === 'number') return amount;
+    if (amount === null || typeof amount !== 'object') throw new Error(`An amount ${amountProblem(amount)}`);
     if ('variable' in amount) return this.variables.get(this.nameOf(amount.variable, context)) ?? 0;
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
@@ -4402,6 +4404,9 @@ export class Game {
         },
       });
     }
+    // The checks refuse a game with a wrong amount (src/format/amount.ts); one made while it runs is said plainly.
+    const problem = amountProblem(amount);
+    if (problem) throw new Error(`An amount ${problem}`);
     const [low, high] = [Math.min(...amount.random), Math.max(...amount.random)];
     return Math.floor(low + Math.random() * (high - low + 1));
   }
