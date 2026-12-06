@@ -350,7 +350,15 @@ official tools (`game.mjs new blank`, the JSON written by `docs/milestones/demos
 
 ## 11–14. Commits, PRs, CI
 
-These are in the PR body and `REPORT-FOR-CODEX-M2B.md` §16, because a file cannot hold its own final commit id.
+- **Engine draft PR:** [omidazarfar/bazisaz#6](https://github.com/omidazarfar/bazisaz/pull/6).
+- **Playtests draft PR:** [omidazarfar/bazisaz-playtests#6](https://github.com/omidazarfar/bazisaz-playtests/pull/6)
+  (`dfc96b0`).
+- **Code under review:** `37f228a`. CI succeeded on all 22 suites:
+  https://github.com/omidazarfar/bazisaz/actions/runs/47641552612
+- **Local run:** all suites pass except the known timing flakes (smoke 2, art 1, editor 1), listed with
+  classifications in `REPORT-FOR-CODEX-M2B.md` §16.
+- **Later commits:** report-only; their SHA and CI are in the PR comment, because a file cannot hold its own commit
+  id.
 
 ## 15. Limitations
 

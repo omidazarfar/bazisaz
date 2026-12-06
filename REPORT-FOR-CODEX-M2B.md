@@ -45,7 +45,73 @@ deliverables.
 
 ### SHAs, PRs, CI, local tests
 
-(Filled in at the end of the session; see below.)
+**Branches:** both repositories use `claude/friendly-rubin-qnwfip`, restarted from main after the PR #5 merge.
+
+**PRs (both draft, not merged):**
+
+- Engine [omidazarfar/bazisaz#6](https://github.com/omidazarfar/bazisaz/pull/6).
+- Playtests [omidazarfar/bazisaz-playtests#6](https://github.com/omidazarfar/bazisaz-playtests/pull/6).
+
+**Engine commits:**
+
+| SHA | What |
+|---|---|
+| `1d45953` | runtime, schema, editor, lab, smoke |
+| `86b6788` | performance, bench, recipe, guides, smoke in CI |
+| `b370d6e` | change-only grid rebuild, faster connected parts |
+| `bf81ad2` | aim cache with a moving target; perf and gap evidence |
+| `5baef36`, `9b9e5c0` | the demo; `9b9e5c0` is the engine the demo was exported from |
+| `37f228a` | the docs |
+
+The last commit is a report-only update that records these results; its SHA and CI are in the PR comment.
+
+**Playtests commit:** `dfc96b0`, which adds `narrow-ways-navigation/`.
+
+**CI on `37f228a` (the code under review):** success, all 22 suites, including the new `navigation.smoke`.
+https://github.com/omidazarfar/bazisaz/actions/runs/47641552612
+
+**Local, the same code** (headless Chromium in a 4 vCPU container; every suite of `npm test`, plus `agent.smoke`
+and `test:cloud-agent`):
+
+- **Passed:**
+
+  | Suite | Result |
+  |---|---|
+  | catalogue | 35 |
+  | authoring | 20 |
+  | interaction | 7 |
+  | assets | 16 |
+  | demos | 10 |
+  | audio | 63 |
+  | encounter | 50 (position hashes unchanged) |
+  | encounter-lifecycle | 36 |
+  | navigation | 40 |
+  | contact | 32 |
+  | fixtures | 24 (hashes unchanged) |
+  | stress | 5 |
+  | web | 12 |
+  | server | 33 |
+  | mcp | 87 |
+  | learning | 32 (new recipe included) |
+  | playtest | 43 |
+  | agent | 16 |
+  | cloud-agent | passed |
+
+- **Failed locally, classified as flaky** (all are known timing checks; none uses navigation; all passed in CI on
+  the same commit):
+
+  | Suite | Result | Checks that failed |
+  |---|---|---|
+  | smoke | 475/477 | "floating words: they rise" (known), and "timers: each object, every" |
+  | art | 56/57 | "entrances: a pop waits its delay" (known) |
+  | editor | 370/371 | "applied particles survive reopening" (known; also fails on main here) |
+
+  `smoke` was re-run alone. "Timers" then passed, and instead the known "a tapped button gives a little" timing
+  check failed, while "floating words" failed again. Both are timing-sensitive on a loaded container.
+
+- **Skipped:** none.
+
+So this is **not** a fully green local run. It is green in CI, with these local timing flakes.
 
 
 ## Final review and hardening of B (2026-12-05, night)
