@@ -937,3 +937,19 @@ objective. Reading safety also passes deterministic tests (III.4, III.5); the hu
   tap again in practice. Chosen so Continue is never the only way; noted for the owner's play.
 - Training safety in C2 is authored (a rule), not an engine feature, by design (no blanket invulnerability).
 - B2 debt and A3 remain as recorded; nothing else reopened.
+
+## III.11 Regression and CI
+
+Local (this container, headless Chromium, `npm run build` then each suite separately, `CHROME_PATH` set):
+
+| Suite(s) | Result | Class |
+|---|---|---|
+| catalogue 35, amounts 10, authoring 20, interaction 7, assets 16, demos 10, audio 63, encounter 50, encounter-lifecycle 36, navigation-unit 32, navigation 40, onboarding-checks 49, sequence 80, onboarding-hardening 48, onboarding-ux 44, **onboarding-reading 40**, contact 32, fixtures 24, stress 5, web 12, server 33, mcp 87, learning 43, playtest 43, agent 16, cloud-agent | all pass | success |
+| smoke 476/477 ("floating words: they rise", 641 → 606), rerun 475/477 (+ "day and night") | fail locally | flake (pre-existing): same check fails on the C-final build (643 → 607); passes on CI |
+| art 56/57 ("entrances: a pop waits its delay"), rerun the same | fail locally | flake (pre-existing): fails identically on the C-final build; passes on CI |
+| editor 370/371 ("applied particles survive reopening"), rerun the same | fail locally | flake (known local timing; editor save before reload, no tutorial code); passes on CI |
+| smoke with `TIME_SCALE=3`: "sling" once | fail locally once | flake (timing) |
+
+CI on `532530c` (the code and docs of this checkpoint): [run 47716414772](https://github.com/omidazarfar/bazisaz/actions/runs/47716414772)
+— **success**: build and all 29 test jobs passed (onboarding-reading included); `plan` and `bot` skipped (they run
+only on manual dispatch). Human criteria: **unverified-human** (C2 not yet played).

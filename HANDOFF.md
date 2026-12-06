@@ -1505,7 +1505,7 @@ say so in the log.
   reading phase + validation + quality notes + editor + catalogue + MCP + recipes (`safe-new-hazard` new) +
   AGENTS-GAMES + GUIDE-fa + upstream §2.8. `onboarding-reading.smoke` 40/40. SC-C2 exported and pushed to playtests
   PR #9. Docs: report Part III, PROJECT-STATE, REPORT-FOR-CODEX-M2C, professional-gameplay, capability-adoption,
-  QUESTIONS-FOR-OWNER. Full regression: see the PR #7 body and report Part III (CI table).
+  QUESTIONS-FOR-OWNER. Local: 26 suites pass; smoke/art/editor one known local timing check each (two fail identically on the C-final build). CI on `532530c` success (run 47716414772).
 - **Unverified:** no person/device played C2; synthetic taps; heap retention cause.
 
 ### 2026-12-06 (evening) — Claude Code — Milestone 2, increment C final (hardening + onboarding UX)

@@ -422,6 +422,8 @@ Performance (headless, not a device): reading frame 0.045 ms mean vs 0.233 ms wh
 noise. Open finding: card rebuilds retain heap (~60 KB per card with drawing), same on the C-final build; cause not
 established (Pixi deferred clean-up or a leak).
 
+CI on 532530c: success https://github.com/omidazarfar/bazisaz/actions/runs/47716414772 (build + 29 test jobs). Local: known timing flakes only (smoke floating words/day-night, art entrances pop, editor applied particles), the first two pre-existing on the C-final build.
+
 Human: C ratings as given (3,4,4,4,2,1; mean 3.0/5); C2 not played. Owner checklist QUESTIONS-FOR-OWNER §1 (6
 questions; proposed 4/5 on reading safety, Skip, mechanic timing, objective). Kept: B2 debt, audio A3 deferred, the 8
 upstream references + Recast, known flakes. D, E, F and A3 not started. Next: owner plays C2; review; merge only with
