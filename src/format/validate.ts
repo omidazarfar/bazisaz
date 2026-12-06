@@ -494,14 +494,8 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       const onEnd = scene.rules.some((r) => r.when.type === 'sequenceDone' && r.when.name === q.id && startsIt(ruleActions(r), q.id));
       if (self || onEnd) fix(`sequence "${q.id}" takes no time and is started again ${self ? 'by its own steps' : 'when it ends'}: it would repeat for ever, 120 times a second. Fix: give it a {"wait": …} step, or do not start it again.`);
     }
-    // Never started: no autoStart, no action, no group, no tutorial. Said to agents (strict), where it is a likely slip.
-    if (strict) {
-      const allActions = [...scene.rules.flatMap(ruleActions), ...list.flatMap((o) => o.steps.flatMap((st) => st?.do ?? [])), ...(scene.tutorials ?? []).flatMap((t) => [...(t?.finish ?? []), ...(t?.steps ?? []).flatMap((st) => [...(st?.do ?? []), ...(st?.done ?? [])])])];
-      for (const q of list) {
-        const started = q.autoStart || allActions.some((a) => a?.type === 'sequence' && a.name === q.id && a.op !== 'stop') || list.some((o) => childrenOf(o.id).includes(q.id));
-        if (!started) fix(`sequence "${q.id}" is never started: it has no "autoStart", and no action {"type": "sequence", "name": "${q.id}", "op": "start"} nor "together" step names it. Fix: add one of these, or remove it.`);
-      }
-    }
+    // A sequence no rule starts yet is not refused: an agent adds a sequence and then the rule that starts it, one
+    // checked change at a time (the recipes found that refusing it made neither order possible). The lab shows it.
     // ── Tutorials ──
     const tutorials = scene.tutorials;
     if (tutorials !== undefined && !Array.isArray(tutorials)) return fix('"tutorials" must be a list. Fix: write "tutorials": [...], or leave it out.');
@@ -511,7 +505,6 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       return false;
     });
     if (tutList.length > TUTORIAL_LIMITS.tutorials) fix(`has ${tutList.length} tutorials; a scene can have ${TUTORIAL_LIMITS.tutorials}. Fix: join some.`);
-    const allRuleActions = scene.rules.flatMap(ruleActions);
     for (const t of tutList) {
       const at = `tutorial "${t.id}"`;
       shape('the tutorial', t, BLOCK_SHAPES.structure.tutorial, `${where}: ${at}`);
@@ -522,10 +515,6 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (t.skip !== undefined && typeof t.skip !== 'boolean') fix(`${at} has "skip": ${JSON.stringify(t.skip)}. Fix: true or false.`);
       checkBlock(t.block, at);
       checkPart(`${at}, finish`, t.finish, undefined, undefined);
-      if (t.start === 'action') {
-        const started = [...allRuleActions, ...list.flatMap((o) => o.steps.flatMap((st) => st?.do ?? []))].some((a) => a?.type === 'tutorial' && a.name === t.id && (a.op === 'start' || a.op === 'replay'));
-        if (!started && strict) fix(`${at} starts only by the action "tutorial", but no action starts it. Fix: add {"type": "tutorial", "name": "${t.id}", "op": "start"} to a rule, or use "start": "firstPlay".`);
-      }
       const stepIds = new Set<string>();
       t.steps.forEach((step, i) => {
         const part = `${at}, step ${i + 1}${step && typeof step.id === 'string' ? ` ("${step.id}")` : ''}`;

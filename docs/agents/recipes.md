@@ -23,6 +23,13 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 - [Level up: a screen over the game to choose an upgrade](#level-up-a-screen-over-the-game-to-choose-an-upgrade) (`level-up-choice`)
 - [Functions and rule groups: one place for what many rules do](#functions-and-rule-groups-one-place-for-what-many-rules-do) (`functions-and-groups`)
 - [Many enemies: spacing, fair spawns, attacks in turns with a warning](#many-enemies-spacing-fair-spawns-attacks-in-turns-with-a-warning) (`enemy-crowd`)
+- [First-run tutorial: teach moving, once per player](#first-run-tutorial-teach-moving-once-per-player) (`first-run-movement`)
+- [Teach an attack: tap the enemy, everything else held back](#teach-an-attack-tap-the-enemy-everything-else-held-back) (`tap-to-attack`)
+- [Teach collecting, then open the way (safe to skip)](#teach-collecting-then-open-the-way-safe-to-skip) (`collect-and-unlock`)
+- [Teach a new ability when it is unlocked](#teach-a-new-ability-when-it-is-unlocked) (`contextual-ability`)
+- [A reusable sequence: a wave in three beats](#a-reusable-sequence-a-wave-in-three-beats) (`gameplay-sequence`)
+- [Boss intro: a short cut-scene, input held back, then the fight](#boss-intro-a-short-cut-scene-input-held-back-then-the-fight) (`boss-intro`)
+- [Skip and replay a tutorial](#skip-and-replay-a-tutorial) (`skip-and-replay`)
 
 ## A platform player: walk, jump, on-screen buttons
 
@@ -654,3 +661,202 @@ Tips:
 - Keep gaps in walls at least twice the biggest enemy: a crowd that cannot overlap queues at a narrow one. With walls, give the chase avoidTag and fit: true so each size takes a way it fits (maze-navigation).
 
 Tested: `run_game` for 10 s: the group دشمن has at least 3; the log says "lives: 3 -> 2".
+
+## First-run tutorial: teach moving, once per player
+
+`first-run-movement` — Any game: the first time someone plays, a short tutorial shows how to move, then never again (the device remembers it). Skip is always there.
+
+*Learned from:* BLINKSTRIKE's onboarding (the owner: "no effective tutorial, it took me a while to understand the game"); milestone 2, C.
+
+- A tutorial is a list of steps in the scene's "tutorials" (change_scene). Each step has words, maybe a target (ringed) and a gesture hint, and what the player must do: a trigger ("when"), a condition, both, or nothing (a tap goes on).
+- "start" is firstPlay by default: it starts when the scene starts, until this player finished or skipped this "version". Raise "version" after changing it.
+- Reaching a place is a touch trigger (player touches the flag). The step does not go on by time: only by doing it.
+- "finish" runs when it is completed AND when it is skipped: set what the game needs there (here "ready").
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"ready","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"flag","name":"Flag","x":560,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#7cfc8a","radius":16},"tags":["goal"]}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"first-run","finish":[{"type":"setVariable","name":"ready","op":"set","amount":1}],"steps":[{"id":"hello","text":"Welcome! Let's learn to move."},{"id":"move","text":"Hold → (or drag) to reach the flag","target":{"by":"id","id":"flag"},"gesture":"swipeRight","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"flag"}}}]}]}}
+```
+
+Tips:
+
+- Keep a step's words short (at most 160 letters; one line on a phone reads best).
+- Read the lab's observation "onboarding": the step, what it waits for (input, event, condition, timer), its target (shown, offscreen, gone) and the input held back.
+
+Tested: `run_game` for 4 s, holding ArrowRight, tapping every 0.6 s at (360, 900): ready is 1.
+
+## Teach an attack: tap the enemy, everything else held back
+
+`tap-to-attack` — Action games where tapping attacks: the step rings the enemy, shows a tapping finger, and holds back other taps and moving so the player cannot do the wrong thing by accident.
+
+*Learned from:* BLINKSTRIKE's onboarding (the owner: "no effective tutorial, it took me a while to understand the game"); milestone 2, C.
+
+- "block" on a step holds input back while it shows: kinds move, jump, tap, swipe, drag, keys, pad. A tap on the step's own target always gets through.
+- The step is done by the same trigger the game uses (tapObject on the enemy), so the lesson and the game agree.
+- Held input is given back on every way out (done, skipped, timed out, scene ended); a key still held then counts again, so nothing sticks.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"ready","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"kind":"rect","color":"#ef5350","radius":16},"tags":["enemy"],"health":2}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"attack","finish":[{"type":"setVariable","name":"ready","op":"set","amount":1}],"steps":[{"id":"tap","text":"Tap the enemy to attack!","target":{"by":"id","id":"enemy"},"gesture":"tap","block":["tap","move"],"when":{"type":"tapObject","target":{"by":"id","id":"enemy"}},"done":[{"type":"floatText","text":"Nice!","target":{"by":"id","id":"enemy"},"color":"#ffd23f","size":44}]}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"}},"then":[{"type":"damage","target":"first","amount":1},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
+```
+
+Tips:
+
+- A step that blocks taps but waits for a screen tap can never be done: check_game refuses it and says so.
+- floatText, feedback and playSound in "done" make success felt.
+
+Tested: `run_game` for 3 s, tapping every 0.5 s at (360, 345): ready is 1; score is at least 1.
+
+## Teach collecting, then open the way (safe to skip)
+
+`collect-and-unlock` — Collect-to-progress games: a step waits for a condition (score reaches 3), the next step opens the door with "do" and points at it.
+
+*Learned from:* BLINKSTRIKE's onboarding (the owner: "no effective tutorial, it took me a while to understand the game"); milestone 2, C.
+
+- A "condition" alone is done the moment it holds (score >= 3), however the player got there.
+- "do" runs when a step starts: here it shows the door.
+- The same "show" is in "finish", so a player who skips still gets an open door: never leave the game unwinnable.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"ready","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_objects {"scene":"level-1","copies":{"object":{"name":"Coin","width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd54a"},"tags":["coin"]},"at":[{"x":260,"y":580},{"x":360,"y":580},{"x":460,"y":580}]}}
+add_object {"scene":"level-1","object":{"id":"door","name":"Door","x":600,"y":540,"width":80,"height":130,"visual":{"kind":"rect","color":"#8d6e63","radius":16},"tags":["door"],"visible":false}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"collect","finish":[{"type":"show","target":{"by":"id","id":"door"}},{"type":"setVariable","name":"ready","op":"set","amount":1}],"steps":[{"id":"coins","text":"Collect all 3 coins","target":{"by":"tag","tag":"coin"},"gesture":"arrow","condition":{"name":"score","op":">=","value":3}},{"id":"door","text":"The door is open: go in!","do":[{"type":"show","target":{"by":"id","id":"door"}}],"target":{"by":"id","id":"door"},"gesture":"arrow","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"door"}}}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"tag","tag":"coin"}},"then":[{"type":"destroy","target":"second"},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
+```
+
+Tips:
+
+- A target by group rings the first one shown; when all are gone the ring goes, and the step still waits for its condition (ifGone "wait").
+- Use ifGone "next" when a step is only about that object.
+
+Tested: `run_game` for 4 s, holding ArrowRight: score is 3; ready is 1.
+
+## Teach a new ability when it is unlocked
+
+`contextual-ability` — Games that unlock things over time: a tutorial with start "action" waits until a rule starts it, at the moment the ability becomes available.
+
+*Learned from:* BLINKSTRIKE's onboarding (the owner: "no effective tutorial, it took me a while to understand the game"); milestone 2, C.
+
+- start "action": the tutorial starts only by the action {"type":"tutorial","name":…,"op":"start"}; op start does nothing if this player already saw it.
+- The rule that unlocks the ability starts it (here when score reaches 2).
+- The trigger tutorialDone lets the game go on after it (completed or skipped).
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"power","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"dash","start":"action","steps":[{"id":"new","text":"New power! Tap the screen to dash.","gesture":"tap","when":{"type":"tap"},"done":[{"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}]}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.5},"then":[{"type":"setVariable","name":"score","op":"add","amount":1}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"score","op":">=","value":2},"then":[{"type":"tutorial","name":"dash","op":"start"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tutorialDone","name":"dash","how":"any"},"then":[{"type":"setVariable","name":"power","op":"set","amount":1}]}}
+```
+
+Tips:
+
+- Never make a tutorial start during a fight the player cannot pause: start it from a calm moment (a level start, an unlock screen).
+
+Tested: `run_game` for 3 s, tapping every 0.4 s at (360, 900): power is 1.
+
+## A reusable sequence: a wave in three beats
+
+`gameplay-sequence` — Anything that happens in steps over time: waves, a trap that warns then fires, a door that opens in stages. Start it from any rule as often as needed.
+
+*Learned from:* Night Survivors' waves and BLINKSTRIKE's wave banners, written as chains of wait actions and messages; milestone 2, C.
+
+- A sequence is a list of steps in the scene's "sequences": {"do": [actions]}, {"wait": seconds}, {"when": trigger}, {"condition": …} or {"together": [other sequences]}.
+- Waits count game time (they pause with the game) and add up exactly, whatever the frame rate.
+- Started again while running: "again" says ignore (default) or restart. Everything it owns stops when the scene ends.
+- Its "do" acts on the objects of the rule that started it (first, second).
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"waves","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":60,"height":60,"visual":{"kind":"rect","color":"#ab47bc","radius":16},"tags":["bat"]}}
+change_scene {"scene":"level-1","changes":{"sequences":[{"id":"wave","steps":[{"do":[{"type":"floatText","text":"Wave!","target":{"by":"id","id":"player"},"color":"#ffd23f","size":44}]},{"wait":0.6},{"do":[{"type":"spawn","prefab":"bat","at":"inView"}]},{"wait":0.4},{"do":[{"type":"spawn","prefab":"bat","at":"inView"}]},{"wait":0.4},{"do":[{"type":"spawn","prefab":"bat","at":"inView"},{"type":"setVariable","name":"waves","op":"add","amount":1}]}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":2},"then":[{"type":"sequence","name":"wave","op":"start"}]}}
+```
+
+Tips:
+
+- The lab's onboarding.sequences says each run's step, what it waits for and for how long.
+- "wait" is a step of its own in a sequence; the action wait inside "do" is refused.
+
+Tested: `run_game` for 6.5 s: waves is at least 2; the group bat has at least 6.
+
+## Boss intro: a short cut-scene, input held back, then the fight
+
+`boss-intro` — Before a boss or a big moment: the camera shows it, the screen shakes, words appear, then the fight starts. The player cannot move or attack during it, and nothing sticks after.
+
+*Learned from:* BLINKSTRIKE's boss wave and the boss recipe (its entrance was a chain of waits); milestone 2, C.
+
+- "block" on a sequence holds input back while it runs and gives it back however it ends.
+- "autoStart": true starts it with the scene; or start it from a rule (a trigger zone, a message).
+- The trigger sequenceDone starts the fight once it finished.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"fight","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":270,"y":180,"width":180,"height":180,"visual":{"kind":"rect","color":"#d32f2f","radius":16},"tags":["boss"],"health":10}}
+change_scene {"scene":"level-1","changes":{"sequences":[{"id":"boss-intro","autoStart":true,"block":["move","tap","jump"],"steps":[{"wait":0.4},{"do":[{"type":"shake","strength":14},{"type":"floatText","text":"THE WARDEN","target":{"by":"id","id":"boss"},"color":"#ff5252","size":64}]},{"wait":1.2},{"do":[{"type":"flash","target":{"by":"id","id":"boss"},"color":"#ffffff","seconds":0.3}]},{"wait":0.4}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"sequenceDone","name":"boss-intro","how":"finished"},"then":[{"type":"setVariable","name":"fight","op":"set","amount":1}]}}
+```
+
+Tips:
+
+- Keep a cut-scene short (2–3 s) and let a tutorial's Skip or a later play shorten it: start it only on the first try with a saved value if it gets long.
+
+Tested: `run_game` for 3 s: fight is 1.
+
+## Skip and replay a tutorial
+
+`skip-and-replay` — Every game with a tutorial: players can skip it (top right) and see it again from a menu or a help button.
+
+*Learned from:* BLINKSTRIKE's onboarding (the owner: "no effective tutorial, it took me a while to understand the game"); milestone 2, C.
+
+- "skip" is true by default: a Skip button shows; it ends the tutorial as skipped, runs "finish", and remembers it as seen.
+- The action tutorial op "replay" shows it again even if seen; op "forget" makes the next play show it again; op "skip" skips it from a rule.
+- tutorialDone how "skipped" or "completed" tells them apart.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"skipped","initial":0}
+add_value {"name":"replays","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"help","name":"Help","x":600,"y":1120,"width":90,"height":90,"visual":{"kind":"rect","color":"#ffd23f","radius":16},"tags":["help"],"fixed":true}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"basics","steps":[{"id":"move","text":"Drag anywhere to move","gesture":"drag","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"help"}}}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"id","id":"help"}},"then":[{"type":"tutorial","name":"basics","op":"replay"},{"type":"setVariable","name":"replays","op":"add","amount":1}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tutorialDone","name":"basics","how":"skipped"},"then":[{"type":"setVariable","name":"skipped","op":"add","amount":1}]}}
+```
+
+Tips:
+
+- Put the replay button where the tutorial's Skip button (top right) and panel are not.
+- Skip is a button at the top right of the screen, so test it with the lab: observe onboarding.tutorial.skipButton, tap its middle.
+
+Tested: `run_game` for 3 s, tapping every 1 s at (655, 52): skipped is at least 1.

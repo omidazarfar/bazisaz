@@ -123,6 +123,17 @@ profile counters help diagnose failure. Runtime instance IDs distinguish copies 
 session and run (a fresh restart can reuse IDs). Filters name **definition** ids. Players come first by default.
 Profiles measure runtime CPU work in this browser, not device input latency or a general performance guarantee.
 
+Onboarding (milestone 2, C): `onboarding` is null for a scene with no tutorials or sequences (and none ran). Otherwise:
+`tutorial` (the one showing: `stepId`, `text`, `waitingFor` = `input` | `event` | `condition` | `timer` | `tap to
+continue`, `completion` in words, `waited` and `timeoutIn` seconds, `target` = `shown` | `offscreen` | `hidden` |
+`gone` | `none`, `blocks`, `skippable`, `skipButton` {x, y, width, height} in view pixels, `overlayVisible`, `note`
+saying why a step was passed or what is missing), `tutorials` (id, version, version seen), `sequences` (each run:
+`step`, `stepName`, `waitingFor` = `timer` | `event` | `condition` | `together`, `waited`, `timeoutIn`, `wakeIn`,
+`parent`, `children`, `number`), `inputBlocked` ({owner, blocks, allow}), `ended` (recent ends with `how` and
+`reason`), `notes`, `storage` (`device` or memory only) and `counts` (runs and drawings made and let go). Storage is
+fresh for each lab session and restart, so a firstPlay tutorial shows every time: press Skip (or let a rule skip it)
+to play as a returning player would.
+
 Encounters (milestone 2, B): `encounter` measures the stretch since the previous observation (the lab turns it on
 for every session; a game played by a person never pays for it): `crowd` (members chasing something, now/max and by
 group), `overlapping` (pairs whose boxes overlap by more than a quarter of the smaller one: now/max/mean per step),

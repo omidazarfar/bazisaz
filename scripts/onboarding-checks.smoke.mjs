@@ -95,8 +95,10 @@ try {
     check(`N: ${name} is refused with where and how to fix it`, said(list, ...words), list.join('\n') || 'no problem said');
   }
   // Strict only: a sequence never started, a tutorial started only by an action no one does.
-  check('N (strict): a sequence never started is said', said(problems({ sequences: [{ id: 'lonely', steps: [{ wait: 1 }] }] }, true), 'never started'));
-  check('N (strict): a tutorial no action starts is said', said(problems({ tutorials: [{ id: 't', start: 'action', steps: [step()] }] }, true), 'no action starts it'));
+  // Not refused: a sequence (or an "action" tutorial) no rule starts yet. Agents add it, then the rule that starts it,
+  // one checked change at a time; refusing it made neither order possible (found by the recipes, milestone 2 C).
+  check('N (strict): a sequence no rule starts yet is allowed (step-by-step authoring)', problems({ sequences: [{ id: 'lonely', steps: [{ wait: 1 }] }] }, true).length === 0);
+  check('N (strict): a tutorial started by an action not written yet is allowed', problems({ tutorials: [{ id: 't', start: 'action', steps: [step()] }] }, true).length === 0);
   check('N (strict): a field a step does not have is said (typo)', said(problems({ sequences: [{ id: 'x', autoStart: true, steps: [{ wiat: 1 }] }] }, true), 'step 1 is none') && said(problems({ tutorials: [{ id: 't', steps: [step({ txet: 'x' })] }] }, true), '"txet"', 'Did you mean "text"'));
   // Tutorial ids are unique in the whole game.
   {
