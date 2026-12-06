@@ -64,9 +64,18 @@ try {
       const ctx = await browser.createBrowserContext();
       const { page, errors } = await openPage(ctx, url, { project: p, manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
       await page.waitForFunction(() => window.__game);
+      // Heap (C final, §21): garbage collected before and after the measured frames. `heapGrewKB` (before the second
+      // collection) is a rough upper view of what the frames allocated and was not yet collected; `heapRetainedKB` (after
+      // it) is what they kept. Not an allocation count: V8 may collect during the frames.
+      const cdp = await page.createCDPSession();
+      const heap = async (gc) => {
+        if (gc) await cdp.send('HeapProfiler.collectGarbage');
+        return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+      };
+      await page.evaluate(() => { for (let i = 0; i < 60; i++) window.__game.stepManualFrame(1 / 60); });
+      const heap0 = await heap(true);
       const m = await page.evaluate(() => {
         const g = window.__game;
-        for (let i = 0; i < 60; i++) g.stepManualFrame(1 / 60);
         const times = [];
         let frameMs = 0;
         for (let i = 0; i < 1200; i++) {
@@ -81,13 +90,15 @@ try {
         const memo = (g.ruleTruth?.size ?? 0) + (g.ruleClock?.size ?? 0) + (g.ruleHeld?.size ?? 0) + (g.touching?.size ?? 0);
         return { meanFrameMs: frameMs / 1200, p95FrameMs: times[Math.floor(times.length * 0.95)], worstFrameMs: times.at(-1), own: o ? { runs: o.sequences.length, gates: o.inputBlocked.length, overlayObjects: o.counts.overlayObjects, overlayBuilt: o.counts.tutorials?.overlayBuilt ?? null, triggerMemory: memo, endedKept: o.ended.sequences.length + o.ended.tutorials.length, endedPeak: g.sequences.endedKept?.() ?? null, instances: g.entities.length, waitingActions: g.waiting.length, queuedTutorials: o.tutorialQueue?.length ?? null, counts: o.counts } : { triggerMemory: memo, instances: g.entities.length } };
       });
+      m.heapGrewKB = ((await heap(false)) - heap0) / 1024;
+      m.heapRetainedKB = ((await heap(true)) - heap0) / 1024;
       if (errors.length) throw new Error(`${name}: ${errors.join('\n')}`);
       runs.push(m);
       own = m.own;
       await ctx.close();
     }
     const mean = (k) => runs.reduce((s, x) => s + x[k], 0) / runs.length;
-    const row = { case: name, build, meanFrameMs: +mean('meanFrameMs').toFixed(3), p95FrameMs: +mean('p95FrameMs').toFixed(3), worstFrameMs: +Math.max(...runs.map((x) => x.worstFrameMs)).toFixed(2), runs: runs.map((x) => +x.meanFrameMs.toFixed(3)), owned: own };
+    const row = { case: name, build, meanFrameMs: +mean('meanFrameMs').toFixed(3), p95FrameMs: +mean('p95FrameMs').toFixed(3), worstFrameMs: +Math.max(...runs.map((x) => x.worstFrameMs)).toFixed(2), runs: runs.map((x) => +x.meanFrameMs.toFixed(3)), heapGrewKB: +mean('heapGrewKB').toFixed(1), heapRetainedKB: +mean('heapRetainedKB').toFixed(1), owned: own };
     results.push(row);
     console.log(JSON.stringify(row));
   }
