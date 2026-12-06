@@ -941,6 +941,8 @@ export class Game {
     }
     const steps = Math.max(1, Math.ceil(total / MAX_STEP));
     const profile = this.profile;
+    // Navigation time is counted per frame (a frame may take more than one step).
+    this.navMeter?.begin();
     for (let i = 0; i < steps; i++) {
       if (!profile && !this.encounterLog) {
         this.update(total / steps);
@@ -2669,7 +2671,6 @@ export class Game {
     this.landings = [];
     this.marks.clear();
     this.blockedCells.clear();
-    this.navMeter?.begin();
     this.nav?.beginStep(this.time);
 
     // Things that move by themselves go first, then bodies (which may be standing on them),
@@ -4860,7 +4861,7 @@ export class Game {
     if (this.nav) return this.nav.read();
     if (!this.navMeter) return null;
     const m = this.navMeter.read();
-    return m.ms.steps ? { ...m, fields: 0, grids: 0, classes: 0, memoryKB: 0, agents: {}, cellPx: [] } : null;
+    return m.ms.frames ? { ...m, fields: 0, grids: 0, classes: 0, memoryKB: 0, agents: {}, cellPx: [] } : null;
   }
 
   /** One object's navigation as the lab shows it, or null if it does not use `chase.fit`. */

@@ -265,7 +265,7 @@ milestone 2 (B) the engine does this for you; it is all opt-in, and games withou
   much room and never end a step on top of each other (they do not push into walls of their body's `solidTag`).
   The old `spread` is centre to centre and smaller than most enemies: they still overlap; use `space`. `stopAt` (px)
   keeps a shooter at a distance. A crowd that cannot overlap queues at a narrow gap: leave gaps of at least twice
-  the biggest enemy (the grid path finding of `avoidTag` does not see narrower ones for big enemies).
+  the biggest enemy, and give chasers in a level with walls `avoidTag` + `"fit": true` (next section).
 - **Spawning rules** on `spawn` and `spawner`: `awayFrom` + `minDistance` (not near the player), `apart` (from its
   own kind), `maxNearby` within `nearbyRadius`, `clearOf` (not on walls), `maxAlive` (+ `countTags`), `tries`
   (1–50, default 12), `ifNoRoom` (`"skip"`, default, or `"anyway"`: the best place tried), `scatter`. New places for
@@ -294,6 +294,35 @@ milestone 2 (B) the engine does this for you; it is all opt-in, and games withou
   overlapping, the worst overlap, enemies pressing on the player, spawns made and refused (why), attack phases, slots
   in use, the most attacking at once, waits, the shortest warning, movement and step time; and each entity its
   `attack` (phase, slot held, turns had). Overlap 0, a few pressing, and warnings ≥ your telegraph are the aim.
+
+### Enemies and NPCs in levels with walls: size-aware navigation (`chase.fit`)
+
+Since milestone 2 (B2). Opt-in per chaser; games without it keep the old path finding exactly.
+
+- **Turn it on:** `{"type": "chase", "targetTag": "player", "speed": 140, "avoidTag": "wall", "fit": true}` plus a
+  `body` with `"solidTag": "wall"`. The enemy then takes only ways its own width and height fit through: a 210 px boss
+  passes a 260 px gap and is refused a 140 px one; small enemies use narrow passages that big ones go round. It
+  never steers its box into a wall, and straightens its way where that is safe (no zig-zag over grid cells).
+  Rectangles count per axis: a 60×240 enemy fits a 100 px gap going along its length, not across. Recipe:
+  `maze-navigation`.
+- **How wide a gap must be:** about the enemy's size + 16 px + a few px (`nav.needs` in the lab gives the exact
+  width and height). In worlds larger than about 3 200 × 3 200 the grid coarsens (the lab's
+  `navigation.cellPx`), so the margin grows: ways are then refused, never made unsafe.
+- **No way:** `ifNoWay` `"closest"` (default): it waits at the reachable place nearest its target; `"wait"`: it stays
+  where it is. It never presses against a wall. The lab's entity `nav.reason` says why: `too big for the way` (a
+  smaller one would get there), `target walled off` (nothing could), `no room at the target` (the target stands where
+  this size cannot), `target outside the world`, `no room here`, or `field pending` (a step's work budget was used;
+  it goes on next step).
+- **Doors and moving walls:** any change to a wall of the group (made, destroyed, shown, hidden, moved, resized, by
+  rules or behaviours) is seen by the next step; routes through a door that shut are dropped, and a door that opens is
+  used. Walls that move every frame are rebuilt every frame (bounded, but cost: prefer doors that switch). Moving
+  walls are not predicted: between changes the body's `solidTag` keeps the enemy out of them.
+- **With crowds and attacks:** works with `space`, `stopAt`, spawning rules and `attack` (no planning while an attack
+  holds it still). Big crowds queue at a passage one at a time; they do not overlap.
+- **Measure it.** Each entity: `nav` (status `moving`/`arrived`/`closest`/`waiting`/`unstuck`, `reason`, `needs`,
+  `waypoint`, `replans`). The observation: `navigation` (time per frame mean/median/p95/worst, grid rebuilds, size
+  classes and fields built and the worst of each, fields kept, memory, objects by status). Headless numbers are
+  relative; they are not a phone.
 
 ### Doors, levers, chests, signs: `interactable` + `interact`
 

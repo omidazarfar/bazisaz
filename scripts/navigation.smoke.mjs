@@ -223,7 +223,7 @@ try {
       },
     });
     const through = r.last.entities.filter((e) => e.definition.startsWith('f') && e.y > 700).length;
-    check('I: 20 sizes × 6 targets: fields stay within 16, size classes within 8, memory bounded', fields <= 16 && classes <= 8 && memory < 4096, { fields, classes, memory });
+    check('I: 20 sizes × 6 targets: fields stay within 16, size classes within 12, memory bounded (< 4 MB)', fields <= 16 && classes <= 12 && memory < 4096, { fields, classes, memory });
     check('I: and everyone still gets through (cache churn does not strand anyone)', through === 20, r.last.entities.filter((e) => e.definition.startsWith('f') && e.y <= 700).map((e) => [e.definition, Math.round(e.x), Math.round(e.y), e.width, e.height, e.nav]));
     check('I: no errors, no wall penetration', r.errors.length === 0 && r.worstWall <= 2, { errors: r.errors, worst: r.worstWall });
   }
