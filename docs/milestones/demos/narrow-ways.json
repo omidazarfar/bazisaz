@@ -217,7 +217,12 @@
     {
      "id": "go",
      "when": {
-      "type": "tap"
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "btn-play"
+      },
+      "key": "Enter"
      },
      "condition": null,
      "then": [
@@ -950,21 +955,43 @@
      "fixed": true
     },
     {
+     "id": "again-btn",
+     "name": "again-btn",
+     "x": 180,
+     "y": 700,
+     "width": 360,
+     "height": 120,
+     "visual": {
+      "kind": "rect",
+      "color": "#43a047",
+      "radius": 30,
+      "shade": true
+     },
+     "tags": [
+      "btn-again"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
      "id": "again",
      "name": "again",
      "x": 360,
-     "y": 760,
+     "y": 730,
      "width": 0,
      "height": 0,
      "visual": {
       "kind": "text",
-      "text": "Tap to play again",
-      "color": "#a5d6a7",
-      "size": 40,
+      "text": "PLAY AGAIN",
+      "color": "#ffffff",
+      "size": 48,
       "weight": "bold",
       "align": "center"
      },
-     "tags": [],
+     "tags": [
+      "btn-again"
+     ],
      "visible": true,
      "behaviors": [],
      "fixed": true
@@ -975,7 +1002,12 @@
     {
      "id": "again",
      "when": {
-      "type": "tap"
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "btn-again"
+      },
+      "key": "Enter"
      },
      "condition": null,
      "then": [

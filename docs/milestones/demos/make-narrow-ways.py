@@ -27,7 +27,7 @@ start = {'id': 'start', 'name': 'Start', 'width': W, 'height': H, 'background': 
              obj('play-word', 360, 730, 0, 0, text('PLAY', 56), ['btn-play'], fixed=True),
              obj('best-text', 360, 900, 0, 0, text('Best {best}', 36, '#b0bec5'), fixed=True),
          ], 'prefabs': [],
-         'rules': [{'id': 'go', 'when': {'type': 'tap'}, 'condition': None, 'then': [{'type': 'playSound', 'sound': 'click'}, {'type': 'resetVariables'}, {'type': 'goToScene', 'scene': 'arena'}]}]}
+         'rules': [{'id': 'go', 'when': {'type': 'tapObject', 'target': {'by': 'tag', 'tag': 'btn-play'}, 'key': 'Enter'}, 'condition': None, 'then': [{'type': 'playSound', 'sound': 'click'}, {'type': 'resetVariables'}, {'type': 'goToScene', 'scene': 'arena'}]}]}
 
 walls = []
 def row(prefix, y, gaps, h=40):
@@ -70,8 +70,9 @@ arena = {'id': 'arena', 'name': 'Arena', 'width': W, 'height': H, 'background': 
 over = {'id': 'game-over', 'name': 'Game over', 'width': W, 'height': H, 'background': '#1d1d2b', 'music': None, 'gravity': 0, 'sky': 'none',
         'objects': [obj('over-title', 360, 420, 0, 0, text('GAME OVER', 88, '#ffd23f'), fixed=True),
                     obj('over-score', 360, 560, 0, 0, text('Score {score}   Best {best}', 40), fixed=True),
-                    obj('again', 360, 760, 0, 0, text('Tap to play again', 40, '#a5d6a7'), fixed=True)],
-        'prefabs': [], 'rules': [{'id': 'again', 'when': {'type': 'tap'}, 'condition': None, 'then': [{'type': 'resetVariables'}, {'type': 'goToScene', 'scene': 'arena'}]}]}
+                    obj('again-btn', 180, 700, 360, 120, rect('#43a047', 30, True), ['btn-again'], fixed=True),
+                    obj('again', 360, 730, 0, 0, text('PLAY AGAIN', 48), ['btn-again'], fixed=True)],
+        'prefabs': [], 'rules': [{'id': 'again', 'when': {'type': 'tapObject', 'target': {'by': 'tag', 'tag': 'btn-again'}, 'key': 'Enter'}, 'condition': None, 'then': [{'type': 'resetVariables'}, {'type': 'goToScene', 'scene': 'arena'}]}]}
 p['scenes'] = [start, arena, over]
 p['startScene'] = 'start'
 json.dump(p, open(path, 'w'), ensure_ascii=False, indent=1)
