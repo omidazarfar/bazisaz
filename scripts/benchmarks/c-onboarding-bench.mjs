@@ -18,8 +18,10 @@ const current = pathToFileURL(resolve(root, 'dist/index.html')).href;
 
 const movers = Array.from({ length: 120 }, (_, i) => box(`m${i}`, 40 + (i % 12) * 55, 100 + Math.floor(i / 12) * 100, 30, 30, { tags: ['m'], behaviors: [{ type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, atEdge: 'bounce' }] }));
 const hero = box('hero', 320, 1100, 80, 80, { tags: ['hero'], behaviors: [{ type: 'body', gravity: false, solidTag: '', bounce: 0, edges: 'stop', oneWay: false }, { type: 'steer', speed: 300, control: 'stick', upTag: '', downTag: '', leftTag: '', rightTag: '', face: false }] });
+// Off the screen, so the 32 'touch' sequences keep waiting (the movers bounce at the edges and never reach it).
+const ghost = box('ghost', -600, -600, 20, 20, { tags: ['ghost'] });
 const base = (extra = {}) => {
-  const p = project('C bench', { width: 720, height: 1280, objects: [hero, ...movers], rules: [{ id: 'tick', when: { type: 'every', seconds: 0.5 }, condition: null, then: [{ type: 'setVariable', name: 'tick', op: 'add', amount: 1 }] }], ...extra }, ['tick', 'n']);
+  const p = project('C bench', { width: 720, height: 1280, objects: [hero, ghost, ...movers], rules: [{ id: 'tick', when: { type: 'every', seconds: 0.5 }, condition: null, then: [{ type: 'setVariable', name: 'tick', op: 'add', amount: 1 }] }], ...extra }, ['tick', 'n']);
   p.app.appId = 'com.example.cbench';
   return p;
 };
@@ -27,7 +29,7 @@ const tutorial = { id: 'bench', block: ['tap', 'swipe'], steps: [
   { id: 'a', text: 'Reach the top of the screen to go on', target: { by: 'id', id: 'hero' }, gesture: 'tap', when: { type: 'message', name: 'never' }, block: ['jump'] },
 ] };
 const sequences = (n, kind) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, autoStart: true, again: 'restart', steps:
-  kind === 'waiting' ? [{ when: { type: 'touch', a: { by: 'id', id: 'hero' }, b: { by: 'tag', tag: 'm' } } }, { do: [{ type: 'setVariable', name: 'n', op: 'add', amount: 1 }] }]
+  kind === 'waiting' ? [{ when: { type: 'touch', a: { by: 'id', id: 'hero' }, b: { by: 'id', id: 'ghost' } } }, { do: [{ type: 'setVariable', name: 'n', op: 'add', amount: 1 }] }]
     : kind === 'condition' ? [{ condition: { name: 'tick', op: '>=', value: 1e9 } }]
       : [{ wait: 0.05 + (i % 4) * 0.01 }, { do: [{ type: 'setVariable', name: 'n', op: 'add', amount: 1 }, { type: 'sequence', name: `s${i}`, op: 'restart' }] }] }));
 const cases = [

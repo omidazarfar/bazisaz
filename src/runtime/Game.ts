@@ -3794,6 +3794,9 @@ export class Game {
     // Everything moved since the rules last asked where things are.
     this.contacts.stale();
     const step: TriggerStep = { dt, screenTapped, left };
+    // Steps of sequences and tutorials that wait for a trigger ask it now, with the rules, before any rule acts.
+    this.sequences.observe(step);
+    this.tutorials.observe(step);
     for (const rule of this.scene.rules) {
       for (const context of this.fired(rule, step)) {
         this.runRule(rule, context);

@@ -251,6 +251,13 @@ export class TutorialRunner {
 
   // ── Each moment ──
 
+  /** Asks the waiting step's trigger with the scene's rules, before their actions change the world (Waiter.observe). */
+  observe(trigger: TriggerStep): void {
+    const a = this.active;
+    if (!a || !a.entered || this.host.paused || this.host.leaving()) return;
+    a.waiter?.observe(trigger, this.pass + 1);
+  }
+
   step(trigger: TriggerStep): void {
     if (!this.active && this.queue.length) {
       const next = this.queue.shift()!;

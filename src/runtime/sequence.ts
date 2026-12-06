@@ -70,12 +70,28 @@ export class Waiter {
     host.forgetRule(id);
   }
 
+  /** What the trigger saw, asked alongside the scene's rules (observe), for the pass it was asked for. */
+  private seen: { pass: number; contexts: Context[] } | null = null;
+
+  /**
+   * Asks the trigger at the moment the scene's rules are asked, before any of their actions: so an event a rule
+   * answers by changing the world (the coin touched is destroyed, the enemy tapped dies) is seen by the step too,
+   * exactly as by a rule. `pass` is the pass that will read it (met).
+   */
+  observe(step: TriggerStep, pass: number): void {
+    if (!this.rule || pass < this.listenFrom) return;
+    this.seen = { pass, contexts: this.host.triggerFired(this.rule, step) };
+  }
+
   /** Whether the wait is over now: the trigger happened (and the condition holds), or the condition holds alone. */
   met(step: TriggerStep, pass: number, context: Context): boolean {
     if (this.rule) {
       if (pass < this.listenFrom) return false;
       // Asked every moment it waits, like a rule: triggers that see a change (became true, started touching) need it.
-      for (const c of this.host.triggerFired(this.rule, step)) {
+      // Asked once a moment: with the rules (observe) when it was listening then, here otherwise.
+      const fired = this.seen?.pass === pass ? this.seen.contexts : this.host.triggerFired(this.rule, step);
+      this.seen = null;
+      for (const c of fired) {
         const merged = { ...context, ...c };
         if (!this.condition || this.host.holdsCondition(this.condition, merged)) {
           this.context = c;
@@ -234,6 +250,12 @@ export class SequenceDirector {
     this.history.push(ended);
     if (this.history.length > SEQUENCE_LIMITS.history) this.history.shift();
     this.stats.ended++;
+  }
+
+  /** Asks the waiting steps' triggers with the scene's rules, before their actions change the world (Waiter.observe). */
+  observe(trigger: TriggerStep): void {
+    if (this.runs.size === 0 || this.host.paused) return;
+    for (const run of this.runs.values()) run.waiter?.observe(trigger, this.pass + 1);
   }
 
   /** Moves every run on as far as it can this moment. Called once per game step, after the rules. */

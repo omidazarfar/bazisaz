@@ -991,6 +991,15 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-06 — milestone 2, increment C (onboarding and declarative sequences), Claude, branch
+  `claude/friendly-rubin-qnwfip` (engine and playtests draft PRs, NOT merged).** B2 was merged first (PR #6,
+  `624221191b`). New: `scene.sequences` (steps do/wait/when/condition/together, timeouts, ownership; action
+  `sequence`, trigger `sequenceDone`) and `scene.tutorials` (steps with words, target ring/edge arrow, gesture, held
+  input, Skip, progress; first play by version, replay, forget; action `tutorial`, trigger `tutorialDone`); input
+  gates by kind per owner; lab `onboarding`. Code: `src/runtime/sequence.ts`, `tutorial.ts`, hooks in `Game.ts`,
+  checks in `validate.ts` (`checkOnboarding`), editor `OnboardingPanel.tsx`. Tests: `sequence.smoke` 80,
+  `onboarding-checks.smoke` 49 (both in npm test). 7 recipes. Demo Spark Courier A/B (`spark-courier-a/`, `-b/` in
+  playtests). Report: `docs/milestones/onboarding-c-report.md`; Codex summary `REPORT-FOR-CODEX-M2C.md`.
 - **2026-12-06 — B2 final review and navigation hardening, Claude, same branch, engine PR #6 (draft, NOT merged).**
   Every reviewer concern was checked; the confirmed ones are fixed in `src/runtime/navigation.ts`:
   - **Ownership:** agents keep keys, not class or grid objects; fields die with their class; no old grid is kept.
@@ -1259,6 +1268,10 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
+  - **C (engine + playtests draft PRs) waits for owner/reviewer review. Do not merge without explicit approval.**
+    Owner: play Spark Courier A then B and answer the 8-question checklist (QUESTIONS-FOR-OWNER.md). Then D
+    (visuals/effects), which should use sequences for effect choreography. Follow-ups found in C: HUD-aware Skip
+    placement; drag/swipe in the lab (E); named input actions (backlog 5).
   - **B2 + hardening (PR #6) waits for owner/reviewer review, including the isolated amount commit `73d3c1d`. Do not
     merge without explicit approval.** Open owner questions: QUESTIONS-FOR-OWNER.md (demo play, performance debt,
     merge path).
@@ -1430,6 +1443,23 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-06 — Claude Code — Milestone 2, increment C (onboarding and declarative sequences)
+- **Asked:** a declarative, agent-first sequence and tutorial system (C1–C6), upstream study, authoring support,
+  tests A–R, a productivity benchmark, performance, A/B demo + sequence demo, docs, CI. Do not merge; stop at the C
+  review checkpoint; do not start D, E, F or A3.
+- **Changed:** engine `src/runtime/{sequence,tutorial}.ts` (new), `Game.ts`, `jumper.ts`, `src/format/{types,limits,
+  validate}.ts`, blocks `actions/sequence.ts`, `triggers/sequenceDone.ts`, registry, fields, editor
+  `OnboardingPanel.tsx`, `Fields.tsx`; catalogue regenerated; `server/mcp.mjs` (description only); tests
+  `scripts/sequence.smoke.mjs`, `scripts/onboarding-checks.smoke.mjs`, learning.smoke (7 recipes); benchmarks
+  `c-onboarding-bench.mjs`, `c-authoring-bench.mjs`; demo `docs/milestones/demos/{make,verify}-spark-courier.mjs`;
+  docs: C report, PROJECT-STATE, professional-gameplay, upstream-adoption §2.6, capability-adoption, AGENTS-GAMES,
+  playtest.md, GUIDE-fa, recipes, QUESTIONS-FOR-OWNER, REPORT-FOR-CODEX-M2C.
+- **Tests:** sequence 80/80, onboarding-checks 49/49; full npm test and CI in the C report §11.
+- **Found along the way (fixed):** a step waiting for an event that a rule answered by destroying the object
+  (collect a coin) never ended; steps now observe their triggers with the rules (test S). A strict "never started"
+  check broke step-by-step MCP authoring; removed.
+- **Left:** review/merge; owner play of A/B (no ratings invented); no phone measurement; HUD-aware Skip placement.
 
 ### 2026-12-06 — Claude Code — B2 final review and navigation hardening
 - **Asked:** verify every review concern on PR #6; fix the confirmed defects (resources, memory accounting, cached

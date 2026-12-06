@@ -1,36 +1,38 @@
-# Soal-ha baraye owner (Milestone 2 — B2 rah-yabi, baznegari-ye nahayi — 2026-12-06)
+# Soal-ha baraye owner (Milestone 2 — C amoozesh va sequence — 2026-12-06)
 
 Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat. Faghat soal-haye **baz** inja hastan.
-Soal-haye ghabli javab gereftan; list-eshoon payin-e (bakhsh-e "Javab dade shode").
 
-## 1. Demo-ye "Narrow Ways" ro bazi kardid?
-Link: https://omidazarfar.github.io/bazisaz-playtests/narrow-ways-navigation/
-(Doshman-haye bozorg-e banafsh nabayad az shekaf-haye barik rad beshan ya too divar gir konan.)
+## 1. Do nesakhe-ye "Spark Courier" ro bazi kardid?
+- A (amoozesh-e hadd-e aghal, ye khat neveshte): https://omidazarfar.github.io/bazisaz-playtests/spark-courier-a/
+- B (amoozesh-e jadid, ghadam-be-ghadam): https://omidazarfar.github.io/bazisaz-playtests/spark-courier-b/
+(Link-ha ba'd az merge-e PR-e playtests kar mikonan.) Lotfan **B ro aval** bazi nakonid; aval A, ba'd B. Baraye
+har kodoom javab bedid (1 = aslan, 5 = kamelan):
 
-1. Bale, doshman-ha dorost raftar mikonan.
-2. Ye ja gir kard ya ajib harekat kard (benevisid koja).
-3. Hanooz bazi nakardam.
-
-Javab:
-
-## 2. Sor'at-e rah-yabi (bedehi-ye sor'at)
-Eslah-haye imani (check-e dobare-ye masir ba'd az hol dadan-e doshman) kami hazine daran. Masalan ba 100 doshman:
-0.48 ms dar har frame (ghablan 0.34; hadaf 0.5). Ba 300 doshman-e donbal-e bazikon-e motaharek: hodood-e 2 ms
-(ghablan 1.25). Dar baz-o-baste shodan, bad-tarin frame behtar shod (16 → 7.5 ms). Roo gooshi andaze gerefte nashode.
-(Gozaresh: `docs/milestones/b2-navigation-report.md` bakhsh-e 17.11.)
-
-1. Ghabool. Behine-sazi baraye ba'dan (backlog 1b), vaghti bazi-i ba doshman-e kheyli ziyad dashtim. **Pishnahad-e man.**
-2. Ghabl az merge sari'-tar kon.
+1. Bedoon-e khoondan-e chiz-e dige fahmidid chi kar konid?
+2. Amoozesh vaghti kar-e khaste shode ro kardid jelo raft?
+3. Rahnama-ye tasviri (halghe, dast, felesh) vazeh bood?
+4. Mahdood shodan-e voroodi (masalan harekat nakardan dar marhale-ye "tap the drone") ghabel-e fahm bood ya azar dahande?
+5. Sor'at-e amoozesh monaseb bood?
+6. Tonestid Skip konid ya dobare bebinid?
+7. Ba'd az amoozesh amade-ye bazi boodid?
+8. Amoozesh joz'-e bazi be nazar miomad?
+9. Kodoom (A ya B) sade-tar fahmide mishod?
 
 Javab:
 
-## 3. Merge-e PR-e engine #6 (B2 + eslah-ha)
-Link: https://github.com/omidazarfar/bazisaz/pull/6 . Eslah-e check-e "amount" (`{"var":...}`) ye commit-e joda-ye
-(`73d3c1d`) ke mishe joda baznegari kard.
+## 2. Merge
+Engine PR va playtests PR har do draft hastan. 
 
-1. Reviewer (Codex/ChatGPT) baznegari kone, ba'd ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
+1. Aval reviewer (Codex/ChatGPT) baznegari kone, ba'd ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
 2. Hamin alan ejaze-ye merge midid.
 3. Felan na (benevisid chera).
+
+Javab:
+
+## 3. Ghadam-e ba'di
+1. D (effect-ha va hes-e zarbe), ba estefade az sequence baraye tarkib-e effect-ha. **Pishnahad-e man.**
+2. Aval behtar kardan-e amoozesh bar asas-e bazi-e shoma.
+3. Chiz-e dige (benevisid).
 
 Javab:
 
@@ -43,4 +45,5 @@ Javab:
 - Tahghigh-e 8 engine: dar `PROJECT-STATE.md` sabt va donbal mishe.
 - Budje-ye sor'at-e B2 (0.5 ms baraye 100 doshman): dar dastoor-e B2 amade.
 - Enteshar-e demo-ye Narrow Ways: playtests #6 merge shod (`90fe2bf`).
-- Ghadam-e ba'd az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod, montazer-e baznegari).
+- Ghadam-e ba'd az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod).
+- Narrow Ways, sor'at-e rah-yabi va merge-e PR #6 (B2): merge shod ba ejaze-ye owner (`624221191b`); C shoroo shod.

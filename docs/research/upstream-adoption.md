@@ -160,6 +160,24 @@ was copied. Recast/Detour stay a supplementary reference (zlib), not one of the 
 | The system owns resources; users hold ids | Bevy `f346067` `Assets<T>` with handles; resources owned by the world | MIT / Apache-2.0 | Agents and fields held NavClass/NavGrid objects after eviction (11 KB per agent class, old grids kept alive) | Agents keep class key and grid version only; fields die with their class; one grid object per group; `read().memory` sums what is reachable | ownership probe before/after; navigation-unit `long` (heap after GC) |
 | Bounded counts, reported | Defold resource and factory limits (ideas only, licence §4a) | Defold License | Grids grew one per wall group, without limit | Soft limit `MAX_GRIDS` 8: grids in use kept (reported `gridsOver`), back to 8 once unused, idle grids dropped | navigation-unit `groups` |
 
+### 2.6 Increment C (2026-12-06): sequences, tutorials, input gates
+
+The pinned clones (§0) were read again for timing, ownership and input; files below were the design reference.
+**Nothing was copied.** Full table and tests: [`docs/milestones/onboarding-c-report.md`](../milestones/onboarding-c-report.md) §4.
+
+| Pattern | Upstream (revision, file) | Licence | Problem in C | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| Every due event runs in the same update | Phaser `b7a2fd6` `src/time/Timeline.js` | MIT | Immediate steps one per frame would make a 5-action moment take 5 frames | Immediate steps (`do`, satisfied waits) run in one moment, capped at 64 per run per moment | sequence.smoke A, P |
+| Leftover time carried; infinite-loop guard; tween bound to its node; pause modes | Godot `5ba7e0a` `scene/animation/tween.cpp` | MIT | Waits drifting with frame time; a sequence restarting itself forever in one moment | Waits anchored to the step's start; the validator refuses a zero-time self-restart and the runtime caps a moment; runs die with the scene; nothing moves while paused | A, O, K, N |
+| Subtract the period, do not reset to zero | HaxeFlixel `8438eb1` `flixel/util/FlxTimer.hx` | MIT | Drift | Same as anchoring | A, O |
+| State-scoped clean-up | Bevy `f346067` `crates/bevy_state/src/state_scoped.rs` | MIT / Apache-2.0 | Runs, gates and trigger memory outliving a scene | Cleared on scene reset; each owner releases its gate and trigger memory on every exit | F, H, P |
+| Messages readable for exactly one update after sending | Bevy `f346067` `crates/bevy_ecs` messages | MIT / Apache-2.0 | `sequenceDone` seen twice or not at all | Ends kept for the next step only (`endedNow` → `endedLast`) | A, D |
+| Pausable virtual clock | Bevy `f346067` `crates/bevy_time/src/virt.rs` | MIT / Apache-2.0 | — | Confirmed: game time stops on pause; the overlay animates on the unscaled clock | K |
+| Input focus stack; a consumed action does not reach those below | Defold `712ea9b` `engine/gameobject/src/gameobject/gameobject.cpp` (`DispatchInput`) | Defold License (§4a) | Tutorials need to hold input back and let only the taught target through | **Idea only**: per-owner gates consume input kinds; independent code, no structure taken | H, L |
+
+Rejected for C: full-screen dimming with a cut-out (hides the game being taught; per-frame mask for moving targets).
+Later: named input actions (backlog 5). Effekseer was not relevant to C (increment D).
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·

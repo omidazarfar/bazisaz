@@ -1,4 +1,4 @@
-// Sequences, tutorials, guidance and input gates (milestone 2, increment C): the acceptance scenarios A–R, played in
+// Sequences, tutorials, guidance and input gates (milestone 2, increment C): the acceptance scenarios A–R (and S), played in
 // the real player (dist/index.html) on a manual clock, with games made only of official blocks.
 //
 //   npm run build && node scripts/sequence.smoke.mjs
@@ -486,6 +486,36 @@ try {
     check('R: attack slots respected (at most 1 melee attacker)', Math.max(...reads.map((x) => x.attacking)) <= 1);
     check('R: the step finished when an enemy came near; the tutorial completed', v(r, 'ready') === 1 && r.onboarding.ended.tutorials.some((e) => e.id === 'fight' && e.how === 'completed'), { ended: r.onboarding.ended, steps: [...new Set(reads.map((x) => x.step))] });
     check('R: no page errors', g.errors.length === 0, g.errors);
+    await g.close();
+  }
+  {
+    // S (found by the authoring benchmark): a step waits for the same event a game rule answers by changing the
+    // world — the coin touched is destroyed, the enemy tapped is destroyed. The step must see the event exactly as
+    // the rule did, whatever the rule's place in the list (it is asked with the rules, before their actions).
+    const p = project('S', {
+      objects: [box('hero', 100, 600, 80, 80, { tags: ['hero'], color: '#4fc3f7', behaviors: [{ type: 'body', gravity: false, solidTag: '', bounce: 0, edges: 'stop', oneWay: false }, { type: 'steer', speed: 400, control: 'stick' }] }),
+        box('coin', 400, 610, 60, 60, { tags: ['coin'], color: '#ffd23f' }), box('enemy', 320, 300, 80, 80, { tags: ['enemy'], color: '#ef5350' })],
+      rules: [
+        { id: 'collect', when: { type: 'touch', a: { by: 'id', id: 'hero' }, b: { by: 'tag', tag: 'coin' } }, condition: null, then: [{ type: 'destroy', target: 'second' }] },
+        { id: 'kill', when: { type: 'tapObject', target: { by: 'tag', tag: 'enemy' } }, condition: null, then: [{ type: 'destroy', target: 'first' }] },
+      ],
+      tutorials: [{ id: 'learn', finish: [set('ready', 1)], steps: [
+        { id: 'coin', text: 'Get the coin', target: { by: 'id', id: 'coin' }, when: { type: 'touch', a: { by: 'id', id: 'hero' }, b: { by: 'id', id: 'coin' } } },
+      ] }],
+      sequences: [{ id: 'after-kill', autoStart: true, steps: [{ when: { type: 'tapObject', target: { by: 'id', id: 'enemy' } } }, { do: [set('killed', 1)] }] }],
+    }, ['ready', 'killed']);
+    const g = await play(p);
+    await g.run(0.5);
+    await g.key('ArrowRight', true);
+    await g.run(1.5);
+    await g.key('ArrowRight', false);
+    await g.tap(360, 340);
+    await g.run(0.5);
+    const r = await g.read();
+    check('S: the coin was collected (destroyed by the game rule listed first)', !r.entities.some((e) => e.id === 'coin'));
+    check('S: the tutorial step waiting on that touch still ended; the tutorial completed', v(r, 'ready') === 1, r.onboarding?.tutorial);
+    check('S: the sequence step waiting on the tap of an enemy the rule destroyed still ended', v(r, 'killed') === 1, r.onboarding?.sequences);
+    check('S: no page errors', g.errors.length === 0, g.errors);
     await g.close();
   }
 } finally {
