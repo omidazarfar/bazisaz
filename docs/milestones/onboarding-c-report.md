@@ -242,7 +242,24 @@ person or a model (no controlled experiment was run).
 Headless Chromium in this container (not a phone; no device claims). `scripts/benchmarks/c-onboarding-bench.mjs`:
 a game of 120 moving objects, 1200 frames at 60 fps on a manual clock, 3 runs per case; time per game step.
 
-PERF_TABLE
+Final run (`bench-3.json`, engine with the observe fix), ms per game step; "runs" are the three run means:
+
+| Case | Mean | p95 | Worst | Runs | Owned at the end |
+|---|---|---|---|---|---|
+| No onboarding, this build | 0.161 | 0.40 | 3.6 | 0.161 / 0.155 / 0.166 | trigger memory 1 |
+| No onboarding, baseline build `82ec0c3` (before C) | 0.230 | 0.50 | 2.4 | 0.256 / 0.181 / 0.254 | trigger memory 1 |
+| A tutorial showing (ring, gesture, panel, gate) | 0.180 | 0.43 | 2.9 | 0.200 / 0.168 / 0.170 | 1 gate, 6 overlay objects |
+| 32 sequences waiting on a touch trigger | 0.434 | 0.73 | 3.5 | 0.334 / 0.479 / 0.488 | 32 runs, trigger memory 33 |
+| 32 sequences waiting on a condition | 0.226 | 0.53 | 3.7 | 0.250 / 0.251 / 0.176 | 32 runs |
+| 32 sequences restarting every ~0.06 s | 0.243 | 0.57 | 2.6 | 0.288 / 0.217 / 0.224 | 32 runs, ~10 000 started/ended |
+| Tutorial + 32 timer sequences | 0.333 | 0.77 | 2.5 | 0.315 / 0.337 / 0.347 | 32 runs, 1 gate, 6 overlay |
+
+Reading: **idle cost is nil** — with no onboarding this build is not slower than the build before C (the difference
+is within the run-to-run spread, e.g. 0.181–0.256 ms for the baseline). A tutorial showing adds about 0.02 ms. A
+waiting `when` step costs what the same trigger costs in a rule: 32 touch waits add about 0.27 ms (each is a touch
+query), conditions and timers about 0.07–0.08 ms. Worst frames (2.4–3.7 ms) are of the same size in every case,
+including the baseline (garbage collection and the headless browser), not caused by onboarding. Earlier runs
+(`bench-1.json`, `bench-2.json`) agree within noise.
 
 Ownership after 20 s: trigger memory 1 + one per waiting `when` step (33 with 32 touch waits), overlay objects ≤ 6,
 `started = ended + running` in every case; the history of ended runs is capped at 16 (the reading shows the last 8). The stress test P (20 s, 3 000+
