@@ -1,0 +1,9107 @@
+{
+ "build": "/tmp/claude-0/s/784432144882/scratchpad/c2/c2.json",
+ "tutorialSteps": [
+  {
+   "tutorial": "courier-basics",
+   "stepId": "welcome",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 0.9,
+   "text": "Your mission: collect 6 sparks, open the door, then destroy the Hive Core",
+   "why": "Your goal is always at the top left",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 4
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "move",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 31.33,
+   "text": "Drag anywhere (or use the arrow keys) to reach this spark",
+   "why": "Sparks charge your PULSE",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [
+    "tap"
+   ],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "right",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "collect",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 62.37,
+   "text": "Collect two more sparks",
+   "why": "Watch the count: Sparks 3/6",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "left",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "pulse",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 94.5,
+   "text": "Two drones are coming. PULSE is charged: tap it",
+   "why": "It clears every drone at once. Training: no life lost",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "together",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 125.13,
+   "text": "Now grab the next spark while a drone chases you",
+   "why": "Keep moving: drones are slow",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "go",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 156.57,
+   "text": "Training over: drones now cost a life. Take every spark to open the door!",
+   "why": "Your count is at the top left",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "door-lesson",
+   "stepId": "open",
+   "scene": "yard",
+   "startedBy": "the action tutorial (start)",
+   "at": 190.4,
+   "text": "The door is open! Go through it",
+   "why": "The Hive Core is waiting",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "hit",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 225.23,
+   "text": "Tap the Core to hit it",
+   "why": "Each hit also charges your PULSE",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "drones",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 255.83,
+   "text": "Drones come next. At PULSE 3/3, tap PULSE to clear them all",
+   "why": "Core 0 wins the game",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  }
+ ],
+ "tutorialEnded": {
+  "id": "courier-basics",
+  "how": "completed",
+  "at": 3.358333333333324,
+  "step": 8,
+  "reason": "all its steps were done",
+  "seenAt": 186.97
+ },
+ "tutorialsEnded": [
+  {
+   "id": "courier-basics",
+   "how": "completed",
+   "at": 3.358333333333324,
+   "step": 8,
+   "reason": "all its steps were done",
+   "scene": "yard"
+  },
+  {
+   "id": "door-lesson",
+   "how": "completed",
+   "at": 6.68500000000012,
+   "step": 2,
+   "reason": "all its steps were done",
+   "scene": "yard"
+  },
+  {
+   "id": "core-lesson",
+   "how": "completed",
+   "at": 3.3749999999999907,
+   "step": 3,
+   "reason": "all its steps were done",
+   "scene": "core"
+  }
+ ],
+ "goals": [
+  "GOAL 1/3: Collect 6 sparks to open the door",
+  "GOAL 2/3: Go through the door",
+  "GOAL 3/3: Destroy the Hive Core",
+  "GOAL COMPLETE!"
+ ],
+ "gateOwners": [
+  "tutorial:courier-basics",
+  "sequence:door-open",
+  "sequence:core-intro"
+ ],
+ "sequencesEnded": [
+  {
+   "id": "door-open",
+   "how": "finished",
+   "reason": "all its steps were done",
+   "scene": "yard",
+   "at": 220.4
+  },
+  {
+   "id": "core-intro",
+   "how": "finished",
+   "reason": "all its steps were done",
+   "scene": "core",
+   "at": 255.23
+  }
+ ],
+ "scenes": [
+  "start",
+  "yard",
+  "core",
+  "start"
+ ],
+ "zaps": 11,
+ "pulses": 1,
+ "coreBeaten": true,
+ "reading": [
+  {
+   "tutorial": "courier-basics",
+   "stepId": "welcome",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 1.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 2.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 3.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 4.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 5.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 6.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 7.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 8.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 9.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 10.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 11.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 12.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 13.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 14.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 15.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 16.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 17.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 18.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 19.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 20.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 21.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 22.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 23.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 24.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 25.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 26.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 27.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 28.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 29.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "welcome",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"welcome\"",
+        "for": 30.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 419,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 419,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "move",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 1.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 2.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 3.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 4.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 5.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 6.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 7.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 8.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 9.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 10.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 11.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 12.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 13.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 14.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 15.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 16.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 17.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 18.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 19.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 20.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 21.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 22.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 23.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 24.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 25.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 26.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 27.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 28.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 29.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 267,
+     "step": "move",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"move\"",
+        "for": 30.08
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [
+      "tap"
+     ],
+     "skip": {
+      "x": 259.9364532470703,
+      "y": 908,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 399.13645324707034,
+      "y": 908,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "collect",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 1.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 2.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 3.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 4.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 5.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 6.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 7.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 8.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 9.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 10.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 11.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 12.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 13.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 14.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 15.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 16.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 17.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 18.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 19.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 20.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 21.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 22.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 23.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 24.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 25.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 26.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 27.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 28.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 29.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 290,
+     "step": "collect",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"collect\"",
+        "for": 30.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 122.86771240234376,
+      "y": 708,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 262.0677124023438,
+      "y": 708,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "pulse",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 1.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 2.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 3.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 4.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 5.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 6.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 7.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 8.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 9.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 10.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 11.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 12.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 13.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 14.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 15.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 16.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 17.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 18.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 19.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 20.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 21.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 22.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 23.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 24.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 25.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 26.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 27.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 28.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 29.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 471,
+     "step": "pulse",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"pulse\"",
+        "for": 30.1
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 339.0157073974609,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 478.21570739746096,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "together",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 1.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 2.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 3.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 4.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 5.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 6.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 7.23
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 8.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 9.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 10.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 11.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 12.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 13.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 14.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 15.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 16.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 17.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 18.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 19.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 20.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 21.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 22.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 23.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 24.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 25.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 26.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 27.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 28.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 29.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 471,
+     "step": "together",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"together\"",
+        "for": 30.22
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 43.35643615722657,
+      "y": 403,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 182.55643615722656,
+      "y": 403,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "courier-basics",
+   "stepId": "go",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 1.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 2.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 3.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 4.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 5.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 6.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 7.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 8.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 9.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 10.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 11.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 12.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 13.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 14.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 15.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 16.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 17.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 18.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 19.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 20.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 21.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 22.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 23.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 24.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 25.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 26.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 27.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 28.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 29.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 1,
+     "nearestDrone": 311,
+     "step": "go",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:courier-basics",
+        "reason": "the player reads step \"go\"",
+        "for": 30.11
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 111.12525024414063,
+      "y": 387,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 250.32525024414065,
+      "y": 387,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "door-lesson",
+   "stepId": "open",
+   "scene": "yard",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 1.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 2.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 3.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 4.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 5.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 6.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 7.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 8.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 9.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 10.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 11.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 12.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 13.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 14.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 15.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 16.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 17.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 18.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 19.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 20.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 21.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 22.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 23.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 24.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 25.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 26.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 27.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 28.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 29.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "yard",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "open",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:door-lesson",
+        "reason": "the player reads step \"open\"",
+        "for": 30.07
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 369,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 369,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "hit",
+   "scene": "core",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 1.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 2.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 3.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 4.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 5.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 6.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 7.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 8.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 9.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 10.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 11.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 12.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 13.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 14.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 15.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 16.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 17.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 18.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 19.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 20.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 21.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 22.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 23.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 24.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 25.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 26.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 27.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 28.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 29.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"hit\"",
+        "for": 30.09
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 188.44006958007813,
+      "y": 531,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 327.64006958007815,
+      "y": 531,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "drones",
+   "scene": "core",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 1.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 2,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 2.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 3,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 3.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 4,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 4.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 5,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 5.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 6,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 6.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 7,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 7.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 8,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 8.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 9,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 9.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 10,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 10.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 11,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 11.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 12,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 12.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 13,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 13.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 14,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 14.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 15,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 15.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 16,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 16.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 17,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 17.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 18,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 18.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 19,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 19.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 20,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 20.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 21,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 21.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 22,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 22.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 23,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 23.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 24,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 24.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 25,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 25.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 26,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 26.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 27,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 27.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 28,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 28.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 29,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 29.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    },
+    {
+     "s": 30,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "drones",
+     "phase": "reading",
+     "frozen": {
+      "owners": [
+       {
+        "owner": "tutorial:core-lesson",
+        "reason": "the player reads step \"drones\"",
+        "for": 30.19
+       }
+      ],
+      "worldClock": "stopped"
+     },
+     "blocks": [],
+     "skip": {
+      "x": 346.8801391601562,
+      "y": 973,
+      "width": 139.2,
+      "height": 104
+     },
+     "cont": {
+      "x": 486.08013916015625,
+      "y": 973,
+      "width": 203.91986083984375,
+      "height": 104
+     }
+    }
+   ],
+   "gameSecondsPassed": 0,
+   "livesAfter": 3,
+   "lostWhileReading": false
+  }
+ ],
+ "continues": 9,
+ "frames": 17404,
+ "seconds": 290.1,
+ "lastScene": "start",
+ "best": 230,
+ "livesAtEnd": 3,
+ "pageErrors": [],
+ "afterPlay": {
+  "gates": 0,
+  "sequences": 0,
+  "pointers": 0
+ },
+ "outsideRequests": []
+}

@@ -2,6 +2,8 @@
 //        [--read <seconds>]   a slow reader (C final 2, §4): at each new lesson step, no input at all for that long, then
 //                             go on; records lives, the nearest drone, the game clock and the step's state meanwhile.
 //                             With a project file the real 3 lives are kept in this mode (a loss ends the run).
+//        [--skip]             a player who skips: Skip at the first lesson card, then plays on (C final 2).
+// A lesson read with the game still (C final 2) is passed with its Continue button, as a player would.
 // Plays Spark Courier in the real player on a manual clock with a simple bot: the title, the tutorial (B) or the hint
 // (A), every spark, the door's sequence, and the boss's entrance and fight. Lives are raised (project only) so a slow
 // bot cannot lose. Reports what the onboarding observation (C6) said at each tutorial step, how each sequence and the
@@ -15,9 +17,12 @@ const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
 const exported = args[0].endsWith('.html');
 let p = null;
 const readFor = args.includes('--read') ? Number(args[args.indexOf('--read') + 1]) : 0;
+const skipper = args.includes('--skip');
+let skipped = false;
+let lastLives = null;
 if (!exported) {
   p = JSON.parse(readFileSync(args[0], 'utf8'));
-  if (!readFor) p.variables.find((v) => v.name === 'lives').initial = 99;
+  if (!readFor && !skipper) p.variables.find((v) => v.name === 'lives').initial = 99;
 }
 const url = exported ? pathToFileURL(resolve(args[0])).href : pathToFileURL(resolve(root, 'dist/index.html')).href;
 const browser = await launch();
@@ -104,6 +109,9 @@ for (let k = 0; k < 4000; k++) {
     }
   }
   if (o.variables && report.goals.at(-1) !== o.goal && o.goal) report.goals.push(o.goal);
+  // Every life lost, and what was going on then (a lesson read, a sequence holding the player, plain play).
+  if (typeof o.variables?.lives === 'number' && lastLives !== null && o.variables.lives < lastLives && o.scene !== 'start') (report.livesLost ??= []).push({ at: +(frame / 60).toFixed(2), scene: o.scene, lives: o.variables.lives, step: t?.stepId ?? null, phase: t?.phase ?? null, sequences: (ob?.sequences ?? []).map((q) => q.id), blocked: (ob?.inputBlocked ?? []).map((d) => d.owner) });
+  if (typeof o.variables?.lives === 'number') lastLives = o.variables.lives;
   for (const e of ob?.ended?.tutorials ?? []) if (!report.tutorialsEnded.some((x) => x.id === e.id && x.at === e.at)) report.tutorialsEnded.push({ ...e, scene: o.scene });
   for (const d of ob?.inputBlocked ?? []) if (!report.gateOwners.includes(d.owner)) report.gateOwners.push(d.owner);
   for (const e of ob?.ended?.sequences ?? []) if (!report.sequencesEnded.some((x) => x.id === e.id)) report.sequencesEnded.push({ id: e.id, how: e.how, reason: e.reason, scene: o.scene, at: +(frame / 60).toFixed(2) });
@@ -112,6 +120,26 @@ for (let k = 0; k < 4000; k++) {
   const find = (id) => o.entities.find((e) => e.id === id);
   const player = find('player');
   let want = new Set();
+  if (skipper && !skipped && t && t.style !== 'hint' && t.skipButton) {
+    // The skipping player: Skip, where the card shows it, as soon as it answers.
+    await steer(new Set());
+    await run(20);
+    const b = (await page.evaluate(() => window.__game.readOnboarding()?.tutorial?.skipButton)) ?? t.skipButton;
+    await tap(b.x + b.width / 2, b.y + b.height / 2);
+    await run(2);
+    skipped = true;
+    report.skippedAt = { tutorial: t.id, stepId: t.stepId, at: +(frame / 60).toFixed(2), button: b };
+    continue;
+  }
+  if (t?.waitingFor === 'continue' && t.continueButton) {
+    await steer(new Set());
+    await run(20);
+    const b = (await page.evaluate(() => window.__game.readOnboarding()?.tutorial?.continueButton)) ?? t.continueButton;
+    await tap(b.x + b.width / 2, b.y + b.height / 2);
+    report.continues = (report.continues ?? 0) + 1;
+    await run(4);
+    continue;
+  }
   if (t?.waitingFor === 'tap to continue') {
     await steer(want);
     await run(30);
@@ -150,6 +178,7 @@ report.frames = frame;
 report.seconds = +(frame / 60).toFixed(1);
 report.lastScene = last.scene;
 report.best = last.variables.best;
+report.livesAtEnd = last.variables.lives;
 report.pageErrors = errors;
 // After the play: every gate let go, nothing left running, and the requests the page made (no outside requests).
 const after = await page.evaluate(() => ({ gates: window.__game.readOnboarding()?.inputBlocked?.length ?? 0, sequences: window.__game.readOnboarding()?.sequences?.length ?? 0, pointers: window.__game.pointers.size }));

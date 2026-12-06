@@ -5,17 +5,30 @@
 //     (the engine's default now), the reason under each action (`why`), an objective line on the screen that changes
 //     at each stage, a lesson when the door opens, a lesson when the player reaches the Hive Core (after its entrance),
 //     and a hint if the player has not moved. Same gameplay, art and audio as B.
+//   C2 (C final 2, after the owner's feedback on C: "the game does not stop during the tutorial … I lost during the
+//     tutorial because I was reading the text"; "I did not see a Skip button"): C's onboarding on the engine's reading
+//     phase (lessons stand still while read; Continue and Skip in the card), and these changes, each documented:
+//     - the GOAL line says the whole mission in three stages (GOAL 1/3 … 3/3, GOAL COMPLETE!), and the first card says it;
+//     - the PULSE step no longer holds the player still while its drones come (the cause of the lost lives in C);
+//     - training is safe: until the yard tutorial is over (finished or skipped), a drone that touches the player
+//       is destroyed without costing a life (rule hurt-training, existing conditions; no invulnerability after it);
+//     - the door's cut-scene (which holds the player still) clears the drones first, and none come until it is over;
+//     - the door lesson is read with the game still (no timed wait) and is dropped if the door is not open at its turn;
+//     - the Core: the drones start only after its lesson (variable "waves", set by the lesson's finish, or at once on a
+//       later play), and the lesson teaches PULSE before the drones come, not after.
+//   A, B and C are written with "reading": "none" on their lessons: how they were built and published (before C final
+//   2's default), so a rebuild gives the same game.
 // All builds have the same game, including two timed sequences (C1): the door opening when every spark is taken,
 // and the boss's entrance.
 //
 //   node scripts/game.mjs new blank a.json && node scripts/game.mjs new blank b.json && node scripts/game.mjs new blank c.json
-//   node docs/milestones/demos/make-spark-courier.mjs a.json b.json [c.json]      (rewrites them in place)
+//   node docs/milestones/demos/make-spark-courier.mjs a.json b.json [c.json [c2.json]]      (rewrites them in place)
 //   node docs/milestones/demos/make-spark-courier.mjs --check a.json b.json [c.json]   (only onboarding differs)
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const checkOnly = args[0] === '--check';
-const [pathA, pathB, pathC] = checkOnly ? args.slice(1) : args;
+const [pathA, pathB, pathC, pathC2] = checkOnly ? args.slice(1) : args;
 const W = 720, H = 1280;
 const rect = (color, radius = 10, shade = true) => ({ kind: 'rect', color, radius, shade });
 const ellipse = (color, outline = null) => ({ kind: 'ellipse', color, outline, shade: true });
@@ -29,6 +42,8 @@ const steer = () => ({ type: 'steer', speed: 330, control: 'stick', upTag: '', d
 const rule = (rid, when, then, condition = null, more = {}) => ({ id: rid, when, condition, then, ...more });
 
 function scenes(kind) {
+  const c2 = kind === 'C2';
+  const cLike = kind === 'C' || c2;
   const start = {
     id: 'start', name: 'Start', width: W, height: H, background: '#10162a', music: 'music:happy', gravity: 0, sky: 'none',
     objects: [
@@ -83,25 +98,27 @@ function scenes(kind) {
 
   const yard = {
     id: 'yard', name: 'Yard', width: W, height: H, background: '#18223a', music: 'music:happy', gravity: 0, sky: 'none',
-    objects: [...walls, door, exit, ...portals, ...sparks, dummy, player, pulseBtn, pulseWord, ...hud, ...(kind === 'A' ? [hint] : []), ...(kind === 'C' ? [goal('GOAL: 6 sparks open the door')] : [])],
+    objects: [...walls, door, exit, ...portals, ...sparks, dummy, player, pulseBtn, pulseWord, ...hud, ...(kind === 'A' ? [hint] : []), ...(kind === 'C' ? [goal('GOAL: 6 sparks open the door')] : []), ...(c2 ? [goal('GOAL 1/3: Collect 6 sparks to open the door')] : [])],
     prefabs: [drone],
-    rules: [...yardRules,
+    rules: [...(c2 ? yardRulesC2(yardRules) : yardRules),
       ...(kind === 'A'
         // A: the instructions a game had before C: one line, gone after 5 s; the drones come at once.
         ? [rule('begin', { type: 'start' }, [set('ready', 1), { type: 'wait', seconds: 5 }, { type: 'hide', target: id('hint') }])]
         // B: the drones come when the tutorial is over (finished or skipped), and at once on later plays.
         : [rule('begin', { type: 'tutorialDone', name: 'courier-basics', how: 'any' }, [set('ready', 1)]),
           rule('later-plays', { type: 'start' }, [set('ready', 1)], { name: 'taught', op: '==', value: 1 })]),
-      ...(kind === 'C' ? [
+      ...(cLike ? [
         // The objective changes when the door is open, and that new state gets a lesson of its own (once per player).
-        rule('goal-door', { type: 'sequenceDone', name: 'door-open', how: 'finished' }, [{ type: 'setText', target: id('goal-text'), text: 'GOAL: Go through the open door' }, { type: 'flash', target: id('goal-text'), color: '#7cfc8a', seconds: 0.4 }, { type: 'tutorial', name: 'door-lesson', op: 'start' }]),
+        rule('goal-door', { type: 'sequenceDone', name: 'door-open', how: 'finished' }, [{ type: 'setText', target: id('goal-text'), text: c2 ? 'GOAL 2/3: Go through the door' : 'GOAL: Go through the open door' }, { type: 'flash', target: id('goal-text'), color: '#7cfc8a', seconds: 0.4 }, { type: 'tutorial', name: 'door-lesson', op: 'start' }]),
         // A hint (not a lesson) for a player who skipped everything and has not taken a spark after a while.
         rule('teach-stuck', { type: 'after', seconds: 12 }, [{ type: 'tutorial', name: 'nudge-move', op: 'start' }], { name: 'sparks', op: '==', value: 0 }),
       ] : []),
     ],
-    sequences: [doorSequence],
-    tutorials: kind === 'A' ? [] : kind === 'C' ? tutorialC() : [{
-      id: 'courier-basics', version: 1, finish: [set('taught', 1), set('charge', 0)],
+    // C2: the door's cut-scene holds the player still, so it clears the drones first and none come until it is over
+    // (in C the drones kept hitting a player who could not move: two lives lost in the slow-reader run).
+    sequences: [c2 ? { ...doorSequence, steps: [{ do: [set('ready', 0), { type: 'burst', target: tag('drone'), color: '#ff8a80', count: 14 }, { type: 'destroy', target: tag('drone') }] }, ...doorSequence.steps.slice(0, -1), { do: [...doorSequence.steps.at(-1).do, set('ready', 1)] }] } : doorSequence],
+    tutorials: kind === 'A' ? [] : kind === 'C' ? tutorialC() : c2 ? tutorialC2() : [{
+      id: 'courier-basics', version: 1, reading: 'none', finish: [set('taught', 1), set('charge', 0)],
       steps: [
         { id: 'welcome', text: 'Welcome, courier! Tap anywhere to begin.' },
         { id: 'move', text: 'Drag anywhere (or use the arrow keys) to reach the spark', target: id('spark1'), gesture: 'drag', block: ['tap'], when: { type: 'touch', a: id('player'), b: id('spark1') } },
@@ -120,15 +137,17 @@ function scenes(kind) {
   const coreScene = {
     id: 'core', name: 'Core', width: W, height: H, background: '#1a1030', music: 'music:happy', gravity: 0, sky: 'none',
     objects: [{ ...player, x: 320, y: 1040 }, core, obj('pillar-l', 120, 640, 90, 90, rect('#455a64', 12), ['wall']), obj('pillar-r', 510, 640, 90, 90, rect('#455a64', 12), ['wall']), ...portals.map((p) => ({ ...p, y: 420 })), pulseBtn, pulseWord, ...hud.slice(1),
-      obj('core-hp', 360, 24, 0, 0, text('Core {corehp}', 34, '#e040fb'), [], [], { fixed: true }), bossTitle, ...(kind === 'C' ? [goal('GOAL: Destroy the Hive Core')] : [])],
+      obj('core-hp', 360, 24, 0, 0, text('Core {corehp}', 34, '#e040fb'), [], [], { fixed: true }), bossTitle, ...(kind === 'C' ? [goal('GOAL: Destroy the Hive Core')] : []), ...(c2 ? [goal('GOAL 3/3: Destroy the Hive Core')] : [])],
     prefabs: [drone],
     rules: [
       rule('hp', { type: 'start' }, [set('corehp', 12)]),
       ...yardRules.filter((r) => ['zap', 'pulse', 'hurt', 'charge-cap', 'record', 'lost'].includes(r.id)),
+      // C2: the drones come after the Core's lesson (its finish sets "waves"), or at once for a player who has had it.
       rule('core-hit', { type: 'tapObject', target: id('core') }, [{ type: 'damage', target: id('core'), amount: 1 }, set('corehp', -1, 'add'), set('charge', 1, 'add'), { type: 'flash', target: id('core'), color: '#ffffff', seconds: 0.15 }, { type: 'playSound', sound: 'hit' }], { name: 'fight', op: '==', value: 1 }),
-      rule('core-waves', { type: 'every', seconds: 3 }, [{ type: 'spawn', prefab: 'drone', at: tag('portal'), maxAlive: 5 }], { name: 'fight', op: '==', value: 1 }),
+      rule('core-waves', { type: 'every', seconds: 3 }, [{ type: 'spawn', prefab: 'drone', at: tag('portal'), maxAlive: 5 }], { name: c2 ? 'waves' : 'fight', op: '==', value: 1 }),
+      ...(c2 ? [rule('core-later', { type: 'sequenceDone', name: 'core-intro', how: 'any' }, [set('waves', 1)], { name: 'coretaught', op: '==', value: 1 })] : []),
       rule('won', { type: 'variable', name: 'corehp', op: '<=', value: 0 }, [set('score', 100, 'add'), { type: 'slowMotion', amount: 0.3, seconds: 1 }, { type: 'wait', seconds: 1.2 }, { type: 'goToScene', scene: 'start' }]),
-      ...(kind === 'C' ? [
+      ...(cLike ? [
         // Stage-entry guidance: after the Core's entrance (not over it), a short lesson for the boss, once per player.
         rule('teach-core', { type: 'sequenceDone', name: 'core-intro', how: 'any' }, [{ type: 'tutorial', name: 'core-lesson', op: 'start' }]),
         rule('goal-won', { type: 'variable', name: 'corehp', op: '<=', value: 0 }, [{ type: 'setText', target: id('goal-text'), text: 'GOAL COMPLETE!' }]),
@@ -142,8 +161,8 @@ function scenes(kind) {
       { wait: 1.5 },
       { do: [{ type: 'hide', target: id('boss-title') }, set('fight', 1), { type: 'floatText', target: id('player'), text: 'Tap the Core!', color: '#ffffff', size: 44 }] },
     ] }],
-    ...(kind === 'C' ? { tutorials: [{
-      id: 'core-lesson', start: 'action', version: 1,
+    ...(c2 ? { tutorials: [coreLessonC2()] } : kind === 'C' ? { tutorials: [{
+      id: 'core-lesson', start: 'action', version: 1, reading: 'none',
       steps: [
         { id: 'hit', text: 'Tap the Core to hit it', why: 'Each hit also charges your PULSE', target: id('core'), gesture: 'tap', when: { type: 'tapObject', target: id('core') }, ifGone: 'next', done: [{ type: 'feedback', event: 'collect', target: id('core') }] },
         { id: 'pulse', text: 'Drones keep coming: PULSE when it is charged', why: 'Core 0 wins the game', target: id('pulse-btn'), when: { type: 'tapObject', target: id('pulse-btn') }, condition: { name: 'charge', op: '>=', value: 3 }, timeout: 15 },
@@ -157,7 +176,7 @@ function scenes(kind) {
 function tutorialC() {
   return [
     {
-      id: 'courier-basics', version: 1, finish: [set('taught', 1), set('charge', 0)],
+      id: 'courier-basics', version: 1, reading: 'none', finish: [set('taught', 1), set('charge', 0)],
       steps: [
         { id: 'welcome', text: 'Your goal: carry 6 sparks to open the door', why: 'The door leads to the Hive Core', target: id('goal-text') },
         { id: 'move', text: 'Drag anywhere (or use the arrow keys) to reach this spark', why: 'Sparks charge your PULSE', target: id('spark1'), gesture: 'drag', block: ['tap'], when: { type: 'touch', a: id('player'), b: id('spark1') } },
@@ -168,18 +187,58 @@ function tutorialC() {
         { id: 'go', text: 'Take every spark to open the door. Good luck!', why: 'Your count is at the top left', target: id('goal-text') },
       ],
     },
-    { id: 'door-lesson', start: 'action', version: 1, steps: [{ id: 'open', text: 'New: the door is open! Go through it', why: 'The Hive Core is waiting', target: id('exit'), gesture: 'arrow', wait: 2.5 }] },
+    { id: 'door-lesson', start: 'action', version: 1, reading: 'none', steps: [{ id: 'open', text: 'New: the door is open! Go through it', why: 'The Hive Core is waiting', target: id('exit'), gesture: 'arrow', wait: 2.5 }] },
     { id: 'nudge-move', start: 'action', style: 'hint', steps: [{ id: 'go', text: 'Drag anywhere to move to a spark', target: tag('spark'), gesture: 'drag', condition: { name: 'sparks', op: '>=', value: 1 }, timeout: 10 }] },
   ];
 }
 
+/** C2: the yard's rules with safe training: before the tutorial is over a drone's touch costs no life. */
+function yardRulesC2(rules) {
+  return rules.flatMap((r) => r.id !== 'hurt' ? [r] : [
+    { ...r, condition: { name: 'taught', op: '==', value: 1 } },
+    rule('hurt-training', r.when, [{ type: 'destroy', target: 'second' }, { type: 'shake', strength: 6 }, { type: 'floatText', target: id('player'), text: 'Training: no life lost', color: '#b3e5fc', size: 34 }], { name: 'taught', op: '==', value: 0 }),
+  ]);
+}
+
+/** C2: the yard's lessons, read with the game still (the engine's default for a lesson now). */
+function tutorialC2() {
+  return [
+    {
+      id: 'courier-basics', version: 1, finish: [set('taught', 1), set('charge', 0)],
+      steps: [
+        { id: 'welcome', text: 'Your mission: collect 6 sparks, open the door, then destroy the Hive Core', why: 'Your goal is always at the top left', target: id('goal-text') },
+        { id: 'move', text: 'Drag anywhere (or use the arrow keys) to reach this spark', why: 'Sparks charge your PULSE', target: id('spark1'), gesture: 'drag', block: ['tap'], when: { type: 'touch', a: id('player'), b: id('spark1') } },
+        { id: 'collect', text: 'Collect two more sparks', why: 'Watch the count: Sparks 3/6', target: tag('spark'), gesture: 'arrow', condition: { name: 'sparks', op: '>=', value: 3 } },
+        { id: 'zap', text: 'A drone! Tap it to zap it', why: 'Drones take a life if they touch you', target: id('dummy'), gesture: 'tap', block: ['move'], when: { type: 'tapObject', target: id('dummy') }, ifGone: 'next' },
+        { id: 'pulse', text: 'Two drones are coming. PULSE is charged: tap it', why: 'It clears every drone at once. Training: no life lost', do: [set('charge', 3), { type: 'spawn', prefab: 'drone', at: id('spawn-l') }, { type: 'spawn', prefab: 'drone', at: id('spawn-r') }], target: id('pulse-btn'), gesture: 'tap', when: { type: 'tapObject', target: id('pulse-btn') } },
+        { id: 'together', text: 'Now grab the next spark while a drone chases you', why: 'Keep moving: drones are slow', do: [{ type: 'spawn', prefab: 'drone', at: id('spawn-r') }], target: tag('spark'), gesture: 'arrow', condition: { name: 'sparks', op: '>=', value: 4 }, timeout: 25, ifTimeout: 'next' },
+        { id: 'go', text: 'Training over: drones now cost a life. Take every spark to open the door!', why: 'Your count is at the top left', target: id('goal-text') },
+      ],
+    },
+    { id: 'door-lesson', start: 'action', version: 1, condition: { name: 'open', op: '==', value: 1 }, steps: [{ id: 'open', text: 'The door is open! Go through it', why: 'The Hive Core is waiting', target: id('exit'), gesture: 'arrow' }] },
+    { id: 'nudge-move', start: 'action', style: 'hint', steps: [{ id: 'go', text: 'Drag anywhere to move to a spark', target: tag('spark'), gesture: 'drag', condition: { name: 'sparks', op: '>=', value: 1 }, timeout: 10 }] },
+  ];
+}
+
+/** C2: the Core's lesson before its drones: hit it, then what PULSE is for; the drones start in its finish. */
+function coreLessonC2() {
+  return {
+    id: 'core-lesson', start: 'action', version: 1, finish: [set('waves', 1), set('coretaught', 1)],
+    steps: [
+      { id: 'hit', text: 'Tap the Core to hit it', why: 'Each hit also charges your PULSE', target: id('core'), gesture: 'tap', when: { type: 'tapObject', target: id('core') }, ifGone: 'next', done: [{ type: 'feedback', event: 'collect', target: id('core') }] },
+      { id: 'drones', text: 'Drones come next. At PULSE 3/3, tap PULSE to clear them all', why: 'Core 0 wins the game', target: id('pulse-btn') },
+    ],
+  };
+}
+
 function build(path, kind) {
   const p = JSON.parse(readFileSync(path, 'utf8'));
-  p.meta = { ...p.meta, name: `Spark Courier (${kind === 'A' ? 'minimal onboarding' : kind === 'B' ? 'tutorial' : 'contextual onboarding'})`, background: '#10162a' };
+  p.meta = { ...p.meta, name: `Spark Courier (${kind === 'A' ? 'minimal onboarding' : kind === 'B' ? 'tutorial' : kind === 'C2' ? 'safe reading' : 'contextual onboarding'})`, background: '#10162a' };
   p.app = { ...p.app, appId: `com.bazisaz.sparkcourier${kind.toLowerCase()}` };
   p.variables = ['score', 'sparks', 'charge', 'ready', 'open', 'fight', 'corehp', 'taught'].map((name) => ({ name, initial: 0, saved: name === 'taught' }))
     .concat([{ name: 'lives', initial: 3, saved: false }, { name: 'best', initial: 0, saved: true }]);
   if (kind === 'A') p.variables = p.variables.filter((v) => v.name !== 'taught');
+  if (kind === 'C2') p.variables.push({ name: 'waves', initial: 0, saved: false }, { name: 'coretaught', initial: 0, saved: true });
   p.scenes = scenes(kind);
   p.startScene = 'start';
   return p;
@@ -213,4 +272,5 @@ const b = build(pathB, 'B');
 writeFileSync(pathA, JSON.stringify(a, null, 1) + '\n');
 writeFileSync(pathB, JSON.stringify(b, null, 1) + '\n');
 if (pathC) writeFileSync(pathC, JSON.stringify(build(pathC, 'C'), null, 1) + '\n');
-console.log(`Wrote ${pathA} (A) and ${pathB} (B)${pathC ? ` and ${pathC} (C)` : ''}.`);
+if (pathC2) writeFileSync(pathC2, JSON.stringify(build(pathC2, 'C2'), null, 1) + '\n');
+console.log(`Wrote ${pathA} (A) and ${pathB} (B)${pathC ? ` and ${pathC} (C)` : ''}${pathC2 ? ` and ${pathC2} (C2)` : ''}.`);

@@ -1,0 +1,201 @@
+{
+ "build": "/tmp/claude-0/s/784432144882/scratchpad/c2/c2.json",
+ "tutorialSteps": [
+  {
+   "tutorial": "courier-basics",
+   "stepId": "welcome",
+   "scene": "yard",
+   "startedBy": "start \"firstPlay\": not yet seen on this device",
+   "at": 0.9,
+   "text": "Your mission: collect 6 sparks, open the door, then destroy the Hive Core",
+   "why": "Your goal is always at the top left",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 4
+  },
+  {
+   "tutorial": "door-lesson",
+   "stepId": "open",
+   "scene": "yard",
+   "startedBy": "the action tutorial (start)",
+   "at": 7.4,
+   "text": "The door is open! Go through it",
+   "why": "The Hive Core is waiting",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 4
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "hit",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 13.33,
+   "text": "Tap the Core to hit it",
+   "why": "Each hit also charges your PULSE",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue, then what the step asks (the game stands still until Continue)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  },
+  {
+   "tutorial": "core-lesson",
+   "stepId": "drones",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 13.93,
+   "text": "Drones come next. At PULSE 3/3, tap PULSE to clear them all",
+   "why": "Core 0 wins the game",
+   "style": "lesson",
+   "waitingFor": "continue",
+   "completion": "Continue (the step is then done)",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "above",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 5
+  }
+ ],
+ "tutorialEnded": {
+  "id": "courier-basics",
+  "how": "skipped",
+  "at": 0.008333333333333333,
+  "step": 1,
+  "reason": "the player pressed Skip",
+  "seenAt": 1.27
+ },
+ "tutorialsEnded": [
+  {
+   "id": "courier-basics",
+   "how": "skipped",
+   "at": 0.008333333333333333,
+   "step": 1,
+   "reason": "the player pressed Skip",
+   "scene": "yard"
+  },
+  {
+   "id": "door-lesson",
+   "how": "completed",
+   "at": 5.931666666666751,
+   "step": 2,
+   "reason": "all its steps were done",
+   "scene": "yard"
+  },
+  {
+   "id": "core-lesson",
+   "how": "completed",
+   "at": 3.3749999999999907,
+   "step": 3,
+   "reason": "all its steps were done",
+   "scene": "core"
+  }
+ ],
+ "goals": [
+  "GOAL 1/3: Collect 6 sparks to open the door",
+  "GOAL 2/3: Go through the door",
+  "GOAL 3/3: Destroy the Hive Core",
+  "GOAL COMPLETE!"
+ ],
+ "gateOwners": [
+  "sequence:door-open",
+  "sequence:core-intro"
+ ],
+ "sequencesEnded": [
+  {
+   "id": "door-open",
+   "how": "finished",
+   "reason": "all its steps were done",
+   "scene": "yard",
+   "at": 7.27
+  },
+  {
+   "id": "core-intro",
+   "how": "finished",
+   "reason": "all its steps were done",
+   "scene": "core",
+   "at": 13.33
+  }
+ ],
+ "scenes": [
+  "start",
+  "yard",
+  "core",
+  "start"
+ ],
+ "zaps": 10,
+ "pulses": 0,
+ "coreBeaten": true,
+ "skippedAt": {
+  "tutorial": "courier-basics",
+  "stepId": "welcome",
+  "at": 1.27,
+  "button": {
+   "x": 107.8540516357422,
+   "y": 420.3,
+   "width": 141.664,
+   "height": 105.76
+  }
+ },
+ "livesLost": [
+  {
+   "at": 2.27,
+   "scene": "yard",
+   "lives": 2,
+   "step": null,
+   "phase": null,
+   "sequences": [],
+   "blocked": []
+  }
+ ],
+ "continues": 3,
+ "frames": 1090,
+ "seconds": 18.2,
+ "lastScene": "start",
+ "best": 210,
+ "livesAtEnd": 2,
+ "pageErrors": [],
+ "afterPlay": {
+  "gates": 0,
+  "sequences": 0,
+  "pointers": 0
+ },
+ "outsideRequests": []
+}
