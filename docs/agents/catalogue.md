@@ -4,14 +4,14 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 33 triggers, 84 actions, 35 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 35 triggers, 86 actions, 35 behaviors, 9 visuals, 7 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
-- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
+- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
-- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat)
+- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
 - [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
@@ -82,6 +82,8 @@ A level or a screen of the game (title, play, game over): its world's size, look
 | `objects` | `GameObject[]` | yes | Objects placed in the scene. Later objects draw on top of earlier ones. |  |
 | `prefabs` | `GameObject[]` | yes | Objects that are not placed but can be created during play, by a spawner or a rule. |  |
 | `rules` | `Rule[]` | yes |  |  |
+| `sequences` | `Sequence[]` |  | Sequences (milestone 2, C1): named lists of steps that run one after another over time — actions, waits, waits for an event or a condition, and groups of other sequences run together. Started by the action `sequence` (or `autoStart`); each runs at most once at a time; all stop when the scene ends. Absent: none. |  |
+| `tutorials` | `Tutorial[]` |  | Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one. |  |
 
 ### GameObject
 
@@ -191,6 +193,67 @@ A number a custom behavior is set up with on each object, like a speed: an objec
 | `name` | `string` | yes |  |  |
 | `label` | `string` |  | Its name in the editor, in Persian; the name itself if absent. |  |
 | `initial` | `number` | yes | What an object that does not set it starts with. |  |
+
+### Sequence
+
+A named list of steps run over time (milestone 2, C1). See `Scene.sequences`.
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `id` | `string` | yes | Unique among the scene's sequences; the action `sequence` and the trigger `sequenceDone` name it. |  |
+| `steps` | `SequenceStep[]` | yes |  |  |
+| `again` | `'ignore' \| 'restart'` |  | Starting it while it runs: "ignore" (the default: it carries on) or "restart" (it starts again from its first step). One of: `ignore`, `restart`. |  |
+| `autoStart` | `boolean` |  | Starts by itself when the scene starts. |  |
+| `block` | `InputKind[]` |  | Input held back while it runs (a cut-scene), given back when it ends however it ends. |  |
+
+### SequenceStep
+
+One step of a sequence, of exactly one kind: `do` (actions, done at once), `wait` (seconds of game time), `when` (wait for a trigger, optionally also `condition`), `condition` alone (wait until it holds) or `together` (start other sequences and wait until all of them have ended). A waiting step may give up after `timeout` seconds.
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `name` | `string` |  | A name for the step, shown by the lab's diagnostics. Optional. |  |
+| `do` | `Action[]` |  | Actions done at once, then the next step (in the same moment). "wait" and "say" are steps of their own here. |  |
+| `wait` | `Amount` |  | Seconds of game time to wait (paused while the game is paused). |  |
+| `when` | `Trigger` |  | Waits until this trigger happens (a tap, a message, an object touched, …). With `condition`, it must hold too. |  |
+| `condition` | `Condition` |  | Waits until this holds (alone), or is also needed for `when`. |  |
+| `together` | `string[]` |  | Sequences of the same scene to start together; the step ends when every one of them has ended. |  |
+| `timeout` | `Amount` |  | Seconds after which a `when`, `condition` or `together` step gives up. |  |
+| `ifTimeout` | `'next' \| 'stop'` |  | When it gives up: go on with the next step (the default), or stop the sequence (it then ends "timedOut"). One of: `next`, `stop`. |  |
+
+### Tutorial
+
+A tutorial (milestone 2, C2). See `Scene.tutorials`.
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `id` | `string` | yes | Unique in the whole game: the device remembers it under this id. |  |
+| `steps` | `TutorialStep[]` | yes |  |  |
+| `start` | `'firstPlay' \| 'always' \| 'action'` |  | When it starts: "firstPlay" (the default: when the scene starts, until the player has finished or skipped this version of it), "always" (every time the scene starts) or "action" (only by the action `tutorial`). One of: `firstPlay`, `always`, `action`. |  |
+| `version` | `number` |  | Raise it (2, 3…) after changing the tutorial, so players who saw the old one see the new one. Default 1. |  |
+| `skip` | `boolean` |  | Whether a Skip button is shown (default true). |  |
+| `block` | `InputKind[]` |  | Input held back for the whole tutorial (each step may hold back more). |  |
+| `finish` | `Action[]` |  | Actions when it ends, finished or skipped: give what the steps would have given (open the door, set "ready"), so skipping never leaves the game stuck. |  |
+
+### TutorialStep
+
+One step of a tutorial: words, optionally a highlighted object and a gesture hint, and what makes it done — a trigger (`when`), a condition, both, or (with none of them) a tap to go on; `wait` moves on by itself after some seconds instead. While it shows, `block` holds back input it does not teach (a tap on the step's target is let through). `do` runs when it starts, `done` when the player did it.
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `id` | `string` | yes | Unique within the tutorial. |  |
+| `text` | `string` | yes | What the player reads: short, in the game's language. |  |
+| `target` | `Ref` |  | The object to point out: ringed and pointed at, wherever the camera is. |  |
+| `gesture` | `Gesture` |  | The gesture hint drawn at the target (or mid-screen without one). One of: `tap`, `hold`, `drag`, `swipeLeft`, `swipeRight`, `swipeUp`, `swipeDown`, `arrow`. |  |
+| `when` | `Trigger` |  | Done when this trigger happens (with `condition`, when it also holds). |  |
+| `condition` | `Condition` |  | Done when this holds (alone), or also needed for `when`. |  |
+| `wait` | `Amount` |  | Done by itself after this many seconds (only without `when` and `condition`: a step to read). |  |
+| `block` | `InputKind[]` |  | Input held back during this step, besides the tutorial's own `block`. |  |
+| `do` | `Action[]` |  | Actions when the step starts (show the coin to collect, make an enemy). |  |
+| `done` | `Action[]` |  | Actions when the player did it (a sound, a pop, points). |  |
+| `timeout` | `Amount` |  | Seconds after which the step stops waiting. |  |
+| `ifTimeout` | `'next' \| 'skip'` |  | When it stops waiting: go on to the next step (the default), or end the tutorial as skipped. One of: `next`, `skip`. |  |
+| `ifGone` | `'wait' \| 'next'` |  | When the target is gone (destroyed, never made): keep waiting without the ring (the default), or go on. One of: `wait`, `next`. |  |
 
 ### ImageAsset
 
@@ -449,7 +512,7 @@ Example:
 {"type":"interact","target":{"by":"id","id":"player"}}
 ```
 
-Related: [interactable](#behavior-interactable), [attackPhase](#trigger-attackphase).
+Related: [interactable](#behavior-interactable), [sequenceDone](#trigger-sequencedone), [tutorialDone](#trigger-tutorialdone), [attackPhase](#trigger-attackphase).
 
 ### land
 <a id="trigger-land"></a>
@@ -743,6 +806,46 @@ Example:
 
 Related: [message](#trigger-message), [value](#trigger-value).
 
+### sequenceDone
+<a id="trigger-sequencedone"></a>
+
+**A sequence of the scene ended: all its steps done ("finished"), stopped, or gave up waiting ("timedOut"); "any" for each.**
+
+In the editor: «یک دنباله تمام می‌شود» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | کدام دنباله |
+| `how` | `'any' \| 'finished' \| 'stopped' \| 'timedOut'` | yes | One of: `any`, `finished`, `stopped`, `timedOut`. | چطور |
+
+Example:
+
+```json
+{"type":"sequenceDone","name":"boss-intro","how":"finished"}
+```
+
+Related: [interact](#trigger-interact), [tutorialDone](#trigger-tutorialdone), [attackPhase](#trigger-attackphase).
+
+### tutorialDone
+<a id="trigger-tutorialdone"></a>
+
+**A tutorial ended: the player did every step ("completed"), skipped it, or "any" (not when the scene just ended).**
+
+In the editor: «یک آموزش تمام می‌شود» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | کدام آموزش |
+| `how` | `'any' \| 'completed' \| 'skipped'` | yes | One of: `any`, `completed`, `skipped`. | چطور |
+
+Example:
+
+```json
+{"type":"tutorialDone","name":"basics","how":"any"}
+```
+
+Related: [interact](#trigger-interact), [sequenceDone](#trigger-sequencedone), [attackPhase](#trigger-attackphase).
+
 ### variable
 <a id="trigger-variable"></a>
 
@@ -922,7 +1025,7 @@ Example:
 {"type":"attackPhase","target":{"by":"tag","tag":"gunner"},"phase":"active"}
 ```
 
-Related: [attack](#behavior-attack), [interact](#trigger-interact).
+Related: [attack](#behavior-attack), [interact](#trigger-interact), [sequenceDone](#trigger-sequencedone), [tutorialDone](#trigger-tutorialdone).
 
 ## Conditions
 
@@ -1039,7 +1142,7 @@ Example:
 {"type":"musicIntensity","level":100,"seconds":1}
 ```
 
-Related: [feedback](#action-feedback).
+Related: [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### effect
 <a id="action-effect"></a>
@@ -1244,7 +1347,7 @@ Example:
 {"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}
 ```
 
-Related: [musicIntensity](#action-musicintensity).
+Related: [musicIntensity](#action-musicintensity), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### setSound
 <a id="action-setsound"></a>
@@ -2695,6 +2798,46 @@ Example:
 ```
 
 Related: [call](#action-call), [listAdd](#action-listadd), [listRemove](#action-listremove), [listGet](#action-listget), [listSet](#action-listset), [listCount](#action-listcount).
+
+### sequence
+<a id="action-sequence"></a>
+
+**Starts, restarts or stops one of the scene's sequences.** Starting one that runs does what its `again` says (default: nothing). Its steps act on the objects of the rule that started it ("first", "second").
+
+In the editor: «شروع یا توقف یک دنباله» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | کدام دنباله |
+| `op` | `'start' \| 'restart' \| 'stop'` | yes | One of: `start`, `restart`, `stop`. | چه کار |
+
+Example:
+
+```json
+{"type":"sequence","name":"boss-intro","op":"start"}
+```
+
+Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [tutorial](#action-tutorial).
+
+### tutorial
+<a id="action-tutorial"></a>
+
+**Starts a tutorial of the scene (not if this player already finished or skipped it), replays it even so, skips it while it shows (its `finish` still runs), or forgets that it was seen (it shows again on the next play).**
+
+In the editor: «آموزش: شروع، دوباره، رد کردن» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `name` | `string` | yes |  | کدام آموزش |
+| `op` | `'start' \| 'replay' \| 'skip' \| 'forget'` | yes | One of: `start`, `replay`, `skip`, `forget`. | چه کار |
+
+Example:
+
+```json
+{"type":"tutorial","name":"basics","op":"replay"}
+```
+
+Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [sequence](#action-sequence).
 
 ## Behaviors
 

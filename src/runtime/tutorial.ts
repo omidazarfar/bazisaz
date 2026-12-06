@@ -1,0 +1,615 @@
+// Tutorials (milestone 2, increments C2–C5): steps that teach the player, drawn over the game, holding back input
+// they do not teach, remembered on the device once finished or skipped.
+//
+// A tutorial step waits exactly as a sequence step does (sequence.ts, Waiter): the same trigger blocks and conditions
+// as rules. The guidance (C3) is drawn by the engine in screen space, over the game and under the debug view: a panel
+// with the words and progress dots, a pulsing ring that follows the target through the camera, an arrow at the edge
+// when the target is off screen, a gesture hint, a Skip button and a tick when a step is done. It is hidden while the
+// game is paused (a pause screen or words being read are never covered). Input is held back through the game's gates
+// (Game.setGate), owned by "tutorial:<id>" and let go on every way out: done, skipped, timed out, scene ended.
+//
+// Ideas taken (independent code): Godot's Control/CanvasLayer (UI in screen space over a moving camera), Phaser's
+// scene events (shutdown releases what a scene owns), Bevy's state-scoped cleanup. Persistence uses the game's own
+// saved-value storage (Game.savedKey), as saved variables, achievements and best scores already do.
+
+import { Container, Graphics, Text } from 'pixi.js';
+import type { Action, Gesture, InputKind, Ref, Tutorial, TutorialStep } from '../format/types';
+import type { TriggerStep } from '../blocks/types';
+import type { Context, Entity } from './Game';
+import { Waiter, type SequenceHost } from './sequence';
+
+import { TUTORIAL_LIMITS } from '../format/limits';
+export { TUTORIAL_LIMITS };
+
+type Box = { x: number; y: number; width: number; height: number };
+
+export interface TutorialHost extends SequenceHost {
+  readonly view: { width: number; height: number };
+  matching(ref: Ref): Entity[];
+  /** An object's box on the screen, in view pixels (through the camera, or fixed to the screen). */
+  screenBoxOf(e: Entity): Box;
+  setGate(owner: string, kinds: readonly InputKind[], allow?: Ref | null): void;
+  savedKey(name: string): string;
+  font(): string[];
+  reducedMotion(): boolean;
+  /** Objects the player presses on screen (control buttons): the panel keeps clear of them. */
+  controlBoxes(): Box[];
+}
+
+export type TutorialEnd = 'completed' | 'skipped' | 'stopped';
+
+/** Why the current step is not over yet, for the lab (C6). */
+export type TutorialWait = 'input' | 'event' | 'condition' | 'timer' | 'tap to continue';
+
+interface Active {
+  tutorial: Tutorial;
+  step: number;
+  entered: boolean;
+  waiter: Waiter | null;
+  stepStarted: number;
+  completed: string[];
+  context: Context;
+  /** The target as last seen: shown, off screen, hidden, gone (none alive), none (the step has no target). */
+  target: 'shown' | 'offscreen' | 'hidden' | 'gone' | 'none';
+  /** Why the last step ended without being done (timed out, target gone), for the lab. */
+  lastNote: string | null;
+  replay: boolean;
+}
+
+export interface TutorialEnded {
+  id: string;
+  how: TutorialEnd;
+  at: number;
+  step: number;
+  reason: string;
+}
+
+const INPUT_TRIGGERS = new Set(['tap', 'tapObject', 'swipe', 'holding', 'padButton', 'interact', 'useItem', 'useItemOn', 'inputDone']);
+
+export class TutorialRunner {
+  private tutorials: Tutorial[] = [];
+  private active: Active | null = null;
+  private queue: { id: string; replay: boolean }[] = [];
+  private pass = 0;
+  /** Ended in this moment and in the one before (for the trigger `tutorialDone`). */
+  private endedNow: TutorialEnded[] = [];
+  endedLast: TutorialEnded[] = [];
+  readonly history: TutorialEnded[] = [];
+  /** Finished/skipped versions when the device's storage cannot be used (private browsing): kept while the page lives. */
+  private readonly memory = new Map<string, number>();
+  storageWorks = true;
+  readonly notes: string[] = [];
+  readonly stats = { started: 0, ended: 0, stepsDone: 0, overlayBuilt: 0, overlayDestroyed: 0 };
+
+  // ── The guidance drawn over the game (C3) ──
+  readonly view = new Container();
+  private panel: Graphics | null = null;
+  private words: Text | null = null;
+  private hint: Text | null = null;
+  private skipText: Text | null = null;
+  private ring: Graphics | null = null;
+  private hand: Graphics | null = null;
+  private skipBox: Box | null = null;
+  private clock = 0;
+  private tickLeft = 0;
+  private tick: Text | null = null;
+
+  constructor(private readonly host: TutorialHost) {
+    this.view.eventMode = 'none';
+  }
+
+  /** The scene starts: a tutorial of the scene before is stopped (not remembered as seen); this scene's start. */
+  reset(tutorials: Tutorial[] | undefined): void {
+    if (this.active) this.end('stopped', 'the scene ended');
+    this.queue = [];
+    this.endedNow = [];
+    this.endedLast = [];
+    this.tutorials = Array.isArray(tutorials) ? tutorials : [];
+    for (const t of this.tutorials) {
+      const start = t.start ?? 'firstPlay';
+      if (start === 'always' || (start === 'firstPlay' && !this.seen(t))) this.request(t.id, false);
+    }
+  }
+
+  beginStep(): void {
+    this.endedLast = this.endedNow;
+    this.endedNow = [];
+  }
+
+  get isActive(): boolean {
+    return this.active !== null;
+  }
+
+  activeId(): string | null {
+    return this.active?.tutorial.id ?? null;
+  }
+
+  // ── Persistence (C5) ──
+
+  /** The version of this tutorial the player has finished or skipped on this device (0: none). */
+  seenVersion(id: string): number {
+    try {
+      const raw = localStorage.getItem(this.host.savedKey(`#tutorial.${id}`));
+      this.storageWorks = true;
+      return raw === null ? (this.memory.get(id) ?? 0) : Number(raw) || 0;
+    } catch {
+      this.storageWorks = false;
+      return this.memory.get(id) ?? 0;
+    }
+  }
+
+  private seen(t: Tutorial): boolean {
+    return this.seenVersion(t.id) >= (t.version ?? 1);
+  }
+
+  private remember(t: Tutorial): void {
+    const version = t.version ?? 1;
+    this.memory.set(t.id, version);
+    try {
+      localStorage.setItem(this.host.savedKey(`#tutorial.${t.id}`), String(version));
+      this.storageWorks = true;
+    } catch {
+      this.storageWorks = false;
+    }
+  }
+
+  /** Forgets that the player saw it: it shows again on the next first play. */
+  forget(id: string): void {
+    this.memory.delete(id);
+    try {
+      localStorage.removeItem(this.host.savedKey(`#tutorial.${id}`));
+    } catch {
+      this.storageWorks = false;
+    }
+  }
+
+  // ── Starting and ending ──
+
+  /** The action `tutorial`: start (unless seen), replay (even if seen), skip (the one showing), forget. */
+  command(id: string, op: 'start' | 'replay' | 'skip' | 'forget'): void {
+    if (op === 'forget') return this.forget(id);
+    if (op === 'skip') {
+      if (this.active?.tutorial.id === id) this.skip('the action tutorial asked to skip it');
+      this.queue = this.queue.filter((q) => q.id !== id);
+      return;
+    }
+    const t = this.tutorials.find((x) => x.id === id);
+    if (!t) return this.note(`no tutorial "${id}" in this scene`);
+    if (op === 'start' && this.seen(t)) return;
+    this.request(id, op === 'replay');
+  }
+
+  private request(id: string, replay: boolean): void {
+    if (this.active?.tutorial.id === id || this.queue.some((q) => q.id === id)) return;
+    if (this.queue.length >= TUTORIAL_LIMITS.queue) return this.note(`"${id}" was not queued: ${TUTORIAL_LIMITS.queue} tutorials already wait`);
+    this.queue.push({ id, replay });
+  }
+
+  private begin(id: string, replay: boolean): void {
+    const tutorial = this.tutorials.find((x) => x.id === id);
+    if (!tutorial || !Array.isArray(tutorial.steps) || tutorial.steps.length === 0) return this.note(`tutorial "${id}" has no steps`);
+    this.active = { tutorial, step: 0, entered: false, waiter: null, stepStarted: this.host.time, completed: [], context: {}, target: 'none', lastNote: null, replay };
+    this.stats.started++;
+  }
+
+  /** Skip: the Skip button, the action, or a step that gave up with ifTimeout "skip". `finish` still runs. */
+  skip(reason: string): void {
+    if (!this.active) return;
+    this.end('skipped', reason);
+  }
+
+  private end(how: TutorialEnd, reason: string): void {
+    const a = this.active;
+    if (!a) return;
+    this.active = null;
+    a.waiter?.close();
+    this.host.releaseGate(`tutorial:${a.tutorial.id}`);
+    if (how !== 'stopped') {
+      this.remember(a.tutorial);
+      // Whatever the steps would have given, so skipping never leaves the game stuck.
+      if (a.tutorial.finish?.length) this.host.doActions(a.tutorial.finish, a.context);
+    }
+    const ended = { id: a.tutorial.id, how, at: this.host.time, step: a.step + 1, reason };
+    this.endedNow.push(ended);
+    this.history.push(ended);
+    if (this.history.length > TUTORIAL_LIMITS.history) this.history.shift();
+    this.stats.ended++;
+    this.clearOverlay();
+    if (how === 'completed') this.tickLeft = this.host.reducedMotion() ? 0.4 : 0.7;
+  }
+
+  // ── Taps the tutorial itself takes (its Skip button, "tap to continue") ──
+
+  /**
+   * Called with the moment's taps before anything else sees them (the gates come after): a tap on Skip skips; on a
+   * step to read, any tap goes on. Those taps are the tutorial's and are taken out. Returns the rest.
+   */
+  takeTaps<T extends { x: number; y: number }>(taps: T[], keyTap: boolean): { taps: T[]; keyTap: boolean } {
+    const a = this.active;
+    if (!a || this.host.paused) return { taps, keyTap };
+    const skip = this.skipBox;
+    if (skip && (a.tutorial.skip ?? true)) {
+      const onSkip = taps.find((t) => t.x >= skip.x && t.x <= skip.x + skip.width && t.y >= skip.y && t.y <= skip.y + skip.height);
+      if (onSkip) {
+        this.skip('the player pressed Skip');
+        return { taps: taps.filter((t) => t !== onSkip), keyTap: false };
+      }
+    }
+    const step = a.tutorial.steps[a.step];
+    if (a.entered && step && this.readStep(step) && (taps.length > 0 || keyTap) && this.host.time > a.stepStarted + 0.25) {
+      this.complete('the player tapped to go on');
+      return { taps: [], keyTap: false };
+    }
+    if (a.entered && step && this.readStep(step)) return { taps: [], keyTap: false };
+    return { taps, keyTap };
+  }
+
+  /** A step with nothing to do but read: it goes on with a tap. */
+  private readStep(step: TutorialStep): boolean {
+    return !step.when && !step.condition && step.wait === undefined;
+  }
+
+  // ── Each moment ──
+
+  step(trigger: TriggerStep): void {
+    if (!this.active && this.queue.length) {
+      const next = this.queue.shift()!;
+      this.begin(next.id, next.replay);
+    }
+    const a = this.active;
+    if (!a || this.host.paused || this.host.leaving()) return;
+    this.pass++;
+    // At most a few steps a moment: each new step listens from the next moment anyway.
+    for (let guard = 0; guard < 4 && this.active === a; guard++) {
+      const step = a.tutorial.steps[a.step];
+      if (!step) return this.end('completed', 'all its steps were done');
+      if (!a.entered) this.enter(a, step);
+      if (this.active !== a || this.host.paused || this.host.leaving()) return;
+      a.target = this.targetState(step);
+      if (a.target === 'gone' && step.ifGone === 'next') {
+        a.lastNote = `step "${step.id}": its target is gone, went on (ifGone "next")`;
+        this.next(a, false);
+        continue;
+      }
+      if (this.readStep(step)) return;
+      const w = a.waiter!;
+      if (w.met(trigger, this.pass, a.context)) {
+        if (w.context) a.context = { ...a.context, ...w.context };
+        this.complete('done');
+        continue;
+      }
+      if (w.timedOut()) {
+        a.lastNote = `step "${step.id}" timed out after ${(this.host.time - a.stepStarted).toFixed(2)} s`;
+        if (step.ifTimeout === 'skip') return this.skip(a.lastNote);
+        this.next(a, false);
+        continue;
+      }
+      return;
+    }
+  }
+
+  private enter(a: Active, step: TutorialStep): void {
+    a.entered = true;
+    a.stepStarted = this.host.time;
+    const kinds = [...new Set([...(a.tutorial.block ?? []), ...(step.block ?? [])])];
+    if (kinds.length) this.host.setGate(`tutorial:${a.tutorial.id}`, kinds, step.target ?? null);
+    else this.host.releaseGate(`tutorial:${a.tutorial.id}`);
+    const w = new Waiter(this.host, `tut:${a.tutorial.id}:${step.id}`, step.when, step.condition, this.pass);
+    if (step.wait !== undefined && !step.when && !step.condition) w.wakeAt = this.host.time + Math.max(0, this.host.amount(step.wait, a.context));
+    if (step.timeout !== undefined) w.deadline = this.host.time + Math.max(0, this.host.amount(step.timeout, a.context));
+    a.waiter = w;
+    this.build(a, step);
+    if (step.do?.length) this.host.doActions(step.do, a.context);
+  }
+
+  /** The step was done by the player: its `done` actions, a tick, then the next step. */
+  private complete(_why: string): void {
+    const a = this.active;
+    if (!a) return;
+    const step = a.tutorial.steps[a.step];
+    a.completed.push(step.id);
+    a.lastNote = null;
+    this.stats.stepsDone++;
+    this.tickLeft = this.host.reducedMotion() ? 0.3 : 0.55;
+    if (step.done?.length) this.host.doActions(step.done, a.context);
+    if (this.active === a) this.next(a, true);
+  }
+
+  private next(a: Active, _done: boolean): void {
+    a.waiter?.close();
+    a.waiter = null;
+    a.step++;
+    a.entered = false;
+    if (a.step >= a.tutorial.steps.length) this.end('completed', 'all its steps were done');
+  }
+
+  private targetState(step: TutorialStep): Active['target'] {
+    if (!step.target) return 'none';
+    const found = this.host.matching(step.target).filter((e) => e.alive);
+    if (!found.length) return 'gone';
+    const shown = found.find((e) => e.visible);
+    if (!shown) return 'hidden';
+    const b = this.host.screenBoxOf(shown);
+    const { width: W, height: H } = this.host.view;
+    return b.x + b.width < 0 || b.y + b.height < 0 || b.x > W || b.y > H ? 'offscreen' : 'shown';
+  }
+
+  private note(text: string): void {
+    this.notes.push(text);
+    if (this.notes.length > 8) this.notes.shift();
+  }
+
+  // ── Drawing (C3) ──
+
+  private clearOverlay(): void {
+    if (this.panel) this.stats.overlayDestroyed++;
+    for (const child of this.view.removeChildren()) {
+      if (child !== this.tick) child.destroy({ children: true });
+    }
+    if (this.tick) this.view.addChild(this.tick);
+    this.panel = this.words = this.hint = this.skipText = this.ring = this.hand = null;
+    this.skipBox = null;
+  }
+
+  private build(a: Active, step: TutorialStep): void {
+    this.clearOverlay();
+    this.stats.overlayBuilt++;
+    const { width: W, height: H } = this.host.view;
+    const size = Math.round(Math.max(22, Math.min(W, H) * 0.042));
+    const font = this.host.font();
+    this.ring = new Graphics();
+    this.hand = new Graphics();
+    this.panel = new Graphics();
+    this.words = new Text({ text: step.text.slice(0, TUTORIAL_LIMITS.text), style: { fontFamily: font, fontSize: size, fill: '#ffffff', fontWeight: 'bold', wordWrap: true, wordWrapWidth: W * 0.78, align: 'center', padding: 6 } });
+    this.words.anchor.set(0.5, 0);
+    this.hint = new Text({ text: this.readStep(step) ? 'Tap to continue' : '', style: { fontFamily: font, fontSize: Math.round(size * 0.62), fill: '#ffd23f', padding: 4 } });
+    this.hint.anchor.set(0.5, 0);
+    this.view.addChild(this.ring, this.hand, this.panel, this.words, this.hint);
+    if (a.tutorial.skip ?? true) {
+      this.skipText = new Text({ text: 'Skip  ›', style: { fontFamily: font, fontSize: Math.round(size * 0.7), fill: '#ffffff', fontWeight: 'bold', padding: 4 } });
+      this.view.addChild(this.skipText);
+    }
+  }
+
+  /** Redraws the guidance for this frame (after the game moved), following the target through the camera. */
+  draw(elapsed: number): void {
+    this.clock += elapsed;
+    this.drawTick(elapsed);
+    const a = this.active;
+    const visible = Boolean(a && a.entered && !this.host.paused);
+    for (const child of this.view.children) if (child !== this.tick) child.visible = visible;
+    if (!a || !visible || !this.panel || !this.words || !this.hint || !this.ring || !this.hand) {
+      if (!visible) this.skipBox = a ? this.skipBox : null;
+      return;
+    }
+    const step = a.tutorial.steps[a.step];
+    const { width: W, height: H } = this.host.view;
+    const calm = this.host.reducedMotion();
+    const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin(this.clock * 5);
+    // The target, on the screen.
+    const found = step.target ? this.host.matching(step.target).find((e) => e.alive && e.visible) : undefined;
+    const box = found ? this.host.screenBoxOf(found) : null;
+    const centre = box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : null;
+    const onScreen = Boolean(box && centre && centre.x >= 0 && centre.x <= W && centre.y >= 0 && centre.y <= H);
+    // The panel goes to the half away from the target and from the on-screen buttons.
+    const pad = Math.round(H * 0.02);
+    const panelW = Math.min(W * 0.88, Math.max(this.words.width, this.hint.width) + 64);
+    const dots = a.tutorial.steps.length > 1 ? 18 : 0;
+    const panelH = this.words.height + (this.hint.text ? this.hint.height + 6 : 0) + dots + 34;
+    const controls = this.host.controlBoxes();
+    const topFree = !controls.some((c) => c.y < H * 0.3);
+    let top = !(centre && centre.y < H * 0.45) && topFree;
+    if (!topFree && !(centre && centre.y > H * 0.55)) top = false;
+    let y = top ? Math.round(H * 0.11) : Math.round(H * 0.6 - panelH);
+    if (!top) {
+      // Above the lowest on-screen buttons, if they reach that high.
+      const highest = Math.min(H - pad, ...controls.filter((c) => c.y > H * 0.5).map((c) => c.y));
+      y = Math.min(y, highest - panelH - pad);
+    }
+    const x = (W - panelW) / 2;
+    this.panel.clear().roundRect(x, y, panelW, panelH, 26).fill({ color: '#0d1330', alpha: 0.86 }).stroke({ width: 3, color: '#ffd23f', alpha: 0.9 });
+    this.words.position.set(W / 2, y + 16);
+    this.hint.position.set(W / 2, y + 16 + this.words.height + 4);
+    this.hint.alpha = 0.6 + 0.4 * pulse;
+    // Progress: one dot per step, the done ones filled.
+    if (dots) {
+      const n = a.tutorial.steps.length;
+      const dy = y + panelH - 20;
+      for (let i = 0; i < n; i++) {
+        const dx = W / 2 + (i - (n - 1) / 2) * 20;
+        this.panel.circle(dx, dy, 5).fill({ color: i < a.step ? '#ffd23f' : i === a.step ? '#ffffff' : '#ffffff', alpha: i <= a.step ? 1 : 0.3 });
+      }
+    }
+    // Skip, top right, clear of the panel.
+    if (this.skipText) {
+      const sw = this.skipText.width + 28;
+      const sh = this.skipText.height + 14;
+      const sx = W - sw - pad;
+      const sy = top && y < sh + pad * 2 ? y + panelH + pad : pad;
+      this.panel.roundRect(sx, sy, sw, sh, sh / 2).fill({ color: '#000000', alpha: 0.45 }).stroke({ width: 2, color: '#ffffff', alpha: 0.6 });
+      this.skipText.position.set(sx + 14, sy + 7);
+      // A finger is wider than the words: the button counts a little beyond its edge.
+      this.skipBox = { x: sx - 12, y: sy - 12, width: sw + 24, height: sh + 24 };
+    }
+    // The ring round the target, or an arrow at the edge pointing to where it is.
+    this.ring.clear();
+    this.hand.clear();
+    if (box && centre && onScreen) {
+      const r = Math.max(box.width, box.height) / 2 + 16 + (calm ? 0 : 6 * pulse);
+      this.ring.circle(centre.x, centre.y, r).stroke({ width: 6, color: '#ffd23f', alpha: 0.55 + 0.45 * pulse });
+      this.ring.circle(centre.x, centre.y, r + 10).stroke({ width: 3, color: '#ffffff', alpha: 0.25 * pulse });
+    } else if (box && centre) {
+      const cx = Math.min(W - 40, Math.max(40, centre.x));
+      const cy = Math.min(H - 40, Math.max(40, centre.y));
+      const angle = Math.atan2(centre.y - cy || centre.y - H / 2, centre.x - cx || centre.x - W / 2);
+      this.arrow(this.ring, cx, cy, angle, 34, pulse);
+    }
+    const at = box && centre && onScreen ? centre : { x: W / 2, y: top ? H * 0.62 : H * 0.42 };
+    if (step.gesture) this.gesture(step.gesture, at, box, pulse, calm);
+  }
+
+  private arrow(g: Graphics, x: number, y: number, angle: number, size: number, pulse: number): void {
+    const c = Math.cos(angle);
+    const s = Math.sin(angle);
+    const tip = { x: x + c * size * 0.6, y: y + s * size * 0.6 };
+    const back = (side: number) => ({ x: x - c * size * 0.5 - s * size * 0.5 * side, y: y - s * size * 0.5 + c * size * 0.5 * side });
+    const l = back(1);
+    const r = back(-1);
+    g.poly([tip.x, tip.y, l.x, l.y, r.x, r.y]).fill({ color: '#ffd23f', alpha: 0.7 + 0.3 * pulse }).stroke({ width: 3, color: '#0d1330' });
+  }
+
+  /** The gesture hint: a fingertip that taps, holds, drags or swipes, or an arrow pointing down at the target. */
+  private gesture(kind: Gesture, at: { x: number; y: number }, box: Box | null, pulse: number, calm: boolean): void {
+    const g = this.hand!;
+    const t = (this.clock % 1.4) / 1.4;
+    const finger = (x: number, y: number, press: number) => {
+      g.circle(x + 4, y + 6, 24).fill({ color: '#000000', alpha: 0.25 });
+      g.circle(x, y, 22 - 4 * press).fill({ color: '#ffffff', alpha: 0.92 }).stroke({ width: 3, color: '#0d1330' });
+    };
+    const below = box ? box.height / 2 + 34 : 0;
+    const swipe = (dx: number, dy: number) => {
+      const f = calm ? 0.5 : t;
+      const sx = at.x - dx * 60;
+      const sy = at.y - dy * 60 + below;
+      g.moveTo(sx, sy).lineTo(sx + dx * 120 * f, sy + dy * 120 * f).stroke({ width: 10, color: '#ffd23f', alpha: 0.5 });
+      finger(sx + dx * 120 * f, sy + dy * 120 * f, 0);
+    };
+    switch (kind) {
+      case 'tap': {
+        const press = calm ? 0.5 : Math.max(0, Math.sin(t * Math.PI * 2));
+        finger(at.x + 10, at.y + below * 0.4 + 10, press);
+        g.circle(at.x + 10, at.y + below * 0.4 + 10, 26 + 22 * (calm ? 0.5 : t)).stroke({ width: 3, color: '#ffffff', alpha: 0.6 * (1 - t) });
+        break;
+      }
+      case 'hold': {
+        finger(at.x + 10, at.y + below * 0.4 + 10, 1);
+        const fill = calm ? 0.6 : t;
+        g.arc(at.x + 10, at.y + below * 0.4 + 10, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * fill).stroke({ width: 6, color: '#ffd23f' });
+        break;
+      }
+      case 'drag': {
+        const f = calm ? 0.5 : t;
+        const sx = at.x;
+        const sy = at.y + below;
+        g.moveTo(sx, sy).lineTo(sx + 140 * f, sy).stroke({ width: 8, color: '#ffffff', alpha: 0.4 });
+        finger(sx + 140 * f, sy, 1);
+        break;
+      }
+      case 'swipeLeft': swipe(-1, 0); break;
+      case 'swipeRight': swipe(1, 0); break;
+      case 'swipeUp': swipe(0, -1); break;
+      case 'swipeDown': swipe(0, 1); break;
+      case 'arrow': {
+        const top = box ? box.y - 18 - (calm ? 0 : 10 * pulse) : at.y - 40;
+        this.arrow(g, at.x, top - 20, Math.PI / 2, 40, pulse);
+        break;
+      }
+    }
+  }
+
+  private drawTick(elapsed: number): void {
+    if (this.tickLeft <= 0) {
+      if (this.tick) this.tick.visible = false;
+      return;
+    }
+    this.tickLeft -= elapsed;
+    const { width: W, height: H } = this.host.view;
+    if (!this.tick) {
+      this.tick = new Text({ text: '✓', style: { fontFamily: this.host.font(), fontSize: Math.round(Math.min(W, H) * 0.12), fill: '#7CFC8A', fontWeight: 'bold', stroke: { color: '#0d1330', width: 8 }, padding: 10 } });
+      this.tick.anchor.set(0.5);
+      this.view.addChild(this.tick);
+    }
+    this.tick.visible = !this.host.paused;
+    this.tick.position.set(W / 2, H * 0.38);
+    const k = Math.max(0, this.tickLeft);
+    this.tick.alpha = Math.min(1, k * 4);
+    this.tick.scale.set(this.host.reducedMotion() ? 1 : 1 + 0.25 * Math.max(0, k - 0.3));
+  }
+
+  /** Lets go of everything drawn (the game is torn down). */
+  destroy(): void {
+    this.clearOverlay();
+    this.tick?.destroy();
+    this.tick = null;
+    this.view.destroy({ children: true });
+  }
+
+  // ── The lab (C6) ──
+
+  read(): OnboardingTutorialReading | null {
+    const a = this.active;
+    if (!a) return this.queue.length ? { id: this.queue[0].id, status: 'queued', step: 0, steps: 0, stepId: null, text: null, waitingFor: null, waited: 0, timeoutIn: null, completedSteps: [], target: 'none', blocks: [], skippable: false, completion: null, note: null, replay: this.queue[0].replay } : null;
+    const step = a.tutorial.steps[a.step];
+    const w = a.waiter;
+    const now = this.host.time;
+    let waitingFor: TutorialWait | null = null;
+    let completion: string | null = null;
+    if (step) {
+      if (this.readStep(step)) {
+        waitingFor = 'tap to continue';
+        completion = 'a tap anywhere';
+      } else if (step.when) {
+        waitingFor = INPUT_TRIGGERS.has(step.when.type) ? 'input' : 'event';
+        completion = `trigger ${JSON.stringify(step.when)}${step.condition ? ` and condition ${JSON.stringify(step.condition)}` : ''}`;
+      } else if (step.condition) {
+        waitingFor = 'condition';
+        completion = `condition ${JSON.stringify(step.condition)}`;
+      } else {
+        waitingFor = 'timer';
+        completion = `${(w?.wakeAt ?? now) - now > 0 ? ((w?.wakeAt ?? now) - now).toFixed(2) : '0'} s more`;
+      }
+    }
+    return {
+      id: a.tutorial.id,
+      status: a.entered ? (this.host.paused ? 'paused' : 'waiting') : 'starting',
+      step: a.step + 1,
+      steps: a.tutorial.steps.length,
+      stepId: step?.id ?? null,
+      text: step?.text.slice(0, 160) ?? null,
+      waitingFor,
+      waited: +(now - a.stepStarted).toFixed(3),
+      timeoutIn: w?.deadline !== null && w?.deadline !== undefined ? +(w.deadline - now).toFixed(3) : null,
+      completedSteps: [...a.completed],
+      target: a.target,
+      blocks: [...new Set([...(a.tutorial.block ?? []), ...(step?.block ?? [])])],
+      skippable: a.tutorial.skip ?? true,
+      completion,
+      skipButton: this.skipBox && (a.tutorial.skip ?? true) ? { ...this.skipBox } : null,
+      overlayVisible: this.view.children.some((c) => c !== this.tick && c.visible),
+      note: a.lastNote ?? (a.target === 'gone' ? `the target of step "${step?.id}" is gone: no ring; the step still waits (ifGone "wait")` : a.target === 'hidden' ? `the target of step "${step?.id}" is hidden` : null),
+      replay: a.replay,
+    };
+  }
+
+  /** Each tutorial of the scene and whether this device has seen its version. */
+  known(): { id: string; version: number; seen: number; start: string }[] {
+    return this.tutorials.map((t) => ({ id: t.id, version: t.version ?? 1, seen: this.seenVersion(t.id), start: t.start ?? 'firstPlay' }));
+  }
+
+  /** The tutorial's own actions, for checks: every action list it holds. */
+  static actionsOf(t: Tutorial): Action[] {
+    return [...(t.finish ?? []), ...t.steps.flatMap((s) => [...(s.do ?? []), ...(s.done ?? [])])];
+  }
+}
+
+export interface OnboardingTutorialReading {
+  id: string;
+  status: 'starting' | 'waiting' | 'paused' | 'queued';
+  step: number;
+  steps: number;
+  stepId: string | null;
+  text: string | null;
+  waitingFor: TutorialWait | null;
+  waited: number;
+  timeoutIn: number | null;
+  completedSteps: string[];
+  target: Active['target'];
+  blocks: InputKind[];
+  skippable: boolean;
+  completion: string | null;
+  /** Where the Skip button is (view pixels, with the margin a finger gets), when one shows. */
+  skipButton?: Box | null;
+  overlayVisible?: boolean;
+  note: string | null;
+  replay: boolean;
+}
