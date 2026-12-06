@@ -127,9 +127,15 @@ Onboarding (milestone 2, C): `onboarding` is null for a scene with no tutorials 
 `tutorial` (the one showing: `stepId`, `text`, `waitingFor` = `input` | `event` | `condition` | `timer` | `tap to
 continue`, `completion` in words, `waited` and `timeoutIn` seconds, `target` = `shown` | `offscreen` | `hidden` |
 `gone` | `none`, `blocks`, `skippable`, `skipButton` {x, y, width, height} in view pixels, `overlayVisible`, `note`
-saying why a step was passed or what is missing), `tutorials` (id, version, version seen), `sequences` (each run:
-`step`, `stepName`, `waitingFor` = `timer` | `event` | `condition` | `together`, `waited`, `timeoutIn`, `wakeIn`,
-`parent`, `children`, `number`), `inputBlocked` ({owner, blocks, allow}), `ended` (recent ends with `how` and
+saying why a step was passed or what is missing, `why`, `style`, `startedBy` (why it started), `placement` {`mode` =
+`callout` | `edge` | `panel` | `fallback`, `side`, `reason` (best, kept, forced), `box` and `target` in view pixels,
+`distance`, `covers` (control, HUD, Skip: should be empty), `fallback`, `candidates` with scores}, `entrance` (seconds
+since the card appeared), `card` {alpha, scale}, `lastStep` {id, how = `done` | `gone` | `timeout` | `skip` |
+`stopped`}, `playing` (the demonstration it owns)), `tutorialQueue` (waiting lessons in order, with why), `tutorials`
+(id, version, version seen), `sequences` (each run: `step`, `stepName`, `waitingFor` = `timer` | `event` |
+`condition` | `together`, `waited`, `timeoutIn`, `wakeIn`, `parent`, `owner`, `children`, `waitsWithoutOwning`,
+`number`), `inputBlocked` ({owner, blocks, allow}), `inputConflicts` (owners whose exceptions cannot all hold),
+`inputDecisions` (the last taps a gate let through or held back, and by whom), `ended` (recent ends with `how` and
 `reason`), `notes`, `storage` (`device` or memory only) and `counts` (runs and drawings made and let go). Storage is
 fresh for each lab session and restart, so a firstPlay tutorial shows every time: press Skip (or let a rule skip it)
 to play as a returning player would.

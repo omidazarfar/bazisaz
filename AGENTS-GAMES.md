@@ -333,16 +333,24 @@ Since milestone 2 (B2). Opt-in per chaser; games without it keep the old path fi
 Do not build a tutorial or a cut-scene out of many rules, `wait` actions, messages and flags: the scene has two lists
 for them, set with `change_scene` (`{"changes": {"tutorials": [...], "sequences": [...]}}`; the whole list is
 replaced, so send every item). Recipes: `first-run-movement`, `tap-to-attack`, `collect-and-unlock`,
-`contextual-ability`, `gameplay-sequence`, `boss-intro`, `skip-and-replay` (`read_guide`/`docs/agents/recipes.md`).
+`contextual-ability`, `gameplay-sequence`, `boss-intro`, `skip-and-replay`, `objective-line`, `lesson-per-level`,
+`stuck-hint` (`read_guide`/`docs/agents/recipes.md`). Read "Onboarding that players understand" below first.
 
-- **Tutorial**: `{"id", "steps": [...], "start"?, "version"?, "skip"?, "block"?, "finish"?}`. Each step:
-  `{"id", "text", "target"?, "gesture"?, "when"?, "condition"?, "wait"?, "block"?, "do"?, "done"?, "timeout"?,
-  "ifTimeout"?, "ifGone"?}`. A step is done by `when` (any trigger: `tapObject`, `touch`, `message`, `swipe`…; with
+- **Tutorial**: `{"id", "steps": [...], "start"?, "version"?, "skip"?, "style"?, "block"?, "finish"?}`. Each step:
+  `{"id", "text", "why"?, "target"?, "placement"?, "gesture"?, "when"?, "condition"?, "wait"?, "block"?, "do"?,
+  "play"?, "done"?, "timeout"?, "ifTimeout"?, "ifGone"?}`. `text` is the action now ("Tap the drone"); `why` (≤ 100
+  letters, smaller, under it) the reason ("Drones steal your sparks"). `style` `hint`: no Skip, never takes a tap,
+  may not `block`; its steps end by `when`/`condition`/`wait`. A step is done by `when` (any trigger: `tapObject`, `touch`, `message`, `swipe`…; with
   `condition`, it must also hold), by `condition` alone (done the moment it holds), by `wait` seconds (a step to read
   only), or, with none of them, by a tap anywhere ("Tap to continue"; the tutorial takes that tap). It never goes on
   by time unless you give `wait` or `timeout`.
-- **Guidance** is drawn by the engine over the game: the words in a panel (kept clear of the target and of on-screen
-  buttons), progress dots, a pulsing ring round `target` (a Ref: one id or a group; it follows the camera; off screen
+- **Guidance** is drawn by the engine over the game. With a `target`, the words go **next to it** (`placement`
+  `auto`: above, below, left or right, whichever is nearest and covers neither the target, the on-screen buttons, the
+  HUD — objects `fixed: true` — nor Skip; a pointer joins them; the side is kept while the target moves unless another
+  is clearly better; off screen, the words go with the edge arrow). `above`/`below`/`left`/`right` force a side;
+  `panel` keeps the first layout (a wide panel away from the target). Without a target, or when it is gone or hidden,
+  the panel (the lab says why). A new step's card fades and grows in with a bright border (fade only with reduced
+  motion); the ✓ for a step done shows where the words were. Also: progress dots, a pulsing ring round `target` (a Ref: one id or a group; it follows the camera; off screen
   an arrow at the edge points to it), a `gesture` hint (`tap`, `hold`, `drag`, `swipeLeft/Right/Up/Down`, `arrow`), a
   Skip button (top right) and a tick when a step is done. It hides while the game is paused; reduced motion calms it.
 - **When it starts**: `start` `firstPlay` (default: when the scene starts, until this player finished or skipped this
@@ -359,7 +367,9 @@ replaced, so send every item). Recipes: `first-run-movement`, `tap-to-attack`, `
   fingers are not changed, only hidden from the game for that step: when the gate opens they count again, so nothing
   sticks; the gates go with the tutorial on every way out. Pause screens and dialogue are never blocked. This is a
   small, fixed set of kinds, not named input actions (planned: increment E).
-- **Sequence**: `{"id", "steps": [...], "again"?: "ignore"|"restart", "autoStart"?, "block"?}`. A step is ONE of
+- **Sequence**: `{"id", "steps": [...], "again"?: "ignore"|"restart", "autoStart"?, "block"?, "ifStopped"?}`.
+  `ifStopped`: actions when it is stopped or gives up before its end (not on finishing, not when the scene ends):
+  hide what a demonstration showed. A step is ONE of
   `{"do": [actions]}` (at once; the action `wait` is refused there, make it a step), `{"wait": seconds}` (game time,
   pauses with the game; waits in a row add up exactly at any frame rate), `{"when": trigger, "condition"?}`,
   `{"condition": …}`, `{"together": ["seqA", "seqB"]}` (starts them, ends when all ended); `when`/`condition`/
@@ -367,6 +377,17 @@ replaced, so send every item). Recipes: `first-run-movement`, `tap-to-attack`, `
   "start"|"restart"|"stop"}` or `autoStart`; `sequenceDone` (`finished`, `stopped`, `timedOut`, `any`) follows it.
   Its `do` acts on the objects of the rule that started it (`first`, `second`), and on those of the event a `when`
   step waited for.
+- **Ownership** (who stops what): a `together` step owns only the runs it starts. A sequence already running (on its
+  own, or owned by another group) is waited for, never taken: stopping the group leaves it running, and the lab's
+  `notes` say who owns it. `again: "restart"` on a running child makes a new run that keeps its owner (the group waits
+  for the new run). A tutorial step's `play: "<sequence>"` is a demonstration owned by the step: stopped (with its
+  `ifStopped`) when the step ends in any way — done, Skip, timeout, target gone, replay, scene change. What `do`,
+  `done` and `finish` start is the game's and keeps running. A sequence named in `play` must not `autoStart`.
+- **Several owners holding input back** (a cut-scene and a tutorial): input gets through only where every owner
+  allows it; one owner's exception (the step's target) never opens another owner's block, and releasing one owner
+  keeps the others. A tap let through for the target reaches that object only (not one underneath, not a "tap"
+  rule). The game's pause button (a `tapObject` rule with the action `pause`) is never held back. Lab:
+  `inputConflicts`, `inputDecisions`.
 - **Timing rules**: an event counts only from the moment after its step began (the tap that ended one step never ends
   the next); triggers and conditions are asked as rules ask them; sequences move after the rules, in the order the
   scene lists them; a run takes at most 64 immediate steps a moment; one run per sequence (32 per scene), `together`
@@ -375,12 +396,63 @@ replaced, so send every item). Recipes: `first-run-movement`, `tap-to-attack`, `
 - **Checks** refuse, with the fix: a step of two kinds or none, wrong amounts, unknown blocks or objects, a step that
   blocks the input it waits for, a group in a circle or too deep, a sequence that takes no time and restarts itself, a
   duplicate tutorial id, a text over 160 letters.
-- **Measure it**: the lab's observation `onboarding`: `tutorial` (`id`, `step`, `stepId`, `text`, `waitingFor`
+- **Order in one moment**: Skip and "tap to continue" → gates → the waiting steps observe their triggers (with the
+  scene's rules, before any rule acts) → rules → sequences → tutorial (an observed event first: the player's tap
+  counts even if a rule destroyed the target; then `ifGone`; then timeout). A `condition` on a `when` counts if it held
+  at the event or after that moment's rules. `lastStep.how` says how the step before ended: `done`, `gone`,
+  `timeout`, `skip`, `stopped` (`done` actions run only for `done`, once).
+- **Measure it**: the lab's observation `onboarding`: `tutorial` (`id`, `step`, `stepId`, `text`, `why`, `style`,
+  `startedBy`, `placement` {`mode` callout/edge/panel/fallback, `side`, `box`, `target`, `distance`, `covers`,
+  `fallback`, `candidates`}, `entrance`, `lastStep`, `playing`, `waitingFor`
   `input`/`event`/`condition`/`timer`/`tap to continue`, `completion`, `waited`, `timeoutIn`, `target` `shown`/
   `offscreen`/`hidden`/`gone`/`none`, `blocks`, `skippable`, `skipButton` box, `overlayVisible`, `note`),
   `tutorials` (each id, version, the version seen on this device), `sequences` (each run: `step`, `waitingFor`,
   `waited`, `timeoutIn`, `wakeIn`, `parent`, `children`), `inputBlocked` (owner and kinds), `ended`, `notes` (a start
   refused, too deep), `storage`, `counts`. To press Skip, tap the middle of `skipButton`.
+
+### Onboarding that players understand (C final: the owner's feedback)
+
+The owner played Spark Courier B: "the text must come near the pointing area, I didn't notice that the text is
+changing… it was just the guide for level 1, I didn't know what to do in the next level, for new things it must say
+something." A tutorial that runs is not enough. The 14 principles:
+
+1. **Goal, action, reason are three things.** The goal stays on screen (an objective line, `objective-line`); the
+   step's `text` is the action now; `why` says what it is for.
+2. **Words next to what they talk about.** Give every step that is about an object a `target`; leave `placement`
+   `auto`.
+3. **One action per step**, a short sentence that starts with the verb ("Tap the drone").
+4. **Done by doing.** End steps with the trigger the game itself uses (`when`), not by time.
+5. **Show progress.** Counts in the objective line ("Sparks 3/6"), updated by the rule that counts.
+6. **Completion is felt** and differs from a new instruction: `done` feedback (sound, burst, floatText), a changed
+   objective line.
+7. **Teach each new thing when it first appears** (`start: "action"` + the rule that makes it appear), not all in
+   level 1 (`lesson-per-level`).
+8. **Every level that adds something has its own short lesson** in its scene (`firstPlay`).
+9. **Block only what the step teaches, only for that step.** No whole-level movement lock.
+10. **Skip never breaks the game**: `finish` gives what the steps would have; demonstrations go in `play`.
+11. **Hints are optional and separate** (`style: "hint"`, `stuck-hint`): never required to progress.
+12. **Short lessons**: one or two steps each; several eligible lessons show in turn.
+13. **Keep the screen readable**: HUD as `fixed` objects (the words avoid them), on-screen buttons as controls, nothing
+    important under the Skip button (top right).
+14. **Measure it**: play it in the lab — `placement.covers` empty, `distance` small, each lesson's `startedBy`, no
+    `notes` — and with a fresh device (`freshStorage`) as a new player would.
+
+Genre patterns (all with the same blocks):
+
+- **Action**: objective line "Defeat the drones 0/5"; step 1 move to a marked place (`touch`), step 2 `tapObject` on
+  the first enemy (`block: ["tap"]` lets only it through); a lesson per new enemy type, started on its first `spawn`.
+- **Puzzle**: objective "Match 3 gems"; a step with `target` on one gem, `gesture: "drag"`, `when` the match
+  message; a `stuck-hint` after 8 s without a move pointing at a valid move.
+- **Platformer**: objective "Reach the flag"; steps: walk (`touch` a marker), jump (`land` on the ledge, `target` the
+  ledge); on level 2 a lesson for the double jump when the boots are picked up.
+- **Collection**: objective "Coins 0/10"; a step pointing at the nearest coin; when the shop opens, a lesson
+  pointing at the shop button (a fixed HUD target).
+
+Checklist before handing a game over: ☐ an objective line with progress; ☐ every object-related step has a `target`;
+☐ the lab shows `placement.mode` `callout` with empty `covers`; ☐ each level that adds something has a lesson; ☐
+each new enemy/ability/hazard has a lesson started when it appears; ☐ Skip at every step leaves the game playable
+(`finish`); ☐ no step blocks input it does not teach; ☐ hints are `style: "hint"`; ☐ completion feedback on goals;
+☐ played start to finish on a fresh device in the lab.
 
 ### Doors, levers, chests, signs: `interactable` + `interact`
 

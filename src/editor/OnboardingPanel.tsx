@@ -11,6 +11,19 @@ import { updateScene } from './state';
 
 const fa = (n: number) => n.toLocaleString('fa-IR');
 
+const PLACEMENT_OPTIONS = [
+  { value: 'auto', label: 'کنار همان چیزی که نشان می‌دهد (خودکار)' },
+  { value: 'above', label: 'بالای آن' },
+  { value: 'below', label: 'زیر آن' },
+  { value: 'left', label: 'چپ آن' },
+  { value: 'right', label: 'راست آن' },
+  { value: 'panel', label: 'کادر پهن وسط صفحه (روش قبلی)' },
+];
+const STYLE_OPTIONS = [
+  { value: 'lesson', label: 'درس (با Skip)' },
+  { value: 'hint', label: 'راهنمایی کوچک (بی Skip، چیزی را نمی‌بندد)' },
+];
+
 /** What makes a tutorial step done, in words. */
 function doneBy(step: TutorialStep): string {
   if (step.when) return `وقتی ${triggerBlocks.get(step.when.type)?.editor.title ?? step.when.type}${step.condition ? ' (و شرطش برقرار باشد)' : ''}`;
@@ -76,6 +89,7 @@ export function OnboardingPanel({ editor }: { editor: Editor }) {
             <strong>آموزش <bdi dir="ltr">{t.id}</bdi></strong> — {fa(t.steps.length)} قدم
           </p>
           <Select label="کی نشان داده شود" value={t.start ?? 'firstPlay'} options={START_OPTIONS} onChange={(start) => setTutorial(t.id, { start: start as Tutorial['start'] }, 'start')} />
+          <Select label="نوع" value={t.style ?? 'lesson'} options={STYLE_OPTIONS} onChange={(style) => setTutorial(t.id, { style: style === 'lesson' ? undefined : (style as Tutorial['style']) }, 'style')} />
           <Check label="دکمه‌ی «Skip» (رد کردن) نشان داده شود" value={t.skip ?? true} onChange={(skip) => setTutorial(t.id, { skip }, 'skip')} />
           <NumberField
             label="نسخه"
@@ -87,6 +101,19 @@ export function OnboardingPanel({ editor }: { editor: Editor }) {
             {t.steps.map((s) => (
               <li key={s.id}>
                 <TextField label={`متن قدم «${s.id}»`} value={s.text} onChange={(text) => setStep(t, s.id, { text: text.slice(0, 160) }, 'text')} />
+                <TextField
+                  label="چرا (اختیاری، با حروف کوچک‌تر زیرش)"
+                  value={s.why ?? ''}
+                  onChange={(why) => setStep(t, s.id, { why: why.trim() ? why.slice(0, 100) : undefined }, 'why')}
+                />
+                {s.target && (
+                  <Select
+                    label="جای نوشته"
+                    value={s.placement ?? 'auto'}
+                    options={PLACEMENT_OPTIONS}
+                    onChange={(placement) => setStep(t, s.id, { placement: placement === 'auto' ? undefined : (placement as TutorialStep['placement']) }, 'placement')}
+                  />
+                )}
                 <p className="control-hint">
                   تمام می‌شود: {doneBy(s)}
                   {s.target ? ` · نشان داده می‌شود: ${s.target.by === 'id' ? `«${s.target.id}»` : s.target.by === 'tag' ? `گروه «${s.target.tag}»` : ''}` : ''}

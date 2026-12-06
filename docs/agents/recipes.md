@@ -30,6 +30,9 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 - [A reusable sequence: a wave in three beats](#a-reusable-sequence-a-wave-in-three-beats) (`gameplay-sequence`)
 - [Boss intro: a short cut-scene, input held back, then the fight](#boss-intro-a-short-cut-scene-input-held-back-then-the-fight) (`boss-intro`)
 - [Skip and replay a tutorial](#skip-and-replay-a-tutorial) (`skip-and-replay`)
+- [An objective on the screen: the goal, its progress, and when it is done](#an-objective-on-the-screen-the-goal-its-progress-and-when-it-is-done) (`objective-line`)
+- [A lesson for each new level and each new thing](#a-lesson-for-each-new-level-and-each-new-thing) (`lesson-per-level`)
+- [A hint when the player seems stuck](#a-hint-when-the-player-seems-stuck) (`stuck-hint`)
 
 ## A platform player: walk, jump, on-screen buttons
 
@@ -860,3 +863,98 @@ Tips:
 - Skip is a button at the top right of the screen, so test it with the lab: observe onboarding.tutorial.skipButton, tap its middle.
 
 Tested: `run_game` for 3 s, tapping every 1 s at (655, 52): skipped is at least 1.
+
+## An objective on the screen: the goal, its progress, and when it is done
+
+`objective-line` — Any game with a goal (collect, defeat, reach): a line fixed to the screen says the goal and counts it (Sparks 1/3); a tutorial step points at it once and says why; when it is done the line changes and the game cheers.
+
+*Learned from:* The owner's Spark Courier B feedback ("the text must come near the pointing area… it was just the guide for level 1, I didn't know what to do in the next level"); milestone 2, C final.
+
+- The goal is a text object fixed to the screen (fixed: true) whose words show a value: "Sparks {sparks}/3". It updates by itself as rules change the value.
+- The tutorial step separates three things: the goal (the line), the action ("text": what to do now) and the reason ("why"). Its target is the line itself, so the words appear next to it.
+- A variable rule notices the goal reached: it changes the line (setText) and gives feedback (floatText, feedback). That is completion, distinct from a new instruction.
+- No new engine field: an objective is a HUD line plus rules. Many goals in a row: change the line's words with setText at each stage.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"sparks","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"spark1","name":"Spark 1","x":260,"y":580,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["spark"]}}
+add_object {"scene":"level-1","object":{"id":"spark2","name":"Spark 2","x":380,"y":580,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["spark"]}}
+add_object {"scene":"level-1","object":{"id":"spark3","name":"Spark 3","x":500,"y":580,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["spark"]}}
+add_object {"scene":"level-1","object":{"id":"goal","name":"Goal","x":360,"y":90,"width":0,"height":0,"fixed":true,"visual":{"kind":"text","text":"Goal: Sparks {sparks  }/3","color":"#ffffff","size":40,"align":"center","outline":"#000000"}}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"spark"}},"then":[{"type":"setVariable","name":"sparks","op":"add","amount":1},{"type":"destroy","target":"second"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"sparks","op":">=","value":3},"then":[{"type":"setText","target":{"by":"id","id":"goal"},"text":"Goal complete!"},{"type":"floatText","target":{"by":"id","id":"player"},"text":"All sparks!","color":"#7cfc8a","size":44}]}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"goal","steps":[{"id":"goal","text":"Your goal: collect 3 sparks","why":"Sparks power the door","target":{"by":"id","id":"goal"},"wait":2}]}]}}
+```
+
+Tips:
+
+- Keep the goal line short and near the top; the tutorial's words go next to it and keep clear of it afterwards (it is HUD).
+- Show progress as numbers (1/3) or a bar; update it from the same rule that counts.
+
+Tested: `run_game` for 4 s, holding ArrowRight: sparks is 3.
+
+## A lesson for each new level and each new thing
+
+`lesson-per-level` — Games with several levels or mechanics introduced over time: each level has its own short lesson when the player arrives, and each new thing (an enemy, a hazard, an ability) is explained the first time it appears, in context, once.
+
+*Learned from:* The owner's Spark Courier B feedback ("the text must come near the pointing area… it was just the guide for level 1, I didn't know what to do in the next level"); milestone 2, C final.
+
+- Put a tutorial in each scene: start "firstPlay" shows it when the player first arrives there (stage-entry guidance). Every tutorial id is remembered on its own.
+- For a thing that appears later, a tutorial with start "action" and a rule that starts it the moment it appears (spawn, a value reached, a door opened). It shows once per player.
+- Several lessons eligible at once show one at a time, first asked first (the lab's tutorialQueue). Keep each to one or two steps.
+- Do not hold movement back for a whole level: block only what the step teaches, for that step.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"learned","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"nest","name":"Nest","x":520,"y":300,"width":70,"height":70,"visual":{"kind":"rect","color":"#3a3f6b","radius":12},"tags":["nest"]}}
+add_prefab {"scene":"level-1","prefab":{"id":"drone","name":"Drone","x":0,"y":0,"width":70,"height":70,"visual":{"kind":"ellipse","color":"#ef5350"},"tags":["drone"]}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"arrive-1","steps":[{"id":"here","text":"Level 1: find the exit","why":"Each level has a new danger","wait":1}]},{"id":"drones","start":"action","steps":[{"id":"zap","text":"New: drones! Tap one to zap it","why":"They steal your sparks","target":{"by":"tag","tag":"drone"},"gesture":"tap","when":{"type":"tapObject","target":{"by":"tag","tag":"drone"}},"ifGone":"next"}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"after","seconds":1.5},"then":[{"type":"spawn","prefab":"drone","at":{"by":"id","id":"nest"}},{"type":"tutorial","name":"drones","op":"start"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"drone"}},"then":[{"type":"destroy","target":"first"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tutorialDone","name":"drones","how":"any"},"then":[{"type":"setVariable","name":"learned","op":"set","amount":1}]}}
+```
+
+Tips:
+
+- Name the new thing in the words ("New: drones!") so the player knows it is new.
+- A level's lesson belongs in that level's scene, not all in level 1.
+
+Tested: `run_game` for 4 s, tapping every 0.3 s at (555, 335): learned is 1.
+
+## A hint when the player seems stuck
+
+`stuck-hint` — Any game: if the player has not done the obvious thing after a while, a small hint appears next to what to do. It holds nothing back, has no Skip, and goes away when they do it.
+
+*Learned from:* The owner's Spark Courier B feedback ("the text must come near the pointing area… it was just the guide for level 1, I didn't know what to do in the next level"); milestone 2, C final.
+
+- A tutorial with "style": "hint" and start "action": small words, no Skip, never takes a tap, may not block input. Its step ends by its trigger, condition or wait.
+- An ordinary rule decides when: "after" some seconds with a condition saying the player has not done it yet (here moved is still 0).
+- Mandatory instructions are lessons; hints are optional nudges. Do not use hints to teach something the game needs.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
+add_value {"name":"moved","initial":0}
+add_value {"name":"hinted","initial":0}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"flag","name":"Flag","x":560,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#7cfc8a","radius":16},"tags":["goal"]}}
+change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"nudge","start":"action","style":"hint","steps":[{"id":"go","text":"Drag toward the flag","target":{"by":"id","id":"flag"},"gesture":"drag","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"flag"}},"timeout":8}]}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"flag"}},"then":[{"type":"setVariable","name":"moved","op":"set","amount":1}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"after","seconds":1},"condition":{"name":"moved","op":"==","value":0},"then":[{"type":"tutorial","name":"nudge","op":"start"},{"type":"setVariable","name":"hinted","op":"set","amount":1}]}}
+```
+
+Tips:
+
+- Pick the idle time from play: long enough that a player who knows never sees it.
+- A hint is remembered like a lesson (once per player); use op replay to show it again.
+
+Tested: `run_game` for 3 s: hinted is 1; moved is 0.
