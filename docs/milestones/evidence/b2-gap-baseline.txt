@@ -25,3 +25,9 @@ gap 260 size 210: passed 7/7 1236,1235,1236,1236,1235,1236,1236
 gap 140 size 210: passed 0/7 520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way)
 gap 400 size 210: passed 7/7 1236,1236,1236,1236,1236,1236,1236
 gap 120 size 72: passed 7/7 1236,1236,1236,1236,1236,1236,1236
+
+B2 hardening re-run, engine 1155e29 + docs, same probe, 2026-12-06, with chase.fit (identical to B2):
+gap 260 size 210: passed 7/7 1236,1235,1236,1236,1235,1236,1236
+gap 140 size 210: passed 0/7 520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way),520(too big for the way)
+gap 400 size 210: passed 7/7 1236,1236,1236,1236,1236,1236,1236
+gap 120 size 72: passed 7/7 1236,1236,1236,1236,1236,1236,1236

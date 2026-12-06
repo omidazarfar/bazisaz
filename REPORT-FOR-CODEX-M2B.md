@@ -1,5 +1,101 @@
 # Report — Milestone 2, increment B "Professional encounter system" and B2 "Clearance-aware navigation" (Claude Code)
 
+## 17. B2 final review and navigation hardening (2026-12-06) — read this first
+
+Engine PR [omidazarfar/bazisaz#6](https://github.com/omidazarfar/bazisaz/pull/6), still a draft, **not merged**. This is
+the final review checkpoint. C, D, E, F and audio A3 were not started. Full detail is in
+[`docs/milestones/b2-navigation-report.md`](docs/milestones/b2-navigation-report.md) §17.
+
+### Kholase baraye owner (Finglish)
+
+- Reviewer 12 ta negarani dasht. Hame ro ba test va khoondan-e code check kardam: 11 ta vaghean eshkal boodan va
+  dorost shodan; 1 ta (budje "dar har step" na "dar har frame") faghat eshtebah-e neveshtan bood, ke dorost shod.
+- **Hafeze:** ghablan doshman-ha chiz-hayi ro negah midashtan ke cache dooresh rikhte bood (masalan ye naghshe-ye
+  ghadimi). Alan hame-chiz mal-e yek ja-st, mahdood-e, va lab migooyad har bakhsh chand KB-e. Dar test-e 12 000
+  step-i hafeze sabet mimoone.
+- **Imani:** age jam'iyat ya zarbe doshman ro hol bede, ghabl az estefade az masir-e ghadimi dobare check mikone.
+  Ghablan dar ye gooshe 400 bar masir-e "too divar" midad; alan 0.
+- **Gir kardan:** age doshman too ye ja-ye tang gir kone, faghat az rah-i biroon miyad ke vaghean ja mishe. Age
+  hich rahi nabashe, sar-e jash mimoone va lab migooyad «no safe way out». Dige az divar-e nazok rad nemishe.
+- **Check-e meghdar-ha:** `{"var":"score"}` dige ghabool nemishe va migooyad dorostesh `{"variable":"score"}`-e. In
+  ye commit-e joda-ye.
+- **Hazine:** imani kami sor'at gereft. Masalan 100 doshman 0.48 ms (ghablan 0.34; hadaf 0.5). Ba 300 doshman-e
+  motaharek, hodood-e 2 ms. Dar-ha behtar shodan. Hame neveshte shode; roo gooshi andaze gerefte nashode.
+- **Build:** demo-ye Narrow Ways va BLINKSTRIKE dast nakhordan.
+
+### The 15 deliverables
+
+| # | Deliverable | Result (report §17) |
+|---|---|---|
+| 1 | Verification of every concern | 12 checked: 11 confirmed defects, 1 wording issue. Table in §17.1 |
+| 2 | Defects and fixes | §17.2. Commits `ba9410c`, `46d695e`, `1155e29` |
+| 3 | Resource policy | §17.3: owner, bound and removal for each resource. The grid limit is soft (8, excess reported) |
+| 4 | Memory measurements | §17.4: probe before and after; 12 000-step run, reported 2.25–2.49 MB and heap 5.4–6.8 MB, both flat; lab +39 KB (routes now counted) |
+| 5 | Cached-aim evidence | §17.5: 1, 400 and 17 unsafe aims before → 0 of about 70 000 |
+| 6 | Recovery evidence | §17.6: thin wall, corner, crowd, spawned in a wall or outside the world, wall moved onto it, teleport, boxed in |
+| 7 | Budget findings | §17.7: `whyNot` was outside the budget (confirmed); budgets are per step and soft in ms; the lab runs 2 steps per frame |
+| 8 | Validator fix | §17.8: isolated commit `73d3c1d`, `amounts.smoke` 10/10; not reviewed yet; no separate PR (the branch is restricted), can be cherry-picked |
+| 9 | Regression results | §17.10: all 14 mandatory scenarios covered; navigation-unit 32/32, amounts 10/10, navigation 40/40; gap 260/210 still 7/7 |
+| 10 | Performance before and after | §17.11 table (`b2-hardening-perf.json` against the untouched `b2-navigation-perf.json`) |
+| 11 | Final SHA | In the PR body (a file cannot hold its own id) |
+| 12 | CI | In the PR body |
+| 13 | Updated PR #6 | Body rewritten for the hardening; still a draft |
+| 14 | Remaining debt | §17.13; backlog 1b |
+| 15 | Recommendation | Below |
+
+### Local test run (after `npm run build`, headless Chromium)
+
+**Passing suites:**
+
+| Suite | Result |
+|---|---|
+| catalogue | 35/35 |
+| amounts | 10/10 |
+| authoring | 20/20 |
+| interaction | 7/7 |
+| assets | 16/16 |
+| demos | 10/10 |
+| audio | 63/63 |
+| encounter | 50/50 |
+| encounter-lifecycle | 36/36 |
+| navigation-unit | 32/32 |
+| navigation | 40/40 |
+| contact | 32/32 |
+| fixtures | 24/24 |
+| stress | 5/5 |
+| web | 12/12 |
+| server | 33/33 |
+| mcp | 87/87 |
+| learning | 32/32 |
+| playtest | 43/43 |
+| agent | 16/16 |
+| cloud-agent | passed |
+
+**Not fully green: timing flakes.**
+
+- **smoke 475/477:**
+  - the first run failed "floating words" and "amounts in actions: wait for a value's seconds" (the wait fired 2
+    frames early after a restart);
+  - the re-run failed "floating words" and "day and night"; "amounts in actions" passed;
+  - all three are frame-timing checks; "floating words" and "day and night" were already known to fail on old main.
+- **art 56/57:** "entrances pop", a known timing flake.
+- **editor 370/371:** "applied particles survive reopening", which also fails on the base.
+
+None of these touches navigation. The amounts check that failed once checks a timer: an amount that is an object
+(`{"variable": …}`) passes the new runtime guard, which only adds a branch for non-object amounts. CI decides.
+
+**Gap probe:** 260 px gap with a 210 px chaser, 7/7; 140 px, 0/7 with `too big for the way`; 400 px with 210 px,
+7/7; 120 px with 72 px, 7/7. Identical to B2.
+
+### Recommendation
+
+- **Merge.** PR #6 can be merged after review, if the owner accepts the documented performance debt. The correctness
+  and resource problems the review found are fixed and tested, and there are no device claims.
+- **Amount commit.** Review `73d3c1d` on its own; it is independent of the navigation commits.
+- **Then C** (onboarding / `sequence`), as decided.
+- **Backlog 1b.** Take it up only when a game needs many doors or more than 100 chasers; measure first.
+
+
 ## 16. B2 — Clearance-aware navigation (2026-12-06) — read this first
 
 B merged (PR #5, `011f6b7`). B2 is on branch `claude/friendly-rubin-qnwfip`, as draft PRs, **not merged**. Stopped at
