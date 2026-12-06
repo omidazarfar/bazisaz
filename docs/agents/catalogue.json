@@ -6985,6 +6985,30 @@
      "onlySometimes": true
     },
     {
+     "name": "fit",
+     "type": "boolean",
+     "required": false,
+     "about": "Size-aware navigation (milestone 2, B2), with `avoidTag`: only ways its own width and height fit through, shared by every chaser of its size, straightened where safe, and it never steers its box into a wall. Big enemies go round by wide passages, small ones take the narrow. A door opened or closed is seen within a step. Off or absent: the old path finding (a grid of cells its own size).",
+     "whenAbsent": false,
+     "label": "فقط از راه‌هایی که خودش جا می‌شود",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "ifNoWay",
+     "type": "'closest' | 'wait'",
+     "required": false,
+     "about": "With `fit`, when no way its size fits leads to the target: \"closest\" (default) goes to the reachable place nearest the target and waits there; \"wait\" stays where it is. Either way it never presses into a wall, and it moves on as soon as a way opens. The lab says why (`nav.reason`).",
+     "values": [
+      "closest",
+      "wait"
+     ],
+     "whenAbsent": "closest",
+     "label": "اگر راهی به اندازه‌اش نبود",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
      "name": "sight",
      "type": "boolean",
      "required": false,

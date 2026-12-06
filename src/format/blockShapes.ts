@@ -136,7 +136,7 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "homing": {"fields":["targetTag","turn","onlyIn"],"required":["targetTag","turn"],"choices":{}},
     "patrol": {"fields":["axis","distance","speed","onlyIn"],"required":["axis","distance","speed"],"choices":{"axis":["x","y"]}},
     "route": {"fields":["tag","speed","end","onlyIn"],"required":["tag","speed","end"],"choices":{"end":["loop","back","stop"]}},
-    "chase": {"fields":["spread","space","stopAt","targetTag","speed","axis","range","away","avoidTag","sight","onlyIn"],"required":["targetTag","speed"],"choices":{"axis":["both","x","y"]}},
+    "chase": {"fields":["spread","space","stopAt","targetTag","speed","axis","range","away","avoidTag","fit","ifNoWay","sight","onlyIn"],"required":["targetTag","speed"],"choices":{"axis":["both","x","y"],"ifNoWay":["closest","wait"]}},
     "attack": {"fields":["targetTag","reach","slot","prepare","telegraph","active","recover","cooldown","lunge","waitAt","warnColor","priority","wallTag","ifBlocked","onlyIn"],"required":["targetTag","reach","telegraph","active","cooldown"],"choices":{"ifBlocked":["cancel","strike"]}},
     "guard": {"fields":["targetTag","wallTag","range","angle","patrol","distance","speed","look","turns","notice","chaseSpeed","searchSeconds","alertMessage","lostMessage","callRadius","showCone","takedownTag","takedownReach","takedownMessage","hideTag","noiseTag","hearing","onlyIn"],"required":["targetTag","range","angle","patrol","speed","notice","chaseSpeed","searchSeconds"],"choices":{"patrol":["still","x","y"]}},
     "launch": {"fields":["vx","vy","toward","targetTag","speed","face","onlyIn"],"required":["vx","vy"],"choices":{"toward":["fixed","tap","group"]}},
