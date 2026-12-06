@@ -1,40 +1,43 @@
-# Soal-ha baraye owner (Milestone 2 — C amoozesh va sequence — 2026-12-06)
+# Soal-ha baraye owner (Milestone 2 — C final 2: khoondan-e amn — 2026-12-06)
 
 Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat. Faghat soal-haye **baz** inja hastan.
 
-## 1. Spark Courier C ro bazi kardid? (C final, 2026-12-06)
-- C (amoozesh-e jadid: matn kenar-e chiz-i ke neshoon mide, hadaf bala-ye safhe, dars baraye marhale-ye ba'd):
-  https://omidazarfar.github.io/bazisaz-playtests/spark-courier-c/  (link ba'd az merge-e PR-e playtests kar mikone)
+## 1. Spark Courier C2 ro bazi kardid? (C final 2, 2026-12-06)
+- C2 (javab-e nazar-e shoma rooye C): vaghti kart-e amoozesh rooye safhe-st, **bazi mi-iste**; dokme-ye zard-e
+  **Continue** va dokme-ye **Skip** dakhel-e khod-e kart hastan. Bad az Continue, nobat-e shomast ("Your turn!").
+  https://omidazarfar.github.io/bazisaz-playtests/spark-courier-c2/  (link bad az merge-e PR-e playtests #9 kar mikone)
 - Age ghablan bazi kardid, amoozesh dobare neshoon dade nemishe; dar ye panjere-ye "private/incognito" baz konid.
+- Lotfan yek bar **aheste** bazi konid: rooye har kart chand sanie bemoonid, bad Continue bezanid.
 
-Baraye har soal 1 ta 5 (1 = aslan, 5 = kamelan). Hadaf-e pishnahadi baraye har soal **4 az 5** e (pishnahad-e ma, na
-natije; hanooz kesi bazi nakarde):
+Baraye har soal 1 ta 5 (1 = aslan, 5 = kamelan). Hadaf-e pishnahadi **4 az 5** baraye soal-haye 1, 3, 4 va 5 e
+(pishnahad-e ma, na natije; hanooz kesi bazi nakarde):
 
-1. Bedoon-e khoondan-e chiz-e dige fahmidid **hadaf**-e bazi chie (chi kar konid ke beri marhale-ye ba'd)?
-2. Matn-e amoozesh **nazdik-e** hamoon chizi bood ke neshoon midad (mesl-e "Tap the drone" kenar-e drone)?
-3. Vaghti ghadam-e amoozesh **avaz** mishod, motevajjeh mishodid?
-4. Dar **marhale-ye dovvom** (Hive Core) midoonestid chi kar konid?
-5. Vaghti ye chiz-e **tazeh** omad (dar baz shod, Core), bazi behetoon goft chi kar konid?
-6. **Skip** va dobare dide-ye amoozesh, va kontrol (harekat, tap) bad az amoozesh, dorost kar kard?
+1. Tooneshtid matn ro **bekhoonid bedoon-e inke bebazid** (jun az dast nadid)?
+2. Dokme-ye **Continue** vazeh bood (midoonestid chi kar kone)?
+3. Dokme-ye **Skip** ro **didid**?
+4. Har chiz-e tazeh (zap, PULSE, dar, Core) **ghabl az inke lazemesh dashte bashid** tozih dade shod?
+5. **Hadaf**-e bazi vazeh bood (6 jaraghe → dar → Core → nabood kardan-esh)?
+6. Raftan az **khoondan be tamrin** ("Your turn!") tabi'i bood?
 
-Har chiz-e dige (matn-e azad): chi gij-konande bood? chi ro dost dashtid?
+Har chiz-e dige (matn-e azad): chi gij-konande bood? chi ro dost dashtid? (Age dastgah ro begid, mesl-e "iPhone 13" ya
+"Android", komak mikone.)
 
 Javab:
 
 ## 2. Merge
 Engine PR https://github.com/omidazarfar/bazisaz/pull/7 (be-rooz shode) va playtests PR-e jadid
-https://github.com/omidazarfar/bazisaz-playtests/pull/8 (C) draft hastan. Baraye bazi kardan-e C ghabl az merge,
-faghat merge-e PR #8 lazem-e (mesl-e A/B ke aval playtests merge shod); engine PR #7 mitoone montazer bemoone.
+https://github.com/omidazarfar/bazisaz-playtests/pull/9 (C2) draft hastan. Baraye bazi kardan-e C2 ghabl az merge,
+faghat merge-e PR #9 lazem-e; engine PR #7 mitoone montazer bemoone.
 
-1. Aval reviewer (Codex/ChatGPT) baznegari kone, ba'd ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
+1. Aval reviewer (Codex/ChatGPT) baznegari kone, bad ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
 2. Hamin alan ejaze-ye merge midid.
 3. Felan na (benevisid chera).
 
 Javab:
 
-## 3. Ghadam-e ba'di
-1. Aval natije-ye bazi-e shoma ba C; age 4/5 nabood, ye dor-e kootah-e dige rooye amoozesh. **Pishnahad-e man.**
-2. D (effect-ha va hes-e zarbe), ba sequence baraye tarkib-e effect-ha.
+## 3. Ghadam-e badi
+1. Aval natije-ye bazi-e shoma ba C2; age soal-haye 1, 3, 4, 5 be 4/5 naresid, ye eslah-e kootah. **Pishnahad-e man.**
+2. Bastan-e C va raftan be D (effect-ha va hes-e zarbe).
 3. Chiz-e dige (benevisid).
 
 Javab:
@@ -42,6 +45,12 @@ Javab:
 ---
 
 ## Javab dade shode (tarikhche; jozeiat dar `PROJECT-STATE.md`)
+- Spark Courier C (C final): fahm-e hadaf **3/5**, nazdiki-e matn be chiz **4/5**, motevajjeh shodan be avaz shodan-e
+  ghadam **4/5**, marhale-ye dovvom **4/5**, dars-e be-moghe baraye chiz-haye tazeh **2/5**, Skip/kontrol **1/5**
+  (miangin-e tozihi 3.0/5). Nazar-e shoma (kalame be kalame): "من اسکیپی ندیدم که بزنم، اما موقع آموزش بازی استاپ
+  نمیشه، باید استاپ بشه که متن رو بخونم، موقع اموزش شکست خوردم چون داشتم متن رو میخوندم، اما بهتر بود و اوکیه".
+  Dastgah va ghadami ke toosh bakhtid gofte nashode. Javab: C final 2 (Spark Courier C2).
+- Playtests PR #8 (C): ChatGPT merge kard (`55237cc`); C montasher shod.
 - Spark Courier A va B (C, avvalin nesakhe): fahm-e hadaf **A = 1/5, B = 1/5**; 7 soal-e dige emtiaz dade nashod;
   hich kodoom tarjih dade nashod. Nazar-e shoma (kalame be kalame): "The A doesn'thave any tutorial at all, so nothing
   from that, but the tutorial on B was not that good, it was ok at pointing and showing something, but the text must
@@ -49,9 +58,9 @@ Javab:
   didn'tknow what to do in next level, for new things it must say something". Javab: C final (Spark Courier C).
 - Merge-e PR-haye B (engine #5, playtests #5): anjam shod (2026-12-06, `011f6b7`).
 - Se nesakhe-ye BLINKSTRIKE: A ta moj-e 3, B ta moj-e 3, C ta moj-e 5; C tarjih dade shod; emtiaz-e adadi dade nashod.
-- Ghadam-e ba'd az B: B2 rah-yabi, ba'd C (amoozesh / onboarding). Seda (A3) felan motavaghef.
+- Ghadam-e bad az B: B2 rah-yabi, bad C (amoozesh / onboarding). Seda (A3) felan motavaghef.
 - Tahghigh-e 8 engine: dar `PROJECT-STATE.md` sabt va donbal mishe.
 - Budje-ye sor'at-e B2 (0.5 ms baraye 100 doshman): dar dastoor-e B2 amade.
 - Enteshar-e demo-ye Narrow Ways: playtests #6 merge shod (`90fe2bf`).
-- Ghadam-e ba'd az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod).
+- Ghadam-e bad az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod).
 - Narrow Ways, sor'at-e rah-yabi va merge-e PR #6 (B2): merge shod ba ejaze-ye owner (`624221191b`); C shoroo shod.

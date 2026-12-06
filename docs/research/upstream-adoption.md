@@ -195,6 +195,31 @@ The same pinned clones (§0) were read again, and **nothing was copied**. Report
 Recast/Detour stays a supplementary reference (B2); Box2D, Nez and Effekseer were not relevant to C final (Effekseer: D).
 Rejected: full-screen dimming with a cut-out; a scripting runtime for tutorials.
 
+### 2.8 C final 2 (2026-12-06): the reading phase (world frozen, tutorial clock running)
+
+Prompted by the owner's feedback on Spark Courier C ("the game does not stop during the tutorial… I lost during the
+tutorial because I was reading the text"; "I did not see a Skip button"). The same pinned revisions (§0) were read
+again, with the files below newly checked out (sparse); Bevy and HaxeFlixel were fetched again at their pins for this.
+**Nothing was copied**: Bazisaz's code is independent TypeScript. Report:
+[`onboarding-c-report.md`](../milestones/onboarding-c-report.md) Part III.
+
+| Pattern | Upstream (revision, file) | Licence | Problem in C | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| Pause is a property of the tree; each node has a process mode (pausable, when paused, always, disabled), inherited from its owner | Godot `5ba7e0a` `scene/main/node.cpp` (`Node::_can_process`), `scene/main/scene_tree.cpp` (`set_pause`) | MIT | Nothing stopped while a card was read; the ordinary pause hides the card | Two modes only, fixed by role, no per-object flag: while a lesson card is read the **world** (entities, rules, sequences, timers, effects) does not process; the **tutorial overlay** and the game's pause button do (Godot's "when paused"/"always" idea, as a role) | onboarding-reading 1–7, 13 |
+| Scene timers and tweens skip paused frames unless "process always"; `ignore_time_scale` uses the unscaled step | Godot `5ba7e0a` `scene/main/scene_tree.cpp` (`process_timers`, `process_tweens`), `scene/main/timer.cpp` | MIT | `every`, `after`, waits and sequences ran out while the player read | Game time does not advance in a frozen frame, so every timer based on it (rules, sequence `wait`, the `wait` action, slow motion) holds; the card's entrance runs on the real elapsed time (the UI clock) | 4, 5, 7 |
+| A layer drawn above the world, independent of its camera | Godot `5ba7e0a` `scene/main/canvas_layer.cpp` | MIT | — | Confirmed: the tutorial overlay is a screen layer; Continue and Skip are drawn in the card, hit-tested in view pixels | 26–29 |
+| Scene `pause` (no update, still drawn) vs `sleep` (no update, not drawn); overlay scenes run on top | Phaser `b7a2fd6` `src/scene/Systems.js` | MIT | The game's pause hides the card (that is right for the pause menu, wrong for reading) | Reading is Phaser's "pause" (world drawn, not updated) with the overlay running, distinct from the pause menu (overlay hidden) | 1, 13 |
+| A paused clock does not update its events; elapsed is accumulated from delta, so resuming does not jump | Phaser `b7a2fd6` `src/time/Clock.js` (`update`) | MIT | A naive freeze that skipped updates but kept a wall clock would fire all due timers at once on resume | No catch-up by construction: game time only grows by the deltas of unfrozen frames | 4 (no burst), 10 (timeout counts from practice) |
+| Virtual time can be paused, and its delta is capped (`max_delta`) so a long stall does not become a huge step | Bevy `f346067` `crates/bevy_time/src/virt.rs`, `real.rs` | MIT / Apache-2.0 | Same risk of catch-up after a long read | Confirmed: the frozen seconds are counted separately (`frozenSeconds`) and never given back to the world | 4, 30 |
+| State-scoped entities and resources removed on state exit | Bevy `f346067` `crates/bevy_state/src/state_scoped.rs` | MIT / Apache-2.0 | A freeze outliving its lesson would leave the game stuck | Each freeze has an owner (`tutorial:<id>`) and is released on every exit (Continue, Skip, completion, timeout, replay, scene change/restart, error); a freeze whose owner is gone is dropped with a note | 14–21 |
+| A substate opened over a state; `persistentUpdate`/`persistentDraw` say whether the state below keeps updating/drawing | HaxeFlixel `8438eb1` `flixel/FlxState.hx`, `flixel/FlxSubState.hx` | MIT | — | The same split, as data: `reading: "pause"` = the world keeps drawing but not updating; `"none"` = it keeps updating (the old behaviour) | 31, 32 |
+| Input focus stack: the top owner consumes input | Defold `712ea9b` (`DispatchInput`), **idea only** (§4a) | Defold License | Taps during reading leaked to the game; the Continue tap could complete the next step | Independent code: while reading, the card consumes every tap and key press except the game's pause button; held keys stay held but nothing is "pressed" for the world | 8, 9, 11, 12 |
+
+Rejected: a per-object process mode (more fields for authors; the two roles cover the need); dimming the game while
+reading (the owner needs to see what the card talks about); an adaptive tutorial that guesses reading speed (the player
+decides with Continue). Recast/Detour stays a supplementary reference (B2); Box2D, Nez and Effekseer were not relevant
+(Effekseer: D). No dependency was added.
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·

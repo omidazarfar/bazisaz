@@ -6,16 +6,16 @@
     {
       "case": "no onboarding (current build)",
       "build": "current",
-      "meanFrameMs": 0.26,
-      "p95FrameMs": 0.6,
-      "worstFrameMs": 4.3,
+      "meanFrameMs": 0.224,
+      "p95FrameMs": 0.533,
+      "worstFrameMs": 1.6,
       "runs": [
-        0.262,
-        0.258,
-        0.259
+        0.219,
+        0.253,
+        0.2
       ],
-      "heapGrewKB": 2276.1,
-      "heapRetainedKB": 181,
+      "heapGrewKB": 2625.2,
+      "heapRetainedKB": 202.3,
       "owned": {
         "triggerMemory": 1,
         "instances": 122
@@ -24,16 +24,16 @@
     {
       "case": "no onboarding (current build)",
       "build": "previous C",
-      "meanFrameMs": 0.247,
-      "p95FrameMs": 0.567,
-      "worstFrameMs": 5.4,
+      "meanFrameMs": 0.202,
+      "p95FrameMs": 0.533,
+      "worstFrameMs": 2.9,
       "runs": [
-        0.267,
-        0.214,
-        0.261
+        0.19,
+        0.233,
+        0.182
       ],
-      "heapGrewKB": 3059,
-      "heapRetainedKB": 222.8,
+      "heapGrewKB": 2351.8,
+      "heapRetainedKB": 222.5,
       "owned": {
         "triggerMemory": 1,
         "instances": 122
@@ -42,16 +42,16 @@
     {
       "case": "a tutorial showing (ring, gesture, panel, gate)",
       "build": "current",
-      "meanFrameMs": 0.376,
-      "p95FrameMs": 0.733,
-      "worstFrameMs": 5.2,
+      "meanFrameMs": 0.24,
+      "p95FrameMs": 0.567,
+      "worstFrameMs": 4.7,
       "runs": [
-        0.473,
-        0.352,
-        0.303
+        0.244,
+        0.257,
+        0.219
       ],
-      "heapGrewKB": 3472.7,
-      "heapRetainedKB": 262.7,
+      "heapGrewKB": 3178.5,
+      "heapRetainedKB": 320.9,
       "owned": {
         "runs": 0,
         "gates": 1,
@@ -91,16 +91,16 @@
     {
       "case": "a tutorial showing (ring, gesture, panel, gate)",
       "build": "previous C",
-      "meanFrameMs": 0.269,
-      "p95FrameMs": 0.6,
-      "worstFrameMs": 2.7,
+      "meanFrameMs": 0.285,
+      "p95FrameMs": 0.633,
+      "worstFrameMs": 18,
       "runs": [
-        0.278,
-        0.217,
-        0.313
+        0.338,
+        0.26,
+        0.257
       ],
-      "heapGrewKB": 2652,
-      "heapRetainedKB": 279,
+      "heapGrewKB": 2261.2,
+      "heapRetainedKB": 258.8,
       "owned": {
         "runs": 0,
         "gates": 1,
@@ -140,16 +140,16 @@
     {
       "case": "32 sequences waiting on a touch trigger",
       "build": "current",
-      "meanFrameMs": 0.449,
+      "meanFrameMs": 0.429,
       "p95FrameMs": 0.8,
-      "worstFrameMs": 2.5,
+      "worstFrameMs": 3.8,
       "runs": [
-        0.492,
-        0.454,
-        0.4
+        0.434,
+        0.34,
+        0.512
       ],
-      "heapGrewKB": 2577.1,
-      "heapRetainedKB": 221.8,
+      "heapGrewKB": 2734.8,
+      "heapRetainedKB": 201.8,
       "owned": {
         "runs": 32,
         "gates": 0,
@@ -189,16 +189,16 @@
     {
       "case": "32 sequences waiting on a touch trigger",
       "build": "previous C",
-      "meanFrameMs": 0.504,
-      "p95FrameMs": 0.9,
-      "worstFrameMs": 14.7,
+      "meanFrameMs": 0.374,
+      "p95FrameMs": 0.8,
+      "worstFrameMs": 6.8,
       "runs": [
-        0.567,
-        0.434,
-        0.511
+        0.404,
+        0.352,
+        0.366
       ],
-      "heapGrewKB": 2563.4,
-      "heapRetainedKB": 222.6,
+      "heapGrewKB": 2543,
+      "heapRetainedKB": 180.9,
       "owned": {
         "runs": 32,
         "gates": 0,
@@ -238,16 +238,16 @@
     {
       "case": "32 sequences waiting on a condition",
       "build": "current",
-      "meanFrameMs": 0.266,
-      "p95FrameMs": 0.6,
-      "worstFrameMs": 2.9,
+      "meanFrameMs": 0.221,
+      "p95FrameMs": 0.5,
+      "worstFrameMs": 3.6,
       "runs": [
-        0.257,
-        0.249,
-        0.291
+        0.212,
+        0.245,
+        0.205
       ],
-      "heapGrewKB": 2392.3,
-      "heapRetainedKB": 211.3,
+      "heapGrewKB": 3393.2,
+      "heapRetainedKB": 211,
       "owned": {
         "runs": 32,
         "gates": 0,
@@ -287,16 +287,16 @@
     {
       "case": "32 sequences waiting on a condition",
       "build": "previous C",
-      "meanFrameMs": 0.272,
-      "p95FrameMs": 0.567,
-      "worstFrameMs": 6.5,
+      "meanFrameMs": 0.196,
+      "p95FrameMs": 0.467,
+      "worstFrameMs": 2.9,
       "runs": [
-        0.268,
-        0.254,
-        0.295
+        0.198,
+        0.209,
+        0.181
       ],
-      "heapGrewKB": 2181,
-      "heapRetainedKB": 188.8,
+      "heapGrewKB": 2892.6,
+      "heapRetainedKB": 230.8,
       "owned": {
         "runs": 32,
         "gates": 0,
@@ -336,16 +336,16 @@
     {
       "case": "32 sequences restarting every ~0.06 s (timers, events)",
       "build": "current",
-      "meanFrameMs": 0.252,
-      "p95FrameMs": 0.567,
-      "worstFrameMs": 2.9,
+      "meanFrameMs": 0.269,
+      "p95FrameMs": 0.633,
+      "worstFrameMs": 7.7,
       "runs": [
-        0.27,
-        0.296,
-        0.19
+        0.187,
+        0.191,
+        0.428
       ],
-      "heapGrewKB": 4113.4,
-      "heapRetainedKB": 145.4,
+      "heapGrewKB": 5106.1,
+      "heapRetainedKB": 207.4,
       "owned": {
         "runs": 32,
         "gates": 0,
@@ -385,16 +385,16 @@
     {
       "case": "32 sequences restarting every ~0.06 s (timers, events)",
       "build": "previous C",
-      "meanFrameMs": 0.268,
-      "p95FrameMs": 0.6,
-      "worstFrameMs": 2.1,
+      "meanFrameMs": 0.269,
+      "p95FrameMs": 0.733,
+      "worstFrameMs": 4.7,
       "runs": [
-        0.273,
-        0.248,
-        0.283
+        0.278,
+        0.235,
+        0.295
       ],
-      "heapGrewKB": 5913.3,
-      "heapRetainedKB": 161.8,
+      "heapGrewKB": 5548.6,
+      "heapRetainedKB": 164.1,
       "owned": {
         "runs": 32,
         "gates": 0,
@@ -434,16 +434,16 @@
     {
       "case": "tutorial + 32 timer sequences",
       "build": "current",
-      "meanFrameMs": 0.298,
-      "p95FrameMs": 0.667,
-      "worstFrameMs": 2.7,
+      "meanFrameMs": 0.322,
+      "p95FrameMs": 0.8,
+      "worstFrameMs": 2.8,
       "runs": [
-        0.254,
-        0.28,
-        0.36
+        0.404,
+        0.272,
+        0.291
       ],
-      "heapGrewKB": 4581.7,
-      "heapRetainedKB": 282.5,
+      "heapGrewKB": 5684.2,
+      "heapRetainedKB": 286.3,
       "owned": {
         "runs": 32,
         "gates": 1,
@@ -483,16 +483,16 @@
     {
       "case": "tutorial + 32 timer sequences",
       "build": "previous C",
-      "meanFrameMs": 0.342,
-      "p95FrameMs": 0.767,
+      "meanFrameMs": 0.284,
+      "p95FrameMs": 0.7,
       "worstFrameMs": 3.1,
       "runs": [
-        0.328,
-        0.36,
-        0.338
+        0.238,
+        0.261,
+        0.352
       ],
-      "heapGrewKB": 5074.3,
-      "heapRetainedKB": 278.7,
+      "heapGrewKB": 5553.7,
+      "heapRetainedKB": 279.6,
       "owned": {
         "runs": 32,
         "gates": 1,
@@ -532,16 +532,16 @@
     {
       "case": "tutorial following a moving target (camera, HUD, control)",
       "build": "current",
-      "meanFrameMs": 0.293,
-      "p95FrameMs": 0.733,
-      "worstFrameMs": 3.4,
+      "meanFrameMs": 0.255,
+      "p95FrameMs": 0.633,
+      "worstFrameMs": 4.2,
       "runs": [
-        0.274,
-        0.298,
-        0.308
+        0.242,
+        0.245,
+        0.277
       ],
-      "heapGrewKB": 2480.8,
-      "heapRetainedKB": 396,
+      "heapGrewKB": 2559.1,
+      "heapRetainedKB": 373.6,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -581,16 +581,16 @@
     {
       "case": "tutorial following a moving target (camera, HUD, control)",
       "build": "previous C",
-      "meanFrameMs": 0.326,
-      "p95FrameMs": 0.733,
-      "worstFrameMs": 3.2,
+      "meanFrameMs": 0.325,
+      "p95FrameMs": 0.7,
+      "worstFrameMs": 3,
       "runs": [
-        0.353,
-        0.304,
-        0.322
+        0.341,
+        0.33,
+        0.305
       ],
-      "heapGrewKB": 2127.7,
-      "heapRetainedKB": 365.8,
+      "heapGrewKB": 2621.8,
+      "heapRetainedKB": 389.5,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -632,14 +632,14 @@
       "build": "current",
       "meanFrameMs": 0.045,
       "p95FrameMs": 0.167,
-      "worstFrameMs": 0.8,
+      "worstFrameMs": 0.7,
       "runs": [
         0.053,
         0.036,
-        0.046
+        0.047
       ],
-      "heapGrewKB": 980.8,
-      "heapRetainedKB": 179.5,
+      "heapGrewKB": 1378.8,
+      "heapRetainedKB": 179.6,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -679,16 +679,16 @@
     {
       "case": "C2: a lesson being read (world frozen, card animating)",
       "build": "previous C",
-      "meanFrameMs": 0.289,
-      "p95FrameMs": 0.767,
-      "worstFrameMs": 4.4,
+      "meanFrameMs": 0.233,
+      "p95FrameMs": 0.6,
+      "worstFrameMs": 7.3,
       "runs": [
-        0.319,
-        0.27,
-        0.278
+        0.269,
+        0.214,
+        0.217
       ],
-      "heapGrewKB": 2567.8,
-      "heapRetainedKB": 276.5,
+      "heapGrewKB": 3076.8,
+      "heapRetainedKB": 276.1,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -728,16 +728,16 @@
     {
       "case": "C2: a lesson in practice after Continue",
       "build": "current",
-      "meanFrameMs": 0.269,
-      "p95FrameMs": 0.7,
-      "worstFrameMs": 5.9,
+      "meanFrameMs": 0.24,
+      "p95FrameMs": 0.6,
+      "worstFrameMs": 5.8,
       "runs": [
-        0.267,
-        0.267,
-        0.273
+        0.246,
+        0.228,
+        0.245
       ],
-      "heapGrewKB": 3026.7,
-      "heapRetainedKB": 620.6,
+      "heapGrewKB": 2935.7,
+      "heapRetainedKB": 625.2,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -777,16 +777,16 @@
     {
       "case": "C2: a lesson in practice after Continue",
       "build": "previous C",
-      "meanFrameMs": 0.307,
-      "p95FrameMs": 0.767,
-      "worstFrameMs": 2.7,
+      "meanFrameMs": 0.275,
+      "p95FrameMs": 0.7,
+      "worstFrameMs": 3.5,
       "runs": [
-        0.282,
-        0.351,
-        0.29
+        0.338,
+        0.248,
+        0.238
       ],
-      "heapGrewKB": 2752.6,
-      "heapRetainedKB": 261.5,
+      "heapGrewKB": 2077.2,
+      "heapRetainedKB": 260.3,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -826,16 +826,16 @@
     {
       "case": "C2: Continue and Skip again and again (4 cards, replayed)",
       "build": "current",
-      "meanFrameMs": 0.137,
-      "p95FrameMs": 0.6,
-      "worstFrameMs": 7,
+      "meanFrameMs": 0.103,
+      "p95FrameMs": 0.433,
+      "worstFrameMs": 6.4,
       "runs": [
-        0.147,
-        0.123,
-        0.143
+        0.095,
+        0.108,
+        0.106
       ],
-      "heapGrewKB": 3009.9,
-      "heapRetainedKB": 865.1,
+      "heapGrewKB": 2952.9,
+      "heapRetainedKB": 864.8,
       "owned": {
         "runs": 0,
         "gates": 0,
@@ -875,16 +875,16 @@
     {
       "case": "C2: Continue and Skip again and again (4 cards, replayed)",
       "build": "previous C",
-      "meanFrameMs": 0.229,
-      "p95FrameMs": 0.533,
-      "worstFrameMs": 2.5,
+      "meanFrameMs": 0.248,
+      "p95FrameMs": 0.567,
+      "worstFrameMs": 2.1,
       "runs": [
-        0.274,
-        0.205,
-        0.21
+        0.204,
+        0.253,
+        0.287
       ],
-      "heapGrewKB": 2294.2,
-      "heapRetainedKB": 237,
+      "heapGrewKB": 2618.5,
+      "heapRetainedKB": 236.5,
       "owned": {
         "runs": 0,
         "gates": 0,

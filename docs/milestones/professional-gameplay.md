@@ -112,6 +112,29 @@ yet reproduced.
 
 (newest first)
 
+### C final 2 — tutorial safety, readability and contextual timing (2026-12-06)
+
+Same branch and engine PR #7, not merged; new playtests PR #9 (`spark-courier-c2/`), draft. Started from the owner's
+play of Spark Courier C: objective understanding 3/5, instruction proximity 4/5, noticeability of step changes 4/5,
+second stage 4/5, timely new mechanics 2/5, Skip/control 1/5 (descriptive mean 3.0/5). The owner's words (Persian):
+"I did not see a Skip button to press. The game does not stop during the tutorial, but it should stop so I can read
+the text. I lost during the tutorial because I was reading the text. However, it was better and generally okay."
+
+- **Reproduced first:** a slow-reader bot on C lost 2 lives on the PULSE card (29.8 s of game time passed while it
+  read; the step held the player still while two drones came) and the last life on the next; at the Hive Core the
+  drones came at the moment the lesson did (3 → 0 lives while reading).
+- **Engine (reusable):** a reading phase for lessons (default; hints never): the world is frozen (game time, physics,
+  rules, sequences, timers, effects), the tutorial's own clock runs; Continue and Skip in the card, finger-sized in
+  CSS px; reading → practice; the freeze is owned and released on every exit; tutorial `condition` drops a stale
+  queued lesson; validation and quality notes (`dangerous-practice`, `dangerous-reading`, `reading-wait-ignored`);
+  diagnostics (`phase`, `frozen`, `readingFor`, `continueButton`); `run_game` passes lesson cards with Continue.
+- **Tests:** onboarding-reading.smoke, scenarios 1–35 (40 checks), all pass; on the C-final build 27 of 37 fail. The
+  221 earlier onboarding checks are unchanged (they set `reading: "none"` to keep testing the earlier behaviour).
+- **Demo:** Spark Courier C2 (A, B and C kept as published). On the exported page, a slow reader (30 s on each of 10
+  cards) and a player who skips both win with no life lost; game time does not move while a card is read. Not yet
+  played by a person.
+- Report: [`onboarding-c-report.md`](onboarding-c-report.md) Part III.
+
 ### C final — technical hardening and onboarding UX (2026-12-06)
 
 Same branch and engine PR #7, not merged. Started from the independent review of `8f8ced3` and the owner's play of
