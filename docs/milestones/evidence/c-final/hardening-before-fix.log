@@ -1,0 +1,61 @@
+== 1
+PASS 1: the shared child is owned by the first group only
+FAIL 1: the second group is told it waits without owning — []
+PASS 1/4: stopping group-b does not stop the child group-a owns
+PASS 1: group-a completes only after the child finished
+PASS 1: no page errors
+== 2
+FAIL 2: an independently running sequence is not adopted by a group — {"id":"ambient","status":"waiting","step":1,"stepName":null,"steps":2,"waitingFor":"timer","waited":0.592,"timeoutIn":null,"wakeIn":2.4,"parent":"group","children":[],"number":1}
+PASS 2: the group waits for it (not done early)
+FAIL 2: stopping the group leaves the independent sequence running — []
+FAIL 2: the independent sequence finishes by itself
+== 3
+FAIL 3: the restarted child is still owned by its group — {"id":"child","status":"waiting","step":1,"stepName":null,"steps":2,"waitingFor":"timer","waited":0.192,"timeoutIn":null,"wakeIn":0.808,"parent":null,"children":[],"number":2}
+FAIL 3: the group is not done when the old run was replaced
+PASS 3: the group completes after the new run finished
+== 5
+PASS 5: three nested runs and a bystander run
+PASS 5: stopping the top stops mid and leaf, not the bystander
+== 6
+Error [TypeError]: window.__game.sequences.endedKept is not a function
+== 11
+FAIL 12: the tutorial's exception does not open the sequence's tap block — 1
+FAIL 11: both owners hold taps — [{"owner":"sequence:intro","blocks":["tap"],"allow":null}]
+FAIL 11: the lab names the conflict
+FAIL 13: the sequence ended; the tutorial still holds taps — []
+FAIL 12: with no other owner, the tutorial's target gets the tap (once) — 2
+== 14
+FAIL 14: the held finger steers before the gate — {"x0":410,"x1":412.5}
+PASS 14: movement held back while the step holds it (finger still down)
+FAIL 14: after the step, the finger still held steers again — {"x2":412.5,"x3":412.5}
+FAIL 14: the held finger was never lost — 0
+PASS 15: a finger let go while held back does not come back
+== 16
+PASS 16: the drag (not held back) follows its finger during the move gate
+PASS 16: both fingers survive the gate
+== 17
+PASS 17: the scene changed
+PASS 17: no gate survives the scene change
+FAIL 17: the finger is held over (not live) in the new scene — {"pointers":0,"held":0}
+== 18
+PASS 18: the permitted tap reached the drone
+FAIL 18: it did not also tap the panel underneath — {"drone":1,"panel":1,"anywhere":0}
+PASS 18: it did not count as a tap anywhere
+== 7
+FAIL 7: the demonstration runs, owned by the step — [{"id":"music","status":"waiting","step":1,"stepName":null,"steps":2,"waitingFor":"timer","waited":0.583,"timeoutIn":null,"wakeIn":3.408,"parent":null,"children":[],"number":1}]
+PASS 7: Skip stops the demonstration
+PASS 7: its ifStopped hid what it showed
+PASS 8: the gameplay sequence started by an ordinary action survives
+FAIL 7: replaying twice never runs two demonstrations
+PASS 7/8: the skipped demonstration's later action never ran; the gameplay sequence finished
+== 9
+PASS 9: no run, gate or tutorial survives the scene change
+PASS 10: no queued actions or trigger memory left behind
+== 19
+FAIL 19: the step completed by the player's tap although the target was destroyed — {"id":"t","status":"waiting","step":2,"steps":2,"stepId":"next","text":"Next","waitingFor":"timer","waited":0.292,"timeoutIn":null,"completedSteps":[],"target":"none","blocks
+FAIL 20: its done actions ran exactly once — 0
+== 21
+FAIL 21: a target gone without the player: passed as gone, done actions not run — {"t":{"id":"t","status":"waiting","step":2,"steps":2,"stepId":"lamp","text":"Tap the lamp","waitingFor":"input","waited":0.492,"timeoutIn":null,"completedSteps":[],"target":"hi
+PASS 22: a hidden target is waited for (hidden, not gone)
+== 23
+FAIL 23: a condition with an observed trigger is judged when the event happened — {"score":0,"done":0}
