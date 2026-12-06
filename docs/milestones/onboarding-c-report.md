@@ -295,7 +295,34 @@ BLINKSTRIKE (all builds) and Narrow Ways were not touched.
 
 ## 11. Commits, PRs, CI
 
-CI_SECTION
+Engine branch `claude/friendly-rubin-qnwfip` (from main `82ec0c3`), draft PR
+[omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7):
+
+| Commit | What |
+|---|---|
+| `eaf89934a30d1afbb2c9ddeb03048e864290fb31` | C1–C5: sequences, tutorials, guidance overlay, input gates, persistence |
+| `cb5cb71d08e604723a587275accdcc5940cacf62` | Authoring: 7 recipes, docs, editor panel, MCP description, lab doc, benchmark |
+| `825a745af3207460938ad18887528430238249fb` | Steps observe their triggers with the rules (test S); authoring benchmark; demo; report and docs |
+| `34398a29eaf95e4b36fff4effa9c03a97ee8a4a6` | CI matrix runs `onboarding-checks.smoke` and `sequence.smoke` (the demos are exported from this engine) |
+| `539aa4a523c487520cbf87b7a1157e3bea1fd5d3` | Codex report (last commit CI ran on) |
+| later commits | report and handoff text only |
+
+Playtests: branch `claude/friendly-rubin-qnwfip`, commit `6164dcf1594a99fcd0c244a6c860beb5649aa7de`, draft PR
+[omidazarfar/bazisaz-playtests#7](https://github.com/omidazarfar/bazisaz-playtests/pull/7).
+
+**CI** on `539aa4a`: [run 47669799837](https://github.com/omidazarfar/bazisaz/actions/runs/47669799837): build
+success, **26 of 26 test suites success**, including the new `onboarding-checks.smoke` and `sequence.smoke`.
+`navigation.smoke` took 31 min (15 min on the previous run); it passed, and the slower run is classified as runner
+speed, not a failure. The run on `34398a2` was cancelled by the next push (concurrency), not failed.
+
+**Local run** (this container, `CHROME_PATH=/opt/pw-browsers/chromium`): every suite of the `npm test` chain was run.
+Everything passed except 4 checks, all **known timing flakes** recorded as failing in this container before C
+(PROJECT-STATE, B checkpoint): smoke "floating words: they rise" and "day and night"; art "entrances: a pop waits
+its delay"; editor "applied particles survive reopening the editor". They are real-clock checks; all pass in CI.
+`npm test` itself stops at the first failing suite (smoke.mjs), so the suites after it were run one by one.
+Totals: catalogue … navigation all pass; onboarding-checks 49/49; sequence 80/80; smoke 475/477; contact 32/32;
+fixtures 24/24; stress 5/5; art 56/57; editor 370/371; web 12/12; server 33/33; mcp 87/87; learning 39/39 (with
+the 7 new recipes); playtest passes.
 
 ## 12. Limits and what is not done
 
