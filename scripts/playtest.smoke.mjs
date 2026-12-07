@@ -7,7 +7,8 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { Engine, blankGame } from './gametools.mjs';
 import { PlaytestLab, normalizeInputs, sha256 } from './playtest.mjs';
-import { root } from './browser.mjs';
+import { root, launch, openPage } from './browser.mjs';
+import { pathToFileURL } from 'node:url';
 
 const out = resolve(root, 'test-output/phase-1a/contracts'); mkdirSync(out, { recursive: true });
 let passed = 0;
@@ -184,6 +185,32 @@ try {
   check('MCP cancellation bypasses its authoring queue to interrupt an advance', interrupted.isError);
   check('all eight official MCP lifecycle operations work', true);
 } finally { await client.close(); }
+
+// C final resource audit: the lab draws nothing between observations, and PixiJS 8 keeps every changed (and every
+// destroyed) object in its update queue until frames are drawn. advance() draws two frames at its end, so a long
+// session keeps nothing of what it destroyed. Here 600 frames make and destroy two objects every 0.05 s.
+{
+  const churn = structuredClone(p);
+  churn.scenes[0].prefabs = [object('spark', 0, 0, 8, 8, { tags: ['spark'] })];
+  churn.scenes[0].rules = [{ id: 'churn', when: { type: 'every', seconds: 0.05 }, condition: null, then: [{ type: 'destroy', target: { by: 'tag', tag: 'spark' } }, { type: 'spawn', prefab: 'spark', at: ref('player'), count: 2 }] }];
+  const browser = await launch();
+  const lab = new PlaytestLab(async (project) => {
+    const context = await browser.createBrowserContext();
+    const played = await openPage(context, pathToFileURL(resolve(root, 'dist/index.html')).href, { project, viewport: { width: 360, height: 640 }, freshStorage: true, manual: true });
+    await played.page.waitForFunction(() => window.__game);
+    return { ...played, dispose: () => context.close() };
+  }, async () => ({}));
+  try {
+    const { session } = await lab.start(churn);
+    await lab.advance({ session, frames: 600 });
+    const queued = await lab.active.page.evaluate(() => {
+      const walk = (rg) => { let all = 0, destroyed = 0; for (const k in rg.childrenToUpdate) for (const x of rg.childrenToUpdate[k].list) if (x) { all++; if (x.destroyed) destroyed++; } for (const c of rg.renderGroupChildren) { const n = walk(c); all += n.all; destroyed += n.destroyed; } return { all, destroyed }; };
+      return { ...walk(window.__game.app.stage.renderGroup), made: window.__game.entities.length };
+    });
+    check(`a 600-frame lab advance keeps no destroyed object in the renderer's update queue (queued ${queued.all}, destroyed ${queued.destroyed})`, queued.destroyed === 0);
+    await lab.close({ session });
+  } finally { await browser.close(); }
+}
 
 assert.throws(() => normalizeInputs([{ type: 'keyDown', frame: 0, code: 'process.exit()' }], 0, p.meta), /Unsupported key/);
 check('keyboard codes accept no arbitrary executable input', true);

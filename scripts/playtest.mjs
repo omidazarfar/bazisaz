@@ -168,6 +168,10 @@ export class PlaytestLab {
         s.end = end;
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
+      // The lab's manual clock draws nothing, and PixiJS 8 keeps every object changed since the last drawn frame in
+      // its update queue (destroyed ones too) until a render resets it; the walked entries are released by the render
+      // after that. Two renders per call keep a long session's memory bounded by one call (C final resource audit).
+      if (count > 0) await s.page.evaluate(() => { const g = window.__game; g.app.render(); g.app.render(); });
       return { ...this.summary(s), ...s.end };
     } finally { s.busy = false; }
   }

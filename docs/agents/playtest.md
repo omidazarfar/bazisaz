@@ -118,6 +118,8 @@ Lab restart is fresh initialization; use the game's own Retry button to demonstr
 ## Observation and records
 
 `observe` renders the current canvas, reads state and captures that canvas while the ticker remains stopped.
+`advance` also draws two frames when it ends (nothing changes in the game): PixiJS keeps every object changed or
+destroyed since the last drawn frame until frames are drawn, so a long session would otherwise hold what it destroyed.
 PNG SHA-256, frame, run, observation index and session correlate image and state. Scene, scene time, game/debug
 pause, camera, selected variables, entity position/velocity/health/ground contacts, recent fired rules and existing
 profile counters help diagnose failure. Runtime instance IDs distinguish copies of a prefab; pair them with the

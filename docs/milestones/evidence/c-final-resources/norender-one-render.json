@@ -1,0 +1,222 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "counts": [
+    0,
+    1000
+  ],
+  "builds": [
+    {
+      "label": "c2-after",
+      "url": "file:///home/user/bazisaz/dist/index.html"
+    },
+    {
+      "label": "cfinal",
+      "url": "file:///tmp/claude-0/s/784432144882/scratchpad/cfinal-dist/index.html"
+    }
+  ],
+  "results": [
+    {
+      "case": "churn-norender",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.3,
+          "heapTotalMB": 6.13,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 1000,
+          "heapKB": 7430.9,
+          "heapTotalMB": 13.39,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 8500,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 1,
+              "max": 16.1
+            }
+          }
+        }
+      ],
+      "afterOneRender": {
+        "heapKB": 7273.2
+      },
+      "afterTwoRenders": {
+        "heapKB": 721.3
+      },
+      "snapFirst": null,
+      "snapLast": null,
+      "teardown": null
+    },
+    {
+      "case": "churn-norender",
+      "build": "cfinal",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.1,
+          "heapTotalMB": 6.1,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 1000,
+          "heapKB": 7502.6,
+          "heapTotalMB": 13.42,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 8500,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 0.9,
+              "max": 14.3
+            }
+          }
+        }
+      ],
+      "afterOneRender": {
+        "heapKB": 7273.3
+      },
+      "afterTwoRenders": {
+        "heapKB": 722
+      },
+      "snapFirst": null,
+      "snapLast": null,
+      "teardown": null
+    }
+  ]
+}

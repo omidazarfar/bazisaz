@@ -1,0 +1,5 @@
+
+AssertionError [ERR_ASSERTION]: a 600-frame lab advance keeps no destroyed object in the renderer's update queue (queued 413, destroyed 396)
+    at check (file:///home/user/bazisaz/scripts/playtest.smoke.mjs:15:41)
+    at file:///home/user/bazisaz/scripts/playtest.smoke.mjs:210:5 {
+  generatedMessage: false,

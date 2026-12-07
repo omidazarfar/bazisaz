@@ -234,12 +234,17 @@ async function runCase(browser, build, name, c) {
   }
   if (snapFirst) delete snapFirst.pathOfLast;
   if (snapLast) delete snapLast.pathOfLast;
-  // Without drawing (the lab's manual clock), PixiJS keeps changed objects queued (RenderGroup.childrenToUpdate,
-  // childrenRenderablesToUpdate) until the next render; one frame drawn empties the queues.
+  // Without drawing (the lab's manual clock), PixiJS 8.23 queues every changed object, once per frame, in
+  // RenderGroup.childrenToUpdate, and only a render resets the queue. Destroyed cards stay in it too. A render walks
+  // the queue and sets its index to 0 but leaves the walked entries in place (clearList nulls only the tail past the
+  // index); the next render overwrites them and nulls the rest. So two frames drawn empty it.
   let afterOneRender = null;
+  let afterTwoRenders = null;
   if (c.render === false) {
     await page.evaluate(() => window.__game.app.render());
     afterOneRender = { heapKB: +(((await heapAfterGc(cdp)) - heap0) / 1024).toFixed(1) };
+    await page.evaluate(() => window.__game.app.render());
+    afterTwoRenders = { heapKB: +(((await heapAfterGc(cdp)) - heap0) / 1024).toFixed(1) };
   }
   let teardown = null;
   if (c.teardown) {
@@ -250,7 +255,7 @@ async function runCase(browser, build, name, c) {
   }
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} ${name}: ${errors.join('\n')}`);
-  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, snapFirst, snapLast, teardown };
+  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, afterTwoRenders, snapFirst, snapLast, teardown };
 }
 
 // Real time: the game's own ticker, a new card every 250 ms of wall clock for `soak` s, then `idle` s with no card.
@@ -299,7 +304,7 @@ try {
       const r = await runCase(browser, build, name, CASES[name]);
       results.push(r);
       const last = r.points?.at(-1);
-      console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, afterOneRenderKB: r.afterOneRender?.heapKB, teardownKB: r.teardown?.heapKB }));
+      console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, afterOneRenderKB: r.afterOneRender?.heapKB, afterTwoRendersKB: r.afterTwoRenders?.heapKB, teardownKB: r.teardown?.heapKB }));
     }
   }
   if (soakSeconds) for (const build of builds) {
