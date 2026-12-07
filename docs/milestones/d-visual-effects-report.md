@@ -297,7 +297,7 @@ onboarding-ux 44, onboarding-reading 49), as do the resource regression tests of
 26 suites pass in full. `smoke`: 475/477 (fails: "floating words: they rise", a known local flake, and "the basket
 follows the finger and catches apples", a real-time bot with random apples; the rerun passed it: 476/477 with only
 "floating words" failing). `editor`: 373/374 ("applied particles survive reopening the editor", a known local flake).
-`art` passed 57/57 this time. These known flakes pass on CI. CI on the final commit: see the PR.
+`art` passed 57/57 this time. These known flakes pass on CI. CI on `7fa8b0d` (all code of this checkpoint): [run 47852907389](https://github.com/omidazarfar/bazisaz/actions/runs/47852907389) — **success**, build and all test jobs passed (31 jobs; `plan` and `bot` skipped, they run only on manual dispatch); later commits change docs only.
 
 ## 12. Performance and memory
 

@@ -73,7 +73,7 @@ evidence: `docs/milestones/evidence/d/`.
 - the 270 C onboarding checks pass;
 - local regression: 26 of 28 suites in full; only known flakes failed (smoke "floating words", editor "applied
   particles"; smoke "basket" passed on rerun);
-- CI: see PR #8.
+- CI on `7fa8b0d` (all code of this checkpoint): [run 47852907389](https://github.com/omidazarfar/bazisaz/actions/runs/47852907389) — **success**, build and all test jobs passed (31 jobs; `plan` and `bot` skipped, they run only on manual dispatch); later commits change docs only.
 
 **Upstream:** Effekseer approach B (native, ideas only):
 - A, the runtime in the page, was assessed and not built;

@@ -1555,7 +1555,7 @@ say so in the log.
     field takes game ids, `Comparison` note, AGENTS-GAMES points to the catalogue instead of engine source.
 - **Tests:** local full regression, suites one at a time: 26/28 in full; smoke 475/477 (floating words: known flake;
   basket: passed on rerun, 476/477), editor 373/374 (applied particles: known flake). vfx 52/52 on the final build.
-  CI: see PR #8.
+  CI on `7fa8b0d` (all code of this checkpoint): [run 47852907389](https://github.com/omidazarfar/bazisaz/actions/runs/47852907389) — **success**, build and all test jobs passed (31 jobs; `plan` and `bot` skipped, they run only on manual dispatch); later commits change docs only.
 - **Left / unverified:** human play and ratings; device performance; GPU memory; agent-reported limits (tap position,
   while-overlapping trigger, scale amounts, lunge aim line, keep-out areas, `playtest --script`, lab observation
   budget) are listed in report §14, not done.

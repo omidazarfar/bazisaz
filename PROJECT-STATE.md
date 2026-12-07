@@ -522,6 +522,7 @@ Increment D (professional visual effects and game feel) built on engine branch `
 - Local full regression: 26/28 suites in full; known flakes only (smoke floating words; editor applied particles; basket passed on rerun).
 - Perf: 3 runs a case; step p95 ≤ 0.6 ms with effects every 0.05 s, 1.3 ms saturated with the budget holding.
 - Memory: churn 5100 effects +0.82 MB, all returned on teardown; renderer contexts/buffers/textures flat. 600 s real-time soak: contexts 63, buffers 12–14, heap 1.9–2.9 MB with a small drift not proven a plateau.
+- CI on `7fa8b0d` (all code of this checkpoint): [run 47852907389](https://github.com/omidazarfar/bazisaz/actions/runs/47852907389) — **success**, build and all test jobs passed (31 jobs; `plan` and `bot` skipped, they run only on manual dispatch); later commits change docs only.
 - Headless container only: not a phone, not GPU memory.
 - BLINKSTRIKE A (byte-identical), B (1 change), C (24 visual-only changes). Bots: 0 effects dropped, about 260 effects a minute in C, peak 143 of 480 pieces.
 - Independent clean-context agent made Ember Blink; its findings fixed: the doubling, the catalogue generator, and doc gaps. Its limits are listed.
