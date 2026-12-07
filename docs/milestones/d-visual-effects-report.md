@@ -192,4 +192,184 @@ tints; fantasy turns sparks into stars and softens colours.
   the bytes of the 30 existing recipes.
 - **Docs**: `docs/agents/vfx.md` (the agent guide, with game-feel guidance), AGENTS-GAMES, GUIDE-fa.
 
-<!-- MEASURED SECTIONS FOLLOW -->
+
+## 8. The showcase
+
+`vfx-showcase/` in the playtests repository (made by `scripts/vfx/showcase.mjs`, exported with `export-game.mjs`):
+six scenes, one per style (clean, neon, retro, minimal, fantasy, pixel). Each has 20 buttons, one per preset, that
+play on a dummy, aimed from a hero that patrols with a ribbon and afterimages; "Next style" moves on. The before-D
+version (`--baseline`) is the same layout made of the effects Bazisaz had; it is not published (its pictures are in
+`evidence/d/d0-baseline-sheet.png`). The exported page loads from its own bytes with no outside request
+(`verification.json`).
+
+## 9. BLINKSTRIKE A/B/C
+
+Made from the published `blinkstrike-encounters-redesigned` project (the build preferred in B) by
+`blinkstrike-vfx/design-vfx.mjs` in the playtests repository; `compare-vfx.mjs` checks every field and fails on
+anything that is not a visual effect (audio, assets, sizes, timings, logic).
+
+- **Baseline** (A): the published project, byte for byte (`cmp`), exported with the D engine.
+- **Minimal** (B): one change, `meta.vfx: "neon"`.
+- **Designed** (C): 24 changes, all visual effects, placed where BLINKSTRIKE's own evaluation asked
+  (`blinkstrike-vfx/README.md` lists them; `diff-designed.txt` has every one): a ribbon and afterimages on the hero
+  instead of the dotted trail (`when: "fast"`, so only a blink draws them), a beam along each blink, a slash on every
+  strike, red breaks for monsters that hurt you, a contact impact where an orb hits, a warning ring on every
+  telegraph (melee wind-up, spiker arming, gunner aim, the Warden), big impacts for bombs and the Warden, combo
+  milestones that grow (1.4, 1.8, 2.3).
+
+**Bot play** (`scripts/benchmarks/vfx-bot.mjs`, official playtest lab; taps the monster nearest the hero every 30
+frames; seeds 1, 2 from wave 1, seed 3 from wave 7 as a labelled fixture; `evidence/d/bots/`):
+
+| Build | Seed | Seconds | Score | Wave | Effects started | Most pieces | Most shapes | Most afterimages / ribbons | Dropped | Left at end | Step ms (mean) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | 1 | 58 | 1970 | 5 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0.155 |
+| baseline | 2 | 59.5 | 2660 | 5 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0.145 |
+| baseline | 3, from wave 7 | 13.5 | 0 | 7 | 0 | 0 | 0 | 0 / 0 | 0 | 0 | 0.357 |
+| minimal | 1 | 59.5 | 2300 | 5 | 129 | 101 | 3 | 0 / 0 | 0 | 2 | 0.168 |
+| minimal | 2 | 58.5 | 2310 | 5 | 125 | 92 | 3 | 0 / 0 | 0 | 0 | 0.181 |
+| minimal | 3, from wave 7 | 13.5 | 65 | 7 | 24 | 99 | 2 | 0 / 0 | 0 | 0 | 0.336 |
+| designed | 1 | 59.5 | 2450 | 5 | 260 | 143 | 9 | 3 / 1 | 0 | 1 | 0.176 |
+| designed | 2 | 59.5 | 2380 | 5 | 260 | 126 | 4 | 2 / 1 | 0 | 0 | 0.169 |
+| designed | 3, from wave 7 | 16.5 | 85 | 7 | 95 | 89 | 10 | 0 / 1 | 0 | 1 | 0.369 |
+
+The baseline plays no new effect (old games look as before). The designed build starts about 260 effects a minute
+and never comes near a budget (most pieces 143 of 480); nothing was dropped and what is alive at the end is what was
+just started. The step time difference (about 0.15 → 0.17 ms a frame) is within the noise of these runs. Scores and
+waves differ by seed and are not a measure of the effects. **The bots say the effects play and are let go; they say
+nothing about how they look or feel.**
+
+What the bots found: with the first version of the moment fix (§4), the designed build's kills lost the defeat burst
+(only 2 of about 60 kills showed it next to the slash). The rule was narrowed to the same kind; on the final build
+`defeat (destroy)` plays with every slashed kill (58–60 in 60 s).
+
+## 10. The independent agent (clean context)
+
+A separate agent was given only the docs and `scripts/game.mjs` (no engine source) and asked to make an original
+action game with the D effects. It made **Ember Blink**, a portrait one-thumb arena slasher: tap and the hero blinks
+there, cutting every enemy it passes through; wisps lunge after a 0.6 s warning, brutes charge after 0.9 s, a red
+"omen" lands where you stand and bursts. Title, arena with a one-step lesson, game over with best score. About 1 h
+30 min; 6 `check` runs (1 error: a formula given to `scale`), 4 lab sessions, 3 rounds of fixes driven by what the lab
+showed. Files: `docs/milestones/evidence/d/independent-agent/` (`game.json`, `build.mjs`, `log.md`, 3 pictures).
+
+**What it found, and what was done** (its own list is in `log.md`):
+
+| Its finding | Done in D |
+|---|---|
+| Under `meta.vfx`, a rule's own `defeat`/`damage` plus the engine's moment = two effects at once (seen in `vfx.recent` as `defeat` and `defeat (destroy)`), and a second red tint dropped | **Engine fix**: a rule's own `vfx` of the same kind on the same object within 0.1 s replaces the moment's effect in either order (`vfx.yielded`); other kinds layer; test 52; documented in vfx.md, AGENTS-GAMES, GUIDE-fa, the profiles recipe |
+| The catalogue's `afterimage` text began with `streak`'s field notes | **Generator fix** (notes inside a nested `{ }` no longer leak to the next block); it also fixed `show`, which carried `spawn`'s field notes since B; catalogue test added |
+| `game.mjs` usage: the audio-profile line under `vfx-style` | Fixed |
+| `scale` "grow with the combo" suggested a formula; the error printed `scale [object Object]` | vfx.md now says one rule per milestone; the action's docs say "a fixed number, not a formula"; the error says so and how to fix it |
+| The `effect` field listed only presets | The field note now says "a preset or one of the game's own `effects`" |
+| `Comparison` described as "one object by id…" | Fixed (a misplaced note since before D) |
+| AGENTS-GAMES pointed to engine source files | Now points to the catalogue and recipes |
+
+**Not done (reported to the owner, outside D's scope):** a tap position for formulas or `glide`; a "while
+overlapping, once per pair" trigger (it built one from a custom behavior); amounts for `vfx.scale`; a telegraph line
+showing a lunge's aim; spawn keep-out areas; a non-interactive `playtest --script`; the 128-observation lab budget;
+docs on `spawn` centring and on an agent with no user to ask "classic or minimal". In its own game, chain texts
+("+20", "+10", "x2 CHAIN") overlap; it left that.
+
+It did not judge whether the game is fun, and neither does this report.
+
+## 11. Tests
+
+**New suite `scripts/vfx.smoke.mjs`, tests 1–52, all pass** (in `npm test` and CI). By area: curves 1–5; pooling
+6; ribbons 7–17 (still, moving, bounded samples, frame-rate stable at 30/120 fps, turning, teleport break, orphan
+fade, scene change, pause, reading freeze, slow motion, hidden); afterimages 18–26 (shared frame textures, turn and
+facing, fade, count, behind the object and not a game object, shared shape context with the renderer's context count
+unchanged, destroyed source, box fallback, touch nothing); direction 27–31; visual only 32; contact and follow 33–34;
+composition 35; reduced motion 36; flashing limit 37; named effects and the validator 38–40; sequence ownership,
+restart, `outlive`, timeout 41–44; scene restart and game destroy 45; destroyed follow target 46; budgets and
+critical priority 47; light devices 48; compatibility without `meta.vfx` 49; bounded lab reading over 20 s 50.
+**Defect tests:** 51 (a pooled particle view kept the previous tint/blend/turn: found by its test, fixed) and 52 (the
+doubled moment effect found by the independent agent, extended to the same-kind rule).
+
+Elsewhere: `catalogue.smoke` +1 (a block's purpose is its own note: the generator defect, §10);
+`mcp.smoke` +12 checks (the `effects` and `set_effect` tools, a preset id refused, out-of-bounds refused, a rule
+playing an effect, remove refused while used, `read_guide "vfx"`); `editor.smoke` +3 (the style choice writes
+`meta.vfx`; the preview draws the chosen preset on its own canvas; "no style" removes it); `learning.smoke` runs the
+10 new recipes through the MCP tools.
+
+**The 270 C onboarding checks are kept and pass** (onboarding-checks 49, sequence 80, onboarding-hardening 48,
+onboarding-ux 44, onboarding-reading 49), as do the resource regression tests of the C audit.
+
+**Full local regression** (all 28 suites of `npm test`, one after another, `CHROME_PATH=/opt/pw-browsers/chromium`):
+26 suites pass in full. `smoke`: 475/477 (fails: "floating words: they rise", a known local flake, and "the basket
+follows the finger and catches apples", a real-time bot with random apples; the rerun passed it: 476/477 with only
+"floating words" failing). `editor`: 373/374 ("applied particles survive reopening the editor", a known local flake).
+`art` passed 57/57 this time. These known flakes pass on CI. CI on the final commit: see the PR.
+
+## 12. Performance and memory
+
+**Headless Chromium in this container (software GL): not a phone, not a GPU.** `scripts/benchmarks/vfx-perf.mjs`,
+3 runs a case, 10 s each at 60 frames a second on the manual clock, step (game logic with effects) and draw timed
+apart; medians of the runs' p50/p95, and the spread of p95 across the 3 runs. `evidence/d/vfx-perf.json`.
+
+| Case | Step p50 / p95 ms | Step p95 spread | Step max | Draw p50 / p95 ms | Effects started | Pieces / shapes / afterimages / ribbons at end | Dropped |
+|---|---|---|---|---|---|---|---|
+| none | 0.1 / 0.3 | 0.2–0.4 | 4.3 | 0 / 0.2 | 0 | 0 / 0 / 0 / 0 | 0 |
+| old-burst | 0.1 / 0.3 | 0.2–0.3 | 4.9 | 0.1 / 0.2 | 0 | 0 / 0 / 0 / 0 | 0 |
+| hits-10 | 0.1 / 0.4 | 0.3–0.5 | 5.3 | 0.1 / 0.2 | 120 | 15 / 2 / 0 / 0 | 0 |
+| mixed-20 | 0.3 / 0.6 | 0.5–0.8 | 7.3 | 0.4 / 1.1 | 240 | 94 / 8 / 0 / 0 | 12 |
+| saturate | 0.3 / 1.3 | 1.3–1.4 | 5.8 | 2.9 / 16.7 | 422 | 473 / 33 / 0 / 0 | 13092 |
+| ribbons-24 | 0.2 / 0.6 | 0.5–0.7 | 4.5 | 0.2 / 0.5 | 0 | 0 / 0 / 56 / 24 | 576 |
+| light-mixed-20 | 0.2 / 0.6 | 0.6–0.8 | 10.6 | 0.4 / 1.1 | 240 | 48 / 8 / 0 / 0 | 12 |
+
+- An effect every 0.1 s or 0.05 s (hits-10, mixed-20) costs a few tenths of a millisecond a frame more than none.
+- **saturate** (bigImpact + hitCritical every frame, far beyond any game) holds the budget (473 of 480 pieces, 64
+  effects) and drops the rest: the step stays at 1.3 ms p95; the draw p95 is 16.7 ms here (software drawing of ~500
+  additive sprites). On a phone's GPU this is unmeasured.
+- **ribbons-24**: 24 ribbons and 72 wanted afterimages; the afterimage budget (64) holds and refuses the rest.
+- **light**: half the pieces, same cost (the step is dominated by logic, not pieces).
+- The 12 screen tints "dropped" in mixed-20 are the flashing limit (at most about three a second) working.
+- The perf runs were made on the build before the same-kind change to moments; no perf case uses `meta.vfx`, so no
+  case runs that code.
+
+**Memory** (`scripts/benchmarks/c-memory-probe.mjs`, extended for D; JS heap after forced GC, which is **not GPU
+memory**, plus the renderer's own counts; `evidence/d/vfx-memory.json`, `vfx-soak.json`):
+
+| Case | Heap after 100 / 500 / 1000 / 5000 effects | Renderer contexts | GL buffers / textures | Note |
+|---|---|---|---|---|
+| vfx-churn (manual clock, rendered) | +0.25 / 0.50 / 0.63 / 0.82 MB | 73 → 73 | 24 / 8 → 24 / 8 | growth slows to ~46 bytes an effect |
+| vfx-teardown | +0.18 / 0.44 / 0.56 / 0.75 MB | 73 → 73 | flat | **after destroying the game: −1.0 MB** (all of it given back) |
+| vfx-scene-reload (a reload every 3 effects, ~1700 reloads) | +0.33 / 0.90 / 1.42 / 3.0 MB | 58 live | flat | PixiJS emptied hash slots (74 844): the scene-reload cost C already measured (~1.8 KB a reload), not the effects |
+
+**600 s real-time soak** (an effect every 100 ms, 6039 effects, rendered every frame, then 60 s idle): frame time p95
+16.7–16.8 ms throughout; renderer contexts 63 the whole run (56 after idle), GL buffers 12–14, textures 9; heap
+between 1.9 and 2.9 MB (first 100 s 1.9–2.5 MB, last 100 s 2.4–2.9 MB, 2.5 MB after the idle minute); 0.8 MB above
+the empty page after teardown (C's accepted 600 s soak: 0.73 MB by the same measure). The renderer side is flat; the
+heap shows a small upward drift of a few hundred KB over 10 minutes that this run does not prove to be a plateau.
+
+**Pools** stay small: at the end of 5100 effects 61–80 particle views, 3 shapes, 0 afterimages kept for reuse.
+
+## 13. Owner checklist (12 criteria, to rate after playing; nothing is pre-filled)
+
+Play `vfx-showcase` and the three `blinkstrike-vfx-*` builds on your phone (say which phone). Rate 1–5:
+
+1. A strike looks like a **cut** (a slash), not a few squares.
+2. A blink reads as **light from where you were to the monster** (ribbon, beam, afterimages).
+3. You can tell **which direction** a hit came from.
+4. A monster's **defeat** is clear and satisfying.
+5. **Getting hurt** is unmistakable.
+6. **Warnings** (rings before attacks) are easy to see and to read in time.
+7. Big moments (bombs, the Warden) feel **bigger** than small ones.
+8. The screen stays **readable**: effects never hide monsters or warnings.
+9. **Not too much**: no flashing that tires, no constant shake.
+10. **Smooth** on your phone (no stutter when much happens).
+11. Designed (C) is better than minimal (B), and B better than baseline (A). Which do you prefer?
+12. The **showcase styles** (clean, neon, retro, minimal, fantasy, pixel) look different enough to choose from.
+
+Plus your own words. A target to pass D, if you agree: **4/5 on 1, 2, 4, 6 and 8**.
+
+## 14. Limits and what is not verified
+
+- **No person has seen or played any D build.** Everything about look and feel is unrated.
+- **No real device measured.** Times are headless Chromium with software GL in a container; heap is JS heap, not GPU
+  memory; GPU cost of additive blending on a phone is unknown.
+- The soak's heap shows a small drift not proven to plateau; renderer resources are flat.
+- Effekseer: approach A (its runtime in the page) assessed and not built; no Effekseer sample asset was used (their
+  redistribution rights were not established). Its ideas (curves, layered parts, ribbons) were adopted natively.
+- Pictures (`evidence/d/*.png`) show shapes at one instant; motion, timing and feel are not in them.
+- Not done, reported by the independent agent: tap position in formulas, a "while overlapping" trigger, amounts for
+  `vfx.scale`, an aim line for a lunge, spawn keep-out areas, a non-interactive `playtest --script`, a larger lab
+  observation budget. B2 performance debt and audio A3 are unchanged; E and F were not started.

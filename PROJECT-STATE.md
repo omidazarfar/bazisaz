@@ -508,3 +508,22 @@ Reviewed engine PR #7 head 1896ecceac438d0eacc930aa440ac526f445aeb1, draft, merg
 
 ## C closed; D authorized — 2026-12-07
 Owner explicitly authorized merge and next prompt. Engine PR #7 merged at bc9419700a16601de43567eab3bb6efc3834763d. Resolved main-only PROJECT-STATE.md append conflict preserving both branches via b9337127587ec1426cabb1b058f7c6ab7ef42512; verified only PROJECT-STATE.md changed relative to reviewed head. Last code CI success 47809575646; documentation-head CI 47813415352 still in progress at merge, no fresh post-merge execution. C2 human gate 4/5 all six, resource audit accepted with documented limitations. C closed. D authorized: professional visual effects/game feel, Effekseer primary reference, native declarative primitives and reusable profiles, ownership and bounded rendering resources, matched demos and human evaluation, clean-context authoring trial, upstream provenance. Preserve all prior builds; no E/F/A3, no automatic merge. B2 performance debt retained.
+
+## D checkpoint — 2026-12-07 (review gate; nothing merged)
+Increment D (professional visual effects and game feel) built on engine branch `claude/d-visual-effects` from main `c82c34d`, draft PR https://github.com/omidazarfar/bazisaz/pull/8; playtests branch `claude/d-visual-effects`, draft PR https://github.com/omidazarfar/bazisaz-playtests/pull/10. Not merged. E, F, audio A3 not started; B2 perf debt and audio debt retained.
+
+**Built:**
+- Native declarative effects (Effekseer approach B: ideas adopted, no runtime, no samples; A assessed not built, C rejected): `vfx` action with 20 presets and named `effects`; six styles (`meta.vfx`); `streak` and `afterimage`; curves; budgets with critical priority; sequence ownership; pools; bounded lab diagnostics.
+- Engine moments under `meta.vfx` yield to a rule's own effect of the same kind on the same object.
+- Authoring: validator (errors apart from quality notes, no premature-reference checks), catalogue, MCP, CLI, 10 recipes, agent guide, Persian editor panel with preview, GUIDE-fa.
+
+**Evidence:** `docs/milestones/d-visual-effects-report.md`, `docs/milestones/evidence/d/`.
+- vfx.smoke 1–52 pass. The 270 C onboarding checks pass.
+- Local full regression: 26/28 suites in full; known flakes only (smoke floating words; editor applied particles; basket passed on rerun).
+- Perf: 3 runs a case; step p95 ≤ 0.6 ms with effects every 0.05 s, 1.3 ms saturated with the budget holding.
+- Memory: churn 5100 effects +0.82 MB, all returned on teardown; renderer contexts/buffers/textures flat. 600 s real-time soak: contexts 63, buffers 12–14, heap 1.9–2.9 MB with a small drift not proven a plateau.
+- Headless container only: not a phone, not GPU memory.
+- BLINKSTRIKE A (byte-identical), B (1 change), C (24 visual-only changes). Bots: 0 effects dropped, about 260 effects a minute in C, peak 143 of 480 pieces.
+- Independent clean-context agent made Ember Blink; its findings fixed: the doubling, the catalogue generator, and doc gaps. Its limits are listed.
+
+**Ratings kept unchanged:** Needle Run 3/100; improved 13.5/100; BLINKSTRIKE 48/100; audio-designed audio 3.2/10; C2 onboarding 4/5. **No human has rated any D build.** Owner checklist: report §13 (12 criteria).

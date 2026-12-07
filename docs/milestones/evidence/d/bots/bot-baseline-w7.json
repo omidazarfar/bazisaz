@@ -1,0 +1,43 @@
+{
+ "file": "/tmp/claude-0/s/784432144882/scratchpad/bsv/baseline.json",
+ "seed": 3,
+ "startWave": 7,
+ "seconds": 13.5,
+ "finalScene": "arena",
+ "final": {
+  "score": 0,
+  "lives": 0,
+  "combo": 0,
+  "wave": 7
+ },
+ "vfx": {
+  "style": null,
+  "started": 0,
+  "released": 0,
+  "yielded": 0,
+  "liveAtEnd": 0,
+  "peak": {
+   "effects": 0,
+   "particles": 0,
+   "shapes": 0,
+   "ghosts": 0,
+   "trails": 0,
+   "pending": 0
+  },
+  "dropped": {
+   "particles": 0,
+   "shapes": 0,
+   "ghosts": 0,
+   "effects": 0,
+   "screen": 0,
+   "criticalOverBudget": 0
+  },
+  "byNameSeen": {},
+  "pools": {
+   "particles": 0,
+   "shapes": 0,
+   "ghosts": 0
+  }
+ },
+ "stepMsMean": 0.357
+}

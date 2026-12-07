@@ -1,0 +1,88 @@
+# Report — Milestone 2, increment D: professional visual effects and game feel (Claude Code, 2026-12-07)
+
+Engine PR [omidazarfar/bazisaz#8](https://github.com/omidazarfar/bazisaz/pull/8) and playtests PR
+[omidazarfar/bazisaz-playtests#10](https://github.com/omidazarfar/bazisaz-playtests/pull/10), both draft, **not
+merged**. Branch `claude/d-visual-effects` in both (engine from `main` `c82c34d`). This is the D review checkpoint: E,
+F and audio A3 were not started. Detail: [`docs/milestones/d-visual-effects-report.md`](docs/milestones/d-visual-effects-report.md);
+evidence: `docs/milestones/evidence/d/`.
+
+## Kholase baraye owner (Finglish)
+
+- **Che sakhtim:** motor hala mitune "hes-e zarbe"-ye bazi-haye harfei ro neshun bede. Hame-ash ba JSON neveshte mishe
+  (agent ya editor), na ba code.
+  - **20 effect-e amade:** zarbe, zarbe-ye sangin, nabudi, asib, shamshir, hoshdar, enfejar-e bozorg, blink…
+    Mesal: `{"type":"vfx","effect":"slash","at":"first","toward":"second"}` yani "ye shamshir roo avvali, be samt-e
+    dovvomi".
+  - **6 sabk:** tamiz, neon, retro, minimal, fantezi, pixeli. Ba ye field (`meta.vfx`) kol-e bazi avaz mishe.
+  - **Nur-e posht-e sar** (`streak`) va **saye-haye posht-e sar** (`afterimage`) baraye blink va dash.
+  - **Budge:** hichvaght bish az 480 tike ruye safhe nist; hoshdar-ha (critical) hichvaght hazf nemishan.
+- **Bazi-haye ghadimi:** daghighan mesl-e ghabl-and (BLINKSTRIKE baseline: 0 effect-e jadid).
+- **BLINKSTRIKE 3 nesakhe:** baseline (bedun-e taghir), minimal (faghat sabk-e neon), designed (24 effect ba dast).
+  Faghat effect-ha fargh daran; seda va ghavanin yeki-and.
+- **Agent-e mostaghel** ye bazi sakht (Ember Blink) va 2 bug peyda kard: effect-ha do bar pakhsh mishodan, va
+  tozih-e `afterimage` dar catalogue ghalat bud. Har do eslah shod, har kodum ba test.
+- **Hafeze:** 10 daghighe effect-e pey dar pey: tedad-e chiz-haye GPU sabet; heap 1.9–2.9 MB. Roo goushi
+  andaze-giri nashode.
+- **Kar-e shoma:** bazi va nomre (QUESTIONS-FOR-OWNER §1, 12 soal). Hich adami hanuz in-ha ro nadide.
+
+## What changed (for the reviewer)
+
+**Engine** (`src/format/vfx.ts` data/presets/styles/checks, `src/runtime/vfx.ts` `VfxSystem`,
+`src/blocks/actions/vfx.ts`, `src/blocks/behaviors/streak.ts`, hooks in `Game.ts`, `particleView.ts`,
+`sequence.ts`):
+- curves resolved once per piece into 4 floats;
+- ribbons: a fixed 48-sample ring, sampled by distance and aged by time, with a teleport break;
+- afterimages share the object's texture or context, are never destroyed with them, and are detached before
+  `destroyTree`;
+- slash crescents; parts composition with delays;
+- budgets: 480/48/64/24/64/96, critical +25 %, light devices half;
+- flashing limit and reduced motion;
+- sequence ownership (`actingOwner`, `releaseOwner`, `outlive`);
+- the moment/rule yield by kind (`MOMENT_YIELD` 0.1 s);
+- lab `vfx` (counts, at most 8 recent).
+
+**Authoring:**
+- validator: errors apart from quality notes; staged authoring kept, so an effect may come before its users and a
+  sound part may name a sound not yet stored;
+- catalogue;
+- MCP `effects` / `set_effect`, `read_guide "vfx"`, `bazisaz://guide/vfx`;
+- CLI `effects`, `vfx-style`;
+- 10 recipes (appended, existing bytes unchanged);
+- `docs/agents/vfx.md`;
+- editor panel with its own canvas-renderer preview;
+- GUIDE-fa.
+
+**Defects fixed, each with a test:**
+1. A pooled particle view kept its tint, blend and turn (vfx 51).
+2. Moment effects doubled under `meta.vfx` (vfx 52). The first fix yielded to any effect, which removed the kill
+   burst under a slash in BLINKSTRIKE; it was narrowed to the same kind.
+3. The catalogue generator took notes inside a nested `{ }` as the next block's purpose (`afterimage`; and `show`,
+   since B) (catalogue.smoke).
+4. Unescaped apostrophes in an MCP tool description crashed the server (mcp/learning/playtest smokes).
+
+**Evidence:**
+- **Perf:** 3 runs a case, headless with software GL. Step p95 ≤ 0.6 ms with effects every 0.05 s, and 1.3 ms when
+  saturated with the budget holding; draw p95 16.7 ms when saturated.
+- **Memory:** 5100 effects add 0.82 MB, all returned at teardown; renderer counts flat.
+- **600 s soak:** contexts 63, buffers 12–14, heap 1.9–2.9 MB, with a small drift **not proven to plateau**.
+- **Bots on BLINKSTRIKE A/B/C:** 0 effects dropped; peak 143 of 480 pieces.
+- **Not measured:** a phone, and GPU memory.
+
+**Tests:**
+- vfx.smoke 1–52, plus catalogue, mcp, editor and learning checks;
+- the 270 C onboarding checks pass;
+- local regression: 26 of 28 suites in full; only known flakes failed (smoke "floating words", editor "applied
+  particles"; smoke "basket" passed on rerun);
+- CI: see PR #8.
+
+**Upstream:** Effekseer approach B (native, ideas only):
+- A, the runtime in the page, was assessed and not built;
+- C was rejected;
+- no Effekseer sample asset was used, because its redistribution rights were not established;
+- no upstream code was copied (research §2.9).
+
+**For review, please look hardest at:**
+1. The yield-by-kind rule: is 0.1 s and "same base preset" the right contract?
+2. Afterimage context sharing versus `destroyTree` (`src/runtime/vfx.ts`, the detach before scene teardown).
+3. The soak's heap drift.
+4. Whether `effects` (named profiles) is justified: report §4 D6.

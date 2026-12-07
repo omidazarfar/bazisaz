@@ -112,6 +112,24 @@ yet reproduced.
 
 (newest first)
 
+### D — professional visual effects and game feel (2026-12-07)
+
+Branch `claude/d-visual-effects`, engine PR #8 and playtests PR #10, drafts, not merged. Answers finding **D1** (no
+streak, segment, afterimage or slash; BLINKSTRIKE 08 §1, 09). D2 (an abstract asset family) is not addressed.
+
+- **Baseline (D0):** before D, bursts of squares, flashes, shakes and a dotted `trail`; no ribbon, slash, directional
+  impact, curves, styles or budgets. Showcase pictures before/after in `evidence/d/`.
+- **Engine (reusable):** `vfx` action (20 presets or named `effects`; `toward`/`from`/`angle`; contact, top, bottom;
+  `follow`; owned by its sequence unless `outlive`), six styles (`meta.vfx`, looks only), `streak` ribbons and
+  `afterimage` copies, curves over life (also opt-in on `particles`), budgets with critical priority, light devices,
+  flashing limit, reduced motion, pools with shared contexts never destroyed; engine moments play presets under a
+  style and yield to a rule's own effect of the same kind.
+- **Authoring:** validator, catalogue, MCP, CLI, 10 recipes, `docs/agents/vfx.md`, editor panel with live preview.
+- **Tests:** vfx.smoke 1–52 (two defect tests); the 270 C onboarding checks unchanged and passing.
+- **Demos:** BLINKSTRIKE baseline/minimal/designed (only effects differ) and `vfx-showcase`; bots: no drops.
+- **Independent agent:** made Ember Blink from docs only; its doubling and doc findings fixed.
+- Not yet played by a person; not measured on a phone. Report: [`d-visual-effects-report.md`](d-visual-effects-report.md).
+
 ### C final 2 — tutorial safety, readability and contextual timing (2026-12-06)
 
 Same branch and engine PR #7, not merged; new playtests PR #9 (`spark-courier-c2/`), draft. Started from the owner's

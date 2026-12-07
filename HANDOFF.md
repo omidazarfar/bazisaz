@@ -991,6 +991,22 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-07 — milestone 2, increment D (professional visual effects and game feel), Claude, branch
+  `claude/d-visual-effects` (engine, from `main` c82c34d) and `claude/d-visual-effects` (playtests). Draft PRs
+  https://github.com/omidazarfar/bazisaz/pull/8 and https://github.com/omidazarfar/bazisaz-playtests/pull/10, NOT
+  merged. Stopped at the D review checkpoint: E, F and audio A3 not started.**
+  - Engine: `vfx` action (20 presets, named `effects`, aim, contact, follow, sequence ownership), styles
+    (`meta.vfx`), `streak`, `afterimage`, curves, budgets with priorities, pools, lab `vfx` reading; a moment's
+    effect yields to a rule's own effect of the same kind on the same object (`yielded`).
+  - Authoring: validator, catalogue, MCP `effects`/`set_effect`, CLI `effects`/`vfx-style`, 10 recipes,
+    `docs/agents/vfx.md`, editor panel «جلوه‌های ضربه و حرکت» with live preview, GUIDE-fa.
+  - Builds: `blinkstrike-vfx-baseline/-minimal/-designed`, `vfx-showcase` (playtests PR). No earlier build changed.
+  - Evidence: `docs/milestones/d-visual-effects-report.md`, `docs/milestones/evidence/d/`. Tests vfx.smoke 1–52.
+  - **Unverified:** no person has played any D build; no phone measured; heap ≠ GPU memory; the soak's heap drifts a
+    few hundred KB over 10 min (renderer flat), not proven a plateau.
+  - Next: the owner plays `vfx-showcase` and the three BLINKSTRIKE builds and rates the 12 criteria (report §13);
+    then review, then merge with the owner's approval.
+
 - **2026-12-07 — milestone 2, C final resource audit and D readiness, Claude, same branch `claude/friendly-rubin-qnwfip`.
   Engine PR #7 updated (draft, NOT merged); no playtests change (A/B/C/C2 builds untouched).**
 
@@ -1327,7 +1343,11 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 with the owner's approval (the owner
+  - **D done to its review checkpoint (engine PR #8, playtests PR #10, drafts).** Next: the owner plays
+    `vfx-showcase` and `blinkstrike-vfx-baseline/-minimal/-designed` on a phone and rates the 12 criteria in the D
+    report §13 (proposed pass: 4/5 on 1, 2, 4, 6, 8); an independent review; merge only with the owner's approval.
+    Then E (touch and lab) or what the owner chooses. Audio A3 and B2 perf debt still deferred.
+  - (Done: C merged as PR #7 on 2026-12-07.) **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 with the owner's approval (the owner
     rated C2 4/5 on all six questions). For D, follow the ownership policy in onboarding report IV.9: pool per-frame effects; `destroyTree` for
     owned trees; never destroy shared textures; prove a plateau with `c-memory-probe.mjs --soak`. Do not start D
     without approval.
@@ -1518,6 +1538,27 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-07 — Claude Code — milestone 2, increment D (visual effects and game feel)
+
+- **Asked:** the D brief (sections 1–32): baseline audit and showcase, upstream research (Effekseer A/B/C and the
+  others), D1–D7, library and styles, resource policy, budgets, perf (3 runs), memory probe and 600 s soak,
+  authoring (schema, validator, catalogue, MCP/CLI, editor, 10 recipes, docs), BLINKSTRIKE A/B/C, an independent
+  clean-context agent, tests 1–50 plus one per defect, CI, owner checklist, docs, draft PRs. Do not merge; no E/F/A3.
+- **Done:** all of the above; see the report. Engine PR #8, playtests PR #10 (drafts).
+  - Defects found and fixed with a test each: a pooled particle view kept its old tint/blend (51); doubled moment
+    effects under `meta.vfx` (52, from the independent agent; narrowed to "same kind" after the BLINKSTRIKE bots
+    showed the first fix took the defeat burst off slashed kills); the catalogue generator leaked nested field notes
+    into the next block (`afterimage`, and `show` since B) (catalogue.smoke); the MCP server's `change_settings`
+    description had unescaped apostrophes (crashed mcp/learning/playtest smokes).
+  - Doc gaps from the agent fixed: game.mjs usage order, `scale` is a fixed number (and its error), the `effect`
+    field takes game ids, `Comparison` note, AGENTS-GAMES points to the catalogue instead of engine source.
+- **Tests:** local full regression, suites one at a time: 26/28 in full; smoke 475/477 (floating words: known flake;
+  basket: passed on rerun, 476/477), editor 373/374 (applied particles: known flake). vfx 52/52 on the final build.
+  CI: see PR #8.
+- **Left / unverified:** human play and ratings; device performance; GPU memory; agent-reported limits (tap position,
+  while-overlapping trigger, scale amounts, lunge aim line, keep-out areas, `playtest --script`, lab observation
+  budget) are listed in report §14, not done.
 
 ### 2026-12-07 — Claude Code — C final resource audit and D readiness
 
