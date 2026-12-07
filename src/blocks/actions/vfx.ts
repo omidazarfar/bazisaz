@@ -43,7 +43,7 @@ export const vfx = actionBlock({
   type: 'vfx',
   still: true,
   editor: {
-    title: 'جلوه‌ی تصویری',
+    title: 'جلوه‌ی ضربه و حرکت',
     about: 'یک جلوه‌ی آماده (ضربه، ضربه‌ی سنگین، شکست دشمن، آسیب، شمشیر، موج، جایزه…) روی یک شیء، رو به یک جهت. فقط دیدنی است: به چیزی نمی‌خورد و چیزی را عوض نمی‌کند.',
     make: (ctx) => ({ type: 'vfx', effect: 'hit', at: firstRef(ctx) }),
     fields: [

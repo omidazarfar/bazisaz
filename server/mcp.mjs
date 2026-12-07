@@ -485,7 +485,7 @@ tool('get_details', 'The full JSON of one thing in the open game, to read before
     return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
   }, READ);
 
-tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), reducedMotion, audio (the sound mix: levels music/effects/ui 0–100, duck, vary, crossfade; null for the sound of old games); which scene it starts in; sound on or off.',
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), vfx (the visual-effects style: clean, neon, retro, minimal, fantasy, pixel; set, the engine's moments also play the library's effects; null for none), reducedMotion, audio (the sound mix: levels music/effects/ui 0–100, duck, vary, crossfade; null for the sound of old games); which scene it starts in; sound on or off.',
   { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
   ({ meta, startScene, sound }) => change('change settings', (p) => {
     const done = [];
@@ -726,6 +726,33 @@ tool('set_encounter', 'Puts an encounter profile on a group of enemies in one st
     return result;
   });
 
+tool('effects', `The visual-effects library (milestone 2, D). Without \`name\`: every preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) with what it is for, how it looks, how long it lasts, its cost, intensity, priority and limits; the styles (clean, neon, retro, minimal, fantasy, pixel); the part kinds; the game's own named effects. With \`name\`: that preset or game effect in full (its parts, in \`style\` or the game's), to copy and change in set_effect. Play one with the action {"type": "vfx", "effect": "<name>", "at": "first", "toward": "second"}; a ribbon or afterimages with the behaviors streak and afterimage. Recipes: read_guide "vfx-*".`,
+  { properties: { name: { type: 'string' }, style: { type: 'string', enum: ['clean', 'neon', 'retro', 'minimal', 'fantasy', 'pixel'] } } },
+  async ({ name, style }) => {
+    const game = open ? await need().catch(() => null) : null;
+    const made = await engine.agent('vfxLibrary', game?.project ?? null, name, style);
+    if (made?.error) throw new Refused(made.error);
+    return text(JSON.stringify(made, null, 1));
+  }, READ);
+
+tool('set_effect', `Adds, replaces or removes one of the open game's named visual effects (GameProject.effects), used by the vfx action by id. \`effect\`: {"id", "preset"? (a library preset), "style"?, "color"? "#rrggbb", "scale"?, "priority"? critical|normal|cosmetic, "parts"? (added after the preset's: ring, slash, sparks, glow, beam, ghost, shake, hitstop, flash, screen, punch, sound, text), "about"?}. Checked like the rest of the game (bounded counts and seconds, finite numbers, known kinds, blends and eases); an effect may be added before the rules that play it, and may name a sound not stored yet. \`remove\`: the id to remove.`,
+  { properties: { effect: { type: 'object' }, remove: { type: 'string' } } },
+  ({ effect, remove }) => change(remove ? `remove effect ${remove}` : `set effect ${effect?.id}`, (p) => {
+    p.effects ??= [];
+    if (remove) {
+      const before = p.effects.length;
+      p.effects = p.effects.filter((e) => e.id !== remove);
+      if (p.effects.length === before) throw new Refused(`The game has no effect "${remove}".`);
+      if (!p.effects.length) delete p.effects;
+      return `Removed effect "${remove}"`;
+    }
+    if (!effect || typeof effect.id !== 'string') throw new Refused('Give "effect" with an "id".');
+    const i = p.effects.findIndex((e) => e.id === effect.id);
+    if (i >= 0) p.effects[i] = effect;
+    else p.effects.push(effect);
+    return `${i >= 0 ? 'Replaced' : 'Added'} effect "${effect.id}"`;
+  }));
+
 tool('audio_probe', 'Measures what the engine\'s audio outputs, without speakers: renders a scenario of sounds, music and intensity changes through the real engine (offline) and reports loudness over time, peaks, clipped samples and the strongest frequency in chosen spans. Shows a sound is there, how loud, at what pitch and whether it clips; it cannot judge whether it sounds good. Sound ids are those of the open game.',
   { properties: { seconds: { type: 'number' }, steps: { type: 'array', description: 'Each {"at": seconds, "sound"?, "volume"?, "pitch"?, "channel"?, "duck"?, "music"? (id or null), "fade"?, "intensity"?, "seconds"?}.' }, window: { type: 'number' }, pitchIn: { type: 'array', description: 'Spans {"from", "to"} in seconds.' } }, required: ['seconds', 'steps'] },
   async ({ seconds, steps, window, pitchIn }) => {
@@ -940,7 +967,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);
@@ -999,6 +1026,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map
 const RESOURCES = () => [
   { uri: 'bazisaz://guide/start', name: 'Start here', description: 'Read first: how a Bazisaz game is made and the loop (plan, build, check, run, look at pictures, fix).', topic: 'start' },
   { uri: 'bazisaz://guide/playtest', name: 'Persistent playtesting', description: 'Same-session inputs, manual timing, observations and cleanup.', topic: 'playtest' },
+  { uri: 'bazisaz://guide/vfx', name: 'Visual effects', description: 'Hits, slashes, trails, impacts: the presets, styles, own effects, game feel and budgets.', topic: 'vfx' },
   { uri: 'bazisaz://guide/quality', name: 'The quality bar', description: 'What makes a game feel finished, learned from the genre games.', topic: 'quality' },
   { uri: 'bazisaz://recipes', name: 'Recipes', description: 'The tested recipes: small working pieces of a game, each as tool calls.', topic: 'recipes' },
   ...recipeBook().recipes.map((r) => ({ uri: `bazisaz://recipes/${r.id}`, name: `Recipe: ${r.title}`, description: r.use, topic: r.id })),

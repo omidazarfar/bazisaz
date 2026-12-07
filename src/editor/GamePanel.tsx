@@ -13,6 +13,7 @@ import { isListUsed, isVariableUsed, keepVersion, listVersions, makeObject, newI
 import { animatedVisual, importAtlas } from './atlas';
 import { placeTiled } from './tiled';
 import { FeelPanel } from './FeelPanel';
+import { VfxPanel } from './VfxPanel';
 import { EffectList } from './EffectList';
 import { EFFECT_PLACE_LABEL, EFFECT_PLACES, type EffectPlace } from '../format/effects';
 import { PlaytestPanel } from './PlaytestPanel';
@@ -755,6 +756,7 @@ export function GamePanel({ editor }: { editor: Editor }) {
       </Section>
 
       <FeelPanel editor={editor} />
+      <VfxPanel editor={editor} />
 
       <PlaytestPanel editor={editor} />
 

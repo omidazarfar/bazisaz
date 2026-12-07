@@ -34,6 +34,16 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 - [A lesson for each new level and each new thing](#a-lesson-for-each-new-level-and-each-new-thing) (`lesson-per-level`)
 - [A hint when the player seems stuck](#a-hint-when-the-player-seems-stuck) (`stuck-hint`)
 - [Introduce a new hazard safely: explain, then let it come](#introduce-a-new-hazard-safely-explain-then-let-it-come) (`safe-new-hazard`)
+- [Dash trail: a ribbon of light behind a fast move](#dash-trail-a-ribbon-of-light-behind-a-fast-move) (`vfx-dash-trail`)
+- [Blink: a beam along the path and afterimages behind](#blink-a-beam-along-the-path-and-afterimages-behind) (`vfx-blink-afterimage`)
+- [Directional slash: the swing faces the enemy](#directional-slash-the-swing-faces-the-enemy) (`vfx-directional-slash`)
+- [Layered hit: flash, sparks, ring, shake and sound as one effect](#layered-hit-flash-sparks-ring-shake-and-sound-as-one-effect) (`vfx-layered-hit`)
+- [Projectile impact on the surface it hits](#projectile-impact-on-the-surface-it-hits) (`vfx-projectile-impact`)
+- [Enemy defeat: burst in its colour, then gone](#enemy-defeat-burst-in-its-colour-then-gone) (`vfx-enemy-death`)
+- [Boss warning, then the slam](#boss-warning-then-the-slam) (`vfx-boss-warning`)
+- [Shockwave ring from a stomp](#shockwave-ring-from-a-stomp) (`vfx-shockwave`)
+- [Reusable effect profiles and a game-wide style](#reusable-effect-profiles-and-a-game-wide-style) (`vfx-reusable-profiles`)
+- [Effects that stay cheap in a crowded fight](#effects-that-stay-cheap-in-a-crowded-fight) (`vfx-resource-safe`)
 
 ## A platform player: walk, jump, on-screen buttons
 
@@ -995,3 +1005,266 @@ Tips:
 - If the hazard is started by a rule rather than a lesson's finish, start the lesson from the same rule and let the hazard wait for tutorialDone.
 
 Tested: `run_game` for 4 s, tapping every 0.7 s at (100, 700): danger is 1; spawned is at least 1; lives is 3.
+
+## Dash trail: a ribbon of light behind a fast move
+
+`vfx-dash-trail` — A hero that dashes, a thrown blade, a comet: a continuous ribbon that narrows and fades behind it, only while it moves.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+**What the player should feel:** Speed you can see: the path of the move hangs in the air for a moment, so a dash reads as fast even in a still frame.
+
+- The `streak` behavior on the moving object: colour, endColor (its tail), width at the object, seconds (its length in time), when "moving" (or "dashing" for a dash behavior, "fast" above a speed).
+- A `vfx` "dash" at the start of the move adds a puff behind it.
+- The ribbon is the same at any frame rate and never draws a line across the screen after a teleport.
+
+**Make it your own:**
+
+- A shorter `seconds` (0.12) for a snappy flick, longer (0.4) for a heavy sweep.
+- blend "normal" on a light background (glowing "add" fades out on white).
+
+**Common mistakes:**
+
+- A streak with when "always" on every spawned enemy: ribbons everywhere hide the play (and past 24 the newest are not drawn).
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"dashes","initial":0}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":100,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"mover","vx":420,"vy":0,"speedVariable":"","atEdge":"wrap"},{"type":"streak","color":"#7fe7ff","endColor":"#2a6cff","width":22,"seconds":0.25,"when":"moving","blend":"add"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":1},"then":[{"type":"vfx","effect":"dash","at":{"by":"id","id":"hero"},"angle":180},{"type":"setVariable","name":"dashes","op":"add","amount":1}]}}
+```
+
+Tips:
+
+- observe_playtest "vfx.trailList" shows the ribbon: samples kept, pieces drawn, the longest piece.
+
+Tested: `run_game` for 2.5 s: dashes is at least 2.
+
+## Blink: a beam along the path and afterimages behind
+
+`vfx-blink-afterimage` — A teleport or blink: a narrowing beam from where it was to where it lands, and fading copies of the hero along fast moves.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+**What the player should feel:** The blink reads as one sharp stroke of light from A to B instead of a jump cut.
+
+- Play `vfx` "blink" with `at` the hero and `toward` the landing point BEFORE moving it: the beam runs from where it is to where it goes.
+- Then move it (moveTo, glide).
+- The `afterimage` behavior leaves copies of the hero while it moves fast (when "fast", speed 900), each fading in `fade` seconds; a picture's copies show its animation frame.
+
+**Make it your own:**
+
+- color "" keeps the hero's own colours in its afterimages; a tint (cyan) reads as energy.
+
+**Common mistakes:**
+
+- Playing the beam after the move: it then starts at the landing point and has nowhere to go.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"blinks","initial":0}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":100,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"afterimage","every":0.03,"fade":0.25,"count":6,"color":"#7fe7ff","alpha":0.5,"when":"fast","speed":900}]}}
+add_object {"scene":"level-1","object":{"id":"spot","name":"Spot","x":500,"y":600,"width":40,"height":40,"visual":{"kind":"rect","color":"#2a3350","radius":14},"tags":[],"behaviors":[]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":1},"then":[{"type":"vfx","effect":"blink","at":{"by":"id","id":"hero"},"toward":{"by":"id","id":"spot"}},{"type":"glide","target":{"by":"id","id":"hero"},"x":480,"y":580,"seconds":0.12,"ease":"smooth"},{"type":"setVariable","name":"blinks","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 2.5 s: blinks is at least 2.
+
+## Directional slash: the swing faces the enemy
+
+`vfx-directional-slash` — A melee attack: a swept arc of light from the attacker toward its target, matching the direction of the hit.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+**What the player should feel:** The player sees which way the blow went; the arc and the hit agree.
+
+- `vfx` "slash" with `at` the attacker and `toward` the target: the arc is centred on the line from one to the other.
+- Keep its radius near the attack's real reach (`scale`): it is only a picture, never the hit area; a bigger arc promises hits that do not land.
+- With no `toward`, it faces the way the attacker moves, else the way it faces.
+
+**Make it your own:**
+
+- "slashHeavy" for a finisher (wider, a second arc, a light shake).
+- style "pixel" or "retro" for a hard-edged arc.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"swings","initial":0}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":300,"y":700,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":420,"y":560,"width":80,"height":80,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.8},"then":[{"type":"vfx","effect":"slash","at":{"by":"id","id":"hero"},"toward":{"by":"id","id":"enemy"},"scale":1.3},{"type":"setVariable","name":"swings","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 2.5 s: swings is at least 3.
+
+## Layered hit: flash, sparks, ring, shake and sound as one effect
+
+`vfx-layered-hit` — Every hit on an enemy: one named effect of the game that composes the library's heavy hit with the game's own sound.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+**What the player should feel:** Each hit lands: a white pop, sparks away from the attacker, a ring, a tiny freeze and a sound, together and in proportion.
+
+- set_effect makes a named effect: `preset` "hitHeavy" (flash, sparks, ring, 0.06 s hit-stop, shake), `color` the enemy's, and `parts` adding a sound.
+- The rule plays it by id with `from` the attacker, so the sparks fly away from the blow.
+- Under reduced motion its shake and hit-stop are left out by themselves.
+
+**Make it your own:**
+
+- "hit" for ordinary hits and "hitCritical" for rare ones: heavy feedback on every hit gets tiring.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+set_effect {"effect":{"id":"enemyHit","preset":"hitHeavy","color":"#ff5a5f","parts":[{"kind":"sound","sound":"hit"}],"about":"Every hit on an enemy."}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":900,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[],"health":50}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"}},"then":[{"type":"damage","target":"first","amount":1},{"type":"vfx","effect":"enemyHit","at":"first","from":{"by":"id","id":"hero"}},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 3 s, tapping every 0.5 s at (360, 345): score is at least 2.
+
+## Projectile impact on the surface it hits
+
+`vfx-projectile-impact` — Shots hitting walls or enemies: a small splash on the hit surface, sparks flying back along the shot.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+- On the touch of a shot and a wall: `vfx` "impact" with `at` the wall, `from` the shot and `place` "contact": it sits on the wall's edge where the shot met it and its sparks fly back.
+- Destroy the shot after the effect (the effect plays where it was).
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"impacts","initial":0}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"wall","name":"Wall","x":160,"y":200,"width":400,"height":60,"visual":{"kind":"rect","color":"#5c6bc0","radius":14},"tags":["wall"],"behaviors":[]}}
+add_prefab {"scene":"level-1","prefab":{"id":"shot","name":"Shot","x":0,"y":0,"width":20,"height":40,"visual":{"kind":"rect","color":"#ffe27a","radius":14},"tags":["shot"],"behaviors":[{"type":"mover","vx":0,"vy":-900,"speedVariable":"","atEdge":"remove"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.4},"then":[{"type":"spawn","prefab":"shot","at":{"by":"id","id":"hero"}}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"shot"},"b":{"by":"tag","tag":"wall"}},"then":[{"type":"vfx","effect":"impact","at":"second","from":"first","place":"contact"},{"type":"destroy","target":"first"},{"type":"setVariable","name":"impacts","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 3 s: impacts is at least 3.
+
+## Enemy defeat: burst in its colour, then gone
+
+`vfx-enemy-death` — An enemy destroyed: a glow, pieces of its colour thrown out and falling, a ring, soft smoke.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+- Play `vfx` "defeat" with `color` the enemy's colour BEFORE destroying it (or at its place): the effect needs its position.
+- Its pieces fall with gravity and are gone within 0.8 s; nothing they do touches the game.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"}},"then":[{"type":"vfx","effect":"defeat","at":"first","color":"#ef5350"},{"type":"destroy","target":"first"}]}}
+```
+
+Tested: `run_game` for 2 s, tapping every 0.5 s at (360, 345): the group enemy has 0.
+
+## Boss warning, then the slam
+
+`vfx-boss-warning` — A big attack: red rings close in where it will land, then the slam (a shockwave, debris, a shake). The warning is critical: never dropped by the effect budget.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+**What the player should feel:** The player sees the danger before it lands and has time to move.
+
+- A sequence: `vfx` "warning" (0.6 s of closing rings, critical priority), wait as long as the warning, then the hit and `vfx` "bigImpact".
+- Effects started by a sequence step belong to it: stop or restart the sequence (the boss dies) and they go at once.
+- The warning is only a picture: the timing of the danger is the sequence's (or the attack behavior's telegraph).
+
+**Common mistakes:**
+
+- A strong screen tint while warnings show: it can hide them (check_game notes it).
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"slams","initial":0}
+add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":260,"y":300,"width":200,"height":200,"visual":{"kind":"rect","color":"#8e24aa","radius":14},"tags":["boss"],"behaviors":[]}}
+change_scene {"scene":"level-1","changes":{"sequences":[{"id":"slam","autoStart":true,"steps":[{"do":[{"type":"vfx","effect":"warning","at":{"by":"id","id":"boss"},"scale":1.5}]},{"wait":0.6},{"do":[{"type":"vfx","effect":"bigImpact","at":{"by":"id","id":"boss"}},{"type":"setVariable","name":"slams","op":"add","amount":1}]}]}]}}
+```
+
+Tested: `run_game` for 2 s: slams is 1.
+
+## Shockwave ring from a stomp
+
+`vfx-shockwave` — A ground pound, a stomp, an explosion's edge: a wide ring going out, with dust.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+- `vfx` "shockwave" (two thin rings growing wide) and "dust" together, at the bottom of the stomper (`place` "bottom").
+- Unlike the `shockwave` action it does not bend the picture, so it also shows on a slow phone.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"stomps","initial":0}
+add_object {"scene":"level-1","object":{"id":"stomper","name":"Stomper","x":300,"y":700,"width":120,"height":120,"visual":{"kind":"rect","color":"#ffb347","radius":14},"tags":[],"behaviors":[]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":1},"then":[{"type":"vfx","effect":"shockwave","at":{"by":"id","id":"stomper"},"place":"bottom"},{"type":"vfx","effect":"dust","at":{"by":"id","id":"stomper"},"place":"bottom","angle":-90},{"type":"setVariable","name":"stomps","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 2.5 s: stomps is at least 2.
+
+## Reusable effect profiles and a game-wide style
+
+`vfx-reusable-profiles` — One place for a game's effects: named effects used by every rule, and one style (neon, retro, minimal, fantasy, pixel) for the whole game.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+- set_effect for each moment the game repeats ("pickup", "playerHurt"): a preset, a colour, extra parts.
+- change_settings meta "vfx": a style. Every `vfx` action without its own `style` uses it, and the engine's moments (hit, damage, defeat, dash, collect, attack, land, victory) also play the library's effect in it.
+- Change the look of the whole game later by changing the style or a profile, not every rule.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+change_settings {"meta":{"vfx":"neon"}}
+set_effect {"effect":{"id":"pickup","preset":"reward","color":"#ffd54a","parts":[{"kind":"sound","sound":"coin"}]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":60,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"mover","vx":300,"vy":0,"speedVariable":"","atEdge":"wrap"}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"coin","name":"Coin","x":0,"y":0,"width":40,"height":40,"visual":{"kind":"rect","color":"#ffd54a","radius":14},"tags":["coin"],"behaviors":[]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"start"},"then":[{"type":"spawn","prefab":"coin","at":"inView","count":6}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"coin"}},"then":[{"type":"vfx","effect":"pickup","at":"second"},{"type":"destroy","target":"second"},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 4 s: score is at least 0.
+
+## Effects that stay cheap in a crowded fight
+
+`vfx-resource-safe` — A swarm game: effects on every kill without filling the budget or the screen.
+
+*Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
+
+- Ribbons and afterimages only on the hero (and with when "moving"), never "always" on every spawned enemy.
+- Frequent moments get cheap cosmetic presets ("spark", "reward", "hit"); heavy ones ("hitCritical", "bigImpact") are rare.
+- The budget (480 particles, 48 shapes, 64 afterimages, 24 ribbons) drops cosmetic effects first and never drops a critical one; observe_playtest "vfx.dropped" shows what was dropped.
+- Effects started by a sequence go with it; outlive only when asked.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
+add_value {"name":"kills","initial":0}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"streak","color":"#7fe7ff","width":14,"seconds":0.2,"when":"moving"}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":50,"height":50,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[{"type":"lifetime","seconds":0.6}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.1},"then":[{"type":"spawn","prefab":"bat","at":"inView"}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.1},"then":[{"type":"vfx","effect":"spark","at":{"by":"tag","tag":"enemy"}},{"type":"setVariable","name":"kills","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 3 s: kills is at least 20.

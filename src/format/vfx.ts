@@ -7,7 +7,7 @@
  * touches Pixi; src/runtime/vfx.ts draws it. Everything is bounded (counts, seconds, sizes), so no effect, however
  * written, can grow without end.
  *
- * Curves follow Effekseer's start / middle / end model with easing and random ranges (Effekseer.Easing.h,
+ * Curves follow Effekseer's start / middle / end model with easing and random ranges (Parameter/Effekseer.Easing.h,
  * `InstanceEasing`), read at revision b570008; see docs/research/upstream-adoption.md §D. Written from that design,
  * not copied.
  */

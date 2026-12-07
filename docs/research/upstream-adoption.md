@@ -62,9 +62,9 @@ tests), **Prototype** (measure first), **Later** (scheduled), **Rejected** (with
 | 25 | Tilemaps | Phaser tilemaps; Godot terrain; Flixel `FlxTilemap` | `tiles.ts` | **Sufficient** for now; terrain autotiling **Later** | later |
 | 26 | Arcade physics broadphase | Phaser `World` with RTree | Planck + own contact grid | **Sufficient** | — |
 | 27 | Fixed step | Phaser `fixedStep`; Box2D sub-stepping | `MAX_STEP = 1/120`, manual 1/60 stepping in the lab | **Sufficient** | — |
-| 28 | Particle emitters | Flixel `FlxEmitter` (rotating recycle); Effekseer | `particles.ts`, `burst`, `blast`, `shockwave`, `trail` | **Sufficient** to keep; quality work in D | D |
-| 29 | Trails, slashes, afterimages, rings | Effekseer `EffectNodeRibbon`, `EffectNodeTrack` | `trail`, `shockwave` | **Later** (increment D, path A/B below) | D |
-| 30 | Effekseer runtime in the page | Effekseer WebGL runtime | — | **Rejected for now**: second renderer next to Pixi, WASM size, agents cannot author `.efk` | D review |
+| 28 | Particle emitters | Flixel `FlxEmitter` (rotating recycle); Effekseer; Phaser `EmitterOp`; Godot `CPUParticles2D` curves | D: pooled sprites, size/alpha/speed/spin/colour curves over life (`particles.curves`, vfx `sparks`) | **Adopted in D** (§2.9) | D |
+| 29 | Trails, slashes, afterimages, rings | Effekseer `EffectNodeRibbon`, `EffectNodeTrack`, `EffectNodeRing`; Nez `SpriteTrail`; Godot `Line2D` width curve | D: `streak` (ribbon), `afterimage`, vfx `slash`, `ring`, `beam`, `ghost` | **Adopted in D** (path B, §2.9) | D |
+| 30 | Effekseer runtime in the page | Effekseer WebGL runtime | — | **Rejected** (re-examined in D, §2.9): second renderer next to Pixi, WASM size, agents cannot author `.efk` | D review |
 | 31 | Profiling | Defold profiler; Bevy diagnostics | lab `encounter.stepMs` | **Later**: per-system timings in the lab | F |
 
 ## 2. Adopted in increment B (implemented and tested)
@@ -220,6 +220,38 @@ reading (the owner needs to see what the card talks about); an adaptive tutorial
 decides with Continue). Recast/Detour stays a supplementary reference (B2); Box2D, Nez and Effekseer were not relevant
 (Effekseer: D). No dependency was added.
 
+### 2.9 Increment D (2026-12-07): visual effects and game feel
+
+Re-read for D (same revisions as §0; Effekseer, Nez, Phaser, Godot, HaxeFlixel and Bevy checked out sparse again at
+those commits). **Nothing was copied**: `src/format/vfx.ts` and `src/runtime/vfx.ts` are independent TypeScript
+written against Bazisaz's data; the files below are the design references.
+
+| Idea | Upstream reference | What Bazisaz took (and what it did not) |
+|---|---|---|
+| Start / middle / end values with an ease and random ranges, picked once at birth | Effekseer `Parameter/Effekseer.Easing.h` (`InstanceEasing{start, middle, end}`, `Easing3Type`: StartEndSpeed, Linear, In/Out/InOut × Quad…Quint, Back, Bounce) | `VfxCurve` `{from, mid?, to, ease}` with points that may be `[lo, hi]`; five eases only (linear, in, out, inOut, back): agents choose well among few; Bounce and the cubic StartEndSpeed form left out. Resolved into 4 floats per curve, so a piece costs no allocation. |
+| Curves on emitter properties | Phaser `particles/EmitterOp.js` (start/end/ease/steps, random), Godot `scene/2d/cpu_particles_2d.h` (`curve_parameters[PARAM_MAX]`, scale curves), HaxeFlixel `FlxEmitter.hx` (`FlxRangeBounds` start/end ranges) | The same five curves (size, alpha, speed, spin, colour) on both vfx `sparks` and the old `particles` behavior (`curves`), opt-in. |
+| Ribbons and tracks (a continuous band behind a moving point) | Effekseer `Effekseer.EffectNodeRibbon.h`, `Effekseer.EffectNodeTrack.h` (`TrailTimeType`, `SplineDivision`, colour/width along the band) ; Godot `scene/2d/line_2d.h` (width `Curve`, `Gradient`) | `streak`: a fixed ring of samples (x, y, time), width narrowing to the tail, colour to `endColor`, samples by time not frames (the same at any frame rate), a break on teleports. No spline subdivision (quads are enough at phone sizes). |
+| Afterimages from a pool with a minimum spacing | Nez `ECS/Components/Renderables/Sprites/SpriteTrail.cs` (`Stack` of instances, `MinDistanceBetweenInstances`, fade delay/duration, colour lerp) | `afterimage`: pooled ghosts sharing the object's texture or graphics context (never a copy), `every`/`fade`/`count`, colour tint. |
+| Rings | Effekseer `Effekseer.EffectNodeRing.h` (inner/outer radius over life, vertex count) | vfx `ring`: radius and width curves, `sides` 3–12 for polygon (retro/pixel) looks, `fill` for a disc. |
+| Caps per emitter | Phaser `ParticleEmitter.maxAliveParticles`, `maxParticles`; Effekseer `Parameter/Effekseer.LOD.h` (hide what does not match the level of detail) | Global budgets per kind with priorities (critical never dropped, cosmetic first), halved on a light device, plus static limits on every number (`VFX_LIMITS`). |
+| Colour operations | Bevy `crates/bevy_color/src/color_ops.rs` (`lighter`, `darker`, mixing) | `"main"`, `"light"`, `"dark"` colour names that follow the effect's colour, so a preset recolours in one field. |
+| Particle effects as data (Defold `.particlefx`) | Defold, ideas only (licence §4a) | Effects as JSON (`effects`, presets); no Defold code read for this. |
+| Box2D | — | Not needed: contact points come from boxes (`place: "contact"`), no ray casts. |
+
+**Effekseer paths (the D brief asked for A, B and C).**
+
+- **A. Offline asset workflow** — make an effect in the Effekseer tool, render it to a sprite sheet, use the sheet as
+  a picture (`animate`). Assessed: workable for a hand-made look (smoke, magic circles) and licence-clean for our own
+  output (tool `LICENSE_TOOL` is MIT; output is ours). But: the sheet is a fixed picture (cannot face a direction,
+  follow a colour, or change with a style), it costs texture memory per effect, agents cannot author it, and the
+  repository's `ResourceData/` sample effects carry **no licence of their own at this revision**, so **no sample is
+  used**. Kept as a documented option for a person with the tool (docs/agents/vfx.md does not ask agents to use it);
+  not built.
+- **B. Native primitives** — **adopted** (D1–D7): curves, ribbons, afterimages, slashes, rings, glows, beams,
+  impacts, named profiles, ownership, budgets. Agents author them as JSON with checks and a catalogue.
+- **C. Effekseer runtime** — **rejected** again: a second WebGL renderer and WASM next to Pixi, binary `.efk` files
+  that agents cannot write or validate, and a resource lifecycle outside Bazisaz's ownership rules.
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·
@@ -320,7 +352,7 @@ complexity · performance · compatibility · licence · placement · acceptance
   colour/scale curves over life, as Bazisaz effect blocks with intent search (fits the agent model best). **C. Runtime
   integration** — Effekseer for WebGL is a second renderer with WASM; agents cannot author its binary effect files.
 - **Decision**: D starts with B (native primitives with curves), uses A only for hand-made textures if needed;
-  C **Rejected for now**. Acceptance (D): each primitive has an `@example`, intent-search entry, ≤ 0.3 ms per 100 live
+  C **Rejected for now**. **Done in D (2026-12-07)**: B adopted; A assessed, not built (no sample assets); C rejected; see §2.9. Acceptance (D): each primitive has an `@example`, intent-search entry, ≤ 0.3 ms per 100 live
   particles headless, and an owner rating in a comparison build.
 
 ### 3.7 Bevy

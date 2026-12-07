@@ -216,6 +216,22 @@ flash, camera punch, hit-stop and vibration together, in proportion; the same mo
 once. Leave `meta.feedback` out to compose effects yourself (old games have none and stay as they were).
 `meta.reducedMotion: true` keeps sound and particles but drops shake, punch, flash and hit-stop.
 
+### Visual effects: hits, slashes, trails, impacts (milestone 2, D)
+
+Full guide: `docs/agents/vfx.md` (MCP `read_guide "vfx"`); tested pieces: the `vfx-*` recipes.
+- `{ "type": "vfx", "effect": "slash", "at": "first", "toward": "second" }` plays one of 20 presets (hit, hitHeavy,
+  hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust,
+  slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id. Give a direction (`toward`, `from`,
+  `angle`) so sparks and slashes go the way the blow went. `effects` (MCP) / `game.mjs effects` lists them.
+- `streak` (a ribbon of light behind a moving object) and `afterimage` (fading copies) behaviors, with `when`
+  `moving`, `fast` or `dashing`: put them on the hero, not on every spawned enemy.
+- `meta.vfx` picks a style for the whole game (clean, neon, retro, minimal, fantasy, pixel) and makes the engine's
+  own moments play the matching preset. Without it old games look as before.
+- Name effects once in `effects` (`set_effect`): a preset recoloured or resized, or your own parts with curves.
+- Effects are visual only: never a hit area, never seen by rules. Heavy presets (hit-stop, shake) for heavy moments
+  only. `damage` and `warning` are critical (never dropped by the budget); dust and sparkle are cosmetic (dropped
+  first). Started by a sequence, an effect goes when the sequence is stopped, unless `outlive`.
+
 ### Sound and music
 
 Audio is half of how a game feels. Find sounds by intent with `sounds` (MCP) or

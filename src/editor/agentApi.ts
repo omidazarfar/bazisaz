@@ -20,6 +20,7 @@ import { PACK_PICTURES, searchPack, type PackEntry } from './packs/library';
 import { applyAudioProfile, librarySound, type ProfileResult } from './packs/arcade';
 import { audioProbe, type ProbeResult, type ProbeScenario } from './audioProbe';
 import { applyEncounterProfile, ENCOUNTER_PROFILES, type EncounterResult } from './encounterProfiles';
+import { effectNamed, VFX_PART_KINDS, VFX_PRESET_INFO, VFX_PRESET_NAMES, VFX_PRESETS, VFX_STYLES, vfxCost, vfxSeconds, type VfxStyle } from '../format/vfx';
 import { provenance, type AssetOrigin } from './provenance';
 import { qualityNotes, type QualityNote } from './quality';
 import { canExportWeb, webFileName, webPage, zip } from './webExport';
@@ -54,6 +55,8 @@ export interface AgentApi {
   encounterProfile: (project: GameProject, id: string, enemyTag: string, playerTag: string, sceneId?: string) => EncounterResult;
   /** The encounter profiles, with what each does. */
   encounterProfiles: () => { id: string; about: string }[];
+  /** The visual-effects library (milestone 2, D): presets with use, look, seconds, cost, intensity, limits; styles; part kinds. With `name`: that preset (or game effect) in full, in a style. */
+  vfxLibrary: (project: GameProject | null, name?: string, style?: string) => unknown;
   /** Renders a scenario through the engine's real audio, offline, and measures the signal (src/editor/audioProbe.ts). */
   audioProbe: (scenario: ProbeScenario) => Promise<ProbeResult>;
   /** Adds a ready-made part (score, hearts, pause menu, on-screen buttons, ...) to a scene, around a point. */
@@ -107,6 +110,22 @@ export const agentApi: AgentApi = {
   audioProbe,
   encounterProfile: (project, id, enemyTag, playerTag, sceneId) => applyEncounterProfile(project, id, enemyTag, playerTag, sceneId),
   encounterProfiles: () => ENCOUNTER_PROFILES.map((p) => ({ id: p.id, about: p.about })),
+  vfxLibrary: (project, name, style) => {
+    const st = (VFX_STYLES as readonly string[]).includes(style ?? '') ? (style as VfxStyle) : undefined;
+    if (name) {
+      const effect = effectNamed(name, project?.effects, st ?? project?.meta.vfx);
+      if (!effect) return { error: `No effect "${name}". Presets: ${VFX_PRESET_NAMES.join(', ')}${project?.effects?.length ? `; the game's: ${project.effects.map((e) => e.id).join(', ')}` : ''}.` };
+      const info = name in VFX_PRESETS ? VFX_PRESET_INFO[name as keyof typeof VFX_PRESETS] : null;
+      return { name, style: st ?? project?.meta.vfx ?? 'clean', info, effect, cost: vfxCost(effect), seconds: Math.round(vfxSeconds(effect) * 100) / 100 };
+    }
+    return {
+      presets: VFX_PRESET_NAMES.map((n) => ({ name: n, ...VFX_PRESET_INFO[n], priority: VFX_PRESETS[n].priority, pieces: vfxCost(VFX_PRESETS[n]) })),
+      styles: VFX_STYLES,
+      partKinds: VFX_PART_KINDS,
+      gameEffects: (project?.effects ?? []).map((e) => ({ id: e.id, preset: e.preset ?? null, parts: e.parts?.length ?? 0, about: e.about ?? '' })),
+      gameStyle: project?.meta.vfx ?? null,
+    };
+  },
   picture: async (project, id) => {
     const entry = PACK_PICTURES.find((e) => e.id === id);
     if (entry) {
