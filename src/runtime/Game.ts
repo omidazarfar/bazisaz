@@ -731,6 +731,8 @@ export class Game {
   readonly vfx: VfxSystem = new VfxSystem(this);
   /** Who the actions being run now belong to ("sequence:<id>"), so effects they start go when it stops. */
   actingOwner: string | null = null;
+  actingRun: number | undefined;
+  private releaseAudioClock: (() => void) | null = null;
   /** Words floating up from objects, and how long each has left. */
   private floats: { view: Text; life: number; span: number; from: number }[] = [];
   private readonly floatPool: Text[] = [];
@@ -1107,7 +1109,7 @@ export class Game {
   /** One particle of a stream, drawn as its kind looks. */
   private emit(e: Entity, b: ParticlesBehavior): void {
     if (this.particles.length >= MAX_PARTICLES) return;
-    const p = spawnParticle(b, this.boxOf(e), this.particlePool.pop());
+    const p = spawnParticle(b, this.boxOf(e), this.particlePool.pop(), this.vfx.random);
     const layer = this.layerOf(e);
     if (p.behind && e.view.parent === layer) layer.addChildAt(p.view, layer.getChildIndex(e.view));
     else layer.addChild(p.view);
@@ -1396,6 +1398,8 @@ export class Game {
     for (const field of this.inputs.values()) field.remove();
     this.inputs.clear();
     this.cleanup.forEach((fn) => fn());
+    this.releaseAudioClock?.();
+    this.releaseAudioClock = null;
     this.vfx.destroy();
     for (const g of this.particlePool.splice(0)) g.destroy();
     for (const t of this.floatPool.splice(0)) t.destroy();
@@ -1784,7 +1788,8 @@ export class Game {
     this.app.stage.position.set(0, 0);
     // The game's own mix (none for games made before it), and intensity back to the whole piece.
     configureAudio(this.project.meta.audio);
-    setAudioClock(() => this.inputNow() / 1000);
+    this.releaseAudioClock?.();
+    this.releaseAudioClock = setAudioClock(() => this.inputNow() / 1000);
     setMusicIntensity(100, 0);
     this.soundLog = [];
     // Music belongs to the game being played, never to the frozen picture in the editor.
@@ -3783,6 +3788,7 @@ export class Game {
       color: /^#[0-9a-fA-F]{6}$/.test(main) ? parseInt(main.slice(1), 16) : 0xffffff,
       scale: clamp(strength, 0.5, 2),
       owner: this.actingOwner,
+      runId: this.actingRun,
       name: `${name} (${event})`,
       moment: true,
       kind: name,
@@ -4265,7 +4271,7 @@ export class Game {
       const swing = Math.sin(this.shakeLeft * 70) * reach;
       if (this.shakeAxis === 'side') this.app.stage.position.set(swing, 0);
       else if (this.shakeAxis === 'up') this.app.stage.position.set(0, swing);
-      else this.app.stage.position.set((Math.random() * 2 - 1) * reach, (Math.random() * 2 - 1) * reach);
+      else this.app.stage.position.set((this.vfx.random() * 2 - 1) * reach, (this.vfx.random() * 2 - 1) * reach);
     }
     this.stepScreenEffects(dt);
     this.stepDayNight();
@@ -5309,13 +5315,16 @@ export class Game {
   // ── Sequences, tutorials and the input they hold back (milestone 2, C1–C6) ──────────────────────────
 
   /** Runs actions as a rule would (a sequence's `do`, a tutorial's `do`, `done` and `finish`). */
-  doActions(actions: Action[], context: Context, owner: string | null = null): void {
+  doActions(actions: Action[], context: Context, owner: string | null = null, runId?: number): void {
+    const previousRun = this.actingRun;
+    this.actingRun = runId ?? previousRun;
     const before = this.actingOwner;
     this.actingOwner = owner ?? before;
     try {
       this.runActions(actions, context);
     } finally {
       this.actingOwner = before;
+      this.actingRun = previousRun;
     }
   }
 
@@ -5364,9 +5373,9 @@ export class Game {
     this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
   }
 
-  releaseGate(owner: string): void {
+  releaseGate(owner: string, runId?: number): void {
     // A stopped sequence lets go of its effects too (D7): the director calls this for every run it stops.
-    this.vfx.releaseOwner(owner);
+    this.vfx.releaseOwner(owner, runId);
     if (!this.gates.delete(owner)) return;
     this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
   }
@@ -5864,6 +5873,7 @@ export class Game {
     d.rows[row] = d.rows[row].slice(0, col) + key + d.rows[row].slice(col + 1);
     d.changed = true;
     // The map is drawn again at once from the painted rows; the editor hears of them when the stroke ends.
+    this.vfx.forget(e);
     const old = e.view;
     e.view = centred(this.drawTiles({ ...v, rows: d.rows }), e.def);
     old.parent?.addChildAt(e.view, old.parent.getChildIndex(old));

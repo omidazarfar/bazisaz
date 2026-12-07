@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
+import { Container, Graphics, Sprite, Texture } from 'pixi.js';
 import { loadEngine } from './catalogue/build.mjs';
 const engine = await loadEngine();
 try {
   const { VfxSystem, VFX_BUDGET } = await engine.load('/src/runtime/vfx.ts');
-  const { Container } = await engine.load('pixi.js');
+  const engineSound = await engine.load('/src/runtime/sound.ts');
   const layer = new Container();
   const host = { light: false, time: 0, reducedMotion: () => false, vfxLayer: () => layer };
   const at = { x: 0, y: 0, angle: 0, to: null, entity: null, follow: false, fixed: false, color: 0xffffff, scale: 1, owner: null, name: 'probe' };
@@ -133,6 +134,121 @@ try {
     assert.equal(vfx.read().pending, 0);
     assert.equal(vfx.read().shapes, 2);
     vfx.destroy();
+  });
+  test('sequence run cancellation releases deferred moments and preserves a newer run', () => {
+    let sounds = 0;
+    const vfx = new VfxSystem({ ...host, soundFx: () => sounds++ });
+    vfx.beginEvent();
+    vfx.play({ parts: [{ kind: 'sound', sound: 'hit' }] }, { ...at, owner: 'sequence:demo', runId: 1, moment: true });
+    vfx.releaseOwner('sequence:demo', 1);
+    vfx.endEvent();
+    assert.equal(sounds, 0);
+    vfx.play({ parts: [ring] }, { ...at, owner: 'sequence:demo', runId: 2 });
+    vfx.releaseOwner('sequence:demo', 1);
+    assert.equal(vfx.read().effects, 1);
+    vfx.releaseOwner('sequence:demo', 2);
+    assert.equal(vfx.read().effects, 0);
+    vfx.destroy();
+  });
+  test('afterimages release externally destroyed shared GraphicsContexts before drawing', () => {
+    const vfx = new VfxSystem(host);
+    const view = new Graphics().rect(0, 0, 10, 10).fill(0xffffff);
+    layer.addChild(view);
+    const entity = { ...at, view, alive: true, visible: true, width: 10, height: 10, facing: 1, def: { id: 'shape' } };
+    assert.equal(vfx.ghostOf(entity, 1, undefined, 0.5), true);
+    view.context.destroy();
+    vfx.step(0.01);
+    assert.equal(vfx.read().ghosts, 0);
+    vfx.destroy();
+    view.destroy({ context: false });
+  });
+  test('afterimages release externally destroyed shared textures before drawing', () => {
+    const vfx = new VfxSystem(host);
+    const texture = new Texture({ source: Texture.WHITE.source });
+    const view = new Sprite(texture);
+    layer.addChild(view);
+    const entity = { ...at, view, alive: true, visible: true, width: 10, height: 10, facing: 1, def: { id: 'sprite' } };
+    assert.equal(vfx.ghostOf(entity, 1, undefined, 0.5), true);
+    texture.destroy(false);
+    vfx.step(0.01);
+    assert.equal(vfx.read().ghosts, 0);
+    vfx.destroy();
+    view.destroy();
+    assert.equal(Texture.WHITE.source.destroyed, false);
+  });
+  test('randomized VFX never consume the gameplay Math.random stream', () => {
+    const original = Math.random;
+    let calls = 0;
+    Math.random = () => { calls++; return 0.5; };
+    try {
+      const vfx = new VfxSystem(host);
+      for (let i = 0; i < 100; i++) vfx.play({ parts: [{ ...ring, radius: [10, 30], width: [1, 4] }] }, at);
+      assert.equal(calls, 0);
+      vfx.destroy();
+    } finally { Math.random = original; }
+  });
+  test('a removed streak behavior stops following on its first missing update', () => {
+    const vfx = new VfxSystem(host);
+    const view = new Container();
+    const entity = { ...at, view, alive: true, visible: true, width: 10, height: 10, facing: 1, def: { id: 'mover' } };
+    vfx.streak(entity, { color: '#ffffff', width: 10, seconds: 0.25 }, true);
+    host.time = 0.01;
+    vfx.step(0.01);
+    assert.equal(vfx.trails.get(entity).orphan, true);
+    host.time = 0;
+    vfx.destroy();
+    view.destroy();
+  });
+  test('mixed sprite and graphics ghost pools share a total capacity of 64', () => {
+    const vfx = new VfxSystem(host);
+    const sources = [];
+    for (const sprite of [false, true]) {
+      for (let i = 0; i < 64; i++) {
+        const view = sprite ? new Sprite(Texture.WHITE) : new Graphics().rect(0, 0, 10, 10).fill(0xffffff);
+        sources.push(view);
+        layer.addChild(view);
+        const entity = { ...at, view, alive: true, visible: true, width: 10, height: 10, facing: 1, def: { id: `source-${sprite}-${i}` } };
+        assert.equal(vfx.ghostOf(entity, 1, undefined, 0.5), true);
+      }
+      vfx.clear();
+    }
+    assert.ok(vfx.read().pools.ghosts <= 64);
+    vfx.destroy();
+    for (const source of sources) source.destroy({ context: true });
+    assert.equal(Texture.WHITE.destroyed, false);
+  });
+  test('audio clock disposal releases callbacks and preserves a newer owner', () => {
+    const sound = engineSound;
+    let oldReads = 0;
+    let newReads = 0;
+    const releaseOld = sound.setAudioClock(() => { oldReads++; return 0; });
+    const releaseNew = sound.setAudioClock(() => { newReads++; return 0; });
+    releaseOld?.();
+    sound.audioState();
+    assert.equal(oldReads, 0);
+    assert.equal(newReads, 1);
+    releaseNew?.();
+    sound.audioState();
+    assert.equal(newReads, 1);
+  });
+  test('critical ghost admission evicts cosmetic ghosts and cosmetic owner limits preserve critical ghosts', () => {
+    const vfx = new VfxSystem(host);
+    const sources = [];
+    const make = (id) => {
+      const view = new Sprite(Texture.WHITE);
+      sources.push(view);
+      layer.addChild(view);
+      return { ...at, view, alive: true, visible: true, width: 10, height: 10, facing: 1, def: { id } };
+    };
+    for (let i = 0; i < 64; i++) vfx.ghostOf(make(`cosmetic-${i}`), 1, undefined, 0.5);
+    const entity = make('critical');
+    const id = vfx.play({ priority: 'critical', parts: [{ kind: 'ghost', seconds: 1 }] }, { ...at, entity });
+    assert.ok(id > 0);
+    assert.equal(vfx.read().ghosts, 64);
+    assert.equal(vfx.ghostOf(entity, 1, undefined, 0.5, null, 1), false);
+    assert.equal(vfx.ghosts.find((g) => g.owner === entity).inst.priority, 'critical');
+    vfx.destroy();
+    for (const source of sources) source.destroy();
   });
   assert.equal(failures.length, 0, failures.join(', '));
 } finally { await engine.close(); }

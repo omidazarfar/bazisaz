@@ -131,3 +131,11 @@ the pools, and `dropped` (what the budget refused).
 ## D-Final hardening in progress
 
 Reduced-motion screen tints are capped at 0.06 alpha. A disabled streak fades from stored samples. Reactivation starts a fresh ribbon and discards the previous sample chain. Delayed parts have a hard global cap of 96. Higher-priority parts may replace lower-priority pending parts. Diagnostics `dropped.pending` and `dropped.pendingReplaced` report refusals and replacements. Critical warning fallback and the event identity contract remain under investigation.
+
+## Resource and sequence lifecycle
+
+Sequence effects retain the owner label `sequence:<id>` and also carry the sequence run UID internally. Stopping a run releases its visuals and deferred moments. A later run of the same sequence has a distinct UID. `outlive: true` allows an effect to finish after the sequence ends. Immediate host feedback such as sound, flash, hit-stop, camera shake, camera punch, screen tint and floating text follows its existing bounded lifecycle after execution. Delayed host feedback is cancelled with its effect owner.
+
+Picture afterimages retain their captured texture frame. Graphics afterimages share the source drawing, including in-place changes such as a bar value. A full source redraw releases those shared-drawing ghosts first. An expired or invalid-resource ghost releases its source references without destroying shared textures or contexts. The combined sprite/graphics ghost pool is capped at 64. Effect previews explicitly destroy their owned GraphicsContexts.
+
+VFX sampling, D particle curves, camera jitter and audio variation use independent cosmetic random streams. Cosmetic sampling and budget degradation therefore do not consume the gameplay `Math.random` stream. Existing deterministic traces that depended on cosmetic consumption of global randomness can change. Tile and sky generation retain their existing seeded algorithm and seeds.

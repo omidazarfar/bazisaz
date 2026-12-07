@@ -2267,3 +2267,7 @@ Recovered PR #8 and main state, integrated current human/review records, reprodu
 ### D-Final resume group 1, 2026-12-07
 
 Implemented bounded essential warning reserve and deferred automatic/explicit VFX arbitration within synchronous action executions. Build, 12 focused probes and 53 VFX browser scenarios pass. Historical concurrent local regression/memory runs were stopped without completed results. Checkpoint CI build/VFX jobs pass; full CI remains pending. Continue the resource/lifecycle group, then visual/export/final verification groups. Evidence and limits are in docs/milestones/evidence/d-final/STATUS.md.
+
+### D-Final resume group 2, 2026-12-07
+
+Added sequence-run UID cleanup, invalid shared-resource checks, priority-preserving ghost admission, combined ghost-pool cap, tile/preview ownership cleanup, immediate missing-trail detachment, cosmetic RNG isolation and owned audio-clock disposal. Source-confirmed audio-clock retention still requires heap quantification. Build, 20 focused checks and 54 VFX scenarios pass. All 270 C checks passed an earlier lifecycle iteration. Final exact-commit C/audio/full regression remain scheduled. Audio rerun is in progress after correcting a fixed-seed variation regression. Continue with Slash and actual encounter warning presentation. See evidence/d-final/STATUS.md for policy and commands.

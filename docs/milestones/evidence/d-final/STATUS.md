@@ -54,3 +54,21 @@ Completed verification for this source group: build, 12 focused Node probes and 
 Previous concurrent local regression and memory processes were stopped on resume after no complete result. The 1200-second soak is unverified. See verification-interruption.txt. Checkpoint CI 47905339375 has successful build, original VFX and focused VFX jobs; the overall run still had jobs in progress when checked. No full CI success is claimed.
 
 Remaining groups are resource/lifecycle audit, visual improvements, exports, isolated memory/performance/full regression and final CI. Original remaining-work list remains applicable except where superseded by this implemented group.
+
+## Resume group 2 — resource ownership, run identity and cosmetic randomness
+
+Group 1 implementation commit is bd17dfcac8627cf9133de315de7b994b340ae017.
+
+Sequence VFX now carry a run UID independently of the stable sequence:<id> owner label. Stopping a run releases its owned instances, reserved warnings and deferred automatic moments, with UID matching. Outlive effects retain their intended lifetime. Host one-shots follow their existing bounded finishing policy after execution. Delayed host parts are owned and cancelled.
+
+Ghost admission and the update path validate shared textures, texture sources and GraphicsContexts. Invalid-resource ghosts release their references before rendering. Ghost destruction preserves source ownership. Mixed sprite/graphics pools now share one total cap of 64. Critical ghosts can evict lower-priority ghosts, and a cosmetic per-owner request cannot evict a critical ghost. Tile redraw now calls forget before replacing the view. Editor preview teardown explicitly destroys owned contexts and previews carry preset kind metadata.
+
+Graphics ghosts intentionally share in-place source drawing changes (including bar redraws). Full view replacement releases them first. Sprite ghosts retain their captured texture frame. A missing streak behavior now stops its live head on the first update that receives no sample. Reactivation keeps the provisionally accepted fresh-chain policy.
+
+The existing tile/sky seeded algorithm was extracted without changing their seeds or algorithm. VFX and D particle curves use an independent cosmetic stream. Camera jitter and audio variation/noise also use cosmetic streams. Audio uses browser entropy for its initial seed so variation survives fresh-page restarts. An interim fixed audio seed produced a real variation regression and was corrected; the audio suite is being repeated. Existing deterministic traces that depended on cosmetic calls to global Math.random can change. Game definitions and damage/collision logic remain unchanged by these RNG corrections.
+
+Source inspection found that the module-level audio clock callback could retain its Game after destruction. setAudioClock now returns owner-aware cleanup, including dropping its captured read callback when another clock/offline rendering owns the active clock. Game releases it on scene clock replacement and destruction. Heap impact remains to be quantified with matched snapshots. This finding alone does not establish that the soak drift is resolved.
+
+Before-fix probes against bd17dfc reproduce run-cancellation, invalid shared context/texture retention, shared gameplay RNG, missing-streak latency, combined ghost-pool growth, audio-clock disposal and ghost-priority defects. Evidence is group2-before.txt. Current build, 20 focused probes and 54 browser VFX scenarios pass. Earlier resource/lifecycle iteration passed all 270 C checks (80 sequence, 49 validation, 48 hardening, 44 UX and 49 reading/resources); committed logs preserve those executions. These suites and audio must run again on the final engine commit. The final audio rerun is still in progress at this group checkpoint.
+
+Exact group 2 implementation commit is the commit adding group2-focused.txt. Reproduction commands: npm run build; node scripts/vfx-final.smoke.mjs; node scripts/vfx.smoke.mjs; node scripts/sequence.smoke.mjs; node scripts/onboarding-checks.smoke.mjs; node scripts/onboarding-hardening.smoke.mjs; node scripts/onboarding-ux.smoke.mjs; node scripts/onboarding-reading.smoke.mjs; node scripts/audio.smoke.mjs.

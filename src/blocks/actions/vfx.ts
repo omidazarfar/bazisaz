@@ -121,6 +121,7 @@ export const vfx = actionBlock({
         color: parseInt(main.slice(1), 16),
         scale,
         owner,
+        runId: game.actingRun,
         name: action.effect,
         kind,
       });

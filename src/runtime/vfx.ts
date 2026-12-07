@@ -1,3 +1,4 @@
+import { seededRandom } from './random';
 import { Container, Graphics, GraphicsContext, Sprite, Texture, type BLEND_MODES } from 'pixi.js';
 import {
   colorAt,
@@ -74,6 +75,8 @@ export interface VfxPlay {
   color: number;
   scale: number;
   owner: string | null;
+  /** Sequence run identity, independent of the human-readable owner label. */
+  runId?: number;
   name: string;
   /**
    * Played by the engine for one of its moments under meta.vfx (not by the game's rules). A moment's effect yields to
@@ -122,6 +125,7 @@ interface Instance {
   id: number;
   name: string;
   owner: string | null;
+  runId: number | undefined;
   priority: VfxPriority;
   x: number;
   y: number;
@@ -282,11 +286,11 @@ export class VfxSystem {
   /** Deferred automatic feedback and accepted explicit kinds in the current action execution. */
   private eventDepth = 0;
   private eventMoments: { effect: VfxEffect; at: VfxPlay }[] = [];
-  private eventExplicit: { entity: VfxEntity; kind: string }[] = [];
+  private eventExplicit: { entity: VfxEntity; kind: string; runId: number | undefined }[] = [];
   private arbitrationOverflow = 0;
   private readonly recent: VfxReading['recent'] = [];
-  /** For tests: a repeatable random source (Math.random by default). */
-  random: () => number = Math.random;
+  /** Cosmetic randomness is isolated from gameplay. Tests may supply another repeatable source. */
+  random: () => number = seededRandom(0x9e3779b9);
 
   constructor(private readonly host: VfxHost) {
     this.front.label = 'vfx';
@@ -368,6 +372,7 @@ export class VfxSystem {
       id: this.nextId++,
       name: at.name,
       owner: at.owner,
+      runId: at.runId,
       priority,
       x: at.x,
       y: at.y,
@@ -396,8 +401,8 @@ export class VfxSystem {
     }
     if (inst.live === 0) this.finish(inst);
     if ((inst.answered || warningId) && this.eventDepth > 0 && !at.moment && at.entity && at.kind) {
-      const recorded = this.eventExplicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind);
-      if (!recorded && this.eventExplicit.length < VFX_BUDGET.pending) this.eventExplicit.push({ entity: at.entity, kind: at.kind });
+      const recorded = this.eventExplicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind && entry.runId === at.runId);
+      if (!recorded && this.eventExplicit.length < VFX_BUDGET.pending) this.eventExplicit.push({ entity: at.entity, kind: at.kind, runId: at.runId });
       else if (!recorded) this.arbitrationOverflow++;
     }
     return inst.answered ? inst.id : warningId;
@@ -415,7 +420,7 @@ export class VfxSystem {
     this.eventMoments = [];
     this.eventExplicit = [];
     for (const { effect, at } of moments) {
-      if (at.entity && at.kind && explicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind)) this.yielded++;
+      if (at.entity && at.kind && explicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind && entry.runId === at.runId)) this.yielded++;
       else this.play(effect, at);
     }
   }
@@ -877,19 +882,30 @@ export class VfxSystem {
    */
   ghostOf(e: VfxEntity, seconds: number, color: string | undefined, alpha: number, inst: Instance | null = null, maxPerOwner: number = VFX_LIMITS.afterimageCount): boolean {
     const view = e.view;
-    if (!view || view.destroyed || !view.parent) return false;
+    if (!view || !this.resourceAlive(view) || !view.parent) return false;
     // At most this many of one object at once: the oldest goes.
+    const rank = RANK[inst?.priority ?? 'cosmetic'];
     let mine = 0;
     let oldest: Ghost | null = null;
     for (const g of this.ghosts) {
       if (g.owner !== e) continue;
       mine++;
-      if (!oldest || g.age > oldest.age) oldest = g;
+      if (RANK[g.inst?.priority ?? 'cosmetic'] <= rank && (!oldest || g.age > oldest.age)) oldest = g;
     }
-    if (mine >= maxPerOwner && oldest) this.releaseGhost(oldest);
+    if (mine >= maxPerOwner) {
+      if (!oldest) {
+        this.dropped.ghosts++;
+        return false;
+      }
+      this.releaseGhost(oldest);
+    }
     if (this.ghosts.length >= VFX_BUDGET.ghosts) {
-      this.dropped.ghosts++;
-      return false;
+      const victim = this.ghosts.find((g) => RANK[g.inst?.priority ?? 'cosmetic'] < rank);
+      if (victim) this.releaseGhost(victim);
+      else {
+        this.dropped.ghosts++;
+        return false;
+      }
     }
     let ghost: Ghost;
     if (view instanceof Sprite && !(view.texture as Texture | null)?.destroyed) {
@@ -946,6 +962,12 @@ export class VfxSystem {
     this.ghostOf(e, Math.max(0.05, seconds), color || undefined, alpha, null, Math.max(1, Math.min(VFX_LIMITS.afterimageCount, count)));
   }
 
+  private resourceAlive(view: Container): boolean {
+    if (view.destroyed) return false;
+    if (view instanceof Sprite) return !view.texture.destroyed && !view.texture.source.destroyed;
+    return !(view instanceof Graphics) || !view.context.destroyed;
+  }
+
   private releaseGhost(g: Ghost): void {
     const i = this.ghosts.indexOf(g);
     if (i < 0) return;
@@ -958,16 +980,17 @@ export class VfxSystem {
     if (g.inst) this.done(g.inst);
     g.inst = null;
     g.owner = null;
+    if (g.view.destroyed) return;
     if (g.kind === 'sprite') {
       const s = g.view as Sprite;
       s.texture = Texture.EMPTY;
-      if (this.spriteGhostPool.length < POOL.ghosts) this.spriteGhostPool.push(s);
+      if (this.spriteGhostPool.length + this.graphicsGhostPool.length < POOL.ghosts) this.spriteGhostPool.push(s);
       else s.destroy();
     } else {
       const gr = g.view as Graphics;
       // Never keeps another object's drawing while unused; destroyed plainly (its context is not its own).
       gr.context = this.emptyContext;
-      if (this.graphicsGhostPool.length < POOL.ghosts) this.graphicsGhostPool.push(gr);
+      if (this.spriteGhostPool.length + this.graphicsGhostPool.length < POOL.ghosts) this.graphicsGhostPool.push(gr);
       else gr.destroy();
     }
   }
@@ -1167,7 +1190,7 @@ export class VfxSystem {
     for (let i = 0; i < this.ghosts.length; i++) {
       const g = this.ghosts[i];
       g.age += dt;
-      if (g.age >= g.span || g.view.destroyed) {
+      if (g.age >= g.span || !this.resourceAlive(g.view)) {
         this.returnGhost(g);
         continue;
       }
@@ -1177,7 +1200,7 @@ export class VfxSystem {
     this.ghosts.length = w;
     // Trails: an object that stopped asking (its behavior gone, the object gone) only fades, then is let go.
     for (const [owner, tr] of this.trails) {
-      if (!tr.orphan && (!owner.alive || now - tr.fed > 0.25)) tr.orphan = true;
+      if (!tr.orphan && (!owner.alive || !owner.visible || tr.fed !== now)) tr.orphan = true;
       const newest = tr.count ? tr.buf[((tr.head - 1 + VFX_BUDGET.samples) % VFX_BUDGET.samples) * 3 + 2] : -Infinity;
       if (tr.orphan && now - newest >= tr.settings.seconds) {
         this.releaseTrail(owner, tr);
@@ -1219,9 +1242,11 @@ export class VfxSystem {
   // ── Ownership ────────────────────────────────────────────────────────────────────────────────────────────────
 
   /** Lets go at once of every effect an owner started (a sequence stopped or restarted: "sequence:<id>"). */
-  releaseOwner(owner: string): number {
-    for (const w of [...this.warnings]) if (w.at.owner === owner) this.releaseWarning(w);
-    const mine = this.instances.filter((i) => i.owner === owner);
+  releaseOwner(owner: string, runId?: number): number {
+    const matches = (at: { owner: string | null; runId?: number }) => at.owner === owner && (runId === undefined || at.runId === runId);
+    this.eventMoments = this.eventMoments.filter(({ at }) => !matches(at));
+    for (const w of [...this.warnings]) if (matches(w.at)) this.releaseWarning(w);
+    const mine = this.instances.filter(matches);
     for (const inst of mine) this.releaseInstance(inst);
     return mine.length;
   }

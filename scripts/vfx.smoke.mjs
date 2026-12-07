@@ -614,6 +614,23 @@ try {
     await g.close();
   }
 
+  if (want(54)) {
+    const g = await play(project({ objects: [box('foe', 300, 600, 60, 60)], rules: [] }, { effects: [{ id: 'cameraOnly', parts: [{ kind: 'shake', strength: 10 }] }] }));
+    const result = await g.eval(() => {
+      const game = window.__game;
+      const original = Math.random;
+      let calls = 0;
+      Math.random = () => { calls++; return 0.5; };
+      try {
+        game.doActions([{ type: 'vfx', effect: 'cameraOnly', at: { by: 'id', id: 'foe' } }], {});
+        game.stepManualFrame(1 / 60);
+        return { calls, shaking: game.shakeLeft > 0 };
+      } finally { Math.random = original; }
+    });
+    check('54: VFX camera shake consumes no gameplay Math.random calls', result.shaking && result.calls === 0, result);
+    await g.close();
+  }
+
 } finally {
   await browser.close();
   await engine?.close();

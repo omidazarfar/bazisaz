@@ -1,0 +1,82 @@
+PASS A: the first step runs at once (first frame)
+PASS A: step 2 after 0.5 s, within one 1/120 s step
+PASS A: step 3 0.25 s later, anchored (no drift)
+PASS A: it finishes at 1.0 s (all three waits, error under 1/120 s)
+PASS A: nothing runs once finished
+PASS A: no page errors
+PASS B: the condition step waits while it does not hold (score 2)
+PASS B: it goes on the moment it holds (score 3)
+PASS B: a trigger with a condition: a tap while score < 5 does not count
+PASS B: … the tap that makes score 5 counts (rules run first in a moment)
+PASS C: a message sent before the step waited for it does not count
+PASS C: a message advances exactly one step
+PASS C: an unexpected message does not advance it
+PASS C: two copies of a message in one moment advance one step, not two
+PASS C: … and the next one advances the next step
+PASS D: the group runs both at once and goes on when the last ends (0.6 s)
+PASS D: never more runs than sequences (3)
+PASS D: a group that times out stops what it still owns (b never finishes)
+PASS E: a first play starts the tutorial at its first step
+PASS E: the guidance is drawn
+PASS E: it does not go on by time (5 s later, same step)
+PASS E: a tap goes on, and is the tutorial's (no game tap counted)
+PASS F: a tap on the screen is held back while the step blocks taps
+PASS F: moving is held back (arrow held, hero still)
+PASS F: the lab says what is held back, and by whom
+PASS F: a tap on the step's target gets through and completes it
+PASS F: moving given back while the key is still held: the hero moves now (nothing stuck)
+PASS E: the move step is not done until the hero reaches the flag
+PASS E: reaching the flag completes the tutorial; finish ran
+PASS F/G: every gate is released at the end
+PASS F: key let go: the hero stops (no stuck key)
+PASS H: replay starts it again from step 1 although seen
+PASS G: a Skip button is shown
+PASS G: Skip ends it as skipped; finish still runs (the game is not left stuck)
+PASS G: skipping releases its gates and clears its drawing
+PASS G: the tap on Skip is not a game tap
+PASS E–H: no page errors
+PASS I: once skipped (or finished), a new play does not show it again
+PASS I: raising its version shows it again
+PASS I: (version 1 seen) not shown
+PASS I: after "forget" the next play shows it again
+PASS I: with no storage the tutorial still starts
+PASS I: … is skipped, and says it is remembered in memory only
+PASS I: no page errors without storage
+PASS J: target shown
+PASS J: target destroyed mid-step: no crash, the lab says it is gone, the step still waits (ifGone "wait")
+PASS J: a target never made, with ifGone "next": the step is passed by
+PASS J: … and the tutorial ends normally
+PASS K: the game is paused
+PASS K: the tutorial's guidance is hidden while paused
+PASS K: game time and the sequence's wait stand still while paused
+PASS K: resumed, the guidance shows again
+PASS K: the wait goes on where it was: done at game time 1.0
+PASS L: tutorial on step 2, sequence waiting, two gates held
+PASS L: restarting the scene starts the unfinished tutorial from step 1 (no mid-tutorial saves)
+PASS L: … the sequence starts afresh (one run, from its first step)
+PASS L: … the old runs ended "stopped: the scene ended"
+PASS L: going to another scene lets go of every run, gate and drawing
+PASS L: no action of the old scene's sequence runs later (no stale timer)
+PASS L: a whole new game (reload): the unfinished tutorial shows again, once
+PASS L: no page errors
+PASS M: the stopped sequence never acts; the others finish on time
+PASS M: its end is "stopped", theirs "finished"
+PASS O: at 15, 30 and 60 fps the sequence ends at 1.0 s game time, within 1/120 s
+PASS P: never more runs than the scene's 32 sequences
+PASS P: what triggers remember stays bounded (no leak by step or run)
+PASS P: the drawing stays bounded through 400 tutorial starts and skips
+PASS P: runs made = ended + running (nothing lost or kept)
+PASS P: overlay drawings made = destroyed (+1 showing)
+PASS P: work stayed done (sequences kept acting)
+     P: 20 s of play (32 sequences restarting each other, a tutorial started/skipped 20 times a second): 2996 ms wall, counts {"sequences":{"started":3008,"ended":3002,"immediateCapped":0,"refused":0,"stepsTaken":8975,"running":6},"tutorials":{"started":399,"ended":398,"stepsDone":399,"overlayBuilt":798,"overlayDestroyed":797},"overlayObjects":7}
+PASS P: no page errors
+PASS R: the tutorial step spawned the enemies once each (2)
+PASS R: the enemies went round the wall, never inside it (B2 navigation)
+PASS R: attack slots respected (at most 1 melee attacker)
+PASS R: the step finished when an enemy came near; the tutorial completed
+PASS R: no page errors
+PASS S: the coin was collected (destroyed by the game rule listed first)
+PASS S: the tutorial step waiting on that touch still ended; the tutorial completed
+PASS S: the sequence step waiting on the tap of an enemy the rule destroyed still ended
+PASS S: no page errors
+sequence.smoke: 80 passed, 0 failed

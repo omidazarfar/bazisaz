@@ -1,3 +1,4 @@
+import { seededRandom as seeded } from './random';
 import { Texture } from 'pixi.js';
 import type { TileStyle } from '../format/types';
 
@@ -17,17 +18,6 @@ export interface OpenSides {
 }
 
 const made = new Map<string, Texture>();
-
-/** A little random source with a fixed seed, so a material looks the same in every cell and every game. */
-function seeded(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return (s >>> 0) / 4294967296;
-  };
-}
 
 /** The texture of one cell `cell` pixels square, for a material and the sides of it that are open. */
 export function tileTexture(style: Exclude<TileStyle, 'flat'>, cell: number, open: OpenSides, variant = 0, frame = 0): Texture {
