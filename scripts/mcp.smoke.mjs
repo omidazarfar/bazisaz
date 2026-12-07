@@ -34,7 +34,7 @@ const file = (name) => JSON.parse(readFileSync(resolve(games, `${name}.json`), '
 try {
   // ── The tools an agent sees ─────────────────────────────────────────────
   const { tools } = await client.listTools();
-  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller', 'sounds', 'use_sound', 'set_audio_style', 'audio_probe', 'set_encounter'];
+  const expected = ['list_games', 'create_game', 'open_game', 'save_game', 'game_summary', 'get_details', 'change_settings', 'add_scene', 'change_scene', 'remove_scene', 'add_object', 'change_object', 'remove_object', 'add_prefab', 'change_prefab', 'remove_prefab', 'add_objects', 'add_value', 'change_value', 'remove_value', 'add_rule', 'change_rule', 'remove_rule', 'group_rules', 'rename_group', 'remove_group', 'library', 'use_picture', 'add_part', 'check_game', 'run_game', 'take_pictures', 'make_levels', 'export_web', 'search_catalogue', 'report_missing', 'undo', 'open_editor', 'read_guide', 'change_style', 'start_playtest', 'advance_playtest', 'observe_playtest', 'control_playtest', 'restart_playtest', 'playtest_recording', 'close_playtest', 'cancel_playtest', 'set_controller', 'sounds', 'use_sound', 'set_audio_style', 'audio_probe', 'set_encounter', 'effects', 'set_effect'];
   const have = tools.map((t) => t.name);
   check(`the server offers exactly the game tools (${have.length}), each with a description and a JSON schema`, expected.length === have.length && expected.every((n) => have.includes(n)) && tools.every((t) => t.description?.length > 30 && t.inputSchema?.type === 'object'), have.join(', '));
   check('hard limit: no tool runs commands, evaluates code or takes a path', !have.some((n) => /shell|exec|command|eval|script|code|path|file|write/.test(n) || (/read/.test(n) && n !== 'read_guide')) && tools.every((t) => {
@@ -203,6 +203,28 @@ try {
   check('an effect setting written beside "kind" is refused, with where it goes', !r.ok && r.text.includes('has a field "amount"') && r.text.includes('"settings"'), r.text);
   r = await call('search_catalogue', { block: 'bullet' });
   check('search_catalogue with a word that is not a block: what searching for it found', !r.ok && r.text.includes('No block "bullet"') && r.text.includes('Searching for "bullet" found'), r.text);
+
+  // D: the visual-effects library and the game's own named effects.
+  r = await call('effects', {});
+  check('effects: the library lists every preset with its use, cost and the styles', r.ok && r.text.includes('hitHeavy') && r.text.includes('slashHeavy') && r.text.includes('neon') && r.text.includes('cost'), r.text.slice(0, 400));
+  r = await call('effects', { name: 'slash', style: 'pixel' });
+  check('effects with a name: that preset in full, in the style asked', r.ok && r.text.includes('"slash"') && r.text.includes('"normal"'), r.text.slice(0, 400));
+  r = await call('set_effect', { effect: { id: 'coinPop', preset: 'reward', color: '#ffd54a', scale: 1.3 } });
+  check('set_effect adds a named effect to the game', r.ok && file('mini').effects?.some((e) => e.id === 'coinPop' && e.preset === 'reward'), r.text);
+  r = await call('set_effect', { effect: { id: 'hit', preset: 'reward' } });
+  check('set_effect refuses an id that hides a library preset', !r.ok && r.text.includes('hit'), r.text);
+  r = await call('set_effect', { effect: { id: 'bad', parts: [{ kind: 'sparks', count: 9999, life: 0.3, speed: 100, spread: 30, size: 4, color: 'main', shape: 'dot' }] } });
+  check('set_effect refuses an effect out of bounds and leaves the game as it was', !r.ok && !file('mini').effects.some((e) => e.id === 'bad'), r.text);
+  r = await call('add_rule', { scene: 'level-1', rule: { when: { type: 'start' }, then: [{ type: 'vfx', effect: 'coinPop', at: { by: 'id', id: 'coin' } }] } });
+  check('a rule may play the named effect', r.ok, r.text);
+  r = await call('set_effect', { remove: 'coinPop' });
+  check('set_effect remove: refused while a rule still plays it (unknown effect)', !r.ok && r.text.includes('coinPop'), r.text);
+  const vfxRule = file('mini').scenes[0].rules.find((x) => x.then.some((t) => t.type === 'vfx'));
+  r = await call('remove_rule', { scene: 'level-1', id: vfxRule.id });
+  r = await call('set_effect', { remove: 'coinPop' });
+  check('… and removed once no rule plays it (the game has no "effects" left)', r.ok && file('mini').effects === undefined, r.text);
+  r = await call('read_guide', { topic: 'vfx' });
+  check('read_guide "vfx": the agent guide to effects', r.ok && r.text.includes('Visual effects') && r.text.includes('streak'), r.text.slice(0, 200));
 
   r = await call('add_part', { scene: 'level-1', part: 'pause-menu' });
   check('add_part: the pause menu, with its rules in a group', r.ok && file('mini').scenes[0].objects.length > 4 && file('mini').scenes[0].rules.some((x) => x.group && x.group !== 'Score'), r.text.slice(0, 300));
