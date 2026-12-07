@@ -30,8 +30,9 @@ audio A3 have not been started. Detail is in
   - yeki (`play` dar marhale-ye khoondan) bug bud va eslah shod.
 - **Kart ro reuse konim?** Na. Sakhtan-e dobare ~1 ms tool mikeshe, faghat 2 bar baraye har ghadam, va dige chizi
   negah nemidare. Baraye D: chiz-haye por-tekrar (particle, adad-haye shenavar) bayad pool beshan.
-- **Kar-e shoma:** chizi avaz nashode ke bebinid. Faghat agar mikhaid, PR #7 ro ba'd az bazi kardan-e C2 merge konid
-  (tosie: merge, ba'd az CI-e sabz).
+- **Emtiaz-e shoma be C2:** har 6 soal 4/5 ("اوکی بود کاملا"). Sharte-e ensani-e C bargharar shod.
+- **Kar-e shoma:** chizi avaz nashode ke bebinid. Faghat tasmim-e merge-e PR #7 (QUESTIONS-FOR-OWNER §1). Tosie-ye
+  man: merge, chon CI sabz-e.
 
 ## What changed (for the reviewer)
 

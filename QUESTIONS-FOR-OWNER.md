@@ -2,29 +2,7 @@
 
 Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat. Faghat soal-haye **baz** inja hastan.
 
-## 1. Spark Courier C2 ro bazi kardid? (C final 2, 2026-12-06)
-- C2 (javab-e nazar-e shoma rooye C): vaghti kart-e amoozesh rooye safhe-st, **bazi mi-iste**; dokme-ye zard-e
-  **Continue** va dokme-ye **Skip** dakhel-e khod-e kart hastan. Bad az Continue, nobat-e shomast ("Your turn!").
-  https://omidazarfar.github.io/bazisaz-playtests/spark-courier-c2/  (montasher shode; PR #9 merge shod)
-- Age ghablan bazi kardid, amoozesh dobare neshoon dade nemishe; dar ye panjere-ye "private/incognito" baz konid.
-- Lotfan yek bar **aheste** bazi konid: rooye har kart chand sanie bemoonid, bad Continue bezanid.
-
-Baraye har soal 1 ta 5 (1 = aslan, 5 = kamelan). Hadaf-e pishnahadi **4 az 5** baraye soal-haye 1, 3, 4 va 5 e
-(pishnahad-e ma, na natije; hanooz kesi bazi nakarde):
-
-1. Tooneshtid matn ro **bekhoonid bedoon-e inke bebazid** (jun az dast nadid)?
-2. Dokme-ye **Continue** vazeh bood (midoonestid chi kar kone)?
-3. Dokme-ye **Skip** ro **didid**?
-4. Har chiz-e tazeh (zap, PULSE, dar, Core) **ghabl az inke lazemesh dashte bashid** tozih dade shod?
-5. **Hadaf**-e bazi vazeh bood (6 jaraghe → dar → Core → nabood kardan-esh)?
-6. Raftan az **khoondan be tamrin** ("Your turn!") tabi'i bood?
-
-Har chiz-e dige (matn-e azad): chi gij-konande bood? chi ro dost dashtid? (Age dastgah ro begid, mesl-e "iPhone 13" ya
-"Android", komak mikone.)
-
-Javab:
-
-## 2. Merge-e engine PR #7 (be-rooz shode 2026-12-07: barresi-e hafeze tamoom shod)
+## 1. Merge-e engine PR #7 (be-rooz shode 2026-12-07: barresi-e hafeze tamoom shod)
 Playtests PR #9 (C2) merge shode va C2 montasher shode. Faghat engine PR
 https://github.com/omidazarfar/bazisaz/pull/7 draft mund.
 
@@ -35,23 +13,26 @@ https://github.com/omidazarfar/bazisaz/pull/7 draft mund.
 
 Gozine-ha:
 
-1. Ba'd az inke C2 ro bazi kardid (§1), va reviewer (Codex/ChatGPT) Part IV ro did, ba ejaze-ye shoma merge
-   beshe. **Pishnahad-e man.**
+1. Reviewer (Codex/ChatGPT) Part IV ro bebine, bad ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
 2. Hamin alan ejaze-ye merge midid.
 3. Felan na (benevisid chera).
 
 Javab:
 
-## 3. Ghadam-e badi
-1. Aval natije-ye bazi-e shoma ba C2; age soal-haye 1, 3, 4, 5 be 4/5 naresid, ye eslah-e kootah. **Pishnahad-e man.**
-2. Bastan-e C va raftan be D (effect-ha va hes-e zarbe).
-3. Chiz-e dige (benevisid).
+## 2. Ghadam-e badi (ba'd az merge-e PR #7)
+1. Bastan-e C va shoroo-e D (effect-ha va hes-e zarbe), ba ghanoon-e hafeze-ye jadid (har effect bayad dar soak
+   sabet bemoone). **Pishnahad-e man.**
+2. Chiz-e dige (benevisid).
 
 Javab:
 
 ---
 
 ## Javab dade shode (tarikhche; jozeiat dar `PROJECT-STATE.md`)
+- Spark Courier C2 (C final 2), sabt shode dar `main` (`d733b51`): khoondan bedoon-e asib **4/5**, Continue vazeh
+  **4/5**, Skip dide shod **4/5**, dars-e be-moghe **4/5**, hadaf vazeh **4/5**, khoondan → tamrin **4/5** (miangin-e
+  tozihi 4.0/5). Nazar-e shoma (kalame be kalame): "اوکی بود کاملا". Hadaf-e 4/5 baraye har 4 soal-e asli resid.
+  Dastgah gofte nashode. Javab: dige tekrar-e UX-e amoozesh lazem nist; faghat barresi-e hafeze (2026-12-07) mund.
 - Spark Courier C (C final): fahm-e hadaf **3/5**, nazdiki-e matn be chiz **4/5**, motevajjeh shodan be avaz shodan-e
   ghadam **4/5**, marhale-ye dovvom **4/5**, dars-e be-moghe baraye chiz-haye tazeh **2/5**, Skip/kontrol **1/5**
   (miangin-e tozihi 3.0/5). Nazar-e shoma (kalame be kalame): "من اسکیپی ندیدم که بزنم، اما موقع آموزش بازی استاپ

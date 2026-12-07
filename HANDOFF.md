@@ -1327,14 +1327,13 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
-  - **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 after the owner's C2 play, with
-    approval. For D, follow the ownership policy in onboarding report IV.9: pool per-frame effects; `destroyTree` for
+  - **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 with the owner's approval (the owner
+    rated C2 4/5 on all six questions). For D, follow the ownership policy in onboarding report IV.9: pool per-frame effects; `destroyTree` for
     owned trees; never destroy shared textures; prove a plateau with `c-memory-probe.mjs --soak`. Do not start D
     without approval.
-  - **C final 2 (engine PR #7, playtests PR #9) waits for the owner's play of Spark Courier C2 (QUESTIONS-FOR-OWNER
-    §1, 6 questions, proposed bar 4/5 on reading safety, Skip, mechanic timing, objective). Do not merge without
-    explicit approval. Do not start D, E, F or A3.** Follow-ups: heap retention probe with real rendering; consider
-    whether a tap anywhere should continue (owner's play decides).
+  - C final 2: the owner played C2 and rated it 4/5 on all six questions (`d733b51`); playtests #9 is merged.
+    The heap probe was done in the resource audit above. Tap anywhere is kept: it is pinned by tests and the owner did
+    not object.
   - **C final (engine PR #7, playtests PR #8) waits for the owner's play of Spark Courier C and the checklist
     (QUESTIONS-FOR-OWNER.md §1, 6 questions, proposed bar 4/5). Do not merge without explicit approval. Do not start
     D, E, F or A3.** If C misses the bar, do a short C2 on what the owner names. Backlog from C final:
@@ -1545,7 +1544,8 @@ say so in the log.
   - GPU memory is counted, not weighed (renderer contexts and GL buffers).
   - No device.
   - Emptied-slot compaction (at 10,000) was not reached in the soak.
-  - C2 is still not played by a person.
+  - C2 was rated 4/5 on all six questions by the owner (recorded on `main` in `d733b51`, merged into this branch).
+    The device was not named.
 
 ### 2026-12-06 (night) — Claude Code — Milestone 2, increment C final 2 (reading safety)
 

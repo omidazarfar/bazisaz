@@ -1235,8 +1235,9 @@ CI: CI_TBD
 - the fixed build reaches a plateau in real time;
 - teardown releases what the game used.
 
-The change is small (one helper and ten call sites, a `play` timing fix and one lab line). The remaining human check
-is the owner's play of C2 (QUESTIONS-FOR-OWNER §1), which this audit did not change.
+The change is small (one helper and ten call sites, a `play` timing fix and one lab line). The human gate is met:
+the owner rated C2 4/5 on all six questions ("اوکی بود کاملا", recorded on `main` in `d733b51`). This audit
+changes nothing the owner sees.
 
 For D, adopt IV.9 as the resource policy. Each effect primitive proves a flat soak (contexts, GL buffers and heap)
 with `c-memory-probe.mjs` before it is rated.
