@@ -3715,12 +3715,12 @@ export class Game {
     const profile = fromRule ?? feedbackProfileOf(this.project.meta);
     const style = this.project.meta.vfx;
     if (!profile && !style) return;
+    if (style && e && e.alive) this.momentEffect(event, e, strength, style, color, !!profile);
     const key = `${event}:${e ? (this.uids.get(e) ?? e.def.id) : '-'}`;
     const last = this.lastFeel.get(key);
     if (last !== undefined && this.time - last < 0.1 && this.time >= last) return;
     this.lastFeel.set(key, this.time);
     // The game's effects style (meta.vfx, D): the library's effect for this moment, as well as the feedback.
-    if (style && e && e.alive) this.momentEffect(event, e, strength, style, color, !!profile);
     if (!profile) return;
     const r = feedbackRecipe(profile, event, strength, this.reducedMotion());
     this.feelLog.push({ event, time: this.time, id: e?.def.id ?? null, shake: r.shake ?? 0, hitstop: r.hitstop ?? 0 });
@@ -3762,7 +3762,7 @@ export class Game {
   /**
    * meta.vfx (D): an engine moment also plays the library effect for it, in the game's style. With a feedback
    * profile as well, the effect's own shake, hit-stop and punch are left to the profile (never both). A rule's own
-   * `vfx` on the same object within 0.1 s replaces it (VfxPlay.moment), so a moment is never shown twice.
+   * matching explicit VFX in the same synchronous action execution replaces the deferred automatic VFX.
    */
   private momentEffect(event: FeedbackEvent, e: Entity, strength: number, style: VfxStyle, color: string | undefined, profiled: boolean): void {
     const name = MOMENT_EFFECTS[event];
@@ -4091,6 +4091,15 @@ export class Game {
 
   /** Performs actions in order. A "wait" sets the rest aside until its time has passed. */
   private runActions(actions: Action[], context: Context): void {
+    this.vfx.beginEvent();
+    try {
+      this.executeActions(actions, context);
+    } finally {
+      this.vfx.endEvent();
+    }
+  }
+
+  private executeActions(actions: Action[], context: Context): void {
     // An action of a custom behavior, even one that waited: "this object" is the one it was about.
     if (context.self && this.self !== context.self) {
       const before = this.self;

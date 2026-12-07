@@ -2263,3 +2263,7 @@ Recovered PR #8 and main state, integrated current human/review records, reprodu
 - Tests: 442 PASS, 0 FAIL.
 - Left open: phone testing (owner), AI helper (hosting).
 
+
+### D-Final resume group 1, 2026-12-07
+
+Implemented bounded essential warning reserve and deferred automatic/explicit VFX arbitration within synchronous action executions. Build, 12 focused probes and 53 VFX browser scenarios pass. Historical concurrent local regression/memory runs were stopped without completed results. Checkpoint CI build/VFX jobs pass; full CI remains pending. Continue the resource/lifecycle group, then visual/export/final verification groups. Evidence and limits are in docs/milestones/evidence/d-final/STATUS.md.

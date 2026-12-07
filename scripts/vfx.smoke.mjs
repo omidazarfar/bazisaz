@@ -600,6 +600,20 @@ try {
       feelFirst.names.join() === 'defeat' && feelFirst.yielded === 1 && ownFirst.names.join() === 'defeat' && ownFirst.yielded === 1 && elsewhere.names.join() === 'defeat,defeat (destroy)' && elsewhere.yielded === 0
       && profile.names.join() === 'foeBreak' && profile.yielded === 1 && otherKind.names.join() === 'defeat (destroy),slash' && otherKind.yielded === 0, { feelFirst, ownFirst, elsewhere, profile, otherKind });
   }
+  if (want(53)) {
+    const g = await play(project({ objects: [box('foe', 300, 600, 60, 60, { health: 20 })], rules: [] }, { meta: { vfx: 'neon' } }));
+    const result = await g.eval(() => {
+      const game = window.__game;
+      const hit = [{ type: 'damage', target: { by: 'id', id: 'foe' }, amount: 1 }];
+      const before = game.vfx.read().started;
+      game.doActions(hit, {});
+      game.doActions(hit, {});
+      return { started: game.vfx.read().started - before, health: game.entities.find((e) => e.def.id === 'foe').health };
+    });
+    check('53: two independent damage executions at the same timestamp each produce hit VFX', result.started === 2 && result.health === 18, result);
+    await g.close();
+  }
+
 } finally {
   await browser.close();
   await engine?.close();

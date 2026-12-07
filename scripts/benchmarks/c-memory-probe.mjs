@@ -137,7 +137,7 @@ const census = () => {
     overlayBuilt: st.overlayBuilt ?? null,
     overlayDestroyed: st.overlayDestroyed ?? null,
     layerChildren: g?.tutorials?.view?.children?.length ?? null,
-    vfx: g?.vfx?.read ? (({ effects, particles, shapes, ghosts, trails, pending, pools, started, released, dropped }) => ({ effects, particles, shapes, ghosts, trails, pending, pools, started, released, dropped }))(g.vfx.read()) : null,
+    vfx: g?.vfx?.read ? (({ effects, particles, shapes, ghosts, trails, pending, pools, started, released, dropped, warnings }) => ({ effects, particles, shapes, ghosts, trails, pending, pools, started, released, dropped, warnings }))(g.vfx.read()) : null,
   };
 };
 

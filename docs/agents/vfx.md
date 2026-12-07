@@ -97,15 +97,15 @@ in its `curves` field (size, alpha, speed, spin, color).
   on one moment.
 - **No doubles under `meta.vfx`.** With a style set, the engine's own moments (a dash, a hit, a `destroy` feedback,
   damage) already play the library's effect (dash, hit, defeat, damage…). If a rule plays its own `vfx` of the same
-  kind (that preset, or a game effect made from it) on the same object within 0.1 s, the moment's effect gives way
-  to it (either order), so the rule's effect is the one seen; the lab counts it as `yielded`. Another kind (a slash
+  kind (that preset, or a game effect made from it) on the same object in one synchronous action execution, the deferred moment's effect gives way
+  to it after successful admission (either order), so the explicit effect is the one seen; the lab counts it as `yielded`. Another kind (a slash
   on a kill) or another object: both play, layered.
 - **Direction sells it.** Give `toward` (the target) or `from` (the attacker) so sparks fly the way the blow went.
 - **Hit-stop and shake are spices.** Keep them for heavy moments; on every hit they tire the player and slow the
   game clock (hit-stop freezes the world for its length).
 - **Speed you can see.** A dash or blink: `streak` (and/or `afterimage`) with `when: "dashing"` or `"moving"`, plus
   `dash` at the start, or `blink` with `toward` for a teleport.
-- **Telegraphs stay readable.** `warning` is critical (never dropped). Do not cover a telegraph with cosmetic
+- **Telegraphs stay readable.** `warning` uses a separate reserve of 32 essential indicators. Do not cover a telegraph with cosmetic
   effects at the same place and time.
 - **Fewer, clearer.** A ribbon on every spawned enemy, or a constant shake, turns into noise; the quality notes say so.
 - **Reduced motion** (`meta.reducedMotion`): shake, punch and hit-stop are left out, screen tints are softened. Do
@@ -113,9 +113,11 @@ in its `curves` field (size, alpha, speed, spin, color).
 
 ## Budgets and priorities
 
-At once, at most: 480 pieces (240 on a slow device), 48 rings/slashes/beams/glows, 64 afterimages, 24 ribbons, 64
-effects. When full, a cosmetic effect is dropped first, a normal one takes room from cosmetic ones, and a critical
-one is never dropped (it may go a little over). `observe_playtest` → `vfx` shows what is alive, by name and owner,
+Nominal budgets are 480 particles (240 in light mode), 48 shapes, 64 afterimages, 24 ribbons, 64 effects and 96 pending parts. Critical overflow permits at most 600 particles (300 in light mode), 60 shapes and 80 effect instances. Every budget is finite.
+
+Effects using `warning`, including named effects derived from that preset, reserve one essential ring or beam independently of decorative admission. The reserve holds 32 indicators in both quality modes. The first authored ring or beam supplies its geometry, curves, delay and duration. If neither exists, a source outline identifies the threatening object. Author actual attack-area geometry when that information matters. Other parts remain subject to ordinary budgets. `vfx.warnings` reports active, capacity, admitted, degraded and unrepresented essential indicators. Once all 32 slots are occupied, additional essential indicators can be unrepresented. Use sequence ownership to cancel interrupted warnings. Cosmetic budget decisions never change attack timing or damage.
+
+Automatic VFX are deferred until the end of one synchronous action execution. An admitted explicit effect of the same preset kind on the same entity replaces those automatic VFX before their immediate or delayed parts execute. Nested actions share the execution. A wait or a separate rule/action execution starts another event, even at the same timestamp. Different kinds and targets layer. Custom-parts effects without a base preset layer independently. Legacy feedback profiles retain their existing contract, which requires a separate combined-effects audit. `observe_playtest` → `vfx` shows what is alive, by name and owner,
 the pools, and `dropped` (what the budget refused).
 
 ## Checking

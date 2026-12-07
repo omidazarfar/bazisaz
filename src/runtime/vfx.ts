@@ -6,6 +6,7 @@ import {
   resolveColor,
   resolveCurve,
   VFX_LIMITS,
+  vfxSeconds,
   type VfxBlend,
   type VfxEffect,
   type VfxPart,
@@ -76,7 +77,7 @@ export interface VfxPlay {
   name: string;
   /**
    * Played by the engine for one of its moments under meta.vfx (not by the game's rules). A moment's effect yields to
-   * the game's own effect OF THE SAME KIND on the same object within MOMENT_YIELD seconds, whichever starts first, so
+   * the game's admitted explicit effect of the same kind on the same object in one action execution, so
    * a rule that plays its own defeat beside a destroy shows one defeat, not two; a slash beside it still layers.
    */
   moment?: boolean;
@@ -94,6 +95,8 @@ export const VFX_BUDGET = {
   pending: 96,
   /** Samples one trail keeps (a fixed ring). */
   samples: 48,
+  /** Essential warning primitives have their own fixed reserve. */
+  warnings: 32,
 } as const;
 /** A critical effect may go this far past a full budget rather than be dropped. */
 const CRITICAL_ROOM = 1.25;
@@ -105,8 +108,15 @@ const TEX = 32;
 export const TRAIL_BREAK = 260;
 /** Screen tints closer together than this (s) are skipped: never more than about three flashes a second. */
 const SCREEN_GAP = 0.34;
-/** Seconds within which an engine moment's effect and the game's own effect on one object count as one moment. */
-export const MOMENT_YIELD = 0.1;
+
+interface EssentialWarning {
+  id: number;
+  at: VfxPlay;
+  part: Extract<VfxPart, { kind: 'ring' | 'beam' }>;
+  g: Graphics;
+  born: number;
+  curves: Float32Array;
+}
 
 interface Instance {
   id: number;
@@ -123,6 +133,7 @@ interface Instance {
   main: number;
   scale: number;
   live: number;
+  answered: boolean;
   born: number;
   moment: boolean;
   kind: string | undefined;
@@ -210,6 +221,7 @@ interface Trail {
 }
 
 export interface VfxReading {
+  warnings: { active: number; capacity: number; admitted: number; degraded: number; unrepresented: number };
   effects: number;
   byName: Record<string, number>;
   owners: Record<string, number>;
@@ -226,6 +238,7 @@ export interface VfxReading {
   released: number;
   /** Engine-moment effects that gave way to the game's own effect on the same object. */
   yielded: number;
+  arbitrationOverflow: number;
   recent: { name: string; x: number; y: number; owner: string | null; at: number }[];
   /** The first 8 trails: whose, samples kept, pieces drawn, the longest piece (px), fading only. */
   trailList: { owner: string; samples: number; segments: number; longest: number; orphan: boolean }[];
@@ -243,6 +256,9 @@ export class VfxSystem {
   /** What a pooled ghost Graphics points at while unused, so it never holds a destroyed object's context. */
   private readonly emptyContext = new GraphicsContext();
 
+  private readonly warnings: EssentialWarning[] = [];
+  private readonly warningPool: Graphics[] = [];
+  private readonly warningStats = { admitted: 0, degraded: 0, unrepresented: 0 };
   private instances: Instance[] = [];
   private pieces: Piece[] = [];
   private shapes: Shape[] = [];
@@ -263,8 +279,11 @@ export class VfxSystem {
   private released = 0;
   /** Moment effects that gave way to the game's own effect on the same object (see VfxPlay.moment). */
   private yielded = 0;
-  /** When the game's own (non-moment) effect last started on an object. */
-  private readonly ownAt = new WeakMap<VfxEntity, Map<string, number>>();
+  /** Deferred automatic feedback and accepted explicit kinds in the current action execution. */
+  private eventDepth = 0;
+  private eventMoments: { effect: VfxEffect; at: VfxPlay }[] = [];
+  private eventExplicit: { entity: VfxEntity; kind: string }[] = [];
+  private arbitrationOverflow = 0;
   private readonly recent: VfxReading['recent'] = [];
   /** For tests: a repeatable random source (Math.random by default). */
   random: () => number = Math.random;
@@ -320,24 +339,20 @@ export class VfxSystem {
   /** Starts an effect. Returns its id, or 0 when the budget turned it away (counted in `dropped.effects`). */
   play(effect: VfxEffect, at: VfxPlay): number {
     const priority = effect.priority ?? 'normal';
-    const now = this.host.time;
-    if (at.entity && at.kind) {
-      if (at.moment) {
-        const own = this.ownAt.get(at.entity)?.get(at.kind);
-        if (own !== undefined && now >= own && now - own < MOMENT_YIELD) {
-          this.yielded++;
-          return 0;
-        }
-      } else {
-        let kinds = this.ownAt.get(at.entity);
-        if (!kinds) this.ownAt.set(at.entity, (kinds = new Map()));
-        kinds.set(at.kind, now);
-        for (const i of this.instances.filter((x) => x.moment && x.kind === at.kind && x.entity === at.entity && now >= x.born && now - x.born < MOMENT_YIELD)) {
-          this.releaseInstance(i);
-          this.yielded++;
-        }
+    if (this.eventDepth > 0 && at.moment) {
+      if (this.eventMoments.length >= VFX_BUDGET.pending) {
+        this.dropped.effects++;
+        const part = this.essentialPart(effect, at);
+        if (!part) return 0;
+        const id = this.reserveWarning(part, at);
+        if (id) this.warningStats.degraded++;
+        return id;
       }
+      this.eventMoments.push({ effect, at: { ...at } });
+      return this.nextId++;
     }
+    const warningPart = this.essentialPart(effect, at);
+    const warningId = warningPart ? this.reserveWarning(warningPart, at) : 0;
     if (this.instances.length >= VFX_BUDGET.effects) {
       // Room is made by letting go of the oldest effect of a lower priority; failing that it is not started.
       const victim = this.instances.find((i) => RANK[i.priority] < RANK[priority]);
@@ -345,7 +360,8 @@ export class VfxSystem {
       else if (priority !== 'critical' || this.instances.length >= VFX_BUDGET.effects * CRITICAL_ROOM) {
         this.dropped.effects++;
         if (priority === 'critical') this.dropped.criticalOverBudget++;
-        return 0;
+        if (warningId) this.warningStats.degraded++;
+        return warningId;
       }
     }
     const inst: Instance = {
@@ -363,6 +379,7 @@ export class VfxSystem {
       main: at.color,
       scale: at.scale,
       live: 0,
+      answered: false,
       born: this.host.time,
       moment: !!at.moment,
       kind: at.kind,
@@ -372,12 +389,94 @@ export class VfxSystem {
     this.recent.push({ name: at.name, x: Math.round(at.x), y: Math.round(at.y), owner: at.owner, at: Math.round(this.host.time * 100) / 100 });
     if (this.recent.length > 8) this.recent.shift();
     for (const part of effect.parts.slice(0, VFX_LIMITS.parts)) {
+      if (part === warningPart) continue;
       const delay = Math.min(VFX_LIMITS.delay, Math.max(0, part.delay ?? 0));
       if (delay > 0 || (part.kind === 'sparks' && (part.seconds ?? 0) > 0)) this.queue(inst, part, this.host.time + delay);
       else this.start(inst, part);
     }
     if (inst.live === 0) this.finish(inst);
-    return inst.id;
+    if ((inst.answered || warningId) && this.eventDepth > 0 && !at.moment && at.entity && at.kind) {
+      const recorded = this.eventExplicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind);
+      if (!recorded && this.eventExplicit.length < VFX_BUDGET.pending) this.eventExplicit.push({ entity: at.entity, kind: at.kind });
+      else if (!recorded) this.arbitrationOverflow++;
+    }
+    return inst.answered ? inst.id : warningId;
+  }
+
+  /** A synchronous rule/action execution is one feedback event. Nested actions share it. */
+  beginEvent(): void {
+    this.eventDepth++;
+  }
+
+  endEvent(): void {
+    if (this.eventDepth === 0 || --this.eventDepth > 0) return;
+    const moments = this.eventMoments;
+    const explicit = this.eventExplicit;
+    this.eventMoments = [];
+    this.eventExplicit = [];
+    for (const { effect, at } of moments) {
+      if (at.entity && at.kind && explicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind)) this.yielded++;
+      else this.play(effect, at);
+    }
+  }
+
+  private essentialPart(effect: VfxEffect, at: VfxPlay): EssentialWarning['part'] | undefined {
+    if (at.kind !== 'warning') return undefined;
+    const geometry = effect.parts.find((p): p is EssentialWarning['part'] => p.kind === 'ring' || p.kind === 'beam');
+    if (geometry) return geometry;
+    // A warning composed only of particles/ghosts still identifies its threatening source.
+    // This outline communicates source identity, without claiming an authored attack area.
+    const duration = Math.max(0.1, vfxSeconds(effect));
+    return { kind: 'ring', seconds: Math.min(VFX_LIMITS.seconds, duration), radius: Math.max(8, Math.max(at.entity?.width ?? 16, at.entity?.height ?? 16) / 2), width: 3, color: 'main', alpha: 1 };
+  }
+
+  /** One essential primitive per warning, independent of decorative instances, parts and particles. */
+  private reserveWarning(part: EssentialWarning['part'], at: VfxPlay): number {
+    if (this.warnings.length >= VFX_BUDGET.warnings || (part.kind === 'beam' && !at.to)) {
+      this.warningStats.unrepresented++;
+      return 0;
+    }
+    const curves = new Float32Array(16);
+    resolveCurve(part.kind === 'ring' ? part.radius : 0, 20, this.random, curves, 0, at.scale);
+    resolveCurve(part.width, 3, this.random, curves, 4, at.scale);
+    resolveCurve(part.alpha, 1, this.random, curves, 8);
+    resolveColor(part.color, at.color, curves, 12);
+    const warning = { id: this.nextId++, at: { ...at }, part, g: this.warningPool.pop() ?? new Graphics(), born: this.host.time, curves };
+    this.warnings.push(warning);
+    this.warningStats.admitted++;
+    this.drawWarning(warning);
+    return warning.id;
+  }
+
+  private drawWarning(w: EssentialWarning): void {
+    const age = this.host.time - w.born - (w.part.delay ?? 0);
+    w.g.clear();
+    if (age < 0) return;
+    const t = Math.min(1, age / w.part.seconds);
+    const e = w.at.entity;
+    const x = w.at.follow && e?.alive ? e.x + e.width / 2 : w.at.x;
+    const y = w.at.follow && e?.alive ? e.y + e.height / 2 : w.at.y;
+    const color = colorAt(w.curves, 12, t);
+    const width = Math.max(2, curveAt(w.curves, 4, t));
+    const alpha = Math.max(0.35, Math.min(1, curveAt(w.curves, 8, t)));
+    const path = () => {
+      if (w.part.kind === 'ring') w.g.circle(x, y, Math.max(1, curveAt(w.curves, 0, t)));
+      else if (w.at.to) w.g.moveTo(x, y).lineTo(w.at.to.x, w.at.to.y);
+    };
+    path();
+    w.g.stroke({ width: width + 3, color: 0x111111, alpha });
+    path();
+    w.g.stroke({ width, color, alpha });
+    (w.at.fixed ? this.hudFront : this.front).addChild(w.g);
+    this.attach(w.at.fixed);
+  }
+
+  private releaseWarning(w: EssentialWarning): void {
+    this.warnings.splice(this.warnings.indexOf(w), 1);
+    w.g.removeFromParent();
+    w.g.clear();
+    this.warningPool.push(w.g);
+    w.at.entity = null;
   }
 
   private queue(inst: Instance, part: VfxPart, at: number): void {
@@ -399,6 +498,7 @@ export class VfxSystem {
       emit = { done: 0, total: this.countOf(part), ran: 0, rate };
     }
     this.pending.push({ inst, part, at, emit });
+    inst.answered = true;
     inst.live++;
   }
 
@@ -457,16 +557,28 @@ export class VfxSystem {
         if (e && e.visible) this.ghostOf(e, part.seconds, part.color, part.alpha ?? 0.6, inst);
         break;
       case 'shake':
-        if (!reduced) this.host.shakeView(Math.min(VFX_LIMITS.shake, part.strength * Math.min(2, inst.scale)), part.axis ?? 'both');
+        if (!reduced) {
+          inst.answered = true;
+          this.host.shakeView(Math.min(VFX_LIMITS.shake, part.strength * Math.min(2, inst.scale)), part.axis ?? 'both');
+        }
         break;
       case 'hitstop':
-        if (!reduced) this.host.hitstopFor(Math.min(VFX_LIMITS.hitstop, part.seconds));
+        if (!reduced) {
+          inst.answered = true;
+          this.host.hitstopFor(Math.min(VFX_LIMITS.hitstop, part.seconds));
+        }
         break;
       case 'punch':
-        if (!reduced) this.host.punchView(Math.min(VFX_LIMITS.punch, part.amount));
+        if (!reduced) {
+          inst.answered = true;
+          this.host.punchView(Math.min(VFX_LIMITS.punch, part.amount));
+        }
         break;
       case 'flash':
-        if (e) this.host.flashObject(e, part.color === 'main' ? hex(inst.main) : part.color, Math.min(VFX_LIMITS.seconds, part.seconds));
+        if (e) {
+          inst.answered = true;
+          this.host.flashObject(e, part.color === 'main' ? hex(inst.main) : part.color, Math.min(VFX_LIMITS.seconds, part.seconds));
+        }
         break;
       case 'screen': {
         // Never more than about three flashes a second, never past half opacity; a soft tint under reduced motion.
@@ -475,6 +587,7 @@ export class VfxSystem {
           this.dropped.screen++;
           break;
         }
+        inst.answered = true;
         this.screen = { left: part.seconds, span: part.seconds, alpha: Math.min(reduced ? 0.06 : VFX_LIMITS.screenAlpha, part.alpha), lastAt: now };
         const { width, height } = this.host.screenSize();
         this.screenTint.clear().rect(-40, -40, width + 80, height + 80).fill(part.color === 'main' ? inst.main : part.color);
@@ -483,10 +596,14 @@ export class VfxSystem {
         break;
       }
       case 'sound':
+        inst.answered = true;
         this.host.soundFx(part.sound, part.volume);
         break;
       case 'text':
-        if (e) this.host.floatText(e, part.text, part.color === 'main' ? hex(inst.main) : part.color, part.size);
+        if (e) {
+          inst.answered = true;
+          this.host.floatText(e, part.text, part.color === 'main' ? hex(inst.main) : part.color, part.size);
+        }
         break;
     }
   }
@@ -549,7 +666,10 @@ export class VfxSystem {
     p.dead = false;
     p.inst = inst;
     p.rank = rank;
-    if (inst) inst.live++;
+    if (inst) {
+      inst.live++;
+      inst.answered = true;
+    }
     this.pieces.push(p);
     (inst?.fixed ? this.hudFront : this.front).addChild(p.sprite);
     this.attach(!!inst?.fixed);
@@ -581,6 +701,7 @@ export class VfxSystem {
     sh.rank = rank;
     const g = sh.g;
     inst.live++;
+    inst.answered = true;
     this.shapes.push(sh);
     (inst.fixed ? this.hudFront : this.front).addChild(g);
     this.attach(inst.fixed);
@@ -803,7 +924,10 @@ export class VfxSystem {
     const layer = view.parent!;
     layer.addChildAt(v, layer.getChildIndex(view));
     this.ghosts.push(ghost);
-    if (inst) inst.live++;
+    if (inst) {
+      inst.live++;
+      inst.answered = true;
+    }
     return true;
   }
 
@@ -1061,6 +1185,10 @@ export class VfxSystem {
       }
       this.drawTrail(tr);
     }
+    for (const w of [...this.warnings]) {
+      if (now - w.born >= (w.part.delay ?? 0) + w.part.seconds || (w.at.entity && !w.at.entity.alive)) this.releaseWarning(w);
+      else this.drawWarning(w);
+    }
     // The screen tint.
     if (this.screen.left > 0) {
       this.screen.left -= dt;
@@ -1092,6 +1220,7 @@ export class VfxSystem {
 
   /** Lets go at once of every effect an owner started (a sequence stopped or restarted: "sequence:<id>"). */
   releaseOwner(owner: string): number {
+    for (const w of [...this.warnings]) if (w.at.owner === owner) this.releaseWarning(w);
     const mine = this.instances.filter((i) => i.owner === owner);
     for (const inst of mine) this.releaseInstance(inst);
     return mine.length;
@@ -1103,6 +1232,7 @@ export class VfxSystem {
    * effects following it stop following.
    */
   forget(e: VfxEntity): void {
+    for (const w of [...this.warnings]) if (w.at.entity === e) this.releaseWarning(w);
     for (const g of [...this.ghosts]) {
       if (g.owner !== e) continue;
       if (g.sharesOwner) this.releaseGhost(g);
@@ -1121,6 +1251,9 @@ export class VfxSystem {
 
   /** The scene is ending: everything is let go and detached (the scene's layers are about to be destroyed). */
   clear(): void {
+    this.eventMoments = [];
+    this.eventExplicit = [];
+    for (const w of [...this.warnings]) this.releaseWarning(w);
     for (const p of this.pieces) if (!p.dead) this.killPiece(p);
     for (const p of this.pieces) if (this.piecePool.length < POOL.particles) this.piecePool.push(p);
     else p.sprite.destroy();
@@ -1146,6 +1279,7 @@ export class VfxSystem {
   /** The game is ending: pools, layers and the textures made here are destroyed. */
   destroy(): void {
     this.clear();
+    for (const g of this.warningPool.splice(0)) g.destroy();
     for (const p of this.piecePool.splice(0)) p.sprite.destroy();
     for (const s of this.shapePool.splice(0)) s.g.destroy();
     for (const g of this.trailPool.splice(0)) g.destroy();
@@ -1174,6 +1308,7 @@ export class VfxSystem {
     let samples = 0;
     for (const tr of this.trails.values()) samples += tr.count;
     return {
+      warnings: { active: this.warnings.length, capacity: VFX_BUDGET.warnings, ...this.warningStats },
       effects: this.instances.length,
       byName,
       owners,
@@ -1189,6 +1324,7 @@ export class VfxSystem {
       started: this.started,
       released: this.released,
       yielded: this.yielded,
+      arbitrationOverflow: this.arbitrationOverflow,
       recent: this.recent.map((r) => ({ ...r })),
       trailList: [...this.trails.values()].slice(0, 8).map((t) => ({ owner: t.owner.def.id, samples: t.count, segments: t.segments, longest: t.longest, orphan: t.orphan })),
     };

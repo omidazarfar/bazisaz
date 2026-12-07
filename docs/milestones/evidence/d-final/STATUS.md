@@ -42,3 +42,15 @@ D-Final is incomplete. Keep the original brief as the acceptance checklist.
 Human evaluation remains the main record on main. Slash and warnings received 3/5. Nine other criteria received 4/5. The reported device was Galaxy S23 Ultra. Preferred C Designed. Verbatim feedback is preserved in PROJECT-STATE.md. No new human ratings exist.
 
 Engine and playtests merges require owner authorization. E, F and Audio A3 remain deferred.
+
+## Resume group 1 — critical warnings and synchronous event arbitration
+
+Implemented a 32-slot essential-warning reserve independent of decorative instances, particle/shape caps and delayed-part queues. Warning-derived effects reserve their first ring or beam, including its delay/lifetime/curves. A warning without ring/beam gets a source outline. Overflow is finite and reported through warnings.active/capacity/admitted/degraded/unrepresented. Owner cancellation, expiry, scene cleanup and light mode are covered. This reserve does not infer a game's actual attack area. Future encounter authoring must supply the correct geometry and timing.
+
+Automatic D VFX defer until the end of one synchronous action execution. An admitted explicit effect of the same kind and target suppresses the deferred automatic effect before immediate actions or delayed parts execute. Rejected explicit admission leaves automatic feedback available. Separate action executions at the same timestamp are independent. Named preset-derived effects keep kind identity. Custom-parts effects without a base preset layer. Nested action calls share the execution. Queued moments and explicit arbitration entries are each bounded at 96. Arbitration overflow is counted and matching can be incomplete after exhaustion. Legacy feedback-profile side effects retain their existing contract, pending the combined audit.
+
+Completed verification for this source group: build, 12 focused Node probes and all 53 browser VFX scenarios (the original 52 plus an actual damage-entry regression). Commands: npm run build; node scripts/vfx-final.smoke.mjs; node scripts/vfx.smoke.mjs. Evidence: group1-focused.txt and group1-vfx.txt. Exact implementation commit is the commit adding this section (git log -- docs/milestones/evidence/d-final/group1-vfx.txt).
+
+Previous concurrent local regression and memory processes were stopped on resume after no complete result. The 1200-second soak is unverified. See verification-interruption.txt. Checkpoint CI 47905339375 has successful build, original VFX and focused VFX jobs; the overall run still had jobs in progress when checked. No full CI success is claimed.
+
+Remaining groups are resource/lifecycle audit, visual improvements, exports, isolated memory/performance/full regression and final CI. Original remaining-work list remains applicable except where superseded by this implemented group.
