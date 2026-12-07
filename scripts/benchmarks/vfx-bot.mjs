@@ -1,6 +1,7 @@
 // Plays an arena game with a simple bot in the official playtest lab and records its visual effects (milestone 2,
 // D): how many effects started and by which name, the most pieces, shapes, afterimages and ribbons alive at once,
-// what the budget dropped, effects left over, and the game's step time. The bot taps the enemy nearest the hero.
+// what the budget dropped, effects left over, and the game's step time. The bot taps the enemy nearest the hero, every 20 frames (or less often in a long run, to fit the lab's 128
+// observations).
 // It is not a person: these numbers describe the effects' load and lifecycle, not how they look or feel.
 //
 //   npm run build
@@ -14,7 +15,8 @@ const file = args[0];
 if (!file) throw new Error('usage: node scripts/benchmarks/vfx-bot.mjs <project.json> [--seconds 60] [--seed 1]');
 const seconds = Number(opt('seconds', 60));
 const startWave = Number(opt('start-wave', 0));
-const every = 20;
+// One observation per tap; the lab allows 128 a session, so a long run taps less often (60 s: every 30 frames).
+const every = Math.max(20, Math.ceil((seconds * 60) / 120));
 let seed = Number(opt('seed', 1));
 const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
