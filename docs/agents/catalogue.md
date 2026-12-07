@@ -3197,6 +3197,7 @@ In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
 | `slot` | `string` |  | Is a line of text; {name} shows a value. When absent: `"attack"`. | نوع نوبت |
 | `prepare` | `number` |  | Editor range 0 to 3, step 0.05. When absent: `0`. | آماده شدن (پیش از هشدار) |
 | `telegraph` | `number` | yes | Editor range 0 to 3, step 0.05. | هشدار پیش از حمله |
+| `indicator` | `'auto' \| 'direction' \| 'none'` |  | One of: `auto`, `direction`, `none`. When absent: `"auto"`. | نشانهٔ جهت هشدار |
 | `active` | `number` | yes | Editor range 0.05 to 3, step 0.05. | خود حمله |
 | `recover` | `number` |  | Editor range 0 to 3, step 0.05. When absent: `0`. | بازگشت (بعد از حمله، بی‌دفاع) |
 | `cooldown` | `number` | yes | Editor range 0 to 10, step 0.1. | استراحت بعد از حمله |

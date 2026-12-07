@@ -1085,6 +1085,8 @@ Tested: `run_game` for 2.5 s: blinks is at least 2.
 - `vfx` "slash" with `at` the attacker and `toward` the target: the arc is centred on the line from one to the other.
 - Keep its radius near the attack's real reach (`scale`): it is only a picture, never the hit area; a bigger arc promises hits that do not land.
 - With no `toward`, it faces the way the attacker moves, else the way it faces.
+- For a contact strike on the victim, use at:"second", from:"first", place:"contact". For a weapon swing, anchor on the attacker and aim toward the target. Check overlapping centres and every attack direction.
+- The curated presets use taper and sweepSeconds for a pointed leading edge and a short sweep. Custom parts without those fields retain the original profile.
 
 **Make it your own:**
 
@@ -1176,15 +1178,16 @@ Tested: `run_game` for 2 s, tapping every 0.5 s at (360, 345): the group enemy h
 
 ## Boss warning, then the slam
 
-`vfx-boss-warning` — A big attack: red rings close in where it will land, then the slam (a shockwave, debris, a shake). The warning is critical: never dropped by the effect budget.
+`vfx-boss-warning` — A known area attack with a warning that lasts until the slam. Essential geometry has 32 reserved slots and reports exhaustion.
 
 *Learned from:* The BLINKSTRIKE engine evaluation (blinkstrike/docs/08-ENGINE-EVALUATION.md: "no line/segment visual or afterimage effect", "a streak or afterimage along the blink"); milestone 2, D.
 
 **What the player should feel:** The player sees the danger before it lands and has time to move.
 
-- A sequence: `vfx` "warning" (0.6 s of closing rings, critical priority), wait as long as the warning, then the hit and `vfx` "bigImpact".
-- Effects started by a sequence step belong to it: stop or restart the sequence (the boss dies) and they go at once.
-- The warning is only a picture: the timing of the danger is the sequence's (or the attack behavior's telegraph).
+- Define warning:true parts with the actual danger radius and exact preparation duration. The example uses a 100 px ring for 0.6 s.
+- A sequence plays the owned warning, waits 0.6 s, then commits the impact. Its final bigImpact uses outlive:true so the feedback finishes after the sequence completes.
+- For an attack behavior, indicator:"direction" follows the actual locked aim and telegraph lifetime. A source outline communicates the attacker when an area has not been authored.
+- Stop or restart the owning sequence when the threat is cancelled. Warning capacity and presentation priority are independent.
 
 **Common mistakes:**
 
@@ -1196,7 +1199,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"slams","initial":0}
 add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":260,"y":300,"width":200,"height":200,"visual":{"kind":"rect","color":"#8e24aa","radius":14},"tags":["boss"],"behaviors":[]}}
-change_scene {"scene":"level-1","changes":{"sequences":[{"id":"slam","autoStart":true,"steps":[{"do":[{"type":"vfx","effect":"warning","at":{"by":"id","id":"boss"},"scale":1.5}]},{"wait":0.6},{"do":[{"type":"vfx","effect":"bigImpact","at":{"by":"id","id":"boss"}},{"type":"setVariable","name":"slams","op":"add","amount":1}]}]}]}}
+set_effect {"effect":{"id":"slamWarning","warning":true,"color":"#ff3b30","parts":[{"kind":"ring","seconds":0.6,"radius":100,"width":{"from":3,"to":6},"color":"main","alpha":1}]}}
+change_scene {"scene":"level-1","changes":{"sequences":[{"id":"slam","autoStart":true,"steps":[{"do":[{"type":"vfx","effect":"slamWarning","at":{"by":"id","id":"boss"}}]},{"wait":0.6},{"do":[{"type":"vfx","effect":"bigImpact","at":{"by":"id","id":"boss"},"outlive":true},{"type":"setVariable","name":"slams","op":"add","amount":1}]}]}]}}
 ```
 
 Tested: `run_game` for 2 s: slams is 1.
@@ -1230,7 +1234,8 @@ Tested: `run_game` for 2.5 s: stomps is at least 2.
 - set_effect for each moment the game repeats ("pickup", "playerHurt"): a preset, a colour, extra parts.
 - change_settings meta "vfx": a style. Every `vfx` action without its own `style` uses it, and the engine's moments (hit, damage, defeat, dash, collect, attack, land, victory) also play the library's effect in it.
 - Change the look of the whole game later by changing the style or a profile, not every rule.
-- No doubles: a rule's own vfx of the same kind (a preset, or an effect made from it like `pickup` from reward) on the same object within 0.1 s replaces the moment's effect (in either order), so a coin's `pickup` is the one seen, not pickup plus the style's reward. Other kinds layer.
+- Within one synchronous action execution, an admitted explicit VFX of the same preset kind and target replaces deferred automatic VFX before immediate or delayed parts execute. Separate executions at the same timestamp are independent. Different kinds and targets layer.
+- Plan an action game by listing anticipation, strike, movement, contact, defeat, damage, ability and major moments. Check actual event coverage first. Use small feedback for repeated moments and reserve heavier composition for milestones. Add explicit recipes for custom movement or combat that the engine cannot infer.
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 

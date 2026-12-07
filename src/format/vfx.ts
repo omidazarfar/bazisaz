@@ -74,6 +74,10 @@ export interface VfxSlashPart extends PartBase {
   alpha?: VfxCurve;
   blend?: VfxBlend;
   sweep?: boolean;
+  /** Seconds for the sweep to finish. Absent: 40% of the part lifetime. */
+  sweepSeconds?: number;
+  /** Fraction of the leading end tapered to a point, 0 to 0.5. Absent: the original rounded profile. */
+  taper?: number;
   /** Degrees added to the direction (a second slash crossing the first). */
   turn?: number;
   /** Sweeps the other way round (a backhand). */
@@ -209,8 +213,7 @@ export type VfxPart =
 export const VFX_PART_KINDS = ['ring', 'slash', 'sparks', 'glow', 'beam', 'ghost', 'shake', 'hitstop', 'flash', 'screen', 'punch', 'sound', 'text'] as const;
 
 /**
- * Who wins when the effect budget is full: a "critical" effect (a boss warning, an attack telegraph) is never
- * dropped; "normal" ones take room from cosmetic ones; "cosmetic" ones (dust, sparkle) are the first to go.
+ * Who wins presentation capacity when the effect budget is full: critical effects have finite overflow; "normal" ones take room from cosmetic ones; "cosmetic" ones (dust, sparkle) are the first to go.
  */
 export const VFX_PRIORITIES = ['critical', 'normal', 'cosmetic'] as const;
 export type VfxPriority = (typeof VFX_PRIORITIES)[number];
@@ -218,6 +221,8 @@ export type VfxPriority = (typeof VFX_PRIORITIES)[number];
 /** A complete effect: its parts, its own colour ("main"), its priority. */
 export interface VfxEffect {
   parts: VfxPart[];
+  /** Reserve one essential warning primitive independently of presentation priority. */
+  warning?: boolean;
   color?: string;
   priority?: VfxPriority;
 }
@@ -235,6 +240,8 @@ export interface EffectProfile {
   color?: string;
   scale?: number;
   priority?: VfxPriority;
+  /** True reserves essential warning geometry for custom parts. False opts out of inherited reservation. */
+  warning?: boolean;
   /** What it is for, for people reading the game. */
   about?: string;
 }
@@ -544,8 +551,9 @@ export const VFX_PRESETS = {
       { kind: 'sparks', count: 10, life: [0.25, 0.4], speed: [180, 320], spread: 180, size: { from: 4, to: 0 }, color: { from: W, to: 'main' }, shape: 'spark', blend: 'add' },
     ],
   },
-  /** A boss or big danger about to strike: a pulsing red ring closing in, then a wide flash. Critical: never dropped. */
+  /** A boss or big danger about to strike: a pulsing red ring closing in, then a wide flash. Critical priority with finite budgets. */
   warning: {
+    warning: true,
     color: '#ff3b30',
     priority: 'critical',
     parts: [
@@ -579,7 +587,7 @@ export const VFX_PRESETS = {
     color: '#bdf3ff',
     priority: 'normal',
     parts: [
-      { kind: 'slash', seconds: 0.2, radius: 46, arc: 150, width: { from: 14, to: 4, ease: 'out' }, color: { from: W, to: 'main' }, edge: W, alpha: { from: 1, mid: 0.9, to: 0 }, blend: 'add' },
+      { kind: 'slash', seconds: 0.22, radius: 46, arc: 125, sweepSeconds: 0.04, taper: 0.18, width: { from: 14, mid: 17, to: 0, ease: 'out' }, color: { from: W, to: 'main' }, edge: W, alpha: { from: 1, mid: 0.9, to: 0 }, blend: 'add' },
       { kind: 'sparks', count: 4, life: [0.12, 0.2], speed: [200, 320], spread: 30, size: { from: 3, to: 0 }, color: W, shape: 'spark', blend: 'add', offset: 40, delay: 0.06 },
     ],
   },
@@ -588,8 +596,8 @@ export const VFX_PRESETS = {
     color: '#ffcf6b',
     priority: 'normal',
     parts: [
-      { kind: 'slash', seconds: 0.28, radius: 64, arc: 200, width: { from: 22, to: 6, ease: 'out' }, color: { from: W, mid: 'light', to: 'main' }, edge: W, alpha: { from: 1, mid: 0.9, to: 0 }, blend: 'add' },
-      { kind: 'slash', seconds: 0.22, radius: 52, arc: 120, width: { from: 10, to: 2 }, color: 'main', alpha: { from: 0.8, to: 0 }, blend: 'add', turn: 25, flip: true, delay: 0.07 },
+      { kind: 'slash', seconds: 0.3, radius: 64, arc: 170, sweepSeconds: 0.055, taper: 0.14, width: { from: 22, mid: 26, to: 0, ease: 'out' }, color: { from: W, mid: 'light', to: 'main' }, edge: W, alpha: { from: 1, mid: 0.9, to: 0 }, blend: 'add' },
+      { kind: 'slash', seconds: 0.22, radius: 52, arc: 120, sweepSeconds: 0.04, taper: 0.2, width: { from: 10, to: 0 }, color: 'main', alpha: { from: 0.8, to: 0 }, blend: 'add', turn: 25, flip: true, delay: 0.07 },
       { kind: 'sparks', count: 8, life: [0.15, 0.3], speed: [220, 420], spread: 45, size: { from: 4, to: 0 }, color: { from: W, to: 'main' }, shape: 'spark', blend: 'add', offset: 50, delay: 0.08 },
       { kind: 'shake', strength: 4, delay: 0.08 },
     ],
@@ -619,7 +627,7 @@ export const VFX_PRESET_INFO: Record<VfxPresetName, VfxPresetInfo> = {
   hitHeavy: { use: 'a heavy blow, a charged attack, the last hit of a combo', look: 'a bigger flash and ring, more sparks that fall a little, 0.06 s hit-stop and a light shake', seconds: 0.4, cost: 'medium', intensity: 'medium', limits: 'Its hit-stop and shake are left out under reduced motion. Not for every hit: the stop gets tiring.' },
   hitCritical: { use: 'a critical hit, rare', look: 'two rings, sparks all round, stars, a soft white tint of the screen, "CRIT!"', seconds: 0.55, cost: 'high', intensity: 'strong', limits: 'Rare by design: its screen tint is limited to about three a second and much softer under reduced motion.' },
   defeat: { use: 'an enemy destroyed', look: 'a glow, squares of its colour thrown out and falling, a ring, soft smoke', seconds: 0.75, cost: 'medium', intensity: 'medium', limits: 'Give the enemy\'s colour with `color`. Play it before the object is destroyed, or at its place.' },
-  damage: { use: 'the player hurt', look: 'the player flashes red, a red tint of the screen, a shake, red shards', seconds: 0.4, cost: 'medium', intensity: 'strong', limits: 'Critical priority: never dropped. Tint and shake are softened or left out under reduced motion.' },
+  damage: { use: 'the player hurt', look: 'the player flashes red, a red tint of the screen, a shake, red shards', seconds: 0.4, cost: 'medium', intensity: 'strong', limits: 'Critical priority within finite presentation budgets. Tint and shake are softened or left out under reduced motion.' },
   block: { use: 'a blow blocked or parried', look: 'a flat white arc across the direction, sparks thrown back, a tiny shake, no hit-stop', seconds: 0.25, cost: 'low', intensity: 'subtle', limits: 'Reads as "no damage" only if damage uses something else (hit or damage): keep them different.' },
   dash: { use: 'a dash beginning', look: 'a puff of soft dots behind and a small ring', seconds: 0.35, cost: 'low', intensity: 'subtle', limits: 'Cosmetic: the first to go when the budget is full. For the path use the `streak` or `afterimage` behavior.' },
   blink: { use: 'a teleport or blink, from where it was (at) to where it is (toward)', look: 'a narrowing beam of light along the path, a glow and sparks at the start', seconds: 0.3, cost: 'low', intensity: 'medium', limits: 'Needs `toward`; without it only the glow and sparks show.', needs: 'toward' },
@@ -628,11 +636,11 @@ export const VFX_PRESET_INFO: Record<VfxPresetName, VfxPresetInfo> = {
   powerUp: { use: 'a power-up taken', look: 'a column of light, a wide ring, rising stars', seconds: 0.8, cost: 'medium', intensity: 'medium', limits: '' },
   reward: { use: 'a coin, gem or point collected', look: 'a few stars and a small ring', seconds: 0.45, cost: 'low', intensity: 'subtle', limits: 'Cosmetic. Cheap enough for every pickup.' },
   combo: { use: 'a combo step', look: 'a ring and sparks; give a growing `scale` (1, 1.2, 1.4…) as the combo grows', seconds: 0.4, cost: 'low', intensity: 'subtle', limits: 'Cosmetic.' },
-  warning: { use: 'a boss or big attack about to land (with the attack behavior\'s telegraph, or alone)', look: 'two red rings closing in over 0.6 s, then a soft disc where it lands', seconds: 0.85, cost: 'low', intensity: 'medium', limits: 'Critical: never dropped by the budget. It is only a picture: the attack\'s timing is the rules\' (or attack behavior\'s).' },
+  warning: { use: 'a boss or big attack about to land (with the attack behavior\'s telegraph, or alone)', look: 'two red rings closing in over 0.6 s, then a soft disc where it lands', seconds: 0.85, cost: 'low', intensity: 'medium', limits: 'Critical priority with finite budgets; warning indicators have a separate 32-slot reserve and expose exhaustion. It is only a picture: the attack\'s timing is the rules\' (or attack behavior\'s).' },
   bigImpact: { use: 'a slam, a landing boss, a bomb', look: 'a huge flash and ring, debris and dust, a strong shake, a zoom punch, a hit-stop', seconds: 1.0, cost: 'high', intensity: 'strong', limits: 'Rare by design. Shake, punch and hit-stop are left out under reduced motion.' },
   dust: { use: 'a landing, a skid, footsteps', look: 'soft brown puffs growing and fading', seconds: 0.5, cost: 'low', intensity: 'subtle', limits: 'Cosmetic.' },
   slash: { use: 'a sword or claw swing, in the attack direction', look: 'a swept arc of light with a bright edge, a few sparks off its tip', seconds: 0.26, cost: 'low', intensity: 'medium', limits: 'Visual only: it is not the attack\'s hit area. Keep its radius near the real reach so it never promises more.' },
-  slashHeavy: { use: 'a heavy or finishing swing', look: 'a wider, thicker arc, a second crossing arc, sparks, a light shake', seconds: 0.35, cost: 'medium', intensity: 'strong', limits: 'As slash: not a hit area.' },
+  slashHeavy: { use: 'a heavy or finishing swing', look: 'a wider, thicker arc, a second crossing arc, sparks, a light shake', seconds: 0.38, cost: 'medium', intensity: 'strong', limits: 'As slash: not a hit area.' },
   shockwave: { use: 'a wave going out (a stomp, an explosion\'s edge, a ground pound)', look: 'two thin rings growing wide and fading', seconds: 0.45, cost: 'low', intensity: 'medium', limits: 'Unlike the `shockwave` action it does not bend the picture, so it works on a slow phone too.' },
   spark: { use: 'the smallest feedback: a wall bump, a tick', look: 'four tiny sparks', seconds: 0.18, cost: 'low', intensity: 'subtle', limits: 'Cosmetic.' },
 };
@@ -696,6 +704,7 @@ export function effectNamed(name: string, profiles: EffectProfile[] | undefined,
       parts: [...(base?.parts ?? []), ...(own.parts ?? [])],
       color: own.color ?? base?.color,
       priority: own.priority ?? base?.priority,
+      warning: own.warning ?? base?.warning,
       scale: own.scale ?? 1,
     };
   }
@@ -779,6 +788,8 @@ export function vfxPartsProblems(parts: unknown): string[] {
         check('color', colorProblem(p.color));
         if (p.edge !== undefined && p.edge !== '') check('edge', colorProblem(p.edge));
         if (p.turn !== undefined) check('turn', rangeProblem(p.turn, -360, 360));
+        if (p.taper !== undefined) check('taper', finite(p.taper) ? rangeProblem(p.taper, 0, 0.5) : 'must be a number from 0 to 0.5');
+        if (p.sweepSeconds !== undefined) check('sweepSeconds', finite(p.sweepSeconds) ? rangeProblem(p.sweepSeconds, 0.01, finite(p.seconds) ? p.seconds : VFX_LIMITS.seconds) : 'must be a number of seconds');
         alpha();
         break;
       case 'sparks': {
@@ -865,6 +876,7 @@ export function profileProblems(p: unknown): string[] {
     const s = rangeProblem(o.scale, 0.1, 5);
     if (s) out.push(`scale: ${s}`);
   }
+  if (o.warning !== undefined && typeof o.warning !== 'boolean') out.push('warning must be true or false');
   if (o.priority !== undefined && !(VFX_PRIORITIES as readonly unknown[]).includes(o.priority)) out.push(`priority "${String(o.priority)}" is not one of ${VFX_PRIORITIES.join(', ')}`);
   return out;
 }

@@ -20,6 +20,7 @@ export const shake = actionBlock({
   },
   sentence: (a) => (a.axis === 'side' ? 'صفحه را چپ و راست بلرزان' : a.axis === 'up' ? 'صفحه را بالا و پایین بلرزان' : 'صفحه را بلرزان'),
   run: (game, action) => {
+    if (game.reducedMotion()) return;
     game.shakeLeft = SHAKE_SECONDS;
     game.shakeStrength = action.strength;
     game.shakeAxis = action.axis ?? 'both';

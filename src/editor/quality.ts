@@ -8,7 +8,7 @@
  * when it is only a hint to look (a door drawn as a rectangle may still read as a door).
  */
 import { ruleActions, type Action, type GameObject, type GameProject, type Rule, type Scene } from '../format/types';
-import { effectNamed, vfxCost } from '../format/vfx';
+import { effectNamed, vfxCost, vfxSeconds } from '../format/vfx';
 
 export interface QualityNote {
   id: string;
@@ -138,12 +138,32 @@ function vfxNotes(project: GameProject): QualityNote[] {
         const v = x as Extract<Action, { type: 'vfx' }>;
         const effect = effectNamed(v.effect, project.effects, v.style ?? style);
         if (!effect) continue;
+        if (effect.warning && rule.when.type === 'attackPhase' && rule.when.phase === 'telegraph' && v.at === 'first') {
+          const ref = rule.when.target;
+          const owners = scene.objects.concat(scene.prefabs).filter((o) => ref.by === 'id' ? o.id === ref.id : ref.by === 'tag' && o.tags.includes(ref.tag));
+          const essential = effect.parts.find((part) => part.kind === 'ring' || part.kind === 'beam');
+          const ends = essential && 'seconds' in essential ? (essential.delay ?? 0) + essential.seconds : vfxSeconds(effect);
+          for (const owner of owners) {
+            const attack = owner.behaviors.find((b) => b.type === 'attack');
+            if (attack?.type === 'attack' && Math.abs(ends - attack.telegraph) > 0.05) notes.push({ id: 'vfx-warning-timing', sceneId: scene.id, object: owner.id, confidence: 'medium', en: `Warning "${v.effect}" ends at ${ends} s while "${owner.id}" telegraphs for ${attack.telegraph} s.`, fix: 'Use attack indicator "direction" for phase synchronization, or author warning:true parts with the matching duration.' });
+          }
+        }
+        if (effect.warning === false && (v.effect === 'warning' || project.effects?.find((profile) => profile.id === v.effect)?.preset === 'warning')) notes.push({ id: 'vfx-warning-reservation-disabled', sceneId: scene.id, confidence: 'low', en: `Warning "${v.effect}" explicitly disables essential reservation.`, fix: 'Use warning:true for gameplay-critical communication.' });
         const cost = vfxCost(effect);
         if (cost > 120) notes.push({ id: 'vfx-expensive', sceneId: scene.id, confidence: 'medium', en: `Effect "${v.effect}" costs about ${cost} pieces each time: several at once fill the effect budget on a phone, and cosmetic effects are then dropped.`, fix: 'Fewer sparks (a smaller "count"), the "minimal" style, or keep it for rare moments.' });
         const shakes = effect.parts.some((p) => p.kind === 'shake' || p.kind === 'hitstop' || p.kind === 'screen');
         if (shakes && frequent) shakyFrequent++;
         if (v.follow && destroyed.has(JSON.stringify(v.at))) notes.push({ id: 'vfx-outlives-target', sceneId: scene.id, confidence: 'medium', en: `Effect "${v.effect}" follows an object the same rule destroys: it stops following at once and plays where the object was.`, fix: 'Leave out "follow" (the effect plays where the object was), or play it on something that stays.' });
         if (warned && effect.parts.some((p) => p.kind === 'screen' && p.alpha > 0.25)) notes.push({ id: 'vfx-hides-telegraph', sceneId: scene.id, confidence: 'low', en: `Effect "${v.effect}" tints the whole screen strongly while enemies warn before attacking: the tint can hide a warning.`, fix: 'A screen tint at most 0.25, or none (the "minimal" style drops it).' });
+      }
+    }
+    for (const sequence of scene.sequences ?? []) {
+      const last = sequence.steps.at(-1);
+      if (!last?.do || last.wait !== undefined || last.when || last.condition || last.together) continue;
+      for (const action of last.do) {
+        if (action.type !== 'vfx' || action.outlive) continue;
+        const effect = effectNamed(action.effect, project.effects, action.style ?? style);
+        if (effect && effect.parts.some((part) => ['ring', 'slash', 'sparks', 'glow', 'beam', 'ghost'].includes(part.kind))) notes.push({ id: 'vfx-sequence-final-step', sceneId: scene.id, confidence: 'medium', en: `Sequence "${sequence.id}" ends immediately after starting owned effect "${action.effect}".`, fix: 'Use outlive:true for feedback that should finish after completion, or wait for the owned visual before the sequence ends.' });
       }
     }
     if (shakyFrequent) notes.push({ id: 'vfx-constant-shake', sceneId: scene.id, confidence: 'medium', en: `${shakyFrequent} effect(s) with shake, hit-stop or a screen tint play on a frequent trigger (every under a second, while holding, while near): constant shaking tires players and hides the big moments.`, fix: 'Keep shake for rare, heavy moments; use "hit" or "spark" for frequent ones.' });

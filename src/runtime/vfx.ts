@@ -119,6 +119,8 @@ interface EssentialWarning {
   g: Graphics;
   born: number;
   curves: Float32Array;
+  fed?: number;
+  progress?: number;
 }
 
 interface Instance {
@@ -225,7 +227,7 @@ interface Trail {
 }
 
 export interface VfxReading {
-  warnings: { active: number; capacity: number; admitted: number; degraded: number; unrepresented: number };
+  warnings: { active: number; visible: number; capacity: number; admitted: number; degraded: number; unrepresented: number; coalesced: number; indicators: { source: string | null; to: { x: number; y: number } | null; progress: number | null; visible: boolean }[] };
   effects: number;
   byName: Record<string, number>;
   owners: Record<string, number>;
@@ -243,6 +245,7 @@ export interface VfxReading {
   /** Engine-moment effects that gave way to the game's own effect on the same object. */
   yielded: number;
   arbitrationOverflow: number;
+  screenFlash: { admitted: number; rejected: number; nextAllowedAt: number | null };
   recent: { name: string; x: number; y: number; owner: string | null; at: number }[];
   /** The first 8 trails: whose, samples kept, pieces drawn, the longest piece (px), fading only. */
   trailList: { owner: string; samples: number; segments: number; longest: number; orphan: boolean }[];
@@ -262,7 +265,8 @@ export class VfxSystem {
 
   private readonly warnings: EssentialWarning[] = [];
   private readonly warningPool: Graphics[] = [];
-  private readonly warningStats = { admitted: 0, degraded: 0, unrepresented: 0 };
+  private readonly attackWarnings = new Map<VfxEntity, EssentialWarning>();
+  private readonly warningStats = { admitted: 0, degraded: 0, unrepresented: 0, coalesced: 0 };
   private instances: Instance[] = [];
   private pieces: Piece[] = [];
   private shapes: Shape[] = [];
@@ -277,6 +281,8 @@ export class VfxSystem {
   /** Afterimage clocks per object. */
   private readonly ghostClock = new WeakMap<VfxEntity, number>();
   private nextId = 1;
+  private screenReservedUntil = -Infinity;
+  private screenAdmissions = 0;
   private screen = { left: 0, span: 0, alpha: 0, lastAt: -Infinity };
   private readonly dropped = { particles: 0, shapes: 0, ghosts: 0, effects: 0, screen: 0, pending: 0, pendingReplaced: 0, criticalOverBudget: 0 };
   private started = 0;
@@ -293,6 +299,7 @@ export class VfxSystem {
   random: () => number = seededRandom(0x9e3779b9);
 
   constructor(private readonly host: VfxHost) {
+    this.screenTint.alpha = 0;
     this.front.label = 'vfx';
     this.hudFront.label = 'vfx-hud';
     this.hudFront.addChild(this.screenTint);
@@ -393,6 +400,7 @@ export class VfxSystem {
     this.started++;
     this.recent.push({ name: at.name, x: Math.round(at.x), y: Math.round(at.y), owner: at.owner, at: Math.round(this.host.time * 100) / 100 });
     if (this.recent.length > 8) this.recent.shift();
+    const droppedBefore = this.dropped.particles + this.dropped.shapes + this.dropped.ghosts + this.dropped.pending + this.dropped.screen;
     for (const part of effect.parts.slice(0, VFX_LIMITS.parts)) {
       if (part === warningPart) continue;
       const delay = Math.min(VFX_LIMITS.delay, Math.max(0, part.delay ?? 0));
@@ -400,12 +408,26 @@ export class VfxSystem {
       else this.start(inst, part);
     }
     if (inst.live === 0) this.finish(inst);
+    if (!inst.answered && !warningId) this.dropped.effects++;
+    const droppedAfter = this.dropped.particles + this.dropped.shapes + this.dropped.ghosts + this.dropped.pending + this.dropped.screen;
+    if (warningId && (droppedAfter > droppedBefore || !effect.parts.includes(warningPart!))) this.warningStats.degraded++;
     if ((inst.answered || warningId) && this.eventDepth > 0 && !at.moment && at.entity && at.kind) {
       const recorded = this.eventExplicit.some((entry) => entry.entity === at.entity && entry.kind === at.kind && entry.runId === at.runId);
       if (!recorded && this.eventExplicit.length < VFX_BUDGET.pending) this.eventExplicit.push({ entity: at.entity, kind: at.kind, runId: at.runId });
       else if (!recorded) this.arbitrationOverflow++;
     }
     return inst.answered ? inst.id : warningId;
+  }
+
+  /** Shared admission for D tints and legacy object flashes covering the viewport. */
+  admitScreenFlash(seconds: number): boolean {
+    if (this.host.time < this.screenReservedUntil) {
+      this.dropped.screen++;
+      return false;
+    }
+    this.screenReservedUntil = this.host.time + Math.max(SCREEN_GAP, seconds);
+    this.screenAdmissions++;
+    return true;
   }
 
   /** A synchronous rule/action execution is one feedback event. Nested actions share it. */
@@ -425,14 +447,41 @@ export class VfxSystem {
     }
   }
 
+  /** Refreshes one bounded indicator from an encounter's actual locked aim and remaining phase time. */
+  attackWarning(entity: VfxEntity, to: { x: number; y: number }, remaining: number, progress: number, color: string): void {
+    let warning = this.attackWarnings.get(entity);
+    if (!warning) {
+      const part: EssentialWarning['part'] = { kind: 'beam', seconds: Math.max(0.01, remaining), width: 3, color: 'main', alpha: 1 };
+      const id = this.reserveWarning(part, {
+        x: entity.x + entity.width / 2, y: entity.y + entity.height / 2, angle: 0, to: { ...to },
+        entity, follow: true, fixed: !!entity.def.fixed, color: parseInt(color.slice(1), 16), scale: 1,
+        owner: null, name: 'attack warning', kind: 'warning',
+      });
+      if (!id) return;
+      warning = this.warnings[this.warnings.length - 1];
+      this.attackWarnings.set(entity, warning);
+    } else this.warningStats.coalesced++;
+    warning.at.to!.x = to.x;
+    warning.at.to!.y = to.y;
+    warning.part.seconds = Math.max(0.01, remaining);
+    warning.born = this.host.time;
+    warning.fed = this.host.time;
+    warning.progress = Math.max(0, Math.min(1, progress));
+  }
+
+  cancelAttackWarning(entity: VfxEntity): void {
+    const warning = this.attackWarnings.get(entity);
+    if (warning) this.releaseWarning(warning);
+  }
+
   private essentialPart(effect: VfxEffect, at: VfxPlay): EssentialWarning['part'] | undefined {
-    if (at.kind !== 'warning') return undefined;
+    if (effect.warning === false || (effect.warning !== true && at.kind !== 'warning')) return undefined;
     const geometry = effect.parts.find((p): p is EssentialWarning['part'] => p.kind === 'ring' || p.kind === 'beam');
     if (geometry) return geometry;
     // A warning composed only of particles/ghosts still identifies its threatening source.
     // This outline communicates source identity, without claiming an authored attack area.
     const duration = Math.max(0.1, vfxSeconds(effect));
-    return { kind: 'ring', seconds: Math.min(VFX_LIMITS.seconds, duration), radius: Math.max(8, Math.max(at.entity?.width ?? 16, at.entity?.height ?? 16) / 2), width: 3, color: 'main', alpha: 1 };
+    return { kind: 'ring', seconds: Math.min(VFX_LIMITS.delay + VFX_LIMITS.seconds * 2, duration), radius: Math.max(8, Math.max(at.entity?.width ?? 16, at.entity?.height ?? 16) / 2), width: 3, color: 'main', alpha: 1 };
   }
 
   /** One essential primitive per warning, independent of decorative instances, parts and particles. */
@@ -466,18 +515,33 @@ export class VfxSystem {
     const alpha = Math.max(0.35, Math.min(1, curveAt(w.curves, 8, t)));
     const path = () => {
       if (w.part.kind === 'ring') w.g.circle(x, y, Math.max(1, curveAt(w.curves, 0, t)));
-      else if (w.at.to) w.g.moveTo(x, y).lineTo(w.at.to.x, w.at.to.y);
+      else if (w.at.to) {
+        w.g.moveTo(x, y).lineTo(w.at.to.x, w.at.to.y);
+        if (w.progress !== undefined) {
+          const angle = Math.atan2(w.at.to.y - y, w.at.to.x - x);
+          const head = Math.min(12, Math.hypot(w.at.to.x - x, w.at.to.y - y) / 3);
+          w.g.moveTo(w.at.to.x - Math.cos(angle - 0.5) * head, w.at.to.y - Math.sin(angle - 0.5) * head)
+            .lineTo(w.at.to.x, w.at.to.y)
+            .lineTo(w.at.to.x - Math.cos(angle + 0.5) * head, w.at.to.y - Math.sin(angle + 0.5) * head);
+        }
+      }
     };
     path();
     w.g.stroke({ width: width + 3, color: 0x111111, alpha });
     path();
     w.g.stroke({ width, color, alpha });
+    if (w.progress !== undefined) {
+      const radius = Math.max(10, Math.min(90, Math.max(e?.width ?? 16, e?.height ?? 16) / 2 + 6));
+      w.g.circle(x, y, radius).stroke({ width: 3, color: 0xffffff, alpha: 0.35 });
+      if (w.progress > 0) w.g.moveTo(x, y - radius).arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * w.progress).stroke({ width: 4, color, alpha: 1 });
+    }
     (w.at.fixed ? this.hudFront : this.front).addChild(w.g);
     this.attach(w.at.fixed);
   }
 
   private releaseWarning(w: EssentialWarning): void {
     this.warnings.splice(this.warnings.indexOf(w), 1);
+    if (w.at.entity && this.attackWarnings.get(w.at.entity) === w) this.attackWarnings.delete(w.at.entity);
     w.g.removeFromParent();
     w.g.clear();
     this.warningPool.push(w.g);
@@ -588,10 +652,7 @@ export class VfxSystem {
       case 'screen': {
         // Never more than about three flashes a second, never past half opacity; a soft tint under reduced motion.
         const now = this.host.time;
-        if (now - this.screen.lastAt < SCREEN_GAP) {
-          this.dropped.screen++;
-          break;
-        }
+        if (!this.admitScreenFlash(part.seconds)) break;
         inst.answered = true;
         this.screen = { left: part.seconds, span: part.seconds, alpha: Math.min(reduced ? 0.06 : VFX_LIMITS.screenAlpha, part.alpha), lastAt: now };
         const { width, height } = this.host.screenSize();
@@ -838,9 +899,20 @@ export class VfxSystem {
     const dir = inst.angle + ((part.turn ?? 0) * Math.PI) / 180;
     const sign = part.flip ? -1 : 1;
     const start = dir - (sign * arc) / 2;
-    const swept = part.sweep === false ? 1 : Math.min(1, t / 0.4);
+    let swept = Math.min(1, t / 0.4);
+    if (part.sweep === false || this.host.reducedMotion()) swept = 1;
+    else if (part.sweepSeconds !== undefined) {
+      const entrance = Math.min(1 / 120, part.sweepSeconds * 0.2);
+      swept = Math.min(1, (sh.age + entrance) / part.sweepSeconds);
+    }
     if (swept <= 0 || width <= 0 || alpha <= 0) return;
     const STEPS = 18;
+    const widthAt = (u: number, k: number) => {
+      const base = width * k * Math.pow(u, 0.8);
+      if (part.taper === undefined) return base * (u > 0.92 ? Math.sqrt((1 - u) / 0.08) * 0.6 + 0.4 : 1);
+      if (part.taper === 0) return base;
+      return base * Math.sin(Math.min(1, Math.max(0, (1 - u) / part.taper)) * Math.PI / 2);
+    };
     const crescent = (from: number, k: number) => {
       // Outer edge forward, inner edge back: one closed polygon.
       const pts: number[] = [];
@@ -849,7 +921,7 @@ export class VfxSystem {
         const u = from + ((1 - from) * i) / STEPS;
         const a = start + sign * arc * swept * u;
         // Thin at the tail, full at the head, rounded off at the very tip.
-        const w = width * k * Math.pow(u, 0.8) * (u > 0.92 ? Math.sqrt((1 - u) / 0.08) * 0.6 + 0.4 : 1);
+        const w = widthAt(u, k);
         const cx = Math.cos(a);
         const cy = Math.sin(a);
         pts.push(inst.x + cx * (radius + w / 2), inst.y + cy * (radius + w / 2));
@@ -862,12 +934,15 @@ export class VfxSystem {
     g.poly(crescent(0.45, 0.55)).fill({ color: mixPacked(color, 0xffffff, 0.6), alpha });
     if (part.edge) {
       const edge = parseInt(part.edge.slice(1), 16);
-      const r = radius + width / 2;
+      const outerRadius = (u: number) => radius + (part.taper === undefined ? width : widthAt(u, 1)) / 2;
       const from = 0.35;
+      const r = outerRadius(from);
       g.moveTo(inst.x + Math.cos(start + sign * arc * swept * from) * r, inst.y + Math.sin(start + sign * arc * swept * from) * r);
       for (let i = 1; i <= 10; i++) {
-        const a = start + sign * arc * swept * (from + ((1 - from) * i) / 10);
-        g.lineTo(inst.x + Math.cos(a) * r, inst.y + Math.sin(a) * r);
+        const u = from + ((1 - from) * i) / 10;
+        const a = start + sign * arc * swept * u;
+        const edgeRadius = outerRadius(u);
+        g.lineTo(inst.x + Math.cos(a) * edgeRadius, inst.y + Math.sin(a) * edgeRadius);
       }
       g.stroke({ width: Math.max(1, width * 0.14), color: Number.isFinite(edge) ? edge : 0xffffff, alpha });
     }
@@ -1209,7 +1284,7 @@ export class VfxSystem {
       this.drawTrail(tr);
     }
     for (const w of [...this.warnings]) {
-      if (now - w.born >= (w.part.delay ?? 0) + w.part.seconds || (w.at.entity && !w.at.entity.alive)) this.releaseWarning(w);
+      if (now - w.born >= (w.part.delay ?? 0) + w.part.seconds || (w.fed !== undefined && w.fed !== now) || (w.at.entity && (!w.at.entity.alive || !w.at.entity.visible))) this.releaseWarning(w);
       else this.drawWarning(w);
     }
     // The screen tint.
@@ -1257,7 +1332,7 @@ export class VfxSystem {
    * effects following it stop following.
    */
   forget(e: VfxEntity): void {
-    for (const w of [...this.warnings]) if (w.at.entity === e) this.releaseWarning(w);
+    if (!e.alive || !e.visible) for (const w of [...this.warnings]) if (w.at.entity === e) this.releaseWarning(w);
     for (const g of [...this.ghosts]) {
       if (g.owner !== e) continue;
       if (g.sharesOwner) this.releaseGhost(g);
@@ -1296,6 +1371,8 @@ export class VfxSystem {
     this.instances = [];
     this.pending = [];
     this.screen.left = 0;
+    this.screenReservedUntil = -Infinity;
+    this.screenTint.alpha = 0;
     this.screenTint.clear();
     this.front.removeFromParent();
     this.hudFront.removeFromParent();
@@ -1333,7 +1410,18 @@ export class VfxSystem {
     let samples = 0;
     for (const tr of this.trails.values()) samples += tr.count;
     return {
-      warnings: { active: this.warnings.length, capacity: VFX_BUDGET.warnings, ...this.warningStats },
+      warnings: {
+        active: this.warnings.length,
+        visible: this.warnings.filter((w) => w.g.parent && w.g.context.instructions.length > 0).length,
+        capacity: VFX_BUDGET.warnings,
+        ...this.warningStats,
+        indicators: this.warnings.slice(0, 8).map((w) => ({
+          source: w.at.entity?.def.id ?? null,
+          to: w.at.to ? { ...w.at.to } : null,
+          progress: w.progress ?? null,
+          visible: Boolean(w.g.parent && w.g.context.instructions.length > 0),
+        })),
+      },
       effects: this.instances.length,
       byName,
       owners,
@@ -1350,6 +1438,7 @@ export class VfxSystem {
       released: this.released,
       yielded: this.yielded,
       arbitrationOverflow: this.arbitrationOverflow,
+      screenFlash: { admitted: this.screenAdmissions, rejected: this.dropped.screen, nextAllowedAt: this.screenReservedUntil > this.host.time ? this.screenReservedUntil : null },
       recent: this.recent.map((r) => ({ ...r })),
       trailList: [...this.trails.values()].slice(0, 8).map((t) => ({ owner: t.owner.def.id, samples: t.count, segments: t.segments, longest: t.longest, orphan: t.orphan })),
     };

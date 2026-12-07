@@ -651,3 +651,5 @@ With MCP, use `start_playtest`, `observe_playtest`, `advance_playtest`, then obs
 Read [the playtest contract](docs/agents/playtest.md) (`read_guide` topic `playtest`) before using it.
 Use genuine inputs from the normal start through failure/retry/completion; isolated `run` overrides do not prove this.
 Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.
+
+D-Final: use contact placement for strikes, and the attack behavior indicator for locked direction/progress. For timer-driven source warnings, custom `warning:true` parts must match the actual wait; preset parts append. See `docs/agents/vfx.md`. Do not change damage, attack timings or targeting to improve presentation.

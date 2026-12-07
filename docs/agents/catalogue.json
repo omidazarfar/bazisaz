@@ -7754,6 +7754,18 @@
      "label": "هشدار پیش از حمله"
     },
     {
+     "name": "indicator",
+     "type": "'auto' | 'direction' | 'none'",
+     "required": false,
+     "values": [
+      "auto",
+      "direction",
+      "none"
+     ],
+     "whenAbsent": "auto",
+     "label": "نشانهٔ جهت هشدار"
+    },
+    {
      "name": "active",
      "type": "number",
      "required": true,

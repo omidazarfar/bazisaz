@@ -1,0 +1,3 @@
+PASS 57: encounter indicator keeps the locked lunge aim, advances progress and cancels with the attack
+
+vfx.smoke.mjs: 1 executed, 1 passed, 0 failed, 0 skipped

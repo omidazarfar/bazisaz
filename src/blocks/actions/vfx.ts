@@ -93,7 +93,7 @@ export const vfx = actionBlock({
     const scale = clampTo(Number.isFinite(action.scale) ? action.scale! : 1, 0.2, 4) * effect.scale;
     const main = HEX.test(action.color ?? '') ? action.color! : (effect.color ?? '#ffffff');
     // Its kind (the preset it is made from): an engine moment of the same kind on the same object gives way to it.
-    const kind = game.project.effects?.find((p) => p.id === action.effect)?.preset ?? ((VFX_PRESET_NAMES as readonly string[]).includes(action.effect) ? action.effect : undefined);
+    const kind = game.project.effects?.find((p) => p.id === action.effect)?.preset ?? (effect.warning ? 'warning' : (VFX_PRESET_NAMES as readonly string[]).includes(action.effect) ? action.effect : undefined);
     for (const e of ats) {
       if (e && !e.alive) continue;
       let { x, y } = e ? centre(e) : { x: action.x ?? 0, y: action.y ?? 0 };
@@ -104,12 +104,21 @@ export const vfx = actionBlock({
         y = clampTo(o.y, e.y, e.y + e.height);
       } else if (e && action.place === 'top') y = e.y;
       else if (e && action.place === 'bottom') y = e.y + e.height;
+      const directionOwner = from ?? e;
+      let fallback = directionOwner && directionOwner.facing < 0 ? Math.PI : 0;
+      if (directionOwner && Math.hypot(directionOwner.vx, directionOwner.vy) > 20) fallback = Math.atan2(directionOwner.vy, directionOwner.vx);
+      else if (directionOwner && Math.hypot(directionOwner.x - directionOwner.lastX, directionOwner.y - directionOwner.lastY) > 0.001) fallback = Math.atan2(directionOwner.y - directionOwner.lastY, directionOwner.x - directionOwner.lastX);
       let angle: number;
-      if (toward && toward !== e) angle = Math.atan2(centre(toward).y - y, centre(toward).x - x);
-      else if (from && from !== e) angle = Math.atan2(y - centre(from).y, x - centre(from).x);
-      else if (Number.isFinite(action.angle)) angle = (action.angle! * Math.PI) / 180;
-      else if (e && Math.hypot(e.vx, e.vy) > 20) angle = Math.atan2(e.vy, e.vx);
-      else angle = e && e.facing < 0 ? Math.PI : 0;
+      if (toward && toward !== e) {
+        const dx = centre(toward).x - x;
+        const dy = centre(toward).y - y;
+        angle = Math.hypot(dx, dy) > 0.001 ? Math.atan2(dy, dx) : fallback;
+      } else if (from && from !== e) {
+        const dx = x - centre(from).x;
+        const dy = y - centre(from).y;
+        angle = Math.hypot(dx, dy) > 0.001 ? Math.atan2(dy, dx) : fallback;
+      } else if (Number.isFinite(action.angle)) angle = (action.angle! * Math.PI) / 180;
+      else angle = fallback;
       game.vfx.play(effect, {
         x,
         y,

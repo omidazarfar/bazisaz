@@ -5,6 +5,7 @@ const engine = await loadEngine();
 try {
   const { VfxSystem, VFX_BUDGET } = await engine.load('/src/runtime/vfx.ts');
   const engineSound = await engine.load('/src/runtime/sound.ts');
+  const format = await engine.load('/src/format/vfx.ts');
   const layer = new Container();
   const host = { light: false, time: 0, reducedMotion: () => false, vfxLayer: () => layer };
   const at = { x: 0, y: 0, angle: 0, to: null, entity: null, follow: false, fixed: false, color: 0xffffff, scale: 1, owner: null, name: 'probe' };
@@ -249,6 +250,67 @@ try {
     assert.equal(vfx.ghosts.find((g) => g.owner === entity).inst.priority, 'critical');
     vfx.destroy();
     for (const source of sources) source.destroy();
+  });
+  test('custom warning metadata reserves communication independently of presentation priority', () => {
+    const vfx = new VfxSystem(host);
+    for (let i = 0; i < 80; i++) vfx.play({ priority: 'critical', parts: [{ ...ring, delay: 1 }] }, at);
+    const effect = format.effectNamed('customWarning', [{ id: 'customWarning', warning: true, parts: [ring] }]);
+    assert.ok(vfx.play(effect, at) > 0);
+    assert.equal(vfx.read().warnings.active, 1);
+    assert.equal(vfx.read().warnings.degraded, 1);
+    vfx.destroy();
+  });
+  test('attack indicator updates coalesce and a missing update releases its reservation', () => {
+    const vfx = new VfxSystem(host);
+    const view = new Container();
+    const entity = { ...at, view, alive: true, visible: true, width: 10, height: 10, facing: 1, def: { id: 'attacker' } };
+    for (let i = 0; i < 10; i++) vfx.attackWarning(entity, { x: 100, y: 0 }, 0.6, i / 10, '#ff3b30');
+    vfx.step(0);
+    assert.equal(vfx.read().warnings.active, 1);
+    assert.equal(vfx.read().warnings.visible, 1);
+    assert.equal(vfx.read().warnings.coalesced, 9);
+    const path = vfx.warnings[0].g.context.instructions.at(-1).data.path.instructions;
+    assert.equal(path[0].action, 'moveTo', 'progress arc begins at its circumference, never the canvas origin');
+    assert.deepEqual(path[0].data, [5, -6]);
+    host.time = 0.01;
+    vfx.step(0.01);
+    assert.equal(vfx.read().warnings.active, 0);
+    assert.equal(vfx.attackWarnings.size, 0);
+    host.time = 0;
+    vfx.destroy();
+    view.destroy();
+  });
+  test('legacy fullscreen admission and D screen parts share a duration and frequency budget', () => {
+    const vfx = new VfxSystem(host);
+    assert.equal(vfx.admitScreenFlash(0.6), true);
+    assert.equal(vfx.play({ parts: [{ kind: 'screen', seconds: 0.1, alpha: 0.5, color: 'main' }] }, at), 0);
+    host.time = 0.35;
+    assert.equal(vfx.admitScreenFlash(0.1), false);
+    host.time = 0.61;
+    assert.equal(vfx.admitScreenFlash(0.1), true);
+    assert.equal(vfx.read().screenFlash.admitted, 2);
+    assert.equal(vfx.read().screenFlash.rejected, 2);
+    host.time = 0;
+    vfx.destroy();
+  });
+  test('curated slash is visible on its first frame and custom legacy sweep remains compatible', () => {
+    const vfx = new VfxSystem(host);
+    const part = format.VFX_PRESETS.slash.parts[0];
+    vfx.play({ parts: [part] }, at);
+    assert.ok(vfx.shapes[0].g.context.instructions.length > 0);
+    const legacy = { ...part };
+    delete legacy.taper;
+    delete legacy.sweepSeconds;
+    vfx.play({ parts: [legacy] }, at);
+    assert.equal(vfx.shapes[1].g.context.instructions.length, 0);
+    vfx.destroy();
+  });
+  test('slash control fields and warning intent validate scalar authoring inputs', () => {
+    const part = { ...format.VFX_PRESETS.slash.parts[0] };
+    for (const invalid of [-1, 0.6, [0.1, 0.2], null]) assert.ok(format.vfxPartsProblems([{ ...part, taper: invalid }]).length > 0);
+    for (const invalid of [0, 1, [0.01, 0.1], null]) assert.ok(format.vfxPartsProblems([{ ...part, sweepSeconds: invalid }]).length > 0);
+    assert.equal(format.profileProblems({ id: 'warningTest', warning: true, parts: [ring] }).length, 0);
+    assert.ok(format.profileProblems({ id: 'warningTest', warning: 'yes', parts: [ring] }).length > 0);
   });
   assert.equal(failures.length, 0, failures.join(', '));
 } finally { await engine.close(); }

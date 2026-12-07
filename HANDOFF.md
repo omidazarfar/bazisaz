@@ -2271,3 +2271,7 @@ Implemented bounded essential warning reserve and deferred automatic/explicit VF
 ### D-Final resume group 2, 2026-12-07
 
 Added sequence-run UID cleanup, invalid shared-resource checks, priority-preserving ghost admission, combined ghost-pool cap, tile/preview ownership cleanup, immediate missing-trail detachment, cosmetic RNG isolation and owned audio-clock disposal. Source-confirmed audio-clock retention still requires heap quantification. Build, 20 focused checks and 54 VFX scenarios pass. All 270 C checks passed an earlier lifecycle iteration. Final exact-commit C/audio/full regression remain scheduled. Audio rerun is in progress after correcting a fixed-seed variation regression. Continue with Slash and actual encounter warning presentation. See evidence/d-final/STATUS.md for policy and commands.
+
+### 2026-12-07 — Codex D-Final group 3 implementation
+
+Added contact slash taper/entrance, actual-phase direction/progress warnings, custom warning intent, combined reduced-motion flash/camera limits and transformed pointer mapping. 25 focused and 60 browser VFX checks passed (arc-only visual fix repeated focused + scenario57); audio63 passed. Final-game generator preserves nonvisual Designed data and old builds. Screenshot inspection caught and fixed an unwanted arc connector. See d-final/STATUS.md for exact outstanding exports, memory, full regressions and CI. Continue implementation; this is not final acceptance. Memory-probe improvements are intentionally uncommitted for the measurement group.
