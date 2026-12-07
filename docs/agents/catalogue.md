@@ -4,15 +4,15 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 35 triggers, 86 actions, 35 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 35 triggers, 87 actions, 37 behaviors, 9 visuals, 7 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
 - [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
-- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
-- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
+- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
+- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [streak](#behavior-streak) · [afterimage](#behavior-afterimage) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
 
@@ -34,6 +34,7 @@ A whole game, one JSON file: its settings, its pictures and sounds, its values, 
 | `textVariables` | `{ name: string; initial: string; saved: boolean }[]` |  | Named text shared by scenes; shown with {name}, like a score. |  |
 | `lists` | `ListVariable[]` | yes | Lists of numbers or of text, such as the cards still in the deck or the names of the levels won (format 3). |  |
 | `customBehaviors` | `CustomBehavior[]` |  | Behaviors the user made from rules (item 3 of the 2026-11-27 roadmap), usable on objects of any scene. |  |
+| `effects` | `EffectProfile[]` |  | The game's own named visual effects (milestone 2, D), used by the `vfx` action by id: a library `preset` (in a `style`, recoloured, resized), its own `parts`, or both. Any scene can use them. See src/format/vfx.ts. |  |
 | `scenes` | `Scene[]` | yes | Levels and screens, in order (nextScene goes from one to the next). |  |
 | `startScene` | `string` | yes | Id of the scene the game opens with. |  |
 
@@ -53,6 +54,7 @@ The game's name, screen shape (portrait or landscape), design size, background c
 | `style` | `'classic' \| 'minimal'` |  | The look of the library's pictures in this game (2026-11-30): "classic" (the default: drawn, glossy, outlined) or "minimal" (dark silhouettes lit at the rim, things to collect as lights, see-through buttons). Changed for a whole game at once by the editor's style switch, which draws its pictures again. One of: `classic`, `minimal`. |  |
 | `feedback` | `'minimal' \| 'subtle' \| 'responsive' \| 'arcade' \| 'heavy'` |  | How strongly the game answers what happens (2026-12-04): its own moments (jump, landing, dash, damage, death) automatically, and the `feedback` action's moments from rules. "minimal", "subtle", "responsive", "arcade" or "heavy". Left out (every game made before): no automatic answers, exactly as before; a game made now gets "responsive". For full control leave it out and use the effect blocks (shake, burst, flash...) yourself. One of: `minimal`, `subtle`, `responsive`, `arcade`, `heavy`. |  |
 | `reducedMotion` | `boolean` |  | Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback. |  |
+| `vfx` | `VfxStyle` |  | The game's visual-effects style (milestone 2, D): the default style of `vfx` actions, and, when set, the engine's moments (and `feedback` actions) also play the library's effect for them in it: hit → hit, damage → damage, destroy and death → defeat, dash → dash, collect → reward, attack → slash, land → dust, victory → powerUp. "clean" is the library as made. Absent: the moments play no library effects (as before). |  |
 | `audio` | `AudioMix` |  | The game's sound mix (2026-12-04). Left out (every game made before): sounds and music as loud as they always were. Present: music, effects and interface sounds each have their own level; music crossfades and gets quieter under big moments (duck); repeats of a sound vary a little and do not pile up. A game made now gets it. |  |
 
 ### Scene
@@ -710,7 +712,7 @@ Example:
 {"type":"every","seconds":1}
 ```
 
-Related: [start](#trigger-start), [eachEvery](#trigger-eachevery), [after](#trigger-after).
+Related: [afterimage](#behavior-afterimage), [start](#trigger-start), [eachEvery](#trigger-eachevery), [after](#trigger-after).
 
 ### eachEvery
 <a id="trigger-eachevery"></a>
@@ -1150,7 +1152,7 @@ Example:
 {"type":"musicIntensity","level":100,"seconds":1}
 ```
 
-Related: [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
+Related: [vfx](#action-vfx), [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### effect
 <a id="action-effect"></a>
@@ -1296,6 +1298,42 @@ Example:
 
 Related: [playSound](#action-playsound), [playMusic](#action-playmusic), [effect](#action-effect), [burst](#action-burst), [floatText](#action-floattext), [shake](#action-shake).
 
+### vfx
+<a id="action-vfx"></a>
+
+**Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id.** Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays and are gone within 3 s. Visual only: it touches nothing, changes no value, and is no hit area.
+- `at`: where, the object's centre (or `place` "contact": the point of its edge nearest `toward`/`from`; "top", "bottom"). Without `at`, the point `x`, `y` of the world.
+- Direction (sparks, slashes): `toward` (from `at` toward that object; a beam ends there), else `from` (away from that object: an impact facing away from the attacker), else `angle` (degrees, 0 right, 90 down), else the way `at` is moving, else the way it faces.
+- `color` replaces the effect's colour ("main"); `scale` sizes it (1 as made; 0.2 to 4); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
+- `follow`: rings, slashes and glows stay on the object as it moves.
+- Started by a sequence step, it belongs to that sequence and goes the moment the sequence is stopped or restarted, unless `outlive`.
+
+In the editor: «جلوه‌ی تصویری» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `effect` | `string` | yes | One of: `hit`, `hitHeavy`, `hitCritical`, `defeat`, `damage`, `block`, `dash`, `blink`, `impact`, `ability`, `powerUp`, `reward`, `combo`, `warning`, `bigImpact`, `dust`, `slash`, `slashHeavy`, `shockwave`, `spark`. | کدام جلوه |
+| `at` | `Target` |  | Is a Target: "first", "second", or a Ref. | روی کدام شیء |
+| `x` | `number` |  |  |  |
+| `y` | `number` |  |  |  |
+| `place` | `'centre' \| 'contact' \| 'top' \| 'bottom'` |  | One of: `centre`, `contact`, `top`, `bottom`. |  |
+| `toward` | `Target` |  | Is a Target: "first", "second", or a Ref. | رو به کدام شیء |
+| `from` | `Target` |  |  |  |
+| `angle` | `number` |  |  |  |
+| `color` | `string` |  | Is a colour, "#rrggbb". When absent: `""`. | رنگ |
+| `scale` | `number` |  | Editor range 0.25 to 3, step 0.25. When absent: `1`. | بزرگی |
+| `style` | `VfxStyle` |  | One of: ``, `clean`, `neon`, `retro`, `minimal`, `fantasy`, `pixel`. When absent: `""`. | سبک |
+| `follow` | `boolean` |  | When absent: `false`. | همراه شیء حرکت کند |
+| `outlive` | `boolean` |  |  |  |
+
+Example:
+
+```json
+{"type":"vfx","effect":"slash","at":"first","toward":"second","color":"#bdf3ff"}
+```
+
+Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
+
 ### slowMotion
 <a id="action-slowmotion"></a>
 
@@ -1355,7 +1393,7 @@ Example:
 {"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [sequence](#action-sequence), [tutorial](#action-tutorial).
+Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### setSound
 <a id="action-setsound"></a>
@@ -2058,7 +2096,7 @@ Example:
 {"type":"spin","target":{"by":"id","id":"player"},"speed":360}
 ```
 
-Related: [kick](#action-kick), [blast](#action-blast), [cut](#action-cut), [setPhysics](#action-setphysics).
+Related: [particles](#behavior-particles), [kick](#action-kick), [blast](#action-blast), [cut](#action-cut), [setPhysics](#action-setphysics).
 
 ### cut
 <a id="action-cut"></a>
@@ -2825,7 +2863,7 @@ Example:
 {"type":"sequence","name":"boss-intro","op":"start"}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [tutorial](#action-tutorial).
+Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [tutorial](#action-tutorial).
 
 ### tutorial
 <a id="action-tutorial"></a>
@@ -2845,7 +2883,7 @@ Example:
 {"type":"tutorial","name":"basics","op":"replay"}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [sequence](#action-sequence).
+Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [sequence](#action-sequence).
 
 ## Behaviors
 
@@ -3024,7 +3062,7 @@ Example:
 {"type":"interactable","prompt":"Open","distance":140,"by":"player"}
 ```
 
-Related: [interact](#trigger-interact), [attack](#behavior-attack).
+Related: [interact](#trigger-interact), [attack](#behavior-attack), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
 
 ### mover
 <a id="behavior-mover"></a>
@@ -3176,7 +3214,7 @@ Example:
 {"type":"attack","targetTag":"player","reach":40,"slot":"melee","prepare":0.15,"telegraph":0.6,"active":0.25,"recover":0.4,"cooldown":1.2,"lunge":320,"waitAt":180,"warnColor":"#ff3b30"}
 ```
 
-Related: [attackPhase](#trigger-attackphase), [interactable](#behavior-interactable).
+Related: [attackPhase](#trigger-attackphase), [interactable](#behavior-interactable), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
 
 ### guard
 <a id="behavior-guard"></a>
@@ -3534,6 +3572,7 @@ In the editor: «ذرات: آتش، دود، باران…» (group «جلوه�
 | `rate` | `number` | yes | Particles per second. Editor range 1 to 120, step 1. | چند تا در ثانیه |
 | `size` | `number` | yes | Size of one particle, in pixels. Editor range 2 to 60, step 1. | اندازه‌ی هر ذره |
 | `speed` | `number` | yes | 1 is the stream's own speed, 2 twice as fast. Editor range 0.2 to 3, step 0.1. | سرعت |
+| `curves` | `{ size?: VfxCurve; alpha?: VfxCurve; speed?: VfxCurve; spin?: VfxCurve; color?: VfxColorCurve }` |  | Lifetime curves (milestone 2, D1): each replaces the preset's own change of that property over a particle's life. `size`: a multiple of `size` (from 1 to 0: shrinks away); `alpha`: 0 to 1; `speed`: a multiple of its starting speed (from 1 to 0.2: slows down); `spin`: degrees a second; `color`: from one colour to another. Each is a number, or {"from", "to", "mid"?, "ease"?} with eases linear, in, out, inOut, back; any point may be a random [low, high] range, picked once per particle. No code: plain numbers only. |  |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -3542,7 +3581,7 @@ Example:
 {"type":"particles","preset":"fire","color":"#ff9100","rate":40,"size":16,"speed":1}
 ```
 
-Related: [animate](#behavior-animate), [light](#behavior-light), [rotate](#behavior-rotate), [pulse](#behavior-pulse), [blink](#behavior-blink), [trail](#behavior-trail).
+Related: [spin](#action-spin), [animate](#behavior-animate), [light](#behavior-light), [rotate](#behavior-rotate), [pulse](#behavior-pulse), [blink](#behavior-blink), [trail](#behavior-trail).
 
 ### light
 <a id="behavior-light"></a>
@@ -3651,6 +3690,59 @@ Example:
 ```
 
 Related: [animate](#behavior-animate), [particles](#behavior-particles), [light](#behavior-light), [rotate](#behavior-rotate), [pulse](#behavior-pulse), [blink](#behavior-blink).
+
+### streak
+<a id="behavior-streak"></a>
+
+**A ribbon of light following the object (a dash, a thrown blade, a comet): wide at the object, narrowing and fading over `seconds`.** `when`: "always", "moving" (faster than 20 px/s), "fast" (faster than `speed` px/s) or "dashing" (during a `dash`). The same look at any frame rate (a sample every `minDistance` px). A jump further than 260 px in one step (a teleport) starts a new ribbon instead of drawing a line across the screen. When the object is hidden or stops, no new ribbon is drawn and the old one fades; when it is destroyed, the ribbon fades and is let go. Visual only: nothing touches it.
+
+In the editor: «نوار نور پشت سر» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `color` | `string` | yes | Is a colour, "#rrggbb". | رنگ |
+| `endColor` | `string` |  | Is a colour, "#rrggbb". When absent: `""`. | رنگ انتها |
+| `width` | `number` | yes | Editor range 2 to 80, step 1. | پهنا |
+| `seconds` | `number` | yes | Editor range 0.05 to 1, step 0.05. | درازا (ثانیه) |
+| `when` | `'always' \| 'moving' \| 'fast' \| 'dashing'` |  | One of: `always`, `moving`, `fast`, `dashing`. When absent: `"moving"`. | کی |
+| `speed` | `number` |  | Editor range 100 to 2000, step 50. When absent: `400`. Only used with some values of the other fields. | از چه سرعتی |
+| `blend` | `VfxBlend` |  | One of: `add`, `normal`. When absent: `"add"`. | درخشان (روی هم روشن‌تر) |
+| `minDistance` | `number` |  |  |  |
+| `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
+
+Example:
+
+```json
+{"type":"streak","color":"#7fe7ff","endColor":"#2a6cff","width":18,"seconds":0.25,"when":"moving","blend":"add"}
+```
+
+Related: [interactable](#behavior-interactable), [attack](#behavior-attack), [afterimage](#behavior-afterimage).
+
+### afterimage
+<a id="behavior-afterimage"></a>
+
+**The colour it fades to at its tail; absent: `color`.** Width at the object, px (up to 200). How long a point of it lasts (its length in time), 0.05 to 2. For "fast": the speed, px/s. Px between samples (default 6). Afterimages: copies of the object left behind it as it moves, each fading over `fade` seconds; one every `every` seconds while `when` holds (as streak: "always", "moving", "fast", "dashing"), at most `count` at once. A picture's copies show the frame it had (its animation); a shape's copy is its shape; anything else, a plain box. `color` tints them ("" keeps the object's colours); `alpha` is how strong each starts. Drawn behind the object. Visual only: never an object of the game, nothing touches them, no rule sees them.
+
+In the editor: «سایه‌های پشت سر» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `every` | `number` | yes | Editor range 0.02 to 0.3, step 0.01. | هر چند ثانیه یکی |
+| `fade` | `number` | yes | Editor range 0.05 to 1, step 0.05. | چقدر بماند |
+| `count` | `number` | yes | Editor range 1 to 12, step 1. | حداکثر چندتا |
+| `color` | `string` |  | Is a colour, "#rrggbb". When absent: `""`. | رنگ (خالی: رنگ خودش) |
+| `alpha` | `number` |  | Editor range 0.1 to 1, step 0.05. When absent: `0.5`. | پررنگی |
+| `when` | `'always' \| 'moving' \| 'fast' \| 'dashing'` |  | One of: `always`, `moving`, `fast`, `dashing`. When absent: `"moving"`. | کی |
+| `speed` | `number` |  | Editor range 100 to 2000, step 50. When absent: `400`. Only used with some values of the other fields. | از چه سرعتی |
+| `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
+
+Example:
+
+```json
+{"type":"afterimage","every":0.04,"fade":0.25,"count":6,"color":"#7fe7ff","alpha":0.5,"when":"dashing"}
+```
+
+Related: [every](#trigger-every), [interactable](#behavior-interactable), [attack](#behavior-attack), [streak](#behavior-streak).
 
 ### scrollImage
 <a id="behavior-scrollimage"></a>

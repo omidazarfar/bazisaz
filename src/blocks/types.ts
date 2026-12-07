@@ -19,7 +19,7 @@ export interface SentenceKit {
 }
 
 /** The kinds of name a check can say the right ones of, when a block names one that is not there. */
-export type HintKind = 'object' | 'prefab' | 'scene' | 'variable' | 'text' | 'value' | 'list' | 'item' | 'image' | 'sound' | 'music' | 'function' | 'question' | 'message' | 'screen' | 'behavior' | 'customBehavior' | 'sequence' | 'tutorial';
+export type HintKind = 'object' | 'prefab' | 'scene' | 'variable' | 'text' | 'value' | 'list' | 'item' | 'image' | 'sound' | 'music' | 'function' | 'question' | 'message' | 'screen' | 'behavior' | 'customBehavior' | 'sequence' | 'tutorial' | 'effect';
 
 /** What a check may need: the project, a way to report a problem (said after where it is), and the common checks. */
 export interface CheckKit {

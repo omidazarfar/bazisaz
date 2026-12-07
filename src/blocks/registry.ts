@@ -110,6 +110,8 @@ import { rotate } from './behaviors/rotate';
 import { pulse } from './behaviors/pulse';
 import { blink } from './behaviors/blink';
 import { trail } from './behaviors/trail';
+import { afterimage, streak } from './behaviors/streak';
+import { vfx } from './actions/vfx';
 import { scrollImage } from './behaviors/scrollImage';
 import { spawner } from './behaviors/spawner';
 import { lifetime } from './behaviors/lifetime';
@@ -152,7 +154,7 @@ import type { ActionBlock, BehaviorBlock, TriggerBlock } from './types';
  */
 const blocks = [
   // Sound and effects.
-  playSound, playMusic, musicIntensity, effect, burst, floatText, shake, focus, zoomPunch, shockwave, slowMotion, vibrate, feedback, setSound,
+  playSound, playMusic, musicIntensity, effect, burst, floatText, shake, focus, zoomPunch, shockwave, vfx, slowMotion, vibrate, feedback, setSound,
   // Looks.
   setColor, setImage, setText, resize, setOpacity, flash, layer, setLook, setDarkness,
   // Ads.
@@ -249,7 +251,7 @@ const behaviors = [
   // Making and ending.
   spawner, lifetime,
   // Looks.
-  animate, particles, light, rotate, pulse, blink, trail, scrollImage,
+  animate, particles, light, rotate, pulse, blink, trail, streak, afterimage, scrollImage,
   // Menus (flagship Phase D).
   slider, layout,
   // Made by the user from rules (item 3): offered by each one's own name, not in the list of built-in behaviors.

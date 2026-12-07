@@ -8,6 +8,7 @@
  * when it is only a hint to look (a door drawn as a rectangle may still read as a door).
  */
 import { ruleActions, type Action, type GameObject, type GameProject, type Rule, type Scene } from '../format/types';
+import { effectNamed, vfxCost } from '../format/vfx';
 
 export interface QualityNote {
   id: string;
@@ -23,7 +24,7 @@ export interface QualityNote {
 const isPlayer = (o: GameObject) => o.tags.includes('player') || o.tags.includes('بازیکن');
 const behavior = <T extends GameObject['behaviors'][number]['type']>(o: GameObject, type: T) => o.behaviors.find((b) => b.type === type) as Extract<GameObject['behaviors'][number], { type: T }> | undefined;
 const allActions = (rules: Rule[]): Action[] => rules.flatMap((r) => ruleActions(r));
-const EFFECTS = new Set(['feedback', 'shake', 'burst', 'flash', 'zoomPunch', 'shockwave', 'floatText', 'playSound', 'vibrate', 'slowMotion']);
+const EFFECTS = new Set(['feedback', 'shake', 'burst', 'flash', 'zoomPunch', 'shockwave', 'floatText', 'playSound', 'vibrate', 'slowMotion', 'vfx']);
 const DOORLIKE = /gate|door|exit|portal|lock|barrier/i;
 
 export function qualityNotes(project: GameProject): QualityNote[] {
@@ -109,6 +110,46 @@ export function qualityNotes(project: GameProject): QualityNote[] {
           notes.push({ id: 'reading-wait-ignored', sceneId: scene.id, confidence: 'low', en: `Tutorial "${t.id}", step "${st.id}" has "wait" but the game stands still while it is read: the player goes on with Continue, the wait does not count.`, fix: 'Remove "wait", or set "reading": "none" on the step if it should go on by itself.' });
         }
       }
+    }
+  }
+  notes.push(...vfxNotes(project));
+  return notes;
+}
+
+/**
+ * Visual effects (milestone 2, D): clutter, constant shake, costly effects, a ribbon on every spawned thing, effects
+ * that follow an object the same rule destroys, screen tints over attack warnings. Hints, never refusals.
+ */
+function vfxNotes(project: GameProject): QualityNote[] {
+  const notes: QualityNote[] = [];
+  const style = project.meta.vfx;
+  for (const scene of project.scenes) {
+    let shakyFrequent = 0;
+    const warned = scene.objects.concat(scene.prefabs).some((o) => o.behaviors.some((b) => b.type === 'attack' && (b as { warnColor?: string }).warnColor !== ''));
+    for (const rule of scene.rules) {
+      const acts = ruleActions(rule);
+      const every = rule.when.type === 'every' || rule.when.type === 'eachEvery' ? (rule.when as { seconds: unknown }).seconds : undefined;
+      const frequent = (typeof every === 'number' && every < 1) || rule.when.type === 'holding' || rule.when.type === 'near';
+      const destroyed = new Set(acts.filter((x) => x.type === 'destroy').map((x) => JSON.stringify((x as { target?: unknown }).target)));
+      const perRule = acts.filter((x) => x.type === 'vfx').length;
+      if (perRule > 3) notes.push({ id: 'vfx-cluttered', sceneId: scene.id, confidence: 'medium', en: `A rule (${rule.id}) plays ${perRule} effects at once: layered effects already combine; more reads as noise and hides what happened.`, fix: 'Keep one effect per moment (a preset already has a ring, sparks and a flash), or make one named effect in "effects".' });
+      for (const x of acts) {
+        if (x.type !== 'vfx') continue;
+        const v = x as Extract<Action, { type: 'vfx' }>;
+        const effect = effectNamed(v.effect, project.effects, v.style ?? style);
+        if (!effect) continue;
+        const cost = vfxCost(effect);
+        if (cost > 120) notes.push({ id: 'vfx-expensive', sceneId: scene.id, confidence: 'medium', en: `Effect "${v.effect}" costs about ${cost} pieces each time: several at once fill the effect budget on a phone, and cosmetic effects are then dropped.`, fix: 'Fewer sparks (a smaller "count"), the "minimal" style, or keep it for rare moments.' });
+        const shakes = effect.parts.some((p) => p.kind === 'shake' || p.kind === 'hitstop' || p.kind === 'screen');
+        if (shakes && frequent) shakyFrequent++;
+        if (v.follow && destroyed.has(JSON.stringify(v.at))) notes.push({ id: 'vfx-outlives-target', sceneId: scene.id, confidence: 'medium', en: `Effect "${v.effect}" follows an object the same rule destroys: it stops following at once and plays where the object was.`, fix: 'Leave out "follow" (the effect plays where the object was), or play it on something that stays.' });
+        if (warned && effect.parts.some((p) => p.kind === 'screen' && p.alpha > 0.25)) notes.push({ id: 'vfx-hides-telegraph', sceneId: scene.id, confidence: 'low', en: `Effect "${v.effect}" tints the whole screen strongly while enemies warn before attacking: the tint can hide a warning.`, fix: 'A screen tint at most 0.25, or none (the "minimal" style drops it).' });
+      }
+    }
+    if (shakyFrequent) notes.push({ id: 'vfx-constant-shake', sceneId: scene.id, confidence: 'medium', en: `${shakyFrequent} effect(s) with shake, hit-stop or a screen tint play on a frequent trigger (every under a second, while holding, while near): constant shaking tires players and hides the big moments.`, fix: 'Keep shake for rare, heavy moments; use "hit" or "spark" for frequent ones.' });
+    for (const prefab of scene.prefabs) {
+      const ribbon = prefab.behaviors.find((b) => (b.type === 'streak' || b.type === 'afterimage') && ((b as { when?: string }).when ?? 'moving') === 'always');
+      if (ribbon) notes.push({ id: 'vfx-ribbon-on-every-spawn', sceneId: scene.id, object: prefab.id, confidence: 'low', en: `Every "${prefab.id}" spawned draws a ${ribbon.type} all the time: with many on screen they crowd the picture, and past 24 ribbons new ones are not drawn.`, fix: 'Use "when": "moving" or "fast", or keep ribbons for the hero and a few special things.' });
     }
   }
   return notes;

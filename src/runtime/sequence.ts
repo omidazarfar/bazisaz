@@ -33,7 +33,8 @@ export interface SequenceHost {
   readonly time: number;
   readonly paused: boolean;
   amount(amount: Amount, context?: Context): number;
-  doActions(actions: Action[], context: Context): void;
+  /** `owner` ("sequence:<id>"): effects the actions start belong to it, and go when it stops (D7). */
+  doActions(actions: Action[], context: Context, owner?: string | null): void;
   triggerFired(rule: Rule, step: TriggerStep): Context[];
   holdsCondition(condition: Condition, context: Context): boolean;
   forgetRule(id: string): void;
@@ -433,7 +434,7 @@ export class SequenceDirector {
     this.stats.stepsTaken++;
     const ctx = run.context;
     if (step.do) {
-      this.host.doActions(step.do, ctx);
+      this.host.doActions(step.do, ctx, `sequence:${run.sequence.id}`);
       return;
     }
     const waiter = new Waiter(this.host, `seq:${run.sequence.id}:${run.step}`, step.when, step.condition, this.pass);

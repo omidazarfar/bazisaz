@@ -1,3 +1,4 @@
+import { profileProblems, VFX_PART_KINDS, VFX_PRESET_NAMES, VFX_STYLES } from './vfx';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorCheckKit, CheckKit, HintKind } from '../blocks/types';
 import { OLDEST_FORMAT } from './migrate';
@@ -223,6 +224,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       case 'screen': return namesHint("The scene's screens over the game (its objects' screen)", wrong, scene.objects.map((o) => o.screen ?? ''));
       case 'sequence': return namesHint("The scene's sequences", wrong, (scene.sequences ?? []).map((q) => q?.id ?? ''));
       case 'tutorial': return namesHint("The scene's tutorials", wrong, (scene.tutorials ?? []).map((q) => q?.id ?? ''));
+      case 'effect': return namesHint('The library presets and the game\'s effects', wrong, [...VFX_PRESET_NAMES, ...(Array.isArray(project.effects) ? project.effects : []).map((e) => e?.id ?? '')]);
       case 'behavior': return namesHint('The behaviors', wrong, [...behaviorBlocks.keys()]);
       case 'customBehavior': return namesHint("The game's custom behaviors", wrong, customIds);
     }
@@ -367,6 +369,20 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       else tutorialIds.set(t.id, scene.id);
     }
   }
+
+  // Visual effects (milestone 2, D): the game's named effects and its effects style. Never about what uses them, so
+  // an effect can be written before the rules that play it.
+  const effects = project.effects;
+  if (effects !== undefined && !Array.isArray(effects)) say('effects must be a list. Fix: write "effects": [{"id": "enemyHit", "preset": "hit", "color": "#ff5a5f"}], or leave it out.');
+  const effectIds = new Set<string>();
+  for (const [i, effect] of (Array.isArray(effects) ? effects : []).entries()) {
+    const id = effect && typeof effect === 'object' && typeof effect.id === 'string' ? effect.id : `#${i + 1}`;
+    for (const problem of profileProblems(effect)) say(`effect "${id}": ${problem}. Fix: see the vfx parts in the catalogue (kinds ${VFX_PART_KINDS.join(', ')}), or start from a preset: {"id": "${id}", "preset": "hit"}.`);
+    if (effectIds.has(id)) say(`effect id "${id}" is used twice. Fix: give each effect its own id.`);
+    effectIds.add(id);
+    if (VFX_PRESET_NAMES.includes(id as never)) say(`effect id "${id}" is also the name of a library preset, which it would hide. Fix: give it a name of its own ("my${id[0].toUpperCase()}${id.slice(1)}").`);
+  }
+  if (project.meta.vfx !== undefined && !(VFX_STYLES as readonly string[]).includes(project.meta.vfx)) say(`meta.vfx "${String(project.meta.vfx)}" is not a style. Fix: use one of ${VFX_STYLES.join(', ')}, or leave it out.`);
 
   // Custom behaviors (item 3): a name, settings with names like values', and rules about "this object" and groups.
   const made = project.customBehaviors;
