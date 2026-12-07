@@ -434,3 +434,67 @@ Engine PR #7 draft/unmerged head 9a8e644299fb62e9e33ddd392bb25f527ee644ce, merge
 
 ## C2 publication and memory investigation — 2026-12-07
 Owner authorized publication and requested memory check. Playtests #9 merged at 1a46f28020aafc787aec4de064da31fe895e9243, URL https://omidazarfar.github.io/bazisaz-playtests/spark-courier-c2/ ; deployment not verified (local DNS unavailable). Engine #7 remains draft. Inspected tutorial.ts clearOverlay/build/destroy: removes children, recursively destroys, clears references; reading→practice rebuilds the entire card. PixiJS pinned 8.23.0. Official docs https://pixijs.download/v8.23.0/docs/core-concepts-6.html distinguish GPU resource GC from JS heap. Raw bench-c2-vs-cfinal.json: current replay case 22 builds/21 destroys, 864.8KB post-GC growth; previous C comparison only 1 build/0 destroys, 236.5KB; unequal churn because driver uses continueButton absent in old build, so not valid matched comparison. Reported separate render probe +1.2MB vs +1.6MB per 21 cards not independently reproduced. Need matched churn, actual rendered frames and wall-clock GC idle, heap snapshots/retainer paths, renderer resource counts, stable plateau after warmup, compare pooling/reuse vs correct explicit destruction; do not indiscriminately destroy shared textures/context. No runtime test executed: network DNS blocked in local environment. Recommend focused Claude investigation before engine merge and D, preserve demo builds. No source modifications.
+
+## C final resource audit and D readiness — 2026-12-07 (review gate; nothing merged)
+Brief: "Bazisaz — C Final Resource Audit and D Readiness". Engine PR #7 (same branch, draft, NOT merged); no
+playtests change; the A/B/C/C2 builds are unchanged. Report: docs/milestones/onboarding-c-report.md Part IV;
+REPORT-FOR-CODEX-M2C.md (top). Evidence: docs/milestones/evidence/c-final-resources/.
+
+**Methodology corrected.**
+- The C2 Continue/Skip heap comparison is withdrawn. Its driver used `continueButton`, which the C-final build lacks:
+  22 cards were built against 1.
+- The bench now uses only common commands, records `cardsBuilt` and flags NOT MATCHED.
+- New `scripts/benchmarks/c-memory-probe.mjs`:
+  - stops at exact card counts;
+  - reports the JS heap after forced GC (not GPU memory) and the renderer's contexts and GL buffers;
+  - takes unminified heap snapshots with retainer paths;
+  - runs a real-time soak.
+
+**Root cause (PixiJS 8.23.0 source, Pixi-only reproduction in `scripts/benchmarks/pixi-repro`).**
+- `container.destroy({ children: true })` does not destroy the Graphics' own GraphicsContexts.
+- Those contexts stay in `renderer.graphicsContext._managedContexts`, with their batches, geometry and a GL buffer,
+  until GCSystem unloads them (60 s unused, checked every 30 s, only while rendering).
+- The same happens on the C-final build. It is not a C2 defect and not an upstream bug (documented options
+  semantics). PixiJS is unchanged.
+
+**Fix.** `destroyTree` (`children: true, context: true`) for every owned tree (tutorial, sky, bag, Game views,
+toasts, dialogue, scene, app). Textures are not destroyed.
+
+| Measure | Before the fix | After the fix |
+|---|---|---|
+| 1000 cards rendered: heap | 65.3 MB | 1.8 MB |
+| 1000 cards rendered: contexts | 5153 | 58 |
+| 1000 scene reloads: heap | 178 MB | 2.6 MB |
+| Teardown after 1000 cards | 5.7 MB | 0.2 MB (−0.14 MB after 5000) |
+| Real-time soak, peak heap | 12.5 MB | 2.1 MB |
+| Real-time soak, peak contexts | 858 | 58 |
+| Real-time soak, peak GL buffers | 644 | 8 |
+
+A 600 s soak (1114 cards) plateaus at 2.0–2.7 MB.
+
+**Lab finding.** On the manual clock, PixiJS keeps changed and destroyed objects in its update queue until two
+renders have run. This is on every build and holds 7.3 MB per 1000 cards. Lab `advance` now draws two frames
+(playtest.smoke check: 396 destroyed objects queued → 0).
+
+**Overlay reuse.** Evaluated and not implemented: a rebuild costs about 1 ms twice per step, retains nothing after
+the fix, and reuse would add reset state.
+
+**Review concerns.**
+- Fixed: `play` starts at practice; a read-only step with `play` gets a lab note and the quality note
+  `demonstration-not-shown`.
+- Intended, pinned by onboarding-reading 36–41 and documented in AGENTS-GAMES: the fade, the pause rule running in
+  full, and tap anywhere ending reading only.
+
+**Ownership policy for D (report IV.9).** Pool per-frame effects. Use `destroyTree` for owned trees. Never destroy
+shared textures or contexts. Reuse TextStyles and prefer BitmapText for numbers. Prove a plateau with the soak.
+
+CI: CI_TBD on SHA_TBD.
+
+**Kept:**
+- owner ratings;
+- B2 debt;
+- audio A3 deferred;
+- the upstream references;
+- the merge records.
+
+D, E, F and A3 have not been started.

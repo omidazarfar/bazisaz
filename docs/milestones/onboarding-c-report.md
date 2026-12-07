@@ -905,6 +905,9 @@ Graphics. The C-final build shows the same growth in the same probe (`heap-old-r
 +1.6 MB). Engine-side owners and overlays are released (counts above). It may be Pixi's deferred GPU clean-up; this
 was not established. Proposed follow-up: a long run with real rendering to see whether it levels off.
 
+*Resolved in Part IV (2026-12-07): the cause was GraphicsContexts left registered by `destroy({ children: true })`;
+the comparison above did unequal work and is withdrawn (IV.1).*
+
 ## III.7 Upstream (focused)
 
 `docs/research/upstream-adoption.md` §2.8: Godot `5ba7e0a` (`Node::_can_process`, `SceneTree::process_timers`,
@@ -932,7 +935,7 @@ objective. Reading safety also passes deterministic tests (III.4, III.5); the hu
 ## III.10 Limits
 
 - No person has played C2; no device; synthetic taps only.
-- The heap finding in III.6 is open.
+- The heap finding in III.6 is open. *(Closed in Part IV.)*
 - A tap anywhere also continues (after 0.6 s): a player who taps the target while reading ends the reading and must
   tap again in practice. Chosen so Continue is never the only way; noted for the owner's play.
 - Training safety in C2 is authored (a rule), not an engine feature, by design (no blanket invulnerability).
@@ -953,3 +956,258 @@ Local (this container, headless Chromium, `npm run build` then each suite separa
 CI on `532530c` (the code and docs of this checkpoint): [run 47716414772](https://github.com/omidazarfar/bazisaz/actions/runs/47716414772)
 — **success**: build and all 29 test jobs passed (onboarding-reading included); `plan` and `bot` skipped (they run
 only on manual dispatch). Human criteria: **unverified-human** (C2 not yet played).
+
+# Part IV — C final resource audit and D readiness (2026-12-07)
+
+Brief: "Bazisaz — C Final Resource Audit and D Readiness". Same engine PR
+[omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7), draft, not merged. The A, B, C and C2 builds
+that have been published are not changed. D, E, F and audio A3 have not been started. Evidence is in
+`docs/milestones/evidence/c-final-resources/`. Every number comes from headless Chromium in this container, with
+software WebGL. None of them is a phone measurement. "Heap" means the V8 JS heap after a forced garbage collection
+(run twice); it is **not** GPU memory. GPU-side resources are counted, not weighed: the number of buffers, textures
+and contexts the renderer still holds.
+
+## IV.1 The earlier comparison was invalid (corrected)
+
+The C2 bench case "Continue and Skip again and again" drove the card through `continueButton`. The C-final build has
+no such button. On the C2 build the driver therefore built 22 cards and destroyed 21 (864.8 KB), while on the
+C-final build it built 1 card and destroyed none (236.5 KB). The two builds did different work, so that comparison
+is withdrawn; it is kept in `c-final-2/` as history.
+
+Corrections:
+- `c-onboarding-bench.mjs` now drives this case only through what both builds have: `tutorials.command` (replay and
+  skip) and `g.tap()`.
+- Every row records `cardsBuilt`, and compare mode prints **NOT MATCHED** when the two builds built different
+  numbers of cards.
+- A new probe, `scripts/benchmarks/c-memory-probe.mjs`, stops at an exact number of built cards (`overlayBuilt`)
+  after a 20-card warm-up, so "500 cards" means 500 on every build.
+- The earlier "1.2 MB vs 1.6 MB per 21 cards" render probe is reproduced by the probe's `churn-render` case. It
+  shows the same growth on both builds, about 65 KB per card, and that growth is identical between C final and C2
+  (table below).
+
+**The C2 bench, re-run with the matched driver** (`bench-matched-vs-cfinal.json`). Each case runs for 20 s, 3 runs,
+alternating between the two builds. The "current" build includes the fix.
+
+| Case | Cards built (current / C final) | Mean / p95 frame ms (current) | Mean / p95 frame ms (C final) |
+|---|---|---|---|
+| A tutorial showing | 1 / 1 | 0.268 / 0.567 | 0.233 / 0.567 |
+| A lesson being read | 1 / 1 | 0.045 / 0.133 | 0.223 / 0.600 (on this build the world runs) |
+| A lesson in practice after Continue | 2 / 1, **NOT MATCHED** (C final has no Continue) | — | — |
+| Cards gone through again and again | **22 / 22** (was 22 / 1) | 0.128 / 0.600 | 0.250 / 0.667 |
+
+The other cases (no onboarding; 32 sequences, in three variants; a tutorial with 32 timers; a tutorial following a
+moving target) are within ±0.05 ms of each other.
+
+The bench's "heap retained" after a 20 s run reflects warm-up, not a trend. In the cycling case it is 838 KB on the
+current build and 562 KB on C final. The two builds build the same number of cards, but each card differs: a C2 card
+adds Continue and Skip (Text and buttons) and is read with the world frozen. That means more entries in the
+measurement LRU and more text textures in the first seconds. Whether memory keeps growing is answered by the probe
+(IV.2–IV.6), not by this number.
+
+## IV.2 Matched experiments (`matched-0-1000.json`; three builds; the same game and lesson)
+
+The game is 360×640, with 40 movers, a hero and a HUD line. The lesson has two read-only steps (`reading: "none"`,
+so that the C-final and C2 builds show the same card). Cards are counted by `overlayBuilt`. Heap growth is in MB
+after GC, measured at 0, 100, 500 and 1000 cards. "ctx" is the number of graphics contexts the renderer holds at
+1000 cards.
+
+| Case | C final | C2 (before the fix) | C2 (after the fix) |
+|---|---|---|---|
+| idle (no tutorial) | 0.00 / 0.01 / 0.06 / 0.06; ctx 53 | the same | 0.10 / 0.06 / 0.12 / 0.12; ctx 53 |
+| one persistent tutorial | 0.00 / 0.03 / 0.20 / 0.20; ctx 53 | the same | the same |
+| churn without rendering | 0.00 / 1.16 / 4.10 / 7.27; ctx 53 | the same | the same (see IV.5) |
+| churn with rendering | 0.01 / 7.17 / 33.31 / **65.33**; ctx **5153** | 65.34; ctx 5153 | 0.01 / 0.79 / 1.50 / **1.81**; ctx **58** |
+| reading → practice | n/a (no reading phase) | 85.80; ctx 4129 | **1.48**; ctx 57 |
+| Skip and replay | 87.82; ctx 5153 | 87.82; ctx 5153 | **1.89**; ctx 58 |
+| scene reload ×1000 | 178.43; ctx **50,033** | 178.44; ctx 50,033 | **2.64**; ctx 58 |
+| full Game teardown (after 1000 cards) | 65.31 → **5.74** after teardown | 5.74 | 1.83 → **0.23** |
+
+Before the fix, the renderer also held one GL buffer per destroyed card: 82 → 1282 buffers after 300 cards. This is
+GPU memory that the JS heap figure does not show. After the fix it stayed at 8.
+
+## IV.3 Heap snapshots and retainers (`snapshots-unminified.json`; unminified builds, so class names are visible)
+
+**Before the fix, 300 cards (churn with rendering):** the snapshot grew from 16.3 MB to 46.2 MB.
+- Object counts:
+  - GpuGraphicsContext 153 → 1653
+  - BatchableGraphics 311 → 3611
+  - GraphicsContextRenderData 40 → 640
+  - InstructionSet 41 → 641
+  - Batch 42 → 642
+  - Bounds 493 → 5293
+- The largest grower was 15 MB of `ShapePath` primitive arrays.
+- Its retainer path: `GCManagedHash.items → _GraphicsContext._gpuData → GpuGraphicsContext.geometryData`, rooted in
+  the renderer's `graphicsContext._managedContexts`.
+- With scene reloads it grew from 18.6 MB to 86.3 MB, with GpuGraphicsContext at 1033 → 15,733.
+
+**After the fix:** the snapshot grew from 14.5 MB to 15.8 MB (churn) and from 14.4 MB to 16.2 MB (scene reload). No
+Pixi drawing class grows. The only growers are these:
+- 920 `TextStyle` objects, each with its `Events` object, plus their measurements;
+- `string`s.
+
+All of them are held by `CanvasTextMetrics._measurementCache`, an LRU capped at 1000 entries whose key includes each
+style's id.
+
+## IV.4 Root cause (PixiJS 8.23.0 source, confirmed by a reproduction without the engine)
+
+- `Graphics.destroy(options)` destroys the GraphicsContext that the Graphics created for itself only when `options`
+  is absent or `false`, or when it contains `context: true` (`scene/graphics/shared/Graphics.ts`).
+- `Container.destroy({ children: true })` passes **the same options object** to every child.
+- So every overlay, toast, dialogue, sky and bag that the engine destroyed with `{ children: true }` left each of its
+  Graphics' contexts registered in `renderer.graphicsContext._managedContexts`. That registry holds strong
+  references, together with the context's GPU data: batches, geometry, instruction sets and a GL buffer.
+- `scripts/benchmarks/pixi-repro` (Pixi only, 200 Graphics in a container) shows this:
+
+| How the container is destroyed | Contexts the renderer still holds |
+|---|---|
+| `destroy({ children: true })` | 200 of 200 |
+| `destroy({ children: true, context: true })` | 0 |
+| `destroy()` | 0 |
+
+This is documented API behaviour rather than an upstream bug: passing an options object opts out of destroying the
+context. It is an easy pitfall, and it is not a defect to report upstream. PixiJS was not changed and is still pinned
+at 8.23.0.
+
+**Why the growth stays bounded in real time but not in the tests.** PixiJS's resource GC (`GCSystem`: active,
+unloads after 60 s unused, runs every 30 s, on wall-clock time, and only in `postrender`) eventually unloads those
+contexts. In accelerated runs, and when nothing is drawn, no wall-clock time passes and the GC never runs, so the
+growth looks unbounded there. The real-time soak (IV.6) shows the old build held about 850 contexts (about 12 MB of
+heap) at 4 cards per second, and returned to its baseline after 2 minutes idle. So the old behaviour was a large
+cache bounded by GC timing, not an unbounded leak. Two things still made it a real problem:
+- the held memory scales with how fast cards are made;
+- a game that stops drawing (paused, hidden, or in the lab) never releases it.
+
+## IV.5 Fix
+
+- `src/runtime/dispose.ts`: `destroyTree(view)` = `view.destroy({ children: true, context: true })`. The engine's
+  `{ children: true }` destroys now use it: the tutorial overlay and runner, the sky, the bag, Game's entity views,
+  toasts, dialogue, the scene teardown and `app.destroy`.
+- Textures and texture sources are **not** destroyed, because they may be shared (images, gradients, text textures in
+  the pool). Every Graphics in the engine owns its context, so destroying those contexts is safe.
+- No PixiJS version change and no new dependency.
+
+A second finding concerns runs that draw nothing.
+
+**Churn without rendering** grew about 7 KB per card on every build, 7.27 MB at 1000 cards. The C2 change did not
+cause it, and the C2 fix does not change it. The snapshot (`after-unminified`, 300 cards) shows the cause:
+- destroyed Graphics and Text are held by `RenderGroup.childrenToUpdate`;
+- PixiJS 8.23 queues every changed object there once per frame, the moving boxes included, and only a render resets
+  the queue;
+- one render walks the queue and sets its index to 0, but leaves the walked entries in place (`clearList` nulls only
+  the entries past the index);
+- the next render overwrites them and nulls the rest.
+
+Measured (`norender-one-render.json`, 1000 cards, both builds the same):
+
+| Measurement | Heap |
+|---|---|
+| No render | 7.43 MB |
+| After one render | 7.27 MB |
+| After two renders | **0.72 MB** |
+
+A game that is running draws every frame, so it holds at most the previous frame's queue. Only the manual clock is
+affected: the agent's lab, the bots and the tests.
+
+**Fix (lab only):** `scripts/playtest.mjs` `advance` draws two frames when it ends. This changes no game state and
+keeps a lab session bounded by one call (at most 1800 frames). It is pinned by a new playtest.smoke check:
+- without the fix, a 600-frame advance that makes and destroys objects leaves 396 destroyed objects queued;
+- with it, 0 (`lab-queue-before-fix.txt`, `lab-queue-after-fix.txt`).
+
+The game runtime is not changed for this, so B2's per-frame budgets are not affected.
+
+**Emptied hash slots** remain in `GCManagedHash`: their keys are set to `null`. PixiJS compacts them only when a GC
+run finds 10,000. The 5000-card accelerated runs have 25,095 such slots for churn and 245,975 for scene reload, where
+GC never ran (`after-fix-0-5000.json`). The heap at 5000 cards was 3.0 MB for churn and 7.6 MB for scene reload; it
+was 1.8 MB and 2.6 MB at 1000. Most of the difference is these slots and the measurement LRU filling towards its cap.
+A full teardown after 5000 cards returns to **−0.14 MB** relative to the start. The long real-time soak (IV.6) shows
+whether a running game compacts them.
+
+## IV.6 Soak in real time (`soak-real-time.json`)
+
+Each build was run in real time: the game's own ticker, every frame rendered, a new card every 250 ms of wall
+clock for 150 s (about 295 cards), then 120 s idle, then teardown. Samples were taken every 10 s, with the heap
+measured after GC. PixiJS's resource GC therefore ran as it would in a real game.
+
+| Build | Heap at 10 s → peak while churning | After 2 min idle | Contexts (peak → idle) | GL buffers (peak → idle) | After teardown |
+|---|---|---|---|---|---|
+| C final | 1.7 → 12.5 MB (sawtooth: GC unloads every 30 s) | 2.9 MB | 858 → 53 | 644 → 2 | 1.6 MB |
+| C2 before the fix | 1.8 → 12.0 MB (the same sawtooth) | 2.9 MB | 843 → 53 | 634 → 2 | 1.6 MB |
+| **C2 after the fix** | 0.7 → **2.1 MB** | **1.65 MB** (flat for the last 100 s) | **58 → 53** | **8 → 2** | **0.5 MB** |
+
+- **Before the fix:** the renderer held each destroyed card's context and GL buffer for 60–90 s. The amount held
+  rose with the card rate, and PixiJS's GC trimmed it in steps of about 200 contexts every 30 s. When idle it
+  returned to the baseline. It was bounded, but large.
+- **After the fix:** contexts and GL buffers stay at the live count. The heap grows slowly while new cards are made,
+  because each new `TextStyle` takes an entry in Pixi's measurement LRU (capped at 1000), and it stays flat when idle.
+- **Frame times** (the ticker's deltas): p50 16.7 ms and p99 16.8 ms in every build, because headless Chromium caps
+  at 60 Hz. A few single frames of 33–67 ms occurred in all builds. At this scale, frame times cannot tell the builds
+  apart, and this is not a device measurement.
+
+**Long soak, fixed build** (`soak-long-after-fix.json`): 600 s of churn (1114 cards) and 90 s idle, sampled every
+10 s.
+
+| Window | Heap after GC | Contexts | GL buffers |
+|---|---|---|---|
+| 10 s → 200 s (warm-up, to about 400 cards) | 0.5 → 2.1 MB | 53–58 | 8 |
+| 200 s → 600 s (about 400 → 1114 cards) | **2.0–2.7 MB, no trend** (oscillates with the LRU and V8) | 53–58 | 8 |
+| 90 s idle | 2.26–2.33 MB, flat | 53 | 8 → 2 |
+| After teardown | 0.73 MB | — | — |
+
+Memory reaches a plateau after warm-up. Two things still grow during this soak, both bounded by PixiJS:
+- **Emptied hash slots:** 110 → 5570, at about 5 per card. Each is a `null` value under a numeric key. PixiJS
+  compacts them when a GC run finds 10,000, which this soak did not reach, so their number cannot exceed about
+  10,000.
+- **The measurement LRU:** 1000 entries at most.
+
+Frame times: p99 16.8 ms in every sample, and single frames of 33–100 ms appear now and then. In headless Chromium
+these do not tell the builds apart and do not stand for a device.
+
+## IV.7 Reusing the overlay (evaluated, not implemented)
+
+`card-cost.json` (3 × 200 frames, alternating between the two cases):
+
+| Case | Mean ms per frame (three rounds) |
+|---|---|
+| Render only, card already built | 0.32 / 0.24 / 0.12 |
+| Rebuild the card, then render | 1.28 / 1.09 / 0.86 |
+| Heap after 500 further rebuilds | +268 KB; contexts live 17 |
+
+A card is built twice per step: when the step shows, and at Continue. That costs about 1 ms of main-thread time
+once each, and after the fix it releases its drawing data at once. Making the overlay persistent and pooled would
+save roughly 1 ms twice per lesson step. It would also add ownership state: reset rules for text, layout, buttons and
+hit areas, and the risk of stale input regions. It cannot reduce what is retained, because nothing is retained any
+more. **Not implemented.** The principle carries over to D: pool objects made many times per second (particles,
+floating numbers); objects made a few times per minute (cards, toasts) are rebuilt and destroyed correctly.
+
+## IV.8 The four review concerns
+
+| # | Concern | Reproduced? | Classification | Action |
+|---|---|---|---|---|
+| 1 | `stepFade` runs before the freeze check | Yes | **Intended** | The fade-out cannot run under a frozen lesson: `step()` checks `host.leaving()` before it enters a step, so no lesson starts while a scene is leaving. The fade-in has to run during reading, because the curtain is drawn above the card. Game time stays frozen. Pinned by test 36. |
+| 2 | The pause-object exception runs the whole matching rule | Yes | **Intended** | The rule runs once in full (pause plus its other actions, such as a spawn). The world still does not move while reading, and nothing takes damage. Documented in AGENTS-GAMES "Edges of 'stands still'". Pinned by test 37. |
+| 3 | A `play` sequence starts on entry but cannot advance while frozen | Yes | **Defect, fixed** | The demonstration now starts at practice (`enter` when not reading, or `acknowledge`). A read-only step read with the game frozen does not start it; the lab note and a new quality note, `demonstration-not-shown`, say why. Test 38. |
+| 4 | A tap anywhere after 0.6 s ends reading | Yes | **Intended** | Continue must never be the only way out (check 11). The tap ends the reading only: it fires no tap rule, no tapped-object rule and does not advance the step. Test 39. Recorded as a limitation for the owner to judge while playing. |
+
+Before the fix, the new scenarios run on the C2 build: 5 pass, 4 fail (38 ×2, 40, 41). After the fix: 9 of 9 pass
+(`concerns-before-fix.txt`, `concerns-after-fix.txt`).
+
+## IV.9 Resource ownership policy (and what it means for D)
+
+1. **Whoever creates a display object destroys it.** An owned tree is destroyed with `destroyTree`, never with
+   `{ children: true }` alone.
+2. A leaf that is not a container (Graphics, Sprite, Text) may be destroyed with `destroy()` and no options, which
+   also destroys its own context.
+3. **Shared** textures, GraphicsContexts and texture sources are never destroyed by the object that uses them.
+   Their owner (the asset loader, or a pool) destroys them.
+4. Each distinct string drawn as Text leaves a small key in the text system's table. Each new `TextStyle` takes up to
+   1000 entries in the measurement LRU. For D's floating numbers, reuse a few `TextStyle` objects, and prefer
+   `BitmapText` or a fixed set of digits over a new `Text` per number.
+5. **Particles and trails in D:** use persistent or pooled Graphics, or Sprites from one shared texture, and clear
+   and redraw them (`clear()`) instead of creating and destroying them every frame. Run D's effect benchmarks through
+   the memory probe's soak (contexts, GL buffers and heap must reach a plateau) before claiming them.
+6. PixiJS's GC is driven by rendering and wall-clock time. Never rely on it for anything that must be released while
+   the game is not drawing.
+
+## IV.10 Tests and CI
+
+TESTS_PLACEHOLDER

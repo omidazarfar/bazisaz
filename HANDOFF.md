@@ -991,6 +991,27 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-07 — milestone 2, C final resource audit and D readiness, Claude, same branch `claude/friendly-rubin-qnwfip`.
+  Engine PR #7 updated (draft, NOT merged); no playtests change (A/B/C/C2 builds untouched).**
+
+  Root cause of the heap retained per tutorial card was not PixiJS's deferred clean-up and not a leak in C2.
+  - `container.destroy({ children: true })` in PixiJS 8.23.0 does not destroy the Graphics' own contexts, which stay
+    registered in the renderer with their batches and GL buffers until PixiJS's GC unloads them (60 s unused, and only
+    while rendering). The same happens on the C-final build.
+  - Fix: `src/runtime/dispose.ts` `destroyTree` (`children: true, context: true`) at every owned tree; textures not
+    destroyed.
+  - Results:
+    - 1000 cards: 65 MB → 1.8 MB, contexts 5153 → 58;
+    - 1000 scene reloads: 178 MB → 2.6 MB;
+    - real-time soak: peak 12.5 → 2.1 MB;
+    - a 600 s soak plateaus at 2.0–2.7 MB.
+  - Lab (manual clock) queue retention: `playtest.mjs` advance draws two frames.
+  - Review concerns:
+    - `play` now starts at practice (a defect, fixed; quality note `demonstration-not-shown`);
+    - fade, pause rule and tap anywhere are intended, and are now pinned by tests and documented.
+  - Tests: onboarding-reading scenarios 36–41 (46 checks); playtest.smoke +1 (44).
+  - Evidence `docs/milestones/evidence/c-final-resources/`; report Part IV; `REPORT-FOR-CODEX-M2C.md` top.
+
 - **2026-12-06 — milestone 2, increment C final 2 (tutorial safety, readability, contextual timing), Claude, same
   branch `claude/friendly-rubin-qnwfip`. Engine PR #7 (updated) and new playtests PR #9 (`spark-courier-c2/`), both
   draft, NOT merged.**
@@ -1306,6 +1327,10 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
+  - **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 after the owner's C2 play, with
+    approval. For D, follow the ownership policy in onboarding report IV.9: pool per-frame effects; `destroyTree` for
+    owned trees; never destroy shared textures; prove a plateau with `c-memory-probe.mjs --soak`. Do not start D
+    without approval.
   - **C final 2 (engine PR #7, playtests PR #9) waits for the owner's play of Spark Courier C2 (QUESTIONS-FOR-OWNER
     §1, 6 questions, proposed bar 4/5 on reading safety, Skip, mechanic timing, objective). Do not merge without
     explicit approval. Do not start D, E, F or A3.** Follow-ups: heap retention probe with real rendering; consider
@@ -1494,6 +1519,33 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-07 — Claude Code — C final resource audit and D readiness
+
+- **Asked:**
+  - Correct the invalid Continue/Skip memory comparison.
+  - Run matched experiments (0–5000 cards, 8 cases), a real-time soak, and heap snapshots with retainers.
+  - Find the root cause in the PixiJS 8.23 source.
+  - Evaluate reusing the overlay.
+  - Close four review concerns.
+  - Add tests, run CI, update the docs.
+  - Do not merge; do not begin D.
+- **Done:**
+  - Corrected the bench (matched driver, `cardsBuilt`, NOT MATCHED flag).
+  - New `c-memory-probe.mjs`, `c-card-cost.mjs` and `pixi-repro` (200/200 contexts held with `{children:true}`, 0
+    with `context:true`).
+  - Fix: `destroyTree` in tutorial, sky, bag, Game.
+  - Lab: two renders after advance.
+  - Concern 3 fixed (`play` at practice, quality note); concerns 1, 2 and 4 intended, with tests 36–41.
+  - Overlay reuse evaluated (about 1 ms per rebuild, nothing retained) and not implemented.
+  - Docs: report Part IV, PROJECT-STATE, REPORT-FOR-CODEX-M2C, capability roadmap, AGENTS-GAMES, GUIDE-fa,
+    playtest.md.
+  - Final SHA and CI: SHA_TBD, CI_TBD.
+- **Unverified:**
+  - GPU memory is counted, not weighed (renderer contexts and GL buffers).
+  - No device.
+  - Emptied-slot compaction (at 10,000) was not reached in the soak.
+  - C2 is still not played by a person.
 
 ### 2026-12-06 (night) — Claude Code — Milestone 2, increment C final 2 (reading safety)
 

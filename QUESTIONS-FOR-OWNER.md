@@ -1,11 +1,11 @@
-# Soal-ha baraye owner (Milestone 2 — C final 2: khoondan-e amn — 2026-12-06)
+# Soal-ha baraye owner (Milestone 2 — C final 2 va barresi-e hafeze — 2026-12-07)
 
 Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat. Faghat soal-haye **baz** inja hastan.
 
 ## 1. Spark Courier C2 ro bazi kardid? (C final 2, 2026-12-06)
 - C2 (javab-e nazar-e shoma rooye C): vaghti kart-e amoozesh rooye safhe-st, **bazi mi-iste**; dokme-ye zard-e
   **Continue** va dokme-ye **Skip** dakhel-e khod-e kart hastan. Bad az Continue, nobat-e shomast ("Your turn!").
-  https://omidazarfar.github.io/bazisaz-playtests/spark-courier-c2/  (link bad az merge-e PR-e playtests #9 kar mikone)
+  https://omidazarfar.github.io/bazisaz-playtests/spark-courier-c2/  (montasher shode; PR #9 merge shod)
 - Age ghablan bazi kardid, amoozesh dobare neshoon dade nemishe; dar ye panjere-ye "private/incognito" baz konid.
 - Lotfan yek bar **aheste** bazi konid: rooye har kart chand sanie bemoonid, bad Continue bezanid.
 
@@ -24,12 +24,19 @@ Har chiz-e dige (matn-e azad): chi gij-konande bood? chi ro dost dashtid? (Age d
 
 Javab:
 
-## 2. Merge
-Engine PR https://github.com/omidazarfar/bazisaz/pull/7 (be-rooz shode) va playtests PR-e jadid
-https://github.com/omidazarfar/bazisaz-playtests/pull/9 (C2) draft hastan. Baraye bazi kardan-e C2 ghabl az merge,
-faghat merge-e PR #9 lazem-e; engine PR #7 mitoone montazer bemoone.
+## 2. Merge-e engine PR #7 (be-rooz shode 2026-12-07: barresi-e hafeze tamoom shod)
+Playtests PR #9 (C2) merge shode va C2 montasher shode. Faghat engine PR
+https://github.com/omidazarfar/bazisaz/pull/7 draft mund.
 
-1. Aval reviewer (Codex/ChatGPT) baznegari kone, bad ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
+- **Che kardim:** hafeze ra az nazar-e "ghaib shodan-e kart-e amoozesh" barresi kardim. Ellat peyda va eslah shod:
+  - 1000 kart: 65 MB → 1.8 MB;
+  - bazi-e vaghei: 12.5 MB → 2.1 MB, va sabet mimune.
+- Chizi dar bazi-ha avaz nashode ke shoma bebinid.
+
+Gozine-ha:
+
+1. Ba'd az inke C2 ro bazi kardid (§1), va reviewer (Codex/ChatGPT) Part IV ro did, ba ejaze-ye shoma merge
+   beshe. **Pishnahad-e man.**
 2. Hamin alan ejaze-ye merge midid.
 3. Felan na (benevisid chera).
 

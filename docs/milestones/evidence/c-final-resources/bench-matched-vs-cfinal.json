@@ -1,0 +1,1055 @@
+{
+  "machine": "headless Chromium, this container",
+  "framesPerRun": 1200,
+  "runsPerCase": 3,
+  "results": [
+    {
+      "case": "no onboarding (current build)",
+      "build": "current",
+      "cardsBuilt": [
+        null,
+        null,
+        null
+      ],
+      "meanFrameMs": 0.19,
+      "p95FrameMs": 0.433,
+      "worstFrameMs": 1.7,
+      "runs": [
+        0.164,
+        0.223,
+        0.182
+      ],
+      "heapGrewKB": 1915.8,
+      "heapRetainedKB": 203.2,
+      "owned": {
+        "triggerMemory": 1,
+        "instances": 122
+      },
+      "matched": true
+    },
+    {
+      "case": "no onboarding (current build)",
+      "build": "previous C",
+      "cardsBuilt": [
+        null,
+        null,
+        null
+      ],
+      "meanFrameMs": 0.196,
+      "p95FrameMs": 0.467,
+      "worstFrameMs": 1.8,
+      "runs": [
+        0.22,
+        0.201,
+        0.169
+      ],
+      "heapGrewKB": 2113.7,
+      "heapRetainedKB": 116.3,
+      "owned": {
+        "triggerMemory": 1,
+        "instances": 122
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "a tutorial showing (ring, gesture, panel, gate)",
+      "build": "current",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.268,
+      "p95FrameMs": 0.567,
+      "worstFrameMs": 5,
+      "runs": [
+        0.209,
+        0.277,
+        0.317
+      ],
+      "heapGrewKB": 2820.3,
+      "heapRetainedKB": 264,
+      "owned": {
+        "runs": 0,
+        "gates": 1,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 0,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "a tutorial showing (ring, gesture, panel, gate)",
+      "build": "previous C",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.233,
+      "p95FrameMs": 0.567,
+      "worstFrameMs": 3,
+      "runs": [
+        0.253,
+        0.244,
+        0.203
+      ],
+      "heapGrewKB": 3223.6,
+      "heapRetainedKB": 257.6,
+      "owned": {
+        "runs": 0,
+        "gates": 1,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "32 sequences waiting on a touch trigger",
+      "build": "current",
+      "cardsBuilt": [
+        0,
+        0,
+        0
+      ],
+      "meanFrameMs": 0.34,
+      "p95FrameMs": 0.733,
+      "worstFrameMs": 2.6,
+      "runs": [
+        0.347,
+        0.346,
+        0.327
+      ],
+      "heapGrewKB": 2018.1,
+      "heapRetainedKB": 179.2,
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "overlayBuilt": 0,
+        "triggerMemory": 33,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 0,
+        "gameTime": 21,
+        "overlayChildren": 0,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 32,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 32,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "32 sequences waiting on a touch trigger",
+      "build": "previous C",
+      "cardsBuilt": [
+        0,
+        0,
+        0
+      ],
+      "meanFrameMs": 0.324,
+      "p95FrameMs": 0.667,
+      "worstFrameMs": 2.1,
+      "runs": [
+        0.323,
+        0.328,
+        0.321
+      ],
+      "heapGrewKB": 2216.2,
+      "heapRetainedKB": 200.3,
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "overlayBuilt": 0,
+        "triggerMemory": 33,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 0,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 32,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 32,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "32 sequences waiting on a condition",
+      "build": "current",
+      "cardsBuilt": [
+        0,
+        0,
+        0
+      ],
+      "meanFrameMs": 0.205,
+      "p95FrameMs": 0.5,
+      "worstFrameMs": 2.3,
+      "runs": [
+        0.206,
+        0.204,
+        0.204
+      ],
+      "heapGrewKB": 2231.2,
+      "heapRetainedKB": 213.2,
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "overlayBuilt": 0,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 0,
+        "gameTime": 21,
+        "overlayChildren": 0,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 32,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 32,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "32 sequences waiting on a condition",
+      "build": "previous C",
+      "cardsBuilt": [
+        0,
+        0,
+        0
+      ],
+      "meanFrameMs": 0.238,
+      "p95FrameMs": 0.667,
+      "worstFrameMs": 3.2,
+      "runs": [
+        0.235,
+        0.231,
+        0.247
+      ],
+      "heapGrewKB": 2363.4,
+      "heapRetainedKB": 210.8,
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "overlayBuilt": 0,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 0,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 32,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 32,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "32 sequences restarting every ~0.06 s (timers, events)",
+      "build": "current",
+      "cardsBuilt": [
+        0,
+        0,
+        0
+      ],
+      "meanFrameMs": 0.234,
+      "p95FrameMs": 0.633,
+      "worstFrameMs": 2.6,
+      "runs": [
+        0.204,
+        0.212,
+        0.285
+      ],
+      "heapGrewKB": 5065,
+      "heapRetainedKB": 165.6,
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "overlayBuilt": 0,
+        "triggerMemory": 1,
+        "endedKept": 8,
+        "endedPeak": 32,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 0,
+        "gameTime": 21,
+        "overlayChildren": 0,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 10168,
+            "ended": 10136,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 20272,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "32 sequences restarting every ~0.06 s (timers, events)",
+      "build": "previous C",
+      "cardsBuilt": [
+        0,
+        0,
+        0
+      ],
+      "meanFrameMs": 0.237,
+      "p95FrameMs": 0.667,
+      "worstFrameMs": 5.3,
+      "runs": [
+        0.208,
+        0.247,
+        0.256
+      ],
+      "heapGrewKB": 4232.8,
+      "heapRetainedKB": 164.6,
+      "owned": {
+        "runs": 32,
+        "gates": 0,
+        "overlayObjects": 0,
+        "overlayBuilt": 0,
+        "triggerMemory": 1,
+        "endedKept": 8,
+        "endedPeak": 32,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 0,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 10168,
+            "ended": 10136,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 20272,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 0,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 0
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "tutorial + 32 timer sequences",
+      "build": "current",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.272,
+      "p95FrameMs": 0.733,
+      "worstFrameMs": 3.3,
+      "runs": [
+        0.322,
+        0.24,
+        0.253
+      ],
+      "heapGrewKB": 5884.7,
+      "heapRetainedKB": 306.6,
+      "owned": {
+        "runs": 32,
+        "gates": 1,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 8,
+        "endedPeak": 32,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 0,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 10168,
+            "ended": 10136,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 20272,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "tutorial + 32 timer sequences",
+      "build": "previous C",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.228,
+      "p95FrameMs": 0.533,
+      "worstFrameMs": 2.4,
+      "runs": [
+        0.251,
+        0.216,
+        0.218
+      ],
+      "heapGrewKB": 5419.9,
+      "heapRetainedKB": 279.3,
+      "owned": {
+        "runs": 32,
+        "gates": 1,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 8,
+        "endedPeak": 32,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 10168,
+            "ended": 10136,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 20272,
+            "running": 32
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "tutorial following a moving target (camera, HUD, control)",
+      "build": "current",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.241,
+      "p95FrameMs": 0.567,
+      "worstFrameMs": 2.3,
+      "runs": [
+        0.228,
+        0.283,
+        0.213
+      ],
+      "heapGrewKB": 2513.3,
+      "heapRetainedKB": 347.5,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 2,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 125,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 0,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "tutorial following a moving target (camera, HUD, control)",
+      "build": "previous C",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.241,
+      "p95FrameMs": 0.6,
+      "worstFrameMs": 2.5,
+      "runs": [
+        0.223,
+        0.25,
+        0.251
+      ],
+      "heapGrewKB": 2723.8,
+      "heapRetainedKB": 365.4,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 2,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 125,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "C2: a lesson being read (world frozen, card animating)",
+      "build": "current",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.045,
+      "p95FrameMs": 0.133,
+      "worstFrameMs": 1.3,
+      "runs": [
+        0.049,
+        0.042,
+        0.044
+      ],
+      "heapGrewKB": 715.6,
+      "heapRetainedKB": 179,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 4,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 1,
+        "frozenSeconds": 20.99,
+        "gameTime": 0.01,
+        "overlayChildren": 4,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 4
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "C2: a lesson being read (world frozen, card animating)",
+      "build": "previous C",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.223,
+      "p95FrameMs": 0.6,
+      "worstFrameMs": 2.3,
+      "runs": [
+        0.222,
+        0.225,
+        0.221
+      ],
+      "heapGrewKB": 2669.6,
+      "heapRetainedKB": 276.9,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    },
+    {
+      "case": "C2: a lesson in practice after Continue",
+      "build": "current",
+      "cardsBuilt": [
+        2,
+        2,
+        2
+      ],
+      "meanFrameMs": 0.255,
+      "p95FrameMs": 0.7,
+      "worstFrameMs": 5.4,
+      "runs": [
+        0.266,
+        0.247,
+        0.252
+      ],
+      "heapGrewKB": 3323.2,
+      "heapRetainedKB": 628.3,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 4,
+        "overlayBuilt": 2,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": 1.67,
+        "gameTime": 19.33,
+        "overlayChildren": 4,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 2,
+            "overlayDestroyed": 1
+          },
+          "overlayObjects": 4
+        }
+      },
+      "matched": false
+    },
+    {
+      "case": "C2: a lesson in practice after Continue",
+      "build": "previous C",
+      "cardsBuilt": [
+        1,
+        1,
+        1
+      ],
+      "meanFrameMs": 0.27,
+      "p95FrameMs": 0.7,
+      "worstFrameMs": 3.1,
+      "runs": [
+        0.315,
+        0.256,
+        0.24
+      ],
+      "heapGrewKB": 2582.4,
+      "heapRetainedKB": 281.7,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 6,
+        "overlayBuilt": 1,
+        "triggerMemory": 1,
+        "endedKept": 0,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 6,
+        "endedTutorials": 0,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 1,
+            "ended": 0,
+            "stepsDone": 0,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0
+          },
+          "overlayObjects": 6
+        }
+      },
+      "matchedWith": "current",
+      "matched": false
+    },
+    {
+      "case": "C2: cards gone through again and again (4 cards, tapped on, skipped, replayed)",
+      "build": "current",
+      "cardsBuilt": [
+        22,
+        22,
+        22
+      ],
+      "meanFrameMs": 0.128,
+      "p95FrameMs": 0.6,
+      "worstFrameMs": 6.7,
+      "runs": [
+        0.122,
+        0.141,
+        0.121
+      ],
+      "heapGrewKB": 2388.4,
+      "heapRetainedKB": 837.7,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 5,
+        "overlayBuilt": 22,
+        "triggerMemory": 1,
+        "endedKept": 5,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 1,
+        "frozenSeconds": 17.11,
+        "gameTime": 3.89,
+        "overlayChildren": 5,
+        "endedTutorials": 5,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 6,
+            "ended": 5,
+            "stepsDone": 21,
+            "overlayBuilt": 22,
+            "overlayDestroyed": 21
+          },
+          "overlayObjects": 5
+        }
+      },
+      "matched": true
+    },
+    {
+      "case": "C2: cards gone through again and again (4 cards, tapped on, skipped, replayed)",
+      "build": "previous C",
+      "cardsBuilt": [
+        22,
+        22,
+        22
+      ],
+      "meanFrameMs": 0.25,
+      "p95FrameMs": 0.667,
+      "worstFrameMs": 3.6,
+      "runs": [
+        0.246,
+        0.258,
+        0.248
+      ],
+      "heapGrewKB": 3393.9,
+      "heapRetainedKB": 562.1,
+      "owned": {
+        "runs": 0,
+        "gates": 0,
+        "overlayObjects": 7,
+        "overlayBuilt": 22,
+        "triggerMemory": 1,
+        "endedKept": 5,
+        "endedPeak": 0,
+        "instances": 122,
+        "waitingActions": 0,
+        "queuedTutorials": 0,
+        "freezeOwners": 0,
+        "frozenSeconds": null,
+        "gameTime": 21,
+        "overlayChildren": 7,
+        "endedTutorials": 5,
+        "counts": {
+          "sequences": {
+            "started": 0,
+            "ended": 0,
+            "immediateCapped": 0,
+            "refused": 0,
+            "stepsTaken": 0,
+            "running": 0
+          },
+          "tutorials": {
+            "started": 6,
+            "ended": 5,
+            "stepsDone": 21,
+            "overlayBuilt": 22,
+            "overlayDestroyed": 21
+          },
+          "overlayObjects": 7
+        }
+      },
+      "matchedWith": "current",
+      "matched": true
+    }
+  ]
+}
