@@ -101,7 +101,7 @@ const ROUND = {
   // D: an effect, then two frames (effects overlap: a heavy one lives up to a second).
   'vfx-churn': `${PLAY_ONE} step(); step(); return 0;`,
   // D: three effects, then the scene loaded again while they play (everything must go with the scene).
-  'vfx-scene-reload': `${PLAY_ONE} ${PLAY_ONE} ${PLAY_ONE} step(); g.loadScene(g.scene.id); step(); return 0;`,
+  'vfx-scene-reload': `{ ${PLAY_ONE} } { ${PLAY_ONE} } { ${PLAY_ONE} } step(); g.loadScene(g.scene.id); step(); return 0;`,
 };
 const CASES = {
   idle: { project: game([]), round: 'idle', unit: 'frames' },
