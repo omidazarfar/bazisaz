@@ -485,7 +485,7 @@ tool('get_details', 'The full JSON of one thing in the open game, to read before
     return text(JSON.stringify(items[itemIn(items, id, kind, scene)], null, 1));
   }, READ);
 
-tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), vfx (the visual-effects style: clean, neon, retro, minimal, fantasy, pixel; set, the engine's moments also play the library's effects; null for none), reducedMotion, audio (the sound mix: levels music/effects/ui 0–100, duck, vary, crossfade; null for the sound of old games); which scene it starts in; sound on or off.',
+tool('change_settings', 'Changes the game\'s settings: its name, screen (orientation, width, height), background colour, font, scene transition, feedback (how strongly it answers jumps, landings, hits and the feedback action: minimal, subtle, responsive, arcade, heavy; null for none, as old games), vfx (the visual-effects style: clean, neon, retro, minimal, fantasy, pixel; set, the engine\'s moments also play the library\'s effects; null for none), reducedMotion, audio (the sound mix: levels music/effects/ui 0–100, duck, vary, crossfade; null for the sound of old games); which scene it starts in; sound on or off.',
   { properties: { meta: { ...shapeOf('GameMeta'), description: 'The fields of the game\'s meta to change.' }, startScene: SCENE_ID, sound: { type: 'boolean' } } },
   ({ meta, startScene, sound }) => change('change settings', (p) => {
     const done = [];
