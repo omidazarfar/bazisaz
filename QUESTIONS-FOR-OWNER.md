@@ -79,3 +79,17 @@ Javab:
 - Enteshar-e demo-ye Narrow Ways: playtests #6 merge shod (`90fe2bf`).
 - Ghadam-e bad az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod).
 - Narrow Ways, sor'at-e rah-yabi va merge-e PR #6 (B2): merge shod ba ejaze-ye owner (`624221191b`); C shoroo shod.
+
+## D-Final reevaluation checklist — pending new builds
+
+After the corrected comparison builds are ready, rate each from 1 to 5.
+
+1. Slash quality.
+2. Attack warning clarity.
+3. Attack warning timing.
+4. Gameplay readability.
+5. Effect balance.
+6. Overall visual game feel.
+7. Perceived smoothness.
+
+Is Designed Final better than the previous Designed? If Minimal Final is produced, is its difference from Baseline noticeable? What is your impression of Ember Blink? Which specific effects still feel weak? No new ratings have been supplied.

@@ -149,8 +149,8 @@ interface Piece {
 
 interface Shape {
   g: Graphics;
-  inst: Instance;
-  part: VfxPart;
+  inst: Instance | null;
+  part: VfxPart | null;
   age: number;
   span: number;
   /** radius 0–3, width 4–7, alpha 8–11, colour 12–15. */
@@ -221,7 +221,7 @@ export interface VfxReading {
   pending: number;
   pools: { particles: number; shapes: number; ghosts: number };
   budget: typeof VFX_BUDGET & { particlesNow: number };
-  dropped: { particles: number; shapes: number; ghosts: number; effects: number; screen: number; criticalOverBudget: number };
+  dropped: { particles: number; shapes: number; ghosts: number; effects: number; screen: number; pending: number; pendingReplaced: number; criticalOverBudget: number };
   started: number;
   released: number;
   /** Engine-moment effects that gave way to the game's own effect on the same object. */
@@ -258,7 +258,7 @@ export class VfxSystem {
   private readonly ghostClock = new WeakMap<VfxEntity, number>();
   private nextId = 1;
   private screen = { left: 0, span: 0, alpha: 0, lastAt: -Infinity };
-  private readonly dropped = { particles: 0, shapes: 0, ghosts: 0, effects: 0, screen: 0, criticalOverBudget: 0 };
+  private readonly dropped = { particles: 0, shapes: 0, ghosts: 0, effects: 0, screen: 0, pending: 0, pendingReplaced: 0, criticalOverBudget: 0 };
   private started = 0;
   private released = 0;
   /** Moment effects that gave way to the game's own effect on the same object (see VfxPlay.moment). */
@@ -382,8 +382,15 @@ export class VfxSystem {
 
   private queue(inst: Instance, part: VfxPart, at: number): void {
     if (this.pending.length >= VFX_BUDGET.pending) {
-      if (inst.priority !== 'critical') return;
-      this.dropped.criticalOverBudget++;
+      const victim = this.pending.findIndex((q) => RANK[q.inst.priority] < RANK[inst.priority]);
+      if (victim < 0) {
+        this.dropped.pending++;
+        this.dropped.criticalOverBudget += inst.priority === 'critical' ? 1 : 0;
+        return;
+      }
+      this.dropped.pendingReplaced++;
+      const [removed] = this.pending.splice(victim, 1);
+      this.done(removed.inst);
     }
     let emit: Pending['emit'];
     if (part.kind === 'sparks' && (part.seconds ?? 0) > 0) {
@@ -468,7 +475,7 @@ export class VfxSystem {
           this.dropped.screen++;
           break;
         }
-        this.screen = { left: part.seconds, span: part.seconds, alpha: Math.min(VFX_LIMITS.screenAlpha, part.alpha) * (reduced ? 0.3 : 1), lastAt: now };
+        this.screen = { left: part.seconds, span: part.seconds, alpha: Math.min(reduced ? 0.06 : VFX_LIMITS.screenAlpha, part.alpha), lastAt: now };
         const { width, height } = this.host.screenSize();
         this.screenTint.clear().rect(-40, -40, width + 80, height + 80).fill(part.color === 'main' ? inst.main : part.color);
         this.screenTint.alpha = this.screen.alpha;
@@ -522,15 +529,18 @@ export class VfxSystem {
   private takePiece(inst: Instance | null): Piece | null {
     const rank = RANK[inst?.priority ?? 'cosmetic'];
     const cap = this.particleCap();
+    if (this.pieces.length >= cap) this.collectDead();
     if (this.pieces.length >= cap) {
       const victim = this.pieces.find((p) => !p.dead && p.rank < rank);
-      if (victim) this.killPiece(victim);
+      if (victim) {
+        this.killPiece(victim);
+        this.collectDead();
+      }
       else if (rank < 2 || this.pieces.length >= cap * CRITICAL_ROOM) {
         this.dropped.particles++;
         if (rank === 2) this.dropped.criticalOverBudget++;
         return null;
       }
-      // (The victim stays in the list, dead, until the next step; the count is over by one at most for a moment.)
     }
     const p = this.piecePool.pop() ?? { sprite: new Sprite(Texture.WHITE), inst: null, x: 0, y: 0, dx: 0, dy: 0, speed: 0, gy: 0, gravity: 0, life: 0, span: 1, stretch: false, cv: new Float32Array(20), dead: false, rank: 0 };
     p.sprite.anchor.set(0.5);
@@ -548,9 +558,13 @@ export class VfxSystem {
 
   private takeShape(inst: Instance, part: VfxPart): Shape | null {
     const rank = RANK[inst.priority];
+    if (this.shapes.length >= VFX_BUDGET.shapes) this.collectDead();
     if (this.shapes.length >= VFX_BUDGET.shapes) {
       const victim = this.shapes.find((s) => !s.dead && s.rank < rank);
-      if (victim) this.killShape(victim);
+      if (victim) {
+        this.killShape(victim);
+        this.collectDead();
+      }
       else if (rank < 2 || this.shapes.length >= VFX_BUDGET.shapes * CRITICAL_ROOM) {
         this.dropped.shapes++;
         if (rank === 2) this.dropped.criticalOverBudget++;
@@ -586,7 +600,27 @@ export class VfxSystem {
     s.dead = true;
     s.g.removeFromParent();
     s.g.clear();
-    this.done(s.inst);
+    if (s.inst) this.done(s.inst);
+    s.inst = null;
+    s.part = null;
+  }
+
+  /** Admission also collects dead entries, since many requests can arrive before the next update. */
+  private collectDead(): void {
+    let live = 0;
+    for (const p of this.pieces) {
+      if (!p.dead) this.pieces[live++] = p;
+      else if (this.piecePool.length < POOL.particles) this.piecePool.push(p);
+      else p.sprite.destroy();
+    }
+    this.pieces.length = live;
+    live = 0;
+    for (const s of this.shapes) {
+      if (!s.dead) this.shapes[live++] = s;
+      else if (this.shapePool.length < POOL.shapes) this.shapePool.push(s);
+      else s.g.destroy();
+    }
+    this.shapes.length = live;
   }
 
   private done(inst: Instance): void {
@@ -629,6 +663,7 @@ export class VfxSystem {
 
   private drawShape(sh: Shape): void {
     const { g, inst, part } = sh;
+    if (!inst || !part) return;
     const t = Math.min(1, sh.age / sh.span);
     const alpha = Math.max(0, Math.min(1, curveAt(sh.cv, 8, t)));
     const color = colorAt(sh.cv, 12, t);
@@ -672,6 +707,7 @@ export class VfxSystem {
    */
   private drawSlash(g: Graphics, sh: Shape, part: Extract<VfxPart, { kind: 'slash' }>, t: number, radius: number, width: number, alpha: number, color: number): void {
     const inst = sh.inst;
+    if (!inst) return;
     const arc = (Math.min(360, Math.max(10, part.arc)) * Math.PI) / 180;
     const dir = inst.angle + ((part.turn ?? 0) * Math.PI) / 180;
     const sign = part.flip ? -1 : 1;
@@ -851,8 +887,16 @@ export class VfxSystem {
     trail.color = parseInt((settings.color || '#ffffff').slice(1), 16);
     trail.end = settings.endColor ? parseInt(settings.endColor.slice(1), 16) : trail.color;
     trail.fed = this.host.time;
+    if (!on || !e.visible) {
+      trail.orphan = true;
+      return;
+    }
+    if (trail.orphan) {
+      // A new activation starts a separate ribbon, even if the previous samples are still fading.
+      trail.count = 0;
+      trail.head = 0;
+    }
     trail.orphan = false;
-    if (!on || !e.visible) return;
     const x = e.x + e.width / 2;
     const y = e.y + e.height / 2;
     const n = VFX_BUDGET.samples;

@@ -1,0 +1,5 @@
+PASS same-frame priority eviction keeps arrays bounded
+PASS critical delayed parts stay within pending limit
+PASS pooled shapes release instance and definition references
+PASS inactive trail detaches its live head and reactivation starts fresh
+PASS arbitrary reduced-motion screen tint is capped at 0.06

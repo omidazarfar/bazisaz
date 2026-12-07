@@ -325,7 +325,14 @@ async function soak(browser, build) {
   };
   const every = 10;
   while (Date.now() - t0 < soakSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('churn'); }
-  await page.evaluate((vfx) => { clearInterval(window.__churn); if (!vfx) window.__game.tutorials.command('m', 'skip'); }, vfx);
+  await page.evaluate((vfx) => {
+    clearInterval(window.__churn);
+    const g = window.__game;
+    if (!vfx) g.tutorials.command('m', 'skip');
+    else for (const e of g.entities) {
+      e.def = { ...e.def, behaviors: e.def.behaviors.filter((b) => b.type !== 'streak' && b.type !== 'afterimage') };
+    }
+  }, vfx);
   const t1 = Date.now();
   while (Date.now() - t1 < idleSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('idle'); }
   const last = snapshots ? await snapshot(cdp) : null;

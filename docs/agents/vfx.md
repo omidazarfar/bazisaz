@@ -125,3 +125,7 @@ the pools, and `dropped` (what the budget refused).
 - `quality` gives notes, not errors: `vfx-cluttered` (too many effects at once), `vfx-expensive` (a costly effect
   played often), `vfx-constant-shake`, `vfx-outlives-target`, `vfx-hides-telegraph`, `vfx-ribbon-on-every-spawn`.
 - Look at pictures (`screenshot_game`) mid-effect; a still frame shows whether a hit reads.
+
+## D-Final hardening in progress
+
+Reduced-motion screen tints are capped at 0.06 alpha. A disabled streak fades from stored samples. Reactivation starts a fresh ribbon and discards the previous sample chain. Delayed parts have a hard global cap of 96. Higher-priority parts may replace lower-priority pending parts. Diagnostics `dropped.pending` and `dropped.pendingReplaced` report refusals and replacements. Critical warning fallback and the event identity contract remain under investigation.

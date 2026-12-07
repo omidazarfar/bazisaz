@@ -373,3 +373,7 @@ Plus your own words. A target to pass D, if you agree: **4/5 on 1, 2, 4, 6 and 8
 - Not done, reported by the independent agent: tap position in formulas, a "while overlapping" trigger, amounts for
   `vfx.scale`, an aim line for a lunge, spawn keep-out areas, a non-interactive `playtest --script`, a larger lab
   observation budget. B2 performance debt and audio A3 are unchanged; E and F were not started.
+
+## D-Final implementation in progress — 2026-12-07
+
+Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15ca8168bd1e90e42e39` and integrates main `f3c86c44915c0477ae7a8b4375b9b29670423ef3` through merge `42cb094`, preserving historical records. Baseline build and all 52 D VFX scenarios passed. Focused probes reproduced same-frame shape-array growth (96 against hard cap 60), critical pending-queue growth (960 against cap 96), and shape-pool instance/definition retention. Fixes also cover inactive/restarted trail heads and the arbitrary reduced-motion screen alpha cap of 0.06. Five focused probes pass. Detailed evidence, verification status and remaining acceptance work are in `docs/milestones/evidence/d-final/STATUS.md`. D-Final remains incomplete. Full regression and memory investigation are in progress. Warning fallback, event-aware feedback semantics, complete ownership audit, visual improvements, new playable exports and human re-evaluation remain open. No D-Final acceptance or merge is recorded.
