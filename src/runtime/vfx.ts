@@ -192,6 +192,9 @@ interface Trail {
   /** The time it was last fed (an object that stops asking stops being followed). */
   fed: number;
   fixed: boolean;
+  /** Last drawing, for the lab: pieces drawn and the longest one (a teleport must never draw a long one). */
+  segments: number;
+  longest: number;
 }
 
 export interface VfxReading {
@@ -210,6 +213,8 @@ export interface VfxReading {
   started: number;
   released: number;
   recent: { name: string; x: number; y: number; owner: string | null; at: number }[];
+  /** The first 8 trails: whose, samples kept, pieces drawn, the longest piece (px), fading only. */
+  trailList: { owner: string; samples: number; segments: number; longest: number; orphan: boolean }[];
 }
 
 const blendOf = (b: VfxBlend | undefined): BLEND_MODES => (b === 'add' ? 'add' : b === 'screen' ? 'screen' : b === 'multiply' ? 'multiply' : 'normal');
@@ -799,6 +804,8 @@ export class VfxSystem {
         orphan: false,
         fed: this.host.time,
         fixed: !!e.def.fixed,
+        segments: 0,
+        longest: 0,
       };
       this.trails.set(e, trail);
     }
@@ -844,6 +851,7 @@ export class VfxSystem {
       pw = width;
     }
     let drawn = 0;
+    let longest = 0;
     let headBreak = false;
     for (let k = 0; k < tr.count; k++) {
       const i = (tr.head - 1 - k + n * 2) % n;
@@ -862,6 +870,7 @@ export class VfxSystem {
         const color = u >= 0.999 ? tr.color : mixPacked(tr.end, tr.color, u);
         g.poly([px + nx * pw * 0.5, py + ny * pw * 0.5, x + nx * w * 0.5, y + ny * w * 0.5, x - nx * w * 0.5, y - ny * w * 0.5, px - nx * pw * 0.5, py - ny * pw * 0.5]).fill({ color, alpha: Math.max(0, Math.min(1, (pa + u) / 2)) });
         drawn++;
+        if (len > longest) longest = len;
       }
       // A sample that started a line joins nothing older.
       headBreak = tr.breaks[i] === 1;
@@ -870,6 +879,8 @@ export class VfxSystem {
       pa = u;
       pw = w;
     }
+    tr.segments = drawn;
+    tr.longest = Math.round(longest);
     g.blendMode = blendOf(tr.settings.blend);
     if (drawn > 0 && !g.parent) {
       const owner = tr.owner.view;
@@ -1096,6 +1107,7 @@ export class VfxSystem {
       started: this.started,
       released: this.released,
       recent: this.recent.map((r) => ({ ...r })),
+      trailList: [...this.trails.values()].slice(0, 8).map((t) => ({ owner: t.owner.def.id, samples: t.count, segments: t.segments, longest: t.longest, orphan: t.orphan })),
     };
   }
 }
