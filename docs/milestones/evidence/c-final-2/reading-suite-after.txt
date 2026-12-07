@@ -1,0 +1,41 @@
+PASS 1: a slow reader (30 s): the chasing drone does not move and the game clock stands still
+PASS 2: physics stands still: a falling rock stays where it was
+PASS 3: a flying shot stays where it was
+PASS 4: an "every 1 s" timer does not tick while read
+PASS 5: a sequence's wait and a rule's wait do not run out while read
+PASS 6: no damage while read (30 s next to a chaser)
+PASS 7: the card keeps its own clock (entrance done) and the readout names the freeze and its owner
+PASS 4: … and after Continue no burst: at most one tick in the first half second
+PASS 5: … nor do the waits finish at once (they had 2 s, about 1.5 s are left)
+PASS 8: Continue on a step with nothing to do completes it; the tap does not reach the game (no "tap" rule)
+PASS 9: a tap on the target while reading neither zaps it nor completes the step (it only ends the reading)
+PASS 9: … the practice starts: the world runs, the card stays, no Continue button now, Skip still there
+PASS 10: the step's timeout (3 s) counts from the practice, after 10 s of reading: still there after 2 s, over after 3.5 s
+PASS 10: in practice, doing what it asks completes the step (and its done ran)
+PASS 11: a double tap does not pass the next card unread (taps in its first 0.6 s are ignored)
+PASS 11: a tap anywhere, once the card has been up a moment, goes on (Continue is not the only way)
+PASS 12: a held arrow does not move the hero while reading; Enter goes on
+PASS 13: the game's own pause button still works while reading; the card is hidden while paused, the lesson waits
+PASS 14: Skip in the card ends the lesson as skipped, runs its finish, and lets the world go
+PASS 15: Skip works in practice too (it stays in the card), and nothing is left frozen
+PASS 16: replaying a lesson while it is read leaves one owner of the freeze, not one per replay
+PASS 17: a scene change while reading lets the freeze go; the new scene runs
+PASS 18: restarting the scene while reading: the lesson (start "always") reads again, with one owner
+PASS 19: a practice that times out ends as its ifTimeout says, and nothing stays frozen
+PASS 20: an error while reading stops the lesson and lets the world go (no game stuck frozen)
+PASS 21: 25 rounds of Continue and Skip: one freeze owner at most, overlay drawings made = destroyed (+1 showing), no queue left
+PASS 22: a queued lesson whose condition no longer holds at its turn is not shown (stale), and says why
+PASS 23: two lessons at once: one reads at a time, each with its own freeze owner in turn
+PASS 24: a hazard that starts in the lesson's finish comes only after the player read it
+PASS 25: a hint never stops the game (no freeze, the clock runs, no buttons)
+PASS 26: portrait 360×640: Continue and Skip are in the card, on the screen, apart, and at least 44 CSS px high
+PASS 27: landscape 640×360: Continue and Skip are in the card, on the screen, apart, and at least 44 CSS px high
+PASS 28: small portrait 320×568: Continue and Skip are in the card, on the screen, apart, and at least 44 CSS px high
+PASS 29: in practice the card stays where it was (no new entrance, no jump), without Continue, with Skip
+PASS 30: the readout tells it all: phase, reading, waiting for Continue, how long, the freeze, the frozen seconds
+PASS 31: "reading": "none" keeps the earlier behaviour: the game runs, no Continue, Skip in the corner, "tap to continue"
+PASS 32: a step's "reading" wins over the tutorial's (none in a pause lesson, pause in a none lesson)
+PASS 33: the checks refuse a wrong "reading" (tutorial and step), a hint that stops the game and a condition on a missing variable; a good lesson passes
+PASS 34: a game with no tutorial never freezes; migrating an old game adds no tutorial and no "reading"
+PASS 35: the quality notes say "dangerous practice" (move blocked while a chaser comes) and "dangerous reading" (reading none with a chaser); not for the safe version
+onboarding-reading.smoke: 40 passed, 0 failed

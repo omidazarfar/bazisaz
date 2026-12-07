@@ -513,7 +513,7 @@ tool('add_scene', 'Adds a scene (a level or a screen), empty or as a copy of ano
     p.scenes.splice(at, 0, s);
     return `Added scene "${s.id}" ("${s.name}")${copyOf ? ` as a copy of "${copyOf}"` : ''}, number ${at + 1} of ${p.scenes.length}`;
   }));
-tool('change_scene', 'Changes a scene\'s settings (name, size, background, music, gravity, sky, weather, look…; its objects and rules have their own tools).',
+tool('change_scene', 'Changes a scene\'s settings (name, size, background, music, gravity, sky, weather, look…; its objects and rules have their own tools). Also its "tutorials" (teaching steps with words, a ringed target, a gesture hint, input held back, Skip; shown once per player) and "sequences" (steps over time: do, wait, when, condition, together): give the whole list; AGENTS-GAMES.md "Tutorials and timed sequences" and the recipes first-run-movement, tap-to-attack, boss-intro.',
   { properties: { scene: SCENE_ID, changes: CHANGES('scene') }, required: ['scene', 'changes'] },
   ({ scene: which, changes }) => change('change scene', (p) => {
     const s = sceneIn(p, which);
@@ -863,7 +863,7 @@ function tryOf(project, { values, move, scene }) {
   return p;
 }
 
-tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through. To try one part, start with other values or put the player elsewhere (`values`, `move`): the game file is not changed.',
+tool('run_game', 'Plays the open game without a screen, on its own clock, and says what happened: scene changes and every change of a value, with the time, then where it ended (scene, values, how many of each tag are left, where the players are) and any errors. Dialogue is tapped through; a lesson card that holds the game still while it is read is passed with its Continue button (the log says so, and where its Skip is). To try one part, start with other values or put the player elsewhere (`values`, `move`): the game file is not changed.',
   {
     properties: {
       seconds: { type: 'number', minimum: 0.1, maximum: 60, description: 'How long to play (default 10, at most 60).' },

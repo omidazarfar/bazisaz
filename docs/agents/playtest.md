@@ -95,6 +95,7 @@ ticker. Lab advancement uses the runtime at 60 Hz. `frames:0` may enqueue inputs
 - An event at frame N is delivered **before** advancing N → N+1. Frame N must be at least the current lab frame.
   Same-frame events follow array order, then call order. A whole invalid input batch is rejected before enqueueing.
 - `keyDown`/`keyUp` take `code`. A key remains held across calls until `keyUp`, restart, close or cancellation.
+  **A scene change does not release it**: release movement keys when a level ends, or the player walks on in the next one.
   For a one-frame key press, use `hold` with `frames:1`. Repeated keyDown sends `repeat:true`; hold is a convenience expanded into exact down/up records.
   A hold of 10 frames at 30 releases at 40, when frame 40 is actually advanced; observing frame 40 does not release it.
 - Supported codes: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, Space, KeyX, ShiftLeft, ShiftRight, KeyW, KeyS.
@@ -117,11 +118,38 @@ Lab restart is fresh initialization; use the game's own Retry button to demonstr
 ## Observation and records
 
 `observe` renders the current canvas, reads state and captures that canvas while the ticker remains stopped.
+`advance` also draws two frames when it ends (nothing changes in the game): PixiJS keeps every object changed or
+destroyed since the last drawn frame until frames are drawn, so a long session would otherwise hold what it destroyed.
 PNG SHA-256, frame, run, observation index and session correlate image and state. Scene, scene time, game/debug
 pause, camera, selected variables, entity position/velocity/health/ground contacts, recent fired rules and existing
 profile counters help diagnose failure. Runtime instance IDs distinguish copies of a prefab; pair them with the
 session and run (a fresh restart can reuse IDs). Filters name **definition** ids. Players come first by default.
 Profiles measure runtime CPU work in this browser, not device input latency or a general performance guarantee.
+
+Onboarding (milestone 2, C): `onboarding` is null for a scene with no tutorials or sequences (and none ran). Otherwise:
+`tutorial` (the one showing: `stepId`, `text`, `waitingFor` = `input` | `event` | `condition` | `timer` | `tap to
+continue`, `completion` in words, `waited` and `timeoutIn` seconds, `target` = `shown` | `offscreen` | `hidden` |
+`gone` | `none`, `blocks`, `skippable`, `skipButton` {x, y, width, height} in view pixels, `overlayVisible`, `note`
+saying why a step was passed or what is missing, `why`, `style`, `startedBy` (why it started), `placement` {`mode` =
+`callout` | `edge` | `panel` | `fallback`, `side`, `reason` (best, kept, forced), `box` and `target` in view pixels,
+`distance`, `covers` (control, HUD, Skip: should be empty), `fallback`, `candidates` with scores}, `entrance` (seconds
+since the card appeared), `card` {alpha, scale}, `lastStep` {id, how = `done` | `gone` | `timeout` | `skip` |
+`stopped`}, `playing` (the demonstration it owns)), `tutorialQueue` (waiting lessons in order, with why), `tutorials`
+(id, version, version seen), `sequences` (each run: `step`, `stepName`, `waitingFor` = `timer` | `event` |
+`condition` | `together`, `waited`, `timeoutIn`, `wakeIn`, `parent`, `owner`, `children`, `waitsWithoutOwning`,
+`number`), `inputBlocked` ({owner, blocks, allow}), `inputConflicts` (owners whose exceptions cannot all hold),
+`inputDecisions` (the last taps a gate let through or held back, and by whom), `ended` (recent ends with `how` and
+`reason`), `notes`, `storage` (`device` or memory only) and `counts` (runs and drawings made and let go). Storage is
+fresh for each lab session and restart, so a firstPlay tutorial shows every time: press Skip (or let a rule skip it)
+to play as a returning player would.
+
+Reading (C final 2): a lesson's card is read with the game standing still. While it is, `tutorial.phase` is
+`reading`, `waitingFor` is `continue`, `readingFor` counts the seconds on this card, `continueButton` and `skipButton`
+are in the card (`buttonsInCard`: true; tap the middle of one to press it), and `onboarding.frozen` is {`owners`:
+[{`owner` "tutorial:<id>", `reason`, `for`}], `worldClock`: `stopped`}; `frozenSeconds` adds up the time held still.
+After Continue a step with something to do is in `practice` (the world runs, `frozen` is null, no `continueButton`).
+`tutorial.reading` is the step's mode (`pause` or `none`). A good onboarding loses nothing to a slow reader: wait
+seconds on a card and check that game time, lives and positions did not change.
 
 Encounters (milestone 2, B): `encounter` measures the stretch since the previous observation (the lab turns it on
 for every session; a game played by a person never pays for it): `crowd` (members chasing something, now/max and by
@@ -153,9 +181,12 @@ budgets are per step (2 fields, 2 size classes or connectivity passes, ≤ 1 ms 
 a frame may hold more than one step.
 It is null when nothing in the game navigates.
 
-Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations;
+Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations
+(observe at decisions, not every few frames: schedule inputs ahead with frame numbers and observe after them);
 16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
-text (dialogue at most 320 characters, with original length). Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
+text (dialogue at most 320 characters, with original length). An `advance` answer has the frame under `result.frame`.
+Objects moved by `patrol` (and tweens) report `vx` 0: their speed is not a body velocity; compare `x` between two
+observations for their direction. Truncation flags are explicit. Full input/observation records are requested separately, not dumped per advance.
 Future scheduled inputs remain in the record with `dispatched:false` until acknowledged. Closing releases held keys
 without simulating another gameplay frame. In-flight cancellation may interrupt part of a 30-frame browser chunk:
 `interruptedChunk` marks that interval as unknown; the final frame is the last fully acknowledged one. Do not treat

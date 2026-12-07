@@ -1,0 +1,10 @@
+PASS 36: a fade-out never runs under a frozen lesson (the old scene's lesson does not start while the game leaves it); the new scene's fade-in finishes over its card
+PASS 36: … and the new scene's world does not move while its card fades in and is read (game time stands still)
+PASS 37: the pause button's rule runs once while reading (pauses 1, its spawn too), and the world stays still: the new drone and the old do not move, no damage, the lesson still reads
+PASS 38: an interactive step's demonstration does not start frozen while the card is read, and plays in the practice after Continue
+PASS 38: a read-only step read with the game still does not start its demonstration (no start-and-stop, no ifStopped) and the lab says why
+PASS 38: the quality notes name it ("demonstration-not-shown"), not for a step with something to do
+PASS 39: an early tap (< 0.6 s) does nothing; a later tap in the world ends the reading only — no tap rule, no tapped-object rule, not the step
+PASS 40: 80 more cards built, drawn and destroyed leave no drawing data in the renderer (graphics contexts and texts the same as after the first few)
+PASS 41: a scene loaded 40 more times (its objects and card made and destroyed, drawn each time) leaves no drawing data behind
+onboarding-reading.smoke: 9 passed, 0 failed

@@ -1,0 +1,6557 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "counts": [
+    0,
+    100,
+    500,
+    1000,
+    5000
+  ],
+  "builds": [
+    {
+      "label": "c2-after",
+      "url": "file:///home/user/bazisaz/dist/index.html"
+    }
+  ],
+  "results": [
+    {
+      "case": "idle",
+      "build": "c2-after",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 5.43,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 5.2,
+          "heapTotalMB": 5.43,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0
+          },
+          "run": {
+            "rounds": 101,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 1,
+              "max": 1
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 63.5,
+          "heapTotalMB": 5.49,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0
+          },
+          "run": {
+            "rounds": 399,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.6,
+              "max": 0.7
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 60.8,
+          "heapTotalMB": 5.49,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0
+          },
+          "run": {
+            "rounds": 500,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.5,
+              "max": 1.1
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 68.6,
+          "heapTotalMB": 5.49,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0
+          },
+          "run": {
+            "rounds": 4001,
+            "roundMs": {
+              "p50": 0,
+              "p95": 0.2,
+              "p99": 0.4,
+              "max": 0.9
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 9622,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 43608,
+            "kb": 941
+          },
+          "array:": {
+            "n": 367,
+            "kb": 56
+          },
+          "array:(object elements)": {
+            "n": 1334,
+            "kb": 79
+          },
+          "object:Object": {
+            "n": 3789,
+            "kb": 107
+          },
+          "object:e": {
+            "n": 1149,
+            "kb": 55
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1391,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2207,
+            "kb": 34
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 40,
+            "kb": 2
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 309,
+            "kb": 138
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:system / Context / scope @146415": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 159,
+            "kb": 2
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:a": {
+            "n": 267,
+            "kb": 6
+          },
+          "object:bw": {
+            "n": 53,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:RS": {
+            "n": 53,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 27,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 86,
+            "kb": 6
+          },
+          "object:yC": {
+            "n": 43,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @90211": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 9691,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 43621,
+            "kb": 941
+          },
+          "array:": {
+            "n": 367,
+            "kb": 56
+          },
+          "array:(object elements)": {
+            "n": 1334,
+            "kb": 79
+          },
+          "object:Object": {
+            "n": 3789,
+            "kb": 107
+          },
+          "object:e": {
+            "n": 1149,
+            "kb": 55
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1391,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2207,
+            "kb": 34
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:system / Context / scope @90211": {
+            "n": 398,
+            "kb": 11
+          },
+          "array:(object properties)": {
+            "n": 309,
+            "kb": 138
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 40,
+            "kb": 2
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "object:i": {
+            "n": 159,
+            "kb": 2
+          },
+          "object:a": {
+            "n": 267,
+            "kb": 6
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 27,
+            "kb": 2
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:system / Context / scope @146415": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 86,
+            "kb": 6
+          },
+          "object:yC": {
+            "n": 43,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 13,
+            "kb": 0,
+            "heldBy": [
+              "int.value",
+              "struct SimplexUniforms {\n  uStrength:f32,\n  uNoiseScale:f32,\n  uOffsetX:f32,\n  uOffsetY:f32,\n  uOffsetZ:f32,\n  uStep:f32\n};\n\nstruct GlobalFilterUniforms {\n  uInputSize:vec4<f32>,\n  uInputPixel:vec4<f32>,\n  uInputClamp:vec4<f32>,\n  uOutputFrame:vec4<f32>,\n  uGlobalFrame:vec4<f32>,\n  uOutputTexture:vec4<f32>,\n};\n\n@group(0) @binding(0) var<uniform> gfu: GlobalFilterUniforms;\n\n@group(0) @binding(1) var uTexture: texture_2d<f32>; \n@group(0) @binding(2) var uSampler: sampler;\n@group(1) @binding(0) var<uniform> simplexUniforms : SimplexUniforms;\n\n@fragment\nfn mainFragment(\n  @location(0) uv: vec2<f32>,\n  @builtin(position) position: vec4<f32>\n) -> @location(0) vec4<f32> {\n  var noise: f32 = simplex_noise(vec3<f32>(uv * simplexUniforms.uNoiseScale + vec2<f32>(simplexUniforms.uOffsetX, simplexUniforms.uOffsetY), simplexUniforms.uOffsetZ)) * 0.5 + 0.5;\n\tnoise = noise + (2. * simplexUniforms.uStrength - 1.);\n\tnoise = clamp(noise, 0.0, 1.0);\n\tif (simplexUniforms.uStep > 0.0) {\n\t\tnoise = 1. - step(noise, simplexUniforms.u.hash",
+              "system / Context / scope @75587.RA",
+              "showIf.context",
+              "Object.showIf",
+              "Array.[3]",
+              "Object.fields",
+              "Object.editor",
+              ".78",
+              "Map.table",
+              "system / Context / scope @75587.KR",
+              "showIf.context",
+              "Object.showIf",
+              "Array.[3]"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "persistent",
+      "build": "c2-after",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0.3,
+          "heapTotalMB": 5.69,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0,
+            "layerChildren": 6
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 27.4,
+          "heapTotalMB": 5.72,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 101,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.7,
+              "p99": 1.2,
+              "max": 1.3
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 201,
+          "heapTotalMB": 5.89,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 399,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.7,
+              "p99": 1,
+              "max": 1.4
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 205.1,
+          "heapTotalMB": 5.89,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 500,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.5,
+              "p99": 0.7,
+              "max": 2.7
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 236,
+          "heapTotalMB": 5.92,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1,
+            "overlayDestroyed": 0,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 4001,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.3,
+              "p99": 0.6,
+              "max": 1.4
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 10011,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 44335,
+            "kb": 947
+          },
+          "array:": {
+            "n": 370,
+            "kb": 56
+          },
+          "array:(object elements)": {
+            "n": 1392,
+            "kb": 81
+          },
+          "object:Object": {
+            "n": 3937,
+            "kb": 110
+          },
+          "object:e": {
+            "n": 1254,
+            "kb": 60
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1391,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2292,
+            "kb": 36
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 40,
+            "kb": 2
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 321,
+            "kb": 138
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @90647": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:Float32Array": {
+            "n": 27,
+            "kb": 2
+          },
+          "object:i": {
+            "n": 178,
+            "kb": 3
+          },
+          "object:a": {
+            "n": 281,
+            "kb": 7
+          },
+          "object:system / Context / scope @207845": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 86,
+            "kb": 6
+          },
+          "object:yC": {
+            "n": 44,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 10338,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 44338,
+            "kb": 947
+          },
+          "array:": {
+            "n": 370,
+            "kb": 56
+          },
+          "array:(object elements)": {
+            "n": 1392,
+            "kb": 81
+          },
+          "object:Object": {
+            "n": 3937,
+            "kb": 110
+          },
+          "object:e": {
+            "n": 1254,
+            "kb": 60
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1391,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2292,
+            "kb": 36
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "array:(object properties)": {
+            "n": 321,
+            "kb": 138
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:system / Context / scope @90647": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 178,
+            "kb": 3
+          },
+          "object:ArrayBuffer": {
+            "n": 40,
+            "kb": 2
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 27,
+            "kb": 2
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "object:a": {
+            "n": 281,
+            "kb": 7
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @207845": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 86,
+            "kb": 6
+          },
+          "object:yC": {
+            "n": 44,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 3,
+            "kb": 0,
+            "heldBy": [
+              "heap number.value",
+              "e.localAlpha",
+              "e.parent",
+              "e.debugView",
+              "(Global handles).17 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "churn-norender",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.3,
+          "heapTotalMB": 6.13,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 1188.3,
+          "heapTotalMB": 7.29,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 120,
+            "overlayDestroyed": 119,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 850,
+            "roundMs": {
+              "p50": 0.2,
+              "p95": 1.1,
+              "p99": 1.7,
+              "max": 6.2
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 4206.2,
+          "heapTotalMB": 10.24,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 520,
+            "overlayDestroyed": 519,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 3400,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.6,
+              "p99": 1.4,
+              "max": 3.6
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 7433.7,
+          "heapTotalMB": 13.39,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 4250,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.6,
+              "p99": 1.6,
+              "max": 3.3
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 33440.4,
+          "heapTotalMB": 38.78,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 5020,
+            "overlayDestroyed": 5019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 34000,
+            "roundMs": {
+              "p50": 0.1,
+              "p95": 0.4,
+              "p99": 1,
+              "max": 61.4
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 10548,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 47683,
+            "kb": 954
+          },
+          "array:": {
+            "n": 370,
+            "kb": 56
+          },
+          "array:(object elements)": {
+            "n": 1548,
+            "kb": 86
+          },
+          "object:Object": {
+            "n": 4311,
+            "kb": 119
+          },
+          "object:e": {
+            "n": 1936,
+            "kb": 111
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1392,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2683,
+            "kb": 42
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 40,
+            "kb": 2
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 493,
+            "kb": 153
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @91231": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:Float32Array": {
+            "n": 27,
+            "kb": 2
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 446,
+            "kb": 7
+          },
+          "object:a": {
+            "n": 282,
+            "kb": 7
+          },
+          "object:system / Context / scope @210051": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 86,
+            "kb": 6
+          },
+          "object:yC": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:gD": {
+            "n": 82,
+            "kb": 22
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 43928,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 832669,
+            "kb": 1053
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 10656,
+            "kb": 954
+          },
+          "object:Object": {
+            "n": 58655,
+            "kb": 912
+          },
+          "object:e": {
+            "n": 141275,
+            "kb": 11140
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1391,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 62251,
+            "kb": 973
+          },
+          "object:i": {
+            "n": 51366,
+            "kb": 803
+          },
+          "object:gD": {
+            "n": 20082,
+            "kb": 5413
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "array:(object properties)": {
+            "n": 45493,
+            "kb": 3691
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 40,
+            "kb": 2
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:system / Context / scope @91231": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "object:a": {
+            "n": 282,
+            "kb": 7
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "object:Float32Array": {
+            "n": 27,
+            "kb": 2
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "object:bw": {
+            "n": 53,
+            "kb": 1
+          },
+          "object:system / Context / scope @210051": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 53,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 86,
+            "kb": 6
+          },
+          "object:yC": {
+            "n": 46,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "object:e",
+            "n": 139339,
+            "kb": 11029,
+            "heldBy": [
+              "gD.relativeGroupTransform",
+              "Array.[12351]",
+              "Object.list",
+              "Object.[2]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:gD",
+            "n": 20000,
+            "kb": 5391,
+            "heldBy": [
+              "Array.[37611]",
+              "Object.list",
+              "Object.[2]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "array:(object properties)",
+            "n": 45000,
+            "kb": 3538,
+            "heldBy": [
+              "Object.properties",
+              "e._gpuData",
+              "(object elements).6604",
+              "Array.elements",
+              "Object.list",
+              "Object.[3]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 59568,
+            "kb": 931,
+            "heldBy": [
+              "gD.children",
+              "Array.[12351]",
+              "Object.list",
+              "Object.[2]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 9108,
+            "kb": 868,
+            "heldBy": [
+              "Array.elements",
+              "Object.data",
+              "e._localBoundsCacheData",
+              "Array.[18446]",
+              "Object.list",
+              "Object.[2]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:i",
+            "n": 50920,
+            "kb": 796,
+            "heldBy": [
+              "gD._events",
+              "Array.[12343]",
+              "Object.list",
+              "Object.[2]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 54344,
+            "kb": 793,
+            "heldBy": [
+              "gD._gpuData",
+              "Array.[12343]",
+              "Object.list",
+              "Object.[2]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "string:(string)",
+            "n": 784986,
+            "kb": 99,
+            "heldBy": [
+              "heap number.value",
+              "e.ty",
+              "gD.localTransform",
+              "(object elements).6614",
+              "Array.elements",
+              "Object.list",
+              "Object.[3]",
+              "Mi.childrenToUpdate",
+              "e.parentRenderGroup",
+              "e.shade",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "churn-render",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5,
+          "heapTotalMB": 6.79,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 95
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 95
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 76
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 76
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 790.3,
+          "heapTotalMB": 7.56,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 595
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 476
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 476
+            },
+            "texturePool": null,
+            "overlayBuilt": 120,
+            "overlayDestroyed": 119,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 850,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.6,
+              "p99": 4.3,
+              "max": 7.7
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 1535.6,
+          "heapTotalMB": 8.29,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 2595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 2595
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 2076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 2076
+            },
+            "texturePool": null,
+            "overlayBuilt": 520,
+            "overlayDestroyed": 519,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 3400,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 2,
+              "p99": 628.5,
+              "max": 1533.5
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 1849.7,
+          "heapTotalMB": 8.6,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 5095
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 5095
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 4076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 4076
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 4250,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.1,
+              "p99": 643.4,
+              "max": 872.4
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 3040.2,
+          "heapTotalMB": 9.76,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 25095
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 25095
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 20076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 20076
+            },
+            "texturePool": null,
+            "overlayBuilt": 5020,
+            "overlayDestroyed": 5019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 34000,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 2,
+              "p99": 683.5,
+              "max": 1144.5
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 11592,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 45526,
+            "kb": 955
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 1641,
+            "kb": 121
+          },
+          "object:Object": {
+            "n": 4236,
+            "kb": 119
+          },
+          "object:e": {
+            "n": 1445,
+            "kb": 71
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1394,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2556,
+            "kb": 40
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "object:system / Context / scope @55055": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:yC": {
+            "n": 49,
+            "kb": 2
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:a": {
+            "n": 417,
+            "kb": 10
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "array:(object properties)": {
+            "n": 343,
+            "kb": 142
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 281,
+            "kb": 4
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @98753": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 14493,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 69322,
+            "kb": 1862
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 3272,
+            "kb": 797
+          },
+          "object:Object": {
+            "n": 6079,
+            "kb": 180
+          },
+          "object:e": {
+            "n": 3283,
+            "kb": 183
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1393,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 4622,
+            "kb": 72
+          },
+          "object:i": {
+            "n": 1201,
+            "kb": 19
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "array:(object properties)": {
+            "n": 343,
+            "kb": 547
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "object:a": {
+            "n": 417,
+            "kb": 10
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @98753": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:yC": {
+            "n": 49,
+            "kb": 2
+          },
+          "object:system / Context / scope @55055": {
+            "n": 73,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 23796,
+            "kb": 907,
+            "heldBy": [
+              "heap number.value",
+              "e.maxLineWidth",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19114-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19706-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 1631,
+            "kb": 676,
+            "heldBy": [
+              "Array.elements",
+              "e.lines",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19122-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19706-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__"
+            ]
+          },
+          {
+            "kind": "object:e",
+            "n": 1838,
+            "kb": 112,
+            "heldBy": [
+              "e.style",
+              "Object.value",
+              "Object.Watch out for drones-19118-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19706-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 1843,
+            "kb": 61,
+            "heldBy": [
+              "e._fill",
+              "e.style",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19122-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19706-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 2066,
+            "kb": 32,
+            "heldBy": [
+              "e.lineWidths",
+              "Object.value",
+              "Object.Watch out for drones-19118-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19706-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value"
+            ]
+          },
+          {
+            "kind": "object:i",
+            "n": 920,
+            "kb": 15,
+            "heldBy": [
+              "e._events",
+              "e.style",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19122-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "Object.Collect the sparks to open the door-19706-0-wordWrap-true",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "reading-practice",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.8,
+          "heapTotalMB": 6.74,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 57,
+              "emptied": 72
+            },
+            "graphics": {
+              "live": 57,
+              "emptied": 72
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 90
+            },
+            "glBuffers": {
+              "live": 10,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 90
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 4
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 1113.6,
+          "heapTotalMB": 7.82,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 57,
+              "emptied": 472
+            },
+            "graphics": {
+              "live": 57,
+              "emptied": 472
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 590
+            },
+            "glBuffers": {
+              "live": 10,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 590
+            },
+            "texturePool": null,
+            "overlayBuilt": 120,
+            "overlayDestroyed": 119,
+            "layerChildren": 4
+          },
+          "run": {
+            "rounds": 527,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 2.6,
+              "p99": 5,
+              "max": 36.5
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 1666.6,
+          "heapTotalMB": 8.36,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 57,
+              "emptied": 2072
+            },
+            "graphics": {
+              "live": 57,
+              "emptied": 2072
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 2590
+            },
+            "glBuffers": {
+              "live": 10,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 2590
+            },
+            "texturePool": null,
+            "overlayBuilt": 520,
+            "overlayDestroyed": 519,
+            "layerChildren": 4
+          },
+          "run": {
+            "rounds": 2200,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.6,
+              "p99": 9.9,
+              "max": 1236.8
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 1917,
+          "heapTotalMB": 8.6,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 57,
+              "emptied": 4072
+            },
+            "graphics": {
+              "live": 57,
+              "emptied": 4072
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 5090
+            },
+            "glBuffers": {
+              "live": 10,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 5090
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 4
+          },
+          "run": {
+            "rounds": 2575,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.4,
+              "p99": 787.2,
+              "max": 980.1
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 3674.2,
+          "heapTotalMB": 10.32,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 57,
+              "emptied": 20072
+            },
+            "graphics": {
+              "live": 57,
+              "emptied": 20072
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 25090
+            },
+            "glBuffers": {
+              "live": 10,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 25090
+            },
+            "texturePool": null,
+            "overlayBuilt": 5020,
+            "overlayDestroyed": 5019,
+            "layerChildren": 4
+          },
+          "run": {
+            "rounds": 21809,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 2.4,
+              "p99": 821.1,
+              "max": 1200.4
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 11479,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 45793,
+            "kb": 958
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 1715,
+            "kb": 150
+          },
+          "object:Object": {
+            "n": 4330,
+            "kb": 122
+          },
+          "object:e": {
+            "n": 1501,
+            "kb": 74
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1393,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2633,
+            "kb": 41
+          },
+          "object:RS": {
+            "n": 57,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 346,
+            "kb": 145
+          },
+          "object:yC": {
+            "n": 52,
+            "kb": 2
+          },
+          "object:i": {
+            "n": 299,
+            "kb": 5
+          },
+          "object:a": {
+            "n": 420,
+            "kb": 10
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "object:bw": {
+            "n": 57,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:system / Context / scope @82853": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 101,
+            "kb": 7
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:system / Context / scope @140833": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 15082,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 73769,
+            "kb": 1939
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 3135,
+            "kb": 779
+          },
+          "object:Object": {
+            "n": 5954,
+            "kb": 175
+          },
+          "object:e": {
+            "n": 3117,
+            "kb": 170
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1392,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 4542,
+            "kb": 71
+          },
+          "array:(object properties)": {
+            "n": 346,
+            "kb": 931
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:i": {
+            "n": 1034,
+            "kb": 16
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:a": {
+            "n": 420,
+            "kb": 10
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:system / Context / scope @140833": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 57,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 57,
+            "kb": 2
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 101,
+            "kb": 7
+          },
+          "object:yC": {
+            "n": 52,
+            "kb": 2
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:system / Context / scope @82853": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 27976,
+            "kb": 981,
+            "heldBy": [
+              "heap number.value",
+              "e.maxLineWidth",
+              "Object.value",
+              "Object.next",
+              "Object.next",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 1420,
+            "kb": 629,
+            "heldBy": [
+              "Array.elements",
+              "e._fontFamily",
+              "e.style",
+              "Object.value",
+              "(object properties).5314",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "system / Context / scope @67953.qT",
+              ".context",
+              "Array.[0]",
+              "Array.[0]",
+              "Object.object",
+              "system / Context / scope @67953.It"
+            ]
+          },
+          {
+            "kind": "object:e",
+            "n": 1616,
+            "kb": 96,
+            "heldBy": [
+              "e.style",
+              "Object.value",
+              "Object.prev",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 1624,
+            "kb": 53,
+            "heldBy": [
+              "e._fill",
+              "e.style",
+              "Object.value",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 1909,
+            "kb": 30,
+            "heldBy": [
+              "e.lineWidths",
+              "Object.value",
+              "Object.prev",
+              "Object.prev",
+              "Object.prev",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev"
+            ]
+          },
+          {
+            "kind": "object:i",
+            "n": 735,
+            "kb": 11,
+            "heldBy": [
+              "e._events",
+              "e.style",
+              "Object.value",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "skip-replay",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.6,
+          "heapTotalMB": 6.51,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 95
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 95
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 76
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 76
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 6
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 785.1,
+          "heapTotalMB": 7.28,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 595
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 476
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 476
+            },
+            "texturePool": null,
+            "overlayBuilt": 120,
+            "overlayDestroyed": 119,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 100,
+            "roundMs": {
+              "p50": 2.2,
+              "p95": 3.5,
+              "p99": 4.3,
+              "max": 4.3
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 1697,
+          "heapTotalMB": 8.17,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 2595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 2595
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 2076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 2076
+            },
+            "texturePool": null,
+            "overlayBuilt": 520,
+            "overlayDestroyed": 519,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 400,
+            "roundMs": {
+              "p50": 3.1,
+              "p95": 5.1,
+              "p99": 5.8,
+              "max": 7.8
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 1907.9,
+          "heapTotalMB": 8.37,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 5095
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 5095
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 4076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 4076
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 500,
+            "roundMs": {
+              "p50": 1.5,
+              "p95": 3.2,
+              "p99": 3.8,
+              "max": 653.6
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 3798.6,
+          "heapTotalMB": 10.22,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 25095
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 25095
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 20076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 20076
+            },
+            "texturePool": null,
+            "overlayBuilt": 5020,
+            "overlayDestroyed": 5019,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 4000,
+            "roundMs": {
+              "p50": 1.6,
+              "p95": 4.1,
+              "p99": 649.5,
+              "max": 1011.5
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 11161,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 45569,
+            "kb": 955
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 1672,
+            "kb": 158
+          },
+          "object:Object": {
+            "n": 4258,
+            "kb": 119
+          },
+          "object:e": {
+            "n": 1455,
+            "kb": 72
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1393,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2567,
+            "kb": 40
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 340,
+            "kb": 142
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:system / Context / scope @91525": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:system / Context / scope @229735": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 275,
+            "kb": 4
+          },
+          "object:a": {
+            "n": 408,
+            "kb": 10
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:yC": {
+            "n": 55,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 15031,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 71519,
+            "kb": 1935
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 3285,
+            "kb": 826
+          },
+          "object:Object": {
+            "n": 6097,
+            "kb": 180
+          },
+          "object:e": {
+            "n": 3294,
+            "kb": 183
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1392,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 4635,
+            "kb": 72
+          },
+          "object:i": {
+            "n": 1195,
+            "kb": 19
+          },
+          "object:yC": {
+            "n": 55,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:a": {
+            "n": 408,
+            "kb": 10
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "array:(object properties)": {
+            "n": 340,
+            "kb": 547
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "object:system / Context / scope @229735": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "object:system / Context / scope @91525": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 25950,
+            "kb": 980,
+            "heldBy": [
+              "heap number.value",
+              "e.width",
+              "Object.value",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 1613,
+            "kb": 668,
+            "heldBy": [
+              "Object.elements",
+              "system / Context / scope @169785.e",
+              "system / Context / scope @229735.previous",
+              "get.context",
+              "Object.get textureSource9",
+              "hm.resources",
+              "e.shader",
+              "jx._batcher",
+              "(object elements).0",
+              "Array.elements",
+              "bw.batches",
+              "(object elements).0",
+              "Object.elements",
+              "e._gpuData"
+            ]
+          },
+          {
+            "kind": "object:e",
+            "n": 1839,
+            "kb": 111,
+            "heldBy": [
+              "e.style",
+              "Object.value",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 1839,
+            "kb": 61,
+            "heldBy": [
+              ".prototype",
+              "system / NativeContext.global_proxy_function",
+              "(Global handles).19 / extensions::ScriptContext::v8_context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 2068,
+            "kb": 32,
+            "heldBy": [
+              "system / AllocationSite.transition_info",
+              "system / FeedbackVector.[5]",
+              "system / FeedbackCell.value",
+              "system / ClosureFeedbackCellArray.[8]",
+              "system / FeedbackCell.value",
+              "system / ClosureFeedbackCellArray.[897]",
+              "system / FeedbackCell.value",
+              ".feedback_cell",
+              "Generator.function",
+              "system / SourceTextModule.[5]",
+              "system / Context / scope @76675.extension",
+              "remove.context",
+              "a.fn",
+              "i.unload"
+            ]
+          },
+          {
+            "kind": "object:i",
+            "n": 920,
+            "kb": 15,
+            "heldBy": [
+              "e._events",
+              "e.style",
+              "Object.value",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "scene-reload",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": -0.2,
+          "heapTotalMB": 6.88,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 975
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 975
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 96
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 96
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 6
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 932.1,
+          "heapTotalMB": 7.79,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 5875
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 5875
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 596
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 596
+            },
+            "texturePool": null,
+            "overlayBuilt": 120,
+            "overlayDestroyed": 119,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 100,
+            "roundMs": {
+              "p50": 2.4,
+              "p95": 5.4,
+              "p99": 7.5,
+              "max": 7.5
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 2120.8,
+          "heapTotalMB": 8.95,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 25475
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 25475
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 2596
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 2596
+            },
+            "texturePool": null,
+            "overlayBuilt": 520,
+            "overlayDestroyed": 519,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 400,
+            "roundMs": {
+              "p50": 2.4,
+              "p95": 5.8,
+              "p99": 7.9,
+              "max": 9.3
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 2704.6,
+          "heapTotalMB": 9.52,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 49975
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 49975
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 5096
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 5096
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 500,
+            "roundMs": {
+              "p50": 2.4,
+              "p95": 6.8,
+              "p99": 9.4,
+              "max": 695.1
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 7585.5,
+          "heapTotalMB": 14.29,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 245975
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 245975
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 25096
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 25096
+            },
+            "texturePool": null,
+            "overlayBuilt": 5020,
+            "overlayDestroyed": 5019,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 4000,
+            "roundMs": {
+              "p50": 2,
+              "p95": 5.9,
+              "p99": 652.6,
+              "max": 931.6
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 11544,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 46555,
+            "kb": 958
+          },
+          "array:": {
+            "n": 373,
+            "kb": 123
+          },
+          "array:(object elements)": {
+            "n": 1715,
+            "kb": 169
+          },
+          "object:Object": {
+            "n": 4368,
+            "kb": 123
+          },
+          "object:e": {
+            "n": 1495,
+            "kb": 74
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1413,
+            "kb": 42
+          },
+          "object:Array": {
+            "n": 2634,
+            "kb": 41
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 126,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 345,
+            "kb": 146
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:i": {
+            "n": 295,
+            "kb": 5
+          },
+          "object:system / Context / scope @91747": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:a": {
+            "n": 408,
+            "kb": 10
+          },
+          "object:system / Context / scope @149309": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:system / Context / scope @149097": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:yC": {
+            "n": 55,
+            "kb": 2
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:system / Context / scope @263331": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 19146,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 78283,
+            "kb": 2099
+          },
+          "array:": {
+            "n": 373,
+            "kb": 152
+          },
+          "array:(object elements)": {
+            "n": 3339,
+            "kb": 3957
+          },
+          "object:Object": {
+            "n": 6703,
+            "kb": 203
+          },
+          "object:e": {
+            "n": 3293,
+            "kb": 183
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1591,
+            "kb": 47
+          },
+          "object:Array": {
+            "n": 4791,
+            "kb": 75
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "array:(object properties)": {
+            "n": 345,
+            "kb": 932
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 305,
+            "kb": 8
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 1194,
+            "kb": 19
+          },
+          "object:a": {
+            "n": 408,
+            "kb": 10
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @91747": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:system / Context / scope @263331": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:system / Context / scope @149309": {
+            "n": 200,
+            "kb": 5
+          },
+          "object:system / Context / scope @149097": {
+            "n": 200,
+            "kb": 4
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:yC": {
+            "n": 55,
+            "kb": 2
+          }
+        },
+        "growers": [
+          {
+            "kind": "array:(object elements)",
+            "n": 1624,
+            "kb": 3788,
+            "heldBy": [
+              "Array.elements",
+              "e._fontFamily",
+              "e.style",
+              "Object.value",
+              "(object properties).1900",
+              "Object.properties",
+              "dT.items",
+              "system / PropertyArray.[20]",
+              "e.properties",
+              "system / Context / scope @76855.qT",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext",
+              "Object.__proto__",
+              "system / Context / scope @76855.sD"
+            ]
+          },
+          {
+            "kind": "string:(string)",
+            "n": 31728,
+            "kb": 1141,
+            "heldBy": [
+              "heap number.value",
+              "Object.alpha",
+              "e._fill",
+              "e.style",
+              "Object.value",
+              "(object properties).4039",
+              "Object.properties",
+              "dT.items",
+              "system / PropertyArray.[20]",
+              "e.properties",
+              "system / Context / scope @76855.qT",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext",
+              "Object.__proto__"
+            ]
+          },
+          {
+            "kind": "object:e",
+            "n": 1798,
+            "kb": 109,
+            "heldBy": [
+              "e.style",
+              "Object.value",
+              "(object properties).3280",
+              "Object.properties",
+              "dT.items",
+              "system / PropertyArray.[20]",
+              "e.properties",
+              "system / Context / scope @76855.qT",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext",
+              "Object.__proto__",
+              "system / Context / scope @76855.sD",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 2335,
+            "kb": 80,
+            "heldBy": [
+              "system / JSProxy.[1]",
+              "system / PropertyArray.[0]",
+              "e.properties",
+              "e.style",
+              "Object.value",
+              "(object properties).3925",
+              "Object.properties",
+              "dT.items",
+              "system / PropertyArray.[20]",
+              "e.properties",
+              "system / Context / scope @76855.qT",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext",
+              "Object.__proto__"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 2157,
+            "kb": 34,
+            "heldBy": [
+              "e._fontFamily",
+              "e.style",
+              "Object.value",
+              "(object properties).2359",
+              "Object.properties",
+              "dT.items",
+              "system / PropertyArray.[20]",
+              "e.properties",
+              "system / Context / scope @76855.qT",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext",
+              "Object.__proto__",
+              "system / Context / scope @76855.sD",
+              "returnCanvasAndContext.context"
+            ]
+          },
+          {
+            "kind": "object:i",
+            "n": 899,
+            "kb": 14,
+            "heldBy": [
+              "e._events",
+              "e.style",
+              "Object.value",
+              "(object properties).5254",
+              "Object.properties",
+              "dT.items",
+              "system / PropertyArray.[20]",
+              "e.properties",
+              "system / Context / scope @76855.qT",
+              "returnCanvasAndContext.context",
+              "Object.returnCanvasAndContext",
+              "Object.__proto__",
+              "system / Context / scope @76855.sD",
+              "returnCanvasAndContext.context"
+            ]
+          },
+          {
+            "kind": "closure:",
+            "n": 178,
+            "kb": 5,
+            "heldBy": [
+              "system / Context / scope @149309.t",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "e._originalStroke",
+              "system / Context / scope @149309.this",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "e._originalStroke",
+              "system / Context / scope @149309.this",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]"
+            ]
+          },
+          {
+            "kind": "closure:set",
+            "n": 179,
+            "kb": 5,
+            "heldBy": [
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "e.properties",
+              "system / Context / scope @149097.this",
+              ".context",
+              "system / Context / scope @149309.t",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "e.properties",
+              "system / Context / scope @149097.this",
+              ".context"
+            ]
+          },
+          {
+            "kind": "object:system / Context / scope @149309",
+            "n": 179,
+            "kb": 5,
+            "heldBy": [
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "e.properties",
+              "system / Context / scope @149097.this",
+              ".context",
+              "system / Context / scope @149309.t",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "e.properties",
+              "system / Context / scope @149097.this"
+            ]
+          },
+          {
+            "kind": "object:system / Context / scope @149097",
+            "n": 179,
+            "kb": 4,
+            "heldBy": [
+              ".context",
+              "system / Context / scope @149309.t",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "e._originalStroke",
+              "system / Context / scope @149309.this",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "e._originalStroke",
+              "system / Context / scope @149309.this",
+              "set.context",
+              "Object.set"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "teardown",
+      "build": "c2-after",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": -0.2,
+          "heapTotalMB": 6.79,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 95
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 95
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 76
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 76
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 792.1,
+          "heapTotalMB": 7.56,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 595
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 476
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 476
+            },
+            "texturePool": null,
+            "overlayBuilt": 120,
+            "overlayDestroyed": 119,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 850,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.1,
+              "p99": 3.2,
+              "max": 4.9
+            }
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 1542.1,
+          "heapTotalMB": 8.29,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 2595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 2595
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 2076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 2076
+            },
+            "texturePool": null,
+            "overlayBuilt": 520,
+            "overlayDestroyed": 519,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 3400,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 1.9,
+              "p99": 655.5,
+              "max": 1549.4
+            }
+          }
+        },
+        {
+          "n": 1000,
+          "heapKB": 1874,
+          "heapTotalMB": 8.62,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 5095
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 5095
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 4076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 4076
+            },
+            "texturePool": null,
+            "overlayBuilt": 1020,
+            "overlayDestroyed": 1019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 4250,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 1.8,
+              "p99": 665.7,
+              "max": 793.5
+            }
+          }
+        },
+        {
+          "n": 5000,
+          "heapKB": 3066.2,
+          "heapTotalMB": 9.78,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 25095
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 25095
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 20076
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 20076
+            },
+            "texturePool": null,
+            "overlayBuilt": 5020,
+            "overlayDestroyed": 5019,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 34000,
+            "roundMs": {
+              "p50": 0.5,
+              "p95": 2.1,
+              "p99": 688,
+              "max": 936.9
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 11590,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 45526,
+            "kb": 955
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 1641,
+            "kb": 121
+          },
+          "object:Object": {
+            "n": 4236,
+            "kb": 119
+          },
+          "object:e": {
+            "n": 1445,
+            "kb": 71
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1394,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2556,
+            "kb": 40
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 343,
+            "kb": 142
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 281,
+            "kb": 4
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:system / Context / scope @186147": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:a": {
+            "n": 417,
+            "kb": 10
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:yC": {
+            "n": 49,
+            "kb": 2
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @91261": {
+            "n": 398,
+            "kb": 11
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 14607,
+        "count": {
+          "Graphics": 0,
+          "GraphicsContext": 0,
+          "Text": 0,
+          "TextStyle": 0,
+          "Texture": 0,
+          "TextureSource": 0,
+          "CanvasSource": 0,
+          "Container": 0,
+          "BatchableGraphics": 0,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 0,
+          "Batch": 0,
+          "Buffer": 0,
+          "Geometry": 0,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 0,
+          "Bounds": 0,
+          "EventEmitter": 0,
+          "Events": 0
+        },
+        "retainers": {},
+        "byName": {
+          "string:(string)": {
+            "n": 69342,
+            "kb": 1862
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 3272,
+            "kb": 797
+          },
+          "object:Object": {
+            "n": 6079,
+            "kb": 180
+          },
+          "object:e": {
+            "n": 3283,
+            "kb": 183
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1393,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 4622,
+            "kb": 72
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:e": {
+            "n": 134,
+            "kb": 4
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:i": {
+            "n": 1201,
+            "kb": 19
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:Vn": {
+            "n": 46,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 343,
+            "kb": 547
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "object:a": {
+            "n": 417,
+            "kb": 10
+          },
+          "closure:init": {
+            "n": 33,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 98,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "object:jx": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:system / Context / scope @186147": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:test": {
+            "n": 20,
+            "kb": 1
+          },
+          "object:bw": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:RS": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:yC": {
+            "n": 49,
+            "kb": 2
+          },
+          "object:system / Context / scope @91261": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 157,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 23816,
+            "kb": 907,
+            "heldBy": [
+              "int.value",
+              "system / SharedFunctionInfo / setTransform.end_position",
+              "setTransform.shared",
+              "Object.setTransform",
+              "e.__proto__",
+              "e._worldTransform",
+              "(object elements).35",
+              "Array.elements",
+              "e.children",
+              "e.world",
+              "(Global handles).16 / DevTools console",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 1631,
+            "kb": 676,
+            "heldBy": [
+              "Array.elements",
+              "e._fontFamily",
+              "e.style",
+              "Object.value",
+              "(object properties).4165",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "(object properties).2701",
+              "Object.properties",
+              "dT.items"
+            ]
+          },
+          {
+            "kind": "object:e",
+            "n": 1838,
+            "kb": 112,
+            "heldBy": [
+              "e.style",
+              "Object.value",
+              "(object properties).145",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "(object properties).2701",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 1843,
+            "kb": 61,
+            "heldBy": [
+              "e._fill",
+              "e.style",
+              "Object.value",
+              "(object properties).3394",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "(object properties).2701",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 2066,
+            "kb": 32,
+            "heldBy": [
+              "e.lineWidths",
+              "Object.value",
+              "(object properties).5392",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "(object properties).2701",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor"
+            ]
+          },
+          {
+            "kind": "object:i",
+            "n": 920,
+            "kb": 15,
+            "heldBy": [
+              "e._events",
+              "e.style",
+              "Object.value",
+              "(object properties).904",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache",
+              "Object.constructor",
+              "e.__proto__",
+              "Object.value",
+              "(object properties).2701",
+              "Object.properties",
+              "dT.items",
+              "e._measurementCache"
+            ]
+          }
+        ]
+      },
+      "teardown": {
+        "heapKB": -136.6,
+        "snapshot": {
+          "selfSizeTotalKB": 11353,
+          "count": {
+            "Graphics": 0,
+            "GraphicsContext": 0,
+            "Text": 0,
+            "TextStyle": 0,
+            "Texture": 0,
+            "TextureSource": 0,
+            "CanvasSource": 0,
+            "Container": 0,
+            "BatchableGraphics": 0,
+            "BatchableText": 0,
+            "GraphicsGpuData": 0,
+            "GpuGraphicsContext": 0,
+            "GraphicsContextRenderData": 0,
+            "InstructionSet": 0,
+            "Batch": 0,
+            "Buffer": 0,
+            "Geometry": 0,
+            "Batcher": 0,
+            "DefaultBatcher": 0,
+            "BindGroup": 0,
+            "Bounds": 0,
+            "EventEmitter": 0,
+            "Events": 0
+          },
+          "retainers": {},
+          "byName": {
+            "string:(string)": {
+              "n": 47358,
+              "kb": 998
+            },
+            "array:": {
+              "n": 367,
+              "kb": 119
+            },
+            "array:(object elements)": {
+              "n": 2417,
+              "kb": 64
+            },
+            "object:Object": {
+              "n": 5446,
+              "kb": 164
+            },
+            "object:e": {
+              "n": 2539,
+              "kb": 156
+            },
+            "closure:apply": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:": {
+              "n": 1376,
+              "kb": 41
+            },
+            "object:Array": {
+              "n": 3824,
+              "kb": 60
+            },
+            "object:i": {
+              "n": 1125,
+              "kb": 18
+            },
+            "array:(object properties)": {
+              "n": 262,
+              "kb": 157
+            },
+            "closure:supportedLocalesOf": {
+              "n": 30,
+              "kb": 1
+            },
+            "closure:e": {
+              "n": 134,
+              "kb": 4
+            },
+            "object:Map": {
+              "n": 95,
+              "kb": 2
+            },
+            "object:Set": {
+              "n": 27,
+              "kb": 0
+            },
+            "closure:resolvedOptions": {
+              "n": 30,
+              "kb": 1
+            },
+            "closure:add": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:toString": {
+              "n": 54,
+              "kb": 1
+            },
+            "closure:next": {
+              "n": 41,
+              "kb": 1
+            },
+            "object:a": {
+              "n": 100,
+              "kb": 2
+            },
+            "object:TypedArray": {
+              "n": 36,
+              "kb": 1
+            },
+            "closure:get": {
+              "n": 127,
+              "kb": 4
+            },
+            "closure:set": {
+              "n": 101,
+              "kb": 3
+            },
+            "closure:get [Symbol.species]": {
+              "n": 24,
+              "kb": 1
+            },
+            "object:Error": {
+              "n": 39,
+              "kb": 1
+            },
+            "closure:valueOf": {
+              "n": 24,
+              "kb": 1
+            },
+            "object:system / Context / scope @91261": {
+              "n": 398,
+              "kb": 11
+            },
+            "closure:test": {
+              "n": 20,
+              "kb": 1
+            },
+            "closure:clear": {
+              "n": 29,
+              "kb": 1
+            },
+            "object:ArrayBuffer": {
+              "n": 23,
+              "kb": 1
+            },
+            "closure:check": {
+              "n": 58,
+              "kb": 2
+            },
+            "closure:reset": {
+              "n": 21,
+              "kb": 1
+            },
+            "closure:destroy": {
+              "n": 118,
+              "kb": 3
+            },
+            "object:jx": {
+              "n": 106,
+              "kb": 7
+            },
+            "closure:step": {
+              "n": 26,
+              "kb": 1
+            },
+            "closure:init": {
+              "n": 33,
+              "kb": 1
+            },
+            "closure:make": {
+              "n": 157,
+              "kb": 4
+            },
+            "closure:run": {
+              "n": 98,
+              "kb": 3
+            },
+            "closure:sentence": {
+              "n": 156,
+              "kb": 4
+            },
+            "closure:fired": {
+              "n": 34,
+              "kb": 1
+            },
+            "closure:subjects": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:showIf": {
+              "n": 64,
+              "kb": 2
+            },
+            "object:system / Context / scope @186147": {
+              "n": 70,
+              "kb": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

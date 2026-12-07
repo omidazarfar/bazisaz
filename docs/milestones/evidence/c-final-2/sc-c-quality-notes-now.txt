@@ -1,0 +1,5 @@
+It runs, and the editor has no warnings.
+Quality notes (not errors; how it will likely feel, with how sure the check is):
+  - [low] "door" is a door or gate drawn as a plain rect: it may not read as one. Fix: library search "gate" or "door" for a Kenney picture with open and closed states.
+  - [low] "exit" is a door or gate drawn as a plain rect: it may not read as one. Fix: library search "gate" or "door" for a Kenney picture with open and closed states.
+  - [high] Tutorial "courier-basics", step "pulse" brings in something that chases the player (drone, drone) while it stops the player moving: the player can be hurt and cannot get away while practising. Fix: Leave "move" out of the step's "block", spawn the hazard after the step (its "finish"), or keep it harmless until the lesson is over (a rule condition).

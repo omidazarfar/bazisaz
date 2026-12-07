@@ -991,6 +991,74 @@ look:
 
 ## Current state (keep this up to date)
 
+- **2026-12-07 — milestone 2, C final resource audit and D readiness, Claude, same branch `claude/friendly-rubin-qnwfip`.
+  Engine PR #7 updated (draft, NOT merged); no playtests change (A/B/C/C2 builds untouched).**
+
+  Root cause of the heap retained per tutorial card was not PixiJS's deferred clean-up and not a leak in C2.
+  - `container.destroy({ children: true })` in PixiJS 8.23.0 does not destroy the Graphics' own contexts, which stay
+    registered in the renderer with their batches and GL buffers until PixiJS's GC unloads them (60 s unused, and only
+    while rendering). The same happens on the C-final build.
+  - Fix: `src/runtime/dispose.ts` `destroyTree` (`children: true, context: true`) at every owned tree; textures not
+    destroyed.
+  - Results:
+    - 1000 cards: 65 MB → 1.8 MB, contexts 5153 → 58;
+    - 1000 scene reloads: 178 MB → 2.6 MB;
+    - real-time soak: peak 12.5 → 2.1 MB;
+    - a 600 s soak plateaus at 2.0–2.7 MB.
+  - Lab (manual clock) queue retention: `playtest.mjs` advance draws two frames.
+  - Review concerns:
+    - `play` now starts at practice (a defect, fixed; quality note `demonstration-not-shown`);
+    - fade, pause rule and tap anywhere are intended, and are now pinned by tests and documented.
+  - Tests: onboarding-reading scenarios 36–41 (46 checks); playtest.smoke +1 (44).
+  - Evidence `docs/milestones/evidence/c-final-resources/`; report Part IV; `REPORT-FOR-CODEX-M2C.md` top.
+
+- **2026-12-06 — milestone 2, increment C final 2 (tutorial safety, readability, contextual timing), Claude, same
+  branch `claude/friendly-rubin-qnwfip`. Engine PR #7 (updated) and new playtests PR #9 (`spark-courier-c2/`), both
+  draft, NOT merged.**
+
+  Answers the owner's C play (ratings 3,4,4,4,2,1; "I did not see Skip… the game should stop so I can read… I lost
+  while reading"). Reading phase: lessons stop the world while a card is read (`reading: "pause"` default for lessons,
+  never hints); Continue and Skip inside the card (≥ 44 CSS px); Continue → practice; freeze owners released on every
+  exit; `Tutorial.condition`; quality notes `dangerous-practice` / `dangerous-reading` / `reading-wait-ignored`.
+  - Code: `src/runtime/tutorial.ts`, `Game.ts` (freezes, `updateFrozen`, `viewPerCssPixel`), `format/types.ts`,
+    `validate.ts`, `editor/quality.ts`, `OnboardingPanel.tsx`, `scripts/gametools.mjs` (`run_game` continues cards).
+  - Tests: `onboarding-reading.smoke` 40/40 (scenarios 1–35; on the C-final build 10 pass / 27 fail). Earlier
+    onboarding suites set `reading: "none"` in fixtures; assertions unchanged.
+  - Spark Courier C2: bot on export (normal, 30 s slow reader, Skip) all won, 0 lives lost.
+  - Open: heap retained per card rebuild (also on C final; not established). No human/device play of C2.
+  - Report: `docs/milestones/onboarding-c-report.md` Part III, `REPORT-FOR-CODEX-M2C.md` top.
+
+- **2026-12-06 — milestone 2, increment C final (technical hardening + onboarding UX), Claude, same branch
+  `claude/friendly-rubin-qnwfip`. Engine PR #7 (updated) and new playtests PR #8 (`spark-courier-c/`), both draft,
+  NOT merged.**
+
+  Answers the reviewer of `8f8ced3` and the owner's A/B play. The owner rated objective understanding A = 1/5 and
+  B = 1/5. The owner's feedback: "text must come near the pointing area", "didn't notice the text is changing", "only
+  level 1 was taught".
+
+  - **New code:**
+    - `src/runtime/callout.ts` (placement).
+    - Ownership in `sequence.ts`: uid, owner, join.
+    - Gate intersection, scene serial and `tap.only` in `Game.ts`.
+    - Tutorial `play`, `why`, `placement`, `style: "hint"`, the entrance, the queue and `lastStep` in `tutorial.ts`.
+    - Validator rules for these.
+    - Editor fields.
+  - **Tests:** `onboarding-hardening.smoke` 48 and `onboarding-ux.smoke` 44, both in npm test and in the CI matrix.
+  - **Recipes:** objective-line, lesson-per-level, stuck-hint.
+  - **Demo:** `make-spark-courier.mjs` builds A/B/C; `verify-spark-courier.mjs --shots`; the bench has a `--compare`
+    mode.
+  - **Evidence:** `docs/milestones/evidence/c-final/`. It includes `independent-agent/`, a game made by a
+    clean-context agent from the docs only.
+  - **Report:** `docs/milestones/onboarding-c-report.md` Part II; Codex summary `REPORT-FOR-CODEX-M2C.md` (top).
+- **2026-12-06 — milestone 2, increment C (onboarding and declarative sequences), Claude, branch
+  `claude/friendly-rubin-qnwfip` (engine and playtests draft PRs, NOT merged).** B2 was merged first (PR #6,
+  `624221191b`). New: `scene.sequences` (steps do/wait/when/condition/together, timeouts, ownership; action
+  `sequence`, trigger `sequenceDone`) and `scene.tutorials` (steps with words, target ring/edge arrow, gesture, held
+  input, Skip, progress; first play by version, replay, forget; action `tutorial`, trigger `tutorialDone`); input
+  gates by kind per owner; lab `onboarding`. Code: `src/runtime/sequence.ts`, `tutorial.ts`, hooks in `Game.ts`,
+  checks in `validate.ts` (`checkOnboarding`), editor `OnboardingPanel.tsx`. Tests: `sequence.smoke` 80,
+  `onboarding-checks.smoke` 49 (both in npm test). 7 recipes. Demo Spark Courier A/B (`spark-courier-a/`, `-b/` in
+  playtests). Report: `docs/milestones/onboarding-c-report.md`; Codex summary `REPORT-FOR-CODEX-M2C.md`.
 - **2026-12-06 — B2 final review and navigation hardening, Claude, same branch, engine PR #6 (draft, NOT merged).**
   Every reviewer concern was checked; the confirmed ones are fixed in `src/runtime/navigation.ts`:
   - **Ownership:** agents keep keys, not class or grid objects; fields die with their class; no old grid is kept.
@@ -1259,6 +1327,26 @@ look:
 ## Next steps (agreed or likely)
 
 - Milestone 2:
+  - **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 with the owner's approval (the owner
+    rated C2 4/5 on all six questions). For D, follow the ownership policy in onboarding report IV.9: pool per-frame effects; `destroyTree` for
+    owned trees; never destroy shared textures; prove a plateau with `c-memory-probe.mjs --soak`. Do not start D
+    without approval.
+  - C final 2: the owner played C2 and rated it 4/5 on all six questions (`d733b51`); playtests #9 is merged.
+    The heap probe was done in the resource audit above. Tap anywhere is kept: it is pinned by tests and the owner did
+    not object.
+  - **C final (engine PR #7, playtests PR #8) waits for the owner's play of Spark Courier C and the checklist
+    (QUESTIONS-FOR-OWNER.md §1, 6 questions, proposed bar 4/5). Do not merge without explicit approval. Do not start
+    D, E, F or A3.** If C misses the bar, do a short C2 on what the owner names. Backlog from C final:
+    - per-lesson `startedAt` and a history of shown steps in the lab;
+    - a CLI way to apply a recipe;
+    - `new` asking before it overwrites;
+    - English part notes for agents;
+    - a "seen" rule for a lesson cut by a scene change;
+    - the GOAL-frame padding.
+  - **C (engine + playtests draft PRs) waits for owner/reviewer review. Do not merge without explicit approval.**
+    Owner: play Spark Courier A then B and answer the 8-question checklist (QUESTIONS-FOR-OWNER.md). Then D
+    (visuals/effects), which should use sequences for effect choreography. Follow-ups found in C: HUD-aware Skip
+    placement; drag/swipe in the lab (E); named input actions (backlog 5).
   - **B2 + hardening (PR #6) waits for owner/reviewer review, including the isolated amount commit `73d3c1d`. Do not
     merge without explicit approval.** Open owner questions: QUESTIONS-FOR-OWNER.md (demo play, performance debt,
     merge path).
@@ -1430,6 +1518,105 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-07 — Claude Code — C final resource audit and D readiness
+
+- **Asked:**
+  - Correct the invalid Continue/Skip memory comparison.
+  - Run matched experiments (0–5000 cards, 8 cases), a real-time soak, and heap snapshots with retainers.
+  - Find the root cause in the PixiJS 8.23 source.
+  - Evaluate reusing the overlay.
+  - Close four review concerns.
+  - Add tests, run CI, update the docs.
+  - Do not merge; do not begin D.
+- **Done:**
+  - Corrected the bench (matched driver, `cardsBuilt`, NOT MATCHED flag).
+  - New `c-memory-probe.mjs`, `c-card-cost.mjs` and `pixi-repro` (200/200 contexts held with `{children:true}`, 0
+    with `context:true`).
+  - Fix: `destroyTree` in tutorial, sky, bag, Game.
+  - Lab: two renders after advance.
+  - Concern 3 fixed (`play` at practice, quality note); concerns 1, 2 and 4 intended, with tests 36–41.
+  - Overlay reuse evaluated (about 1 ms per rebuild, nothing retained) and not implemented.
+  - Docs: report Part IV, PROJECT-STATE, REPORT-FOR-CODEX-M2C, capability roadmap, AGENTS-GAMES, GUIDE-fa,
+    playtest.md.
+  - Final code SHA `4647705`; CI [run 47809575646](https://github.com/omidazarfar/bazisaz/actions/runs/47809575646) success (build + 29 test jobs).
+- **Unverified:**
+  - GPU memory is counted, not weighed (renderer contexts and GL buffers).
+  - No device.
+  - Emptied-slot compaction (at 10,000) was not reached in the soak.
+  - C2 was rated 4/5 on all six questions by the owner (recorded on `main` in `d733b51`, merged into this branch).
+    The device was not named.
+
+### 2026-12-06 (night) — Claude Code — Milestone 2, increment C final 2 (reading safety)
+
+- **Asked:** reproduce "I lost while reading"; a reusable reading phase (world frozen, UI running, Continue/Skip in
+  the card, distinct from pause), reading → practice, owned freezes, safe practice without invulnerability,
+  contextual timing, objective text, defaults, focused upstream study, agent docs/recipes, tests 1–35, Spark
+  Courier C2, perf, owner checklist, full regression and CI. Do not merge; stop at the review checkpoint.
+- **Done:** reproduced first (slow-reader bot on C: PULSE card cost 2 lives, Core waves with the lesson). Engine
+  reading phase + validation + quality notes + editor + catalogue + MCP + recipes (`safe-new-hazard` new) +
+  AGENTS-GAMES + GUIDE-fa + upstream §2.8. `onboarding-reading.smoke` 40/40. SC-C2 exported and pushed to playtests
+  PR #9. Docs: report Part III, PROJECT-STATE, REPORT-FOR-CODEX-M2C, professional-gameplay, capability-adoption,
+  QUESTIONS-FOR-OWNER. Local: 26 suites pass; smoke/art/editor one known local timing check each (two fail identically on the C-final build). CI on `532530c` success (run 47716414772).
+- **Unverified:** no person/device played C2; synthetic taps; heap retention cause.
+
+### 2026-12-06 (evening) — Claude Code — Milestone 2, increment C final (hardening + onboarding UX)
+
+- **Asked:**
+  - Fix every concern of the independent review of `8f8ced3`: sequence ownership, multi-owner gates, explicit
+    pointer restore, tutorial-owned work, event order, bounds.
+  - Answer the owner's A/B feedback with reusable UX: words next to the target, visible step changes, objectives,
+    progressive lessons, agent guidance, HUD and accessibility, diagnostics.
+  - Build Spark Courier C without overwriting A or B.
+  - An independent authoring trial, performance against the previous C build, export with a bot and shots, a new
+    playtests PR, the docs, and CI.
+  - Do not merge. Stop at the final C checkpoint.
+- **Done:**
+  - Each concern was reproduced by a test before the fix (`evidence/c-final/hardening-before-fix.log`: 23 pass,
+    22 fail). Then fixed: 48/48.
+  - UX scenarios 24–37: 44/44, including a check added for a defect the independent agent found (a hint was
+    reported as skippable).
+  - Spark Courier C exported from `a88dd79`. The bot on the exported page placed 10/10 steps beside their target,
+    covering nothing, and won the game.
+  - Playtests PR #8 opened.
+  - Performance against `8f8ced3`: the same within noise.
+  - Docs updated: report Part II, PROJECT-STATE, REPORT-FOR-CODEX-M2C, professional-gameplay, upstream-adoption
+    §2.7, capability-adoption, AGENTS-GAMES, playtest.md, GUIDE-fa, QUESTIONS-FOR-OWNER.
+- **Independent agent:** a subagent with a clean context and docs only (its transcript was checked: 48 calls, no
+  source reads).
+  - It hit a rate limit and was resumed.
+  - It made a 2-level platformer with lessons per level, action lessons started by `near`, and hints.
+  - It completes, both with and without Skip; I re-ran its bots.
+  - Its doc findings were fixed: `condition: null`, the `effect` fields, the `patrol` wording, lab key and budget
+    notes, and onboarding pitfalls.
+- **Not done / honest limits:**
+  - No person has played C. There is no device measurement.
+  - The door lesson ends "stopped" if the player leaves the yard within 2.5 s.
+  - The independent agent is the same model family, so it is not a human test.
+- **Flakes seen:**
+  - local: smoke "floating words" and "day and night", art "entrances pop", editor "applied particles";
+  - CI: audio "interface sounds once" failed on 1a06eb5 and passed on a88dd79.
+- **Recovery:** everything is on the branch. Rebuild the demo with:
+  1. `node scripts/game.mjs new blank {a,b,c}.json`
+  2. `node docs/milestones/demos/make-spark-courier.mjs a.json b.json c.json`
+  3. `node docs/milestones/demos/verify-spark-courier.mjs c.json`
+
+### 2026-12-06 — Claude Code — Milestone 2, increment C (onboarding and declarative sequences)
+- **Asked:** a declarative, agent-first sequence and tutorial system (C1–C6), upstream study, authoring support,
+  tests A–R, a productivity benchmark, performance, A/B demo + sequence demo, docs, CI. Do not merge; stop at the C
+  review checkpoint; do not start D, E, F or A3.
+- **Changed:** engine `src/runtime/{sequence,tutorial}.ts` (new), `Game.ts`, `jumper.ts`, `src/format/{types,limits,
+  validate}.ts`, blocks `actions/sequence.ts`, `triggers/sequenceDone.ts`, registry, fields, editor
+  `OnboardingPanel.tsx`, `Fields.tsx`; catalogue regenerated; `server/mcp.mjs` (description only); tests
+  `scripts/sequence.smoke.mjs`, `scripts/onboarding-checks.smoke.mjs`, learning.smoke (7 recipes); benchmarks
+  `c-onboarding-bench.mjs`, `c-authoring-bench.mjs`; demo `docs/milestones/demos/{make,verify}-spark-courier.mjs`;
+  docs: C report, PROJECT-STATE, professional-gameplay, upstream-adoption §2.6, capability-adoption, AGENTS-GAMES,
+  playtest.md, GUIDE-fa, recipes, QUESTIONS-FOR-OWNER, REPORT-FOR-CODEX-M2C.
+- **Tests:** sequence 80/80, onboarding-checks 49/49; full npm test and CI in the C report §11.
+- **Found along the way (fixed):** a step waiting for an event that a rule answered by destroying the object
+  (collect a coin) never ended; steps now observe their triggers with the rules (test S). A strict "never started"
+  check broke step-by-step MCP authoring; removed.
+- **Left:** review/merge; owner play of A/B (no ratings invented); no phone measurement; HUD-aware Skip placement.
 
 ### 2026-12-06 — Claude Code — B2 final review and navigation hardening
 - **Asked:** verify every review concern on PR #6; fix the confirmed defects (resources, memory accounting, cached

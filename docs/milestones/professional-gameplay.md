@@ -112,6 +112,75 @@ yet reproduced.
 
 (newest first)
 
+### C final 2 — tutorial safety, readability and contextual timing (2026-12-06)
+
+Same branch and engine PR #7, not merged; new playtests PR #9 (`spark-courier-c2/`), draft. Started from the owner's
+play of Spark Courier C: objective understanding 3/5, instruction proximity 4/5, noticeability of step changes 4/5,
+second stage 4/5, timely new mechanics 2/5, Skip/control 1/5 (descriptive mean 3.0/5). The owner's words (Persian):
+"I did not see a Skip button to press. The game does not stop during the tutorial, but it should stop so I can read
+the text. I lost during the tutorial because I was reading the text. However, it was better and generally okay."
+
+- **Reproduced first:** a slow-reader bot on C lost 2 lives on the PULSE card (29.8 s of game time passed while it
+  read; the step held the player still while two drones came) and the last life on the next; at the Hive Core the
+  drones came at the moment the lesson did (3 → 0 lives while reading).
+- **Engine (reusable):** a reading phase for lessons (default; hints never): the world is frozen (game time, physics,
+  rules, sequences, timers, effects), the tutorial's own clock runs; Continue and Skip in the card, finger-sized in
+  CSS px; reading → practice; the freeze is owned and released on every exit; tutorial `condition` drops a stale
+  queued lesson; validation and quality notes (`dangerous-practice`, `dangerous-reading`, `reading-wait-ignored`);
+  diagnostics (`phase`, `frozen`, `readingFor`, `continueButton`); `run_game` passes lesson cards with Continue.
+- **Tests:** onboarding-reading.smoke, scenarios 1–35 (40 checks), all pass; on the C-final build 27 of 37 fail. The
+  221 earlier onboarding checks are unchanged (they set `reading: "none"` to keep testing the earlier behaviour).
+- **Demo:** Spark Courier C2 (A, B and C kept as published). On the exported page, a slow reader (30 s on each of 10
+  cards) and a player who skips both win with no life lost; game time does not move while a card is read. Not yet
+  played by a person.
+- Report: [`onboarding-c-report.md`](onboarding-c-report.md) Part III.
+
+### C final — technical hardening and onboarding UX (2026-12-06)
+
+Same branch and engine PR #7, not merged. Started from the independent review of `8f8ced3` and the owner's play of
+Spark Courier A and B. Objective understanding was rated A = 1/5 and B = 1/5. The other criteria were not rated, and
+there is no preferred version. The owner's words: "the text must come near the pointing area, I didn't notice that
+the text is changing … for new things it must say something".
+
+- **Hardening:**
+  - Sequence ownership: run uids, owner, join without adoption, uid-checked stop, `ifStopped`.
+  - Gates intersect across owners; a permitted tap reaches only its target; the essential pause button passes.
+  - Gates are restored by an explicit scene serial.
+  - Tutorial steps can `play` a sequence they own.
+  - Events are judged at the moment they happen; `met` is checked before `ifGone`.
+  - Ends are bounded per moment.
+  - Test files: onboarding-hardening.smoke 48, before the fix 23 pass / 22 fail.
+- **UX:**
+  - Words sit next to the target: four scored sides, with the HUD, controls and Skip reserved, and hysteresis.
+  - A pointer joins the card to its target; there is an edge mode and a panel fallback.
+  - Each step enters visibly; reduced motion is respected.
+  - A `why` line on each step; `style: "hint"`.
+  - Lessons are queued, with diagnostics.
+  - Recipes `objective-line`, `lesson-per-level`, `stuck-hint`.
+  - 14 onboarding principles for agents.
+  - Test file: onboarding-ux.smoke 43.
+- **Demo:** Spark Courier C (A and B kept as they were). Bot check on the exported page: all 10 steps beside their
+  target, covering nothing. Not yet played by a person.
+- Report: [`onboarding-c-report.md`](onboarding-c-report.md) Part II.
+
+### C — onboarding and declarative sequences (2026-12-06)
+
+B2 merged (PR #6) with owner approval. C built on branch `claude/friendly-rubin-qnwfip`, as a draft PR, not merged.
+Report: [`onboarding-c-report.md`](onboarding-c-report.md). Finding C1 (no tutorial mechanism) is addressed.
+
+- **Sequences** (`scene.sequences`): steps `do`, `wait`, `when`, `condition`, `together`, with timeouts; one run per
+  sequence; anchored waits; a run owns its children, its trigger memory and its held input; `sequenceDone`.
+- **Tutorials** (`scene.tutorials`): steps with words, target, gesture, held input and what ends them; drawn by the
+  engine (panel, ring or edge arrow, gesture, progress, Skip, tick); first play, versioned, skip, replay, forget;
+  `tutorialDone`.
+- **Input gates** by kind, per owner, released on every exit; the taught target's tap gets through.
+- **Lab**: `onboarding` in every observation. **Authoring**: 7 recipes, docs, editor section, catalogue, checks.
+- **Tests**: sequence.smoke 80, onboarding-checks 49. **Authoring benchmark**: the same 3-step tutorial is 6 rules,
+  35 actions, 3 helper objects, 3 698 bytes and 2 drafts with rules; 1 rule, 2 actions, 808 bytes, 1 draft with a
+  tutorial. It also found a real defect (a step missing an event a rule answered first), fixed (test S).
+- **Demo**: Spark Courier A (one-line hint) and B (tutorial), same game otherwise, with two sequences (door, boss
+  entrance). Not yet played by a person; no device measurement.
+
 ### B2 — final review and navigation hardening (2026-12-06)
 
 Still PR #6, not merged. The review of `a95030e` was checked item by item; 11 of 12 concerns were confirmed and

@@ -37,7 +37,8 @@ export const jumper = behaviorBlock({
     const { dt, screenTapped } = frame;
     const byTap = b.on === 'tap';
     const asked = byTap ? screenTapped : b.on === 'button' && (game.keyTap || game.taps.some((t) => game.hitsTag(t, b.buttonTag)));
-    if (asked) e.jumpAsked = b.buffer ?? JUMP_BUFFER;
+    // A tutorial or a cut-scene may hold jumping back (milestone 2, C4): the press is simply not taken.
+    if (asked && !game.blocked('jump')) e.jumpAsked = b.buffer ?? JUMP_BUFFER;
     const walls = e.def.behaviors.some((m) => m.type === 'moves' && m.wallJump);
     if (e.jumpAsked > 0 && walls && !e.grounded && e.wallSide) {
       // Off the wall: up, and pushed away from it for a moment whatever the player is holding.

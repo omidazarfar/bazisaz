@@ -68,6 +68,9 @@ export type Field = {
   | { kind: 'behaviorType' }
   /** One of the screens over the game of the scene (gap 9). */
   | { kind: 'screen' }
+  /** One of the scene's sequences, or tutorials (milestone 2, C). */
+  | { kind: 'sequence' }
+  | { kind: 'tutorial' }
   /** One of the number settings of the behavior named by the block's `behavior` (gap 1). */
   | { kind: 'behaviorSetting' }
 );

@@ -160,6 +160,66 @@ was copied. Recast/Detour stay a supplementary reference (zlib), not one of the 
 | The system owns resources; users hold ids | Bevy `f346067` `Assets<T>` with handles; resources owned by the world | MIT / Apache-2.0 | Agents and fields held NavClass/NavGrid objects after eviction (11 KB per agent class, old grids kept alive) | Agents keep class key and grid version only; fields die with their class; one grid object per group; `read().memory` sums what is reachable | ownership probe before/after; navigation-unit `long` (heap after GC) |
 | Bounded counts, reported | Defold resource and factory limits (ideas only, licence §4a) | Defold License | Grids grew one per wall group, without limit | Soft limit `MAX_GRIDS` 8: grids in use kept (reported `gridsOver`), back to 8 once unused, idle grids dropped | navigation-unit `groups` |
 
+### 2.6 Increment C (2026-12-06): sequences, tutorials, input gates
+
+The pinned clones (§0) were read again for timing, ownership and input; files below were the design reference.
+**Nothing was copied.** Full table and tests: [`docs/milestones/onboarding-c-report.md`](../milestones/onboarding-c-report.md) §4.
+
+| Pattern | Upstream (revision, file) | Licence | Problem in C | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| Every due event runs in the same update | Phaser `b7a2fd6` `src/time/Timeline.js` | MIT | Immediate steps one per frame would make a 5-action moment take 5 frames | Immediate steps (`do`, satisfied waits) run in one moment, capped at 64 per run per moment | sequence.smoke A, P |
+| Leftover time carried; infinite-loop guard; tween bound to its node; pause modes | Godot `5ba7e0a` `scene/animation/tween.cpp` | MIT | Waits drifting with frame time; a sequence restarting itself forever in one moment | Waits anchored to the step's start; the validator refuses a zero-time self-restart and the runtime caps a moment; runs die with the scene; nothing moves while paused | A, O, K, N |
+| Subtract the period, do not reset to zero | HaxeFlixel `8438eb1` `flixel/util/FlxTimer.hx` | MIT | Drift | Same as anchoring | A, O |
+| State-scoped clean-up | Bevy `f346067` `crates/bevy_state/src/state_scoped.rs` | MIT / Apache-2.0 | Runs, gates and trigger memory outliving a scene | Cleared on scene reset; each owner releases its gate and trigger memory on every exit | F, H, P |
+| Messages readable for exactly one update after sending | Bevy `f346067` `crates/bevy_ecs` messages | MIT / Apache-2.0 | `sequenceDone` seen twice or not at all | Ends kept for the next step only (`endedNow` → `endedLast`) | A, D |
+| Pausable virtual clock | Bevy `f346067` `crates/bevy_time/src/virt.rs` | MIT / Apache-2.0 | — | Confirmed: game time stops on pause; the overlay animates on the unscaled clock | K |
+| Input focus stack; a consumed action does not reach those below | Defold `712ea9b` `engine/gameobject/src/gameobject/gameobject.cpp` (`DispatchInput`) | Defold License (§4a) | Tutorials need to hold input back and let only the taught target through | **Idea only**: per-owner gates consume input kinds; independent code, no structure taken | H, L |
+
+Rejected for C: full-screen dimming with a cut-out (hides the game being taught; per-frame mask for moving targets).
+Later: named input actions (backlog 5). Effekseer was not relevant to C (increment D).
+
+### 2.7 C final (2026-12-06): ownership, gates, contextual placement
+
+The same pinned clones (§0) were read again, and **nothing was copied**. Report:
+[`onboarding-c-report.md`](../milestones/onboarding-c-report.md) Part II (A2–A5, B1).
+
+| Pattern | Upstream (revision, file) | Licence | Problem in C final | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| Tooltip beside the point; flipped when it would leave the visible rect; then clamped | Godot `5ba7e0a` `scene/main/viewport.cpp` (`Viewport::_gui_show_tooltip_at`) | MIT | The words were in a panel far from what they pointed at (owner) | `src/runtime/callout.ts`: four scored sides with reserved boxes (controls, HUD, Skip) and hysteresis; the result is clamped into the safe area | onboarding-ux 24–37 |
+| UI at scroll factor 0 / camera ignore | Phaser `b7a2fd6` `src/gameobjects/components/ScrollFactor.js` | MIT | The words covered HUD lines that stay on the screen | Bazisaz's `fixed` objects are treated as the HUD and reserved | onboarding-ux 28 |
+| Screen-anchored HUD cameras; eased tweens | HaxeFlixel `8438eb1` (`FlxCamera`, `FlxTween`) | MIT | Step changes went unnoticed (owner) | The card fades in, grows with an overshoot and flashes an accent; reduced motion is respected | onboarding-ux 30, 36 |
+| State-scoped clean-up; entity ownership (parent/children despawn together) | Bevy `f346067` (`state_scoped.rs`, hierarchy) | MIT / Apache-2.0 | Groups adopted running sequences; stop by id after a restart | Runs carry a uid, a parent and an owner; join without adoption; a stop checks the uid; tutorial-owned `play` | onboarding-hardening 1–12 |
+| Messages read for one update, bounded | Bevy `f346067` messages | MIT / Apache-2.0 | 200 ends in one moment gave 200 entries | Ends coalesced per (id, how) with a count, capped at 32 per moment | onboarding-hardening 19–21 |
+| Input focus stack | Defold `712ea9b` (`DispatchInput`) | Defold License (§4a) | One owner's exception opened another owner's block | **Idea only**: allowed = the intersection over the owners that block that kind; independent code | onboarding-hardening 13–18 |
+
+Recast/Detour stays a supplementary reference (B2); Box2D, Nez and Effekseer were not relevant to C final (Effekseer: D).
+Rejected: full-screen dimming with a cut-out; a scripting runtime for tutorials.
+
+### 2.8 C final 2 (2026-12-06): the reading phase (world frozen, tutorial clock running)
+
+Prompted by the owner's feedback on Spark Courier C ("the game does not stop during the tutorial… I lost during the
+tutorial because I was reading the text"; "I did not see a Skip button"). The same pinned revisions (§0) were read
+again, with the files below newly checked out (sparse); Bevy and HaxeFlixel were fetched again at their pins for this.
+**Nothing was copied**: Bazisaz's code is independent TypeScript. Report:
+[`onboarding-c-report.md`](../milestones/onboarding-c-report.md) Part III.
+
+| Pattern | Upstream (revision, file) | Licence | Problem in C | Method in Bazisaz | Tests |
+|---|---|---|---|---|---|
+| Pause is a property of the tree; each node has a process mode (pausable, when paused, always, disabled), inherited from its owner | Godot `5ba7e0a` `scene/main/node.cpp` (`Node::_can_process`), `scene/main/scene_tree.cpp` (`set_pause`) | MIT | Nothing stopped while a card was read; the ordinary pause hides the card | Two modes only, fixed by role, no per-object flag: while a lesson card is read the **world** (entities, rules, sequences, timers, effects) does not process; the **tutorial overlay** and the game's pause button do (Godot's "when paused"/"always" idea, as a role) | onboarding-reading 1–7, 13 |
+| Scene timers and tweens skip paused frames unless "process always"; `ignore_time_scale` uses the unscaled step | Godot `5ba7e0a` `scene/main/scene_tree.cpp` (`process_timers`, `process_tweens`), `scene/main/timer.cpp` | MIT | `every`, `after`, waits and sequences ran out while the player read | Game time does not advance in a frozen frame, so every timer based on it (rules, sequence `wait`, the `wait` action, slow motion) holds; the card's entrance runs on the real elapsed time (the UI clock) | 4, 5, 7 |
+| A layer drawn above the world, independent of its camera | Godot `5ba7e0a` `scene/main/canvas_layer.cpp` | MIT | — | Confirmed: the tutorial overlay is a screen layer; Continue and Skip are drawn in the card, hit-tested in view pixels | 26–29 |
+| Scene `pause` (no update, still drawn) vs `sleep` (no update, not drawn); overlay scenes run on top | Phaser `b7a2fd6` `src/scene/Systems.js` | MIT | The game's pause hides the card (that is right for the pause menu, wrong for reading) | Reading is Phaser's "pause" (world drawn, not updated) with the overlay running, distinct from the pause menu (overlay hidden) | 1, 13 |
+| A paused clock does not update its events; elapsed is accumulated from delta, so resuming does not jump | Phaser `b7a2fd6` `src/time/Clock.js` (`update`) | MIT | A naive freeze that skipped updates but kept a wall clock would fire all due timers at once on resume | No catch-up by construction: game time only grows by the deltas of unfrozen frames | 4 (no burst), 10 (timeout counts from practice) |
+| Virtual time can be paused, and its delta is capped (`max_delta`) so a long stall does not become a huge step | Bevy `f346067` `crates/bevy_time/src/virt.rs`, `real.rs` | MIT / Apache-2.0 | Same risk of catch-up after a long read | Confirmed: the frozen seconds are counted separately (`frozenSeconds`) and never given back to the world | 4, 30 |
+| State-scoped entities and resources removed on state exit | Bevy `f346067` `crates/bevy_state/src/state_scoped.rs` | MIT / Apache-2.0 | A freeze outliving its lesson would leave the game stuck | Each freeze has an owner (`tutorial:<id>`) and is released on every exit (Continue, Skip, completion, timeout, replay, scene change/restart, error); a freeze whose owner is gone is dropped with a note | 14–21 |
+| A substate opened over a state; `persistentUpdate`/`persistentDraw` say whether the state below keeps updating/drawing | HaxeFlixel `8438eb1` `flixel/FlxState.hx`, `flixel/FlxSubState.hx` | MIT | — | The same split, as data: `reading: "pause"` = the world keeps drawing but not updating; `"none"` = it keeps updating (the old behaviour) | 31, 32 |
+| Input focus stack: the top owner consumes input | Defold `712ea9b` (`DispatchInput`), **idea only** (§4a) | Defold License | Taps during reading leaked to the game; the Continue tap could complete the next step | Independent code: while reading, the card consumes every tap and key press except the game's pause button; held keys stay held but nothing is "pressed" for the world | 8, 9, 11, 12 |
+
+Rejected: a per-object process mode (more fields for authors; the two roles cover the need); dimming the game while
+reading (the owner needs to see what the card talks about); an adaptive tutorial that guesses reading speed (the player
+decides with Continue). Recast/Detour stays a supplementary reference (B2); Box2D, Nez and Effekseer were not relevant
+(Effekseer: D). No dependency was added.
+
 ## 3. Per-project findings (detail)
 
 Format per item: problem · upstream files · Bazisaz equivalent · gap evidence · adoption · benefit (game / agent) ·

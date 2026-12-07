@@ -135,6 +135,8 @@ import { steer } from './behaviors/steer';
 import { followFinger } from './behaviors/followFinger';
 import { draggable } from './behaviors/draggable';
 import { call } from './actions/call';
+import { sequence, tutorial } from './actions/sequence';
+import { sequenceDone, tutorialDone } from './triggers/sequenceDone';
 import { forEach, listAdd, listCount, listGet, listRemove, listSet, listShuffle, repeat } from './actions/lists';
 import { asked } from './triggers/asked';
 import { called } from './triggers/called';
@@ -186,6 +188,8 @@ const blocks = [
   give, take, say, wait,
   // Functions and lists (Phase 4).
   call, listAdd, listRemove, listGet, listCount, forEach, listSet, listShuffle, repeat,
+  // Sequences and tutorials (milestone 2, C).
+  sequence, tutorial,
 ] as const;
 export const ACTION_BLOCKS = blocks as unknown as readonly ActionBlock[];
 
@@ -210,7 +214,7 @@ const triggers = [
   // Time.
   start, every, eachEvery, after,
   // Puzzles and logic.
-  message, value, line,
+  message, value, line, sequenceDone, tutorialDone,
   // Values and ads.
   variable, textEquals, reward,
   // Bag.

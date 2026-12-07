@@ -290,6 +290,171 @@ export interface Scene {
   /** Objects that are not placed but can be created during play, by a spawner or a rule. */
   prefabs: GameObject[];
   rules: Rule[];
+  /**
+   * Sequences (milestone 2, C1): named lists of steps that run one after another over time — actions, waits, waits
+   * for an event or a condition, and groups of other sequences run together. Started by the action `sequence` (or
+   * `autoStart`); each runs at most once at a time; all stop when the scene ends. Absent: none.
+   */
+  sequences?: Sequence[];
+  /**
+   * Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and
+   * gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless
+   * replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one.
+   */
+  tutorials?: Tutorial[];
+}
+
+/** Kinds of input a sequence or a tutorial step can hold back while it runs (milestone 2, C4). */
+export const INPUT_KINDS = ['move', 'jump', 'tap', 'swipe', 'drag', 'keys', 'pad'] as const;
+export type InputKind = (typeof INPUT_KINDS)[number];
+
+/**
+ * One step of a sequence, of exactly one kind: `do` (actions, done at once), `wait` (seconds of game time),
+ * `when` (wait for a trigger, optionally also `condition`), `condition` alone (wait until it holds) or `together`
+ * (start other sequences and wait until all of them have ended). A waiting step may give up after `timeout` seconds.
+ */
+export interface SequenceStep {
+  /** A name for the step, shown by the lab's diagnostics. Optional. */
+  name?: string;
+  /** Actions done at once, then the next step (in the same moment). "wait" and "say" are steps of their own here. */
+  do?: Action[];
+  /** Seconds of game time to wait (paused while the game is paused). */
+  wait?: Amount;
+  /** Waits until this trigger happens (a tap, a message, an object touched, …). With `condition`, it must hold too. */
+  when?: Trigger;
+  /** Waits until this holds (alone), or is also needed for `when`. */
+  condition?: Condition;
+  /** Sequences of the same scene to start together; the step ends when every one of them has ended. */
+  together?: string[];
+  /** Seconds after which a `when`, `condition` or `together` step gives up. */
+  timeout?: Amount;
+  /** When it gives up: go on with the next step (the default), or stop the sequence (it then ends "timedOut"). */
+  ifTimeout?: 'next' | 'stop';
+}
+
+/** A named list of steps run over time (milestone 2, C1). See `Scene.sequences`. */
+export interface Sequence {
+  /** Unique among the scene's sequences; the action `sequence` and the trigger `sequenceDone` name it. */
+  id: string;
+  steps: SequenceStep[];
+  /** Starting it while it runs: "ignore" (the default: it carries on) or "restart" (it starts again from its first step). */
+  again?: 'ignore' | 'restart';
+  /** Starts by itself when the scene starts. */
+  autoStart?: boolean;
+  /** Input held back while it runs (a cut-scene), given back when it ends however it ends. */
+  block?: InputKind[];
+  /**
+   * Actions when it is stopped or gives up before its last step (not when it finishes, not when the scene ends): clean
+   * up what it showed, e.g. hide the ghost hand a demonstration made visible. Runs once per run.
+   */
+  ifStopped?: Action[];
+}
+
+/** The hint drawn at a tutorial step's target: a finger tapping, holding, dragging or swiping, or an arrow. */
+export const GESTURES = ['tap', 'hold', 'drag', 'swipeLeft', 'swipeRight', 'swipeUp', 'swipeDown', 'arrow'] as const;
+export type Gesture = (typeof GESTURES)[number];
+
+/**
+ * One step of a tutorial: words, optionally a highlighted object and a gesture hint, and what makes it done — a
+ * trigger (`when`), a condition, both, or (with none of them) a tap to go on; `wait` moves on by itself after some
+ * seconds instead. While it shows, `block` holds back input it does not teach (a tap on the step's target is let
+ * through). `do` runs when it starts, `done` when the player did it.
+ */
+export interface TutorialStep {
+  /** Unique within the tutorial. */
+  id: string;
+  /** What the player reads: what to do now, short, in the game's language (the immediate action). */
+  text: string;
+  /**
+   * Why, in a few words, under the action in smaller letters: what it is for in the game's goal ("Sparks open the
+   * door"). Optional; the goal itself belongs on the screen (an objective line in the HUD, see the recipe "objective").
+   */
+  why?: string;
+  /**
+   * Where the words go. "auto" (the default): next to the target when there is one (above, below, left or right,
+   * whichever covers least and is nearest, with a pointer to it), the panel otherwise. A side keeps them on that side
+   * (still kept on screen). "panel": the panel across the screen, away from the target (the first C version's layout).
+   */
+  placement?: 'auto' | 'above' | 'below' | 'left' | 'right' | 'panel';
+  /** The object to point out: ringed and pointed at, wherever the camera is. */
+  target?: Ref;
+  /** The gesture hint drawn at the target (or mid-screen without one). */
+  gesture?: Gesture;
+  /** Done when this trigger happens (with `condition`, when it also holds). */
+  when?: Trigger;
+  /** Done when this holds (alone), or also needed for `when`. */
+  condition?: Condition;
+  /** Done by itself after this many seconds (only without `when` and `condition`: a step to read). */
+  wait?: Amount;
+  /** Input held back during this step, besides the tutorial's own `block`. */
+  block?: InputKind[];
+  /**
+   * Actions when the step starts (show the coin to collect, make an enemy). They are the game's: what they start keeps
+   * running after the step (a sequence started here is not stopped by Skip). For temporary work, use `play`.
+   */
+  do?: Action[];
+  /**
+   * A sequence of the scene the step plays while it shows (a demonstration: a ghost hand, a door opening and closing),
+   * owned by the step: stopped when the step ends in any way (done, skipped, timed out, target gone, replayed, the scene
+   * ended), with its `ifStopped` actions cleaning up what it showed. If it is already running, the step does not take it.
+   */
+  play?: string;
+  /** Actions when the player did it (a sound, a pop, points). */
+  done?: Action[];
+  /** Seconds after which the step stops waiting. */
+  timeout?: Amount;
+  /** When it stops waiting: go on to the next step (the default), or end the tutorial as skipped. */
+  ifTimeout?: 'next' | 'skip';
+  /** When the target is gone (destroyed, never made): keep waiting without the ring (the default), or go on. */
+  ifGone?: 'wait' | 'next';
+  /**
+   * Whether the game stops while the player reads this step (C final 2). "pause" (the default for a lesson; the
+   * tutorial's `reading` sets it for all its steps): the game world stands still — nothing moves, no clock runs, no
+   * damage — while the words show, with a Continue button (a tap anywhere, Enter or Space also go on). A step to read
+   * (no `when`, no `condition`) is then done; a step that asks the player to do something goes on to practice: the game
+   * runs again and the step waits for it as usual. "none": the game keeps running while the words show (a hint always
+   * does). Never a way to win: the player still has to do what the step asks once the game runs.
+   */
+  reading?: 'pause' | 'none';
+}
+
+/** A tutorial (milestone 2, C2). See `Scene.tutorials`. */
+export interface Tutorial {
+  /** Unique in the whole game: the device remembers it under this id. */
+  id: string;
+  steps: TutorialStep[];
+  /**
+   * When it starts: "firstPlay" (the default: when the scene starts, until the player has finished or skipped this
+   * version of it), "always" (every time the scene starts) or "action" (only by the action `tutorial`).
+   */
+  start?: 'firstPlay' | 'always' | 'action';
+  /** Raise it (2, 3…) after changing the tutorial, so players who saw the old one see the new one. Default 1. */
+  version?: number;
+  /** Whether a Skip button is shown (default true). */
+  skip?: boolean;
+  /**
+   * "lesson" (the default): an instruction the player follows, with Skip and progress dots. "hint": an optional nudge
+   * (shown after the player seems stuck, by a rule that starts it): smaller, no Skip, holds nothing back, never takes
+   * a tap — its steps end by their trigger, condition or wait.
+   */
+  style?: 'lesson' | 'hint';
+  /** Input held back for the whole tutorial (each step may hold back more). */
+  block?: InputKind[];
+  /**
+   * Whether the game stops while the player reads (C final 2): "pause" (the default for a lesson) or "none" (the game
+   * keeps running; the only choice for a hint). A step's own `reading` wins. See `TutorialStep.reading`.
+   */
+  reading?: 'pause' | 'none';
+  /**
+   * Shown only if this still holds when its turn comes (it may wait behind another lesson): a lesson about the open door
+   * is dropped if the door closed again, one about PULSE if the player already used it. Checked when it would start.
+   */
+  condition?: Condition;
+  /**
+   * Actions when it ends, finished or skipped: give what the steps would have given (open the door, set "ready"),
+   * so skipping never leaves the game stuck.
+   */
+  finish?: Action[];
 }
 
 /**
@@ -996,7 +1161,7 @@ export interface MoverBehavior {
   atEdge: 'nothing' | 'remove' | 'wrap';
 }
 
-/** Moves back and forth around where it was placed. */
+/** Moves back and forth from where it was placed to `distance` further along its axis (right or down) and back; it does not go to the other side. */
 export interface PatrolBehavior {
   type: 'patrol';
   axis: 'x' | 'y';

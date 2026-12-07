@@ -263,6 +263,17 @@ export class Engine {
             g.dialogue.since = -1e9;
             g.tap();
           }
+          // A lesson card read with the game standing still (C final 2) is passed with its Continue button, as a
+          // reader would, once it has been up a moment; the log says so, and where its Skip button is.
+          if (step % 10 === 0) {
+            const t = g.readOnboarding?.()?.tutorial;
+            if (t?.phase === 'reading' && t.readingFor >= 0.7 && t.continueButton) {
+              const b = t.continueButton;
+              const k = t.skipButton;
+              log.push(`${time.toFixed(1)} s  lesson "${t.id}", card "${t.stepId}": read with the game still, Continue pressed${k ? ` (its Skip is at ${Math.round(k.x + k.width / 2)}, ${Math.round(k.y + k.height / 2)})` : ''}`);
+              g.tap(b.x + b.width / 2, b.y + b.height / 2);
+            }
+          }
           if (plan.tapEvery && time >= nextTap) {
             nextTap += plan.tapEvery;
             if (plan.tap) g.tap(plan.tap[0], plan.tap[1]);

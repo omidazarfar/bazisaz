@@ -298,6 +298,9 @@ Reviewed Engine PR #6 head 77daf1a59b562c80e4a32a7b687010324b4e2964; draft/unmer
 ## B2 merge and C authorization — 2026-12-06
 Owner explicitly approved merge and requested next prompt, accepting documented B2 performance debt. Engine PR #6 merged at 624221191b2dda2c25c6e7e12d9f0c560d2b60a3. Reviewed code head 77daf1a59b562c80e4a32a7b687010324b4e2964 (CI success https://github.com/omidazarfar/bazisaz/actions/runs/47656718687). Documentation-only merge conflict resolved preserving both records in 765d70e7c681fe33b973336d9219abadcb5a8d05; compare verified only PROJECT-STATE.md changed. No independent post-merge tests run. Amount validator 73d3c1d included. Playtests #6 already merged 90fe2bf; Narrow Ways predates hardening, human feedback pending. B2 closed technically with documented limitations, not full human/device validation. Next: C professional onboarding and reusable declarative sequence, based on milestone plan and upstream adoption roadmap (Godot/Phaser primarily, Defold/Bevy lifecycle concepts as relevant). Keep old projects unchanged, agent authoring declarative, bounded sequence lifecycle and input gating; skip/replay/save tutorial progress explicitly; test mobile/keyboard and publish controlled demo in separate PR. Stop at review, no merge without owner approval. Do not start D/E/F or audio A3. Navigation performance backlog 1b and validator nested edge cases retained. Continue permanent eight-repository adoption tracking.
 
+## C checkpoint — 2026-12-06 (review gate)
+Increment C (onboarding and declarative sequences) implemented on branch claude/friendly-rubin-qnwfip: engine draft PR https://github.com/omidazarfar/bazisaz/pull/7, playtests draft PR https://github.com/omidazarfar/bazisaz-playtests/pull/7. Not merged. New: scene.sequences (do/wait/when/condition/together, timeouts, ownership, sequenceDone), scene.tutorials (engine-drawn guidance, gestures, input gates by kind per owner, Skip, versioned first-play persistence, replay/forget, tutorialDone), lab onboarding observation, checkOnboarding validation, editor section, 7 recipes. Tests: sequence.smoke 80/80, onboarding-checks 49/49. CI run 47669799837 on 539aa4a: 26/26 suites success. Local: all pass except the 4 known timing flakes (smoke floating words/day and night, art entrances pop, editor applied particles). Authoring benchmark (same 3-step tutorial): rules 6 rules/35 actions/3698 B/2 drafts vs tutorial 1/2/808 B/1; it found and fixed a real defect (a step missed an event a rule answered by destroying the object). Performance (headless, not a device): idle cost nil vs baseline 82ec0c3; tutorial showing +0.02 ms; 32 touch waits +0.27 ms. Demo Spark Courier A (one-line hint) / B (tutorial), same game otherwise, exported from 34398a2, bot-played to the end on the exported pages; not yet played by a person. Limits: no lab drag/swipe (E), no named input actions, editor edits texts/settings only, Skip not HUD-aware. Report docs/milestones/onboarding-c-report.md. Next: owner plays A then B (8-question checklist), review; D/E/F/A3 not started.
+
 ## C independent review checkpoint — 2026-12-06
 Engine PR #7 draft, head 8f8ced381f574e93a3cede085b4f5095731cf111; latest CI in progress at review https://github.com/omidazarfar/bazisaz/actions/runs/47673140851. Prior CI https://github.com/omidazarfar/bazisaz/actions/runs/47669799837. Playtests #7 draft head 6164dcf1594a99fcd0c244a6c860beb5649aa7de; both Spark Courier exports use engine 34398a29eaf95e4b36fff4effa9c03a97ee8a4a6 with matching player/editor hashes; verification records inspected, no independent play or tests. Positive C architecture and reported 80+49 checks; authoring sample 6→1 rules, 35→2 actions, 3698→808 bytes, 11→2 MCP calls (not controlled agent productivity trial). Reviewer source concerns: SequenceDirector.start may adopt already running children or return success for a child owned by another parent; stop unconditionally stops listed children by ID even if ownership changed; check considers other-parent child done. Require explicit conflict policy and regression for competing parents, restarts and cancellation. Game.allowedTap/allowedButton allow exceptions from ANY gate rather than all relevant blocking owners, possibly bypassing another sequence's block; restoreGates infers scene change from empty filtered pointer map and may clear held raw pointers in ordinary move-gated steps. Require tests for held pointer restoration and multi-owner intersection; validate tutorial skip/replay/scene cleanup and actions starting sequences (ownership contract), event-before-target-destroy behavior including ifGone next/done actions. Inspect actual touch behavior where possible (lab lacks drag/swipe); do not claim device validation. Verify bounded ended-event queues under repeated rule actions. Recommend owner approval to merge playtests only for human A then B comparison; focused C hardening then engine review/merge, D next. No merge performed. Keep eight upstream references and B2 performance debt, audio deferred.
 
@@ -313,6 +316,71 @@ Interpretation: A's minimal instruction was not experienced as a tutorial; B's p
 
 Next C hardening must address prior technical review findings AND human usability: (1) reusable target-anchored contextual instruction placement, with collision/safe-area/HUD-aware positioning, sensible fallback for offscreen or missing targets, readable text and proximity to highlight; (2) conspicuous but restrained step-change cue, respecting reduced motion; (3) explicit overall objective and immediate next action, not merely gesture guidance; (4) contextual progressive onboarding for new mechanics, encounters, abilities or stages using existing declarative tutorial/sequence hooks where possible, including later Spark Courier progression/door/boss as applicable after auditing actual design. Do not assume the user identified a particular boss or door. Distinguish engine capability gaps from game authoring/design gaps. Add generic recipes, diagnostics, validation and tests as justified; do not hardcode Spark Courier behavior. Preserve A/B historical builds; create separately named corrected C comparison/demo with same underlying gameplay where practical, verified export, owner retest focusing on objective clarity, instruction proximity/noticeability and new-mechanic guidance. Do not start D before C review checkpoint. No merge performed in this evaluation. Engine PR #7 at recording: open, merged=false, head 8f8ced381f574e93a3cede085b4f5095731cf111. Audio deferred; maintain upstream adoption tracking.
 
+## C final checkpoint — 2026-12-06 (review gate; nothing merged)
+Brief: "Increment C Final: Technical Hardening and Professional Onboarding UX".
+Branch `claude/friendly-rubin-qnwfip`; engine draft PR https://github.com/omidazarfar/bazisaz/pull/7 (updated); new
+playtests draft PR https://github.com/omidazarfar/bazisaz-playtests/pull/8 (`spark-courier-c/`, commit 85f9be9,
+exported from engine a88dd79). Spark Courier A and B were not changed; rebuilt from the same engine they are
+byte-identical to the published ones.
+
+Commits after the merge of main (2ce8555):
+- 036b897 tests and the pre-fix baseline: 23 pass, 22 fail;
+- 67801c8 Part A fixes;
+- db7c91c Part B UX;
+- 6ee9e35 docs and recipes;
+- 1a06eb5 Spark Courier C and the bench compare;
+- a88dd79 bench heap and C evidence;
+- then the final commit with the docs and the agent-found fix (its SHA and CI are in the PR body).
+
+Hardening (each reviewer concern was reproduced by a test before it was fixed):
+- sequence runs have a uid, parent and owner; join without adoption; uid-checked stop; `ifStopped`;
+- gates are intersected across owners; a permitted tap reaches only its target; the essential pause passes;
+- gates are restored by an explicit scene serial;
+- tutorial steps `play` sequences they own;
+- events are judged when they happen; `met` comes before `ifGone`;
+- ends are coalesced and capped at 32 per moment.
+
+Tests: onboarding-hardening 48/48.
+
+UX:
+- the words go next to the target (`callout.ts`: four scored sides, HUD/controls/Skip reserved, hysteresis, edge and
+  panel fallback);
+- each step enters visibly; reduced motion is respected;
+- `why`, `placement`, `style: "hint"`;
+- lesson queue diagnostics;
+- recipes objective-line, lesson-per-level and stuck-hint;
+- AGENTS-GAMES has 14 onboarding principles.
+
+Tests: onboarding-ux 44/44.
+
+Spark Courier C: a GOAL line through 4 stages, door and Core lessons, a move hint. The bot ran on the exported page
+with 3 lives: 10/10 steps sit beside their target and cover nothing; the game is won; no errors.
+
+Performance against the previous C build (headless, not a device): frame time is the same within noise; the card is
+built once per step.
+
+Independent authoring: a clean-context agent working from the docs only (checked from its transcript) made a 2-level
+platformer with progressive onboarding. It completes, and the lessons start on time. This was re-run by the
+implementer. It found 1 diagnostic defect (a hint was reported as skippable), which is fixed and tested, plus several
+doc gaps, which are fixed or in the backlog. It is the same model family, and it is not a human.
+
+Human evidence is unchanged: A = 1/5, B = 1/5 on objective understanding; the other criteria were not rated; there is
+no preferred version. C has not been played. Owner checklist: QUESTIONS-FOR-OWNER §1 (6 questions; the 4/5 target is
+proposed).
+
+Known flakes:
+- local: smoke "floating words" and "day and night", art "entrances pop", editor "applied particles";
+- CI: audio "interface sounds once" failed once (1a06eb5), then passed on a88dd79. It is unchanged code with a random
+  noise source.
+
+Kept:
+- the B2 performance debt;
+- audio A3 deferred;
+- the eight upstream references, with Recast as a supplementary one.
+
+Next: the owner plays C. Then review, and merge only with approval. D only after C reaches the bar.
+Report: docs/milestones/onboarding-c-report.md Part II.
+
 ## C-final independent review checkpoint — 2026-12-06
 Engine PR #7 draft/unmerged head ca453b4d02a74b2d4fc35c518d6e745623ee1f54, mergeable, latest CI independently confirmed success https://github.com/omidazarfar/bazisaz/actions/runs/47699946766. Playtests PR #8 draft/unmerged head 85f9be9b4dfdc10a607f45c83215a04a9ef8535f. Inspected sequence uid/ownership, gate intersection/scene serial, tutorial event ordering, callout placement and export/check records. Reported tests 80+49+48+44=221; no independent execution. Technical findings substantially addressed, positive scoped review. Remaining caveats: ended-event cap can discard distinct outcomes (diagnostic emitted), callout avoidance is scored rather than absolute, smoothed/animated actual placement may differ from candidate diagnostics, Skip remains fixed top right, door lesson stopped on transition and not persisted. No evidence of blocker in tested demo; retain these as explicit limitations and regression targets, not universal safety guarantees. Spark Courier C export a88dd79 predates hint diagnostic-only fix; check.json reports ten callouts 27px away with no reserved-box coverage, four goals, boss defeated, zero page errors/network requests, no remaining gates/sequences/pointers. No independent human/device play. Clean-context same-family agent Pip and the Gem Trail: 48 tool calls, 7 edits, 6 lab sessions, initial 29 validation issues from two causes, final zero; not independently audited transcript, not human or cross-model validation. Recommend recurring clean-context authoring evaluations in later increments as proposal. Owner A/B objective 1/5 each remains unchanged, C human scores pending; proposed target >=4/5 objective, proximity, step-change noticeability and later guidance. Recommend explicit approval to merge playtests #8 only, owner retest C, then engine merge if accepted (or focused usability fix); D not started. No PR merged. Preserve A/B, upstream tracking, B2 debt and audio deferral.
 
@@ -325,6 +393,42 @@ Verbatim owner feedback: "من اسکیپی ندیدم که بزنم، اما م
 Interpretation: owner reports improved experience and broadly positive qualitative acceptance, but did not see Skip and lost while reading instructions because gameplay continued. Do not infer Skip was absent/broken or controls independently failed; combined rating 1/5. No explicit merge authorization or waiver of human targets in this evaluation. Device and exact failure step not reported.
 Recommended focused C follow-up before engine merge: generic opt-in/appropriate default reading-phase world freeze for instructional lessons (not ordinary pause that hides overlay), keep tutorial UI/Skip and explicit Continue responsive, preserve input/lifecycle ownership; resume gameplay when actual interaction is required so event/condition steps cannot deadlock. Consider author-configurable safe practice or staged threats for active learning; hints remain nonintrusive and non-pausing by default. Separate simulation time from tutorial UI time, prevent damage/death during reading, no accumulated time catch-up, restore correctly on skip, completion, timeout, restart, scene transition and overlapping owners; test keyboard and synthetic touch, document real-device limits. Investigate actual Skip visibility/discoverability and safe-area/HUD contrast/placement and timing; verify early and later lessons occur before danger/new mechanic, clarify goal/action/reason. Distinguish engine defaults from Spark Courier authoring gaps. Preserve A/B/C builds; use narrowly scoped corrected demo if needed, retest human criteria without inventing scores. D not started; audio deferred, upstream tracking and B2 debt retained. Engine PR #7 state=open, merged=false, head=ca453b4d02a74b2d4fc35c518d6e745623ee1f54. No PR merged or source changed in this evaluation.
 
+## C final 2 checkpoint — 2026-12-06 (review gate; nothing merged)
+Brief: "Increment C Final 2: Tutorial Safety, Readability and Contextual Timing". Principle: a player must never be
+punished merely for taking the time to understand an instruction. Engine PR #7 (same branch `claude/friendly-rubin-qnwfip`,
+draft, NOT merged; head recorded in HANDOFF and the PR); new playtests PR
+https://github.com/omidazarfar/bazisaz-playtests/pull/9 (`spark-courier-c2/`, draft, NOT merged). A, B and C builds
+are unchanged. Report: docs/milestones/onboarding-c-report.md Part III; REPORT-FOR-CODEX-M2C.md (top section).
+
+Reproduced first (slow-reader bot on C, evidence c-final-2/slow-reader-c-*.json): reading the PULSE card cost 2 lives
+(the step's `do` brought chasers while its `block` held the player); the Hive Core lesson and its waves started
+together (3 → 0 lives); Skip was small, top right and far from the card. Root causes split: engine defaults (nothing
+stopped while reading; Skip placement) and Spark Courier authoring (blocked practice with chasers; waves before the
+lesson).
+
+Engine: a reading phase (`reading: "pause" | "none"`, default pause for lessons, never for hints): game time and the
+whole world stop while a card is read; the card's UI clock runs; Continue (yellow) and Skip (outlined) are inside the
+card, ≥ 44 CSS px; Continue starts practice (the step's waiter and timeout begin then) or completes a read-only step;
+freezes have owners (`tutorial:<id>`) released on every exit path; `Tutorial.condition` drops a stale queued lesson;
+validation and quality notes (`dangerous-practice`, `dangerous-reading`, `reading-wait-ignored`); diagnostics
+(`phase`, `readingFor`, `frozen`, `frozenSeconds`); editor, catalogue, MCP `run_game`, recipes (`safe-new-hazard` new),
+AGENTS-GAMES, GUIDE-fa. Old A/B/C projects keep their published behaviour (`reading: "none"`); old games have no
+tutorials; no migration change.
+
+Tests: new onboarding-reading.smoke 40/40 (scenarios 1–35); the same scenarios on the C-final build: 10 pass, 27 fail.
+Earlier onboarding suites 221/221 unchanged assertions. Spark Courier C2 on the exported page with real lives: normal,
+30 s-per-card slow reader and Skip paths all won with 0 lives lost, 0.00 s game time per read card, 0 errors.
+Performance (headless, not a device): reading frame 0.045 ms mean vs 0.233 ms when the world ran; other cases within
+noise. Open finding: card rebuilds retain heap (~60 KB per card with drawing), same on the C-final build; cause not
+established (Pixi deferred clean-up or a leak).
+
+CI on 532530c: success https://github.com/omidazarfar/bazisaz/actions/runs/47716414772 (build + 29 test jobs). Local: known timing flakes only (smoke floating words/day-night, art entrances pop, editor applied particles), the first two pre-existing on the C-final build.
+
+Human: C ratings as given (3,4,4,4,2,1; mean 3.0/5); C2 not played. Owner checklist QUESTIONS-FOR-OWNER §1 (6
+questions; proposed 4/5 on reading safety, Skip, mechanic timing, objective). Kept: B2 debt, audio A3 deferred, the 8
+upstream references + Recast, known flakes. D, E, F and A3 not started. Next: owner plays C2; review; merge only with
+approval.
+
 ## C-final 2 independent review — 2026-12-07
 Engine PR #7 draft/unmerged head 9a8e644299fb62e9e33ddd392bb25f527ee644ce, mergeable, latest CI independently confirmed success https://github.com/omidazarfar/bazisaz/actions/runs/47718781365. Playtests #9 draft/unmerged head 5b9072321ee404e74052c859f010d389ccb82d42. Inspected Game.update/updateFrozen/frame and TutorialRunner enter/acknowledge/takeTaps, export verification and slow-reader/skip records. Reported 40 new checks + 221 prior, all pass; 29 CI test jobs reported, local timing flakes remain. No independent execution or human/device play. Reading freeze architecture positive for tested cases; default pause for lessons, hints nonpausing, explicit none compatibility, Continue/Skip in card, stale lesson condition. C2 export 7d186ce, reported normal/30s per card/skip routes win with zero lives lost; training safety is authored, not generic invulnerability. Remaining source caveats: frame-level stepFade runs before freeze check; pause-object exception executes entire matching rule, not solely pause action; step.play sequence is started on entry but cannot advance during reading, read-only steps may stop it before any demonstration runs; tap-anywhere after 0.6s may accidentally dismiss reading. These are inspection findings, not independently reproduced. Explicitly document/test fade and demonstration semantics and pause rule side effects before claiming universal freeze guarantees. Open heap growth ~60–80KB/card in render probe, old +1.2MB vs new +1.6MB/21 cards; not proven leak or deferred GPU cleanup. Require focused long-render soak with forced GC/retained object analysis before engine merge decision, preferably as part of D readiness, not another broad UX pass; fix if sustained unbounded retention. Recommend owner approval to publish playtests #9 only, retest six criteria (4/5 proposed for safety, Skip, timing, objective), then scoped technical disposition and owner approval to merge engine. No PR merged. D not begun; B2 debt/audio deferral and upstream tracking retained.
 
@@ -334,6 +438,70 @@ Owner authorized publication and requested memory check. Playtests #9 merged at 
 ## Spark Courier C2 human evaluation — 2026-12-07
 Owner submitted actual ratings (1–5): reading instructions without damage or defeat 4; Continue clarity 4; Skip visibility 4; timely introduction of new mechanics 4; overall objective clarity 4; natural reading-to-practice transition 4. Descriptive mean 4.0/5 (24/30); all six criteria meet 4/5, including all four proposed acceptance gates (reading safety, Skip, timing, objective). Verbatim feedback: "اوکی بود کاملا". Positive human acceptance of the tested C2 onboarding experience; device, exact play path and individual observed events not specified. Do not infer universal correctness or a perfect score.
 Comparable objective clarity A=1/5, B=1/5, C=3/5, C2=4/5. Timely mechanics C=2/5, C2=4/5. C combined Skip/control=1/5 vs C2 Skip visibility=4/5 is a related but not identical metric. C mean 3/5 vs C2 mean 4/5 is descriptive only, questionnaires differ; no overall improvement percentage. No more onboarding UX iteration recommended absent new material defects. Human C acceptance gate met. Engine merge remains contingent on focused graphics resource audit (matched churn, long rendered soak, heap retainer evidence and disposition of remaining technical review concerns), review of latest CI and explicit owner authorization. D next after C merge; do not begin prematurely. Engine PR #7 state=open, merged=false, head=9a8e644299fb62e9e33ddd392bb25f527ee644ce. Preserve A/B/C/C2 builds, B2 debt, audio deferral and upstream adoption records. No PR merged or runtime source changed in this evaluation.
+
+## C final resource audit and D readiness — 2026-12-07 (review gate; nothing merged)
+Brief: "Bazisaz — C Final Resource Audit and D Readiness". Engine PR #7 (same branch, draft, NOT merged); no
+playtests change; the A/B/C/C2 builds are unchanged. Report: docs/milestones/onboarding-c-report.md Part IV;
+REPORT-FOR-CODEX-M2C.md (top). Evidence: docs/milestones/evidence/c-final-resources/.
+
+**Methodology corrected.**
+- The C2 Continue/Skip heap comparison is withdrawn. Its driver used `continueButton`, which the C-final build lacks:
+  22 cards were built against 1.
+- The bench now uses only common commands, records `cardsBuilt` and flags NOT MATCHED.
+- New `scripts/benchmarks/c-memory-probe.mjs`:
+  - stops at exact card counts;
+  - reports the JS heap after forced GC (not GPU memory) and the renderer's contexts and GL buffers;
+  - takes unminified heap snapshots with retainer paths;
+  - runs a real-time soak.
+
+**Root cause (PixiJS 8.23.0 source, Pixi-only reproduction in `scripts/benchmarks/pixi-repro`).**
+- `container.destroy({ children: true })` does not destroy the Graphics' own GraphicsContexts.
+- Those contexts stay in `renderer.graphicsContext._managedContexts`, with their batches, geometry and a GL buffer,
+  until GCSystem unloads them (60 s unused, checked every 30 s, only while rendering).
+- The same happens on the C-final build. It is not a C2 defect and not an upstream bug (documented options
+  semantics). PixiJS is unchanged.
+
+**Fix.** `destroyTree` (`children: true, context: true`) for every owned tree (tutorial, sky, bag, Game views,
+toasts, dialogue, scene, app). Textures are not destroyed.
+
+| Measure | Before the fix | After the fix |
+|---|---|---|
+| 1000 cards rendered: heap | 65.3 MB | 1.8 MB |
+| 1000 cards rendered: contexts | 5153 | 58 |
+| 1000 scene reloads: heap | 178 MB | 2.6 MB |
+| Teardown after 1000 cards | 5.7 MB | 0.2 MB (−0.14 MB after 5000) |
+| Real-time soak, peak heap | 12.5 MB | 2.1 MB |
+| Real-time soak, peak contexts | 858 | 58 |
+| Real-time soak, peak GL buffers | 644 | 8 |
+
+A 600 s soak (1114 cards) plateaus at 2.0–2.7 MB.
+
+**Lab finding.** On the manual clock, PixiJS keeps changed and destroyed objects in its update queue until two
+renders have run. This is on every build and holds 7.3 MB per 1000 cards. Lab `advance` now draws two frames
+(playtest.smoke check: 396 destroyed objects queued → 0).
+
+**Overlay reuse.** Evaluated and not implemented: a rebuild costs about 1 ms twice per step, retains nothing after
+the fix, and reuse would add reset state.
+
+**Review concerns.**
+- Fixed: `play` starts at practice; a read-only step with `play` gets a lab note and the quality note
+  `demonstration-not-shown`.
+- Intended, pinned by onboarding-reading 36–41 and documented in AGENTS-GAMES: the fade, the pause rule running in
+  full, and tap anywhere ending reading only.
+
+**Ownership policy for D (report IV.9).** Pool per-frame effects. Use `destroyTree` for owned trees. Never destroy
+shared textures or contexts. Reuse TextStyles and prefer BitmapText for numbers. Prove a plateau with the soak.
+
+CI on `4647705` (the code and docs of this checkpoint, with `main` merged in): [run 47809575646](https://github.com/omidazarfar/bazisaz/actions/runs/47809575646) — **success**: the build and all 29 test jobs passed (`plan` and `bot` skipped; they run only on manual dispatch). An earlier run on `12bc4c5` failed one audio check ("the slider lowers interface sounds once too"). No audio code changed, that check passes locally and on this run, so it is classed as a flake. The runs on `6dcfaef` and `824c7d0` did not start because the PR conflicted with `main`; the merge fixed that.
+
+**Kept:**
+- owner ratings;
+- B2 debt;
+- audio A3 deferred;
+- the upstream references;
+- the merge records.
+
+D, E, F and A3 have not been started.
 
 ## C resource audit independent review — 2026-12-07
 Reviewed engine PR #7 head 1896ecceac438d0eacc930aa440ac526f445aeb1, draft, mergeable, unmerged. Confirmed CI success at code checkpoint 46477054314ad909a1773dd2cbe22ce379a74cdc https://github.com/omidazarfar/bazisaz/actions/runs/47809575646; comparison to reviewed head changes only HANDOFF.md, PROJECT-STATE.md, REPORT-FOR-CODEX-M2C.md, onboarding-c-report.md. Latest head CI https://github.com/omidazarfar/bazisaz/actions/runs/47813415352 still in progress at review. Inspected runtime diffs, destroyTree, minimal Pixi repro, matched benchmark driver, lab render fix, regression additions and committed matched/soak/snapshot summaries. Evidence supports owned GraphicsContext retention until renderer GC as root cause; explicit context destruction resolves tested live resource growth. 1000 cards 65.34→1.81 MB retained heap; 1000 scene reloads 178.44→2.64 MB; 600s real-render soak 1114 cards, stable ~2.0–2.7 MB after warmup, live contexts 53–58 and buffers 8. GPU bytes/device performance not measured, empty hash compaction threshold not reached, accelerated no-render retention addressed in lab by two renders per successful advance; not universal proof of boundedness. No independent execution or raw heap snapshot analysis; reviewed committed summaries. Future shared GraphicsContexts need distinct ownership, do not apply destroyTree indiscriminately to shared contexts. Pause rule side effects intentionally allowed, fade and tap-anywhere documented; demonstration starts at practice, read-only demonstration diagnosed. Report IV.11 incorrectly lists C2 human play unverified; owner evaluated published C2 all 4/5, final resource-patched runtime not separately human tested. Recommend C merge after latest CI status check and explicit owner approval, no more UX iteration; D next with resource soak gates, preserved historical builds, B2 debt and audio deferral. No merge or runtime changes performed by reviewer.

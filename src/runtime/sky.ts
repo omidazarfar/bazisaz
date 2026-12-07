@@ -1,5 +1,6 @@
 import { Container, Sprite, Texture, TilingSprite } from 'pixi.js';
 import type { Sky } from '../format/types';
+import { destroyTree } from './dispose';
 
 /**
  * Painted backdrops for a scene: a sky and layers of scenery behind the game
@@ -724,6 +725,6 @@ export class SkyView {
   }
 
   destroy(): void {
-    this.container.destroy({ children: true });
+    destroyTree(this.container);
   }
 }

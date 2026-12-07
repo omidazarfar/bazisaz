@@ -15,11 +15,13 @@ try {
 } catch {}
 check('docs/agents/recipes.md is up to date with recipes.json (else run `npm run learning`)', now === recipesMarkdown(book));
 check(`at least 15 recipes (${book.recipes.length})`, book.recipes.length >= 15);
-const SOURCES = /Sky Quest|Dungeon Escape|Star Raiders|Gem Crush|Rock Smash|Rescue Relay|Tower Climb|Brick Blitz|Rooftop Run|Sky Hopper|Night Survivors|genre game/;
+const SOURCES = /Sky Quest|Dungeon Escape|Star Raiders|Gem Crush|Rock Smash|Rescue Relay|Tower Climb|Brick Blitz|Rooftop Run|Sky Hopper|Night Survivors|BLINKSTRIKE|Spark Courier|genre game/;
 const lacking = book.recipes.filter((r) => !r.id || !r.title || !r.use || !SOURCES.test(r.learnedFrom ?? '') || !r.how?.length || !r.calls?.length || !r.test?.expect?.length);
 check('every recipe says what it is for, which game it was learned from, how it works, its calls and its test', lacking.length === 0, lacking.map((r) => r.id).join(', '));
 check('recipe ids are unique', new Set(book.recipes.map((r) => r.id)).size === book.recipes.length);
-const WANTED = ['platform-player', 'top-down-player', 'collectible-score', 'lives-and-game-over', 'chasing-enemy', 'shooting', 'levels', 'start-screen', 'game-over-screen', 'pause-menu', 'dialogue', 'key-and-door', 'timer', 'boss', 'shop-and-saving', 'level-up-choice', 'functions-and-groups'];
+const WANTED = ['platform-player', 'top-down-player', 'collectible-score', 'lives-and-game-over', 'chasing-enemy', 'shooting', 'levels', 'start-screen', 'game-over-screen', 'pause-menu', 'dialogue', 'key-and-door', 'timer', 'boss', 'shop-and-saving', 'level-up-choice', 'functions-and-groups',
+  // Milestone 2, C: onboarding and sequences.
+  'first-run-movement', 'tap-to-attack', 'collect-and-unlock', 'contextual-ability', 'gameplay-sequence', 'boss-intro', 'skip-and-replay'];
 check('the recipes cover movement, enemies, score, lives, levels, menus, pause, shop and saving, dialogue, timer, boss, formulas, screens and groups', WANTED.every((id) => book.recipes.some((r) => r.id === id)), WANTED.filter((id) => !book.recipes.some((r) => r.id === id)).join(', '));
 
 const work = resolve(shots, 'learning');
@@ -54,7 +56,9 @@ try {
   check('read_guide recipes: every recipe in a list', r.ok && book.recipes.every((x) => r.text.includes(x.id)));
 
   // ── Every recipe, built with the tools as written, checked and played ──
-  for (const recipe of book.recipes) {
+  // RECIPES=a,b plays only these (while writing them); the full run plays every one.
+  const only = process.env.RECIPES ? process.env.RECIPES.split(',') : null;
+  for (const recipe of book.recipes.filter((r) => !only || only.includes(r.id))) {
     const fail = [];
     r = await call('create_game', { name: `r-${recipe.id}`, from: 'blank', title: recipe.title.split(':')[0], style: 'classic' });
     if (!r.ok) fail.push(`create: ${r.text}`);
@@ -89,7 +93,7 @@ try {
           : e.group !== undefined ? (e.is !== undefined ? (end.groups[e.group] ?? 0) === e.is : (end.groups[e.group] ?? 0) >= e.atLeast)
           : e.player !== undefined ? Boolean(player) && (e.moreThan !== undefined ? player[e.player] > e.moreThan : player[e.player] < e.lessThan)
           : false;
-        if (!ok) fail.push(`expected ${JSON.stringify(e)}; end ${JSON.stringify(end)}`);
+        if (!ok) fail.push(`expected ${JSON.stringify(e)}; end ${JSON.stringify(end)}; log ${JSON.stringify(log.split('\n').slice(-6))}`);
       }
       // Pictures of its scenes, for a person to look at (test-output/learning/<id>-<n>.png).
       const pic = await call('take_pictures', { seconds: 1 });

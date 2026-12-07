@@ -21,6 +21,8 @@ export const useItem = triggerBlock({
     if (game.age <= TAP_GRACE) return [];
     const used: Context[] = [];
     for (const tap of game.taps) {
+      // A tap a gate let through for its target alone does not use the bag.
+      if (tap.only) continue;
       const hit = game.bagHit(tap);
       if (hit?.item !== w.item) continue;
       used.push({ first: hit.bag });

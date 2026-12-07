@@ -1,0 +1,2 @@
+PASS a 600-frame lab advance keeps no destroyed object in the renderer's update queue (queued 0, destroyed 0)
+44 playtest checks passed.

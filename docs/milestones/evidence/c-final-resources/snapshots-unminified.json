@@ -1,0 +1,3867 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "counts": [
+    0,
+    300
+  ],
+  "builds": [
+    {
+      "label": "before-unminified",
+      "url": "file:///tmp/claude-0/s/784432144882/scratchpad/before-unmin/index.html"
+    },
+    {
+      "label": "after-unminified",
+      "url": "file:///tmp/claude-0/s/784432144882/scratchpad/after-unmin/index.html"
+    }
+  ],
+  "results": [
+    {
+      "case": "churn-render",
+      "build": "before-unminified",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.2,
+          "heapTotalMB": 8.05,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 153,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 95
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 76
+            },
+            "glBuffers": {
+              "live": 82,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 76
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 300,
+          "heapKB": 20931.6,
+          "heapTotalMB": 28.49,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 1653,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 1595
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 1276
+            },
+            "glBuffers": {
+              "live": 1282,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 1276
+            },
+            "texturePool": null,
+            "overlayBuilt": 320,
+            "overlayDestroyed": 319,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 2550,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.4,
+              "p99": 7.2,
+              "max": 2165.7
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 16712,
+        "count": {
+          "Graphics": 59,
+          "GraphicsContext": 0,
+          "Text": 6,
+          "TextStyle": 0,
+          "Texture": 11,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 311,
+          "BatchableText": 6,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 153,
+          "GraphicsContextRenderData": 40,
+          "InstructionSet": 41,
+          "Batch": 42,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 493,
+          "EventEmitter": 16,
+          "Events": 487
+        },
+        "retainers": {
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "(Global handles).17 / DevTools console",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 51000,
+            "kb": 984
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 3346,
+            "kb": 1079
+          },
+          "object:Object": {
+            "n": 6111,
+            "kb": 162
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1384,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 4217,
+            "kb": 66
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 718,
+            "kb": 176
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:Rectangle": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:Matrix": {
+            "n": 611,
+            "kb": 24
+          },
+          "object:ObservablePoint": {
+            "n": 184,
+            "kb": 4
+          },
+          "object:Bounds": {
+            "n": 493,
+            "kb": 15
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:Uint32Array": {
+            "n": 48,
+            "kb": 3
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:system / Context / scope @91827": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Events": {
+            "n": 487,
+            "kb": 7
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "object:Batch": {
+            "n": 42,
+            "kb": 2
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:Buffer$1": {
+            "n": 88,
+            "kb": 6
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:EE": {
+            "n": 771,
+            "kb": 18
+          },
+          "object:Graphics": {
+            "n": 59,
+            "kb": 14
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:_GraphicsContext": {
+            "n": 153,
+            "kb": 13
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:GraphicsPath": {
+            "n": 376,
+            "kb": 10
+          },
+          "object:GpuGraphicsContext": {
+            "n": 153,
+            "kb": 4
+          },
+          "object:system / Context / scope @252841": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:BatchTextureArray": {
+            "n": 42,
+            "kb": 1
+          },
+          "object:_DefaultBatcher": {
+            "n": 41,
+            "kb": 3
+          },
+          "object:_TextStyle": {
+            "n": 82,
+            "kb": 6
+          },
+          "object:BatchableGraphics": {
+            "n": 311,
+            "kb": 22
+          },
+          "object:ShapePath": {
+            "n": 223,
+            "kb": 7
+          },
+          "object:RoundedRectangle": {
+            "n": 121,
+            "kb": 4
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 82,
+            "kb": 4
+          },
+          "object:InstructionSet": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:Circle": {
+            "n": 90,
+            "kb": 2
+          },
+          "object:BatchGeometry": {
+            "n": 41,
+            "kb": 3
+          },
+          "object:GraphicsContextRenderData": {
+            "n": 40,
+            "kb": 1
+          },
+          "object:ViewableBuffer": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:GlBuffer": {
+            "n": 82,
+            "kb": 2
+          },
+          "object:GlGeometryGpuData": {
+            "n": 41,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 47331,
+        "count": {
+          "Graphics": 59,
+          "GraphicsContext": 0,
+          "Text": 6,
+          "TextStyle": 0,
+          "Texture": 11,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 3611,
+          "BatchableText": 6,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 1653,
+          "GraphicsContextRenderData": 640,
+          "InstructionSet": 641,
+          "Batch": 642,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 5293,
+          "EventEmitter": 16,
+          "Events": 4707
+        },
+        "retainers": {
+          "Text": [
+            "ObservablePoint._observer",
+            "Text._position",
+            "ObservablePoint._observer",
+            "Text._position",
+            "ObservablePoint._observer",
+            "Text._position",
+            "ObservablePoint._observer",
+            "Text._position",
+            "ObservablePoint._observer",
+            "Text._position",
+            "ObservablePoint._observer",
+            "Text._position",
+            "ObservablePoint._observer",
+            "Text._position"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 136649,
+            "kb": 1154
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 31809,
+            "kb": 16127
+          },
+          "object:Object": {
+            "n": 37354,
+            "kb": 891
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1383,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 32533,
+            "kb": 508
+          },
+          "object:Events": {
+            "n": 4707,
+            "kb": 67
+          },
+          "object:EE": {
+            "n": 6471,
+            "kb": 152
+          },
+          "array:(object properties)": {
+            "n": 6718,
+            "kb": 760
+          },
+          "object:GpuGraphicsContext": {
+            "n": 1653,
+            "kb": 45
+          },
+          "object:GraphicsPath": {
+            "n": 4576,
+            "kb": 125
+          },
+          "object:Matrix": {
+            "n": 4811,
+            "kb": 188
+          },
+          "object:Bounds": {
+            "n": 5293,
+            "kb": 165
+          },
+          "object:_GraphicsContext": {
+            "n": 1653,
+            "kb": 136
+          },
+          "object:GraphicsContextRenderData": {
+            "n": 640,
+            "kb": 13
+          },
+          "object:BatchableGraphics": {
+            "n": 3611,
+            "kb": 254
+          },
+          "object:InstructionSet": {
+            "n": 641,
+            "kb": 23
+          },
+          "object:_DefaultBatcher": {
+            "n": 641,
+            "kb": 53
+          },
+          "object:ShapePath": {
+            "n": 2923,
+            "kb": 91
+          },
+          "object:ViewableBuffer": {
+            "n": 641,
+            "kb": 18
+          },
+          "object:BatchGeometry": {
+            "n": 641,
+            "kb": 50
+          },
+          "object:Batch": {
+            "n": 642,
+            "kb": 38
+          },
+          "object:BatchTextureArray": {
+            "n": 642,
+            "kb": 15
+          },
+          "object:Uint32Array": {
+            "n": 648,
+            "kb": 38
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:Circle": {
+            "n": 1440,
+            "kb": 39
+          },
+          "object:Polygon": {
+            "n": 160,
+            "kb": 4
+          },
+          "object:RoundedRectangle": {
+            "n": 1321,
+            "kb": 46
+          },
+          "object:Buffer$1": {
+            "n": 1288,
+            "kb": 91
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 1000,
+            "kb": 47
+          },
+          "object:GlGeometryGpuData": {
+            "n": 641,
+            "kb": 10
+          },
+          "object:_TextStyle": {
+            "n": 1002,
+            "kb": 74
+          },
+          "object:GlBuffer": {
+            "n": 1282,
+            "kb": 35
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:system / Context / scope @91827": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "object:Rectangle": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "object:ObservablePoint": {
+            "n": 184,
+            "kb": 4
+          },
+          "object:Graphics": {
+            "n": 59,
+            "kb": 14
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:system / Context / scope @252841": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "array:(object elements)",
+            "n": 28463,
+            "kb": 15048,
+            "heldBy": [
+              "Array.elements",
+              "ShapePath.shapePrimitives",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 31243,
+            "kb": 729,
+            "heldBy": [
+              "BatchTextureArray.ids",
+              "Batch.textures",
+              "Array.[0]",
+              "_DefaultBatcher.batches",
+              "BatchableGraphics._batcher",
+              "Array.[0]",
+              "GpuGraphicsContext.batches",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "(object elements).1224",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload"
+            ]
+          },
+          {
+            "kind": "array:(object properties)",
+            "n": 6000,
+            "kb": 584,
+            "heldBy": [
+              "Object.properties",
+              "BatchTextureArray.ids",
+              "Batch.textures",
+              "BatchableGraphics._batch",
+              "Array.[2]",
+              "GpuGraphicsContext.batches",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "(object elements).1214",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "_GraphicsContext._events"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 28316,
+            "kb": 442,
+            "heldBy": [
+              "ShapePath.shapePrimitives",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]"
+            ]
+          },
+          {
+            "kind": "object:BatchableGraphics",
+            "n": 3300,
+            "kb": 232,
+            "heldBy": [
+              "(object elements).1",
+              "Array.elements",
+              "GpuGraphicsContext.batches",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "(object elements).1216",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData"
+            ]
+          },
+          {
+            "kind": "string:(string)",
+            "n": 85649,
+            "kb": 170,
+            "heldBy": [
+              "heap number.value",
+              "Bounds.minX",
+              "_GraphicsContext._bounds",
+              "(object elements).1223",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "Object.[0]"
+            ]
+          },
+          {
+            "kind": "object:Matrix",
+            "n": 4200,
+            "kb": 164,
+            "heldBy": [
+              "Object.transform",
+              "Array.[0]",
+              "ShapePath.shapePrimitives",
+              "GraphicsPath._shapePath",
+              "Object.path",
+              "Object.data",
+              "Array.[0]",
+              "_GraphicsContext.instructions",
+              "(object elements).1161",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "_GraphicsContext._events"
+            ]
+          },
+          {
+            "kind": "object:Bounds",
+            "n": 4800,
+            "kb": 150,
+            "heldBy": [
+              "ShapePath._bounds",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]"
+            ]
+          },
+          {
+            "kind": "object:EE",
+            "n": 5700,
+            "kb": 134,
+            "heldBy": [
+              "Array.[1]",
+              "Events.update",
+              "Buffer$1._events",
+              "(object elements).142",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "Buffer$1._events",
+              "(object elements).549",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload"
+            ]
+          },
+          {
+            "kind": "object:_GraphicsContext",
+            "n": 1500,
+            "kb": 123,
+            "heldBy": [
+              "(object elements).1652",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "Object.[0]"
+            ]
+          },
+          {
+            "kind": "object:GraphicsPath",
+            "n": 4200,
+            "kb": 115,
+            "heldBy": [
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]",
+              "GraphicsPath.properties",
+              "ShapePath._graphicsPath2D",
+              "system / PropertyArray.[0]"
+            ]
+          },
+          {
+            "kind": "object:Buffer$1",
+            "n": 1200,
+            "kb": 85,
+            "heldBy": [
+              "Geometry.indexBuffer",
+              "system / Context / scope @76997.quadGeometry",
+              "remove.context",
+              "EE.fn",
+              "Events.unload",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "Object.[0]"
+            ]
+          },
+          {
+            "kind": "object:ShapePath",
+            "n": 2700,
+            "kb": 84,
+            "heldBy": [
+              "GraphicsPath._shapePath",
+              "Object.path",
+              "Object.data",
+              "Array.[0]",
+              "_GraphicsContext.instructions",
+              "(object elements).1211",
+              "Object.elements",
+              "GCManagedHash.items",
+              "EE.context",
+              "Events.unload",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "Object.[0]",
+              "_GraphicsContext._gpuData"
+            ]
+          },
+          {
+            "kind": "object:_TextStyle",
+            "n": 920,
+            "kb": 68,
+            "heldBy": [
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Skip  ›-561-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "Object.constructor",
+              "_CanvasTextMetrics.__proto__",
+              "Object.value",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev"
+            ]
+          },
+          {
+            "kind": "object:Events",
+            "n": 4220,
+            "kb": 60,
+            "heldBy": [
+              "_TextStyle._events",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Watch out for drones-550-0-wordWrap-true",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "Object.constructor",
+              "_CanvasTextMetrics.__proto__",
+              "Object.value",
+              "Object.next",
+              "Object.prev",
+              "Object.next",
+              "Object.prev",
+              "Object.next"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "churn-render",
+      "build": "after-unminified",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.2,
+          "heapTotalMB": 6.82,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 95
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 95
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 76
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 76
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 7
+          },
+          "run": null
+        },
+        {
+          "n": 300,
+          "heapKB": 1337.3,
+          "heapTotalMB": 8.12,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 1595
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 1595
+            },
+            "texts": {
+              "live": 6,
+              "emptied": 1276
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 6,
+              "emptied": 1276
+            },
+            "texturePool": null,
+            "overlayBuilt": 320,
+            "overlayDestroyed": 319,
+            "layerChildren": 7
+          },
+          "run": {
+            "rounds": 2550,
+            "roundMs": {
+              "p50": 0.6,
+              "p95": 2.3,
+              "p99": 9.1,
+              "max": 1410.5
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 14803,
+        "count": {
+          "Graphics": 59,
+          "GraphicsContext": 0,
+          "Text": 6,
+          "TextStyle": 0,
+          "Texture": 11,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 106,
+          "BatchableText": 6,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 58,
+          "GraphicsContextRenderData": 3,
+          "InstructionSet": 4,
+          "Batch": 5,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 187,
+          "EventEmitter": 16,
+          "Events": 281
+        },
+        "retainers": {
+          "Text": [
+            "BatchableText.renderable",
+            "Array.[3]",
+            "Batch.elements",
+            "BatchableGraphics._batch",
+            "(object elements).0",
+            "Array.elements",
+            "GraphicsGpuData.batches",
+            "(object elements).0",
+            "Object.elements",
+            "Graphics._gpuData",
+            "BatchableGraphics.renderable",
+            "(object elements).0",
+            "Array.elements",
+            "GraphicsGpuData.batches"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 45696,
+            "kb": 982
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 1639,
+            "kb": 120
+          },
+          "object:Object": {
+            "n": 4235,
+            "kb": 119
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1384,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2556,
+            "kb": 40
+          },
+          "object:BatchableGraphics": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:GraphicsPath": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:ShapePath": {
+            "n": 49,
+            "kb": 2
+          },
+          "object:EE": {
+            "n": 417,
+            "kb": 10
+          },
+          "object:Graphics": {
+            "n": 59,
+            "kb": 14
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:Bounds": {
+            "n": 187,
+            "kb": 6
+          },
+          "object:RoundedRectangle": {
+            "n": 45,
+            "kb": 2
+          },
+          "object:Matrix": {
+            "n": 342,
+            "kb": 13
+          },
+          "object:GpuGraphicsContext": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:_GraphicsContext": {
+            "n": 58,
+            "kb": 5
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Events": {
+            "n": 281,
+            "kb": 4
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "array:(object properties)": {
+            "n": 343,
+            "kb": 142
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:Rectangle": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:system / Context / scope @99715": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 82,
+            "kb": 4
+          },
+          "object:_TextStyle": {
+            "n": 82,
+            "kb": 6
+          },
+          "object:ObservablePoint": {
+            "n": 184,
+            "kb": 4
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:system / Context / scope @170465": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 16148,
+        "count": {
+          "Graphics": 59,
+          "GraphicsContext": 0,
+          "Text": 6,
+          "TextStyle": 0,
+          "Texture": 11,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 106,
+          "BatchableText": 6,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 58,
+          "GraphicsContextRenderData": 3,
+          "InstructionSet": 4,
+          "Batch": 5,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 187,
+          "EventEmitter": 16,
+          "Events": 1201
+        },
+        "retainers": {
+          "Text": [
+            "TutorialRunner.words",
+            "Game.tutorials",
+            "(Global handles).16 / DevTools console",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 52510,
+            "kb": 1111
+          },
+          "array:": {
+            "n": 370,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 3252,
+            "kb": 181
+          },
+          "object:Object": {
+            "n": 6078,
+            "kb": 180
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1383,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 4622,
+            "kb": 72
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 107,
+            "kb": 3
+          },
+          "array:(object properties)": {
+            "n": 343,
+            "kb": 187
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "object:system / Context / scope @99715": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:Events": {
+            "n": 1201,
+            "kb": 19
+          },
+          "object:Matrix": {
+            "n": 342,
+            "kb": 13
+          },
+          "object:ObservablePoint": {
+            "n": 184,
+            "kb": 4
+          },
+          "object:Bounds": {
+            "n": 187,
+            "kb": 6
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:Rectangle": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:system / Context / scope @170465": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Graphics": {
+            "n": 59,
+            "kb": 14
+          },
+          "object:_GraphicsContext": {
+            "n": 58,
+            "kb": 5
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "object:EE": {
+            "n": 417,
+            "kb": 10
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:GraphicsPath": {
+            "n": 107,
+            "kb": 3
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:GpuGraphicsContext": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 41,
+            "kb": 2
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 54,
+            "kb": 3
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:_TextStyle": {
+            "n": 1002,
+            "kb": 74
+          },
+          "object:BatchableGraphics": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 1000,
+            "kb": 47
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ShapePath": {
+            "n": 49,
+            "kb": 2
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:RoundedRectangle": {
+            "n": 45,
+            "kb": 2
+          }
+        },
+        "growers": [
+          {
+            "kind": "string:(string)",
+            "n": 6814,
+            "kb": 129,
+            "heldBy": [
+              "heap number.value",
+              "_CanvasTextMetrics.width",
+              "Object.value",
+              "(object properties).5407",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer"
+            ]
+          },
+          {
+            "kind": "object:_TextStyle",
+            "n": 920,
+            "kb": 68,
+            "heldBy": [
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "(object properties).5065",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 1613,
+            "kb": 61,
+            "heldBy": [
+              "Array.elements",
+              "_TextStyle._fontFamily",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "(object properties).4417",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 1843,
+            "kb": 61,
+            "heldBy": [
+              "_TextStyle._fill",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "(object properties).4417",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer"
+            ]
+          },
+          {
+            "kind": "object:_CanvasTextMetrics",
+            "n": 918,
+            "kb": 43,
+            "heldBy": [
+              "Object.value",
+              "(object properties).4417",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 2066,
+            "kb": 32,
+            "heldBy": [
+              "_TextStyle._fontFamily",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "(object properties).4417",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer"
+            ]
+          },
+          {
+            "kind": "object:Events",
+            "n": 920,
+            "kb": 15,
+            "heldBy": [
+              "_TextStyle._events",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "(object properties).4417",
+              "Object.properties",
+              "LRU.items",
+              "system / PropertyArray.[20]",
+              "_CanvasTextMetrics.properties",
+              "system / Context / scope @55425.CanvasTextMetrics",
+              "ColorMatrixFilter.context",
+              "_Filter.constructor",
+              "system / Map.prototype",
+              "system / Map.back_pointer",
+              "system / Map.back_pointer"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "scene-reload",
+      "build": "before-unminified",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": -0.1,
+          "heapTotalMB": 10.29,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 1033,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 975
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 96
+            },
+            "glBuffers": {
+              "live": 122,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 96
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 6
+          },
+          "run": null
+        },
+        {
+          "n": 300,
+          "heapKB": 55984,
+          "heapTotalMB": 64.96,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 15733,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 15675
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 1596
+            },
+            "glBuffers": {
+              "live": 1922,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 1596
+            },
+            "texturePool": null,
+            "overlayBuilt": 320,
+            "overlayDestroyed": 319,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 300,
+            "roundMs": {
+              "p50": 3.2,
+              "p95": 18.9,
+              "p99": 60.1,
+              "max": 73.6
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 19087,
+        "count": {
+          "Graphics": 58,
+          "GraphicsContext": 0,
+          "Text": 5,
+          "TextStyle": 0,
+          "Texture": 10,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 1211,
+          "BatchableText": 5,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 1033,
+          "GraphicsContextRenderData": 60,
+          "InstructionSet": 61,
+          "Batch": 62,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 2272,
+          "EventEmitter": 16,
+          "Events": 1441
+        },
+        "retainers": {
+          "Text": [
+            "Object.view",
+            "Array.[41]",
+            "Game.entities",
+            "(Global handles).17 / DevTools console",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 79317,
+            "kb": 989
+          },
+          "array:": {
+            "n": 373,
+            "kb": 127
+          },
+          "array:(object elements)": {
+            "n": 13073,
+            "kb": 2002
+          },
+          "object:Object": {
+            "n": 14448,
+            "kb": 371
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1403,
+            "kb": 42
+          },
+          "object:Array": {
+            "n": 14126,
+            "kb": 221
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 126,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 2580,
+            "kb": 366
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:Rectangle": {
+            "n": 25,
+            "kb": 1
+          },
+          "object:Matrix": {
+            "n": 2367,
+            "kb": 92
+          },
+          "object:ObservablePoint": {
+            "n": 181,
+            "kb": 4
+          },
+          "object:Bounds": {
+            "n": 2272,
+            "kb": 71
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "object:Uint32Array": {
+            "n": 68,
+            "kb": 4
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:BatchableGraphics": {
+            "n": 1211,
+            "kb": 85
+          },
+          "object:RoundedRectangle": {
+            "n": 941,
+            "kb": 33
+          },
+          "object:Circle": {
+            "n": 140,
+            "kb": 4
+          },
+          "object:Polygon": {
+            "n": 20,
+            "kb": 0
+          },
+          "object:_DefaultBatcher": {
+            "n": 61,
+            "kb": 5
+          },
+          "object:Batch": {
+            "n": 62,
+            "kb": 4
+          },
+          "object:EE": {
+            "n": 1782,
+            "kb": 42
+          },
+          "object:BatchGeometry": {
+            "n": 61,
+            "kb": 5
+          },
+          "object:Events": {
+            "n": 1441,
+            "kb": 19
+          },
+          "object:Buffer$1": {
+            "n": 128,
+            "kb": 9
+          },
+          "object:_GraphicsContext": {
+            "n": 1033,
+            "kb": 85
+          },
+          "object:GraphicsPath": {
+            "n": 2136,
+            "kb": 58
+          },
+          "object:GpuGraphicsContext": {
+            "n": 1033,
+            "kb": 28
+          },
+          "object:GlGeometryGpuData": {
+            "n": 61,
+            "kb": 1
+          },
+          "object:ShapePath": {
+            "n": 1103,
+            "kb": 34
+          },
+          "object:GraphicsContextRenderData": {
+            "n": 60,
+            "kb": 1
+          },
+          "object:GlBuffer": {
+            "n": 122,
+            "kb": 3
+          },
+          "object:InstructionSet": {
+            "n": 61,
+            "kb": 2
+          },
+          "object:ViewableBuffer": {
+            "n": 61,
+            "kb": 2
+          },
+          "object:BatchTextureArray": {
+            "n": 62,
+            "kb": 1
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 101,
+            "kb": 5
+          },
+          "object:_TextStyle": {
+            "n": 101,
+            "kb": 7
+          },
+          "object:system / Context / scope @144541": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:system / Context / scope @144305": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:Graphics": {
+            "n": 58,
+            "kb": 14
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @73933": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:system / Context / scope @380931": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 88376,
+        "count": {
+          "Graphics": 58,
+          "GraphicsContext": 0,
+          "Text": 5,
+          "TextStyle": 0,
+          "Texture": 10,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 18011,
+          "BatchableText": 5,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 15733,
+          "GraphicsContextRenderData": 960,
+          "InstructionSet": 961,
+          "Batch": 962,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 33772,
+          "EventEmitter": 16,
+          "Events": 19740
+        },
+        "retainers": {
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "(Global handles).16 / DevTools console",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 581201,
+            "kb": 1195
+          },
+          "array:": {
+            "n": 373,
+            "kb": 152
+          },
+          "array:(object elements)": {
+            "n": 186900,
+            "kb": 31788
+          },
+          "object:Object": {
+            "n": 169783,
+            "kb": 4214
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1581,
+            "kb": 46
+          },
+          "object:Array": {
+            "n": 190283,
+            "kb": 2973
+          },
+          "object:ShapePath": {
+            "n": 17003,
+            "kb": 531
+          },
+          "object:InstructionSet": {
+            "n": 961,
+            "kb": 34
+          },
+          "object:_DefaultBatcher": {
+            "n": 961,
+            "kb": 79
+          },
+          "object:ViewableBuffer": {
+            "n": 961,
+            "kb": 26
+          },
+          "object:BatchGeometry": {
+            "n": 961,
+            "kb": 75
+          },
+          "object:BatchableGraphics": {
+            "n": 18011,
+            "kb": 1266
+          },
+          "object:Batch": {
+            "n": 962,
+            "kb": 56
+          },
+          "object:Bounds": {
+            "n": 33772,
+            "kb": 1055
+          },
+          "object:GraphicsPath": {
+            "n": 32736,
+            "kb": 895
+          },
+          "object:BatchTextureArray": {
+            "n": 962,
+            "kb": 23
+          },
+          "object:Uint32Array": {
+            "n": 968,
+            "kb": 57
+          },
+          "object:Matrix": {
+            "n": 32967,
+            "kb": 1288
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "array:(object properties)": {
+            "n": 36480,
+            "kb": 3769
+          },
+          "object:RoundedRectangle": {
+            "n": 14441,
+            "kb": 508
+          },
+          "object:Circle": {
+            "n": 2240,
+            "kb": 61
+          },
+          "object:Polygon": {
+            "n": 320,
+            "kb": 8
+          },
+          "object:GpuGraphicsContext": {
+            "n": 15733,
+            "kb": 430
+          },
+          "object:EE": {
+            "n": 22782,
+            "kb": 534
+          },
+          "object:_GraphicsContext": {
+            "n": 15733,
+            "kb": 1291
+          },
+          "object:GraphicsContextRenderData": {
+            "n": 960,
+            "kb": 19
+          },
+          "object:Events": {
+            "n": 19740,
+            "kb": 247
+          },
+          "object:GlBuffer": {
+            "n": 1922,
+            "kb": 53
+          },
+          "object:GlGeometryGpuData": {
+            "n": 961,
+            "kb": 15
+          },
+          "object:Buffer$1": {
+            "n": 1928,
+            "kb": 136
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:system / Context / scope @73933": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "closure:set": {
+            "n": 305,
+            "kb": 8
+          },
+          "object:system / Context / scope @144541": {
+            "n": 200,
+            "kb": 5
+          },
+          "object:_TextStyle": {
+            "n": 1000,
+            "kb": 74
+          },
+          "object:system / Context / scope @144305": {
+            "n": 200,
+            "kb": 4
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:ObservablePoint": {
+            "n": 181,
+            "kb": 4
+          },
+          "object:Rectangle": {
+            "n": 25,
+            "kb": 1
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 1000,
+            "kb": 47
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:Graphics": {
+            "n": 58,
+            "kb": 14
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:system / Context / scope @380931": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "array:(object elements)",
+            "n": 173827,
+            "kb": 29786,
+            "heldBy": [
+              "Array.elements",
+              "Object.indices",
+              "GpuGraphicsContext.geometryData",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "Object.[11216]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 155335,
+            "kb": 3843,
+            "heldBy": [
+              "BatchableGraphics.geometryData",
+              "Array.[0]",
+              "Batch.elements",
+              "(object elements).0",
+              "Array.elements",
+              "InstructionSet.instructions",
+              "GraphicsContextRenderData.instructions",
+              "system / PropertyArray.[0]",
+              "GpuGraphicsContext.properties",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "Object.[11220]",
+              "GCManagedHash.items",
+              "EE.context"
+            ]
+          },
+          {
+            "kind": "array:(object properties)",
+            "n": 33900,
+            "kb": 3403,
+            "heldBy": [
+              "Object.properties",
+              "_GraphicsContext._gpuData",
+              "Object.[11224]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "(object elements).0"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 176157,
+            "kb": 2752,
+            "heldBy": [
+              "Object.indices",
+              "BatchableGraphics.geometryData",
+              "(object elements).0",
+              "Array.elements",
+              "GpuGraphicsContext.batches",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "Object.[11221]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context"
+            ]
+          },
+          {
+            "kind": "object:_GraphicsContext",
+            "n": 14700,
+            "kb": 1206,
+            "heldBy": [
+              "Object.[15732]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData"
+            ]
+          },
+          {
+            "kind": "object:Matrix",
+            "n": 30600,
+            "kb": 1196,
+            "heldBy": [
+              "Array.[3]",
+              "Object.data",
+              "Array.[1]",
+              "GraphicsPath.instructions",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath"
+            ]
+          },
+          {
+            "kind": "object:BatchableGraphics",
+            "n": 16800,
+            "kb": 1181,
+            "heldBy": [
+              "Array.[0]",
+              "GpuGraphicsContext.batches",
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "Object.[11216]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData"
+            ]
+          },
+          {
+            "kind": "object:Bounds",
+            "n": 31500,
+            "kb": 984,
+            "heldBy": [
+              "ShapePath._bounds",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath"
+            ]
+          },
+          {
+            "kind": "object:GraphicsPath",
+            "n": 30600,
+            "kb": 837,
+            "heldBy": [
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath"
+            ]
+          },
+          {
+            "kind": "object:ShapePath",
+            "n": 15900,
+            "kb": 497,
+            "heldBy": [
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D"
+            ]
+          },
+          {
+            "kind": "object:EE",
+            "n": 21000,
+            "kb": 492,
+            "heldBy": [
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "Object.[11220]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context"
+            ]
+          },
+          {
+            "kind": "object:RoundedRectangle",
+            "n": 13500,
+            "kb": 475,
+            "heldBy": [
+              "Object.shape",
+              "Array.[0]",
+              "ShapePath.shapePrimitives",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath",
+              "ShapePath._graphicsPath2D",
+              "GraphicsPath._shapePath"
+            ]
+          },
+          {
+            "kind": "object:GpuGraphicsContext",
+            "n": 14700,
+            "kb": 402,
+            "heldBy": [
+              "Object.[0]",
+              "_GraphicsContext._gpuData",
+              "Object.[11221]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "(object elements).0"
+            ]
+          },
+          {
+            "kind": "object:Events",
+            "n": 18299,
+            "kb": 228,
+            "heldBy": [
+              "_GraphicsContext._events",
+              "Object.[11224]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements",
+              "_GraphicsContext._gpuData",
+              "GpuGraphicsContext.context",
+              "(object elements).0",
+              "Object.elements"
+            ]
+          },
+          {
+            "kind": "string:(string)",
+            "n": 501884,
+            "kb": 206,
+            "heldBy": [
+              "heap number.value",
+              "Object.alpha",
+              "Object.style",
+              "Object.data",
+              "Array.[0]",
+              "_GraphicsContext.instructions",
+              "Object.[14896]",
+              "GCManagedHash.items",
+              "EE.context",
+              "(object properties).13",
+              "Events.properties",
+              "_GraphicsContext._events",
+              "GpuGraphicsContext.context",
+              "(object elements).0"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    },
+    {
+      "case": "scene-reload",
+      "build": "after-unminified",
+      "unit": "cards",
+      "warmUp": 20,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 5.7,
+          "heapTotalMB": 6.92,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 975
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 975
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 96
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 96
+            },
+            "texturePool": null,
+            "overlayBuilt": 20,
+            "overlayDestroyed": 19,
+            "layerChildren": 6
+          },
+          "run": null
+        },
+        {
+          "n": 300,
+          "heapKB": 1812.3,
+          "heapTotalMB": 8.69,
+          "census": {
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 15675
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 15675
+            },
+            "texts": {
+              "live": 5,
+              "emptied": 1596
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 5,
+              "emptied": 1596
+            },
+            "texturePool": null,
+            "overlayBuilt": 320,
+            "overlayDestroyed": 319,
+            "layerChildren": 6
+          },
+          "run": {
+            "rounds": 300,
+            "roundMs": {
+              "p50": 3.7,
+              "p95": 8.7,
+              "p99": 10.8,
+              "max": 14.9
+            }
+          }
+        }
+      ],
+      "snapFirst": {
+        "selfSizeTotalKB": 14770,
+        "count": {
+          "Graphics": 58,
+          "GraphicsContext": 0,
+          "Text": 5,
+          "TextStyle": 0,
+          "Texture": 10,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 106,
+          "BatchableText": 5,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 58,
+          "GraphicsContextRenderData": 3,
+          "InstructionSet": 4,
+          "Batch": 5,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 192,
+          "EventEmitter": 16,
+          "Events": 295
+        },
+        "retainers": {
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "(Global handles).17 / DevTools console",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 46724,
+            "kb": 986
+          },
+          "array:": {
+            "n": 373,
+            "kb": 123
+          },
+          "array:(object elements)": {
+            "n": 1713,
+            "kb": 169
+          },
+          "object:Object": {
+            "n": 4367,
+            "kb": 123
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1403,
+            "kb": 42
+          },
+          "object:Array": {
+            "n": 2634,
+            "kb": 41
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 126,
+            "kb": 3
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 345,
+            "kb": 146
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:Rectangle": {
+            "n": 25,
+            "kb": 1
+          },
+          "object:Matrix": {
+            "n": 344,
+            "kb": 13
+          },
+          "object:ObservablePoint": {
+            "n": 181,
+            "kb": 4
+          },
+          "object:Bounds": {
+            "n": 192,
+            "kb": 6
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:Events": {
+            "n": 295,
+            "kb": 5
+          },
+          "object:Graphics": {
+            "n": 58,
+            "kb": 14
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:_GraphicsContext": {
+            "n": 58,
+            "kb": 5
+          },
+          "object:EE": {
+            "n": 408,
+            "kb": 10
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:GraphicsPath": {
+            "n": 113,
+            "kb": 3
+          },
+          "object:GpuGraphicsContext": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @74249": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 101,
+            "kb": 5
+          },
+          "object:_TextStyle": {
+            "n": 101,
+            "kb": 7
+          },
+          "object:system / Context / scope @144823": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:system / Context / scope @144587": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:ShapePath": {
+            "n": 55,
+            "kb": 2
+          },
+          "object:RoundedRectangle": {
+            "n": 45,
+            "kb": 2
+          },
+          "object:BatchableGraphics": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:system / Context / scope @291079": {
+            "n": 73,
+            "kb": 1
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 16550,
+        "count": {
+          "Graphics": 58,
+          "GraphicsContext": 0,
+          "Text": 5,
+          "TextStyle": 0,
+          "Texture": 10,
+          "TextureSource": 0,
+          "CanvasSource": 2,
+          "Container": 11,
+          "BatchableGraphics": 106,
+          "BatchableText": 5,
+          "GraphicsGpuData": 58,
+          "GpuGraphicsContext": 58,
+          "GraphicsContextRenderData": 3,
+          "InstructionSet": 4,
+          "Batch": 5,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 0,
+          "DefaultBatcher": 0,
+          "BindGroup": 8,
+          "Bounds": 192,
+          "EventEmitter": 16,
+          "Events": 1194
+        },
+        "retainers": {
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "(Global handles).16 / DevTools console",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 54700,
+            "kb": 1131
+          },
+          "array:": {
+            "n": 373,
+            "kb": 127
+          },
+          "array:(object elements)": {
+            "n": 3337,
+            "kb": 476
+          },
+          "object:Object": {
+            "n": 6702,
+            "kb": 203
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1581,
+            "kb": 46
+          },
+          "object:Array": {
+            "n": 4791,
+            "kb": 75
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 118,
+            "kb": 3
+          },
+          "array:(object properties)": {
+            "n": 345,
+            "kb": 212
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 305,
+            "kb": 8
+          },
+          "closure:clear": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 99,
+            "kb": 3
+          },
+          "object:EE": {
+            "n": 408,
+            "kb": 10
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Events": {
+            "n": 1194,
+            "kb": 19
+          },
+          "object:_CanvasTextMetrics": {
+            "n": 1000,
+            "kb": 47
+          },
+          "object:_TextStyle": {
+            "n": 1000,
+            "kb": 74
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Graphics": {
+            "n": 58,
+            "kb": 14
+          },
+          "object:BatchableGraphics": {
+            "n": 106,
+            "kb": 7
+          },
+          "object:Float32Array": {
+            "n": 42,
+            "kb": 2
+          },
+          "closure:check": {
+            "n": 58,
+            "kb": 2
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 97,
+            "kb": 2
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "object:Matrix": {
+            "n": 344,
+            "kb": 13
+          },
+          "object:ObservablePoint": {
+            "n": 181,
+            "kb": 4
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:Bounds": {
+            "n": 192,
+            "kb": 6
+          },
+          "object:_GraphicsContext": {
+            "n": 58,
+            "kb": 5
+          },
+          "object:GraphicsGpuData": {
+            "n": 58,
+            "kb": 1
+          },
+          "object:GraphicsPath": {
+            "n": 113,
+            "kb": 3
+          },
+          "object:GpuGraphicsContext": {
+            "n": 58,
+            "kb": 2
+          },
+          "object:Rectangle": {
+            "n": 25,
+            "kb": 1
+          },
+          "object:system / Context / scope @144823": {
+            "n": 200,
+            "kb": 5
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 158,
+            "kb": 4
+          },
+          "closure:sentence": {
+            "n": 156,
+            "kb": 4
+          },
+          "closure:step": {
+            "n": 26,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 64,
+            "kb": 2
+          },
+          "object:system / Context / scope @74249": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:ArrayBuffer": {
+            "n": 55,
+            "kb": 3
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:system / Context / scope @144587": {
+            "n": 200,
+            "kb": 4
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:ShapePath": {
+            "n": 55,
+            "kb": 2
+          },
+          "object:RoundedRectangle": {
+            "n": 45,
+            "kb": 2
+          },
+          "object:system / Context / scope @291079": {
+            "n": 73,
+            "kb": 1
+          }
+        },
+        "growers": [
+          {
+            "kind": "array:(object elements)",
+            "n": 1624,
+            "kb": 307,
+            "heldBy": [
+              "Array.elements",
+              "_TextStyle._fontFamily",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-1346-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__",
+              "WebGLRenderer.state",
+              "_GlContextSystem._renderer"
+            ]
+          },
+          {
+            "kind": "string:(string)",
+            "n": 7976,
+            "kb": 145,
+            "heldBy": [
+              "heap number.value",
+              "Object.alignment",
+              "system / PropertyArray.[1]",
+              "_TextStyle.properties",
+              "system / Context / scope @144823.this",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "_TextStyle.properties",
+              "system / Context / scope @144823.this",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 2335,
+            "kb": 80,
+            "heldBy": [
+              "system / JSProxy.[2]",
+              "_TextStyle._originalStroke",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-936-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__",
+              "WebGLRenderer.state",
+              "_GlContextSystem._renderer"
+            ]
+          },
+          {
+            "kind": "object:_TextStyle",
+            "n": 899,
+            "kb": 67,
+            "heldBy": [
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-921-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__",
+              "WebGLRenderer.state",
+              "_GlContextSystem._renderer",
+              "native_bind.bound_this",
+              "_GlContextSystem.handleContextLost"
+            ]
+          },
+          {
+            "kind": "object:_CanvasTextMetrics",
+            "n": 899,
+            "kb": 42,
+            "heldBy": [
+              "Object.value",
+              "Object.Sparks 3/6-936-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__",
+              "WebGLRenderer.state",
+              "_GlContextSystem._renderer",
+              "native_bind.bound_this",
+              "_GlContextSystem.handleContextLost",
+              "native_bind.bound_this"
+            ]
+          },
+          {
+            "kind": "object:Array",
+            "n": 2157,
+            "kb": 34,
+            "heldBy": [
+              "_TextStyle._fontFamily",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-936-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__",
+              "WebGLRenderer.state",
+              "_GlContextSystem._renderer",
+              "native_bind.bound_this"
+            ]
+          },
+          {
+            "kind": "object:Events",
+            "n": 899,
+            "kb": 14,
+            "heldBy": [
+              "_TextStyle._events",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-936-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__",
+              "WebGLRenderer.state",
+              "_GlContextSystem._renderer",
+              "native_bind.bound_this"
+            ]
+          },
+          {
+            "kind": "closure:set",
+            "n": 179,
+            "kb": 5,
+            "heldBy": [
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "_TextStyle.properties",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-1321-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck",
+              "_GlStateSystem.__proto__"
+            ]
+          },
+          {
+            "kind": "object:system / Context / scope @144823",
+            "n": 179,
+            "kb": 5,
+            "heldBy": [
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "_TextStyle.properties",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-1306-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous",
+              "_updateCheck.context",
+              "Object._updateCheck"
+            ]
+          },
+          {
+            "kind": "closure:",
+            "n": 178,
+            "kb": 4,
+            "heldBy": [
+              "system / Context / scope @144823.cb",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "_TextStyle.properties",
+              "system / Context / scope @144823.this",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "_TextStyle.properties",
+              "system / Context / scope @144823.this",
+              "set.context"
+            ]
+          },
+          {
+            "kind": "object:system / Context / scope @144587",
+            "n": 179,
+            "kb": 4,
+            "heldBy": [
+              ".context",
+              "system / Context / scope @144823.cb",
+              "set.context",
+              "Object.set",
+              "system / JSProxy.[2]",
+              "system / PropertyArray.[0]",
+              "_TextStyle.properties",
+              "_CanvasTextMetrics.style",
+              "Object.value",
+              "Object.Sparks 3/6-1316-0-wordWrap-false",
+              "LRU.items",
+              "_CanvasTextMetrics._measurementCache",
+              "system / Context / scope @64213.CanvasTextMetrics",
+              "system / Context / scope @152975.previous"
+            ]
+          }
+        ]
+      },
+      "teardown": null
+    }
+  ]
+}

@@ -1,0 +1,646 @@
+{
+ "build": "/tmp/claude-0/s/784432144882/scratchpad/sc/c-core.json",
+ "tutorialSteps": [
+  {
+   "tutorial": "core-lesson",
+   "stepId": "hit",
+   "scene": "core",
+   "startedBy": "the action tutorial (start)",
+   "at": 3.4,
+   "text": "Tap the Core to hit it",
+   "why": "Each hit also charges your PULSE",
+   "style": "lesson",
+   "waitingFor": "input",
+   "completion": "trigger {\"type\":\"tapObject\",\"target\":{\"by\":\"id\",\"id\":\"core\"}}",
+   "target": "shown",
+   "blocks": [],
+   "skippable": true,
+   "placement": {
+    "mode": "callout",
+    "side": "below",
+    "distance": 27,
+    "covers": [],
+    "fallback": null
+   },
+   "overlayObjects": 6
+  }
+ ],
+ "tutorialEnded": null,
+ "tutorialsEnded": [],
+ "goals": [
+  "GOAL: Destroy the Hive Core"
+ ],
+ "gateOwners": [
+  "sequence:core-intro"
+ ],
+ "sequencesEnded": [],
+ "scenes": [
+  "core"
+ ],
+ "zaps": 0,
+ "pulses": 0,
+ "coreBeaten": false,
+ "reading": [
+  {
+   "tutorial": "core-lesson",
+   "stepId": "hit",
+   "scene": "core",
+   "readFor": 30,
+   "livesBefore": 3,
+   "samples": [
+    {
+     "s": 1,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 2,
+     "scene": "core",
+     "lives": 3,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 3,
+     "scene": "core",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 714,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 4,
+     "scene": "core",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 686,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 5,
+     "scene": "core",
+     "lives": 3,
+     "drones": 2,
+     "nearestDrone": 668,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 6,
+     "scene": "core",
+     "lives": 3,
+     "drones": 4,
+     "nearestDrone": 629,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 7,
+     "scene": "core",
+     "lives": 3,
+     "drones": 4,
+     "nearestDrone": 541,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 8,
+     "scene": "core",
+     "lives": 3,
+     "drones": 4,
+     "nearestDrone": 448,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 9,
+     "scene": "core",
+     "lives": 3,
+     "drones": 5,
+     "nearestDrone": 355,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 10,
+     "scene": "core",
+     "lives": 3,
+     "drones": 5,
+     "nearestDrone": 261,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 11,
+     "scene": "core",
+     "lives": 3,
+     "drones": 5,
+     "nearestDrone": 166,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 12,
+     "scene": "core",
+     "lives": 3,
+     "drones": 5,
+     "nearestDrone": 71,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 13,
+     "scene": "core",
+     "lives": 1,
+     "drones": 3,
+     "nearestDrone": 276,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 14,
+     "scene": "core",
+     "lives": 1,
+     "drones": 3,
+     "nearestDrone": 181,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 15,
+     "scene": "core",
+     "lives": 1,
+     "drones": 5,
+     "nearestDrone": 86,
+     "step": "hit",
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": {
+      "x": 609.3641967773438,
+      "y": 2,
+      "width": 108.63580322265625,
+      "height": 64
+     },
+     "cont": null
+    },
+    {
+     "s": 16,
+     "scene": "start",
+     "lives": 0,
+     "drones": 0,
+     "nearestDrone": null,
+     "step": null,
+     "phase": null,
+     "frozen": null,
+     "blocks": [],
+     "skip": null,
+     "cont": null
+    }
+   ],
+   "gameSecondsPassed": -2.7,
+   "livesAfter": 0,
+   "lostWhileReading": true
+  }
+ ],
+ "lostDuringTutorial": {
+  "tutorial": "core-lesson",
+  "stepId": "hit",
+  "scene": "core",
+  "readFor": 30,
+  "livesBefore": 3,
+  "samples": [
+   {
+    "s": 1,
+    "scene": "core",
+    "lives": 3,
+    "drones": 0,
+    "nearestDrone": null,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 2,
+    "scene": "core",
+    "lives": 3,
+    "drones": 0,
+    "nearestDrone": null,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 3,
+    "scene": "core",
+    "lives": 3,
+    "drones": 2,
+    "nearestDrone": 714,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 4,
+    "scene": "core",
+    "lives": 3,
+    "drones": 2,
+    "nearestDrone": 686,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 5,
+    "scene": "core",
+    "lives": 3,
+    "drones": 2,
+    "nearestDrone": 668,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 6,
+    "scene": "core",
+    "lives": 3,
+    "drones": 4,
+    "nearestDrone": 629,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 7,
+    "scene": "core",
+    "lives": 3,
+    "drones": 4,
+    "nearestDrone": 541,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 8,
+    "scene": "core",
+    "lives": 3,
+    "drones": 4,
+    "nearestDrone": 448,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 9,
+    "scene": "core",
+    "lives": 3,
+    "drones": 5,
+    "nearestDrone": 355,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 10,
+    "scene": "core",
+    "lives": 3,
+    "drones": 5,
+    "nearestDrone": 261,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 11,
+    "scene": "core",
+    "lives": 3,
+    "drones": 5,
+    "nearestDrone": 166,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 12,
+    "scene": "core",
+    "lives": 3,
+    "drones": 5,
+    "nearestDrone": 71,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 13,
+    "scene": "core",
+    "lives": 1,
+    "drones": 3,
+    "nearestDrone": 276,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 14,
+    "scene": "core",
+    "lives": 1,
+    "drones": 3,
+    "nearestDrone": 181,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 15,
+    "scene": "core",
+    "lives": 1,
+    "drones": 5,
+    "nearestDrone": 86,
+    "step": "hit",
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": {
+     "x": 609.3641967773438,
+     "y": 2,
+     "width": 108.63580322265625,
+     "height": 64
+    },
+    "cont": null
+   },
+   {
+    "s": 16,
+    "scene": "start",
+    "lives": 0,
+    "drones": 0,
+    "nearestDrone": null,
+    "step": null,
+    "phase": null,
+    "frozen": null,
+    "blocks": [],
+    "skip": null,
+    "cont": null
+   }
+  ],
+  "gameSecondsPassed": -2.7,
+  "livesAfter": 0,
+  "lostWhileReading": true
+ },
+ "frames": 1164,
+ "seconds": 19.4,
+ "lastScene": "start",
+ "best": 0,
+ "pageErrors": [],
+ "afterPlay": {
+  "gates": 0,
+  "sequences": 0,
+  "pointers": 0
+ },
+ "outsideRequests": []
+}
