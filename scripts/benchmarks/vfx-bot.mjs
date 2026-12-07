@@ -61,7 +61,10 @@ try {
     const c = (e) => [e.x + e.width / 2, e.y + e.height / 2];
     if (hero) foes.sort((a, b) => Math.hypot(c(a)[0] - c(hero)[0], c(a)[1] - c(hero)[1]) - Math.hypot(c(b)[0] - c(hero)[0], c(b)[1] - c(hero)[1]));
     const cam = o.camera ?? { x: 0, y: 0 };
-    const inputs = foes[0] ? [{ frame: o.frame + 1, type: 'tap', x: c(foes[0])[0] - cam.x + (random() * 2 - 1) * 16, y: c(foes[0])[1] - cam.y + (random() * 2 - 1) * 16 }] : [];
+    // Kept on the screen: a monster at the edge plus the jitter could fall just outside it.
+    const W = project.meta?.width ?? 720, H = project.meta?.height ?? 1280;
+    const on = (v, max) => Math.min(max - 1, Math.max(1, v));
+    const inputs = foes[0] ? [{ frame: o.frame + 1, type: 'tap', x: on(c(foes[0])[0] - cam.x + (random() * 2 - 1) * 16, W), y: on(c(foes[0])[1] - cam.y + (random() * 2 - 1) * 16, H) }] : [];
     await engine.playtest('advance', { session, frames: every, inputs });
   }
   await engine.playtest('close', { session });
