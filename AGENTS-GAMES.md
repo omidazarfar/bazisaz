@@ -116,7 +116,7 @@ rules there. "Scene starts" is, for each object, when it first takes part (made 
 seconds" counts per object. Use one for an ability many objects share with different numbers.
 
 **Visual effects:** an object's `effects` and a scene's `effects` (`{ all?, sky?, world?, screen? }`) are lists of
-`{ kind, settings?, off? }`, one of each kind; the kinds and their settings are in `src/format/effects.ts` (blur,
+`{ kind, settings?, off? }`, one of each kind; the kinds and their settings are in `docs/agents/catalogue.md`, "Names the engine knows" (source: `src/format/effects.ts`) (blur,
 outline, pixelate, hue, film, glitch, rays, …). The action `setEffect` (`place`: object with `target`, or all, sky,
 world, screen; `kind`; `setting` or "on"; `amount`, or `color`; `seconds`) changes one during play.
 
@@ -137,7 +137,7 @@ characters also get `frames`/`moveFrames`/`airFrames`/`hurtFrames`, `fps` and `f
 `picture` prints), `text` (`text` with `{variable}`s, `color`, `size`, `weight`, `align`, `outline`,
 `shadow`), `tiles` (a grid map), `terrain`, `bar`, `bag` (the carried things).
 
-**Behaviors** (each is `{ "type": "...", ...fields }`; fields in `src/format/types.ts`, interface `XBehavior`):
+**Behaviors** (each is `{ "type": "...", ...fields }`; fields in `docs/agents/catalogue.md`, each behavior's section):
 
 | type | what it does |
 |---|---|
@@ -173,14 +173,14 @@ playSound, playMusic, burst, floatText, shake, flash, effect (pop, fadeOut…), 
 the game pauses while it is read), send (a message to a message rule), give/take (carried things),
 checkpoint/respawn, achieve, recordScore, saveGame/loadGame, slowMotion, zoom, focus, setText,
 setImage, setColor, setOpacity, setValue, setGravity, setLook, setDarkness, vibrate, showAd, and more
-(see `Action` in `src/format/types.ts`).
+(each action's fields: `docs/agents/catalogue.md`).
 
 **Targets**: in actions `"first"` and `"second"` are the objects the trigger was about (the two that
 touched; the one tapped). Otherwise `{ "by": "id", "id": "..." }` or `{ "by": "tag", "tag": "..." }`.
 **Amounts** are a number, `{ "variable": "score" }`, `{ "random": [1, 6] }`, `{ "count": "group" }`, `{ "value": "hp",
 "of": "first" }`, or a formula `{ "formula": "(6 + 3 * up.wand) * might" }` (values by name, `first.hp`/`second.x`,
 `+ - * / %`, comparisons giving 1 or 0, `min max abs round floor ceil sqrt clamp random(a,b) pick(a,b,…)`; see
-`src/runtime/formula.ts`). These action numbers take amounts too: `damage.amount`, `shoot.count/speed/direction/spread`,
+`docs/agents/catalogue.md`, "Amounts and formulas"). These action numbers take amounts too: `damage.amount`, `shoot.count/speed/direction/spread`,
 `spawn.count`, `resize.width/height`, `moveTo.x/y`, `moveBy.dx/dy`, `kick`/`push` `vx/vy`, `turn.degrees`,
 `setOpacity.opacity`, `wait.seconds`, `spin.speed`, `glide.x/y`, `burst.count`, `setGravity.amount`, `tween.amount/seconds`.
 Values by number: a part of a name may be a number (`lvl.1`, `lvl.2`), and a name `lvl[pick]` (in `setVariable.name`, a
@@ -226,7 +226,8 @@ Full guide: `docs/agents/vfx.md` (MCP `read_guide "vfx"`); tested pieces: the `v
 - `streak` (a ribbon of light behind a moving object) and `afterimage` (fading copies) behaviors, with `when`
   `moving`, `fast` or `dashing`: put them on the hero, not on every spawned enemy.
 - `meta.vfx` picks a style for the whole game (clean, neon, retro, minimal, fantasy, pixel) and makes the engine's
-  own moments play the matching preset. Without it old games look as before.
+  own moments play the matching preset. Without it old games look as before. A rule's own `vfx` on the same object
+  within 0.1 s replaces the moment's effect (no doubles); the lab counts it as `yielded`.
 - Name effects once in `effects` (`set_effect`): a preset recoloured or resized, or your own parts with curves.
 - Effects are visual only: never a hit area, never seen by rules. Heavy presets (hit-stop, shake) for heavy moments
   only. `damage` and `warning` are critical (never dropped by the budget); dust and sparkle are cosmetic (dropped
@@ -617,7 +618,7 @@ Useful parts: `score`, `best`, `hearts`, `timer`, `pause-menu`, `controls` (left
 - Put the player's start and every prize where nothing covers them; don't start the player on a coin
   (it is picked up before the player does anything).
 - Lives: subtract in one rule, and lose in a separate `variable lives <= 0` rule that goes to the
-  game-over scene. A hurt rule usually needs a short safety time (see `lifeRules` in `src/editor/games.ts`,
+  game-over scene. A hurt rule usually needs a short safety time (the `lives-and-game-over` recipe in `docs/agents/recipes.md`,
   or the `hearts` part) or one touch takes every life.
 - `say` pauses the game until tapped through; `run` and `shots` tap through it for you.
 - End screens: a tap rule with `resetVariables` then `goToScene` back to the level.

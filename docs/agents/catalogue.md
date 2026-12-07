@@ -338,7 +338,7 @@ A test on where an object is: still (or no longer) where the scene placed it, or
 
 ### Comparison
 
-One object by id, or every object of a group.
+How a number is compared with a value: at least, at most, equal, not equal, more, less.
 
 - `'>='`
 - `'<='`
@@ -1304,7 +1304,7 @@ Related: [playSound](#action-playsound), [playMusic](#action-playmusic), [effect
 **Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id.** Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays and are gone within 3 s. Visual only: it touches nothing, changes no value, and is no hit area.
 - `at`: where, the object's centre (or `place` "contact": the point of its edge nearest `toward`/`from`; "top", "bottom"). Without `at`, the point `x`, `y` of the world.
 - Direction (sparks, slashes): `toward` (from `at` toward that object; a beam ends there), else `from` (away from that object: an impact facing away from the attacker), else `angle` (degrees, 0 right, 90 down), else the way `at` is moving, else the way it faces.
-- `color` replaces the effect's colour ("main"); `scale` sizes it (1 as made; 0.2 to 4); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
+- `color` replaces the effect's colour ("main"); `scale` sizes it (a fixed number, not a formula: 1 as made; 0.2 to 4; the editor's slider 0.25 to 3); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
 - `follow`: rings, slashes and glows stay on the object as it moves.
 - Started by a sequence step, it belongs to that sequence and goes the moment the sequence is stopped or restarted, unless `outlive`.
 
@@ -2214,7 +2214,7 @@ Related: [spawn](#action-spawn), [shoot](#action-shoot), [show](#action-show), [
 ### show
 <a id="action-show"></a>
 
-**With "inView" or "inScene": how far in from the edges (px).** At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". Places tried before giving up (1–50, default 12). When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.
+**Shows objects that were hidden; they touch things again.**
 
 In the editor: «نشان دادن شیء» (group «اشیا»).
 
@@ -3721,7 +3721,7 @@ Related: [interactable](#behavior-interactable), [attack](#behavior-attack), [af
 ### afterimage
 <a id="behavior-afterimage"></a>
 
-**The colour it fades to at its tail; absent: `color`.** Width at the object, px (up to 200). How long a point of it lasts (its length in time), 0.05 to 2. For "fast": the speed, px/s. Px between samples (default 6). Afterimages: copies of the object left behind it as it moves, each fading over `fade` seconds; one every `every` seconds while `when` holds (as streak: "always", "moving", "fast", "dashing"), at most `count` at once. A picture's copies show the frame it had (its animation); a shape's copy is its shape; anything else, a plain box. `color` tints them ("" keeps the object's colours); `alpha` is how strong each starts. Drawn behind the object. Visual only: never an object of the game, nothing touches them, no rule sees them.
+**Afterimages: copies of the object left behind it as it moves, each fading over `fade` seconds; one every `every` seconds while `when` holds (as streak: "always", "moving", "fast", "dashing"), at most `count` at once.** A picture's copies show the frame it had (its animation); a shape's copy is its shape; anything else, a plain box. `color` tints them ("" keeps the object's colours); `alpha` is how strong each starts. Drawn behind the object. Visual only: never an object of the game, nothing touches them, no rule sees them.
 
 In the editor: «سایه‌های پشت سر» (group «بقیه»).
 

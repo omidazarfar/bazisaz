@@ -10,7 +10,7 @@ declare module '../../format/types' {
      * Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id. Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays and are gone within 3 s. Visual only: it touches nothing, changes no value, and is no hit area.
      * - `at`: where, the object's centre (or `place` "contact": the point of its edge nearest `toward`/`from`; "top", "bottom"). Without `at`, the point `x`, `y` of the world.
      * - Direction (sparks, slashes): `toward` (from `at` toward that object; a beam ends there), else `from` (away from that object: an impact facing away from the attacker), else `angle` (degrees, 0 right, 90 down), else the way `at` is moving, else the way it faces.
-     * - `color` replaces the effect's colour ("main"); `scale` sizes it (1 as made; 0.2 to 4); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
+     * - `color` replaces the effect's colour ("main"); `scale` sizes it (a fixed number, not a formula: 1 as made; 0.2 to 4; the editor's slider 0.25 to 3); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
      * - `follow`: rings, slashes and glows stay on the object as it moves.
      * - Started by a sequence step, it belongs to that sequence and goes the moment the sequence is stopped or restarted, unless `outlive`.
      * @example
@@ -18,6 +18,7 @@ declare module '../../format/types' {
      */
     vfx: {
       type: 'vfx';
+      /** A library preset's name ("slash") or the id of one of the game's own `effects` ("heroStrike"). */
       effect: string;
       at?: Target;
       x?: number;
@@ -72,7 +73,7 @@ export const vfx = actionBlock({
       if (t && typeof t === 'object') checkRef(t);
     }
     if (a.style !== undefined && !(VFX_STYLES as readonly string[]).includes(a.style)) say(`style "${String(a.style)}" is not one of ${VFX_STYLES.join(', ')}.`);
-    if (a.scale !== undefined && !(Number.isFinite(a.scale) && a.scale >= 0.2 && a.scale <= 4)) say(`scale ${String(a.scale)} must be a number from 0.2 to 4.`);
+    if (a.scale !== undefined && !(Number.isFinite(a.scale) && a.scale >= 0.2 && a.scale <= 4)) say(typeof a.scale === 'object' ? 'scale must be a plain number from 0.2 to 4: it takes no amount or formula. Fix: one rule per size (for a combo, one rule for each milestone).' : `scale ${String(a.scale)} must be a number from 0.2 to 4.`);
     if (a.angle !== undefined && !Number.isFinite(a.angle)) say(`angle ${String(a.angle)} must be a number of degrees.`);
     if (a.color !== undefined && a.color !== '' && !HEX.test(a.color)) say(`color "${a.color}" must be "#rrggbb" (or "" for the effect's own).`);
     if (a.place !== undefined && !['centre', 'contact', 'top', 'bottom'].includes(a.place)) say(`place "${String(a.place)}" must be centre, contact, top or bottom.`);

@@ -74,6 +74,12 @@ export interface VfxPlay {
   scale: number;
   owner: string | null;
   name: string;
+  /**
+   * Played by the engine for one of its moments under meta.vfx (not by the game's rules). A moment's effect yields to
+   * the game's own effect on the same object within MOMENT_YIELD seconds, whichever starts first, so a rule that
+   * plays its own defeat beside a destroy shows one defeat, not two.
+   */
+  moment?: boolean;
 }
 
 export const VFX_BUDGET = {
@@ -97,6 +103,8 @@ const TEX = 32;
 export const TRAIL_BREAK = 260;
 /** Screen tints closer together than this (s) are skipped: never more than about three flashes a second. */
 const SCREEN_GAP = 0.34;
+/** Seconds within which an engine moment's effect and the game's own effect on one object count as one moment. */
+export const MOMENT_YIELD = 0.1;
 
 interface Instance {
   id: number;
@@ -114,6 +122,7 @@ interface Instance {
   scale: number;
   live: number;
   born: number;
+  moment: boolean;
 }
 
 interface Piece {
@@ -212,6 +221,8 @@ export interface VfxReading {
   dropped: { particles: number; shapes: number; ghosts: number; effects: number; screen: number; criticalOverBudget: number };
   started: number;
   released: number;
+  /** Engine-moment effects that gave way to the game's own effect on the same object. */
+  yielded: number;
   recent: { name: string; x: number; y: number; owner: string | null; at: number }[];
   /** The first 8 trails: whose, samples kept, pieces drawn, the longest piece (px), fading only. */
   trailList: { owner: string; samples: number; segments: number; longest: number; orphan: boolean }[];
@@ -247,6 +258,10 @@ export class VfxSystem {
   private readonly dropped = { particles: 0, shapes: 0, ghosts: 0, effects: 0, screen: 0, criticalOverBudget: 0 };
   private started = 0;
   private released = 0;
+  /** Moment effects that gave way to the game's own effect on the same object (see VfxPlay.moment). */
+  private yielded = 0;
+  /** When the game's own (non-moment) effect last started on an object. */
+  private readonly ownAt = new WeakMap<VfxEntity, number>();
   private readonly recent: VfxReading['recent'] = [];
   /** For tests: a repeatable random source (Math.random by default). */
   random: () => number = Math.random;
@@ -302,6 +317,22 @@ export class VfxSystem {
   /** Starts an effect. Returns its id, or 0 when the budget turned it away (counted in `dropped.effects`). */
   play(effect: VfxEffect, at: VfxPlay): number {
     const priority = effect.priority ?? 'normal';
+    const now = this.host.time;
+    if (at.entity) {
+      if (at.moment) {
+        const own = this.ownAt.get(at.entity);
+        if (own !== undefined && now >= own && now - own < MOMENT_YIELD) {
+          this.yielded++;
+          return 0;
+        }
+      } else {
+        this.ownAt.set(at.entity, now);
+        for (const i of this.instances.filter((x) => x.moment && x.entity === at.entity && now >= x.born && now - x.born < MOMENT_YIELD)) {
+          this.releaseInstance(i);
+          this.yielded++;
+        }
+      }
+    }
     if (this.instances.length >= VFX_BUDGET.effects) {
       // Room is made by letting go of the oldest effect of a lower priority; failing that it is not started.
       const victim = this.instances.find((i) => RANK[i.priority] < RANK[priority]);
@@ -328,6 +359,7 @@ export class VfxSystem {
       scale: at.scale,
       live: 0,
       born: this.host.time,
+      moment: !!at.moment,
     };
     this.instances.push(inst);
     this.started++;
@@ -1106,6 +1138,7 @@ export class VfxSystem {
       dropped: { ...this.dropped },
       started: this.started,
       released: this.released,
+      yielded: this.yielded,
       recent: this.recent.map((r) => ({ ...r })),
       trailList: [...this.trails.values()].slice(0, 8).map((t) => ({ owner: t.owner.def.id, samples: t.count, segments: t.segments, longest: t.longest, orphan: t.orphan })),
     };

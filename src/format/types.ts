@@ -1567,7 +1567,7 @@ export interface Rule {
   note?: string;
 }
 
-/** One object by id, or every object of a group. */
+/** How a number is compared with a value: at least, at most, equal, not equal, more, less. */
 export type Comparison = '>=' | '<=' | '==' | '!=' | '>' | '<';
 
 /** A test on one of an object's own values, e.g. "open is 1". A value the object does not have counts as 0. */

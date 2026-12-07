@@ -579,6 +579,22 @@ try {
     check('51: defect: a pooled particle view is reset (tint, blend, turn) before it is used again', tints.length > 10 && tints.every((t) => t === 0xffffff), tints.slice(0, 6));
     await g.close();
   }
+  if (want(52)) {
+    // Found by the independent agent: with meta.vfx, a rule that destroys with `feedback` and plays its own defeat
+    // showed two defeats (the moment's and the rule's). The moment's effect now yields to the rule's on the same
+    // object within 0.1 s, in either order; on another object both play.
+    const run = async (then) => {
+      const g = await play(project({ objects: [box('foe', 300, 600, 60, 60), box('other', 100, 300, 60, 60)], rules: [rule('k', { type: 'start' }, then)] }, { meta: { vfx: 'neon' } }));
+      await g.run(0.05);
+      const v = await g.vfx();
+      await g.close();
+      return { names: Object.keys(v.byName).sort(), yielded: v.yielded, started: v.started };
+    };
+    const feelFirst = await run([{ type: 'feedback', event: 'destroy', target: id('foe') }, vfx('defeat', { at: id('foe'), color: '#ffe27a' })]);
+    const ownFirst = await run([vfx('defeat', { at: id('foe') }), { type: 'feedback', event: 'destroy', target: id('foe') }]);
+    const elsewhere = await run([{ type: 'feedback', event: 'destroy', target: id('foe') }, vfx('defeat', { at: id('other') })]);
+    check('52: defect: under meta.vfx a moment and the rule\'s own effect on the same object show once (either order); on another object both show', feelFirst.names.join() === 'defeat' && feelFirst.yielded === 1 && ownFirst.names.join() === 'defeat' && ownFirst.yielded === 1 && elsewhere.names.join() === 'defeat,defeat (destroy)' && elsewhere.yielded === 0, { feelFirst, ownFirst, elsewhere });
+  }
 } finally {
   await browser.close();
   await engine?.close();

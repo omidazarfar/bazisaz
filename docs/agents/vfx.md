@@ -11,7 +11,7 @@ add effects (MCP: `read_guide "vfx"`); the tested pieces are the `vfx-*` recipes
      `bottom`). No `at`: the point `x`, `y` of the world.
    - Direction (sparks, slashes): `toward`, else `from` (away from it: an impact facing away from the attacker),
      else `angle` (degrees, 0 right, 90 down), else the way `at` moves, else the way it faces.
-   - `color` recolours ("main"), `scale` sizes (0.2–4), `style` picks a variant, `follow` keeps rings, slashes and
+   - `color` recolours ("main"), `scale` sizes (a fixed number from 0.2 to 4, not a formula; the editor's slider goes 0.25–3), `style` picks a variant, `follow` keeps rings, slashes and
      glows on a moving object.
    - Started by a sequence step it belongs to that sequence and goes when the sequence stops or restarts, unless
      `outlive: true`.
@@ -43,7 +43,7 @@ cost, intensity, priority and limits. In short:
 | `ability` | an ability switched on (slow: it reads as charging) | medium | normal |
 | `powerUp` | a power-up taken | medium | normal |
 | `reward` | a coin or gem collected | low | cosmetic |
-| `combo` | a combo step (grow `scale` with the combo) | low | cosmetic |
+| `combo` | a combo step (for milestones that grow, one rule per milestone, each with a bigger fixed `scale`) | low | cosmetic |
 | `warning` | a big attack about to land | low | **critical** |
 | `bigImpact` | a slam, a landing boss, a bomb (rare) | high | normal |
 | `dust` | a landing, a skid | low | cosmetic |
@@ -95,6 +95,10 @@ in its `curves` field (size, alpha, speed, spin, color).
 - **Every action answered once, in proportion.** A light hit: `hit`. The last hit of a combo: `hitHeavy`. A rare
   crit: `hitCritical`. A kill: `defeat` in the enemy's colour. The player hurt: `damage`. Do not stack three presets
   on one moment.
+- **No doubles under `meta.vfx`.** With a style set, the engine's own moments (a dash, a hit, a `destroy` feedback,
+  damage) already play the library's effect. If a rule plays its own `vfx` on the same object within 0.1 s, the
+  moment's effect gives way to it (either order), so the rule's effect is the one seen; the lab counts it as
+  `yielded`. On another object both play.
 - **Direction sells it.** Give `toward` (the target) or `from` (the attacker) so sparks fly the way the blow went.
 - **Hit-stop and shake are spices.** Keep them for heavy moments; on every hit they tire the player and slow the
   game clock (hit-stop freezes the world for its length).

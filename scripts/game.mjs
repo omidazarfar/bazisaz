@@ -19,13 +19,14 @@
 //   node scripts/game.mjs sounds [--search "kill"]              built-in effects and music, and Kenney's recordings, by intent
 //   node scripts/game.mjs sound <file.json> <kenney:id|arcade:id> stores a recording (Kenney's or the curated library's)
 //   node scripts/game.mjs audio-profile <file.json> <profile> [--music] [--set hit=arcade:neon-hit,...]
+//                                                               puts an audio profile on the game (mix + moment sounds)
 //   node scripts/game.mjs encounter <file.json> <gentle|fair|intense> --enemy <group> --player <group> [--scene id]
 //   node scripts/game.mjs effects [name] [--style neon] [--game file.json]
 //                                                               the visual-effects library (presets, styles, part kinds), or
 //                                                               one preset (or the game's effect) in full, in a style
 //   node scripts/game.mjs vfx-style <file.json> <clean|neon|retro|minimal|fantasy|pixel|none>
 //                                                               the game's effects style: its moments then play the library's effects
-//                                                               puts an audio profile on the game (mix + moment sounds)
+//                                                               (a rule's own vfx on the same object replaces the moment's)
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]

@@ -137,7 +137,10 @@ Every drop is counted in the lab (`vfx.dropped`).
 **The engine's moments under `meta.vfx`.** With a style set, the engine's own moments (hit, damage, destroy/death,
 dash, collect, attack, land, victory) also play the matching preset in that style (with `meta.feedback` the preset's
 own shake/hit-stop/punch/flash are left to the feedback profile, so nothing is doubled). Without `meta.vfx` nothing
-changes (test 49).
+changes (test 49). A rule's own `vfx` on the same object within 0.1 s takes the
+moment's place in either order (the moment's effect is not started, or is let go if it started first), so a game
+that adds its own kill effect does not get two at once; on another object both play (test 52, defect found by the
+independent agent, §10). The lab counts these as `vfx.yielded`.
 
 ## 5. The library
 

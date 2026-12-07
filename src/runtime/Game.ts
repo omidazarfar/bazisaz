@@ -3761,7 +3761,8 @@ export class Game {
 
   /**
    * meta.vfx (D): an engine moment also plays the library effect for it, in the game's style. With a feedback
-   * profile as well, the effect's own shake, hit-stop and punch are left to the profile (never both).
+   * profile as well, the effect's own shake, hit-stop and punch are left to the profile (never both). A rule's own
+   * `vfx` on the same object within 0.1 s replaces it (VfxPlay.moment), so a moment is never shown twice.
    */
   private momentEffect(event: FeedbackEvent, e: Entity, strength: number, style: VfxStyle, color: string | undefined, profiled: boolean): void {
     const name = MOMENT_EFFECTS[event];
@@ -3783,6 +3784,7 @@ export class Game {
       scale: clamp(strength, 0.5, 2),
       owner: this.actingOwner,
       name: `${name} (${event})`,
+      moment: true,
     });
   }
 
