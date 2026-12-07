@@ -1,3 +1,89 @@
+# Report — Milestone 2, "C final resource audit and D readiness" (Claude Code, 2026-12-07)
+
+Engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) (same branch; draft, **not merged**).
+No playtests change: the published A, B, C and C2 builds are untouched. This is a review checkpoint; D, E, F and
+audio A3 have not been started. Detail is in
+[`docs/milestones/onboarding-c-report.md`](docs/milestones/onboarding-c-report.md) **Part IV**. Evidence is in
+`docs/milestones/evidence/c-final-resources/`.
+
+## Kholase baraye owner (Finglish)
+
+- **Soal:** "Vaghti kart-e amoozesh ghaib mishe, hafeze azad mishe ya na?"
+- **Javab:** na kamel. Moshkel az ghabl, az nesakhe-ye C, bud.
+  - Har kart-i ke ghaib mishod, "naghshe-ye keshidan"-esh (GraphicsContext) dar PixiJS mimund. Mesal: ba'd az 1000
+    kart, 5153 naghshe mimund, dar jaye 58 ta.
+  - Ellatesh ye joz'iyat dar PixiJS bud: vaghti mige "bacheha ro ham pak kon" (`{ children: true }`), naghshe-ha ro
+    pak nemikone, magar inke saraahatan begi `context: true`.
+- **Eslah:** ye tabe'e kuchik (`destroyTree`). Hame-ja-ye motor ke chizi pak mishe, hala naghshe-ash ham pak mishe.
+  Texture-haye moshtarak (aks-ha) pak nemishan.
+- **Natije (1000 kart):**
+  - heap 65 MB → 1.8 MB;
+  - 1000 bar avaz kardan-e scene: 178 MB → 2.6 MB;
+  - dar zaman-e vaghei (soak, 150 sanie): peak 12.5 MB → 2.1 MB, va dar idle sabet mimune.
+- **Nokte-ye mohem:** dar bazi-ye vaghei, PixiJS ba'd az ~60 sanie khodesh pak mikard. Pas nasht-e bi-payan nabud,
+  vali ye "anbar-e bozorg" bud ke ba sor'at-e kart-ha bozorg mishod. Agar bazi render nemikard (pause, lab), hichvaght
+  pak nemishod.
+- **Moshkel-e dovvom (faghat dar lab-e agent):** bedun-e render, PixiJS har chizi ke taghir karde ro negah midare.
+  Eslah: lab ba'd az har "advance" do frame render mikone.
+- **4 nokte-ye reviewer:**
+  - 3 ta raftar-e amdi-and va hala test va mostanad daran;
+  - yeki (`play` dar marhale-ye khoondan) bug bud va eslah shod.
+- **Kart ro reuse konim?** Na. Sakhtan-e dobare ~1 ms tool mikeshe, faghat 2 bar baraye har ghadam, va dige chizi
+  negah nemidare. Baraye D: chiz-haye por-tekrar (particle, adad-haye shenavar) bayad pool beshan.
+- **Kar-e shoma:** chizi avaz nashode ke bebinid. Faghat agar mikhaid, PR #7 ro ba'd az bazi kardan-e C2 merge konid
+  (tosie: merge, ba'd az CI-e sabz).
+
+## What changed (for the reviewer)
+
+**Root cause.** In PixiJS 8.23.0, `Graphics.destroy(opts)` destroys its own context only if `opts` is falsy or has
+`context: true`, and `Container.destroy({children:true})` passes the same opts to every child.
+- So owned contexts stayed in `renderer.graphicsContext._managedContexts`, together with their GPU data, batches and
+  GL buffer, until GCSystem unloaded them (60 s unused, checked every 30 s, only in postrender).
+- Retainer path (unminified snapshot): `GCManagedHash.items → GraphicsContext._gpuData → GpuGraphicsContext.geometryData`.
+- The Pixi-only reproduction (`scripts/benchmarks/pixi-repro`) holds 200 of 200 contexts after
+  `destroy({children:true})`, and 0 with `context:true` or with `destroy()`.
+
+**Fix.** `src/runtime/dispose.ts` `destroyTree`, used by:
+- the tutorial overlay and runner;
+- sky and bag;
+- Game entity views, toasts and dialogue;
+- scene teardown and `app.destroy`.
+
+Textures and texture sources are deliberately not destroyed. PixiJS stays at 8.23.0; no dependency was added.
+
+**Lab.** On the manual clock, the `RenderGroup.childrenToUpdate` lists keep every changed and destroyed object until
+two renders have run: one render resets the index, and `clearList` nulls only the tail past it. This is pre-existing
+on every build. `scripts/playtest.mjs` `advance` now ends with two renders. Pinned by a playtest.smoke check:
+396 → 0 destroyed objects queued.
+
+**Evidence** (`docs/milestones/evidence/c-final-resources/`):
+
+| File | What it shows |
+|---|---|
+| `matched-0-1000.json` | 3 builds × 8 cases |
+| `after-fix-0-5000.json` | the fixed build up to 5000 cards |
+| `snapshots-unminified.json` | counts by class and retainer paths |
+| `soak-real-time.json` | 3 builds, 150 s churn and 120 s idle |
+| `soak-long-after-fix.json` | 600 s, 1114 cards: plateau at 2.0–2.7 MB |
+| `norender-one-render.json` | the no-render heap after 0, 1 and 2 renders |
+| `card-cost.json` | the cost of rebuilding the card |
+| `bench-matched-vs-cfinal.json` | the matched bench, 22/22 cards |
+| `lab-queue-*.txt`, `concerns-*.txt` | the checks before and after the fixes |
+
+**Concerns.**
+- (3) `play` is now started at practice (`enter` when not reading, or `acknowledge`). A read-only step with `play`
+  gets a lab note and the quality note `demonstration-not-shown`.
+- (1) The fade, (2) the pause-object rule and (4) tap anywhere are intended. Each is pinned by a test (36, 37, 39)
+  and documented in AGENTS-GAMES ("Edges of 'stands still'").
+- Tests 40 and 41 pin resource release: 80 more cards and 40 scene reloads leave no contexts and no texts.
+
+**Tests and CI.**
+- Local: every suite passes except 4 known local timing flakes (smoke ×2, art, editor), as in III.11.
+- onboarding-reading has 49 checks; playtest has 44.
+- CI: CI_TBD.
+
+---
+
 # Report — Milestone 2, increment C final 2 "Tutorial safety, readability and contextual timing" (Claude Code, 2026-12-06)
 
 Engine PR [omidazarfar/bazisaz#7](https://github.com/omidazarfar/bazisaz/pull/7) (same branch, updated) and a **new**

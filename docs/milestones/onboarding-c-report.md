@@ -1210,4 +1210,40 @@ Before the fix, the new scenarios run on the C2 build: 5 pass, 4 fail (38 ×2, 4
 
 ## IV.10 Tests and CI
 
-TESTS_PLACEHOLDER
+Local run in this container: `npm run build`, then each suite separately with `CHROME_PATH` set.
+
+| Suite(s) | Result | Class |
+|---|---|---|
+| catalogue 35, amounts 10, authoring 20, interaction 7, assets 16, demos 10, audio 63, encounter 50, encounter-lifecycle 36, navigation-unit 32, navigation 40, onboarding-checks 49, sequence 80, onboarding-hardening 48, onboarding-ux 44, **onboarding-reading 49** (40 + 9 new, scenarios 36–41), contact 32, fixtures 24, stress 5, web 12, server 33, mcp 87, learning 43, **playtest 44** (+1 lab queue), cloud-agent | all pass | success |
+| smoke 475/477 ("floating words: they rise", "day and night"); a rerun failed the same two | fail locally | flake (pre-existing): the same checks fail on the C-final build; they pass on CI |
+| art 56/57 ("entrances: a pop waits its delay") | fail locally | flake (pre-existing), as recorded in III.11 |
+| editor 370/371 ("applied particles survive reopening") | fail locally | flake (known local timing), as recorded in III.11 |
+
+The 221 earlier onboarding checks (49 + 80 + 48 + 44) pass with their assertions unchanged.
+
+New regression tests:
+- onboarding-reading scenarios 36–41: on the C2 build before the fix, 4 fail and 5 pass; after the fix, 9 of 9 pass.
+- playtest.smoke lab queue check: 396 destroyed objects still queued before the fix, 0 after.
+
+CI: CI_TBD
+
+## IV.11 Recommendation
+
+**Merge PR #7 once the owner approves.** The memory question that blocked the merge is answered:
+- the cause is known and reproduced without the engine;
+- it is fixed at the point of ownership;
+- the fixed build reaches a plateau in real time;
+- teardown releases what the game used.
+
+The change is small (one helper and ten call sites, a `play` timing fix and one lab line). The remaining human check
+is the owner's play of C2 (QUESTIONS-FOR-OWNER §1), which this audit did not change.
+
+For D, adopt IV.9 as the resource policy. Each effect primitive proves a flat soak (contexts, GL buffers and heap)
+with `c-memory-probe.mjs` before it is rated.
+
+What remains unverified:
+- GPU memory in bytes;
+- any phone or tablet;
+- PixiJS's compaction of emptied slots at 10,000 (not reached in 600 s);
+- the human play of C2.
+
