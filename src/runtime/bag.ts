@@ -1,4 +1,5 @@
 import { Container, FillGradient, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { destroyTree } from './dispose';
 
 /**
  * The player's bag: a row of glassy places with a gold edge, each holding the
@@ -41,7 +42,7 @@ export interface Carried {
  * arrives or is tapped.
  */
 export function drawBag(view: Container, slots: Slot[], things: Carried[], font: string[]): Map<string, Container> {
-  for (const child of view.removeChildren()) child.destroy({ children: true });
+  for (const child of view.removeChildren()) destroyTree(child);
   const icons = new Map<string, Container>();
   const frame = new Graphics();
   view.addChild(frame);

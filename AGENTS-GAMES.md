@@ -441,6 +441,13 @@ player is never punished for taking the time to read an instruction.**
   | Input | taken by the card (held keys stay held, nothing is pressed for the game) | the step's `block` applies |
   | The game's pause button (`tapObject` + `pause`) | works (the card hides while paused) | works |
 
+- **Edges of "stands still"** (C final resource audit; each has a test, scenarios 36–39 of `onboarding-reading.smoke`):
+  a step's demonstration (`play`) needs the world running, so it starts with the **practice** (after Continue), or
+  at once with `"reading": "none"`; a step that is only read with the game still never plays it (quality note
+  `demonstration-not-shown`: give the step something to do, or `"reading": "none"`). A scene fade goes on over a
+  card (the curtain must clear); no lesson starts while the game is leaving a scene. The pause button's rule runs
+  whole, as in play (keep world-changing actions out of it). A tap anywhere after 0.6 s ends the reading but never
+  reaches the world (no tap rule, no tapped object, not the step).
 - **One owner**: the freeze belongs to the lesson (`tutorial:<id>`) and is let go on every way out: Continue, Skip,
   completion, timeout, replay, a scene change or restart, and an error (the lesson then stops; the game is never left
   frozen). Two lessons never freeze together: the next one reads after the first.
@@ -456,7 +463,8 @@ player is never punished for taking the time to read an instruction.**
   for the whole game. A cut-scene that holds the player still (`block: ["move"]`) clears or pauses the hazards first.
 - **Checks and notes**: a wrong `reading`, a hint that pauses and a `condition` on a missing variable are refused.
   Quality notes: `dangerous-practice` (a step that blocks `move` while its `do` brings a chaser), `dangerous-reading`
-  (`reading: "none"` with a chaser coming), `reading-wait-ignored` (a `wait` on a step that is read with Continue).
+  (`reading: "none"` with a chaser coming), `reading-wait-ignored` (a `wait` on a step that is read with Continue),
+  `demonstration-not-shown` (a `play` on a step that is only read with the game still).
 - **Measure it** (`onboarding`): `tutorial.phase` `reading`/`practice`, `reading` (the step's mode), `waitingFor`
   `continue`, `readingFor` (seconds on this card), `continueButton` and `skipButton` (boxes, to tap their middle),
   `buttonsInCard`; `frozen` {`owners` [{`owner`, `reason`, `for`}], `worldClock`: `stopped`} or null; `frozenSeconds`.

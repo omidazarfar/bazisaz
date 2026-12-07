@@ -1,7 +1,8 @@
 // Increment C, final 2 (milestone 2): reading a lesson is safe. While a lesson's card is read the game world stands
 // still (the tutorial's own clock goes on), Continue and Skip sit in the card and answer at once, and a step with
 // something to do starts its practice only after Continue. Scenarios 1–35: reading safety (1–7), interaction (8–13),
-// Skip and lifecycle (14–21), contextual timing (22–25), what the player sees (26–30), compatibility (31–35).
+// Skip and lifecycle (14–21), contextual timing (22–25), what the player sees (26–30), compatibility (31–35); C final
+// resource audit (36–41): fades, the pause rule, demonstrations, tap anywhere, and what cards leave in the renderer.
 // Played in the real player (dist/index.html) on a manual clock.
 //
 //   npm run build && node scripts/onboarding-reading.smoke.mjs      (SOFT=1: report every failure; ONLY=1,8: some)
@@ -487,6 +488,137 @@ try {
     const none = busy([lesson([{ id: 'r', text: 'Read', do: [{ type: 'spawn', prefab: 'd', at: id('hero') }] }], { reading: 'none' })]);
     none.scenes[0].prefabs = [drone('d', 0, 0)];
     check('35: the quality notes say "dangerous practice" (move blocked while a chaser comes) and "dangerous reading" (reading none with a chaser); not for the safe version', notes.includes('dangerous-practice') && !safeNotes.includes('dangerous-practice') && qualityNotes(none).some((n) => n.id === 'dangerous-reading'), { notes, safeNotes });
+  }
+
+  // ── C final resource audit (36–41): the review's four questions, and what a card leaves behind ──
+  if (want(36)) {
+    // A scene change with a fade: no lesson freezes the old scene while it fades out (a lesson waits while the game
+    // is leaving the scene); the next scene's lesson starts while it fades in, and the fade goes on over the card
+    // (the curtain is drawn above the lesson layer: frozen, it would stay dark over the words). Intended.
+    const p = project('R36', { objects: [hero()], rules: [rule('go', { type: 'start' }, [{ type: 'goToScene', scene: 'b' }])], tutorials: [lesson([readStep('The old scene')], { id: 'old' })] }, { meta: { transition: 'fade' } });
+    p.scenes.push({ ...structuredClone(p.scenes[0]), id: 'b', name: 'B', objects: [hero(), drone('drone', 320, 500)], rules: [rule('hurt', { type: 'touch', a: id('hero'), b: tag('drone') }, [set('hits', 1, 'add')])], tutorials: [lesson([readStep('The new scene')], { id: 'fresh' })] });
+    const g = await play(p);
+    const frames = await g.eval(() => {
+      const g = window.__game;
+      const out = [];
+      for (let i = 0; i < 60; i++) { g.stepManualFrame(1 / 60); const o = g.readOnboarding(); out.push({ scene: g.scene.id, owners: (o?.frozen?.owners ?? []).map((x) => x.owner), curtain: +g.curtain.alpha.toFixed(2), time: +g.time.toFixed(3) }); }
+      return out;
+    });
+    await g.run(5);
+    const r = await g.read();
+    const oldFroze = frames.some((f) => f.scene !== 'b' && f.owners.length);
+    const fadedInWhileRead = frames.some((f) => f.scene === 'b' && f.owners.includes('tutorial:fresh') && f.curtain > 0) && frames.at(-1).curtain === 0;
+    check('36: a fade-out never runs under a frozen lesson (the old scene\'s lesson does not start while the game leaves it); the new scene\'s fade-in finishes over its card', !oldFroze && fadedInWhileRead && r.scene === 'b' && T(r)?.id === 'fresh' && T(r)?.phase === 'reading' && v(r, 'hits') === 0, { oldFroze, last: frames.at(-1), firstB: frames.find((f) => f.scene === 'b'), t: T(r)?.id, phase: T(r)?.phase });
+    const tB = frames.filter((f) => f.scene === 'b' && f.owners.length).map((f) => f.time);
+    check('36: … and the new scene\'s world does not move while its card fades in and is read (game time stands still)', tB.length > 1 && tB.every((t) => t === tB[0]) && +r.time.toFixed(3) === tB[0], { tB: [tB[0], tB.at(-1)], now: r.time });
+    await g.close();
+  }
+  if (want(37)) {
+    // The game's pause button while reading: its whole rule runs once, as in play (its menu, its sound — and here a
+    // spawn, to see a side effect), the game pauses, the world stays still; the lesson is still there after. Intended:
+    // the pause button's rule is the author's own way to pause.
+    const p = busy([lesson([readStep()])]);
+    p.scenes[0].objects.push(pauseBtn());
+    p.scenes[0].prefabs = [drone('d', 0, 0)];
+    p.scenes[0].rules.push(rule('pause', { type: 'tapObject', target: id('pause-btn') }, [{ type: 'pause' }, set('pauses', 1, 'add'), { type: 'spawn', prefab: 'd', at: id('hero') }]));
+    const g = await play(p);
+    await g.run(0.6);
+    const a = await g.read();
+    await g.eval(() => { const g = window.__game; const e = g.entities.find((x) => x.def.id === 'pause-btn'); const b = g.screenBoxOf(e); g.tap(b.x + b.width / 2, b.y + b.height / 2); });
+    await g.run(0.5);
+    const b = await g.read();
+    await g.eval(() => { window.__game.paused = false; });
+    await g.run(2);
+    const c = await g.read();
+    check('37: the pause button\'s rule runs once while reading (pauses 1, its spawn too), and the world stays still: the new drone and the old do not move, no damage, the lesson still reads', v(b, 'pauses') === 1 && b.drones === a.drones + 1 && b.paused && c.drones === b.drones && c.ent.drone.y === a.ent.drone.y && c.time === a.time && v(c, 'hits') === 0 && T(c)?.phase === 'reading', { pauses: v(b, 'pauses'), drones: [a.drones, b.drones, c.drones], time: [a.time, c.time], phase: T(c)?.phase });
+    await g.close();
+  }
+  if (want(38)) {
+    // A step's demonstration ("play") needs the world running (review of C final 2: started frozen, it could not move,
+    // and a read step stopped it at Continue before it showed anything). Now: it starts with the practice.
+    const demo = { id: 'demo', steps: [{ wait: 0.5 }, { do: [set('other', 1)] }], ifStopped: [set('seqdone', 9)] };
+    const g = await play(busy([lesson([{ ...zapStep(), play: 'demo' }])], { sequences: [{ id: 'clock', autoStart: true, steps: [{ wait: 2 }, { do: [set('seqdone', 1)] }] }, demo] }));
+    await g.run(3);
+    const a = await g.read();
+    const runningWhileRead = a.onboarding.sequences.some((x) => x.id === 'demo');
+    await pressContinue(g);
+    await g.run(1);
+    const b = await g.read();
+    check('38: an interactive step\'s demonstration does not start frozen while the card is read, and plays in the practice after Continue', !runningWhileRead && v(a, 'other') === 0 && v(b, 'other') === 1 && T(b)?.phase === 'practice', { runningWhileRead, other: [v(a, 'other'), v(b, 'other')], phase: T(b)?.phase });
+    await g.close();
+    const h = await play(busy([lesson([{ ...readStep(), play: 'demo' }, readStep('Two')].map((x, i) => ({ ...x, id: `s${i}` })))], { sequences: [demo] }));
+    await h.run(1);
+    const c = await h.read();
+    await pressContinue(h);
+    await h.run(1);
+    const d = await h.read();
+    const said = (c.onboarding.tutorial?.note ?? '') + JSON.stringify(c.onboarding.tutorialNotes ?? c.onboarding.notes ?? '');
+    check('38: a read-only step read with the game still does not start its demonstration (no start-and-stop, no ifStopped) and the lab says why', !c.onboarding.sequences.some((x) => x.id === 'demo') && v(d, 'other') === 0 && v(d, 'seqdone') === 0 && (await h.eval(() => window.__game.readOnboarding().notes)).some((n) => /demonstration "demo" is not played/.test(n)), { other: v(d, 'other'), seqdone: v(d, 'seqdone'), said });
+    await h.close();
+    engine ??= await loadEngine();
+    const { qualityNotes } = await engine.load('/src/editor/quality.ts');
+    const noted = qualityNotes(busy([lesson([{ ...readStep(), play: 'demo' }])], { sequences: [demo] })).map((n) => n.id);
+    const fine = qualityNotes(busy([lesson([{ ...zapStep(), play: 'demo' }])], { sequences: [demo] })).map((n) => n.id);
+    check('38: the quality notes name it ("demonstration-not-shown"), not for a step with something to do', noted.includes('demonstration-not-shown') && !fine.includes('demonstration-not-shown'), { noted, fine });
+  }
+  if (want(39)) {
+    // Tap anywhere (after 0.6 s) goes on, as designed (11): it is never also a tap in the world — no tap rule, no
+    // tapped-object rule fires, the target is not done; before 0.6 s it does nothing. Documented as a limitation.
+    const p = busy([lesson([readStep(), zapStep()])]);
+    p.scenes[0].rules.push(rule('hit-drone', { type: 'tapObject', target: id('drone') }, [set('other', 1, 'add')]));
+    const g = await play(p);
+    await g.run(0.3);
+    const tapDrone = () => g.eval(() => { const g = window.__game; const e = g.entities.find((x) => x.def.id === 'drone'); const b = g.screenBoxOf(e); g.tap(b.x + b.width / 2, b.y + b.height / 2); });
+    await tapDrone();
+    await g.run(0.1);
+    const a = await g.read();
+    await g.run(0.6);
+    await tapDrone();
+    await g.run(0.1);
+    const b = await g.read();
+    check('39: an early tap (< 0.6 s) does nothing; a later tap in the world ends the reading only — no tap rule, no tapped-object rule, not the step', T(a)?.stepId === 'read' && T(a)?.phase === 'reading' && T(b)?.stepId === 'zap' && v(b, 'taps') === 0 && v(b, 'other') === 0 && v(b, 'zapped') === 0, { a: [T(a)?.stepId, T(a)?.phase], b: [T(b)?.stepId, T(b)?.phase], taps: v(b, 'taps'), other: v(b, 'other') });
+    await g.close();
+  }
+  if (want(40) || want(41)) {
+    // What a card leaves behind in the renderer (C final resource audit): PixiJS 8 kept the drawing data of every
+    // destroyed card's Graphics registered until its own GC (60 s unused, only while rendering). Drawn every frame here.
+    const contexts = () => {
+      const r = window.__game.app.renderer;
+      const items = r.graphicsContext._managedContexts.items;
+      let live = 0;
+      for (const k in items) if (items[k]) live++;
+      const texts = r.renderPipes.text._managedTexts.items;
+      let t = 0;
+      for (const k in texts) if (texts[k]) t++;
+      return { contexts: live, texts: t, built: window.__game.tutorials.stats.overlayBuilt };
+    };
+    const churn = (n) => g.eval(({ n }) => {
+      const g = window.__game;
+      for (let i = 0; i < n; i++) {
+        if (!g.tutorials.active) g.tutorials.command('learn', 'replay'); else g.tap();
+        // A read step goes on with a tap 0.25 s after it shows: 20 frames a round, drawn once.
+        for (let k = 0; k < 20; k++) g.stepManualFrame(1 / 60);
+        g.app.render();
+      }
+    }, { n });
+    var g = await play(busy([lesson([readStep('One'), readStep('Two')].map((x, i) => ({ ...x, id: `s${i}` })), { reading: 'none' })]));
+    await g.run(1);
+    await churn(10);
+    const a = await g.eval(contexts);
+    await churn(100);
+    const b = await g.eval(contexts);
+    if (want(40)) check('40: 60 or more cards built, drawn and destroyed leave no drawing data in the renderer (graphics contexts and texts the same as after the first few)', b.built - a.built >= 60 && b.contexts <= a.contexts + 2 && b.texts <= a.texts + 2, { a, b });
+    await g.close();
+    if (want(41)) {
+      g = await play(busy([lesson([readStep('One')], { reading: 'none' })]));
+      const reload = (n) => g.eval(({ n }) => { const g = window.__game; for (let i = 0; i < n; i++) { g.loadScene(g.scene.id); g.stepManualFrame(1 / 60); g.app.render(); } }, { n });
+      await reload(3);
+      const c = await g.eval(contexts);
+      await reload(40);
+      const d = await g.eval(contexts);
+      check('41: a scene loaded 40 more times (its objects and card made and destroyed, drawn each time) leaves no drawing data behind', d.contexts <= c.contexts + 2 && d.texts <= c.texts + 2, { c, d });
+      await g.close();
+    }
   }
 } finally {
   await browser.close();

@@ -1,0 +1,313 @@
+// C final resource audit: does a tutorial card that is built and destroyed again and again keep memory?
+//
+//   npm run build && node scripts/benchmarks/c-memory-probe.mjs [--build <label>=<dist/index.html>]... [--out <file>]
+//        [--counts 0,100,500,1000,5000] [--cases churn-render,...] [--soak <seconds>] [--idle <seconds>] [--snapshots]
+//
+// Every build gets the SAME work, through what all compared builds have (`tutorials.command`, `tap`, the scene
+// loader, `destroy`): no case looks for a button one build lacks (the C2 bench's Continue/Skip case did, so its
+// two builds did different work — 22 cards against 1). A case counts what was really built (`overlayBuilt`) and
+// stops at the asked number of cards, so "500 cards" means 500 on every build.
+//
+// What it measures, at each checkpoint (garbage collected twice first):
+// - JS heap (V8 used size after a forced collection). This is NOT GPU memory: WebGL buffers and textures live in the
+//   GPU process and are not in this number. For them the renderer's own bookkeeping is counted (how many contexts,
+//   renderables, buffers, textures it still holds), not bytes.
+// - PixiJS 8.23 renderer hashes: live and emptied (null) entries of the graphics-context, graphics, text, GL buffer and
+//   GL texture hashes; the GC's managed list; the text-texture table; the texture pool.
+// - The engine's own ownership: cards built and destroyed, the tutorial layer's children.
+// - Optionally (--snapshots): a heap snapshot at the first and last checkpoint, counted by constructor name, and the
+//   retainer path of one surviving GraphicsContext / Text.
+// Manual cases advance the game with the manual clock (accelerated: no wall-clock time passes for PixiJS's own
+// resource GC, which runs on performance.now(), every 30 s, unloading what was unused for 60 s). The soak case runs
+// the game in real time, rendering every frame, for --soak seconds of churn and --idle seconds without, so that GC
+// does run; it reports frame times from the ticker.
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { launch, openPage, root } from '../lib.mjs';
+import { box, project } from './encounter-fixtures.mjs';
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+const builds = [];
+args.forEach((a, i) => {
+  if (a !== '--build') return;
+  const [label, path] = args[i + 1].includes('=') ? args[i + 1].split('=') : ['build', args[i + 1]];
+  builds.push({ label, url: pathToFileURL(resolve(path)).href });
+});
+if (!builds.length) builds.push({ label: 'current', url: pathToFileURL(resolve(root, 'dist/index.html')).href });
+const counts = opt('--counts', '0,100,500,1000,5000').split(',').map(Number);
+const out = opt('--out', null);
+const soakSeconds = Number(opt('--soak', 0));
+const idleSeconds = Number(opt('--idle', 0));
+const snapshots = args.includes('--snapshots');
+const ALL = ['idle', 'persistent', 'churn-norender', 'churn-render', 'reading-practice', 'skip-replay', 'scene-reload', 'teardown'];
+const wanted = opt('--cases', ALL.join(',')).split(',');
+
+// The game: a hero, 40 moving boxes, a HUD line; one lesson of two read-only steps (the same text every time, so
+// text measurement and text textures are shared, as in a game) shown without stopping the world ("reading": "none"
+// exists in no C-final project; it is the C-final behaviour, so both builds show the same card).
+// A small canvas (360×640): the software GPU of headless Chromium draws it four times faster than 720×1280, and the
+// question here is what is kept, not how fast it draws.
+const movers = Array.from({ length: 40 }, (_, i) => box(`m${i}`, 20 + (i % 10) * 32, 60 + Math.floor(i / 10) * 70, 16, 16, { tags: ['m'], behaviors: [{ type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, atEdge: 'bounce' }] }));
+const hero = box('hero', 160, 500, 40, 40, { tags: ['hero'] });
+const lesson = (extra = {}) => ({ id: 'm', reading: 'none', start: 'always', steps: [
+  { id: 'a', text: 'Collect the sparks to open the door', why: 'The door needs six', target: { by: 'id', id: 'hero' }, gesture: 'tap' },
+  { id: 'b', text: 'Watch out for drones', why: 'They take a life' },
+], ...extra });
+const game = (tutorials) => {
+  const p = project('memory probe', { width: 360, height: 640, objects: [hero, ...movers, { ...box('hud', 24, 24, 0, 0), fixed: true, visual: { kind: 'text', text: 'Sparks 3/6', color: '#ffffff', size: 20, align: 'left', outline: '#000000' } }], rules: [], tutorials }, []);
+  Object.assign(p.meta, { width: 360, height: 640 });
+  p.app.appId = 'com.example.cmemory';
+  return p;
+};
+// C2 only (the reading phase does not exist before it): a lesson read with the world stopped, then practised.
+const readingLesson = { id: 'm', start: 'always', steps: [{ id: 'a', text: 'Collect the sparks to open the door', why: 'The door needs six', target: { by: 'id', id: 'hero' }, gesture: 'tap', when: { type: 'message', name: 'never' } }] };
+
+// One "round" per case, run in the page; each returns after at least one new card was built (or one frame for the
+// cases without cards). `render` draws the frame (WebGL) after the step.
+const ROUND = {
+  idle: 'step(); return 1;',
+  persistent: 'step(); return 1;',
+  // Ends the lesson by playing it (tap = next read step), then replays it: 2 cards per play.
+  churn: "const t = g.tutorials; if (!t.active) { t.command('m', 'replay'); step(); step(); } else { g.tap(); step(); step(); } return 0;",
+  'reading-practice': "const o = g.readOnboarding(); const tu = o?.tutorial; if (tu?.continueButton) { const b = tu.continueButton; g.tap(b.x + b.width / 2, b.y + b.height / 2); step(); step(); } else if (tu) { g.tutorials.command('m', 'skip'); step(); g.tutorials.command('m', 'replay'); step(); step(); } else { g.tutorials.command('m', 'replay'); step(); step(); } return 0;",
+  'skip-replay': "const t = g.tutorials; if (t.active) { t.command('m', 'skip'); step(); } t.command('m', 'replay'); step(); step(); return 0;",
+  // A scene loaded again (a restart, a level change): its lesson ("start": "always") shows again.
+  'scene-reload': "g.loadScene(g.scene.id); step(); step(); return 0;",
+};
+const CASES = {
+  idle: { project: game([]), round: 'idle', unit: 'frames' },
+  persistent: { project: game([lesson({ steps: [{ id: 'a', text: 'Collect the sparks to open the door', why: 'The door needs six', target: { by: 'id', id: 'hero' }, gesture: 'tap', when: { type: 'message', name: 'never' } }] })]), round: 'persistent', unit: 'frames' },
+  'churn-norender': { project: game([lesson()]), round: 'churn', render: false },
+  'churn-render': { project: game([lesson()]), round: 'churn', render: true },
+  'reading-practice': { project: game([readingLesson]), round: 'reading-practice', render: true, needs: 'continueButton' },
+  'skip-replay': { project: game([lesson()]), round: 'skip-replay', render: true },
+  'scene-reload': { project: game([lesson()]), round: 'scene-reload', render: true },
+  teardown: { project: game([lesson()]), round: 'churn', render: true, teardown: true },
+};
+
+// In the page: what the renderer and the engine hold now.
+const census = () => {
+  const g = window.__game;
+  const r = g?.app?.renderer;
+  const hash = (h) => { if (!h) return null; let live = 0, emptied = 0; for (const k in h) (h[k] ? live++ : emptied++); return { live, emptied }; };
+  const pool = (() => { try { const p = r && Object.values(r).find((v) => v?._texturePool); const tp = p?._texturePool; return tp ? Object.values(tp).reduce((s, a) => s + a.length, 0) : null; } catch { return null; } })();
+  const st = g?.tutorials?.stats ?? {};
+  return {
+    renderer: r ? r.name ?? r.type : null,
+    contexts: hash(r?.graphicsContext?._managedContexts?.items),
+    graphics: hash(r?.renderPipes?.graphics?._managedGraphics?.items),
+    texts: hash(r?.renderPipes?.text?._managedTexts?.items),
+    glBuffers: hash(r?.buffer?._managedBuffers?.items),
+    glTextures: hash(r?.texture?._managedTextures?.items),
+    gcManaged: r?.gc?._managedResources?.length ?? null,
+    textTextures: hash(r?.canvasText?._activeTextures),
+    texturePool: pool,
+    overlayBuilt: st.overlayBuilt ?? null,
+    overlayDestroyed: st.overlayDestroyed ?? null,
+    layerChildren: g?.tutorials?.view?.children?.length ?? null,
+  };
+};
+
+async function heapAfterGc(cdp) {
+  await cdp.send('HeapProfiler.collectGarbage');
+  await cdp.send('HeapProfiler.collectGarbage');
+  return (await cdp.send('Runtime.getHeapUsage')).usedSize;
+}
+
+// A heap snapshot, counted by constructor name; with the retainer path of the first object of each `trace` name.
+const NAMES = ['Graphics', 'GraphicsContext', 'Text', 'TextStyle', 'Texture', 'TextureSource', 'CanvasSource', 'Container', 'BatchableGraphics', 'BatchableText', 'GraphicsGpuData', 'GpuGraphicsContext', 'GraphicsContextRenderData', 'InstructionSet', 'Batch', 'Buffer', 'Geometry', 'Batcher', 'DefaultBatcher', 'BindGroup', 'Bounds', 'EventEmitter', 'Events'];
+async function snapshot(cdp, trace = ['GraphicsContext', 'Text']) {
+  const chunks = [];
+  const onChunk = (e) => chunks.push(e.chunk);
+  cdp.on('HeapProfiler.addHeapSnapshotChunk', onChunk);
+  await cdp.send('HeapProfiler.collectGarbage');
+  await cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false });
+  cdp.off('HeapProfiler.addHeapSnapshotChunk', onChunk);
+  const snap = JSON.parse(chunks.join(''));
+  const { node_fields: nf, edge_fields: ef, node_types: nt, edge_types: et } = snap.snapshot.meta;
+  const N = nf.length, E = ef.length;
+  const nodes = snap.nodes, edges = snap.edges, strings = snap.strings;
+  const iType = nf.indexOf('type'), iName = nf.indexOf('name'), iSelf = nf.indexOf('self_size'), iEdges = nf.indexOf('edge_count');
+  const eType = ef.indexOf('type'), eName = ef.indexOf('name_or_index'), eTo = ef.indexOf('to_node');
+  const types = nt[0], etypes = et[0];
+  const count = Object.fromEntries(NAMES.map((n) => [n, 0]));
+  const all = new Map();
+  const firstOf = {};
+  let total = 0;
+  const n = nodes.length / N;
+  // Reverse edges, for retainer paths.
+  const parent = new Int32Array(n).fill(-1), parentEdge = new Int32Array(n).fill(-1);
+  let e = 0;
+  for (let i = 0; i < n; i++) {
+    const base = i * N;
+    total += nodes[base + iSelf];
+    const t = types[nodes[base + iType]];
+    const name = strings[nodes[base + iName]];
+    if (t === 'object' && name in count) count[name]++;
+    if (t === 'object' || t === 'array' || t === 'closure' || t === 'string') {
+      const key = `${t}:${t === 'string' ? '(string)' : name}`;
+      const v = all.get(key) ?? { n: 0, kb: 0 };
+      v.n++; v.kb += nodes[base + iSelf] / 1024;
+      all.set(key, v);
+      if (firstOf[name] === undefined && t === 'object') firstOf[name] = i;
+      if (firstOf[key] === undefined) firstOf[key] = i;
+    }
+    const ec = nodes[base + iEdges];
+    for (let k = 0; k < ec; k++, e += E) {
+      const et2 = etypes[edges[e + eType]];
+      if (et2 === 'weak' || et2 === 'shortcut') continue;
+      const to = edges[e + eTo] / N;
+      if (parent[to] === -1 && to !== 0) { parent[to] = i; parentEdge[to] = e; }
+    }
+  }
+  // The first-found parent is a breadth-ordered approximation: good enough to name who holds an object.
+  const pathOf = (i) => {
+    const path = [];
+    for (let guard = 0; i > 0 && guard < 14; guard++) {
+      const p = parent[i];
+      if (p < 0) break;
+      const ed = parentEdge[i];
+      const edgeName = etypes[edges[ed + eType]] === 'element' || etypes[edges[ed + eType]] === 'hidden' ? `[${edges[ed + eName]}]` : strings[edges[ed + eName]];
+      path.push(`${strings[nodes[p * N + iName]]}.${edgeName}`);
+      i = p;
+    }
+    return path;
+  };
+  const retainers = Object.fromEntries(trace.filter((t) => firstOf[t] !== undefined).map((t) => [t, pathOf(firstOf[t])]));
+  const byName = Object.fromEntries([...all].filter(([, v]) => v.n >= 20).map(([k, v]) => [k, { n: v.n, kb: Math.round(v.kb) }]));
+  // The last-made object of a kind is a better sample of what accumulates than the first: kept for growers.
+  const lastOf = {};
+  for (let i = 0; i < n; i++) { const t = types[nodes[i * N + iType]]; const k = `${t}:${t === 'string' ? '(string)' : strings[nodes[i * N + iName]]}`; if (all.has(k)) lastOf[k] = i; }
+  return { selfSizeTotalKB: Math.round(total / 1024), count, retainers, byName, pathOfLast: (k) => (lastOf[k] !== undefined ? pathOf(lastOf[k]) : null) };
+}
+
+async function runCase(browser, build, name, c) {
+  const ctx = await browser.createBrowserContext();
+  const { page, errors } = await openPage(ctx, build.url, { project: c.project, manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
+  await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 120000 });
+  const loadError = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
+  if (loadError) throw new Error(`${build.label} ${name}: ${loadError}`);
+  const cdp = await page.createCDPSession();
+  const has = await page.evaluate((needs) => {
+    const g = window.__game;
+    if (!needs) return true;
+    for (let i = 0; i < 30; i++) g.stepManualFrame(1 / 60);
+    return Boolean(g.readOnboarding?.()?.tutorial?.[needs]);
+  }, c.needs ?? null);
+  if (!has) { await ctx.close(); return { case: name, build: build.label, skipped: `this build has no ${c.needs}` }; }
+  // Warm-up: the first cards build caches (fonts, text measurement, shaders, pools); measured from after it.
+  const drive = async (target) => page.evaluate(({ round, render, target, unit }) => {
+    const g = window.__game;
+    const step = () => { g.stepManualFrame(1 / 60); if (render) g.app.render(); };
+    const fn = new Function('g', 'step', round);
+    const times = [];
+    const st = () => (unit === 'frames' ? g.manualSeconds * 60 : g.tutorials.stats.overlayBuilt);
+    let guard = 0;
+    while (st() < target && guard++ < 200000) {
+      const t0 = performance.now();
+      fn(g, step);
+      times.push(performance.now() - t0);
+    }
+    times.sort((a, b) => a - b);
+    const q = (p) => (times.length ? +times[Math.min(times.length - 1, Math.floor(times.length * p))].toFixed(3) : null);
+    return { rounds: times.length, roundMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) } };
+  }, { round: ROUND[c.round], render: c.render, target, unit: c.unit ?? 'cards' });
+  const warm = c.unit === 'frames' ? 120 : 20;
+  await drive(warm);
+  const startAt = await page.evaluate((u) => (u === 'frames' ? window.__game.manualSeconds * 60 : window.__game.tutorials.stats.overlayBuilt), c.unit ?? 'cards');
+  const heap0 = await heapAfterGc(cdp);
+  const points = [];
+  let snapFirst = null, snapLast = null;
+  for (const k of counts) {
+    const run = k > 0 ? await drive(startAt + k) : null;
+    const heap = await heapAfterGc(cdp);
+    points.push({ n: k, heapKB: +((heap - heap0) / 1024).toFixed(1), heapTotalMB: +(heap / 1048576).toFixed(2), census: await page.evaluate(census), run });
+    if (snapshots && k === counts[0]) snapFirst = await snapshot(cdp);
+  }
+  if (snapshots) {
+    snapLast = await snapshot(cdp);
+    // What grew between the first and last checkpoint, biggest first, with who holds the newest one.
+    const growers = Object.entries(snapLast.byName).map(([k, v]) => ({ kind: k, n: v.n - (snapFirst.byName[k]?.n ?? 0), kb: v.kb - (snapFirst.byName[k]?.kb ?? 0) })).filter((x) => x.n > 0).sort((a, b) => b.kb - a.kb).slice(0, 15);
+    snapLast.growers = growers.map((g) => ({ ...g, heldBy: snapLast.pathOfLast(g.kind) }));
+  }
+  if (snapFirst) delete snapFirst.pathOfLast;
+  if (snapLast) delete snapLast.pathOfLast;
+  // Without drawing (the lab's manual clock), PixiJS keeps changed objects queued (RenderGroup.childrenToUpdate,
+  // childrenRenderablesToUpdate) until the next render; one frame drawn empties the queues.
+  let afterOneRender = null;
+  if (c.render === false) {
+    await page.evaluate(() => window.__game.app.render());
+    afterOneRender = { heapKB: +(((await heapAfterGc(cdp)) - heap0) / 1024).toFixed(1) };
+  }
+  let teardown = null;
+  if (c.teardown) {
+    // The whole game destroyed (as the editor and the player page do): what is left of it.
+    await page.evaluate(() => { window.__game.destroy(); window.__keptGame = window.__game; delete window.__game; });
+    const heap = await heapAfterGc(cdp);
+    teardown = { heapKB: +((heap - heap0) / 1024).toFixed(1), snapshot: await snapshot(cdp) };
+  }
+  await ctx.close();
+  if (errors.length) throw new Error(`${build.label} ${name}: ${errors.join('\n')}`);
+  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, snapFirst, snapLast, teardown };
+}
+
+// Real time: the game's own ticker, a new card every 250 ms of wall clock for `soak` s, then `idle` s with no card.
+async function soak(browser, build) {
+  const ctx = await browser.createBrowserContext();
+  const { page, errors } = await openPage(ctx, build.url, { project: CASES['churn-render'].project, freshStorage: true, viewport: { width: 360, height: 640 } });
+  await page.waitForFunction(() => window.__game);
+  const cdp = await page.createCDPSession();
+  await page.evaluate(() => {
+    const g = window.__game;
+    window.__frames = [];
+    g.app.ticker.add((t) => window.__frames.push(t.deltaMS));
+    window.__churn = setInterval(() => {
+      const t = g.tutorials;
+      if (!t.active) t.command('m', 'replay'); else g.tap();
+    }, 250);
+  });
+  const heap0 = await heapAfterGc(cdp);
+  const samples = [];
+  const t0 = Date.now();
+  const sample = async (phase) => {
+    const frames = await page.evaluate(() => { const f = window.__frames; window.__frames = []; return f; });
+    frames.sort((a, b) => a - b);
+    const q = (p) => (frames.length ? +frames[Math.min(frames.length - 1, Math.floor(frames.length * p))].toFixed(2) : null);
+    const heap = await heapAfterGc(cdp);
+    samples.push({ phase, seconds: Math.round((Date.now() - t0) / 1000), heapKB: +((heap - heap0) / 1024).toFixed(1), frames: frames.length, frameMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) }, census: await page.evaluate(census) });
+  };
+  const every = 10;
+  while (Date.now() - t0 < soakSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('churn'); }
+  await page.evaluate(() => { clearInterval(window.__churn); window.__game.tutorials.command('m', 'skip'); });
+  const t1 = Date.now();
+  while (Date.now() - t1 < idleSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('idle'); }
+  const last = snapshots ? await snapshot(cdp) : null;
+  await page.evaluate(() => { window.__game.destroy(); delete window.__game; });
+  const heap = await heapAfterGc(cdp);
+  await ctx.close();
+  if (errors.length) throw new Error(`${build.label} soak: ${errors.join('\n')}`);
+  return { case: 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, cardEveryMs: 250, samples, snapshotAtEnd: last, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
+}
+
+const browser = await launch();
+const results = [];
+try {
+  for (const name of wanted.filter((w) => CASES[w])) {
+    for (const build of builds) {
+      const r = await runCase(browser, build, name, CASES[name]);
+      results.push(r);
+      const last = r.points?.at(-1);
+      console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, afterOneRenderKB: r.afterOneRender?.heapKB, teardownKB: r.teardown?.heapKB }));
+    }
+  }
+  if (soakSeconds) for (const build of builds) {
+    const r = await soak(browser, build);
+    results.push(r);
+    console.log(JSON.stringify({ case: r.case, build: build.label, heapKB: r.samples.map((s) => s.heapKB), contexts: r.samples.map((s) => s.census.contexts?.live), afterTeardownKB: r.afterTeardownKB }));
+  }
+} finally {
+  await browser.close();
+}
+if (out) writeFileSync(out, JSON.stringify({ machine: 'headless Chromium, this container (not a phone; JS heap only, not GPU memory)', pixi: '8.23.0', counts, builds, results }, null, 2) + '\n');

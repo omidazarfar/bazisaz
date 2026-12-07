@@ -56,7 +56,10 @@ const cases = [
   // and a player going through cards with Continue and Skip again and again (owners, overlays and timers must not grow).
   ['C2: a lesson being read (world frozen, card animating)', base({ tutorials: [{ id: 'read', steps: [{ id: 'r', text: 'Drones chase you: keep moving', why: 'They are slow', target: { by: 'id', id: 'hero' } }] }] }), current],
   ['C2: a lesson in practice after Continue', base({ tutorials: [{ id: 'prac', steps: [{ id: 'p', text: 'Reach the top of the screen', target: { by: 'id', id: 'hero' }, gesture: 'arrow', when: { type: 'message', name: 'never' } }] }] }), current, `if (i === 40) { const b = g.readOnboarding()?.tutorial?.continueButton; if (b) g.tap(b.x + b.width / 2, b.y + b.height / 2); }`],
-  ['C2: Continue and Skip again and again (4 cards, replayed)', base({ tutorials: [{ id: 'cyc', start: 'always', steps: [0, 1, 2, 3].map((k) => ({ id: `c${k}`, text: `Card ${k + 1}: read me` })) }] }), current, `if (i % 45 === 44) { const t = g.readOnboarding()?.tutorial; const b = t ? ((i / 45) % 7 === 6 ? t.skipButton : t.continueButton) : null; if (b) g.tap(b.x + b.width / 2, b.y + b.height / 2); else if (!t) g.tutorials.command('cyc', 'replay'); }`],
+  // Matched on every build (C final resource audit): only what both builds have — a tap in the middle (it goes on in
+  // both: "Tap to continue" before C final 2, a tap after 0.6 s since), the skip and replay commands. The first version
+  // of this case looked for `continueButton`, which the C-final build has not: there it built 1 card, here 22.
+  ['C2: cards gone through again and again (4 cards, tapped on, skipped, replayed)', base({ tutorials: [{ id: 'cyc', start: 'always', steps: [0, 1, 2, 3].map((k) => ({ id: `c${k}`, text: `Card ${k + 1}: read me` })) }] }), current, `if (i % 45 === 44) { const t = g.tutorials.active; if (!t) g.tutorials.command('cyc', 'replay'); else if ((i / 45) % 7 === 6) g.tutorials.command('cyc', 'skip'); else g.tap(); }`],
 ];
 // With --compare, each case also runs on the other build (the previous C build), alternating builds run by run.
 const plan = compare ? cases.filter(([, , url]) => url === current).flatMap(([name, p, , drive]) => [[name, p, current, 'current', drive], [name, p, compare, 'previous C', drive]]) : cases.map(([name, p, url, drive]) => [name, p, url, 'current', drive]);
@@ -108,7 +111,17 @@ try {
       await ctx.close();
     }
     const mean = (k) => runs.reduce((s, x) => s + x[k], 0) / runs.length;
-    const row = { case: name, build, meanFrameMs: +mean('meanFrameMs').toFixed(3), p95FrameMs: +mean('p95FrameMs').toFixed(3), worstFrameMs: +Math.max(...runs.map((x) => x.worstFrameMs)).toFixed(2), runs: runs.map((x) => +x.meanFrameMs.toFixed(3)), heapGrewKB: +mean('heapGrewKB').toFixed(1), heapRetainedKB: +mean('heapRetainedKB').toFixed(1), owned: own };
+    // The same work on both builds? (cards built in each run; a comparison of builds that did not build the same
+    // number of cards is not a like-for-like one.)
+    const built = runs.map((x) => x.own?.overlayBuilt ?? null);
+    const row = { case: name, build, cardsBuilt: built, meanFrameMs: +mean('meanFrameMs').toFixed(3), p95FrameMs: +mean('p95FrameMs').toFixed(3), worstFrameMs: +Math.max(...runs.map((x) => x.worstFrameMs)).toFixed(2), runs: runs.map((x) => +x.meanFrameMs.toFixed(3)), heapGrewKB: +mean('heapGrewKB').toFixed(1), heapRetainedKB: +mean('heapRetainedKB').toFixed(1), owned: own };
+    const twin = compare ? results.find((r) => r.case === name && r.build !== build) : null;
+    if (twin) {
+      row.matchedWith = twin.build;
+      row.matched = JSON.stringify(twin.cardsBuilt) === JSON.stringify(row.cardsBuilt);
+      twin.matched = row.matched;
+      if (!row.matched) console.log(`NOT MATCHED: "${name}" built ${JSON.stringify(twin.cardsBuilt)} cards on ${twin.build} and ${JSON.stringify(row.cardsBuilt)} on ${build}; do not compare its numbers`);
+    }
     results.push(row);
     console.log(JSON.stringify(row));
   }

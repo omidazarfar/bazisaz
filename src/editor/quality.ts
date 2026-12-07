@@ -102,6 +102,9 @@ export function qualityNotes(project: GameProject): QualityNote[] {
         if ((st.reading ?? t.reading) === 'none' && chasers.length && st.when === undefined && st.condition === undefined) {
           notes.push({ id: 'dangerous-reading', sceneId: scene.id, confidence: 'medium', en: `Tutorial "${t.id}", step "${st.id}" keeps the game running ("reading": "none") while a chaser is on its way: a slow reader can be hurt before reading the words.`, fix: 'Remove "reading": "none" so the game waits while the player reads.' });
         }
+        if ((st.reading ?? t.reading ?? 'pause') === 'pause' && st.play && st.when === undefined && st.condition === undefined) {
+          notes.push({ id: 'demonstration-not-shown', sceneId: scene.id, confidence: 'medium', en: `Tutorial "${t.id}", step "${st.id}" plays "${st.play}" but is only read: the game stands still while it is read and the step ends at Continue, so the demonstration never runs.`, fix: 'Give the step something to do ("when": it plays during the practice after Continue), or set "reading": "none" on the step so it plays while the words show.' });
+        }
         if ((st.reading ?? t.reading ?? 'pause') === 'pause' && st.wait !== undefined && st.when === undefined && st.condition === undefined) {
           notes.push({ id: 'reading-wait-ignored', sceneId: scene.id, confidence: 'low', en: `Tutorial "${t.id}", step "${st.id}" has "wait" but the game stands still while it is read: the player goes on with Continue, the wait does not count.`, fix: 'Remove "wait", or set "reading": "none" on the step if it should go on by itself.' });
         }

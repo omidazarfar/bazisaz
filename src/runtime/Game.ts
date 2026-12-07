@@ -58,6 +58,7 @@ import { contains, cornersOf, terrainTop, test } from './geometry';
 import { Contacts } from './contacts';
 import { stepTweens, type PropTween } from './tweens';
 import { evaluate, resolveName } from './formula';
+import { destroyTree } from './dispose';
 import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackProfile } from './feedback';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
@@ -1344,7 +1345,7 @@ export class Game {
     for (const field of this.inputs.values()) field.remove();
     this.inputs.clear();
     this.cleanup.forEach((fn) => fn());
-    this.app.destroy({ removeView: true }, { children: true });
+    this.app.destroy({ removeView: true }, { children: true, context: true });
   }
 
   /**
@@ -1625,7 +1626,7 @@ export class Game {
     // On a phone taller or wider than the game, the strips beside it take the scene's colour instead of standing out.
     this.mount.style.background = backdrop;
     for (const layer of [this.world, this.hud]) {
-      layer.removeChildren().forEach((child) => child.destroy({ children: true }));
+      layer.removeChildren().forEach((child) => destroyTree(child));
     }
     // While playing, a painted tile map turns into the blocks it is made of; while editing it stays one object.
     const play = this.mode.kind === 'play';
@@ -1713,7 +1714,7 @@ export class Game {
     this.shakeLeft = 0;
     this.slowLeft = 0;
     for (const w of this.waves.splice(0)) w.filter.destroy();
-    this.dialogue?.view.destroy({ children: true });
+    if (this.dialogue) destroyTree(this.dialogue.view);
     this.dialogue = null;
     this.showTop(this.topScores());
     this.punch = null;
@@ -2201,7 +2202,7 @@ export class Game {
     }
     if (this.mode.kind === 'play' && !e.def.fixed) e.view.cullable = true;
     if (layer) layer.addChildAt(e.view, layer.getChildIndex(old));
-    old.destroy({ children: true });
+    destroyTree(old);
     this.applyFilters(e);
     this.syncView(e);
     this.refreshTexts(true);
@@ -2997,7 +2998,7 @@ export class Game {
         this.syncView(e);
       } else {
         e.fading?.sprite.destroy();
-        e.view.destroy({ children: true });
+        destroyTree(e.view);
       }
     }
     this.entities = this.entities.filter((e) => e.alive);
@@ -4178,7 +4179,7 @@ export class Game {
   /** Moves a camera zoom along, easing in and out, and keeps the followed object in the middle as it goes. */
   /** A character starts to speak: the game waits, the box shows, and the words appear letter by letter. */
   speak(action: Extract<Action, { type: 'say' }>, rest: Action[], context: Context): void {
-    this.dialogue?.view.destroy({ children: true });
+    if (this.dialogue) destroyTree(this.dialogue.view);
     const { width: W, height: H } = this.view;
     const font = [this.project.meta.fontFamily, FALLBACK_FONT, 'sans-serif'];
     const view = new Container();
@@ -4219,7 +4220,7 @@ export class Game {
     if (tapped && this.inputNow() - d.since > 150) {
       if (this.dialogueShown() < d.text.length) d.since = -1e9;
       else {
-        d.view.destroy({ children: true });
+        destroyTree(d.view);
         this.dialogue = null;
         this.paused = false;
         this.runActions(d.rest, d.context);
@@ -4276,7 +4277,7 @@ export class Game {
     const y = shown < 0.3 ? -110 + (shown / 0.3) * 122 : this.toast.left < 0.3 ? 12 - ((0.3 - this.toast.left) / 0.3) * 122 : 12;
     this.toast.view.y = y;
     if (this.toast.left <= 0) {
-      this.toast.view.destroy({ children: true });
+      destroyTree(this.toast.view);
       this.toast = null;
     }
   }
@@ -5712,7 +5713,7 @@ export class Game {
     const old = e.view;
     e.view = centred(this.drawTiles({ ...v, rows: d.rows }), e.def);
     old.parent?.addChildAt(e.view, old.parent.getChildIndex(old));
-    old.destroy({ children: true });
+    destroyTree(old);
     this.syncView(e);
   }
 

@@ -20,6 +20,7 @@ import { Waiter, type SequenceHost } from './sequence';
 import { placeCallout, type Obstacle, type Side } from './callout';
 
 import { TUTORIAL_LIMITS } from '../format/limits';
+import { destroyTree } from './dispose';
 export { TUTORIAL_LIMITS };
 
 type Box = { x: number; y: number; width: number; height: number };
@@ -366,6 +367,8 @@ export class TutorialRunner {
     this.build(a, step);
     this.cardAt = at;
     this.enterAge = 1;
+    // Its demonstration plays now that the world runs (frozen, it could not move; review of C final 2).
+    this.play(a, step);
   }
 
   /** Called each moment the world stands still (Game.updateFrozen): a reading lesson's freeze is kept only while it reads. */
@@ -445,11 +448,17 @@ export class TutorialRunner {
     }
     this.build(a, step);
     if (step.do?.length) this.host.doActions(step.do, a.context);
-    if (step.play && this.active === a) {
-      const uid = this.host.playSequence(step.play, a.context, `tutorial:${a.tutorial.id}`);
-      a.playing = uid === null ? null : { id: step.play, uid };
-      if (uid === null) this.note(`step "${step.id}" did not play "${step.play}": it already runs, and the step does not own it`);
-    }
+    // A demonstration needs the world running: it plays now, or (read with the world still) from the practice on.
+    if (a.phase !== 'reading') this.play(a, step);
+    else if (step.play && !step.when && !step.condition) this.note(`step "${step.id}" is read with the game standing still and ends at Continue: its demonstration "${step.play}" is not played (give the step something to do, or "reading": "none")`);
+  }
+
+  /** Starts the step's demonstration (`play`), owned by the step. */
+  private play(a: Active, step: TutorialStep): void {
+    if (!step.play || this.active !== a) return;
+    const uid = this.host.playSequence(step.play, a.context, `tutorial:${a.tutorial.id}`);
+    a.playing = uid === null ? null : { id: step.play, uid };
+    if (uid === null) this.note(`step "${step.id}" did not play "${step.play}": it already runs, and the step does not own it`);
   }
 
   /** Stops what the step owns (its demonstration), by run: a run started again by someone else is left alone. */
@@ -507,7 +516,7 @@ export class TutorialRunner {
   private clearOverlay(): void {
     if (this.panel) this.stats.overlayDestroyed++;
     for (const child of this.view.removeChildren()) {
-      if (child !== this.tick) child.destroy({ children: true });
+      if (child !== this.tick) destroyTree(child);
     }
     if (this.tick) this.view.addChild(this.tick);
     this.card = this.panel = this.words = this.why = this.hint = this.skipText = this.skipBg = this.ring = this.hand = this.leader = null;
@@ -853,7 +862,7 @@ export class TutorialRunner {
     this.clearOverlay();
     this.tick?.destroy();
     this.tick = null;
-    this.view.destroy({ children: true });
+    destroyTree(this.view);
   }
 
   // ── The lab (C6) ──
