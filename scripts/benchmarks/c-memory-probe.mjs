@@ -2,6 +2,12 @@
 //
 //   npm run build && node scripts/benchmarks/c-memory-probe.mjs [--build <label>=<dist/index.html>]... [--out <file>]
 //        [--counts 0,100,500,1000,5000] [--cases churn-render,...] [--soak <seconds>] [--idle <seconds>] [--snapshots]
+//        [--soak-case cards|vfx]
+//
+// D (visual effects): the cases vfx-churn, vfx-scene-reload and vfx-teardown count EFFECTS started (`vfx.started`)
+// instead of cards: the 20 library presets in turn, on the moving boxes, aimed at a hero that wears a ribbon
+// (`streak`) and afterimages; `--soak-case vfx` soaks the same in real time (an effect every 100 ms). Builds without
+// the effects system skip them.
 //
 // Every build gets the SAME work, through what all compared builds have (`tutorials.command`, `tap`, the scene
 // loader, `destroy`): no case looks for a button one build lacks (the C2 bench's Continue/Skip case did, so its
@@ -41,7 +47,8 @@ const out = opt('--out', null);
 const soakSeconds = Number(opt('--soak', 0));
 const idleSeconds = Number(opt('--idle', 0));
 const snapshots = args.includes('--snapshots');
-const ALL = ['idle', 'persistent', 'churn-norender', 'churn-render', 'reading-practice', 'skip-replay', 'scene-reload', 'teardown'];
+const ALL = ['idle', 'persistent', 'churn-norender', 'churn-render', 'reading-practice', 'skip-replay', 'scene-reload', 'teardown', 'vfx-churn', 'vfx-scene-reload', 'vfx-teardown'];
+const soakCase = opt('--soak-case', 'cards');
 const wanted = opt('--cases', ALL.join(',')).split(',');
 
 // The game: a hero, 40 moving boxes, a HUD line; one lesson of two read-only steps (the same text every time, so
@@ -61,6 +68,22 @@ const game = (tutorials) => {
   p.app.appId = 'com.example.cmemory';
   return p;
 };
+// D: the hero moves (so its ribbon and afterimages are drawn) and the effects are the library presets in turn.
+const PRESETS = ['hit', 'hitHeavy', 'hitCritical', 'defeat', 'damage', 'block', 'dash', 'blink', 'impact', 'ability', 'powerUp', 'reward', 'combo', 'warning', 'bigImpact', 'dust', 'slash', 'slashHeavy', 'shockwave', 'spark'];
+const vfxGame = () => {
+  const p = game([]);
+  const h = p.scenes[0].objects.find((o) => o.id === 'hero');
+  h.behaviors = [
+    { type: 'mover', vx: 180, vy: 120, atEdge: 'bounce' },
+    { type: 'streak', color: '#7fe7ff', endColor: '#2a6cff', width: 16, seconds: 0.25, when: 'moving' },
+    { type: 'afterimage', every: 0.05, fade: 0.25, count: 5, color: '#7fe7ff', alpha: 0.4, when: 'moving' },
+  ];
+  return p;
+};
+// One effect from the library, on a box chosen in turn, aimed at the hero (in the page: window.__vfxN counts).
+const PLAY_ONE = `const n = (window.__vfxN = (window.__vfxN ?? 0) + 1); const names = ${JSON.stringify(PRESETS)};
+  g.doActions([{ type: 'vfx', effect: names[n % names.length], at: { by: 'id', id: 'm' + (n % 40) }, toward: { by: 'id', id: 'hero' } }], {});`;
+
 // C2 only (the reading phase does not exist before it): a lesson read with the world stopped, then practised.
 const readingLesson = { id: 'm', start: 'always', steps: [{ id: 'a', text: 'Collect the sparks to open the door', why: 'The door needs six', target: { by: 'id', id: 'hero' }, gesture: 'tap', when: { type: 'message', name: 'never' } }] };
 
@@ -75,6 +98,10 @@ const ROUND = {
   'skip-replay': "const t = g.tutorials; if (t.active) { t.command('m', 'skip'); step(); } t.command('m', 'replay'); step(); step(); return 0;",
   // A scene loaded again (a restart, a level change): its lesson ("start": "always") shows again.
   'scene-reload': "g.loadScene(g.scene.id); step(); step(); return 0;",
+  // D: an effect, then two frames (effects overlap: a heavy one lives up to a second).
+  'vfx-churn': `${PLAY_ONE} step(); step(); return 0;`,
+  // D: three effects, then the scene loaded again while they play (everything must go with the scene).
+  'vfx-scene-reload': `${PLAY_ONE} ${PLAY_ONE} ${PLAY_ONE} step(); g.loadScene(g.scene.id); step(); return 0;`,
 };
 const CASES = {
   idle: { project: game([]), round: 'idle', unit: 'frames' },
@@ -85,6 +112,9 @@ const CASES = {
   'skip-replay': { project: game([lesson()]), round: 'skip-replay', render: true },
   'scene-reload': { project: game([lesson()]), round: 'scene-reload', render: true },
   teardown: { project: game([lesson()]), round: 'churn', render: true, teardown: true },
+  'vfx-churn': { project: vfxGame(), round: 'vfx-churn', render: true, unit: 'effects', needsVfx: true },
+  'vfx-scene-reload': { project: vfxGame(), round: 'vfx-scene-reload', render: true, unit: 'effects', needsVfx: true },
+  'vfx-teardown': { project: vfxGame(), round: 'vfx-churn', render: true, unit: 'effects', needsVfx: true, teardown: true },
 };
 
 // In the page: what the renderer and the engine hold now.
@@ -107,6 +137,7 @@ const census = () => {
     overlayBuilt: st.overlayBuilt ?? null,
     overlayDestroyed: st.overlayDestroyed ?? null,
     layerChildren: g?.tutorials?.view?.children?.length ?? null,
+    vfx: g?.vfx?.read ? (({ effects, particles, shapes, ghosts, trails, pending, pools, started, released, dropped }) => ({ effects, particles, shapes, ghosts, trails, pending, pools, started, released, dropped }))(g.vfx.read()) : null,
   };
 };
 
@@ -197,13 +228,14 @@ async function runCase(browser, build, name, c) {
     return Boolean(g.readOnboarding?.()?.tutorial?.[needs]);
   }, c.needs ?? null);
   if (!has) { await ctx.close(); return { case: name, build: build.label, skipped: `this build has no ${c.needs}` }; }
+  if (c.needsVfx && !(await page.evaluate(() => Boolean(window.__game.vfx?.read)))) { await ctx.close(); return { case: name, build: build.label, skipped: 'this build has no effects system (before D)' }; }
   // Warm-up: the first cards build caches (fonts, text measurement, shaders, pools); measured from after it.
   const drive = async (target) => page.evaluate(({ round, render, target, unit }) => {
     const g = window.__game;
     const step = () => { g.stepManualFrame(1 / 60); if (render) g.app.render(); };
     const fn = new Function('g', 'step', round);
     const times = [];
-    const st = () => (unit === 'frames' ? g.manualSeconds * 60 : g.tutorials.stats.overlayBuilt);
+    const st = () => (unit === 'frames' ? g.manualSeconds * 60 : unit === 'effects' ? g.vfx.read().started : g.tutorials.stats.overlayBuilt);
     let guard = 0;
     while (st() < target && guard++ < 200000) {
       const t0 = performance.now();
@@ -214,9 +246,9 @@ async function runCase(browser, build, name, c) {
     const q = (p) => (times.length ? +times[Math.min(times.length - 1, Math.floor(times.length * p))].toFixed(3) : null);
     return { rounds: times.length, roundMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) } };
   }, { round: ROUND[c.round], render: c.render, target, unit: c.unit ?? 'cards' });
-  const warm = c.unit === 'frames' ? 120 : 20;
+  const warm = c.unit === 'frames' ? 120 : c.unit === 'effects' ? 100 : 20;
   await drive(warm);
-  const startAt = await page.evaluate((u) => (u === 'frames' ? window.__game.manualSeconds * 60 : window.__game.tutorials.stats.overlayBuilt), c.unit ?? 'cards');
+  const startAt = await page.evaluate((u) => (u === 'frames' ? window.__game.manualSeconds * 60 : u === 'effects' ? window.__game.vfx.read().started : window.__game.tutorials.stats.overlayBuilt), c.unit ?? 'cards');
   const heap0 = await heapAfterGc(cdp);
   const points = [];
   let snapFirst = null, snapLast = null;
@@ -261,10 +293,18 @@ async function runCase(browser, build, name, c) {
 // Real time: the game's own ticker, a new card every 250 ms of wall clock for `soak` s, then `idle` s with no card.
 async function soak(browser, build) {
   const ctx = await browser.createBrowserContext();
-  const { page, errors } = await openPage(ctx, build.url, { project: CASES['churn-render'].project, freshStorage: true, viewport: { width: 360, height: 640 } });
+  const vfx = soakCase === 'vfx';
+  const { page, errors } = await openPage(ctx, build.url, { project: vfx ? vfxGame() : CASES['churn-render'].project, freshStorage: true, viewport: { width: 360, height: 640 } });
   await page.waitForFunction(() => window.__game);
   const cdp = await page.createCDPSession();
-  await page.evaluate(() => {
+  if (vfx) await page.evaluate((play) => {
+    const g = window.__game;
+    window.__frames = [];
+    g.app.ticker.add((t) => window.__frames.push(t.deltaMS));
+    const fn = new Function('g', play);
+    window.__churn = setInterval(() => fn(g), 100);
+  }, PLAY_ONE);
+  else await page.evaluate(() => {
     const g = window.__game;
     window.__frames = [];
     g.app.ticker.add((t) => window.__frames.push(t.deltaMS));
@@ -285,7 +325,7 @@ async function soak(browser, build) {
   };
   const every = 10;
   while (Date.now() - t0 < soakSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('churn'); }
-  await page.evaluate(() => { clearInterval(window.__churn); window.__game.tutorials.command('m', 'skip'); });
+  await page.evaluate((vfx) => { clearInterval(window.__churn); if (!vfx) window.__game.tutorials.command('m', 'skip'); }, vfx);
   const t1 = Date.now();
   while (Date.now() - t1 < idleSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('idle'); }
   const last = snapshots ? await snapshot(cdp) : null;
@@ -293,7 +333,7 @@ async function soak(browser, build) {
   const heap = await heapAfterGc(cdp);
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} soak: ${errors.join('\n')}`);
-  return { case: 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, cardEveryMs: 250, samples, snapshotAtEnd: last, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
+  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtEnd: last, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
 }
 
 const browser = await launch();
@@ -304,13 +344,13 @@ try {
       const r = await runCase(browser, build, name, CASES[name]);
       results.push(r);
       const last = r.points?.at(-1);
-      console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, afterOneRenderKB: r.afterOneRender?.heapKB, afterTwoRendersKB: r.afterTwoRenders?.heapKB, teardownKB: r.teardown?.heapKB }));
+      console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, vfx: last?.census.vfx && { started: last.census.vfx.started, live: last.census.vfx.effects, pools: last.census.vfx.pools }, afterOneRenderKB: r.afterOneRender?.heapKB, afterTwoRendersKB: r.afterTwoRenders?.heapKB, teardownKB: r.teardown?.heapKB }));
     }
   }
   if (soakSeconds) for (const build of builds) {
     const r = await soak(browser, build);
     results.push(r);
-    console.log(JSON.stringify({ case: r.case, build: build.label, heapKB: r.samples.map((s) => s.heapKB), contexts: r.samples.map((s) => s.census.contexts?.live), afterTeardownKB: r.afterTeardownKB }));
+    console.log(JSON.stringify({ case: r.case, build: build.label, heapKB: r.samples.map((s) => s.heapKB), contexts: r.samples.map((s) => s.census.contexts?.live), effects: r.samples.map((s) => s.census.vfx?.started), afterTeardownKB: r.afterTeardownKB }));
   }
 } finally {
   await browser.close();

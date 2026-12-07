@@ -1308,7 +1308,7 @@ Related: [playSound](#action-playsound), [playMusic](#action-playmusic), [effect
 - `follow`: rings, slashes and glows stay on the object as it moves.
 - Started by a sequence step, it belongs to that sequence and goes the moment the sequence is stopped or restarted, unless `outlive`.
 
-In the editor: «جلوه‌ی تصویری» (group «بقیه»).
+In the editor: «جلوه‌ی ضربه و حرکت» (group «بقیه»).
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
