@@ -81,7 +81,7 @@ on every build. `scripts/playtest.mjs` `advance` now ends with two renders. Pinn
 **Tests and CI.**
 - Local: every suite passes except 4 known local timing flakes (smoke ×2, art, editor), as in III.11.
 - onboarding-reading has 49 checks; playtest has 44.
-- CI: CI_TBD.
+- CI on `4647705` (the code and docs of this checkpoint, with `main` merged in): [run 47809575646](https://github.com/omidazarfar/bazisaz/actions/runs/47809575646) — **success**: the build and all 29 test jobs passed (`plan` and `bot` skipped; they run only on manual dispatch). An earlier run on `12bc4c5` failed one audio check ("the slider lowers interface sounds once too"). No audio code changed, that check passes locally and on this run, so it is classed as a flake. The runs on `6dcfaef` and `824c7d0` did not start because the PR conflicted with `main`; the merge fixed that..
 
 ---
 

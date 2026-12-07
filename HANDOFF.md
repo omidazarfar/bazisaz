@@ -1539,7 +1539,7 @@ say so in the log.
   - Overlay reuse evaluated (about 1 ms per rebuild, nothing retained) and not implemented.
   - Docs: report Part IV, PROJECT-STATE, REPORT-FOR-CODEX-M2C, capability roadmap, AGENTS-GAMES, GUIDE-fa,
     playtest.md.
-  - Final SHA and CI: SHA_TBD, CI_TBD.
+  - Final code SHA `4647705`; CI [run 47809575646](https://github.com/omidazarfar/bazisaz/actions/runs/47809575646) success (build + 29 test jobs).
 - **Unverified:**
   - GPU memory is counted, not weighed (renderer contexts and GL buffers).
   - No device.
