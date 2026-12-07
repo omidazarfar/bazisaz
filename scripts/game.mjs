@@ -26,7 +26,7 @@
 //                                                               one preset (or the game's effect) in full, in a style
 //   node scripts/game.mjs vfx-style <file.json> <clean|neon|retro|minimal|fantasy|pixel|none>
 //                                                               the game's effects style: its moments then play the library's effects
-//                                                               (a rule's own vfx on the same object replaces the moment's)
+//                                                               (a rule's own vfx of the same kind on the same object replaces the moment's)
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]

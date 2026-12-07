@@ -2011,7 +2011,7 @@
     "set_effect for each moment the game repeats (\"pickup\", \"playerHurt\"): a preset, a colour, extra parts.",
     "change_settings meta \"vfx\": a style. Every `vfx` action without its own `style` uses it, and the engine's moments (hit, damage, defeat, dash, collect, attack, land, victory) also play the library's effect in it.",
     "Change the look of the whole game later by changing the style or a profile, not every rule.",
-    "No doubles: a rule's own vfx on the same object within 0.1 s replaces the moment's effect (in either order), so a coin's `pickup` is the one seen, not pickup plus the style's reward."
+    "No doubles: a rule's own vfx of the same kind (a preset, or an effect made from it like `pickup` from reward) on the same object within 0.1 s replaces the moment's effect (in either order), so a coin's `pickup` is the one seen, not pickup plus the style's reward. Other kinds layer."
    ],
    "calls": [
     [

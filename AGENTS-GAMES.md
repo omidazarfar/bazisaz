@@ -226,8 +226,9 @@ Full guide: `docs/agents/vfx.md` (MCP `read_guide "vfx"`); tested pieces: the `v
 - `streak` (a ribbon of light behind a moving object) and `afterimage` (fading copies) behaviors, with `when`
   `moving`, `fast` or `dashing`: put them on the hero, not on every spawned enemy.
 - `meta.vfx` picks a style for the whole game (clean, neon, retro, minimal, fantasy, pixel) and makes the engine's
-  own moments play the matching preset. Without it old games look as before. A rule's own `vfx` on the same object
-  within 0.1 s replaces the moment's effect (no doubles); the lab counts it as `yielded`.
+  own moments play the matching preset. Without it old games look as before. A rule's own `vfx` of the same kind
+  (that preset, or an effect made from it) on the same object within 0.1 s replaces the moment's effect (no
+  doubles); the lab counts it as `yielded`. Other kinds layer.
 - Name effects once in `effects` (`set_effect`): a preset recoloured or resized, or your own parts with curves.
 - Effects are visual only: never a hit area, never seen by rules. Heavy presets (hit-stop, shake) for heavy moments
   only. `damage` and `warning` are critical (never dropped by the budget); dust and sparkle are cosmetic (dropped

@@ -76,10 +76,12 @@ export interface VfxPlay {
   name: string;
   /**
    * Played by the engine for one of its moments under meta.vfx (not by the game's rules). A moment's effect yields to
-   * the game's own effect on the same object within MOMENT_YIELD seconds, whichever starts first, so a rule that
-   * plays its own defeat beside a destroy shows one defeat, not two.
+   * the game's own effect OF THE SAME KIND on the same object within MOMENT_YIELD seconds, whichever starts first, so
+   * a rule that plays its own defeat beside a destroy shows one defeat, not two; a slash beside it still layers.
    */
   moment?: boolean;
+  /** The library preset the effect is made from ("defeat" for a game effect made from it); none for parts only. */
+  kind?: string;
 }
 
 export const VFX_BUDGET = {
@@ -123,6 +125,7 @@ interface Instance {
   live: number;
   born: number;
   moment: boolean;
+  kind: string | undefined;
 }
 
 interface Piece {
@@ -261,7 +264,7 @@ export class VfxSystem {
   /** Moment effects that gave way to the game's own effect on the same object (see VfxPlay.moment). */
   private yielded = 0;
   /** When the game's own (non-moment) effect last started on an object. */
-  private readonly ownAt = new WeakMap<VfxEntity, number>();
+  private readonly ownAt = new WeakMap<VfxEntity, Map<string, number>>();
   private readonly recent: VfxReading['recent'] = [];
   /** For tests: a repeatable random source (Math.random by default). */
   random: () => number = Math.random;
@@ -318,16 +321,18 @@ export class VfxSystem {
   play(effect: VfxEffect, at: VfxPlay): number {
     const priority = effect.priority ?? 'normal';
     const now = this.host.time;
-    if (at.entity) {
+    if (at.entity && at.kind) {
       if (at.moment) {
-        const own = this.ownAt.get(at.entity);
+        const own = this.ownAt.get(at.entity)?.get(at.kind);
         if (own !== undefined && now >= own && now - own < MOMENT_YIELD) {
           this.yielded++;
           return 0;
         }
       } else {
-        this.ownAt.set(at.entity, now);
-        for (const i of this.instances.filter((x) => x.moment && x.entity === at.entity && now >= x.born && now - x.born < MOMENT_YIELD)) {
+        let kinds = this.ownAt.get(at.entity);
+        if (!kinds) this.ownAt.set(at.entity, (kinds = new Map()));
+        kinds.set(at.kind, now);
+        for (const i of this.instances.filter((x) => x.moment && x.kind === at.kind && x.entity === at.entity && now >= x.born && now - x.born < MOMENT_YIELD)) {
           this.releaseInstance(i);
           this.yielded++;
         }
@@ -360,6 +365,7 @@ export class VfxSystem {
       live: 0,
       born: this.host.time,
       moment: !!at.moment,
+      kind: at.kind,
     };
     this.instances.push(inst);
     this.started++;

@@ -582,9 +582,10 @@ try {
   if (want(52)) {
     // Found by the independent agent: with meta.vfx, a rule that destroys with `feedback` and plays its own defeat
     // showed two defeats (the moment's and the rule's). The moment's effect now yields to the rule's on the same
-    // object within 0.1 s, in either order; on another object both play.
+    // object within 0.1 s, in either order, when it is of the same kind (a game effect made from the same preset
+    // counts); on another object, or of another kind (a slash on the kill, layered by design), both play.
     const run = async (then) => {
-      const g = await play(project({ objects: [box('foe', 300, 600, 60, 60), box('other', 100, 300, 60, 60)], rules: [rule('k', { type: 'start' }, then)] }, { meta: { vfx: 'neon' } }));
+      const g = await play(project({ objects: [box('foe', 300, 600, 60, 60), box('other', 100, 300, 60, 60)], rules: [rule('k', { type: 'start' }, then)] }, { meta: { vfx: 'neon' }, effects: [{ id: 'foeBreak', preset: 'defeat', color: '#ff2d55' }] }));
       await g.run(0.05);
       const v = await g.vfx();
       await g.close();
@@ -593,7 +594,11 @@ try {
     const feelFirst = await run([{ type: 'feedback', event: 'destroy', target: id('foe') }, vfx('defeat', { at: id('foe'), color: '#ffe27a' })]);
     const ownFirst = await run([vfx('defeat', { at: id('foe') }), { type: 'feedback', event: 'destroy', target: id('foe') }]);
     const elsewhere = await run([{ type: 'feedback', event: 'destroy', target: id('foe') }, vfx('defeat', { at: id('other') })]);
-    check('52: defect: under meta.vfx a moment and the rule\'s own effect on the same object show once (either order); on another object both show', feelFirst.names.join() === 'defeat' && feelFirst.yielded === 1 && ownFirst.names.join() === 'defeat' && ownFirst.yielded === 1 && elsewhere.names.join() === 'defeat,defeat (destroy)' && elsewhere.yielded === 0, { feelFirst, ownFirst, elsewhere });
+    const profile = await run([{ type: 'feedback', event: 'destroy', target: id('foe') }, vfx('foeBreak', { at: id('foe') })]);
+    const otherKind = await run([vfx('slash', { at: id('foe') }), { type: 'feedback', event: 'destroy', target: id('foe') }]);
+    check('52: defect: under meta.vfx a moment and the rule\'s own effect of the same kind on the same object show once (either order, a game effect made from the preset too); on another object, or of another kind, both show',
+      feelFirst.names.join() === 'defeat' && feelFirst.yielded === 1 && ownFirst.names.join() === 'defeat' && ownFirst.yielded === 1 && elsewhere.names.join() === 'defeat,defeat (destroy)' && elsewhere.yielded === 0
+      && profile.names.join() === 'foeBreak' && profile.yielded === 1 && otherKind.names.join() === 'defeat (destroy),slash' && otherKind.yielded === 0, { feelFirst, ownFirst, elsewhere, profile, otherKind });
   }
 } finally {
   await browser.close();

@@ -96,9 +96,10 @@ in its `curves` field (size, alpha, speed, spin, color).
   crit: `hitCritical`. A kill: `defeat` in the enemy's colour. The player hurt: `damage`. Do not stack three presets
   on one moment.
 - **No doubles under `meta.vfx`.** With a style set, the engine's own moments (a dash, a hit, a `destroy` feedback,
-  damage) already play the library's effect. If a rule plays its own `vfx` on the same object within 0.1 s, the
-  moment's effect gives way to it (either order), so the rule's effect is the one seen; the lab counts it as
-  `yielded`. On another object both play.
+  damage) already play the library's effect (dash, hit, defeat, damage…). If a rule plays its own `vfx` of the same
+  kind (that preset, or a game effect made from it) on the same object within 0.1 s, the moment's effect gives way
+  to it (either order), so the rule's effect is the one seen; the lab counts it as `yielded`. Another kind (a slash
+  on a kill) or another object: both play, layered.
 - **Direction sells it.** Give `toward` (the target) or `from` (the attacker) so sparks fly the way the blow went.
 - **Hit-stop and shake are spices.** Keep them for heavy moments; on every hit they tire the player and slow the
   game clock (hit-stop freezes the world for its length).

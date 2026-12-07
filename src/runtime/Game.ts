@@ -3785,6 +3785,7 @@ export class Game {
       owner: this.actingOwner,
       name: `${name} (${event})`,
       moment: true,
+      kind: name,
     });
   }
 

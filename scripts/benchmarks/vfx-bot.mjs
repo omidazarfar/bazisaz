@@ -74,7 +74,7 @@ try {
 const v = last?.vfx ?? null;
 const summary = {
   file, seed: Number(opt('seed', 1)), startWave: startWave || 1, seconds: Math.round(((last?.labSeconds ?? 0) - t0) * 10) / 10, finalScene: last?.scene, final: last?.variables,
-  vfx: v && { style: v.style, started: v.started, released: v.released, liveAtEnd: v.effects, peak, dropped: v.dropped, byNameSeen: names, pools: v.pools },
+  vfx: v && { style: v.style, started: v.started, released: v.released, yielded: v.yielded, liveAtEnd: v.effects, peak, dropped: v.dropped, byNameSeen: names, // each effect when it started: one that yielded at once (a moment) is in it too pools: v.pools },
   stepMsMean: stepMs.length ? Math.round((stepMs.reduce((a, b) => a + b, 0) / stepMs.length) * 1000) / 1000 : null,
 };
 console.log(JSON.stringify(summary));

@@ -92,6 +92,8 @@ export const vfx = actionBlock({
     const owner = action.outlive ? null : game.actingOwner;
     const scale = clampTo(Number.isFinite(action.scale) ? action.scale! : 1, 0.2, 4) * effect.scale;
     const main = HEX.test(action.color ?? '') ? action.color! : (effect.color ?? '#ffffff');
+    // Its kind (the preset it is made from): an engine moment of the same kind on the same object gives way to it.
+    const kind = game.project.effects?.find((p) => p.id === action.effect)?.preset ?? ((VFX_PRESET_NAMES as readonly string[]).includes(action.effect) ? action.effect : undefined);
     for (const e of ats) {
       if (e && !e.alive) continue;
       let { x, y } = e ? centre(e) : { x: action.x ?? 0, y: action.y ?? 0 };
@@ -120,6 +122,7 @@ export const vfx = actionBlock({
         scale,
         owner,
         name: action.effect,
+        kind,
       });
     }
   },
