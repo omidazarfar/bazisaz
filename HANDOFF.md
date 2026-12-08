@@ -991,6 +991,10 @@ look:
 
 ## Current state (keep this up to date)
 
+## Increment E — current work, 2026-12-08
+
+D is closed and merged (PR9 7e6b3f9, PR8 486f82c, state b18b9a2). All seven D-Final human ratings are4/5 on Galaxy S23 Ultra. Both Designed Final and Ember Blink were enjoyed; the selection was arbitrary, not a comparative winner. E begins from latest main b18b9a2 on `codex/e-touch-collision-playtest`, with five durable checkpoints E0–E4. Current scope/results/reproduction/remaining work: [E STATUS](docs/milestones/evidence/e/STATUS.md). E0 reproduced cancelled swipe, stale held pointer after blur, invalid touch ref acceptance, absent tap formulas/lab gestures and unswept glide crossing a thin wall. E1 implementation is next; do not redo valid D workloads. Preserve B2/D saturation debt for F; F and Audio A3 remain deferred. No E acceptance or merge.
+
 ### D-Final continuation — authoritative current checkpoint, 2026-12-08
 
 Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports from engine10557c0 are verified in draft playtests PR11, head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f`; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
@@ -1356,6 +1360,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+Follow E STATUS: E1 touch/input, E2 swept queries, E3 Lab/observations, E4 integration/independent trial/exports/CI. Do not follow historical D review/merge requests below; D is accepted and merged. No F/A3.
+
 Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
 
 - Milestone 2:
@@ -1554,6 +1560,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-08 — Codex, E0 audit and baseline
+
+Started new E branch from main b18b9a2; verified D merges/human acceptance, recovered BLINKSTRIKE/Ember/trial limitations. Build+official preflight+strict deterministic baseline probes passed; actual limitations recorded in evidence/e. No runtime changes. Continue E1–E4 from STATUS, not a fresh milestone restart.
 
 ### 2026-12-08 — Codex, D-Final completed long-run measurement
 

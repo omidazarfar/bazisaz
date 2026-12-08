@@ -6,6 +6,12 @@ Owner: project owner; ChatGPT: architecture, planning, critical review; Claude C
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
+## Increment E — current work, 2026-12-08
+
+D is closed and merged (PR9 7e6b3f9, PR8 486f82c, state b18b9a2). All seven D-Final human ratings are4/5 on Galaxy S23 Ultra. Both Designed Final and Ember Blink were enjoyed; the selection was arbitrary, not a comparative winner. E begins from latest main b18b9a2 on `codex/e-touch-collision-playtest`, with five durable checkpoints E0–E4. Current scope/results/reproduction/remaining work: [E STATUS](docs/milestones/evidence/e/STATUS.md). E0 reproduced cancelled swipe, stale held pointer after blur, invalid touch ref acceptance, absent tap formulas/lab gestures and unswept glide crossing a thin wall. E1 implementation is next; do not redo valid D workloads. Preserve B2/D saturation debt for F; F and Audio A3 remain deferred. No E acceptance or merge.
+
+### Historical D-Final implementation checkpoint
+
 ### D-Final continuation — authoritative current checkpoint, 2026-12-08
 
 Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports from engine10557c0 are verified in draft playtests PR11, head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f`; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
