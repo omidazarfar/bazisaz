@@ -2204,7 +2204,7 @@
    "how": [
     "Ribbons and afterimages only on the hero (and with when \"moving\"), never \"always\" on every spawned enemy.",
     "Frequent moments get cheap cosmetic presets (\"spark\", \"reward\", \"hit\"); heavy ones (\"hitCritical\", \"bigImpact\") are rare.",
-    "The budget (480 particles, 48 shapes, 64 afterimages, 24 ribbons) drops cosmetic effects first and never drops a critical one; observe_playtest \"vfx.dropped\" shows what was dropped.",
+    "Finite budgets (480 particles, 48 shapes, 64 afterimages, 24 ribbons) drop cosmetic effects first; critical presentation has bounded overflow, while essential warnings have a separate 32-slot reserve with explicit exhaustion. observe_playtest \"vfx.dropped\" shows what was dropped.",
     "Effects started by a sequence go with it; outlive only when asked."
    ],
    "calls": [

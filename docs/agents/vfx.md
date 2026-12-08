@@ -57,7 +57,7 @@ cost, intensity, priority and limits. In short:
 no screen tint), `fantasy` (stars, softer colours). A style changes looks only, never timing or meaning.
 
 `meta.vfx` also makes the engine's own moments (hit, damage, defeat, dash, collect, attack, land, victory) play the
-matching preset in that style. Without `meta.vfx`, old games look exactly as before.
+matching preset in that style. Without `meta.vfx`, no automatic D effects are added. D-Final still applies shared full-screen flash limits and reduced-motion safeguards to legacy actions.
 
 ## Your own effects: `effects`
 

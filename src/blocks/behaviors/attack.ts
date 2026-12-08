@@ -267,7 +267,7 @@ export const attack = behaviorBlock({
             }
           } else if (game.time - st.flashedAt >= 0.16) {
             st.flashedAt = game.time;
-            flash(game, e, b.warnColor ?? '#ff3b30');
+            st.warningFlash = flash(game, e, b.warnColor ?? '#ff3b30');
           }
         }
         if (st.left <= 0) {
@@ -337,6 +337,7 @@ export const attack = behaviorBlock({
       if (e.alive && e.visible && has) continue;
       const st = states.get(e);
       if (st) {
+        clearWarning(game, e, st);
         if (LOCKED.has(st.phase) && game.encounters) game.encounters.attacks.cancelled++;
         Object.assign(st, { phase: 'approach', left: 0, target: null, aim: null, waitingSince: null, holding: null });
         e.values.set('attacking', 0);

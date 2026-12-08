@@ -36,8 +36,10 @@ import { startBuiltPages } from '../built-pages.mjs';
 import { appendFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { launch, openPage, root } from '../lib.mjs';
+import { loadEngine } from '../catalogue/build.mjs';
 import { box, project } from './encounter-fixtures.mjs';
 
+const probeSha256=createHash('sha256').update(readFileSync(fileURLToPath(import.meta.url))).digest('hex');
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const builds = [];
@@ -64,16 +66,19 @@ const progress = (record) => {
 const soakSeconds = Number(opt('--soak', 0));
 const idleSeconds = Number(opt('--idle', 0));
 const snapshots = args.includes('--snapshots');
+const dpr=Number(opt('--dpr',1));
+assert.ok(dpr>0&&dpr<=2,'dpr must be >0 and <=2');
+const assertReleased = args.includes('--assert-released');
 const ALL = ['idle', 'persistent', 'churn-norender', 'churn-render', 'reading-practice', 'skip-replay', 'scene-reload', 'teardown', 'vfx-churn', 'vfx-scene-reload', 'vfx-teardown'];
 const soakCase = opt('--soak-case', 'cards');
-const wanted = opt('--cases', ALL.join(',')).split(',');
+const wanted = opt('--cases', [...ALL,'vfx-slash','vfx-bursts','vfx-persistent','vfx-saturation','vfx-trails','vfx-afterimages'].join(',')).split(',');
 
 // The game: a hero, 40 moving boxes, a HUD line; one lesson of two read-only steps (the same text every time, so
 // text measurement and text textures are shared, as in a game) shown without stopping the world ("reading": "none"
 // exists in no C-final project; it is the C-final behaviour, so both builds show the same card).
 // A small canvas (360×640): the software GPU of headless Chromium draws it four times faster than 720×1280, and the
 // question here is what is kept, not how fast it draws.
-const movers = Array.from({ length: 40 }, (_, i) => box(`m${i}`, 20 + (i % 10) * 32, 60 + Math.floor(i / 10) * 70, 16, 16, { tags: ['m'], behaviors: [{ type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, atEdge: 'bounce' }] }));
+const movers = Array.from({ length: 40 }, (_, i) => box(`m${i}`, 20 + (i % 10) * 32, 60 + Math.floor(i / 10) * 70, 16, 16, { tags: ['m'], behaviors: [{ type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, speedVariable:'', atEdge: 'wrap' }] }));
 const hero = box('hero', 160, 500, 40, 40, { tags: ['hero'] });
 const lesson = (extra = {}) => ({ id: 'm', reading: 'none', start: 'always', steps: [
   { id: 'a', text: 'Collect the sparks to open the door', why: 'The door needs six', target: { by: 'id', id: 'hero' }, gesture: 'tap' },
@@ -81,6 +86,8 @@ const lesson = (extra = {}) => ({ id: 'm', reading: 'none', start: 'always', ste
 ], ...extra });
 const game = (tutorials) => {
   const p = project('memory probe', { width: 360, height: 640, objects: [hero, ...movers, { ...box('hud', 24, 24, 0, 0), fixed: true, visual: { kind: 'text', text: 'Sparks 3/6', color: '#ffffff', size: 20, align: 'left', outline: '#000000' } }], rules: [], tutorials }, []);
+  // Every case owns its definitions; focus-case edits must not mutate the no-effect or mixed fixtures.
+  p.scenes[0].objects=structuredClone(p.scenes[0].objects);
   Object.assign(p.meta, { width: 360, height: 640 });
   p.app.appId = 'com.example.cmemory';
   return p;
@@ -91,7 +98,7 @@ const vfxGame = () => {
   const p = game([]);
   const h = p.scenes[0].objects.find((o) => o.id === 'hero');
   h.behaviors = [
-    { type: 'mover', vx: 180, vy: 120, atEdge: 'bounce' },
+    { type: 'mover', vx: 180, vy: 120, speedVariable:'', atEdge: 'wrap' },
     { type: 'streak', color: '#7fe7ff', endColor: '#2a6cff', width: 16, seconds: 0.25, when: 'moving' },
     { type: 'afterimage', every: 0.05, fade: 0.25, count: 5, color: '#7fe7ff', alpha: 0.4, when: 'moving' },
   ];
@@ -133,6 +140,26 @@ const CASES = {
   'vfx-scene-reload': { project: vfxGame(), round: 'vfx-scene-reload', render: true, unit: 'effects', needsVfx: true },
   'vfx-teardown': { project: vfxGame(), round: 'vfx-churn', render: true, unit: 'effects', needsVfx: true, teardown: true },
 };
+
+// Focused matched workloads distinguish curves/particles, persistent drawing and continuous owner effects.
+for (const [name, effect] of [['vfx-slash','slash'],['vfx-bursts','probeBurst'],['vfx-persistent','probeGlow'],['vfx-saturation','bigImpact']]) {
+  const p=game([]);
+  p.effects=[{id:'probeBurst',parts:[{kind:'sparks',count:64,life:.25,speed:180,spread:180,size:4,color:'#ffffff'}]}, {id:'probeGlow',parts:[{kind:'glow',seconds:3,radius:30,color:'#7fe7ff',alpha:.4}]}];
+  const play=PLAY_ONE.replace('names[n % names.length]', JSON.stringify(effect));
+  ROUND[name]=`${play} step(); ${name==='vfx-saturation' ? '' : 'step();'} return 0;`;
+  CASES[name]={project:p,round:name,render:true,unit:'effects',needsVfx:true};
+}
+for(const name of ['vfx-trails','vfx-afterimages']) {
+ const p=vfxGame(), h=p.scenes[0].objects.find(o=>o.id==='hero');
+ h.behaviors=h.behaviors.filter(b=>b.type==='mover'|| b.type===(name==='vfx-trails'?'streak':'afterimage'));
+ CASES[name]={project:p,round:'idle',render:true,unit:'frames',needsVfx:true};
+}
+
+const heroTypes=name=>CASES[name].project.scenes[0].objects.find(o=>o.id==='hero').behaviors.map(b=>b.type);
+assert.deepEqual(heroTypes('idle'),[],'no-effect fixture must stay free of VFX behaviors');
+for(const type of ['streak','afterimage']) assert.ok(heroTypes('vfx-churn').includes(type),`mixed fixture lost ${type}`);
+assert.ok(!heroTypes('vfx-trails').includes('afterimage'));
+assert.ok(!heroTypes('vfx-afterimages').includes('streak'));
 
 // In the page: what the renderer and the engine hold now.
 const census = () => {
@@ -198,7 +225,7 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text', 'Game', 'VfxSys
     const name = strings[nodes[base + iName]];
     const canonical = name.replace(/^_/, '').replace(/(?:\$)?\d+$/, '');
     if (t === 'object' && canonical in count) count[canonical]++;
-    if (t === 'object' || t === 'array' || t === 'closure' || t === 'string') {
+    if (['object','array','closure','string','code','hidden','native'].includes(t)) {
       const key = `${t}:${t === 'string' ? '(string)' : name}`;
       const v = all.get(key) ?? { n: 0, kb: 0 };
       v.n++; v.kb += nodes[base + iSelf] / 1024;
@@ -244,7 +271,7 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text', 'Game', 'VfxSys
 
 async function runCase(browser, build, name, c) {
   const ctx = await browser.createBrowserContext();
-  const { page, errors } = await openPage(ctx, build.url, { project: c.project, manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
+  const { page, errors } = await openPage(ctx, build.url, { project: c.project, manual: true, freshStorage: true, viewport: { width: 360, height: 640, deviceScaleFactor:dpr } });
   await (await page.waitForFunction(() => Boolean(window.__game || document.querySelector('.load-error')), { timeout: 120000 })).dispose();
   const loadError = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
   if (loadError) throw new Error(`${build.label} ${name}: ${loadError}`);
@@ -259,24 +286,26 @@ async function runCase(browser, build, name, c) {
   if (c.needsVfx && !(await page.evaluate(() => Boolean(window.__game.vfx?.read)))) { await ctx.close(); return { case: name, build: build.label, skipped: 'this build has no effects system (before D)' }; }
   // Warm-up: the first cards build caches (fonts, text measurement, shaders, pools); measured from after it.
   const drive = async (target) => {
-    const result = await page.evaluate(({ round, render, target, unit }) => {
-    const g = window.__game;
-    const step = () => { g.stepManualFrame(1 / 60); if (render) g.app.render(); };
-    const fn = new Function('g', 'step', round);
-    const times = [];
-    const st = () => (unit === 'frames' ? g.manualSeconds * 60 : unit === 'effects' ? (window.__vfxN ?? 0) : g.tutorials.stats.overlayBuilt);
-    let guard = 0;
-    while (st() < target && guard++ < 200000) {
-      const t0 = performance.now();
-      fn(g, step);
-      times.push(performance.now() - t0);
-    }
-    times.sort((a, b) => a - b);
-    const q = (p) => (times.length ? +times[Math.min(times.length - 1, Math.floor(times.length * p))].toFixed(3) : null);
-    return { rounds: times.length, actual: st(), target, reached: st() >= target, roundMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) } };
-  }, { round: ROUND[c.round], render: c.render, target, unit: c.unit ?? 'cards' });
-    assert.ok(result.reached, `${name}: workload stopped at ${result.actual}, target ${target}`);
-    return result;
+    const batches=[]; const wallStart=Date.now(); let totalRounds=0, result;
+    do {
+      result = await page.evaluate(async ({ round, render, target, unit }) => {
+        const g=window.__game, step=()=>{g.stepManualFrame(1/60);if(render)g.app.render();};
+        const fn=new Function('g','step',round), times=[];
+        const st=()=>unit==='frames'?g.manualSeconds*60:unit==='effects'?(window.__vfxN??0):g.tutorials.stats.overlayBuilt;
+        while(st()<target && times.length<100) {
+          const t0=performance.now();fn(g,step);times.push(performance.now()-t0);
+          if(render && times.length%10===0) await new Promise(requestAnimationFrame);
+        }
+        times.sort((a,b)=>a-b);
+        const q=p=>times.length?+times[Math.min(times.length-1,Math.floor(times.length*p))].toFixed(3):null;
+        return {rounds:times.length,actual:st(),target,reached:st()>=target,roundMs:{p50:q(.5),p95:q(.95),p99:q(.99),max:q(1)}};
+      }, {round:ROUND[c.round],render:c.render,target,unit:c.unit??'cards'});
+      assert.ok(result.rounds>0 || result.reached, `${name}: workload made no progress`);
+      totalRounds+=result.rounds; batches.push(result);
+      if(totalRounds%1000===0) progress({case:name,build:build.label,operation:'drive',actual:result.actual,target,rounds:totalRounds});
+      assert.ok(totalRounds<200000 || result.reached, `${name}: workload guard exhausted at ${result.actual}`);
+    } while(!result.reached);
+    return {rounds:totalRounds,actual:result.actual,target,reached:result.reached,elapsedWallSeconds:(Date.now()-wallStart)/1000,batches};
   };
   const warm = c.unit === 'frames' ? 120 : c.unit === 'effects' ? 100 : 20;
   await drive(warm);
@@ -311,6 +340,12 @@ async function runCase(browser, build, name, c) {
     await page.evaluate(() => window.__game.app.render());
     afterTwoRenders = { heapKB: +(((await heapAfterGc(cdp)) - heap0) / 1024).toFixed(1) };
   }
+  let afterRendererGc=null;
+  if(c.round==='vfx-scene-reload') {
+    await page.evaluate(()=>window.__game.app.renderer.gc.run());
+    afterRendererGc={heapKB:+(((await heapAfterGc(cdp))-heap0)/1024).toFixed(1),census:await page.evaluate(census)};
+    progress({case:name,build:build.label,operation:'renderer-gc',...afterRendererGc});
+  }
   let teardown = null;
   let teardownReleased = null;
   if (c.teardown) {
@@ -324,14 +359,14 @@ async function runCase(browser, build, name, c) {
   }
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} ${name}: ${errors.join('\n')}`);
-  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, afterTwoRenders, snapFirst, snapLast, teardown, teardownReleased };
+  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, afterTwoRenders, snapFirst, snapLast, afterRendererGc, teardown, teardownReleased };
 }
 
 // Real time: the game's own ticker, a new card every 250 ms of wall clock for `soak` s, then `idle` s with no card.
 async function soak(browser, build) {
   const ctx = await browser.createBrowserContext();
   const vfx = soakCase === 'vfx';
-  const { page, errors } = await openPage(ctx, build.url, { project: vfx ? vfxGame() : CASES['churn-render'].project, freshStorage: true, viewport: { width: 360, height: 640 } });
+  const { page, errors } = await openPage(ctx, build.url, { project: vfx ? vfxGame() : CASES['churn-render'].project, freshStorage: true, viewport: { width: 360, height: 640, deviceScaleFactor:dpr } });
   await (await page.waitForFunction(() => Boolean(window.__game))).dispose();
   const cdp = await page.createCDPSession();
   if (vfx) await page.evaluate((play) => {
@@ -386,11 +421,20 @@ async function soak(browser, build) {
   const last = snapshots ? await snapshot(cdp) : null;
   await page.evaluate(() => { window.__game.destroy(); delete window.__game; });
   const heap = await heapAfterGc(cdp);
+  const afterTeardownSnapshot = snapshots ? await snapshot(cdp) : null;
+  if(assertReleased) {
+    assert.ok(afterTeardownSnapshot, '--assert-released requires --snapshots');
+    for(const kind of ['Game','VfxSystem','Graphics','GraphicsContext','Text']) assert.equal(afterTeardownSnapshot.count[kind],0,`soak teardown retained ${kind}`);
+  }
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} soak: ${errors.join('\n')}`);
-  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, completedChurnSeconds, completedIdleSeconds, actualRequests, measuredRequests: actualRequests - requestsAtStart, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtEnd: last, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
+  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, completedChurnSeconds, completedIdleSeconds, actualRequests, measuredRequests: actualRequests - requestsAtStart, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtEnd: last, afterTeardownSnapshot, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
 }
 
+const validator=await loadEngine();
+try { for(const name of wanted.filter(w=>CASES[w])) assert.deepEqual(validator.validate.validateProject(CASES[name].project,{strict:true}),[],`invalid benchmark fixture ${name}`);
+ if(soakSeconds) assert.deepEqual(validator.validate.validateProject(soakCase==='vfx'?vfxGame():CASES['churn-render'].project,{strict:true}),[],'invalid soak fixture');
+} finally { await validator.close(); }
 const browser = await launch();
 const results = [];
 try {
@@ -398,7 +442,7 @@ try {
     for (const build of builds) {
       const r = await runCase(browser, build, name, CASES[name]);
       results.push(r);
-      if(out) writeFileSync(out, JSON.stringify({partial:true,counts,builds,results},null,2)+'\n');
+      if(out) writeFileSync(out, JSON.stringify({partial:true,probeSha256,dpr,counts,builds,results},null,2)+'\n');
       const last = r.points?.at(-1);
       console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, vfx: last?.census.vfx && { started: last.census.vfx.started, live: last.census.vfx.effects, pools: last.census.vfx.pools }, afterOneRenderKB: r.afterOneRender?.heapKB, afterTwoRendersKB: r.afterTwoRenders?.heapKB, teardownKB: r.teardown?.heapKB }));
     }
@@ -406,11 +450,11 @@ try {
   if (soakSeconds) for (const build of builds) {
     const r = await soak(browser, build);
     results.push(r);
-      if(out) writeFileSync(out, JSON.stringify({partial:true,counts,builds,results},null,2)+'\n');
+      if(out) writeFileSync(out, JSON.stringify({partial:true,probeSha256,dpr,counts,builds,results},null,2)+'\n');
     console.log(JSON.stringify({ case: r.case, build: build.label, heapKB: r.samples.map((s) => s.heapKB), contexts: r.samples.map((s) => s.census.contexts?.live), effects: r.samples.map((s) => s.census.vfx?.started), afterTeardownKB: r.afterTeardownKB }));
   }
 } finally {
   await browser.close();
   await Promise.all(servers.map(s=>s.close()));
 }
-if (out) writeFileSync(out, JSON.stringify({ machine: 'headless Chromium, this container (not a phone; JS heap only, not GPU memory)', pixi: '8.23.0', counts, builds, results }, null, 2) + '\n');
+if (out) writeFileSync(out, JSON.stringify({ machine: 'headless Chromium, this container (not a phone; JS heap only, not GPU memory)', pixi: '8.23.0', probeSha256, dpr, counts, builds, results }, null, 2) + '\n');

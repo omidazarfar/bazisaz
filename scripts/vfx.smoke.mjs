@@ -778,6 +778,17 @@ try {
     await g.close();
   }
 
+  if (want(63)) {
+    const g=await play(project({objects:[box('hero',400,300,40,40,{tags:['hero']}),box('foe',100,300,40,40,{behaviors:[freeBody(),{type:'attack',targetTag:'hero',reach:1000,prepare:.05,telegraph:.8,active:.3,cooldown:1,indicator:'direction'}]})],rules:[]},{meta:{reducedMotion:true}}));
+    await g.run(.2);
+    const before=await g.eval(()=>{const e=window.__game.entities.find(e=>e.def.id==='foe');return {flash:e.flash?.left??0,warnings:window.__game.vfx.read().warnings.active};});
+    await g.eval(()=>{const e=window.__game.entities.find(e=>e.def.id==='foe');e.def={...e.def,behaviors:e.def.behaviors.filter(b=>b.type!=='attack')};});
+    await g.run(1/60);
+    const after=await g.eval(()=>{const e=window.__game.entities.find(e=>e.def.id==='foe');return {flash:e.flash?.left??0,warnings:window.__game.vfx.read().warnings.active};});
+    check('63: removing an attack behavior cancels its own reduced-motion warning tint as well as direction geometry',before.flash>0&&before.warnings===1&&after.flash<=0&&after.warnings===0,{before,after});
+    await g.close();
+  }
+
 } finally {
   await browser.close();
   await engine?.close();

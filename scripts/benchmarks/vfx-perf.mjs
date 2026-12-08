@@ -19,8 +19,10 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { startBuiltPages } from '../built-pages.mjs';
 import { launch, openPage, root } from '../lib.mjs';
+import { loadEngine } from '../catalogue/build.mjs';
 import { box, project } from './encounter-fixtures.mjs';
 
+const benchmarkSha256=createHash('sha256').update(readFileSync(new URL(import.meta.url))).digest('hex');
 const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const runs = Number(opt('--runs', 3));
@@ -35,7 +37,7 @@ const game = (ribbons = 0) => {
   const movers = Array.from({ length: 40 }, (_, i) => box(`m${i}`, 20 + (i % 10) * 32, 60 + Math.floor(i / 10) * 70, 16, 16, {
     tags: ['m'],
     behaviors: [
-      { type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, atEdge: 'bounce' },
+      { type: 'mover', vx: 60 + (i % 7) * 10, vy: 40, speedVariable:'', atEdge: 'wrap' },
       ...(i < ribbons ? [{ type: 'streak', color: '#7fe7ff', width: 12, seconds: 0.25, when: 'moving' }, { type: 'afterimage', every: 0.08, fade: 0.25, count: 3, color: '#7fe7ff', alpha: 0.4, when: 'moving' }] : []),
     ],
   }));
@@ -60,12 +62,12 @@ async function once(browser, name, c) {
   const ctx = await browser.createBrowserContext();
   const { page, errors } = await openPage(ctx, url, { project: c.project, manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
   await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 120000 });
-  const r = await page.evaluate(({ each, frames, light }) => {
+  const r = await page.evaluate(async ({ each, frames, light }) => {
     const g = window.__game;
     if (light) g.light = true;
     const fn = new Function('g', 'n', each);
     const step = [], draw = [];
-    for (let n = 0; n < 120; n++) { fn(g, n); g.stepManualFrame(1 / 60); g.app.render(); } // warm-up
+    for (let n = 0; n < 120; n++) { fn(g, n); g.stepManualFrame(1 / 60); g.app.render(); if(n%10===9)await new Promise(requestAnimationFrame); } // warm-up
     for (let n = 0; n < frames; n++) {
       const t0 = performance.now();
       fn(g, n);
@@ -74,10 +76,11 @@ async function once(browser, name, c) {
       g.app.render();
       step.push(t1 - t0);
       draw.push(performance.now() - t1);
+      if(n%10===9)await new Promise(requestAnimationFrame);
     }
     const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(3); };
     const v = g.vfx?.read ? g.vfx.read() : null;
-    return { step: { p50: q(step, 0.5), p95: q(step, 0.95), max: q(step, 1) }, draw: { p50: q(draw, 0.5), p95: q(draw, 0.95), max: q(draw, 1) }, vfx: v && { started: v.started, live: v.effects, particles: v.particles, shapes: v.shapes, ghosts: v.ghosts, trails: v.trails, dropped: v.dropped, pending: v.pending, warnings: v.warnings, pools:v.pools } };
+    return { step: { p50: q(step, 0.5), p95: q(step, 0.95), max: q(step, 1) }, draw: { p50: q(draw, 0.5), p95: q(draw, 0.95), max: q(draw, 1) }, completedFrames:frames, vfx: v && { started: v.started, live: v.effects, particles: v.particles, shapes: v.shapes, ghosts: v.ghosts, trails: v.trails, dropped: v.dropped, pending: v.pending, warnings: v.warnings, pools:v.pools } };
   }, { each: c.each, frames: seconds * 60, light: !!c.light });
   await ctx.close();
   if (errors.length) throw new Error(`${name}: ${errors.join('\n')}`);
@@ -85,6 +88,10 @@ async function once(browser, name, c) {
 }
 
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+const validator=await loadEngine();
+try { for(const name of wanted) { if(!CASES[name]) throw Error(`no case ${name}`);
+ const problems=validator.validate.validateProject(CASES[name].project,{strict:true});if(problems.length)throw Error(`invalid ${name}: ${problems.join('; ')}`); }
+} finally {await validator.close();}
 const browser = await launch();
 const results = [];
 try {
@@ -108,4 +115,4 @@ try {
   await browser.close();
   await transport.close();
 }
-if (opt('--out', null)) writeFileSync(opt('--out'), JSON.stringify({ machine: 'headless Chromium (software GL), this container; not a phone; times in ms per frame', seconds, playerPath, playerSha256, results }, null, 1) + '\n');
+if (opt('--out', null)) writeFileSync(opt('--out'), JSON.stringify({ machine: 'headless Chromium (software GL), this container; not a phone; JS step/draw submission ms per frame, excluding RAF pacing every10 frames; not end-to-end GPU frame time', seconds, benchmarkSha256, playerPath, playerSha256, results }, null, 1) + '\n');

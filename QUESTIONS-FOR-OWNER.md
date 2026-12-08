@@ -80,16 +80,18 @@ Javab:
 - Ghadam-e bad az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod).
 - Narrow Ways, sor'at-e rah-yabi va merge-e PR #6 (B2): merge shod ba ejaze-ye owner (`624221191b`); C shoroo shod.
 
-## D-Final reevaluation checklist — pending new builds
+## D-Final — checklist-e jadid, montazer-e arzyabi-ye owner
 
-After the corrected comparison builds are ready, rate each from 1 to 5.
+Build-ha dar draft playtests PR11 hastan: https://github.com/omidazarfar/bazisaz-playtests/pull/11 . Hanooz merge/deploy nashodan. Natijeh-ye ghabli taghir nakarde: slash3/5, warning3/5,9 mored-e dige4/5, Galaxy S23 Ultra, tarjih C Designed. Lotfan ba sharayet-e moshabeh, har mored ro az1 ta5 nomre bedid:
 
-1. Slash quality.
-2. Attack warning clarity.
-3. Attack warning timing.
-4. Gameplay readability.
-5. Effect balance.
-6. Overall visual game feel.
-7. Perceived smoothness.
+1. Keyfiyat-e slash / boridan va mahal-e barkhord.
+2. Vazeh boodan-e warning-e hamle.
+3. Dorost boodan-e zaman-e warning ta hamle.
+4. Khana boodan-e gameplay dar shologhi.
+5. Taadol-e effect-ha.
+6. Hes-e tasviri-e koll-e bazi.
+7. Ravani-ye ehsas-shode.
 
-Is Designed Final better than the previous Designed? If Minimal Final is produced, is its difference from Baseline noticeable? What is your impression of Ember Blink? Which specific effects still feel weak? No new ratings have been supplied.
+Designed Final az Designed-e ghabli behtare? Minimal Final hala fargh-e mofidi ba Baseline dare? Nazar-e shoma darbare-ye Ember Blink chie? Kodom effect ya lahze hanooz zaeefe? Dar blink-haye sari, ghat shodan-e trail azar-dahande hast? Agar reduced motion ro emtehan kardid, rahat bood?
+
+Hadaf-e pishnahadi: slash≥4, warning clarity≥4, warning timing≥4, readability≥4, bedoone pasraft-e mohem dar balance/smoothness. In hadaf-ha approval nistan. Nomre-ye Ember Blink ro ba arzyabi-ye VFX-e BLINKSTRIKE yeki nemikonim. Hich nomre-ye jadidi ta alan dade nashode.
