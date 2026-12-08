@@ -18,6 +18,7 @@ try{
  await adv({frames:30});
  const a=await obs({fields:['health','values.charges','values.missing'],entityIds:['enemy'],diagnostics:[]});
  check('state preflight returns health/custom values without PNG',!a.png&&a.observation.entities[0].health===3&&a.observation.entities[0]['values.charges']===2&&a.observation.entities[0].unavailable.includes('values.missing'));
+ const missingHealth=(await obs({entityIds:['drag'],fields:['health'],diagnostics:[]})).observation;check('undeclared selected health is unavailable rather than a false zero',missingHealth.entities[0].health===null&&missingHealth.entities[0].unavailable.includes('health'));
  const density=(await obs({diagnostics:['gameplay']})).observation;check('hero/foe aliases are observable and dual enemy tags deduplicate',density.gameplay.playerObserved&&density.gameplay.density.enemies===1);
  if(process.env.PREFLIGHT==='1') {console.log('E Lab preflight passed');await lab.close({session});}
  else {

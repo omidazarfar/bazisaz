@@ -1,0 +1,17 @@
+PASS state preflight returns health/custom values without PNG
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: undeclared selected health is unavailable rather than a false zero
+    at check (file:///workspace/work/bazisaz/scripts/e-playtest.smoke.mjs:15:48)
+    at file:///workspace/work/bazisaz/scripts/e-playtest.smoke.mjs:21:101 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
