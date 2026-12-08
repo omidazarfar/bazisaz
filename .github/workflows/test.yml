@@ -24,12 +24,8 @@ on:
         description: 'How many times to play each bot'
         default: '1'
 
-# A newer push makes the older run pointless: stop it and save the minutes. A run of an earlier commit
-# (ref), or of other bots or repeats, is a group of its own, so it neither stops nor is stopped by the others.
-concurrency:
-  group: tests-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}
-  cancel-in-progress: true
-
+# Only scheduled heavy jobs replace matching source jobs. An evidence-only workflow
+# runs scope but schedules no build/test/bot, so it cannot cancel valid source CI.
 # GitHub's computers draw the games more slowly than the laptop: the checks wait three times as long.
 env:
   TIME_SCALE: 3
@@ -50,6 +46,9 @@ jobs:
       - id: scope
         run: node scripts/e/ci-scope.mjs --event
   build:
+    concurrency:
+      group: tests-build-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}
+      cancel-in-progress: true
     needs: scope
     if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
@@ -73,6 +72,9 @@ jobs:
           retention-days: 3
 
   test:
+    concurrency:
+      group: tests-test-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}-${{ matrix.suite }}
+      cancel-in-progress: true
     # An earlier commit (ref) is tested for its bots only: its suites passed when it was made.
     if: inputs.ref == ''
     needs: build
@@ -124,6 +126,9 @@ jobs:
           echo "bots=$(echo "$names" | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
 
   bot:
+    concurrency:
+      group: tests-bot-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}-${{ matrix.bot }}
+      cancel-in-progress: true
     needs: [build, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 70
