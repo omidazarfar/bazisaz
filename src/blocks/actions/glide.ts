@@ -1,3 +1,5 @@
+import { motionRun } from '../../runtime/swept';
+import { sweepProblem } from '../../format/spatial';
 import { amountText } from '../say';
 import { firstRef, slider, TARGET } from '../fields';
 import { actionBlock } from '../types';
@@ -21,6 +23,7 @@ export const glide = actionBlock({
     make: (ctx) => ({ type: 'glide', target: firstRef(ctx), x: 0, y: 0, seconds: 0.5 }),
     fields: [
       TARGET,
+      {key:'sweep',label:'برخورد پیوسته (اختیاری)',kind:'sweep',advanced:true},
       { key: 'x', label: 'فاصله از چپ', kind: 'number', amount: true },
       { key: 'y', label: 'فاصله از بالا', kind: 'number', amount: true },
       slider('seconds', 'چقدر طول بکشد', 0.1, 5, 0.1, undefined, 'ثانیه'),
@@ -29,11 +32,14 @@ export const glide = actionBlock({
   },
   sentence: (a, { who }) => `${who(a.target)} را نرم به نقطه‌ی (${amountText(a.x, who)}، ${amountText(a.y, who)}) ببر`,
   check: (a, { say }) => {
+    if (a.sweep !== undefined) { const problem = sweepProblem(a.sweep); if (problem) say(problem); }
     if (!(a.seconds > 0)) say('has a glide that takes no time. Fix: give it "seconds" above 0, e.g. 0.5 (or use moveTo to move at once).');
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {
-      game.tweens.push({ entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
+      // Opting in starts a fresh owned path. An old action may supersede an earlier swept path too.
+      game.tweens = game.tweens.filter(t => t.entity !== e || t.kind !== 'glide' || (!action.sweep && !t.sweep));
+      game.tweens.push({ sweep: action.sweep, motion: action.sweep ? motionRun(context) : undefined, entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
     }
   },
 });

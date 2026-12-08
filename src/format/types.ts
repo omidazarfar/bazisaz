@@ -1,3 +1,4 @@
+import type { SweepSettings, HitField } from './spatial';
 import type { PointerField, TouchSettings } from './input';
 /**
  * The game data format, version 2.
@@ -527,6 +528,10 @@ export interface GameObject {
   hitboxInset?: number;
   /** Optional touch-only CSS hit area; never enlarges a collider. */
   touch?: TouchSettings;
+  /** E spatial-query category bits,0–65535 (default1). Does not change Planck or body collision filtering. */
+  queryLayer?: number;
+  /** Marks an E query sensor; includeSensors:false excludes it. Does not create a physical fixture. */
+  querySensor?: boolean;
   /**
    * Hits this object can take. Present only on objects that can be damaged;
    * the "damage" action lowers it and the "dead" trigger fires at zero.
@@ -954,6 +959,8 @@ export interface PhysicsBehavior {
   /** Horizontal acceleration (px/s²) from the player's throttle while floating in water. */
   propeller?: number;
   type: 'physics';
+  /** Native Planck continuous-body flag; does not reinterpret external teleports. */
+  bullet?: boolean;
   /** moving: gravity and knocks move it. still: it never moves by itself (a floor, a wall, a spinning bar); rules and other behaviors may still move it, and it shoves what it meets. */
   kind: 'moving' | 'still';
   /** Also meets the objects of this group that have no physics of their own, such as the ground or a tile map. Empty for none. */
@@ -1187,6 +1194,8 @@ export interface MoverBehavior {
   speedVariable: string;
   /** What happens when it has left the screen. */
   atEdge: 'nothing' | 'remove' | 'wrap';
+  /** Optional explicit continuous AABB collision/hit policy. */
+  sweep?: SweepSettings;
 }
 
 /** Moves back and forth from where it was placed to `distance` further along its axis (right or down) and back; it does not go to the other side. */
@@ -1620,7 +1629,7 @@ export type Trigger =
    * @example
    * {"type":"touch","a":{"by":"tag","tag":"player"},"b":{"by":"tag","tag":"coin"}}
    */
-  | { type: 'touch'; a: Ref; b: Ref; from?: 'above' | 'side' }
+  | { type: 'touch'; a: Ref; b: Ref; from?: 'above' | 'side'; phase?: 'enter' | 'stay' | 'exit'; every?: number }
   /** Fires again and again, every `seconds`. An Amount, worked out again each time: a cooldown that upgrades make shorter. */
   | { type: 'every'; seconds: Amount }
   /** Fires once, `seconds` after the scene starts. */
@@ -1791,6 +1800,12 @@ export type Amount =
    * {"pointer":"x"}
    */
   | { pointer: PointerField }
+  /**
+   * Numeric contact data in a sweep callback; no current hit gives0.
+   * @example
+   * {"hit":"fraction"}
+   */
+  | { hit: HitField }
   /** Worked out from values, e.g. "(6 + 3 * up.wand) * might": the names of the game's values, `first.`/`second.`/`self.` values of the rule's objects, numbers, + - * / %, comparisons (1 or 0) and functions such as min, max, round and random (src/runtime/formula.ts). */
   /**
    * @example
@@ -1984,7 +1999,7 @@ export type Action =
   /** The camera glides to an object and stays on it for a while, then goes back to what it follows: for a moment that matters, or a little film between levels. */
   | { type: 'focus'; target: Target; seconds: number }
   /** Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent). */
-  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: number; ease?: Ease }
+  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: number; ease?: Ease; sweep?: SweepSettings }
   /** Changes the colour treatment of the whole picture for the rest of the scene. */
   | { type: 'setLook'; look: Look }
   /** Makes the scene darker or lighter over `seconds`, for nightfall or a light switch. */

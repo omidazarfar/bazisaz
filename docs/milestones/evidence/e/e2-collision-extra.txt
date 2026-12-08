@@ -1,0 +1,5 @@
+PASS 11: fast attack lunge stops at wall, warning clips, recovery and target cleanup survive
+PASS 12: native Planck bullet opts in without replacing physical integration
+PASS 13: sequence waiter observes overlap exit using persistent trigger ownership
+PASS 14: queued hits release removed ownership and restart clears recent records
+E collision: 4 scenarios passed

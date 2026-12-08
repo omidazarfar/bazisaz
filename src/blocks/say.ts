@@ -25,6 +25,7 @@ export function amountText(amount: Amount, who: (target: Place) => string = () =
   if ('value' in amount) return `${amount.value}ِ ${who(amount.of)}`;
   if ('count' in amount) return `تعداد اشیای گروه «${amount.count}»`;
   if ('formula' in amount) return `«${amount.formula.trim() || '؟'}»`;
+  if ('hit' in amount) return `داده‌ی برخورد (${amount.hit})`;
   if ('pointer' in amount) return `داده‌ی لمس (${amount.pointer})`;
   if ('sensor' in amount) return amount.sensor === 'tiltX' ? 'کج شدن گوشی به چپ و راست' : 'کج شدن گوشی به جلو و عقب';
   return 'random' in amount ? `عددی تصادفی از ${fa(amount.random[0])} تا ${fa(amount.random[1])}` : `مقدار ${amount.variable}`;

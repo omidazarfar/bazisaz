@@ -1,12 +1,12 @@
 # Increment E durable status
 
-Baseline: main `b18b9a2d513c11219391b21cb5775b846f6608cc`. Branch `codex/e-touch-collision-playtest`; playtests `codex/e-playtests` from main160baa0. No PR yet. E authorized; F/Audio A3 not authorized. D is closed: all seven human ratings4/5, Galaxy S23 Ultra, both Designed Final and Ember Blink enjoyed; Designed selection arbitrary, no comparative winner. Preserve exact historical feedback, C/D resource policy, B2 and D saturation performance debts.
+Baseline: main `b18b9a2d513c11219391b21cb5775b846f6608cc`. Branch `codex/e-touch-collision-playtest`; playtests `codex/e-playtests` from main160baa0. Draft engine PR10: https://github.com/omidazarfar/bazisaz/pull/10. E authorized; F/Audio A3 not authorized. D is closed: all seven human ratings4/5, Galaxy S23 Ultra, both Designed Final and Ember Blink enjoyed; Designed selection arbitrary, no comparative winner. Preserve exact historical feedback, C/D resource policy, B2 and D saturation performance debts.
 
 | Checkpoint | Status | Scope / next action |
 |---|---|---|
 | E0 | Complete: `a131cbd7f1a3b82ce7c5d94e2023e513bc800d5a` | AUDIT.md, baseline.json and reproducible baseline script; build/preflight pass; actual cancel/blur/ref/glide/formula/lab findings. No runtime changes. |
 | E1 | Implemented and focused-tested: `a7663c47c9513b7688182bf2343a70529282ddf4`; integration CI next | Touch-only CSS padding/minimum size, stable bounded nearest policy, pointer amounts/formulas and lifecycle/gesture authoring, relevant ref validation. Existing exact taps/controllers/gates/camera behavior preserved. |
-| E2 | Planned | Reuse Contacts grid for bounded point/radius/box/segment/AABB-sweep queries; opt-in swept glide/lunge/projectiles, explicit hits, owner dedup; touch lifecycle. Validate small fixtures/rates before performance10/100/300. |
+| E2 | Implemented/focused-tested; source commit below | Reuse Contacts grid for bounded point/radius/box/segment/AABB-sweep queries; opt-in swept glide/lunge/projectiles, explicit hits, owner dedup; touch lifecycle. Validate small fixtures/rates before performance10/100/300. |
 | E3 | Planned | Scheduled concurrent pointer operations; bounded state-only/selective observations, rule/gameplay summaries, non-TTY scripts using the same Lab. Payload/storage/operation measurements. |
 | E4 | Planned | Official schema/catalogue/MCP/CLI/editor/recipes/Persian docs; compact showcase and A/B accepted-game comparison, one clean-context independent authoring trial, verified separate exports, draft PRs and exact final full CI. |
 
@@ -34,3 +34,7 @@ Remaining E2–E4 runtime/tooling, focused coverage, official recipes, proportio
 Commands: `npm run build`; `node scripts/e-input.smoke.mjs`; `node scripts/e-editor.smoke.mjs`; `ONLY=60 node scripts/vfx.smoke.mjs`; `node scripts/amounts.smoke.mjs`; `node scripts/catalogue.smoke.mjs`. Browser commands run sequentially. New suites are in standard npm test/CI. Full integration CI will be recorded on the pushed checkpoint head, not inferred from launched commands. E2 is next.
 
 E1 source commit: `a7663c47c9513b7688182bf2343a70529282ddf4`. The following docs-only checkpoint records its SHA; use the PR's current CI head/result for integration verification. No E2 implementation is claimed yet.
+
+## E2 implementation checkpoint
+
+See `E2.md` for exact scope/contracts,15 collision scenarios (11 original+4 added independently passing),8 unit assertions, benchmarks and limitations. Combined standard CI coverage added. Build/typecheck/catalogue pass. E1 full CI run48107615417 at20f274f has33 successful jobs, navigation still running,2 skipped as of this checkpoint; result remains pending. Do not cancel that valid run with a premature push. E3 follows: extend existing PlaytestLab, bounded observations/diagnostics and scripted operations, no second implementation.

@@ -655,3 +655,5 @@ Use genuine inputs from the normal start through failure/retry/completion; isola
 Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.
 
 D-Final: use contact placement for strikes, and the attack behavior indicator for locked direction/progress. For timer-driven source warnings, custom `warning:true` parts must match the actual wait; preset parts append. See `docs/agents/vfx.md`. Do not change damage, attack timings or targeting to improve presentation.
+
+Fast movement, explicit hit callbacks and overlap lifecycle: [collision guide](docs/agents/collision.md) (`read_guide` / CLI guide topic `collision`).

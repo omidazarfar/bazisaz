@@ -32,6 +32,7 @@ export type Field = {
   /** The name of one of an object's own values. */
   | { kind: 'valueName' }
   /** One object or one group. */
+  | { kind: 'sweep' }
   | { kind: 'ref' }
   /** Like ref, plus "the object this rule is about". */
   | { kind: 'target' }

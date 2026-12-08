@@ -36,6 +36,7 @@ import { checkpoint } from './actions/checkpoint';
 import { respawn } from './actions/respawn';
 import { moveTo } from './actions/moveTo';
 import { glide } from './actions/glide';
+import { cast } from './actions/cast';
 import { tween } from './actions/tween';
 import { setEffect } from './actions/setEffect';
 import { setBehavior } from './actions/setBehavior';
@@ -163,7 +164,7 @@ const blocks = [
   // Puzzles and logic.
   setValue, shuffle, swap, settle, slideAll, step,
   // Movement.
-  checkpoint, respawn, moveTo, glide, moveBy, moveRandom, push, jump, turn,
+  checkpoint, respawn, moveTo, cast, glide, moveBy, moveRandom, push, jump, turn,
   // Tween any number (item 1).
   tween,
   // Visual effects on anything (item 4).

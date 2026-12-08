@@ -1,3 +1,7 @@
+import { OverlapTracker } from './overlap';
+import { SpatialQueries } from './spatial';
+import { SweptMotion, type MotionRun } from './swept';
+import { hitName, overlapName, type OverlapReading, type HitReading, type SweepSettings } from '../format/spatial';
 import { pointerName, type PointerReading, type PointerField, type PointerPhase } from '../format/input';
 import { Application, BlurFilter, ColorMatrixFilter, Container, CullerPlugin, extensions, FillGradient, Graphics, Matrix, NineSliceSprite, Rectangle, RenderTexture, Sprite, Text, TextStyle, Texture, TilingSprite, type Filter } from 'pixi.js';
 import { AdvancedBloomFilter, CRTFilter, DropShadowFilter, GlowFilter, OldFilmFilter, PixelateFilter, ShockwaveFilter } from 'pixi-filters';
@@ -69,7 +73,7 @@ import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackProfile } from './feedback';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
-import { attackSummary } from '../blocks/behaviors/attack';
+import { attackSummary, attackMotion } from '../blocks/behaviors/attack';
 import { SequenceDirector, type SequenceEnded, type SequenceReading } from './sequence';
 import { TutorialRunner, type OnboardingTutorialReading, type TutorialEnded } from './tutorial';
 import { NavMeter, NavSystem, type NavAgentReading, type NavReading } from './navigation';
@@ -334,6 +338,8 @@ interface Tween {
   from: Point;
   to: Point;
   ease?: Ease;
+  sweep?: SweepSettings;
+  motion?: MotionRun;
 }
 
 /** How far along a smooth move is, for a share `t` of its time, by the chosen kind of easing. */
@@ -417,6 +423,8 @@ export type OnboardingReading = {
 } | null;
 
 export interface Context {
+  overlap?: OverlapReading;
+  hit?: HitReading;
   /** Immutable numeric snapshot: safe across waits and later pointer events. */
   pointer?: PointerReading;
   first?: Entity;
@@ -616,6 +624,9 @@ export class Game {
   physics: Physics<Entity> | null = null;
   /** Where objects are, for the questions rules ask about contact (src/runtime/contacts.ts). */
   readonly contacts = new Contacts();
+  readonly spatial = new SpatialQueries(() => this.entities, this.contacts, tag => this.tagged(tag), e => this.uids.get(e)!);
+  readonly swept = new SweptMotion(this);
+  readonly overlaps = new OverlapTracker();
   /** Ropes, springs and a sling's band and aim, drawn over the world. */
   private readonly physicsView = new Graphics();
   private physicsDrawn = false;
@@ -1407,6 +1418,9 @@ export class Game {
 
   /** Stops the game and removes it from the page. */
   destroy(): void {
+    this.contacts.clear();
+    this.swept.clear();
+    this.overlaps.clear();
     this.cancelInputs(false);
     this.pointerBindings.clear();
     this.lastPointer = this.tapPointer = null;
@@ -1697,6 +1711,9 @@ export class Game {
   }
 
   private loadScene(id: string, keepView = false): void {
+    this.contacts.clear();
+    this.swept.clear();
+    this.overlaps.clear();
     this.scene = this.project.scenes.find((s) => s.id === id) ?? this.project.scenes[0];
     this.nav = null;
     this.heroSeen = undefined;
@@ -2881,9 +2898,11 @@ export class Game {
     };
     const order = this.entities.map((e) => ({ e, turn: turn(e) })).sort((a, b) => a.turn - b.turn);
     this.attackEvents = [];
+    const sweptMoves: {e:Entity;x:number;y:number;settings:SweepSettings;run:MotionRun;attack:boolean}[] = [];
     this.stepCount++;
     for (const { e } of order) {
       if (!e.alive) continue;
+      const motionX=e.x,motionY=e.y;
       e.age += dt;
       this.applyState(e);
       frame.body = null;
@@ -3009,6 +3028,11 @@ export class Game {
           e.turnedAt = this.time;
         }
       }
+      const attacking=attackMotion(e),moving=e.def.behaviors.find(b=>b.type==='mover'&&b.sweep);
+      if(!moving)this.swept.release(e,'mover');
+      if(attacking)sweptMoves.push({e,x:motionX,y:motionY,settings:attacking.settings,run:this.swept.owner(e,'attack',attacking.serial),attack:true});
+      else if(moving?.type==='mover'&&moving.sweep)sweptMoves.push({e,x:motionX,y:motionY,settings:moving.sweep,run:this.swept.owner(e,'mover'),attack:false});
+      this.contacts.moved(e);
       e.lastX = e.x;
       e.lastY = e.y;
     }
@@ -3025,6 +3049,14 @@ export class Game {
     this.pendingSpawns = [];
     if (this.profile) t = this.lap('bump separation', t);
     if (this.physics) this.stepPhysics(dt);
+    if(sweptMoves.length){
+      this.contacts.stale();
+      for(const m of sweptMoves)if(m.e.alive){
+        const x=m.e.x,y=m.e.y;m.e.x=m.x;m.e.y=m.y;
+        const settings=m.attack&&!attackMotion(m.e)?{...m.settings,hitTag:undefined,onHit:undefined,onBlock:undefined}:m.settings;
+        this.swept.move(m.e,x,y,settings,m.run);
+      }
+    }
     if (this.profile) t = this.lap('real physics', t);
     const cameraBefore = { ...this.camera };
     this.followCameraTarget(false, dt);
@@ -3051,6 +3083,7 @@ export class Game {
 
     if (this.profile) t = this.lap('camera and leaving the view', t);
     this.stepInteractions();
+    this.swept.dispatch();
     this.runRules(dt, screenTapped, left);
     this.physics?.endStep();
     const due = this.waiting.filter((w) => w.at <= this.time);
@@ -3085,6 +3118,8 @@ export class Game {
         if (e.slide && (e.slide.left -= dt) <= 0) e.slide = null;
         this.syncView(e);
       } else {
+        this.contacts.removed(e);
+        this.swept.remove(e);
         e.fading?.sprite.destroy();
         this.vfx.forget(e);
         destroyTree(e.view);
@@ -4247,7 +4282,9 @@ export class Game {
         case 'glide': {
           // Slow at both ends and quick in the middle, unless another easing was chosen.
           const along = eased(t.ease, part);
-          this.place(e, t.from.x + (t.to.x - t.from.x) * along, t.from.y + (t.to.y - t.from.y) * along);
+          const x = t.from.x + (t.to.x - t.from.x) * along, y = t.from.y + (t.to.y - t.from.y) * along;
+          if (t.sweep && t.motion) { if (this.swept.move(e, x, y, t.sweep, t.motion).stopped) t.elapsed = t.seconds; this.place(e,e.x,e.y); }
+          else this.place(e, x, y);
           break;
         }
         case 'press':
@@ -4723,6 +4760,7 @@ export class Game {
     e.age = 0;
     e.sway = 0;
     e.animApplied = null;
+    this.contacts.moved(e);
   }
 
   /** A value's name with any numbered part worked out (gap 7): `lvl[pick]` is `lvl.3` when pick is 3. */
@@ -4736,11 +4774,12 @@ export class Game {
     if ('variable' in amount) return this.variables.get(this.nameOf(amount.variable, context)) ?? 0;
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
+    if ('hit' in amount) return context.hit?.[amount.hit] ?? 0;
     if ('pointer' in amount) return this.pointerValue(amount.pointer, context);
     if ('sensor' in amount) return Math.round((amount.sensor === 'tiltX' ? this.tilt.x : this.tilt.y) * 100) / 100;
     if ('formula' in amount) {
       return evaluate(amount.formula, {
-        value: (name) => { const field = pointerName(name); return this.variables.has(name) ? this.variables.get(name) : field ? this.pointerValue(field, context, name.startsWith('tap.')) : undefined; },
+        value: (name) => { const field = pointerName(name), hit = hitName(name), overlap=overlapName(name); return this.variables.has(name) ? this.variables.get(name) : field ? this.pointerValue(field, context, name.startsWith('tap.')) : hit ? context.hit?.[hit] ?? 0 : overlap ? context.overlap?.[overlap] ?? 0 : undefined; },
         objectValue: (who, name) => {
           const e = context[who];
           if (!e) return undefined;

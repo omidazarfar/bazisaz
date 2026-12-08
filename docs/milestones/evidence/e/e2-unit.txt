@@ -1,0 +1,10 @@
+PASS AABB cast fractions/contact normals in four directions
+PASS diagonal narrow obstacle and starting-overlap policy
+PASS boundary moving away or parallel is not a new block
+PASS all six query primitives, masks, sensors and exclusions
+PASS stable near-equal fraction order and truthful bounded results
+PASS incremental grid sees interleaved movement and removal
+PASS oversized colliders do not allocate a huge grid
+PASS query inputs reject nonfinite/oversized/unsupported combinations
+{"method":"Node/Vite source-module analytic queries, existing grid; no browser/GPU/phone timing","rows":[{"objects":10,"queries":1000,"warmQueries":200,"meanMs":0.007152203000002828,"p95Ms":0.01592199999981858,"worstMs":0.6419630000000325,"hitsIncludingWarm":800},{"objects":100,"queries":1000,"warmQueries":200,"meanMs":0.023670911000002435,"p95Ms":0.06898999999998523,"worstMs":7.147134999999935,"hitsIncludingWarm":8000},{"objects":300,"queries":1000,"warmQueries":200,"meanMs":0.023091492000002517,"p95Ms":0.026150000000143336,"worstMs":4.30285200000003,"hitsIncludingWarm":24000}]}
+E spatial unit: 8 passed

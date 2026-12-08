@@ -1,3 +1,4 @@
+import { sweepProblem, type SweepSettings } from '../../format/spatial';
 import type { Game, Entity } from '../../runtime/Game';
 import { boxGap, type AttackHold } from '../../runtime/encounter';
 import { fa, slider } from '../fields';
@@ -14,7 +15,7 @@ import { behaviorBlock } from '../types';
 declare module '../../format/types' {
   interface MoreBehaviors {
     /**
-     * Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` "cancel", default) or strikes anyway ("strike"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag does not stop projectiles or a lunge: give those their own wall rules or a solid body. A telegraph under 0.25 s is hard for a person to react to.
+     * Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` "cancel", default) or strikes anyway ("strike"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag checks visibility; opt in to sweep.blockTag to stop a non-Planck lunge at a wall. It does not change projectile collision. A telegraph under 0.25 s is hard for a person to react to.
      * @example
      * {"type":"attack","targetTag":"player","reach":40,"slot":"melee","prepare":0.15,"telegraph":0.6,"active":0.25,"recover":0.4,"cooldown":1.2,"lunge":320,"waitAt":180,"warnColor":"#ff3b30"}
      */
@@ -34,6 +35,8 @@ declare module '../../format/types' {
       cooldown: number;
       /** Speed (px/s) of its dash at the aim during `active`; 0 or absent: it stays where it is. */
       lunge?: number;
+      /** Opt-in continuous conservative AABB path, distinct from the warning visual. */
+      sweep?: SweepSettings;
       /** While it waits for a slot, it keeps this far from the target (edge to edge, px); 0 or absent: just outside `reach`. */
       waitAt?: number;
       /** The warning's colour; "" for no flashing (rules can warn their own way, on attackPhase "telegraph"). */
@@ -123,6 +126,12 @@ export function attackHold(e: Entity): AttackHold | null {
   }
 }
 
+/** Active lunge motion owns a hit set per actual attack turn. */
+export function attackMotion(e:Entity):{settings:SweepSettings;serial:number}|null {
+  const st=states.get(e),b=e.def.behaviors.find((b):b is AttackBehavior=>b.type==='attack');
+  return st?.phase==='active'&&b?.sweep?{settings:b.sweep,serial:st.turns}:null;
+}
+
 /** The phase an object's attack is in (for the lab and the trigger), or null without an attack. */
 export function attackPhaseOf(e: Entity): AttackPhase | null {
   return states.get(e)?.phase ?? null;
@@ -141,6 +150,7 @@ function clearWarning(game: Game, e: Entity, st: AttackState): void {
 }
 
 function enter(game: Game, e: Entity, st: AttackState, phase: AttackPhase, seconds: number): void {
+  if (st.phase === 'active' && phase !== 'active') game.swept.release(e, 'attack');
   if (phase !== 'telegraph') clearWarning(game, e, st);
   st.phase = phase;
   st.left = Math.max(0, seconds);
@@ -150,6 +160,7 @@ function enter(game: Game, e: Entity, st: AttackState, phase: AttackPhase, secon
 }
 
 function release(game: Game, e: Entity, st: AttackState): void {
+  game.swept.release(e, 'attack');
   clearWarning(game, e, st);
   if (st.holding) coordinator(game).holders.delete(e);
   st.holding = null;
@@ -177,6 +188,7 @@ export const attack = behaviorBlock({
       slider('cooldown', 'استراحت بعد از حمله', 0, 10, 0.1, undefined, 'ثانیه'),
       { ...slider('prepare', 'آماده شدن (پیش از هشدار)', 0, 3, 0.05, undefined, 'ثانیه'), fallback: 0, advanced: true },
       { ...slider('recover', 'بازگشت (بعد از حمله، بی‌دفاع)', 0, 3, 0.05, 'لحظه‌ای که بازیکن می‌تواند تلافی کند.', 'ثانیه'), fallback: 0, advanced: true },
+      {key:'sweep',label:'برخورد پیوسته‌ی یورش (اختیاری)',kind:'sweep',advanced:true},
       { ...slider('lunge', 'یورش به سمت هدف', 0, 1500, 10, 'سرعت یورش به جایی که هنگام هشدار نشانه گرفت. صفر یعنی سر جایش می‌ماند (مثلاً برای شلیک).', 'پیکسل بر ثانیه'), fallback: 0, advanced: true },
       { ...slider('waitAt', 'فاصله‌ی انتظار نوبت', 0, 1000, 10, 'دشمنی که نوبت ندارد این‌قدر دور می‌ماند. صفر یعنی کمی بیرون از فاصله‌ی حمله.', 'پیکسل'), fallback: 0, advanced: true },
       { key: 'warnColor', label: 'رنگ چشمک هشدار', hint: 'خالی یعنی چشمک نزند (قانون‌ها می‌توانند با «مرحله‌ی حمله» هشدار خودشان را بدهند).', kind: 'color', fallback: '#ff3b30', advanced: true },
@@ -187,6 +199,7 @@ export const attack = behaviorBlock({
   },
   sentence: (b) => `به ${group(b.targetTag)} با نوبت حمله می‌کند: ${fa(b.telegraph)} ثانیه هشدار، ${fa(b.active)} ثانیه حمله، ${fa(b.cooldown)} ثانیه استراحت${b.wallTag ? `، و از پشت ${group(b.wallTag)} حمله نمی‌کند` : ''}`,
   check: (b, { object, say }) => {
+    if(b.sweep!==undefined){const p=sweepProblem(b.sweep);if(p)say(p);}
     for (const key of ['reach', 'prepare', 'telegraph', 'active', 'recover', 'cooldown', 'lunge', 'waitAt', 'priority'] as const) {
       const v = b[key];
       if (v !== undefined && !(Number.isFinite(v) && (key === 'priority' || v >= 0))) say(`"${object.id}": attack "${key}" must be a number${key === 'priority' ? '' : ' 0 or more'} (now ${JSON.stringify(v)}).`);
@@ -320,7 +333,8 @@ export const attack = behaviorBlock({
       const distance = Math.hypot(dx, dy);
       const travel = b.lunge && b.lunge > 0 ? b.lunge * b.active : b.reach + Math.max(e.width, e.height) / 2;
       const scale = distance > 0 ? Math.min(distance, travel) / distance : 0;
-      game.vfx.attackWarning(e, { x: origin.x + dx * scale, y: origin.y + dy * scale }, st.left, 1 - st.left / Math.max(0.01, b.telegraph), b.warnColor || '#ff3b30');
+      const requested = { x: origin.x + dx * scale, y: origin.y + dy * scale };
+      game.vfx.attackWarning(e, b.sweep ? game.swept.warningEnd(e, requested, b.sweep) : requested, st.left, 1 - st.left / Math.max(0.01, b.telegraph), b.warnColor || '#ff3b30');
     } else game.vfx.cancelAttackWarning(e);
     if (st.phase === 'prepare' || st.phase === 'telegraph' || st.phase === 'recover') {
       e.vx = 0;

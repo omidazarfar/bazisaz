@@ -290,6 +290,9 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (ids.has(obj.id)) say(`${where}: id "${obj.id}" is used more than once. Fix: give each object and prefab of the scene its own id.`);
       ids.add(obj.id);
       shape(`object "${obj.id}"`, obj, BLOCK_SHAPES.structure.object, where);
+      if(obj.queryLayer!==undefined&&(!Number.isInteger(obj.queryLayer)||obj.queryLayer<0||obj.queryLayer>65535))say(`${it}.queryLayer must be an integer0–65535 (query category bits).`);
+      if(obj.querySensor!==undefined&&typeof obj.querySensor!=='boolean')say(`${it}.querySensor must be true or false.`);
+      if(obj.behaviors.some(b=>b.type==='physics')&&obj.behaviors.some(b=>(b.type==='mover'||b.type==='attack')&&b.sweep))say(`${it}: swept movement is for non-Planck/arcade actors. Fix: use physics.bullet for physical motion, or cast for explicit hit queries.`);
       if (obj.touch !== undefined && (!obj.touch || typeof obj.touch !== 'object' || Array.isArray(obj.touch))) say(`${it}.touch must be an object. Fix: use {"minSize":44}.`);
       else if (obj.touch) {
         for (const key of Object.keys(obj.touch)) if (!['padding','minSize','priority','enabled'].includes(key)) say(`${it}.touch.${key} is unknown. Fix: use padding, minSize, priority or enabled.`);

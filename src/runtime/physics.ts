@@ -554,7 +554,7 @@ export class Physics<T extends Thing> {
       linearDamping: slow,
       angularDamping: slow + 0.05,
       // Something thrown fast must not pass through a thin target between two steps.
-      bullet: sling,
+      bullet: sling || Boolean(physics?.bullet),
       active: t.visible,
     });
     const rec: Rec<T> = {

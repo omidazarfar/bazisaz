@@ -1,3 +1,4 @@
+import { HIT_FIELDS, type SweepSettings } from '../format/spatial';
 import { POINTER_FIELDS } from '../format/input';
 import { effectSettings, type EffectKind } from '../format/effects';
 import { useState, type ReactNode } from 'react';
@@ -158,6 +159,20 @@ function decode(value: string): Place {
 }
 
 /** Draws the editing controls for one block from its field descriptions. Rarely needed ones wait behind "more settings". */
+function SweepField({value,onChange,tags,functions,label}:{value:SweepSettings|undefined;onChange:(s:SweepSettings|undefined)=>void;tags:string[];functions:string[];label:string}) {
+  const s=value;
+  return <div className="control-group"><Check label={label} value={s!==undefined} onChange={on=>onChange(on?{}:undefined)} />{s&&<>
+    <TextField label="گروه دیوار (توقف)" value={s.blockTag??''} list={tags} onChange={blockTag=>onChange({...s,blockTag})} />
+    <TextField label="گروه هدف ضربه" value={s.hitTag??''} list={tags} onChange={hitTag=>onChange({...s,hitTag})} />
+    <Check label="از هدف‌ها عبور کند" value={s.pierce??false} onChange={pierce=>onChange({...s,pierce})} />
+    <Check label="هر هدف فقط یک بار در این حرکت" value={s.once!==false} onChange={once=>onChange({...s,once})} />
+    <Select label="تابع هنگام ضربه" value={s.onHit??''} options={[{value:'',label:'بدون عمل خودکار'},...functions.map(value=>({value,label:value}))]} onChange={onHit=>onChange({...s,onHit:onHit||undefined})} />
+    <Select label="تابع هنگام توقف" value={s.onBlock??''} options={[{value:'',label:'بدون عمل خودکار'},...functions.map(value=>({value,label:value}))]} onChange={onBlock=>onChange({...s,onBlock:onBlock||undefined})} />
+    <Select label="شروع داخل مانع" value={s.initial??'hit'} options={[{value:'hit',label:'برخورد و توقف در ابتدا'},{value:'ignore',label:'نادیده بگیرد تا بتواند خارج شود'}]} onChange={initial=>onChange({...s,initial:initial as 'hit'|'ignore'})} />
+    <NumberField label="فاصله‌ی امن (۰ تا ۸ واحد جهان)" value={s.skin??.25} onChange={skin=>onChange({...s,skin})} />
+  </>}</div>;
+}
+
 export function Fields(props: Props) {
   const { fields, value } = props;
   const relevant = (f: Field) => !f.showIf || f.showIf(value);
@@ -232,7 +247,7 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
   );
   /** An amount: a number, a game value, a random number, a count, an object's value, the tilt, or a formula (gap 3). */
   const amountControl = (key: string, label: string, amount: Amount, set: (next: unknown) => void, hint?: string) => {
-            const kind = typeof amount === 'number' ? '#' : 'random' in amount ? '?' : 'count' in amount ? '*' : 'value' in amount ? '@' : 'sensor' in amount ? amount.sensor : 'formula' in amount ? 'f' : 'pointer' in amount ? 'pointer' : amount.variable;
+            const kind = typeof amount === 'number' ? '#' : 'random' in amount ? '?' : 'count' in amount ? '*' : 'value' in amount ? '@' : 'sensor' in amount ? amount.sensor : 'formula' in amount ? 'f' : 'pointer' in amount ? 'pointer' : 'hit' in amount ? 'hit' : amount.variable;
     return (
       <div key={key} className="control" data-amount={key}>
         <Select
@@ -246,12 +261,14 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             { value: '*', label: 'تعداد اشیای یک گروه' },
             { value: '@', label: 'مقدار یک شیء' },
             { value: 'pointer', label: 'مختصات یا مدت لمس' },
+            { value: 'hit', label: 'داده‌ی برخورد مسیر' },
             { value: 'tiltX', label: 'کج شدن گوشی به چپ و راست (۱- تا ۱)' },
             { value: 'tiltY', label: 'کج شدن گوشی به جلو و عقب (۱- تا ۱)' },
             ...variableOptions.map((o) => ({ ...o, label: `مقدار ${o.label}` })),
           ]}
-          onChange={(s) => set(s === 'pointer' ? { pointer: 'x' } : s === 'f' ? { formula: typeof amount === 'number' ? String(amount) : '' } : s === 'tiltX' || s === 'tiltY' ? { sensor: s } : s === '#' ? 1 : s === '?' ? { random: [1, 6] } : s === '*' ? { count: tags[0] ?? '' } : s === '@' ? { value: names[0] ?? 'kind', of: ctx.behavior !== undefined ? { by: 'self' } : subjects?.first ? 'first' : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: tags[0] ?? '' } } : { variable: s })}
+          onChange={(s) => set(s === 'hit' ? { hit: 'fraction' } : s === 'pointer' ? { pointer: 'x' } : s === 'f' ? { formula: typeof amount === 'number' ? String(amount) : '' } : s === 'tiltX' || s === 'tiltY' ? { sensor: s } : s === '#' ? 1 : s === '?' ? { random: [1, 6] } : s === '*' ? { count: tags[0] ?? '' } : s === '@' ? { value: names[0] ?? 'kind', of: ctx.behavior !== undefined ? { by: 'self' } : subjects?.first ? 'first' : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: tags[0] ?? '' } } : { variable: s })}
         />
+        {typeof amount === 'object' && 'hit' in amount && <Select label="داده‌ی برخورد" value={amount.hit} options={HIT_FIELDS.map(value=>({value,label:value}))} onChange={hit=>set({hit})} />}
         {typeof amount === 'object' && 'pointer' in amount && <Select label="داده‌ی لمس (x/y جهان، screenX/Y صفحه، duration ثانیه)" value={amount.pointer} options={POINTER_FIELDS.map(value => ({ value, label: value }))} onChange={pointer => set({ pointer })} />}
         {typeof amount === 'object' && 'value' in amount && (
           <>
@@ -302,6 +319,8 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             return <TextField {...common} value={v as string} list={tags} onChange={(text) => set(text.trim())} />;
           case 'valueName':
             return <TextField {...common} value={v as string} list={names} onChange={(text) => set(text.trim())} />;
+          case 'sweep':
+            return <SweepField key={field.key} label={field.label} value={v as SweepSettings|undefined} onChange={set} tags={tags} functions={scene.rules.filter(r=>r.when.type==='called').map(r=>(r.when as {name:string}).name)} />;
           case 'ref':
           case 'target':
           case 'place':
