@@ -657,3 +657,5 @@ Close/cancel when finished. Do not claim deterministic replay or human enjoyment
 D-Final: use contact placement for strikes, and the attack behavior indicator for locked direction/progress. For timer-driven source warnings, custom `warning:true` parts must match the actual wait; preset parts append. See `docs/agents/vfx.md`. Do not change damage, attack timings or targeting to improve presentation.
 
 Fast movement, explicit hit callbacks and overlap lifecycle: [collision guide](docs/agents/collision.md) (`read_guide` / CLI guide topic `collision`).
+
+For frequent inspection use `observe_playtest mode:"state"` with selected object `fields`/game `variables`; no PNG cost. `game.mjs playtest --script <data.json> --out <dir>` runs a bounded non-TTY sequence through the same Lab. Gesture and observation contracts: [playtest guide](docs/agents/playtest.md).

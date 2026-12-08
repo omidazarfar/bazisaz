@@ -818,7 +818,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
 
 // ── Persistent official gameplay laboratory (shared with the CLI) ──
 const LAB_SESSION = { type: 'string', description: 'The session id returned by start_playtest. Bound to a frozen project revision.' };
-const LAB_INPUTS = { type: 'array', maxItems: 4096, description: 'Events at absolute lab frames, before that frame advances. keyDown/keyUp take code; hold takes code and frames; tap takes design-screen x/y. Same-frame order is array/call order.', items: obj({ frame: { type: 'integer', minimum: 0 }, type: { type: 'string', enum: ['keyDown', 'keyUp', 'hold', 'tap'] }, code: { type: 'string', enum: LAB_KEYS, description: 'KeyboardEvent.code from this fixed supported-key list; never executable source.' }, frames: { type: 'integer', minimum: 1 }, x: { type: 'number' }, y: { type: 'number' } }, ['frame', 'type']) };
+const LAB_INPUTS = {type:'array',maxItems:4096,description:'Scheduled key/tap or version2 pointer events. Pointer lifecycle shares IDs; hold uses code or x/y/frames; drag/swipe interpolate a single pointer, release up/cancel/held. Read playtest guide.',items:obj({frame:{type:'integer',minimum:0},version:{type:'integer',enum:[2]},type:{type:'string',enum:['keyDown','keyUp','hold','tap','pointerDown','pointerMove','pointerUp','pointerCancel','drag','swipe']},code:{type:'string',enum:LAB_KEYS},pointerId:{type:'integer',minimum:0},space:{type:'string',enum:['view','world','css']},frames:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'},toX:{type:'number'},toY:{type:'number'},release:{type:'string',enum:['up','cancel','held']},path:{type:'array',maxItems:128,items:obj({at:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'}},['at','x','y'])}},['frame','type'])};
 const labText = (r) => text(JSON.stringify(r));
 const labStem = (session) => `playtest-${session}`;
 async function keepRecording(session) {
@@ -842,12 +842,12 @@ tool('advance_playtest', 'Continues the SAME playtest using ordered normal input
     const { path } = await keepRecording(args.session);
     return labText({ ...result, recordingPath: path });
   });
-tool('observe_playtest', 'Observes the CURRENT session: a rendered canvas image and bounded state from the same lab frame, with scene, variables, instance ids, recent rules and profile. No gameplay time passes. Filters select definition ids/variable names; at most 32 entities are returned.',
-  { properties: { session: LAB_SESSION, entityIds: { type: 'array', maxItems: 32, items: { type: 'string' } }, variables: { type: 'array', maxItems: 32, items: { type: 'string' } }, limit: { type: 'integer', minimum: 1, maximum: 32 } }, required: ['session'] }, async (args) => {
+tool('observe_playtest', 'Observes the current manual-clock frame: mode state (no PNG), screenshot (default) or summary. Select entityIds/instances/tags, fields (health, attack, values.cooldown etc), game variables and diagnostics. Missing object values return null/unavailable; destroyed instances are absent. State and image limits are separate. No gameplay time passes.',
+  { properties: { session: LAB_SESSION, mode:{type:'string',enum:['state','screenshot','summary']}, instances:{type:'array',maxItems:32,items:{type:'integer',minimum:1}},ruleIds:{type:'array',maxItems:32,items:{type:'string'}},tags:{type:'array',maxItems:16,items:{type:'string'}},fields:{type:'array',maxItems:32,items:{type:'string'}},diagnostics:{type:'array',maxItems:8,items:{type:'string',enum:['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx']}},entityIds: { type: 'array', maxItems: 32, items: { type: 'string' } }, variables: { type: 'array', maxItems: 32, items: { type: 'string' } }, limit: { type: 'integer', minimum: 1, maximum: 32 } }, required: ['session'] }, async (args) => {
     const { observation, png } = await engine.playtest('observe', args);
-    const screenshotPath = folder.write(`${labStem(args.session)}-${observation.run}-${observation.frame}-${observation.observation}`, png, '.png');
+    const screenshotPath = png?folder.write(`${labStem(args.session)}-${observation.run}-${observation.frame}-${observation.observation}`, png, '.png'):undefined;
     const { path } = await keepRecording(args.session);
-    return { content: [{ type: 'text', text: JSON.stringify({ ...observation, screenshotPath, recordingPath: path }) }, { type: 'image', data: png.toString('base64'), mimeType: 'image/png' }] };
+    return { content: [{ type: 'text', text: JSON.stringify({ ...observation, screenshotPath, recordingPath: path }) }, ...(png?[{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }]:[])] };
   });
 tool('control_playtest', 'Freezes/resumes the laboratory debugger, or explicitly steps one frozen frame. This differs from a game\'s own pause menu: normal supported pause UI remains operable by timed inputs. Pending inputs due on a stepped frame use their normal event handlers.',
   { properties: { session: LAB_SESSION, paused: { type: 'boolean' }, step: { type: 'boolean' } }, required: ['session'] }, async (args) => {

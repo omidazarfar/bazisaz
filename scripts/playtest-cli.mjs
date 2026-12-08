@@ -2,6 +2,7 @@ import { createInterface } from 'node:readline';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Engine } from './gametools.mjs';
+import {OP_FIELDS} from './playtest-script.mjs';
 
 /** One official CLI process, many JSON-line decisions; it owns and finally releases its browser. */
 export async function playtestCli(project, directory, options = {}) {
@@ -35,9 +36,10 @@ export async function playtestCli(project, directory, options = {}) {
         const request = JSON.parse(line);
         const { operation, ...args } = request;
         if ('session' in args) throw new Error('This CLI process already owns its session; omit session.');
-        const schemas = { advance: ['frames', 'seconds', 'inputs'], observe: ['entityIds', 'variables', 'limit'], control: ['paused', 'step'], restart: [], recording: [], close: [], cancel: [] };
+        const schemas = OP_FIELDS;
         if (!Object.hasOwn(schemas, operation) || Object.keys(args).some((k) => !schemas[operation].includes(k))) throw new Error('Unknown playtest operation or argument. See docs/agents/playtest.md.');
         let result = await engine.playtest(operation, { session, ...args });
+        if (operation === 'observe' && !result.png) result=result.observation;
         if (result.png) {
           const o = result.observation;
           const path = resolve(out, `run-${o.run}-frame-${o.frame}-observation-${o.observation}.png`);

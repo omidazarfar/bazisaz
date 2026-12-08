@@ -1,8 +1,9 @@
 // Persistent official gameplay sessions. Only input events and the runtime's clock/debug controls mutate play.
 import { createHash, randomUUID } from 'node:crypto';
+import {pointerInputs,validatePointerSchedule,INPUT_TYPES} from './playtest-input.mjs';
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
-export const LAB_LIMITS = { framesPerCall: 1800, totalFrames: 36000, inputs: 4096, observations: 128, entities: 32, variables: 32 };
+export const LAB_LIMITS = { framesPerCall: 1800, totalFrames: 36000, inputs: 4096, observations: 2048, history: 256, screenshots: 128, screenshotBytes: 32*1024*1024, payloadBytes: 64*1024, recordingBytes: 8*1024*1024, entities: 32, variables: 32 };
 /** Lab presentation: the design shape (default) or a phone filled edge to edge, as the exported game shows it. */
 export const LAB_LAYOUTS = ['design', 'phone-landscape', 'phone-portrait'];
 /** Frame times a lab run may imitate: 60, 30, 20 and 15 frames a second (below 30 the runtime slows, as on a device). */
@@ -34,10 +35,15 @@ const fields = (o, allowed, name) => {
 /** Expand holds without changing the order of simultaneous events; reject the whole batch before queuing it. */
 export function normalizeInputs(inputs, frame, size) {
   if (!Array.isArray(inputs) || inputs.length > LAB_LIMITS.inputs) throw new Error('inputs must be an array of at most 4096 events.');
-  return inputs.flatMap((e) => {
-    fields(e, ['frame', 'type', 'code', 'frames', 'x', 'y'], 'input');
+  const normalized=[];
+  for(const e of inputs){
+    const part=(()=>{
+    fields(e, ['frame', 'type', 'code', 'frames', 'x', 'y', 'version', 'pointerId', 'space', 'toX', 'toY', 'path', 'release'], 'input');
     integer(e.frame, frame, LAB_LIMITS.totalFrames, 'input.frame');
+    if (!INPUT_TYPES.includes(e.type)) throw new Error('input.type must be '+INPUT_TYPES.join(', ')+'.');
+    if (e.type.startsWith('pointer') || ['drag','swipe'].includes(e.type) || (e.type==='hold'&&!e.code)) return pointerInputs(e,size,LAB_LIMITS.totalFrames);
     if (['keyDown', 'keyUp', 'hold'].includes(e.type)) {
+      fields(e,['frame','type','code','frames'],'key input');
       if (!LAB_KEYS.includes(e.code)) throw new Error(`Unsupported key code. Use ${LAB_KEYS.join(', ')}.`);
       if ('x' in e || 'y' in e || (e.type !== 'hold' && 'frames' in e)) throw new Error('Key inputs take code; only hold takes frames.');
       if (e.type === 'hold') {
@@ -46,10 +52,14 @@ export function normalizeInputs(inputs, frame, size) {
       }
       return [{ frame: e.frame, type: e.type, code: e.code }];
     }
-    if (e.type !== 'tap') throw new Error('input.type must be keyDown, keyUp, hold or tap.');
+    fields(e,['frame','type','x','y'],'tap');
     if ('code' in e || 'frames' in e || !Number.isFinite(e.x) || !Number.isFinite(e.y) || e.x < 0 || e.y < 0 || e.x > size.width || e.y > size.height) throw new Error('tap takes finite x/y in design-screen pixels, inside the design viewport.');
     return [{ frame: e.frame, type: 'tap', x: e.x, y: e.y }];
-  });
+    })();
+    if(normalized.length+part.length>LAB_LIMITS.inputs)throw new Error('Normalized input batch exceeds4096 events. Shorten gestures or split sessions.');
+    normalized.push(...part);
+  }
+  return normalized;
 }
 
 export class PlaytestLab {
@@ -80,10 +90,10 @@ export class PlaytestLab {
     if (this.active) throw new Error('One playtest at a time: close or cancel the current session first.');
     const settings = PlaytestLab.options(options);
     const snapshot = structuredClone(project);
-    const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
+    const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), pointers: new Map(), observationCount:0, screenshotCount:0, screenshotBytes:0, recordingBytes:0, errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
     try {
-      s.manifest = { contract: 'bazisaz-playtest/1', session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
+      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
       s.manifest.engine = await this.buildIdentity();
       if (s.status !== 'starting') throw new Error('Playtest cancelled during startup.');
       await this.openRun(s);
@@ -104,13 +114,14 @@ export class PlaytestLab {
     s.frame = 0;
     s.pending = [];
     s.held.clear();
+    s.pointers.clear();
     s.runs.push({ run: s.run, reason: s.run ? 'explicit lab restart (fresh initialization)' : 'start', firstFrame: 0 });
     await s.page.evaluate(() => { window.__game.startProfile(); window.__game.startEncounterLog?.(); });
     s.status = 'active';
   }
 
   summary(s) {
-    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
+    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
   }
 
   async advance({ session, frames, seconds, inputs = [] }, explicitStep = false) {
@@ -123,6 +134,8 @@ export class PlaytestLab {
     const normalized = normalizeInputs(inputs, s.frame, s.view ?? s.project.meta);
     if (s.inputs.length + normalized.length > LAB_LIMITS.inputs) throw new Error('Session input budget exhausted.');
     if (!explicitStep && await s.page.evaluate(() => window.__game.getDebug().paused)) throw new Error('Debug-frozen: use control_playtest to resume or explicitly step one frame. No inputs queued.');
+    const scheduled=[...s.pending,...normalized.map((e,i)=>({...e,sequence:s.sequence+i}))].sort((a,b)=>a.frame-b.frame||a.sequence-b.sequence);
+    validatePointerSchedule(scheduled,s.pointers.keys());
     const added = normalized.map((e) => ({ ...e, sequence: s.sequence++, run: s.run, dispatched: false }));
     s.inputs.push(...added);
     s.pending.push(...added);
@@ -134,9 +147,10 @@ export class PlaytestLab {
         const n = Math.min(30, count - done);
         const due = s.pending.filter((e) => e.frame < s.frame + n);
         s.inFlight = { firstFrame: s.frame, frames: n };
-        const end = await s.page.evaluate(({ start, n, due, held, explicitStep, frameTime }) => {
+        const end = await s.page.evaluate(({ start, n, due, held, pointers, explicitStep, frameTime }) => {
           const g = window.__game;
           const keys = new Set(held);
+          const fingers=new Map(pointers.map(p=>[p.pointerId,p]));
           for (let frame = start; frame < start + n; frame++) {
             for (const e of due.filter((e) => e.frame === frame)) {
               if (e.type === 'tap') {
@@ -146,6 +160,16 @@ export class PlaytestLab {
                 const init = { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX, clientY, button: 0, bubbles: true, cancelable: true };
                 document.getElementById('game').dispatchEvent(new PointerEvent('pointerdown', { ...init, buttons: 1 }));
                 window.dispatchEvent(new PointerEvent('pointerup', { ...init, buttons: 0 }));
+              } else if(e.type.startsWith('pointer')) {
+                const rect=g.app.canvas.getBoundingClientRect();
+                const p=e.space==='world'?g.worldToScreen(e):e;
+                const clientX=rect.left+(e.space==='css'?e.x:p.x*rect.width/g.view.width);
+                const clientY=rect.top+(e.space==='css'?e.y:p.y*rect.height/g.view.height);
+                const down=e.type==='pointerDown',ending=e.type==='pointerUp'||e.type==='pointerCancel';
+                const target=down?document.getElementById('game'):window;
+                const type={pointerDown:'pointerdown',pointerMove:'pointermove',pointerUp:'pointerup',pointerCancel:'pointercancel'}[e.type];
+                target.dispatchEvent(new PointerEvent(type,{pointerId:e.pointerId,pointerType:'touch',isPrimary:fingers.size===0||fingers.keys().next().value===e.pointerId,clientX,clientY,button:0,buttons:ending?0:1,bubbles:true,cancelable:true}));
+                if(ending)fingers.delete(e.pointerId);else fingers.set(e.pointerId,{pointerId:e.pointerId,x:e.x,y:e.y,space:e.space});
               } else {
                 const down = e.type === 'keyDown';
                 const repeat = down && keys.has(e.code);
@@ -157,14 +181,15 @@ export class PlaytestLab {
             g.stepManualFrame(frameTime);
           }
           const state = g.getState();
-          return { held: [...keys], scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: g.getDebug().paused };
-        }, { start: s.frame, n, due, held: [...s.held], explicitStep, frameTime: s.settings.frameTime });
+          return { held: [...keys], pointers:[...fingers.values()], scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: g.getDebug().paused };
+        }, { start: s.frame, n, due, held: [...s.held], pointers:[...s.pointers.values()], explicitStep, frameTime: s.settings.frameTime });
         if (s.status !== 'active') throw new Error('Playtest cancelled.');
         s.inFlight = null;
         for (const e of due) e.dispatched = true;
         s.pending = s.pending.filter((e) => !e.dispatched);
         s.frame += n; s.totalFrames += n; done += n;
         s.held = new Set(end.held);
+        s.pointers=new Map(end.pointers.map(p=>[p.pointerId,p]));
         s.end = end;
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
@@ -176,14 +201,21 @@ export class PlaytestLab {
     } finally { s.busy = false; }
   }
 
-  async observe({ session, entityIds, variables, limit = 12 }) {
+  async observe({ session, mode='screenshot', entityIds, instances, tags, variables, fields:requestedFields, diagnostics, ruleIds, limit = 12 }) {
     const s = this.require(session);
     if (s.busy) throw new Error('Wait for the advancing operation before observing.');
+    if(!['state','screenshot','summary'].includes(mode))throw new Error('mode must be state, screenshot or summary.');
+    s.busy=true;
+    try {
     integer(limit, 1, LAB_LIMITS.entities, 'limit');
-    for (const [name, list, max] of [['entityIds', entityIds, 32], ['variables', variables, 32]]) {
-      if (list !== undefined && (!Array.isArray(list) || list.length > max || list.some((v) => typeof v !== 'string' || v.length > 120))) throw new Error(`${name} must contain at most ${max} short names.`);
-    }
-    if (s.observations.length >= LAB_LIMITS.observations) throw new Error('Observation budget exhausted; save the recording and close.');
+    for (const [name,list,max] of [['ruleIds',ruleIds,32],['entityIds',entityIds,32],['tags',tags,16],['variables',variables,32],['fields',requestedFields,32],['diagnostics',diagnostics,8]])if(list!==undefined&&(!Array.isArray(list)||list.length>max||list.some(v=>typeof v!=='string'||v.length>120)))throw new Error(`${name} must contain at most${max} short names.`);
+    const builtin=['definition','tags','x','y','width','height','vx','vy','health','grounded','visible','ground','against','guard','attack','nav','values'];
+    if(requestedFields?.some(k=>!builtin.includes(k)&&!/^values\.[^.[\]]{1,100}$/.test(k)))throw new Error('fields must be declared object fields or values.<name>; unrestricted internals are unavailable.');
+    if(instances!==undefined&&(!Array.isArray(instances)||instances.length>32||instances.some(n=>!Number.isInteger(n)||n<1)))throw new Error('instances must contain at most32 positive runtime IDs.');
+    const diagnosticNames=['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx'];
+    if(diagnostics?.some(k=>!diagnosticNames.includes(k)))throw new Error('diagnostics must use '+diagnosticNames.join(', ')+'.');
+    if(s.observationCount>=LAB_LIMITS.observations)throw new Error('State observation budget exhausted (2048); save recording and start another session.');
+    if(mode==='screenshot'&&s.screenshotCount>=LAB_LIMITS.screenshots)throw new Error('Screenshot observation budget exhausted (128); use mode:state or save recording and close.');
     // An id or a value name that does not exist is a mistake to report, not a filter that silently matches nothing.
     const known = await s.page.evaluate(() => {
       const g = window.__game;
@@ -199,30 +231,53 @@ export class PlaytestLab {
       if (missingVars.length) parts.push(`no game value ${missingVars.map((v) => `"${v}"`).join(', ')}${closest(missingVars[0], known.variables) ? ` (did you mean "${closest(missingVars[0], known.variables)}"?)` : ''}`);
       throw new Error(`Nothing was observed: ${parts.join('; ')}. Objects and prefabs of this scene: ${known.defined.slice(0, 40).join(', ') || 'none'}. Values: ${known.variables.slice(0, 40).join(', ') || 'none'}.`);
     }
-    const state = await s.page.evaluate(({ entityIds, variables, limit }) => {
-      const g = window.__game;
-      g.app.render();
-      const state = g.getState();
-      const selected = g.entities.filter((e) => e.alive && (!entityIds || entityIds.includes(e.def.id)));
-      const players = selected.filter((e) => e.def.tags.includes('player') || e.def.tags.includes('بازیکن'));
-      const ordered = entityIds ? selected : [...players, ...selected.filter((e) => !players.includes(e))];
-      const entries = Object.entries(state.variables).filter(([k]) => !variables || variables.includes(k));
-      const debug = g.getDebug();
-      return {
-        scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: debug.paused, camera: state.camera, view: { width: g.view.width, height: g.view.height }, graphicsLightened: Boolean(g.light), feedback: { profile: g.project.meta.feedback ?? null, reducedMotion: g.reducedMotion(), recent: (g.feelLog ?? []).slice(-8) }, audio: g.audio ? g.audio() : null, encounter: g.readEncounter ? g.readEncounter() : null, vfx: g.vfx?.read ? { style: g.project.meta.vfx ?? null, ...g.vfx.read() } : null, navigation: g.readNavigation ? g.readNavigation() : null, onboarding: g.readOnboarding ? g.readOnboarding() : null,
-        variables: Object.fromEntries(entries.slice(0, 32).map(([k, v]) => [k, typeof v === 'string' ? v.slice(0, 160) : v])),
-        variablesTruncated: entries.length > 32,
-        entities: ordered.slice(0, limit).map((e) => ({ instance: g.uids.get(e), definition: e.def.id, tags: e.def.tags.slice(0, 12), x: e.x, y: e.y, width: e.width, height: e.height, vx: e.vx, vy: e.vy, health: e.health, grounded: e.grounded, visible: e.visible, ground: e.ground ? g.uids.get(e.ground) : null, against: e.against ? g.uids.get(e.against) : null, guard: e.guard ? { mood: e.guard.mood, suspicion: e.guard.suspicion, pathPoints: e.guard.path.length } : undefined, attack: g.attackOf?.(e) ?? undefined, nav: g.navOf?.(e) ?? undefined })),
-        entitiesTruncated: ordered.length > limit, entityCount: selected.length,
-        debug: { recentRules: debug.log.slice(-12), profile: g.readProfile(), dialogue: state.dialogue ? { speaker: state.dialogue.speaker.slice(0, 120), text: state.dialogue.text.slice(0, 320), textLength: state.dialogue.text.length, shown: state.dialogue.shown, truncated: state.dialogue.text.length > 320 } : null },
-      };
-    }, { entityIds, variables, limit });
-    const canvas = await s.page.$('canvas');
-    const png = Buffer.from(await canvas.screenshot());
-    s.view = state.view;
-    const observation = { ...this.summary(s), observation: s.observations.length, ...state, absent, image: { sha256: sha256(png), mimeType: 'image/png', frame: s.frame, run: s.run } };
-    s.observations.push(observation);
-    return { observation, png };
+    const state=await s.page.evaluate(({mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit})=>{
+      const g=window.__game;
+      if(mode==='screenshot')g.app.render();
+      const state=g.getState(),debug=g.getDebug();
+      const selected=g.entities.filter(e=>e.alive&&(!entityIds||entityIds.includes(e.def.id))&&(!instances||instances.includes(g.uids.get(e)))&&(!tags||tags.some(t=>e.def.tags.includes(t))));
+      const ordered=entityIds||instances?selected:[...selected.filter(e=>e.def.tags.includes('player')||e.def.tags.includes('بازیکن')),...selected.filter(e=>!e.def.tags.includes('player')&&!e.def.tags.includes('بازیکن'))];
+      const entries=Object.entries(state.variables).filter(([k])=>!variables||variables.includes(k));
+      const entities=mode==='summary'?[]:ordered.slice(0,limit).map(e=>{
+        const values=Object.fromEntries([...e.values].slice(0,32));
+        const all={instance:g.uids.get(e),definition:e.def.id,tags:e.def.tags.slice(0,12),x:e.x,y:e.y,width:e.width,height:e.height,vx:e.vx,vy:e.vy,health:e.health,grounded:e.grounded,visible:e.visible,ground:e.ground?g.uids.get(e.ground):null,against:e.against?g.uids.get(e.against):null,guard:e.guard?{mood:e.guard.mood,suspicion:e.guard.suspicion,pathPoints:e.guard.path.length}:null,attack:g.attackOf?.(e)??null,nav:g.navOf?.(e)??null,values,valuesTruncated:e.values.size>32};
+        if(!requestedFields)return all;
+        const row={instance:all.instance,definition:all.definition,unavailable:[]};
+        for(const field of requestedFields){if(field.startsWith('values.')){const name=field.slice(7);row[field]=e.values.has(name)?e.values.get(name):null;if(!e.values.has(name))row.unavailable.push(field);}else{row[field]=all[field]??null;if(all[field]===undefined)row.unavailable.push(field);}}
+        return row;
+      });
+      const wanted=diagnostics??(mode==='screenshot'?['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx']:['input','collision','rules','gameplay']);
+      const out={scene:state.scene,sceneTime:state.time,gamePaused:state.paused,debugPaused:debug.paused,camera:state.camera,view:{width:g.view.width,height:g.view.height},graphicsLightened:Boolean(g.light),variables:Object.fromEntries(entries.slice(0,32).map(([k,v])=>[k,typeof v==='string'?v.slice(0,160):v])),variablesTruncated:entries.length>32,entities,entityCount:selected.length,entitiesTruncated:mode==='summary'?selected.length>0:selected.length>limit,absentInstances:(instances??[]).filter(n=>!g.entities.some(e=>e.alive&&g.uids.get(e)===n)),debug:{recentRules:wanted.includes('rules')?debug.log.slice(-12):[],dialogue:state.dialogue?{speaker:state.dialogue.speaker.slice(0,120),text:state.dialogue.text.slice(0,320),textLength:state.dialogue.text.length,shown:state.dialogue.shown,truncated:state.dialogue.text.length>320}:null}};
+      if(wanted.includes('input'))out.input={...g.inputStats,activePointers:g.pointers?.size??0};
+      if(wanted.includes('collision'))out.collision={swept:{...g.swept.stats},recent:g.swept.recent.slice(-8),overlap:{...g.overlaps.stats},recentOverlap:g.overlaps.recent.slice(-8)};
+      if(wanted.includes('rules'))out.rules=g.readRules?.(ruleIds?32:16,ruleIds)??null;
+      if(wanted.includes('gameplay'))out.gameplay=g.readGameplay?.()??null;
+      if(wanted.includes('feedback'))out.feedback={profile:g.project.meta.feedback??null,reducedMotion:g.reducedMotion(),recent:(g.feelLog??[]).slice(-8)};
+      if(wanted.includes('onboarding'))out.onboarding=g.readOnboarding?.()??null;
+      if(wanted.includes('navigation'))out.navigation=g.readNavigation?.()??null;
+      if(wanted.includes('vfx'))out.vfx={style:g.project.meta.vfx??null,...g.vfx.read()};
+      if(mode==='screenshot'){out.audio=g.audio?.()??null;out.encounter=g.readEncounter?.()??null;out.debug.profile=g.readProfile();}
+      return out;
+    },{mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit});
+    s.view=state.view;
+    const observation={...this.summary(s),mode,observation:s.observationCount,...state,absent};
+    let payloadBytes=Buffer.byteLength(JSON.stringify(observation));
+    if(payloadBytes>LAB_LIMITS.payloadBytes)throw new Error('Observation payload exceeds64KiB. Use fields, diagnostics:[], fewer entities or mode:summary.');
+    let png;
+    if(mode==='screenshot'){
+      const canvas=await s.page.$('canvas');png=Buffer.from(await canvas.screenshot());
+      if(s.screenshotBytes+png.length>LAB_LIMITS.screenshotBytes)throw new Error('Screenshot byte budget exhausted (32MiB); use mode:state.');
+      observation.image={sha256:sha256(png),mimeType:'image/png',frame:s.frame,run:s.run,bytes:png.length};
+      s.screenshotCount++;s.screenshotBytes+=png.length;
+    }
+    s.observationCount++;
+    observation.observations=s.observationCount;observation.screenshots=s.screenshotCount;observation.screenshotBytes=s.screenshotBytes;
+    observation.payloadBytes=0;
+    for(let i=0;i<3;i++)observation.payloadBytes=Buffer.byteLength(JSON.stringify(observation));
+    s.observations.push(observation);s.recordingBytes+=observation.payloadBytes;
+    while(s.observations.length>LAB_LIMITS.history||s.recordingBytes>LAB_LIMITS.recordingBytes)s.recordingBytes-=s.observations.shift().payloadBytes;
+    return {observation,...(png?{png}:{})};
+    } finally {s.busy=false;}
   }
 
   async control({ session, paused, step = false }) {
@@ -262,18 +317,19 @@ export class PlaytestLab {
   }
 
   async release(s) {
-    const held = [...s.held];
+    const held = [...s.held],pointers=[...s.pointers.keys()];
+    s.pointers.clear();
     s.held.clear();
     if (!s.page || s.page.isClosed()) return;
-    await s.page.evaluate((codes) => {
+    await s.page.evaluate(({codes,pointers}) => {
       for (const code of codes) document.body.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
-      window.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1, pointerType: 'touch', bubbles: true }));
-    }, held).catch(() => {});
+      for(const pointerId of pointers)window.dispatchEvent(new PointerEvent('pointercancel', { pointerId, pointerType: 'touch', bubbles: true }));
+    }, {codes:held,pointers}).catch(() => {});
   }
 
   recording({ session }) {
     const s = this.require(session, false);
-    return { ...s.manifest, ...this.summary(s), interruptedChunk: s.interruptedChunk, runs: structuredClone(s.runs), inputs: structuredClone(s.inputs), observations: structuredClone(s.observations), terminalErrors: s.errors.slice(-24), replay: 'Restart creates fresh storage and frame zero. Re-submit the recorded normalized inputs per run. Native randomness is uncontrolled; no deterministic replay guarantee.' };
+    return { ...s.manifest, ...this.summary(s), interruptedChunk: s.interruptedChunk, runs: structuredClone(s.runs), inputs: structuredClone(s.inputs), observations: structuredClone(s.observations), observationsOmitted:s.observationCount-s.observations.length, observationHistoryBytes:s.recordingBytes, terminalErrors: s.errors.slice(-24), replay: 'Restart creates fresh storage and frame zero. Re-submit the recorded normalized inputs per run. Native randomness is uncontrolled; no deterministic replay guarantee.' };
   }
 
   async close({ session, cancel = false } = {}) {

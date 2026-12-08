@@ -1,0 +1,23 @@
+PASS state preflight returns health/custom values without PNG
+PASS pointerDown stays held across operations
+PASS state inspection/model waiting does not advance manual clock
+PASS up outside target preserves captured charge ownership/duration {"down":1,"released":1,"cancelled":0,"duration":0.10000000000000028,"swipes":0,"wrong":0,"otherwise":1}
+PASS hold cancellation is not a completed release
+PASS drag is one lifecycle and moves the actual draggable object
+PASS swipe dispatches ordinary right gesture
+PASS concurrent pointers hold one control while using another
+PASS invalid schedule rejected atomically
+PASS screenshot/state association and separate capture counters
+PASS runtime instance query and selected variables remain distinct
+PASS destroyed object/instance is explicitly absent
+PASS player damage source/density/idle diagnostics are bounded
+PASS evaluated trigger/condition/otherwise/actions distinctions
+PASS version2 recordings retain old tap-compatible metadata and normalized lifecycle
+PASS restart clears held pointers and returns frame zero
+PASS state remains available after screenshot budget
+PASS state history is bounded independently of total observation count
+PASS finite state limit has actionable diagnostics
+PASS teardown releases page and every pointer
+PASS noninteractive script reuses official Lab/assertions/restart/teardown
+PASS script has no executable expressions or prototype access
+E Playtest: 22 checks passed

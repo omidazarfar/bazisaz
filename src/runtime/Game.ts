@@ -1,3 +1,4 @@
+import {RuleIntelligence,GameplayIntelligence} from './intelligence';
 import { OverlapTracker } from './overlap';
 import { SpatialQueries } from './spatial';
 import { SweptMotion, type MotionRun } from './swept';
@@ -147,7 +148,7 @@ export interface Box {
 export interface DebugInfo {
   variables: Record<string, number | string>;
   /** Rules whose trigger happened lately, newest last: whether their conditions let the actions run, and how many times in a row. */
-  log: { scene: string; rule: string; time: number; ran: boolean; count: number }[];
+  log: { scene: string; rule: string; time: number; ran: boolean; count: number; status?: string; triggerMatched?: boolean; conditionPassed?: boolean; actionsExecuted?: boolean; otherwiseExecuted?: boolean; reason?:string }[];
   time: number;
   fps: number;
   objects: number;
@@ -423,6 +424,9 @@ export type OnboardingReading = {
 } | null;
 
 export interface Context {
+  /** Diagnostic provenance only, never executable author source. */
+  ruleId?:string;
+  ruleBranch?:'then'|'otherwise';
   overlap?: OverlapReading;
   hit?: HitReading;
   /** Immutable numeric snapshot: safe across waits and later pointer events. */
@@ -626,6 +630,10 @@ export class Game {
   readonly contacts = new Contacts();
   readonly spatial = new SpatialQueries(() => this.entities, this.contacts, tag => this.tagged(tag), e => this.uids.get(e)!);
   readonly swept = new SweptMotion(this);
+  readonly ruleIntelligence=new RuleIntelligence();
+  readonly gameplayIntelligence=new GameplayIntelligence();
+  readRules(limit=16,ids?:string[]) {return this.ruleIntelligence.read(Math.max(1,Math.min(32,limit)),ids);}
+  readGameplay() {return{...this.gameplayIntelligence.totals,density:{...this.gameplayIntelligence.density},recent:this.gameplayIntelligence.recent.slice(-12),hitAttempts:this.swept.stats.attempts,hitCallbacks:this.swept.stats.callbacks,scope:"Declared damage actions, swept hits, player movement and enemy-tag density; not a fun/quality score."};}
   readonly overlaps = new OverlapTracker();
   /** Ropes, springs and a sling's band and aim, drawn over the world. */
   private readonly physicsView = new Graphics();
@@ -1471,6 +1479,8 @@ export class Game {
     this.debug = { paused: false, speed: 1, shapes: false };
     this.debugSteps = 0;
     this.ruleLog = [];
+    this.ruleIntelligence.clear();
+    this.gameplayIntelligence.clear();
     this.debugView.clear();
     this.endFade();
     this.soundOn = true;
@@ -2828,6 +2838,9 @@ export class Game {
   }
 
   /** A point on the screen, in the coordinates an object lives in: the screen for fixed objects, the world for the rest. */
+  /** Official lab/input transform, including camera punch and shake. */
+  worldToScreen(point: Point): Point {return this.world.toGlobal(point);}
+
   inSpaceOf(e: Entity, screen: Point): Point {
     return this.inSpace(Boolean(e.def.fixed), screen);
   }
@@ -3084,6 +3097,11 @@ export class Game {
     if (this.profile) t = this.lap('camera and leaving the view', t);
     this.stepInteractions();
     this.swept.dispatch();
+    const diagnosticPlayer=this.entities.find(e=>e.alive&&e.visible&&(e.def.tags.includes('player')||e.def.tags.includes('بازیکن')));
+    if(diagnosticPlayer){
+      const p=diagnosticPlayer,density=this.gameplayIntelligence.needsDensity(this.time)?this.spatial.query({kind:'radius',x:p.x+p.width/2,y:p.y+p.height/2,radius:160,tag:'enemy',limit:64}):null;
+      this.gameplayIntelligence.sample(this.time,dt,Math.hypot(p.x-p.prevX,p.y-p.prevY)<dt*4,density?{count:density.hits.length,truncated:density.truncated}:undefined);
+    }
     this.runRules(dt, screenTapped, left);
     this.physics?.endStep();
     const due = this.waiting.filter((w) => w.at <= this.time);
@@ -4068,15 +4086,18 @@ export class Game {
    * order, each the same way and about the same objects; its "otherwise" if not (and no sub-rule).
    */
   private runRule(rule: Rule | SubRule, context: Context): void {
+    const sub=!('when' in rule);
+    this.ruleIntelligence.record(rule.id,sub?'subEvaluated':'matched',this.time);
     const before = this.self;
     if (context.self) this.self = context.self;
     try {
       const ran = [rule.condition, ...(rule.also ?? [])].every((c) => !c || this.holds(c, context));
-      this.logRule(rule.id, ran);
+      this.ruleIntelligence.record(rule.id,ran?'conditionPassed':'conditionFailed',this.time);
+      this.logRule(rule.id, ran,ran?'then':'otherwise',Boolean(rule.otherwise?.length),sub);
       if (ran) {
-        this.runActions(rule.then, context);
+        this.runActions(rule.then, {...context,ruleId:rule.id,ruleBranch:'then'});
         for (const sub of rule.sub ?? []) this.runRule(sub, context);
-      } else if (rule.otherwise?.length) this.runActions(rule.otherwise, context);
+      } else if (rule.otherwise?.length) this.runActions(rule.otherwise, {...context,ruleId:rule.id,ruleBranch:'otherwise'});
     } finally {
       this.self = before;
     }
@@ -4139,15 +4160,15 @@ export class Game {
   }
 
   /** Notes for the try-out tools that a rule's trigger happened; the same rule again straight after is counted, not listed twice. */
-  logRule(rule: string, ran: boolean): void {
+  logRule(rule: string, ran: boolean,branch='question',otherwise=false,sub=false): void {
     if (this.mode.kind !== 'play') return;
     const last = this.ruleLog.at(-1);
-    if (last && last.rule === rule && last.ran === ran && last.scene === this.scene.id) {
+    if (last && last.rule === rule && last.ran === ran && last.reason === branch && last.scene === this.scene.id) {
       last.count += 1;
       last.time = this.time;
       return;
     }
-    this.ruleLog.push({ scene: this.scene.id, rule, time: this.time, ran, count: 1 });
+    this.ruleLog.push({ scene: this.scene.id, rule, time: this.time, ran, count: 1, status:branch==='question'?'question-evaluated':sub?'sub-rule-evaluated':ran?'condition-passed':otherwise?'otherwise-executed':'condition-failed',triggerMatched:branch==='question'?undefined:!sub,conditionPassed:ran,actionsExecuted:false,otherwiseExecuted:false,reason:branch });
     if (this.ruleLog.length > 40) this.ruleLog.shift();
   }
 
@@ -4182,14 +4203,24 @@ export class Game {
     for (let i = 0; i < actions.length; i++) {
       const action = actions[i];
       // A wait, or words to read: the rest of the rule runs later.
+      if (context.ruleId)this.noteRuleAction(context);
       if (actionBlocks.get(action.type)?.takesRest) return actionBlocks.get(action.type)!.run(this, action as never, context, actions.slice(i + 1));
       this.perform(action, context);
     }
   }
 
+  private noteRuleAction(context:Context):void {
+    this.ruleIntelligence.record(context.ruleId!,context.ruleBranch==='otherwise'?'otherwiseExecuted':'actionsExecuted',this.time);
+    const last=[...this.ruleLog].reverse().find(r=>r.rule===context.ruleId);
+    if(last){last.actionsExecuted=true;last.status=context.ruleBranch==='otherwise'?'otherwise-executed':'actions-executed';if(context.ruleBranch==='otherwise')last.otherwiseExecuted=true;}
+  }
+
   /** The occasions, this frame, on which a rule's trigger happened. Every trigger is a block in its own file (src/blocks/triggers/). */
   private fired(rule: Rule, step: TriggerStep): Context[] {
-    return triggerBlocks.get(rule.when.type)!.fired(this, rule.when as never, rule, step);
+    this.ruleIntelligence.record(rule.id,'evaluated',this.time);
+    const result=triggerBlocks.get(rule.when.type)!.fired(this, rule.when as never, rule, step);
+    if(!result.length){const input=['tap','tapObject','pointer','swipe','holding'].includes(rule.when.type);const blocked=input&&(this.frozen||this.blocked('tap'));this.ruleIntelligence.record(rule.id,blocked?'blocked':'skipped',this.time,blocked?'input gate/reading freeze (target exceptions may apply)':'trigger did not match');}
+    return result;
   }
 
   /** True on the frame a rule's test turns from false to true. `initial` is what it is taken to have been before the first frame. */
@@ -4843,6 +4874,8 @@ export class Game {
     try {
       this.fillInputs(rule, [condition.a1, condition.a2, condition.a3], context);
       const yes = [rule.condition, ...(rule.also ?? [])].every((c) => !c || this.holds(c, context));
+      this.ruleIntelligence.record(rule.id,'evaluated',this.time,'asked question (no actions)');
+      this.ruleIntelligence.record(rule.id,yes?'conditionPassed':'conditionFailed',this.time);
       this.logRule(rule.id, yes);
       return yes;
     } finally {
@@ -5444,15 +5477,16 @@ export class Game {
   pickTap(target: Ref, tap: Tap, assist = 0, record = true): Entity | undefined {
     const candidates = this.matching(target).filter(e => e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)));
     const exact = [...candidates].reverse().find(e => this.touchHit(e, tap));
-    if (exact) { if (record) this.inputStats.exact++; return exact; }
-    if (!(assist > 0) || assist > 128 || !Number.isFinite(assist) || tap.only) return undefined;
+    if (exact) { if (record) {this.inputStats.exact++;this.gameplayIntelligence.note({kind:'target',policy:'exact/padded',target:this.uids.get(exact)!,time:this.time});} return exact; }
+    const rejected=(reason:string)=>{if(record){this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:'rejected',reason,time:this.time});}return undefined;};
+    if (!(assist > 0) || assist > 128 || !Number.isFinite(assist) || tap.only) return rejected(tap.only?'input gate target restriction':'no exact/padded eligible hit');
     // Any actual HUD control under the finger consumes assistance into the world.
-    if (this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && this.touchHit(e, tap)))) return undefined;
+    if (this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && this.touchHit(e, tap)))) return rejected('HUD interaction takes precedence');
     const r = this.app.canvas.getBoundingClientRect(), sx = (r.width || this.view.width) / this.view.width, sy = (r.height || this.view.height) / this.view.height;
     const distance = (e: Entity) => { const b = this.screenBoxOf(e); return Math.hypot(Math.max(b.x - tap.x, 0, tap.x - b.x - b.width) * sx, Math.max(b.y - tap.y, 0, tap.y - b.y - b.height) * sy); };
     const near = candidates.map((e, order) => ({ e, order, d: distance(e) })).filter(x => x.d <= assist);
     near.sort((a,b) => (b.e.def.touch?.priority ?? 0) - (a.e.def.touch?.priority ?? 0) || a.d - b.d || b.order - a.order);
-    if (record) { if (near[0]) this.inputStats.assisted++; else this.inputStats.rejectedTargets++; }
+    if (record) { if (near[0]) this.inputStats.assisted++; else this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:near[0]?'nearest':'rejected',target:near[0]?this.uids.get(near[0].e)!:null,distance:near[0]?.d??null,time:this.time}); }
     return near[0]?.e;
   }
 
@@ -5874,6 +5908,11 @@ export class Game {
       const pointer = this.pointers.get(ev.pointerId);
       const screen = this.toScreen(ev.clientX, ev.clientY);
       if (pointer && Number.isFinite(screen.x) && Number.isFinite(screen.y)) Object.assign(pointer, screen);
+      if(pointer?.drag&&!pointer.drag.held&&pointer.drag.entity.alive&&pointer.drag.entity.visible&&!this.paused&&!this.frozen&&!this.blocked('drag')) {
+        // Move+up can arrive between two simulation frames. Preserve the final drag position.
+        const e=pointer.drag.entity,finger=this.inSpaceOf(e,pointer);
+        e.x=finger.x-pointer.drag.dx;e.y=finger.y-pointer.drag.dy;e.vx=e.vy=0;this.contacts.moved(e);
+      }
       if (pointer) this.recordPointer('up', ev.pointerId, pointer);
       this.pointers.delete(ev.pointerId);
       this.heldOver.delete(ev.pointerId);

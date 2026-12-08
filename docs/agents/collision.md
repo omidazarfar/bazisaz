@@ -37,3 +37,8 @@ For native Planck bodies use `physics.bullet:true` and physical velocity (`push`
 Existing `touch` keeps its default first-contact behavior. Opt into `phase:"enter"`, `"stay"` or `"exit"`. Stay fires immediately on contact, then each simulation substep or at `every` seconds (0<every≤60). Re-entering starts a new interval. Exit fires when separated, hidden or removed; an absent participant is not an actionable entity. Numeric `overlap.firstInstance`/`overlap.secondInstance` remain available in formulas. Pair memory is per rule/custom owner and capped at1024; weak ownership and numeric records avoid retaining destroyed entities. Scene changes clear it. Sequence/tutorial waits use these same triggers.
 
 Internal point/radius/AABB/segment/ray/sweep primitives reuse the Contacts grid. They are engine infrastructure, not an unrestricted JavaScript authoring interface. Declarative nearest tap and explicit cast cover E recipes; no general query DSL was added.
+
+
+## Assisted directional strike
+
+In a `tapObject` rule selecting tag enemy with assist32, cast from the hero to `x:{"formula":"first.x+first.width/2"}, y:{"formula":"first.y+first.height/2"}`. The selected enemy is `first` in that tap context; the later cast callback receives hero as `first` and actual contacted target as `second`. Add blockTag wall and hitTag enemy to keep the attack bounded by the requested segment/wall. A target selection is not a hit confirmation. For nearby interactions use the same selected first without a cast. For a targeted projectile, a short swept glide to those formulas is sufficient; no auto-combat abstraction is needed.

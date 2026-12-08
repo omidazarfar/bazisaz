@@ -1,0 +1,45 @@
+PASS cancellation during initialization closes cleanly before player allocation
+PASS startup is exactly frame zero and scene time zero
+PASS no automatic progress between calls; rendered observation is the same frame
+PASS spawned instances sharing one prefab have different runtime identities
+PASS normal 60 Hz frame advancement uses the authoritative runtime
+PASS key hold persists between calls
+PASS scheduled release is dispatched at its exact boundary
+PASS same-frame input order is preserved
+PASS invalid input batch changes neither frame nor held inputs
+PASS tap follows normal pointer handlers and fires the rule
+PASS screenshot bytes and state carry a matching frame/hash
+PASS normal pause menu pauses gameplay
+PASS lab time advances while game simulation is paused
+PASS paused game accepts its normal resume UI
+PASS debug freeze refuses unexpected advance and queues nothing
+PASS explicit debug step advances exactly one frame and dispatches due input
+PASS hit stop consumes lab time without prematurely advancing the scene
+PASS hit stop expires through the existing unscaled clock
+PASS slow motion scales scene time while lab advances at 60 Hz
+PASS independent legacy probes cannot clear an active lab saved-game storage
+PASS explicit restart creates a new run at frame zero with fresh initialization
+PASS recording preserves exact normalized inputs and prior run observations
+PASS cancellation releases held inputs and terminates the session
+PASS bounded seconds round up to one lab frame
+PASS dialogue observation is bounded with explicit original length
+PASS dialogue uses the lab clock rather than model or screenshot wall time
+PASS an in-flight advance can be cancelled
+PASS an unknown observation id is an actionable error, not an empty result
+PASS an unknown observation value is an actionable error
+PASS a defined prefab with no copy alive yet is reported as absent
+PASS unknown lab options are refused
+PASS phone-portrait layout fills the screen as an export does (taller view than the design)
+PASS fps 20: one lab second, but the runtime caps each frame at 1/30 s and slows down as on a device
+PASS adaptiveGraphics: 5 s at 15 fps lightens the graphics as the exported player does
+PASS without adaptiveGraphics the full look is kept at any frame rate
+PASS JSON-lines CLI exits cleanly and preserves a recording and screenshot
+PASS MCP discovery explains the persistent playtest contract
+PASS MCP returns a correlated image and frame-zero state
+PASS MCP persists bounded recording inside its games folder
+PASS MCP cancellation bypasses its authoring queue to interrupt an advance
+PASS all eight official MCP lifecycle operations work
+PASS a 600-frame lab advance keeps no destroyed object in the renderer's update queue (queued 0, destroyed 0)
+PASS keyboard codes accept no arbitrary executable input
+PASS input contract rejects invalid coordinates
+44 playtest checks passed.

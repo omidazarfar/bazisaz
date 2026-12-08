@@ -1,0 +1,163 @@
+{
+  "head": "a5ae44f4b28644517c6631aef158fb788f7dfe60",
+  "run": "https://github.com/omidazarfar/bazisaz/actions/runs/48115461788",
+  "conclusion": "success",
+  "counts": {
+    "success": 36,
+    "skipped": 2
+  },
+  "jobs": [
+    {
+      "name": "build",
+      "conclusion": "success"
+    },
+    {
+      "name": "plan",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "test (editor.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-spatial-unit.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx-final.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-editor.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-collision.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (web.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (amounts.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (stress.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (fixtures.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (art.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (server.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (agent.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (contact.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (catalogue.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (playtest.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-input.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (cloud-agent.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (demos.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (assets.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (learning.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-reading.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter-lifecycle.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (authoring.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (interaction.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-hardening.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation-unit.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (mcp.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (sequence.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (audio.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-checks.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "bot (${{ matrix.bot }})",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "test (onboarding-ux.smoke)",
+      "conclusion": "success"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
 //
 //   node scripts/game.mjs preflight                              verify that the built editor and player really work
 //   node scripts/game.mjs playtest <file.json> --out <folder>     persistent lab: JSON-line operations on stdin; records and screenshots in folder
-//        [--layout design|phone-landscape|phone-portrait] [--fps 60|30|20|15] [--adaptive-graphics]
+//        [--script <data-only-test.json>] [--layout design|phone-landscape|phone-portrait] [--fps 60|30|20|15] [--adaptive-graphics]
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
 //   node scripts/game.mjs check <file.json> [--restricted]      what stops it from running; what the editor warns about;
 //                                                               --restricted: also refuse pictures/sounds not from the library
@@ -345,7 +345,13 @@ async function cmdPlaytest() {
   if (flags.layout) options.layout = flags.layout;
   if (flags.fps) options.fps = Number(flags.fps);
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
-  await playtestCli(load(args[0]), flags.out, options);
+  if(flags.script){
+    const {runPlaytestScript}=await import('./playtest-script.mjs');
+    const engine=new Engine();
+    try{const result=await runPlaytestScript(engine,load(args[0]),load(flags.script),{directory:flags.out,options});console.log(JSON.stringify(result));if(!result.ok)process.exitCode=1;}
+    catch(error){console.log(JSON.stringify({version:1,ok:false,error:String(error.message??error)}));process.exitCode=1;}
+    finally{await engine.close();}
+  }else await playtestCli(load(args[0]), flags.out, options);
 }
 const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
