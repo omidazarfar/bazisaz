@@ -1,0 +1,574 @@
+{
+  "method": "CDP CPU diagnostic,100us sampling, readable build, collection call-counter wrapper; not timing directly comparable to unprofiled benchmark",
+  "sourceCommit": "6d164281cd6991d3762d00fbf94ed582901a202c",
+  "runtimeDiff": "",
+  "playerPath": "/workspace/work/bazisaz/dist-memory/index.html",
+  "playerSha256": "07cf9e6325300d0a2a047b68be781c77544812c4f9f3b7735abbe7b21878e72d",
+  "dpr": 0.5,
+  "seed": null,
+  "warmFrames": 120,
+  "measuredFrames": 300,
+  "durationMs": 61310.235,
+  "state": {
+    "collection": {
+      "available": true,
+      "calls": 3819,
+      "potentialSlots": 1998456
+    },
+    "vfx": {
+      "warnings": {
+        "active": 0,
+        "visible": 0,
+        "capacity": 32,
+        "admitted": 0,
+        "degraded": 0,
+        "unrepresented": 0,
+        "coalesced": 0,
+        "indicators": []
+      },
+      "effects": 64,
+      "byName": {
+        "bigImpact": 44,
+        "hitCritical": 20
+      },
+      "owners": {
+        "scene": 64
+      },
+      "particles": 480,
+      "shapes": 48,
+      "ghosts": 0,
+      "trails": 0,
+      "samples": 0,
+      "pending": 1,
+      "pools": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0
+      },
+      "budget": {
+        "particles": 480,
+        "shapes": 48,
+        "ghosts": 64,
+        "trails": 24,
+        "effects": 64,
+        "pending": 96,
+        "samples": 48,
+        "warnings": 32,
+        "particlesNow": 480
+      },
+      "dropped": {
+        "particles": 9271,
+        "shapes": 293,
+        "ghosts": 0,
+        "effects": 510,
+        "screen": 147,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "started": 330,
+      "released": 266,
+      "yielded": 0,
+      "arbitrationOverflow": 0,
+      "screenFlash": {
+        "admitted": 4,
+        "rejected": 147,
+        "nextAllowedAt": 1.5333333333333312
+      },
+      "recent": [
+        {
+          "name": "bigImpact",
+          "x": 75,
+          "y": 332,
+          "owner": null,
+          "at": 1.35
+        },
+        {
+          "name": "hitCritical",
+          "x": 75,
+          "y": 332,
+          "owner": null,
+          "at": 1.35
+        },
+        {
+          "name": "bigImpact",
+          "x": 109,
+          "y": 122,
+          "owner": null,
+          "at": 1.35
+        },
+        {
+          "name": "hitCritical",
+          "x": 109,
+          "y": 122,
+          "owner": null,
+          "at": 1.35
+        },
+        {
+          "name": "bigImpact",
+          "x": 293,
+          "y": 123,
+          "owner": null,
+          "at": 1.37
+        },
+        {
+          "name": "hitCritical",
+          "x": 293,
+          "y": 123,
+          "owner": null,
+          "at": 1.37
+        },
+        {
+          "name": "bigImpact",
+          "x": 50,
+          "y": 123,
+          "owner": null,
+          "at": 1.38
+        },
+        {
+          "name": "bigImpact",
+          "x": 333,
+          "y": 195,
+          "owner": null,
+          "at": 1.41
+        }
+      ],
+      "trailList": []
+    },
+    "time": 1.4133333333333313,
+    "manualSeconds": 6.9999999999999805
+  },
+  "topSelf": [
+    {
+      "function": "(idle)",
+      "url": "",
+      "line": 0,
+      "selfMs": 57413.22,
+      "inclusiveMs": 57413.22
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "line": 0,
+      "selfMs": 812.03,
+      "inclusiveMs": 812.03
+    },
+    {
+      "function": "buildLine",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 34908,
+      "selfMs": 189.54,
+      "inclusiveMs": 189.54
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "line": 0,
+      "selfMs": 173.96,
+      "inclusiveMs": 173.96
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 35975,
+      "selfMs": 131.41,
+      "inclusiveMs": 387.06
+    },
+    {
+      "function": "packAttributes",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 23601,
+      "selfMs": 102.81,
+      "inclusiveMs": 102.81
+    },
+    {
+      "function": "collectRenderablesSimple",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 11712,
+      "selfMs": 91.02,
+      "inclusiveMs": 762.99
+    },
+    {
+      "function": "_tick",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 10113,
+      "selfMs": 73.87,
+      "inclusiveMs": 108.64
+    },
+    {
+      "function": "addShapePathToGeometryData",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 35973,
+      "selfMs": 67.47,
+      "inclusiveMs": 454.52
+    },
+    {
+      "function": "drawPiece",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85414,
+      "selfMs": 61.09,
+      "inclusiveMs": 102.18
+    },
+    {
+      "function": "build",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 35587,
+      "selfMs": 60.39,
+      "inclusiveMs": 60.56
+    },
+    {
+      "function": "collectRenderablesSimple",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 4845,
+      "selfMs": 46.81,
+      "inclusiveMs": 860.84
+    },
+    {
+      "function": "updateTransformAndChildren",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 22717,
+      "selfMs": 46.53,
+      "inclusiveMs": 70.13
+    },
+    {
+      "function": "getGpuContext",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 36801,
+      "selfMs": 43.68,
+      "inclusiveMs": 44.32
+    },
+    {
+      "function": "packQuadAttributes",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 23634,
+      "selfMs": 43.6,
+      "inclusiveMs": 43.82
+    },
+    {
+      "function": "bindTexture",
+      "url": "",
+      "line": 0,
+      "selfMs": 43.15,
+      "inclusiveMs": 43.15
+    },
+    {
+      "function": "matchMedia",
+      "url": "",
+      "line": 0,
+      "selfMs": 42.69,
+      "inclusiveMs": 42.69
+    },
+    {
+      "function": "_updateSkew",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 9596,
+      "selfMs": 42,
+      "inclusiveMs": 42
+    },
+    {
+      "function": "updateRenderGroupTransforms",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 22682,
+      "selfMs": 40.67,
+      "inclusiveMs": 122.72
+    },
+    {
+      "function": "_getGpuSprite",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 22931,
+      "selfMs": 40.44,
+      "inclusiveMs": 40.44
+    },
+    {
+      "function": "stepEffectsRest",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 93443,
+      "selfMs": 40.37,
+      "inclusiveMs": 473.49
+    },
+    {
+      "function": "runActions",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 93307,
+      "selfMs": 38.24,
+      "inclusiveMs": 188.97
+    },
+    {
+      "function": "bindBuffer",
+      "url": "",
+      "line": 0,
+      "selfMs": 37.59,
+      "inclusiveMs": 37.59
+    },
+    {
+      "function": "activeTexture",
+      "url": "",
+      "line": 0,
+      "selfMs": 37.42,
+      "inclusiveMs": 37.42
+    },
+    {
+      "function": "updateUniformGroup",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 33488,
+      "selfMs": 37.16,
+      "inclusiveMs": 39.19
+    },
+    {
+      "function": "stroke",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 39042,
+      "selfMs": 37.06,
+      "inclusiveMs": 67.65
+    },
+    {
+      "function": "Matrix",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 3416,
+      "selfMs": 37.01,
+      "inclusiveMs": 37.01
+    },
+    {
+      "function": "_setProgram",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 33246,
+      "selfMs": 36.63,
+      "inclusiveMs": 46.4
+    },
+    {
+      "function": "curveAt",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 53836,
+      "selfMs": 36.37,
+      "inclusiveMs": 36.86
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85283,
+      "selfMs": 35.95,
+      "inclusiveMs": 65.03
+    },
+    {
+      "function": "_update",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 25556,
+      "selfMs": 34.07,
+      "inclusiveMs": 34.07
+    },
+    {
+      "function": "_updateMaxTextures",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 23681,
+      "selfMs": 32.09,
+      "inclusiveMs": 32.09
+    },
+    {
+      "function": "step",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85820,
+      "selfMs": 30.71,
+      "inclusiveMs": 410.24
+    },
+    {
+      "function": "_setProgram",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 33246,
+      "selfMs": 30.67,
+      "inclusiveMs": 34.62
+    },
+    {
+      "function": "break",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 23298,
+      "selfMs": 30.04,
+      "inclusiveMs": 80.86
+    },
+    {
+      "function": "break",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 23298,
+      "selfMs": 29.15,
+      "inclusiveMs": 70.96
+    },
+    {
+      "function": "_cullRecursive",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 43888,
+      "selfMs": 27.89,
+      "inclusiveMs": 78.22
+    },
+    {
+      "function": "break",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 23298,
+      "selfMs": 27.05,
+      "inclusiveMs": 130.26
+    },
+    {
+      "function": "_cullRecursive",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 43888,
+      "selfMs": 25.66,
+      "inclusiveMs": 39.39
+    },
+    {
+      "function": "bufferSubData",
+      "url": "",
+      "line": 0,
+      "selfMs": 24.14,
+      "inclusiveMs": 24.14
+    }
+  ],
+  "collectionFunctions": [
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85283,
+      "selfMs": 35.95,
+      "inclusiveMs": 65.03
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 15.76,
+      "inclusiveMs": 15.76
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 4.17,
+      "inclusiveMs": 7.29
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85283,
+      "selfMs": 3.38,
+      "inclusiveMs": 4.36
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 3.12,
+      "inclusiveMs": 3.12
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 2.85,
+      "inclusiveMs": 3.67
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85283,
+      "selfMs": 0.87,
+      "inclusiveMs": 7.23
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85283,
+      "selfMs": 0.86,
+      "inclusiveMs": 9.01
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 0.82,
+      "inclusiveMs": 0.82
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 0.62,
+      "inclusiveMs": 0.62
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 0.34,
+      "inclusiveMs": 0.34
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 0.2,
+      "inclusiveMs": 0.2
+    },
+    {
+      "function": "takeShape",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85330,
+      "selfMs": 0.17,
+      "inclusiveMs": 0.51
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 0.17,
+      "inclusiveMs": 0.34
+    },
+    {
+      "function": "collectDead",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85386,
+      "selfMs": 0.17,
+      "inclusiveMs": 0.17
+    },
+    {
+      "function": "takeShape",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85330,
+      "selfMs": 0,
+      "inclusiveMs": 3.67
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 0,
+      "inclusiveMs": 0.2
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 0,
+      "inclusiveMs": 15.76
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 0,
+      "inclusiveMs": 0.62
+    },
+    {
+      "function": "takeShape",
+      "url": "http://127.0.0.1:36813/index.html",
+      "line": 85330,
+      "selfMs": 0,
+      "inclusiveMs": 0.34
+    },
+    {
+      "function": "countedCollectDead",
+      "url": "pptr:evaluate;file%3A%2F%2F%2Fworkspace%2Fwork%2Fbazisaz%2Fscripts%2Fbenchmarks%2Fvfx-saturation-profile.mjs%3A34%3A13",
+      "line": 1,
+      "selfMs": 0,
+      "inclusiveMs": 0.34
+    }
+  ],
+  "rawProfile": "/workspace/work/d-final-profiles/final.json.cpuprofile",
+  "errors": []
+}

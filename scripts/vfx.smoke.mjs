@@ -755,7 +755,7 @@ try {
 
   if (want(61)) {
     const child = (name, outlive=false) => ({id:name,steps:[{do:[vfx('warning',{at:id('hero'),outlive}),vfx('hitHeavy',{at:id('hero')})]},{wait:5}]});
-    const g = await play(project({objects:[box('hero',300,600,60,60)],sequences:[child('a'),child('b',true),child('independent'),{id:'parent',steps:[{together:['a','b']},{wait:5}]}]}));
+    const g = await play(project({objects:[box('hero',300,600,60,60)],sequences:[child('a'),child('b',true),child('independent'),{id:'parent',steps:[{together:['a','b','independent']},{wait:5}]}]}));
     await g.eval(() => window.__game.doActions([{type:'sequence',name:'independent',op:'start'},{type:'sequence',name:'parent',op:'start'}],{}));
     await g.run(.02);
     const before=await g.vfx();

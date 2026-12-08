@@ -1,10 +1,18 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-06
+Last updated: 2026-12-08
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
+
+### D-Final continuation — authoritative current checkpoint, 2026-12-08
+
+Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports are in draft playtests PR11; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
+
+The completed rendered run has1203.507 seconds churn+122.576 seconds true idle,12014 requests, all six VFX active counts/warnings0 at idle and Game/VfxSystem/Graphics/GraphicsContext/Text0 after release. Matched snapshot root causes, pool/cache limits and late heap drift are documented. Saturation performance regresses despite practical cases generally improving. Targeted CPU/heap attribution is complete: no speculative runtime optimization was justified; exact final evidence-commit verification is tracked in PR9. Use [the review packet](docs/milestones/evidence/d-final/FINAL-REVIEW.md), [memory analysis](docs/milestones/evidence/d-final/MEMORY-ANALYSIS.md) and [performance](docs/milestones/evidence/d-final/PERFORMANCE.md), not historical claims below.
+
+The owner record remains slash3/5, warning clarity/timing3/5, other nine criteria4/5, Galaxy S23 Ultra, preferred Designed C. No new scores are inferred. Independent technical review and the seven current [owner questions](QUESTIONS-FOR-OWNER.md) remain acceptance gates. E/F/Audio A3 are not started; B2 performance debt and C2's accepted human evaluation remain preserved.
 
 ## Product north star
 Agent-first, declarative 2D game engine for genuinely engaging, polished, publishable games. Agents create game JSON (scenes, objects, behaviors, rules) through official MCP/CLI, validate, play adaptively, inspect observations, iterate and export. Improve general reusable engine capabilities, not one benchmark via bespoke hacks. Human enjoyment is distinct from automated validity and creative realization.
@@ -34,9 +42,9 @@ Independent game experiment → human playtest → classify root causes (engine,
   - F Diagnostics and demonstrations: authoring helpers and controlled comparison.
   - B Encounters: IN PROGRESS on branch claude/friendly-rubin-qnwfip (engine), see checkpoint B below.
   - B2 Clearance-aware navigation (`chase.fit`): implemented 2026-12-06 on branch claude/friendly-rubin-qnwfip, draft PR, NOT merged; see "B2 checkpoint" below.
-  - C–F not started.
+  - Historical original plan: C–F not started at this point; later C acceptance and current D continuation are recorded below.
 
-## Current checkpoint
+## Historical checkpoint (2026-12-06; current D-Final checkpoint above)
 - Playtests PR #4: https://github.com/omidazarfar/bazisaz-playtests/pull/4 — verified merged.
 - Engine PR #4: https://github.com/omidazarfar/bazisaz/pull/4 — merged by ChatGPT on explicit owner approval, merge SHA f498889c0f9e1fe0ab068471396c085a523c91c1.
 - Owner played redesigned BLINKSTRIKE; human evaluation received (see below). Audio quality gate not met.
@@ -543,4 +551,4 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## D-Final continuation group 4 (2026-12-08, authoritative latest checkpoint)
 
-Implemented groups1–3 on continuation PR9, runtime a47f65e3b85a88f41cb76c87317c0faf5e180f98. Its full CI47921488526 succeeded (build+32 test suites; two dispatch jobs skipped). New verified official playtests are in draft PR11, commit44e3b885b3308960501203244fa772b107c664d8: Designed Final, Minimal Final, focused Showcase Final and original Ember Blink. Historical builds and owner ratings are preserved. No new public deployment or human scores.27 focused Node probes and nested-VFX scenario61 pass. Read docs/milestones/evidence/d-final/STATUS.md for reproduction and outstanding matched memory/performance/full final-commit verification. Independent authoring trial is running. Local npm test was interrupted after slow screenshot-heavy progress and is not reported as passed. No PR was merged. Do not start E/F/Audio A3 or close D before independent technical review and owner visual gates.
+Implemented groups1–3 on continuation PR9, runtime a47f65e3b85a88f41cb76c87317c0faf5e180f98. Its full CI47921488526 succeeded (build+31 test suites; two dispatch jobs skipped). New verified official playtests are in draft PR11, commit44e3b885b3308960501203244fa772b107c664d8: Designed Final, Minimal Final, focused Showcase Final and original Ember Blink. Historical builds and owner ratings are preserved. No new public deployment or human scores.27 focused Node probes and nested-VFX scenario61 pass. Read docs/milestones/evidence/d-final/STATUS.md for reproduction and outstanding matched memory/performance/full final-commit verification. Independent authoring trial is running. Local npm test was interrupted after slow screenshot-heavy progress and is not reported as passed. No PR was merged. Do not start E/F/Audio A3 or close D before independent technical review and owner visual gates.

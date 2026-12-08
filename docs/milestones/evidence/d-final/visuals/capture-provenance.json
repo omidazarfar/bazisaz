@@ -1,0 +1,16 @@
+{
+  "presentationSource": "a47f65e3b85a88f41cb76c87317c0faf5e180f98",
+  "unchangedGeometryFiles": [
+    "src/runtime/vfx.ts",
+    "src/format/vfx.ts"
+  ],
+  "captureSeconds": 0.05,
+  "method": "sequential actual screenshots, previous preset reproduced on current renderer",
+  "sha256": {
+    "final-heavy-50ms.png": "7463da671562539a633b79a09b5c2c12467ab7c8ac4e8e82b7d48b778b263f25",
+    "previous-heavy-50ms.png": "a0e3d0502c2a162ab69b79c9f2b28014e921fd3c0b033d06f4c80e715bcd7efc",
+    "clutter-warning.png": "0092b3047c1467ef5021b811bf02223e84a6748fdc23da46bb56c03ae8a0a80b",
+    "final-slash-50ms.png": "38364a0f746aeac3799b0c33fa0e4b5f8b4be3b4741960f40a4238cc502460e7",
+    "previous-slash-50ms.png": "41efb15f4bf7e1fbc4a70c60745d7f2da98570c384c9a32e85d67b652f98ebf6"
+  }
+}

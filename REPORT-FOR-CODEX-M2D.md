@@ -1,4 +1,16 @@
-# Report — Milestone 2, increment D: professional visual effects and game feel (Claude Code, 2026-12-07)
+# D-Final current review report — Codex, 2026-12-08
+
+The complete continuation review packet is [FINAL-REVIEW.md](docs/milestones/evidence/d-final/FINAL-REVIEW.md). It supersedes the historical report below, including its unlimited-warning, budget, 0.1-second matching and no-human-evaluation claims. Current questions: [QUESTIONS-FOR-OWNER.md](QUESTIONS-FOR-OWNER.md).
+
+### D-Final continuation — authoritative current checkpoint, 2026-12-08
+
+Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports are in draft playtests PR11; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
+
+The completed rendered run has1203.507 seconds churn+122.576 seconds true idle,12014 requests, all six VFX active counts/warnings0 at idle and Game/VfxSystem/Graphics/GraphicsContext/Text0 after release. Matched snapshot root causes, pool/cache limits and late heap drift are documented. Saturation performance regresses despite practical cases generally improving. Targeted CPU/heap attribution is complete: no speculative runtime optimization was justified; exact final evidence-commit verification is tracked in PR9. Use [the review packet](docs/milestones/evidence/d-final/FINAL-REVIEW.md), [memory analysis](docs/milestones/evidence/d-final/MEMORY-ANALYSIS.md) and [performance](docs/milestones/evidence/d-final/PERFORMANCE.md), not historical claims below.
+
+The owner record remains slash3/5, warning clarity/timing3/5, other nine criteria4/5, Galaxy S23 Ultra, preferred Designed C. No new scores are inferred. Independent technical review and the seven current [owner questions](QUESTIONS-FOR-OWNER.md) remain acceptance gates. E/F/Audio A3 are not started; B2 performance debt and C2's accepted human evaluation remain preserved.
+
+## Historical report — Milestone 2, increment D: professional visual effects and game feel (Claude Code, 2026-12-07)
 
 Engine PR [omidazarfar/bazisaz#8](https://github.com/omidazarfar/bazisaz/pull/8) and playtests PR
 [omidazarfar/bazisaz-playtests#10](https://github.com/omidazarfar/bazisaz-playtests/pull/10), both draft, **not
