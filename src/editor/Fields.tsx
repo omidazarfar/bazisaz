@@ -170,6 +170,10 @@ function SweepField({value,onChange,tags,functions,label}:{value:SweepSettings|u
     <Select label="تابع هنگام توقف" value={s.onBlock??''} options={[{value:'',label:'بدون عمل خودکار'},...functions.map(value=>({value,label:value}))]} onChange={onBlock=>onChange({...s,onBlock:onBlock||undefined})} />
     <Select label="شروع داخل مانع" value={s.initial??'hit'} options={[{value:'hit',label:'برخورد و توقف در ابتدا'},{value:'ignore',label:'نادیده بگیرد تا بتواند خارج شود'}]} onChange={initial=>onChange({...s,initial:initial as 'hit'|'ignore'})} />
     <NumberField label="فاصله‌ی امن (۰ تا ۸ واحد جهان)" value={s.skin??.25} onChange={skin=>onChange({...s,skin})} />
+    <NumberField label="ماسک لایه‌ها (۰ تا ۶۵۵۳۵)" value={s.mask??65535} onChange={mask=>onChange({...s,mask:Math.max(0,Math.min(65535,Math.round(mask)||0))})} />
+    <NumberField label="بیشترین هدف (۱ تا ۶۴)" value={s.maxHits??64} onChange={maxHits=>onChange({...s,maxHits:Math.max(1,Math.min(64,Math.round(maxHits)||1))})} />
+    <Select label="حسگرهای مسیر" value={s.includeSensors===undefined?'auto':s.includeSensors?'yes':'no'} options={[{value:'auto',label:'خودکار: هدف بله، دیوار نه'},{value:'yes',label:'همه شامل شوند'},{value:'no',label:'نادیده گرفته شوند'}]} onChange={v=>onChange({...s,includeSensors:v==='auto'?undefined:v==='yes'})} />
+    <TextField label="گروه‌های نادیده (با ویرگول جدا)" value={(s.ignoreTags??[]).join(', ')} onChange={v=>onChange({...s,ignoreTags:v.split(',').map(t=>t.trim()).filter(Boolean).slice(0,16)})} />
   </>}</div>;
 }
 

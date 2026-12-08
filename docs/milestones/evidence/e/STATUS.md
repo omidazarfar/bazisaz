@@ -44,3 +44,7 @@ E1 full CI completed successfully: exact20f274f65f730faca668e7819d8324c53ea1d351
 ## E3 checkpoint
 
 See `E3.md`:22 focused Lab checks,44 unchanged legacy checks, build/typecheck and short payload/resource measurements passed. Source changes and official interfaces are implemented; official new recipe validation, additional integration fixtures and final full CI remain E4. E2 full CI succeeded at a5ae44f4b28644517c6631aef158fb788f7dfe60, run48115461788 (`e2-ci.json`). E4 next: source integration, new recipe checks, compact showcase, minimal Designed Final A/B comparison, one clean-context Firefly Post authoring trial (currently running), exports and reports. No owner E ratings submitted.
+
+## E4 integration progress
+
+See `E4-INTEGRATION.md`: official recipe functional checks pass; metadata/catalogue/MCP schema regressions found by E3 CI were repaired without weakening tests. Captured-control joystick conflict and custom overlap owner-cache retention reproduced/fixed. Core focused tests pass; source-free independent Firefly Post trial completed successfully. Exact final implementation commit/CI will follow. Remaining: verified showcase/B/trial exports, data-only CLI script end-to-end verification, comparison/readme/evaluation/productivity/report updates, draft playtests PR, final source CI and review packet. Human ratings and independent implementation review remain pending. No merges/F/A3.

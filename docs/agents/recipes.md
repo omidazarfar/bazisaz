@@ -1307,7 +1307,7 @@ Tested: `run_game` for 1 s, tapping every 0.5 s at (310, 310): selected is at le
 
 `e-swept-projectile` — Fast projectiles, dash hit regions and wall-blocked lunges.
 
-*Learned from:* E deterministic thin-wall and piercing acceptance fixtures.
+*Learned from:* BLINKSTRIKE spatial-query findings, reproduced by E thin-wall and piercing acceptance fixtures.
 
 - mover.sweep reports enemies crossed by an AABB, once per target per projectile, even at high velocity.
 - The called hit rule damages second explicitly. A wall always stops movement and excludes targets behind it.
@@ -1332,7 +1332,7 @@ Tested: `run_game` for 1 s: hits is 1.
 
 `e-gesture-overlap` — Drag-and-drop puzzles and charge abilities with testable pointer lifecycles.
 
-*Learned from:* Independent authoring requests for official gestures and overlap callbacks; E.
+*Learned from:* BLINKSTRIKE gesture-testing limitations and Ember Blink overlap-authoring workaround; E.
 
 - A draggable uses the normal pointer lifecycle; pointer up can target the captured charge control after moving outside.
 - touch phase stay/every implements periodic overlap; phase exit identifies removed participants numerically. Existing touch keeps enter behavior.

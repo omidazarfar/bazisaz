@@ -818,7 +818,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
 
 // ── Persistent official gameplay laboratory (shared with the CLI) ──
 const LAB_SESSION = { type: 'string', description: 'The session id returned by start_playtest. Bound to a frozen project revision.' };
-const LAB_INPUTS = {type:'array',maxItems:4096,description:'Scheduled key/tap or version2 pointer events. Pointer lifecycle shares IDs; hold uses code or x/y/frames; drag/swipe interpolate a single pointer, release up/cancel/held. Read playtest guide.',items:obj({frame:{type:'integer',minimum:0},version:{type:'integer',enum:[2]},type:{type:'string',enum:['keyDown','keyUp','hold','tap','pointerDown','pointerMove','pointerUp','pointerCancel','drag','swipe']},code:{type:'string',enum:LAB_KEYS},pointerId:{type:'integer',minimum:0},space:{type:'string',enum:['view','world','css']},frames:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'},toX:{type:'number'},toY:{type:'number'},release:{type:'string',enum:['up','cancel','held']},path:{type:'array',maxItems:128,items:obj({at:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'}},['at','x','y'])}},['frame','type'])};
+const LAB_INPUTS = {type:'array',maxItems:4096,description:'Scheduled key/tap or version2 pointer events. Pointer lifecycle shares IDs; hold uses code or x/y/frames; drag/swipe interpolate a single pointer, release up/cancel/held. Read playtest guide.',items:obj({frame:{type:'integer',minimum:0},version:{type:'integer',enum:[2]},type:{type:'string',enum:['keyDown','keyUp','hold','tap','pointerDown','pointerMove','pointerUp','pointerCancel','drag','swipe']},code:{type:'string',enum:LAB_KEYS},pointerId:{type:'integer',minimum:0},space:{type:'string',enum:['view','world','css']},frames:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'},toX:{type:'number'},toY:{type:'number'},release:{type:'string',enum:['up','cancel','held']},points:{type:'array',maxItems:128,items:obj({at:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'}},['at','x','y'])}},['frame','type'])};
 const labText = (r) => text(JSON.stringify(r));
 const labStem = (session) => `playtest-${session}`;
 async function keepRecording(session) {
@@ -967,7 +967,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);
@@ -1024,6 +1024,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: tools.map
 
 // ── Learning material (server/learning.mjs): resources and prompts ─────────────────────────────────────────
 const RESOURCES = () => [
+  {uri:'bazisaz://guide/input',name:'Touch and pointer input',description:'Padding, nearest target assistance, pointer amounts and ownership.',topic:'input'},
+  {uri:'bazisaz://guide/collision',name:'Collision and spatial gameplay',description:'Swept glide/attacks, explicit cast hits, filters and overlap lifecycle.',topic:'collision'},
   { uri: 'bazisaz://guide/start', name: 'Start here', description: 'Read first: how a Bazisaz game is made and the loop (plan, build, check, run, look at pictures, fix).', topic: 'start' },
   { uri: 'bazisaz://guide/playtest', name: 'Persistent playtesting', description: 'Same-session inputs, manual timing, observations and cleanup.', topic: 'playtest' },
   { uri: 'bazisaz://guide/vfx', name: 'Visual effects', description: 'Hits, slashes, trails, impacts: the presets, styles, own effects, game feel and budgets.', topic: 'vfx' },

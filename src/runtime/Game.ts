@@ -392,6 +392,8 @@ function softSpot(size: number, inner: string, outer: string, from = 0): Texture
 }
 
 interface Pointer extends Point {
+  /** Whether this finger began on an interactive control; stable until release. */
+  control?:boolean;
   pressWorld?: Point;
   startX: number;
   startY: number;
@@ -633,7 +635,7 @@ export class Game {
   readonly ruleIntelligence=new RuleIntelligence();
   readonly gameplayIntelligence=new GameplayIntelligence();
   readRules(limit=16,ids?:string[]) {return this.ruleIntelligence.read(Math.max(1,Math.min(32,limit)),ids);}
-  readGameplay() {return{...this.gameplayIntelligence.totals,density:{...this.gameplayIntelligence.density},recent:this.gameplayIntelligence.recent.slice(-12),hitAttempts:this.swept.stats.attempts,hitCallbacks:this.swept.stats.callbacks,scope:"Declared damage actions, swept hits, player movement and enemy-tag density; not a fun/quality score."};}
+  readGameplay() {return{playerObserved:this.entities.some(e=>e.alive&&e.visible&&(e.def.tags.includes('player')||e.def.tags.includes('hero')||e.def.tags.includes('بازیکن'))),...this.gameplayIntelligence.totals,density:{...this.gameplayIntelligence.density},recent:this.gameplayIntelligence.recent.slice(-12),hitAttempts:this.swept.stats.attempts,hitCallbacks:this.swept.stats.hitCallbacks,stopCallbacks:this.swept.stats.blockCallbacks,scope:"Declared damage actions, swept hits, player movement and enemy-tag density; not a fun/quality score."};}
   readonly overlaps = new OverlapTracker();
   /** Ropes, springs and a sling's band and aim, drawn over the world. */
   private readonly physicsView = new Graphics();
@@ -870,6 +872,7 @@ export class Game {
   private tapPointer: PointerReading | null = null;
   private pointerEvents: { phase: PointerPhase; pointer: PointerReading }[] = [];
   private readonly pointerBindings = new Map<string, Map<number, number>>();
+  private pointerControls:Rule[]=[];
   readonly inputStats = { rejectedPointers: 0, eventsDropped: 0, assisted: 0, exact: 0, rejectedTargets: 0 };
 
   // Fingers already on the screen when a new scene began: a paddle or a ship that follows the finger
@@ -1429,6 +1432,7 @@ export class Game {
     this.contacts.clear();
     this.swept.clear();
     this.overlaps.clear();
+    this.ownRules=new WeakMap();
     this.cancelInputs(false);
     this.pointerBindings.clear();
     this.lastPointer = this.tapPointer = null;
@@ -1724,7 +1728,10 @@ export class Game {
     this.contacts.clear();
     this.swept.clear();
     this.overlaps.clear();
+    this.ownRules=new WeakMap();
+    this.ruleIntelligence.clear();
     this.scene = this.project.scenes.find((s) => s.id === id) ?? this.project.scenes[0];
+    this.pointerControls=this.scene.rules.filter(r=>r.when.type==='pointer'&&r.when.target);
     this.nav = null;
     this.heroSeen = undefined;
     const backdrop = this.scene.background ?? this.project.meta.background;
@@ -3097,10 +3104,16 @@ export class Game {
     if (this.profile) t = this.lap('camera and leaving the view', t);
     this.stepInteractions();
     this.swept.dispatch();
-    const diagnosticPlayer=this.entities.find(e=>e.alive&&e.visible&&(e.def.tags.includes('player')||e.def.tags.includes('بازیکن')));
+    const diagnosticPlayer=this.entities.find(e=>e.alive&&e.visible&&(e.def.tags.includes('player')||e.def.tags.includes('hero')||e.def.tags.includes('بازیکن')));
     if(diagnosticPlayer){
-      const p=diagnosticPlayer,density=this.gameplayIntelligence.needsDensity(this.time)?this.spatial.query({kind:'radius',x:p.x+p.width/2,y:p.y+p.height/2,radius:160,tag:'enemy',limit:64}):null;
-      this.gameplayIntelligence.sample(this.time,dt,Math.hypot(p.x-p.prevX,p.y-p.prevY)<dt*4,density?{count:density.hits.length,truncated:density.truncated}:undefined);
+      const p=diagnosticPlayer;
+      let density:{count:number;truncated:boolean}|undefined;
+      if(this.gameplayIntelligence.needsDensity(this.time)){
+        const ids=new Set<number>();let truncated=false;
+        for(const tag of ['enemy','foe']){const result=this.spatial.query({kind:'radius',x:p.x+p.width/2,y:p.y+p.height/2,radius:160,tag,limit:64});for(const h of result.hits)ids.add(this.uids.get(h.entity)!);truncated ||= result.truncated;}
+        density={count:Math.min(64,ids.size),truncated:truncated||ids.size>64};
+      }
+      this.gameplayIntelligence.sample(this.time,dt,Math.hypot(p.x-p.prevX,p.y-p.prevY)<dt*4,density);
     }
     this.runRules(dt, screenTapped, left);
     this.physics?.endStep();
@@ -3138,6 +3151,7 @@ export class Game {
       } else {
         this.contacts.removed(e);
         this.swept.remove(e);
+        this.forgetOwner(e);
         e.fading?.sprite.destroy();
         this.vfx.forget(e);
         destroyTree(e.view);
@@ -4146,6 +4160,19 @@ export class Game {
           }
           for (const context of contexts) this.runRule(own, { ...context, self: owner });
         }
+      }
+    }
+  }
+
+  /** Release the custom trigger cache when its actor ends, including E overlap owner metadata. */
+  private forgetOwner(e:Entity):void {
+    const number=this.uids.get(e);if(number===undefined)return;
+    for(const b of (e.base??e.def).behaviors){
+      if(b.type!=='custom')continue;
+      const definition=this.project.customBehaviors?.find(d=>d.id===b.behavior);
+      for(const rule of definition?.rules??[]){
+        const cache=this.ownRules.get(rule),owned=cache?.get(number);
+        if(owned){this.forgetRule(owned.id);this.pointerBindings.delete(`${owned.id}|${number}`);this.overlaps.forget(owned);cache!.delete(number);}
       }
     }
   }
@@ -5812,14 +5839,17 @@ export class Game {
    * on-screen control, or any visible object that a "tapped on an object" rule
    * is waiting for. Such a touch does not also make the player jump.
    */
+  private pointerControl(screen:Point):boolean {return this.pointerControls.some(rule=>rule.when.type==='pointer'&&rule.when.target&&this.matching(rule.when.target).some(e=>this.touchHit(e,screen)));}
+
   onControl(screen: Point): boolean {
     if ([...this.controlTags].some((tag) => this.hitsTag(screen, tag))) return true;
     // A thing in the bag that a rule lets the player use is a button too.
     if (this.scene.rules.some((rule) => rule.when.type === 'useItem' || rule.when.type === 'useItemOn') && this.bagHit(screen)) return true;
+    if(this.pointerControl(screen))return true;
     return this.scene.rules.some(
       (rule) =>
-        rule.when.type === 'tapObject' &&
-        (rule.when.assist ? Boolean(this.pickTap(rule.when.target, screen, rule.when.assist, false)) : this.matching(rule.when.target).some((e) => e.visible && this.touchHit(e, screen))),
+        (rule.when.type === 'tapObject' &&
+        (rule.when.assist ? Boolean(this.pickTap(rule.when.target, screen, rule.when.assist, false)) : this.matching(rule.when.target).some((e) => e.visible && this.touchHit(e, screen)))),
     );
   }
 
@@ -5864,7 +5894,7 @@ export class Game {
       if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y) || !Number.isInteger(ev.pointerId) || ev.pointerId < 0 || this.pointers.size >= 10) { this.inputStats.rejectedPointers++; return; }
       if (this.pointers.has(ev.pointerId)) this.cancelPointer(ev.pointerId, false);
       try { this.mount.setPointerCapture(ev.pointerId); } catch { /* Synthetic official input has no native capture. */ }
-      const pointer: Pointer = { ...screen, startX: screen.x, startY: screen.y, startedAt: this.inputNow(), pressWorld: this.inSpace(false, screen), drag: null };
+      const pointer: Pointer = { ...screen, control:this.pointerControl(screen), startX: screen.x, startY: screen.y, startedAt: this.inputNow(), pressWorld: this.inSpace(false, screen), drag: null };
       this.recordPointer('down', ev.pointerId, pointer);
       const mayDrag = !this.frozen && !this.paused && !this.blocked('drag');
       // A finger on an object with physics that can be grabbed or slung takes hold of it; that is not a tap.
@@ -5921,7 +5951,7 @@ export class Game {
         this.physics?.aim(pointer.drag.entity, this.inSpaceOf(pointer.drag.entity, pointer));
         this.physics?.letGo(pointer.drag.entity);
       }
-      if (pointer && !pointer.drag && (this.inputNow() - pointer.startedAt) / 1000 < SWIPE_SECONDS) {
+      if (pointer && !pointer.drag && !pointer.control && (this.inputNow() - pointer.startedAt) / 1000 < SWIPE_SECONDS) {
         const dx = pointer.x - pointer.startX;
         const dy = pointer.y - pointer.startY;
         if (Math.hypot(dx, dy) >= SWIPE_DISTANCE) {

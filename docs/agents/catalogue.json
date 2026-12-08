@@ -1395,13 +1395,9 @@
     },
     {
      "name": "initial",
-     "type": "'hit'|'ignore'",
+     "type": "\"hit\" | \"ignore\"",
      "required": false,
-     "about": "Initial overlap reports fraction0/normal0 by default; ignore permits escape.",
-     "values": [
-      "hit",
-      "ignore"
-     ]
+     "about": "Initial overlap reports fraction0/normal0 by default; ignore permits escape."
     },
     {
      "name": "mask",

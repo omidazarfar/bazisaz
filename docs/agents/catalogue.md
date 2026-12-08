@@ -374,7 +374,7 @@ Explicit gameplay sweep settings. An AABB query never creates damage or visual e
 | `onHit` | `string` |  | Scene called-rule to execute for a detected target. No damage is implicit. |  |
 | `onBlock` | `string` |  | Scene called-rule to execute for the first stop. |  |
 | `skin` | `number` |  | Safe world-unit separation at a stop,0–8 (default.25). |  |
-| `initial` | `'hit'\|'ignore'` |  | Initial overlap reports fraction0/normal0 by default; ignore permits escape. One of: `hit`, `ignore`. |  |
+| `initial` | `"hit" \| "ignore"` |  | Initial overlap reports fraction0/normal0 by default; ignore permits escape. |  |
 | `mask` | `number` |  | Query category mask0–65535; independent of physical body collision filters. |  |
 | `ignoreTags` | `string[]` |  |  |  |
 | `includeSensors` | `boolean` |  |  |  |

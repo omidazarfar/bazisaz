@@ -19,6 +19,7 @@ export class SweptMotion {
   >();
   private calls: {
     name: string;
+    kind: "hit"|"block";
     source: Entity;
     target: Entity;
     hit: HitReading;
@@ -29,6 +30,7 @@ export class SweptMotion {
     queries: 0,
     attempts: 0,
     callbacks: 0,
+    hitCallbacks:0,blockCallbacks:0,skippedCallbacks:0,
     stops: 0,
     truncated: 0,
     deduplicated: 0,
@@ -70,6 +72,7 @@ export class SweptMotion {
     source: Entity,
     h: SpatialHit,
     run: MotionRun,
+    kind:"hit"|"block",
   ): void {
     if (!name) return;
     if (
@@ -101,6 +104,7 @@ export class SweptMotion {
     };
     this.calls.push({
       name,
+      kind,
       source,
       target: h.entity,
       hit,
@@ -119,12 +123,16 @@ export class SweptMotion {
         c.target.visible
       ) {
         this.stats.callbacks++;
+        this.stats[c.kind==='hit'?'hitCallbacks':'blockCallbacks']++;
         this.game.callFunction(c.name, [], {
           first: c.source,
           second: c.target,
           hit: c.hit,
           pointer: c.pointer,
         });
+      } else {
+        this.stats.skippedCallbacks++;
+        this.note({kind:'callback-dropped',source:this.game.uids.get(c.source)!,target:this.game.uids.get(c.target)!,reason:!c.source.alive||!c.target.alive?'removed':'hidden'});
       }
   }
   cast(
@@ -204,7 +212,7 @@ export class SweptMotion {
           continue;
         }
         if (s.once !== false) run.seen.add(id);
-        this.enqueue(s.onHit, e, h, run);
+        this.enqueue(s.onHit, e, h, run, 'hit');
         this.note({
           kind: "hit",
           source: this.game.uids.get(e)!,
@@ -218,7 +226,7 @@ export class SweptMotion {
       if (stop) {
         run.stopped = true;
         this.stats.stops++;
-        this.enqueue(s.onBlock, e, stop, run);
+        this.enqueue(s.onBlock, e, stop, run, 'block');
         this.note({
           kind: "stop",
           source: this.game.uids.get(e)!,

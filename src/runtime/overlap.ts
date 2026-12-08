@@ -49,6 +49,7 @@ export class OverlapTracker {
     });
     if (this.recent.length > 32) this.recent.shift();
   }
+  forget(rule:object):void {this.rules.delete(rule);}
   clear(): void {
     this.rules = new WeakMap();
     this.recent.length = 0;

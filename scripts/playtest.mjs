@@ -38,7 +38,7 @@ export function normalizeInputs(inputs, frame, size) {
   const normalized=[];
   for(const e of inputs){
     const part=(()=>{
-    fields(e, ['frame', 'type', 'code', 'frames', 'x', 'y', 'version', 'pointerId', 'space', 'toX', 'toY', 'path', 'release'], 'input');
+    fields(e, ['frame', 'type', 'code', 'frames', 'x', 'y', 'version', 'pointerId', 'space', 'toX', 'toY', 'points', 'release'], 'input');
     integer(e.frame, frame, LAB_LIMITS.totalFrames, 'input.frame');
     if (!INPUT_TYPES.includes(e.type)) throw new Error('input.type must be '+INPUT_TYPES.join(', ')+'.');
     if (e.type.startsWith('pointer') || ['drag','swipe'].includes(e.type) || (e.type==='hold'&&!e.code)) return pointerInputs(e,size,LAB_LIMITS.totalFrames);

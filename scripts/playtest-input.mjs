@@ -26,7 +26,7 @@ export function pointerInputs(e, size, maxFrame) {
     "frames",
     "toX",
     "toY",
-    "path",
+    "points",
     "release",
   ];
   const extra = Object.keys(e).filter((k) => !allowed.includes(k));
@@ -64,7 +64,7 @@ export function pointerInputs(e, size, maxFrame) {
       ...p,
     });
   if (POINTER_TYPES.includes(e.type)) {
-    if (["frames", "toX", "toY", "path", "release"].some((k) => k in e))
+    if (["frames", "toX", "toY", "points", "release"].some((k) => k in e))
       throw new Error(
         "Pointer lifecycle events take pointerId,x,y,space; use hold/drag/swipe for duration/path.",
       );
@@ -83,17 +83,17 @@ export function pointerInputs(e, size, maxFrame) {
   const out = [event(e.frame, "pointerDown", at)];
   if (e.type === "drag" || e.type === "swipe") {
     if (
-      e.path !== undefined &&
-      (!Array.isArray(e.path) || e.path.length < 1 || e.path.length > 128)
+      e.points !== undefined &&
+      (!Array.isArray(e.points) || e.points.length < 1 || e.points.length > 128)
     )
       throw new Error(
-        "Gesture path must contain1–128 points {at,x,y}, at measured in frames.",
+        "Gesture points must contain1–128 points {at,x,y}, at measured in frames.",
       );
-    if (e.path !== undefined && ("toX" in e || "toY" in e))
-      throw new Error("Use path or toX/toY, not both.");
+    if (e.points !== undefined && ("toX" in e || "toY" in e))
+      throw new Error("Use points or toX/toY, not both.");
     const path = [
       { at: 0, ...at },
-      ...(e.path ?? [{ at: e.frames, ...position(e.toX, e.toY) }]),
+      ...(e.points ?? [{ at: e.frames, ...position(e.toX, e.toY) }]),
     ];
     for (let i = 1; i < path.length; i++) {
       const p = path[i];
@@ -129,7 +129,7 @@ export function pointerInputs(e, size, maxFrame) {
     }
   } else if (
     e.type !== "hold" ||
-    e.path !== undefined ||
+    e.points !== undefined ||
     "toX" in e ||
     "toY" in e
   )

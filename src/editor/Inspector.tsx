@@ -597,6 +597,11 @@ export function Inspector({ editor }: { editor: Editor }) {
         </>}
       </Section>
 
+      <Section title="پرس‌وجوی مسیر" about="فیلتر ضربه و حرکت پیوسته؛ از لایه‌های فیزیک واقعی جداست.">
+        <NumberField label="لایه‌ی پرس‌وجو (۰ تا ۶۵۵۳۵)" value={object.queryLayer??1} onChange={n=>update('queryLayer',o=>({...o,queryLayer:Math.max(0,Math.min(65535,Math.round(n)||0))}))} />
+        <Check label="حسگر مسیر (به‌طور پیش‌فرض دیوار نیست)" value={object.querySensor??false} onChange={querySensor=>update('querySensor',o=>({...o,querySensor}))} />
+      </Section>
+
       <Section title="جان" about="برای دشمن یا آجری که با چند ضربه از بین می‌رود. کار «کم کردن جان شیء» آن را کم می‌کند.">
         <Check label="این شیء جان داشته باشد" value={object.health !== undefined} onChange={(on) => update('health.on', ({ health: _old, ...o }) => (on ? { ...o, health: 3 } : o))} />
         {object.health !== undefined && <NumberField label="چند ضربه تحمل کند" value={object.health} onChange={(n) => update('health', (o) => ({ ...o, health: Math.max(1, Math.round(n)) }))} />}

@@ -21,7 +21,7 @@ export const damage = actionBlock({
       if(amount>0)diagnostics.note({kind:blocked?'damage-rejected':'damage',target:game.uids.get(e)!,source:from?game.uids.get(from)!:null,amount,time:game.time,reason:blocked?'health unavailable/dead or invulnerable':'declared damage action'});
       if(blocked)continue;
       if(amount>0)diagnostics.totals.confirmedDamage++;
-      if(amount>0&&(e.def.tags.includes('player')||e.def.tags.includes('بازیکن'))){diagnostics.totals.playerDamageEvents++;diagnostics.totals.playerDamage+=amount;}
+      if(amount>0&&(e.def.tags.includes('player')||e.def.tags.includes('hero')||e.def.tags.includes('بازیکن'))){diagnostics.totals.playerDamageEvents++;diagnostics.totals.playerDamage+=amount;}
       e.health -= amount;
       if (amount > 0) e.hurtPoseUntil = game.time + 0.22;
       if (e.health <= 0) game.died.push(e);

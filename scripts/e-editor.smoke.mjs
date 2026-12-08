@@ -23,5 +23,6 @@ try{
  const toggled=await page.evaluate(()=>{const input=[...document.querySelectorAll('input[type="checkbox"]')].find(e=>e.closest('label')?.textContent.includes('ناحیه‌ی لمس راحت‌تر'));input?.click();return Boolean(input);});assert.ok(toggled,'touch editor control');
  await page.waitForFunction(()=>window.__editor.getState().project.scenes[0].objects[0].touch!==undefined);
  console.log('PASS editor touch area is opt-in and stored independently of width/height');
+ const sensor=await page.evaluate(()=>{const input=[...document.querySelectorAll('input[type="checkbox"]')].find(e=>e.closest('label')?.textContent.includes('حسگر مسیر'));input?.click();return Boolean(input);});assert.ok(sensor);await page.waitForFunction(()=>window.__editor.getState().project.scenes[0].objects[0].querySensor===true);console.log('PASS editor query sensor is independent of touch and physical dimensions');
  assert.deepEqual(errors,[]);await ctx.close();
 }finally{await browser.close();}
