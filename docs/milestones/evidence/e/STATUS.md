@@ -5,8 +5,8 @@ Baseline: main `b18b9a2d513c11219391b21cb5775b846f6608cc`. Branch `codex/e-touch
 | Checkpoint | Status | Scope / next action |
 |---|---|---|
 | E0 | Complete: `a131cbd7f1a3b82ce7c5d94e2023e513bc800d5a` | AUDIT.md, baseline.json and reproducible baseline script; build/preflight pass; actual cancel/blur/ref/glide/formula/lab findings. No runtime changes. |
-| E1 | Implemented and focused-tested: `a7663c47c9513b7688182bf2343a70529282ddf4`; integration CI next | Touch-only CSS padding/minimum size, stable bounded nearest policy, pointer amounts/formulas and lifecycle/gesture authoring, relevant ref validation. Existing exact taps/controllers/gates/camera behavior preserved. |
-| E2 | Implemented/focused-tested; source commit below | Reuse Contacts grid for bounded point/radius/box/segment/AABB-sweep queries; opt-in swept glide/lunge/projectiles, explicit hits, owner dedup; touch lifecycle. Validate small fixtures/rates before performance10/100/300. |
+| E1 | Implemented and focused-tested: `a7663c47c9513b7688182bf2343a70529282ddf4`; integration CI passed at20f274f | Touch-only CSS padding/minimum size, stable bounded nearest policy, pointer amounts/formulas and lifecycle/gesture authoring, relevant ref validation. Existing exact taps/controllers/gates/camera behavior preserved. |
+| E2 | Implemented/focused-tested; `e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a` | Reuse Contacts grid for bounded point/radius/box/segment/AABB-sweep queries; opt-in swept glide/lunge/projectiles, explicit hits, owner dedup; touch lifecycle. Validate small fixtures/rates before performance10/100/300. |
 | E3 | Planned | Scheduled concurrent pointer operations; bounded state-only/selective observations, rule/gameplay summaries, non-TTY scripts using the same Lab. Payload/storage/operation measurements. |
 | E4 | Planned | Official schema/catalogue/MCP/CLI/editor/recipes/Persian docs; compact showcase and A/B accepted-game comparison, one clean-context independent authoring trial, verified separate exports, draft PRs and exact final full CI. |
 
@@ -38,3 +38,5 @@ E1 source commit: `a7663c47c9513b7688182bf2343a70529282ddf4`. The following docs
 ## E2 implementation checkpoint
 
 See `E2.md` for exact scope/contracts,15 collision scenarios (11 original+4 added independently passing),8 unit assertions, benchmarks and limitations. Combined standard CI coverage added. Build/typecheck/catalogue pass. E1 full CI run48107615417 at20f274f has33 successful jobs, navigation still running,2 skipped as of this checkpoint; result remains pending. Do not cancel that valid run with a premature push. E3 follows: extend existing PlaytestLab, bounded observations/diagnostics and scripted operations, no second implementation.
+
+E1 full CI completed successfully: exact20f274f65f730faca668e7819d8324c53ea1d351, run48107615417,34 successes,2 expected dispatch skips (`e1-ci.json`). E2 source: e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a. E3 implementation in progress; no E3 acceptance claim.
