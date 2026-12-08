@@ -5,7 +5,7 @@ import {project,box} from '../benchmarks/encounter-fixtures.mjs';
 const out=resolve(process.argv[2]??'work/e-showcase');mkdirSync(out,{recursive:true});
 const ref=id=>({by:'id',id}),tag=tag=>({by:'tag',tag}),set=(name,amount=1,op='add')=>({type:'setVariable',name,amount,op});
 const rule=(id,when,then,more={})=>({id,when,condition:null,then,...more});
-const text=(id,x,y,w,content,size=32,color='#dbeaff')=>({...box(id,x,y,w,70),visual:{kind:'text',text:content,color,size,align:'center',outline:'#101827'},fixed:true});
+const text=(id,x,y,w,content,size=32,color='#dbeaff')=>({...box(id,x+w/2,y,w,70),visual:{kind:'text',text:content,color,size,align:'center',outline:'#101827'},fixed:true});
 const button=(id,x,y,w,label,color='#254b70')=>[box(id,x,y,w,84,{fixed:true,color,touch:{padding:4}}),text(id+'-label',x,y+20,w,label,32)];
 const scene=(id,title,subtitle)=>({id,name:title,width:720,height:1280,gravity:0,background:'#101827',music:null,sky:'none',objects:[text('title',30,30,660,title,46),text('subtitle',30,100,660,subtitle,30),...button('touch-tab',24,170,208,'TOUCH'),...button('gesture-tab',256,170,208,'GESTURES'),...button('collision-tab',488,170,208,'COLLISION'),...button('reset',250,1170,220,'RESET')],prefabs:[],rules:[...['touch','gesture','collision'].map(key=>rule(key+'-nav',{type:'tapObject',target:ref(key+'-tab')},[{type:'goToScene',scene:key}])),rule('reset',{type:'tapObject',target:ref('reset')},[{type:'resetVariables'},{type:'goToScene',scene:id}])]});
 const touch=scene('touch','TOUCH & TARGETS','Try exact and forgiving targets');
