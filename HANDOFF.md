@@ -991,9 +991,9 @@ look:
 
 ## Current state (keep this up to date)
 
-## Increment E — current work, 2026-12-08
+## Increment E — implementation and review checkpoint, 2026-12-08
 
-D is closed and merged (PR9 7e6b3f9, PR8 486f82c, state b18b9a2). All seven D-Final human ratings are4/5 on Galaxy S23 Ultra. Both Designed Final and Ember Blink were enjoyed; the selection was arbitrary, not a comparative winner. E begins from latest main b18b9a2 on `codex/e-touch-collision-playtest`, with five durable checkpoints E0–E4. Current scope/results/reproduction/remaining work: [E STATUS](docs/milestones/evidence/e/STATUS.md). E0 reproduced cancelled swipe, stale held pointer after blur, invalid touch ref acceptance, absent tap formulas/lab gestures and unswept glide crossing a thin wall. E1 is implemented at a7663c47c9513b7688182bf2343a70529282ddf4:28 input+2 editor assertions, original D60, amounts10/catalogue36 pass. Integration CI is next; continue E2 after starting it. Do not redo valid D workloads. Preserve B2/D saturation debt for F; F and Audio A3 remain deferred. No E acceptance or merge.
+D is closed and merged (PR9 7e6b3f9, PR8 486f82c, state b18b9a2). All seven submitted D-Final ratings are4/5 on Galaxy S23 Ultra. Both Designed Final and Ember Blink were enjoyed; the selection was arbitrary, not a comparative winner. E implementation is on `codex/e-touch-collision-playtest`, draft engine PR10. E0 a131cbd, E1 a7663c4 (full CI20f274f passed), E2 e30e7bf (full CIa5ae44f passed), E3 b76decf, E4 source f7de961e206b4eec1a3b70fd24d610c6a7bfcf7a. Touch assistance/pointer formulas, conservative swept queries/explicit hits/overlap lifecycle, scheduled Lab gestures, selective no-PNG observations and bounded diagnostics/scripted tests are implemented. One source-free independent authoring trial succeeded (Firefly Post); this is not independent implementation review or human validation. Current exact CI, export, PR and remaining-gate evidence: [E STATUS](docs/milestones/evidence/e/STATUS.md) and [E report](docs/milestones/e-touch-collision-playtest-report.md). E3 CI found real metadata/schema failures, repaired in E4; final CI must be checked, never inferred. Stop at E review; no merge without owner approval. Preserve C/D ownership findings, B2 navigation and D saturation debts for F. No F, Audio A3, Planck replacement or full economic benchmark platform.
 
 ### D-Final continuation — authoritative current checkpoint, 2026-12-08
 
@@ -1360,7 +1360,7 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
-Follow E STATUS: E1 touch/input, E2 swept queries, E3 Lab/observations, E4 integration/independent trial/exports/CI. Do not follow historical D review/merge requests below; D is accepted and merged. No F/A3.
+Follow E STATUS for final export/CI evidence and review gates. Technical implementation and one independent authoring trial are complete; review verified showcase/A-B/Firefly Post builds, independent implementation review and owner ratings are next. Do not redo accepted D experiments or the successful authoring trial. No merge/F/A3. Historical D requests below remain history, not current work.
 
 Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
 
@@ -1560,6 +1560,11 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-08 — Codex, Increment E
+
+Implemented E0–E4 touch, swept gameplay and Playtest intelligence on the new branch, with checkpoint commits, focused repros, exact upstream pins, bounded ownership and selective observation evidence. E3 CI failures were actual generated-metadata/MCP-schema/provenance issues and were fixed without weaker assertions. One clean-context author produced and officially played Firefly Post through loss/retry/win using two PNGs. New source/review reports and final CI/export state live in E STATUS. Preserve old human feedback verbatim; E has no human scores, independent code approval or merge. Stop at review; no F/A3.
+
 
 ### 2026-12-08 — Codex, E1 touch/input
 

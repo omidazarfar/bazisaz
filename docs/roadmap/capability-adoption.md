@@ -67,8 +67,10 @@ D/PR8 and D-Final/PR9 are merged and human-validated: seven actual4/5 ratings, b
 |---|---|---|
 | Touch-only CSS hit areas and bounded nearest assistance | Implemented, focused-tested; not yet merged or human-rated | Phaser input hit areas/ordering, Godot transforms; E input tests |
 | Declarative pointer snapshots, lifecycle cancellation, captured target and independent concurrent fingers | Implemented, focused-tested; not yet merged or human-rated | Bevy touch cancellation tests, HaxeFlixel active-ID lifecycle, Defold ideas only; E input/editor and original D60 |
-| Swept casts, opt-in movement/hit ownership, overlap lifecycle | E2 next | Box2D cast/TOI tests, exact installed Planck comparison, Nez grid/Mover; no dependency replacement |
-| Persistent Lab pointer operations, state-only/selective observations and bounded diagnostics | E3 next | Existing manual clock and bounded service; Bevy selective query ideas, no ECS rewrite |
+| Swept casts, opt-in movement/hit ownership, overlap lifecycle | Implemented/focused-tested; final CI/review separately recorded | Box2D cast/TOI tests, exact installed Planck comparison, Nez grid/Mover; no dependency replacement |
+| Persistent Lab pointer operations, state-only/selective observations and bounded diagnostics | Implemented/focused-tested; selective state and scripted operations shipped on E branch | Existing manual clock and bounded service; Bevy selective query ideas, no ECS rewrite |
 | Named input mapping | Deferred P2 | Existing keys/pad/controller groups plus pointer events cover core E uses; add mapping only with concrete evidence |
 
 Preserve B2 navigation and D saturation performance debts for F. No F, Audio A3 or general engine rewrite. Cost/quality benchmarking remains a future proposal; E records lightweight authoring metrics only.
+
+E4 integration: one clean-context authoring trial succeeded; compact showcase/minimal A-B and final verified exports/checks tracked in E STATUS. This does not close human acceptance or independent code review. Named mapping remains deferred P2; exact arbitrary/moving-shape CCD and broader F dashboards are not claimed. Economic benchmark preparation remains documentation and lightweight metrics only.
