@@ -1,0 +1,369 @@
+{
+  "formatVersion": 3,
+  "lists": [],
+  "meta": {
+    "name": "Still Line",
+    "orientation": "portrait",
+    "width": 720,
+    "height": 1280,
+    "background": "#170d22",
+    "fontFamily": "DM Sans",
+    "transition": "fade",
+    "feedback": "minimal",
+    "audio": {
+      "music": 60,
+      "effects": 100,
+      "ui": 80,
+      "duck": true,
+      "vary": 8,
+      "crossfade": 0.8
+    },
+    "style": "minimal",
+    "vfx": "minimal",
+    "reducedMotion": true
+  },
+  "app": {
+    "appId": "com.example.edgestudy",
+    "versionCode": 1,
+    "versionName": "1.0",
+    "icon": null
+  },
+  "ads": {
+    "enabled": false,
+    "testMode": true,
+    "banner": false,
+    "appId": "",
+    "bannerId": "",
+    "interstitialId": "",
+    "rewardedId": ""
+  },
+  "sound": true,
+  "assets": {},
+  "variables": [
+    {
+      "name": "hits",
+      "initial": 0,
+      "saved": false
+    },
+    {
+      "name": "strikes",
+      "initial": 0,
+      "saved": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "level-1",
+      "name": "Still Line",
+      "width": 720,
+      "height": 1280,
+      "background": null,
+      "music": null,
+      "gravity": 0,
+      "sky": "dusk",
+      "objects": [
+        {
+          "id": "title",
+          "name": "title",
+          "x": 50,
+          "y": 100,
+          "width": 620,
+          "height": 60,
+          "visual": {
+            "kind": "text",
+            "text": "STILL LINE",
+            "color": "#f5efff",
+            "size": 42,
+            "align": "left",
+            "weight": "normal"
+          },
+          "tags": [],
+          "behaviors": [],
+          "visible": true,
+          "fixed": true
+        },
+        {
+          "id": "instructions",
+          "name": "instructions",
+          "x": 50,
+          "y": 190,
+          "width": 620,
+          "height": 60,
+          "visual": {
+            "kind": "text",
+            "text": "Drag or use arrows to dodge.",
+            "color": "#f5efff",
+            "size": 26,
+            "align": "left",
+            "weight": "normal"
+          },
+          "tags": [],
+          "behaviors": [],
+          "visible": true,
+          "fixed": true
+        },
+        {
+          "id": "instructions2",
+          "name": "instructions2",
+          "x": 50,
+          "y": 235,
+          "width": 620,
+          "height": 60,
+          "visual": {
+            "kind": "text",
+            "text": "The amber line locks before the lunge.",
+            "color": "#f5efff",
+            "size": 24,
+            "align": "left",
+            "weight": "normal"
+          },
+          "tags": [],
+          "behaviors": [],
+          "visible": true,
+          "fixed": true
+        },
+        {
+          "id": "counts",
+          "name": "counts",
+          "x": 50,
+          "y": 1020,
+          "width": 620,
+          "height": 60,
+          "visual": {
+            "kind": "text",
+            "text": "Strikes: {strikes}    Contacts: {hits}",
+            "color": "#f5efff",
+            "size": 26,
+            "align": "left",
+            "weight": "normal"
+          },
+          "tags": [],
+          "behaviors": [],
+          "visible": true,
+          "fixed": true
+        },
+        {
+          "id": "footnote",
+          "name": "footnote",
+          "x": 50,
+          "y": 1100,
+          "width": 620,
+          "height": 60,
+          "visual": {
+            "kind": "text",
+            "text": "A tiny interaction study. R = reset.",
+            "color": "#f5efff",
+            "size": 22,
+            "align": "left",
+            "weight": "normal"
+          },
+          "tags": [],
+          "behaviors": [],
+          "visible": true,
+          "fixed": true
+        },
+        {
+          "id": "reset",
+          "name": "reset",
+          "x": 50,
+          "y": 1160,
+          "width": 210,
+          "height": 60,
+          "visual": {
+            "kind": "text",
+            "text": "RESET [R]",
+            "color": "#ffd38a",
+            "size": 26,
+            "align": "left"
+          },
+          "tags": [
+            "reset"
+          ],
+          "behaviors": [],
+          "visible": true,
+          "fixed": true
+        },
+        {
+          "id": "sentinel",
+          "name": "sentinel",
+          "x": 180,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "visual": {
+            "kind": "rect",
+            "color": "#231b2d",
+            "outline": "#e8b66c",
+            "radius": 12
+          },
+          "tags": [
+            "sentinel"
+          ],
+          "behaviors": [
+            {
+              "type": "attack",
+              "targetTag": "player",
+              "reach": 300,
+              "slot": "melee",
+              "prepare": 0.3,
+              "telegraph": 1.2,
+              "indicator": "direction",
+              "active": 0.4,
+              "recover": 0.5,
+              "cooldown": 2,
+              "lunge": 300,
+              "warnColor": "#ffd38a"
+            }
+          ],
+          "visible": true,
+          "fixed": false
+        },
+        {
+          "id": "player",
+          "name": "player",
+          "x": 350,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#18202a",
+            "outline": "#a7eeef"
+          },
+          "tags": [
+            "player"
+          ],
+          "behaviors": [
+            {
+              "type": "body",
+              "gravity": false,
+              "solidTag": "",
+              "bounce": 0,
+              "edges": "stop",
+              "oneWay": false
+            },
+            {
+              "type": "steer",
+              "speed": 260,
+              "control": "stick",
+              "upTag": "",
+              "downTag": "",
+              "leftTag": "",
+              "rightTag": "",
+              "face": false,
+              "ease": 0.08
+            }
+          ],
+          "visible": true,
+          "fixed": false
+        }
+      ],
+      "prefabs": [],
+      "rules": [
+        {
+          "id": "contact",
+          "when": {
+            "type": "touch",
+            "a": {
+              "by": "tag",
+              "tag": "sentinel"
+            },
+            "b": {
+              "by": "tag",
+              "tag": "player"
+            }
+          },
+          "condition": {
+            "name": "attacking",
+            "op": "==",
+            "value": 1,
+            "of": "first"
+          },
+          "then": [
+            {
+              "type": "vfx",
+              "effect": "slash",
+              "at": "second",
+              "from": "first",
+              "place": "contact",
+              "color": "#fff1d2",
+              "scale": 0.65
+            },
+            {
+              "type": "setVariable",
+              "name": "hits",
+              "op": "add",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "count-strike",
+          "when": {
+            "type": "attackPhase",
+            "target": {
+              "by": "id",
+              "id": "sentinel"
+            },
+            "phase": "active"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "setVariable",
+              "name": "strikes",
+              "op": "add",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "return-home",
+          "when": {
+            "type": "attackPhase",
+            "target": {
+              "by": "id",
+              "id": "sentinel"
+            },
+            "phase": "cooldown"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "moveTo",
+              "target": "first",
+              "x": 180,
+              "y": 600
+            }
+          ]
+        },
+        {
+          "id": "reset-trial",
+          "when": {
+            "type": "tapObject",
+            "target": {
+              "by": "id",
+              "id": "reset"
+            },
+            "key": "KeyR"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "resetVariables"
+            },
+            {
+              "type": "restartScene"
+            }
+          ]
+        }
+      ],
+      "vignette": false,
+      "attackSlots": {
+        "melee": 1,
+        "total": 1
+      }
+    }
+  ],
+  "startScene": "level-1"
+}

@@ -1,0 +1,17 @@
+FAIL 63: removing an attack behavior cancels its own reduced-motion warning tint as well as direction geometry — {"before":{"flash":0.6666666666666672,"warnings":1},"after":{"flash":0.6500000000000006,"warnings":0}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 63: removing an attack behavior cancels its own reduced-motion warning tint as well as direction geometry — {"before":{"flash":0.6666666666666672,"warnings":1},"after":{"flash":0.6500000000000006,"warnings":0}}
+    at check (file:///workspace/work/bazisaz/scripts/vfx.smoke.mjs:30:23)
+    at file:///workspace/work/bazisaz/scripts/vfx.smoke.mjs:788:5 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,3 +1,4 @@
+import { particleCurvesProblems } from '../../format/vfx';
 import { PARTICLE_COLORS } from '../../runtime/particles';
 import { slider } from '../fields';
 import { behaviorBlock } from '../types';
@@ -56,6 +57,7 @@ export const particles = behaviorBlock({
   check: (b, { object, say }) => {
     if (b.onGroundMove !== undefined && typeof b.onGroundMove !== 'boolean')
       say(`"${object.id}" needs a boolean for moving ground particles. Fix: "onGroundMove": true or false.`);
+    for (const problem of particleCurvesProblems(b.curves)) say(`"${object.id}" particles: ${problem}. Fix: plain numbers, ranges [low, high] or {"from", "to", "mid", "ease"}; colours "#rrggbb".`);
   },
   step: (game, e, b, frame) => {
     const { dt } = frame;

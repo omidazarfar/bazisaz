@@ -1,0 +1,812 @@
+{
+ "machine": "headless Chromium (software GL), this container; not a phone; times in ms per frame",
+ "seconds": 10,
+ "url": "file:///home/user/bazisaz/dist/index.html",
+ "results": [
+  {
+   "case": "none",
+   "runs": 3,
+   "stepP50": 0.1,
+   "stepP95": 0.3,
+   "stepMax": 4.3,
+   "drawP50": 0,
+   "drawP95": 0.2,
+   "stepP95Spread": [
+    0.2,
+    0.4
+   ],
+   "vfx": {
+    "started": 0,
+    "live": 0,
+    "particles": 0,
+    "shapes": 0,
+    "ghosts": 0,
+    "trails": 0,
+    "dropped": {
+     "particles": 0,
+     "shapes": 0,
+     "ghosts": 0,
+     "effects": 0,
+     "screen": 0,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.2,
+      "max": 2.1
+     },
+     "draw": {
+      "p50": 0,
+      "p95": 0.1,
+      "max": 3.2
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.3,
+      "max": 4.3
+     },
+     "draw": {
+      "p50": 0,
+      "p95": 0.2,
+      "max": 3.3
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.4,
+      "max": 3.2
+     },
+     "draw": {
+      "p50": 0,
+      "p95": 0.2,
+      "max": 3.6
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "case": "old-burst",
+   "runs": 3,
+   "stepP50": 0.1,
+   "stepP95": 0.3,
+   "stepMax": 4.9,
+   "drawP50": 0.1,
+   "drawP95": 0.2,
+   "stepP95Spread": [
+    0.2,
+    0.3
+   ],
+   "vfx": {
+    "started": 0,
+    "live": 0,
+    "particles": 0,
+    "shapes": 0,
+    "ghosts": 0,
+    "trails": 0,
+    "dropped": {
+     "particles": 0,
+     "shapes": 0,
+     "ghosts": 0,
+     "effects": 0,
+     "screen": 0,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.3,
+      "max": 4.9
+     },
+     "draw": {
+      "p50": 0.1,
+      "p95": 0.2,
+      "max": 4.3
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.2,
+      "max": 2.2
+     },
+     "draw": {
+      "p50": 0.1,
+      "p95": 0.2,
+      "max": 4.3
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.3,
+      "max": 3.9
+     },
+     "draw": {
+      "p50": 0.1,
+      "p95": 0.3,
+      "max": 5.6
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "case": "hits-10",
+   "runs": 3,
+   "stepP50": 0.1,
+   "stepP95": 0.4,
+   "stepMax": 5.3,
+   "drawP50": 0.1,
+   "drawP95": 0.2,
+   "stepP95Spread": [
+    0.3,
+    0.5
+   ],
+   "vfx": {
+    "started": 120,
+    "live": 2,
+    "particles": 15,
+    "shapes": 2,
+    "ghosts": 0,
+    "trails": 0,
+    "dropped": {
+     "particles": 0,
+     "shapes": 0,
+     "ghosts": 0,
+     "effects": 0,
+     "screen": 0,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.4,
+      "max": 5.3
+     },
+     "draw": {
+      "p50": 0.1,
+      "p95": 0.2,
+      "max": 4.2
+     },
+     "vfx": {
+      "started": 120,
+      "live": 2,
+      "particles": 15,
+      "shapes": 2,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.5,
+      "max": 2.6
+     },
+     "draw": {
+      "p50": 0.2,
+      "p95": 0.3,
+      "max": 1.5
+     },
+     "vfx": {
+      "started": 120,
+      "live": 2,
+      "particles": 13,
+      "shapes": 2,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.1,
+      "p95": 0.3,
+      "max": 3.7
+     },
+     "draw": {
+      "p50": 0.1,
+      "p95": 0.2,
+      "max": 8.8
+     },
+     "vfx": {
+      "started": 120,
+      "live": 2,
+      "particles": 15,
+      "shapes": 2,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "case": "mixed-20",
+   "runs": 3,
+   "stepP50": 0.3,
+   "stepP95": 0.6,
+   "stepMax": 7.3,
+   "drawP50": 0.4,
+   "drawP95": 1.1,
+   "stepP95Spread": [
+    0.5,
+    0.8
+   ],
+   "vfx": {
+    "started": 240,
+    "live": 11,
+    "particles": 94,
+    "shapes": 8,
+    "ghosts": 0,
+    "trails": 0,
+    "dropped": {
+     "particles": 0,
+     "shapes": 0,
+     "ghosts": 0,
+     "effects": 0,
+     "screen": 12,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.4,
+      "p95": 0.8,
+      "max": 5.7
+     },
+     "draw": {
+      "p50": 0.5,
+      "p95": 1.4,
+      "max": 5.9
+     },
+     "vfx": {
+      "started": 240,
+      "live": 11,
+      "particles": 91,
+      "shapes": 8,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 12,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.3,
+      "p95": 0.6,
+      "max": 4.4
+     },
+     "draw": {
+      "p50": 0.4,
+      "p95": 1.1,
+      "max": 8.3
+     },
+     "vfx": {
+      "started": 240,
+      "live": 11,
+      "particles": 92,
+      "shapes": 8,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 12,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.3,
+      "p95": 0.5,
+      "max": 7.3
+     },
+     "draw": {
+      "p50": 0.4,
+      "p95": 1,
+      "max": 7.6
+     },
+     "vfx": {
+      "started": 240,
+      "live": 11,
+      "particles": 94,
+      "shapes": 8,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 12,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "case": "saturate",
+   "runs": 3,
+   "stepP50": 0.3,
+   "stepP95": 1.3,
+   "stepMax": 5.8,
+   "drawP50": 2.9,
+   "drawP95": 16.7,
+   "stepP95Spread": [
+    1.3,
+    1.4
+   ],
+   "vfx": {
+    "started": 422,
+    "live": 64,
+    "particles": 473,
+    "shapes": 33,
+    "ghosts": 0,
+    "trails": 0,
+    "dropped": {
+     "particles": 11579,
+     "shapes": 319,
+     "ghosts": 0,
+     "effects": 1018,
+     "screen": 176,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.3,
+      "p95": 1.4,
+      "max": 5.8
+     },
+     "draw": {
+      "p50": 2.9,
+      "p95": 16.7,
+      "max": 2439.2
+     },
+     "vfx": {
+      "started": 411,
+      "live": 64,
+      "particles": 477,
+      "shapes": 47,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 11289,
+       "shapes": 302,
+       "ghosts": 0,
+       "effects": 1029,
+       "screen": 169,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.3,
+      "p95": 1.3,
+      "max": 3.4
+     },
+     "draw": {
+      "p50": 2.5,
+      "p95": 17.4,
+      "max": 2504.5
+     },
+     "vfx": {
+      "started": 413,
+      "live": 64,
+      "particles": 480,
+      "shapes": 38,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 11354,
+       "shapes": 316,
+       "ghosts": 0,
+       "effects": 1027,
+       "screen": 167,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.3,
+      "p95": 1.3,
+      "max": 3
+     },
+     "draw": {
+      "p50": 3,
+      "p95": 16.7,
+      "max": 2446.4
+     },
+     "vfx": {
+      "started": 422,
+      "live": 64,
+      "particles": 473,
+      "shapes": 33,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 11579,
+       "shapes": 319,
+       "ghosts": 0,
+       "effects": 1018,
+       "screen": 176,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "case": "ribbons-24",
+   "runs": 3,
+   "stepP50": 0.2,
+   "stepP95": 0.6,
+   "stepMax": 4.5,
+   "drawP50": 0.2,
+   "drawP95": 0.5,
+   "stepP95Spread": [
+    0.5,
+    0.7
+   ],
+   "vfx": {
+    "started": 0,
+    "live": 0,
+    "particles": 0,
+    "shapes": 0,
+    "ghosts": 56,
+    "trails": 24,
+    "dropped": {
+     "particles": 0,
+     "shapes": 0,
+     "ghosts": 576,
+     "effects": 0,
+     "screen": 0,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.6,
+      "max": 4.5
+     },
+     "draw": {
+      "p50": 0.2,
+      "p95": 0.5,
+      "max": 1.9
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 56,
+      "trails": 24,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 576,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.7,
+      "max": 4.4
+     },
+     "draw": {
+      "p50": 0.2,
+      "p95": 0.5,
+      "max": 1.5
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 56,
+      "trails": 24,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 576,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.5,
+      "max": 2.6
+     },
+     "draw": {
+      "p50": 0.2,
+      "p95": 0.4,
+      "max": 2
+     },
+     "vfx": {
+      "started": 0,
+      "live": 0,
+      "particles": 0,
+      "shapes": 0,
+      "ghosts": 56,
+      "trails": 24,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 576,
+       "effects": 0,
+       "screen": 0,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "case": "light-mixed-20",
+   "runs": 3,
+   "stepP50": 0.2,
+   "stepP95": 0.6,
+   "stepMax": 10.6,
+   "drawP50": 0.4,
+   "drawP95": 1.1,
+   "stepP95Spread": [
+    0.6,
+    0.8
+   ],
+   "vfx": {
+    "started": 240,
+    "live": 11,
+    "particles": 48,
+    "shapes": 8,
+    "ghosts": 0,
+    "trails": 0,
+    "dropped": {
+     "particles": 0,
+     "shapes": 0,
+     "ghosts": 0,
+     "effects": 0,
+     "screen": 12,
+     "criticalOverBudget": 0
+    }
+   },
+   "each": [
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.8,
+      "max": 5.7
+     },
+     "draw": {
+      "p50": 0.4,
+      "p95": 1.1,
+      "max": 5.2
+     },
+     "vfx": {
+      "started": 240,
+      "live": 11,
+      "particles": 50,
+      "shapes": 8,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 12,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.6,
+      "max": 3.3
+     },
+     "draw": {
+      "p50": 0.4,
+      "p95": 1.1,
+      "max": 5.3
+     },
+     "vfx": {
+      "started": 240,
+      "live": 11,
+      "particles": 50,
+      "shapes": 8,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 12,
+       "criticalOverBudget": 0
+      }
+     }
+    },
+    {
+     "step": {
+      "p50": 0.2,
+      "p95": 0.6,
+      "max": 10.6
+     },
+     "draw": {
+      "p50": 0.4,
+      "p95": 1,
+      "max": 6.6
+     },
+     "vfx": {
+      "started": 240,
+      "live": 11,
+      "particles": 48,
+      "shapes": 8,
+      "ghosts": 0,
+      "trails": 0,
+      "dropped": {
+       "particles": 0,
+       "shapes": 0,
+       "ghosts": 0,
+       "effects": 0,
+       "screen": 12,
+       "criticalOverBudget": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+WebSocket server error: Port 24678 is already in use
+FAIL same-frame priority eviction keeps arrays bounded array length 96
+FAIL critical delayed parts stay within pending limit pending 960
+FAIL pooled shapes release instance and definition references Expected values to be strictly equal:
++ actual - expected
+
++ {
++   angle: 0,
++   born: 0,
++   entity: null,
++   fixed: false,
++   follow: false,
++   id: 1,
++   kind: undefined,
++   live: 0,
++   main: 16777215,
++   moment: false,
++   name: 'probe',
++   owner: null,
++   priority: 'normal',
++   scale: 1,
++   to: null,
++   x: 0,
++   y: 0
++ }
+- null
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: same-frame priority eviction keeps arrays bounded, critical delayed parts stay within pending limit, pooled shapes release instance and definition references
+
+3 !== 0
+
+    at file:///workspace/work/bazisaz/scripts/vfx-final.smoke.mjs:33:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

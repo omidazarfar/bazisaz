@@ -1,34 +1,32 @@
-# Soal-ha baraye owner (Milestone 2 — C final 2 va barresi-e hafeze — 2026-12-07)
+# Soal-ha baraye owner — D-Final
 
-Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat. Faghat soal-haye **baz** inja hastan.
+Javab-ha ro too chat ya zir-e har soal benevisid. Faghat 7 soal-e aval baraye arzyabi-ye jadid hastan; soal-ha va javab-haye ghabli baraye tarikhche hefz shodan.
 
-## 1. Merge-e engine PR #7 (be-rooz shode 2026-12-07: barresi-e hafeze tamoom shod)
-Playtests PR #9 (C2) merge shode va C2 montasher shode. Faghat engine PR
-https://github.com/omidazarfar/bazisaz/pull/7 draft mund.
+## D-Final — 7 soal-e baz
 
-- **Che kardim:** hafeze ra az nazar-e "ghaib shodan-e kart-e amoozesh" barresi kardim. Ellat peyda va eslah shod:
-  - 1000 kart: 65 MB → 1.8 MB;
-  - bazi-e vaghei: 12.5 MB → 2.1 MB, va sabet mimune.
-- Chizi dar bazi-ha avaz nashode ke shoma bebinid.
+Build-ha dar draft playtests PR #11 hastan: https://github.com/omidazarfar/bazisaz-playtests/pull/11 . Hanooz merge/deploy nashodan. Natijeh-ye ghabli taghir nakarde: slash 3/5, warning clarity/timing 3/5, 9 mored-e dige 4/5, Galaxy S23 Ultra, tarjih C Designed. Lotfan ba sharayet-e moshabeh, har mored ro az 1 ta 5 nomre bedid:
 
-Gozine-ha:
+1. Keyfiyat-e slash / boridan va mahal-e barkhord.
+2. Vazeh boodan-e warning-e hamle.
+3. Dorost boodan-e zaman-e warning ta hamle.
+4. Khana boodan-e gameplay dar shologhi.
+5. Taadol-e effect-ha.
+6. Hes-e tasviri-e koll-e bazi.
+7. Ravani-ye ehsas-shode.
 
-1. Reviewer (Codex/ChatGPT) Part IV ro bebine, bad ba ejaze-ye shoma merge beshe. **Pishnahad-e man.**
-2. Hamin alan ejaze-ye merge midid.
-3. Felan na (benevisid chera).
+Designed Final az Designed-e ghabli behtare? Minimal Final hala fargh-e mofidi ba Baseline dare? Nazar-e shoma darbare-ye Ember Blink chie? Kodom effect ya lahze hanooz zaeefe? Dar blink-haye sari, ghat shodan-e trail azar-dahande hast? Agar reduced motion ro emtehan kardid, rahat bood?
 
-Javab:
+Hadaf-e pishnahadi: slash≥4, warning clarity≥4, warning timing≥4, readability≥4, bedoone pasraft-e mohem dar balance/smoothness. In hadaf-ha approval nistan. Nomre-ye Ember Blink ro ba arzyabi-ye VFX-e BLINKSTRIKE yeki nemikonim. Hich nomre-ye jadidi ta alan dade nashode.
 
-## 2. Ghadam-e badi (ba'd az merge-e PR #7)
-1. Bastan-e C va shoroo-e D (effect-ha va hes-e zarbe), ba ghanoon-e hafeze-ye jadid (har effect bayad dar soak
-   sabet bemoone). **Pishnahad-e man.**
-2. Chiz-e dige (benevisid).
+## Review va merge
 
-Javab:
-
----
+Felan dar checkpoint-e review-e mostaghel hastim. Engine PR #8/#9 va playtests PR #11 merge nemishan. E, F va Audio A3 shoroo nashodan; tasim-e baadi ba owner ast.
 
 ## Javab dade shode (tarikhche; jozeiat dar `PROJECT-STATE.md`)
+
+- D: Galaxy S23 Ultra; slash 3/5, warning clarity/timing 3/5, 9 mored-e dige 4/5; tarjih C Designed. Nazar-e asli: "the version C was much more better, I could not see that much difference between a and b but c was really good". In nomre-ha baraye build-haye ghabli hastan; nomre-ye Final hanooz nadarim.
+- 2026-12-07: Merge-e engine PR #7 (C + barresi-e hafeze) va shoroo-e D: shoma ejaze dadid; PR #7 merge shod
+  (`bc94197`) va D shoroo shod (jozeiat dar `PROJECT-STATE.md`, "C closed; D authorized").
 - Spark Courier C2 (C final 2), sabt shode dar `main` (`d733b51`): khoondan bedoon-e asib **4/5**, Continue vazeh
   **4/5**, Skip dide shod **4/5**, dars-e be-moghe **4/5**, hadaf vazeh **4/5**, khoondan → tamrin **4/5** (miangin-e
   tozihi 4.0/5). Nazar-e shoma (kalame be kalame): "اوکی بود کاملا". Hadaf-e 4/5 baraye har 4 soal-e asli resid.
@@ -52,3 +50,64 @@ Javab:
 - Enteshar-e demo-ye Narrow Ways: playtests #6 merge shod (`90fe2bf`).
 - Ghadam-e bad az B2: C (onboarding / `sequence`); eslah-e check-e amount ghabl az C (anjam shod).
 - Narrow Ways, sor'at-e rah-yabi va merge-e PR #6 (B2): merge shod ba ejaze-ye owner (`624221191b`); C shoroo shod.
+
+
+<details>
+<summary>Soal-haye D dar checkpoint-e ghabli — tarikhche, na darkhast-e alan</summary>
+
+
+Javab-ha ro har ja rahat-tarid benevisid: zir-e har soal, ya too chat. Faghat soal-haye **baz** inja hastan.
+
+## 1. Bazi kardan va nomre dadan (mohem-tarin)
+Chahar safhe-ye jadid sakhtim (ba'd az merge-e playtests PR #10 too github.io dide mishan):
+
+- `vfx-showcase`: har 20 effect (zarbe, shamshir, nabudi, hoshdar, enfejar…) roo ye adamak; ba dokme-ye
+  "Next style" 6 sabk ro moghayese konid.
+- `blinkstrike-vfx-baseline`: BLINKSTRIKE mesl-e ghabl.
+- `blinkstrike-vfx-minimal`: faghat sabk-e neon roshan shode.
+- `blinkstrike-vfx-designed`: effect-ha ba dast gozashte shode (nur-e posht-e blink, shamshir, hoshdar…).
+
+Seda, ghavanin va tasavir dar har se yeki-ye; faghat effect-ha fargh daran. Lotfan roo goushi bazi konid (esm-e
+goushi ro begid) va be in 12 soal az 1 ta 5 nomre bedid:
+
+1. Zarbe shabih-e **boridan** (shamshir) hast?
+2. Blink shabih-e **nur az ja-ye ghabli ta hayula** hast?
+3. **Jahat-e** zarbe ro mifahmid?
+4. **Nabudi-e** hayula vazeh va lezzat-bakhsh hast?
+5. **Asib didan-e** khodetun vazeh hast?
+6. **Hoshdar-ha** (halghe ghabl az hamle) be moghe dide mishan?
+7. Lahze-haye bozorg (bomb, Warden) **bozorg-tar** az kuchik-ha hastan?
+8. Safhe **khana** mimune (effect-ha hayula ya hoshdar ro nemipooshunan)?
+9. **Ziadi nist** (cheshmak-e khaste-konande ya larzesh-e daem nadare)?
+10. Roo goushi-tun **ravan** hast (vaghti shologh mishe gir nemikone)?
+11. Kodum behtare: baseline, minimal ya designed?
+12. 6 sabk-e showcase be andaze-ye kafi **fargh** daran?
+
+Pishnahad-e man baraye ghabul shodan-e D: **4/5 roo soal-haye 1, 2, 4, 6 va 8**. Har chi be nazaretun mirese ham
+benevisid (kalame be kalame sabt mishe).
+
+Javab:
+
+## 2. Merge
+Engine PR https://github.com/omidazarfar/bazisaz/pull/8 va playtests PR
+https://github.com/omidazarfar/bazisaz-playtests/pull/10 draft hastan va merge nashodan.
+
+1. Avval playtests PR merge beshe ta betunid bazi konid (faghat bazi-haye jadid ezafe mishe, chizi avaz nemishe),
+   ba'd az nomre-ye shoma va barresi-e reviewer engine PR. **Pishnahad-e man.**
+2. Har do hamin alan merge beshan.
+3. Felan na (benevisid chera).
+
+Javab:
+
+## 3. Ghadam-e ba'di (ba'd az D)
+1. E: lams va azmayeshgah (tap-e bozorg-tar, nazdik-tarin hadaf, kashidan/swipe dar lab) — chand ta az kambood-haye
+   agent-e mostaghel (mahal-e tap, "ta vaghti ru-ham-and") inja jam mishan. **Pishnahad-e man.**
+2. Avval eslah-e effect-ha bar asas-e nomre-ye shoma (agar zir-e 4/5 bud).
+3. Chiz-e dige (benevisid).
+
+Javab:
+
+---
+
+
+</details>

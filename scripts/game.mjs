@@ -19,8 +19,14 @@
 //   node scripts/game.mjs sounds [--search "kill"]              built-in effects and music, and Kenney's recordings, by intent
 //   node scripts/game.mjs sound <file.json> <kenney:id|arcade:id> stores a recording (Kenney's or the curated library's)
 //   node scripts/game.mjs audio-profile <file.json> <profile> [--music] [--set hit=arcade:neon-hit,...]
-//   node scripts/game.mjs encounter <file.json> <gentle|fair|intense> --enemy <group> --player <group> [--scene id]
 //                                                               puts an audio profile on the game (mix + moment sounds)
+//   node scripts/game.mjs encounter <file.json> <gentle|fair|intense> --enemy <group> --player <group> [--scene id]
+//   node scripts/game.mjs effects [name] [--style neon] [--game file.json]
+//                                                               the visual-effects library (presets, styles, part kinds), or
+//                                                               one preset (or the game's effect) in full, in a style
+//   node scripts/game.mjs vfx-style <file.json> <clean|neon|retro|minimal|fantasy|pixel|none>
+//                                                               the game's effects style: its moments then play the library's effects
+//                                                               (a rule's own vfx of the same kind on the same object replaces the moment's)
 //   node scripts/game.mjs style <file.json> <classic|minimal> [--out file.json]
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
@@ -272,6 +278,33 @@ async function cmdEncounter() {
   for (const line of made.changes) console.log(`  ${line}`);
 }
 
+async function cmdEffects() {
+  const [name] = args;
+  const project = flags.game ? load(flags.game) : null;
+  const made = await agentCall('vfxLibrary', project, name, flags.style);
+  if (made.error) fail(made.error);
+  if (name) {
+    console.log(JSON.stringify(made, null, 1));
+    return;
+  }
+  console.log(`Visual-effects presets (play with {"type": "vfx", "effect": "<name>", "at": "first"}). Styles: ${made.styles.join(', ')}.`);
+  for (const p of made.presets) console.log(`  ${p.name.padEnd(12)} ${p.seconds}s ${p.cost}/${p.intensity}${p.priority === 'critical' ? ' critical' : ''}: ${p.use}. ${p.look}.${p.limits ? ` (${p.limits})` : ''}`);
+  if (made.gameEffects.length) console.log(`The game's own effects: ${made.gameEffects.map((e) => e.id).join(', ')}`);
+}
+
+async function cmdVfxStyle() {
+  const [file, style] = args;
+  const styles = ['clean', 'neon', 'retro', 'minimal', 'fantasy', 'pixel'];
+  if (!file || !(styles.includes(style) || style === 'none')) usage();
+  const project = load(file);
+  if (style === 'none') delete project.meta.vfx;
+  else project.meta.vfx = style;
+  const checked = await agentCall('check', project);
+  if (checked.problems.length) fail(`Not changed; the game would not run:\n${checked.problems.join('\n')}`);
+  save(file, project);
+  console.log(style === 'none' ? `${file}: no effects style (moments play no library effects).` : `${file}: effects style "${style}" (hit, damage, defeat, dash, reward, slash, dust and power-up play for the engine's moments).`);
+}
+
 async function cmdPart() {
   const [file, which, id] = args;
   if (!file || !which || !id) usage();
@@ -314,7 +347,7 @@ async function cmdPlaytest() {
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
   await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, part: cmdPart, controller: cmdController };
+const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

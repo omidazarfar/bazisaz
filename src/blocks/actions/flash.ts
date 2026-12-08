@@ -1,4 +1,3 @@
-import { ColorMatrixFilter } from 'pixi.js';
 import { firstRef, slider, TARGET } from '../fields';
 import { actionBlock } from '../types';
 
@@ -16,10 +15,7 @@ export const flash = actionBlock({
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {
-      const filter = e.flash?.filter ?? new ColorMatrixFilter();
-      e.flash = { color: action.color, left: Math.max(0.05, action.seconds), span: Math.max(0.05, action.seconds), filter };
-      game.applyFilters(e);
-      game.paintFlash(e);
+      game.flashObject(e, action.color, action.seconds);
     }
   },
 });

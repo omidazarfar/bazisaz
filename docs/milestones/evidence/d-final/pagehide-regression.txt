@@ -1,0 +1,3 @@
+PASS 62: player pagehide still records quit while looking up the current Game at dispatch
+
+vfx.smoke.mjs: 1 executed, 1 passed, 0 failed, 0 skipped

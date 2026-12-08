@@ -991,6 +991,36 @@ look:
 
 ## Current state (keep this up to date)
 
+### D-Final continuation — authoritative current checkpoint, 2026-12-08
+
+Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports from engine10557c0 are verified in draft playtests PR11, head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f`; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
+
+The completed rendered run has1203.507 seconds churn+122.576 seconds true idle,12014 requests, all six VFX active counts/warnings0 at idle and Game/VfxSystem/Graphics/GraphicsContext/Text0 after release. Matched snapshot root causes, pool/cache limits and late heap drift are documented. Saturation performance regresses despite practical cases generally improving. Targeted CPU/heap attribution is complete: no speculative runtime optimization was justified; exact final evidence-commit verification is tracked in PR9. Use [the review packet](docs/milestones/evidence/d-final/FINAL-REVIEW.md), [memory analysis](docs/milestones/evidence/d-final/MEMORY-ANALYSIS.md) and [performance](docs/milestones/evidence/d-final/PERFORMANCE.md), not historical claims below.
+
+The owner record remains slash3/5, warning clarity/timing3/5, other nine criteria4/5, Galaxy S23 Ultra, preferred Designed C. No new scores are inferred. Independent technical review and the seven current [owner questions](QUESTIONS-FOR-OWNER.md) remain acceptance gates. E/F/Audio A3 are not started; B2 performance debt and C2's accepted human evaluation remain preserved.
+
+### Earlier checkpoints (historical; current continuation above supersedes next actions)
+
+## D-Final implementation in progress — 2026-12-07
+
+Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15ca8168bd1e90e42e39` and integrates main `f3c86c44915c0477ae7a8b4375b9b29670423ef3` through merge `42cb094`, preserving historical records. Baseline build and all 52 D VFX scenarios passed. Focused probes reproduced same-frame shape-array growth (96 against hard cap 60), critical pending-queue growth (960 against cap 96), and shape-pool instance/definition retention. Fixes also cover inactive/restarted trail heads and the arbitrary reduced-motion screen alpha cap of 0.06. Five focused probes pass. Detailed evidence, verification status and remaining acceptance work are in `docs/milestones/evidence/d-final/STATUS.md`. D-Final remains incomplete. Full regression and memory investigation are in progress. Warning fallback, event-aware feedback semantics, complete ownership audit, visual improvements, new playable exports and human re-evaluation remain open. No D-Final acceptance or merge is recorded.
+
+- **2026-12-07 — milestone 2, increment D (professional visual effects and game feel), Claude, branch
+  `claude/d-visual-effects` (engine, from `main` c82c34d) and `claude/d-visual-effects` (playtests). Draft PRs
+  https://github.com/omidazarfar/bazisaz/pull/8 and https://github.com/omidazarfar/bazisaz-playtests/pull/10, NOT
+  merged. Stopped at the D review checkpoint: E, F and audio A3 not started.**
+  - Engine: `vfx` action (20 presets, named `effects`, aim, contact, follow, sequence ownership), styles
+    (`meta.vfx`), `streak`, `afterimage`, curves, budgets with priorities, pools, lab `vfx` reading; a moment's
+    effect yields to a rule's own effect of the same kind on the same object (`yielded`).
+  - Authoring: validator, catalogue, MCP `effects`/`set_effect`, CLI `effects`/`vfx-style`, 10 recipes,
+    `docs/agents/vfx.md`, editor panel «جلوه‌های ضربه و حرکت» with live preview, GUIDE-fa.
+  - Builds: `blinkstrike-vfx-baseline/-minimal/-designed`, `vfx-showcase` (playtests PR). No earlier build changed.
+  - Evidence: `docs/milestones/d-visual-effects-report.md`, `docs/milestones/evidence/d/`. Tests vfx.smoke 1–52.
+  - **Unverified:** no person has played any D build; no phone measured; heap ≠ GPU memory; the soak's heap drifts a
+    few hundred KB over 10 min (renderer flat), not proven a plateau.
+  - Next: the owner plays `vfx-showcase` and the three BLINKSTRIKE builds and rates the 12 criteria (report §13);
+    then review, then merge with the owner's approval.
+
 - **2026-12-07 — milestone 2, C final resource audit and D readiness, Claude, same branch `claude/friendly-rubin-qnwfip`.
   Engine PR #7 updated (draft, NOT merged); no playtests change (A/B/C/C2 builds untouched).**
 
@@ -1326,8 +1356,14 @@ look:
 
 ## Next steps (agreed or likely)
 
+Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
+
 - Milestone 2:
-  - **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 with the owner's approval (the owner
+  - **D done to its review checkpoint (engine PR #8, playtests PR #10, drafts).** Next: the owner plays
+    `vfx-showcase` and `blinkstrike-vfx-baseline/-minimal/-designed` on a phone and rates the 12 criteria in the D
+    report §13 (proposed pass: 4/5 on 1, 2, 4, 6, 8); an independent review; merge only with the owner's approval.
+    Then E (touch and lab) or what the owner chooses. Audio A3 and B2 perf debt still deferred.
+  - (Done: C merged as PR #7 on 2026-12-07.) **Resource audit done (PR #7, review checkpoint).** Recommendation: merge PR #7 with the owner's approval (the owner
     rated C2 4/5 on all six questions). For D, follow the ownership policy in onboarding report IV.9: pool per-frame effects; `destroyTree` for
     owned trees; never destroy shared textures; prove a plateau with `c-memory-probe.mjs --soak`. Do not start D
     without approval.
@@ -1518,6 +1554,35 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-08 — Codex, D-Final completed long-run measurement
+
+Recovered and completed the isolated pipeline rather than inferring success from requested durations. Actual final rendered churn1203.507s+idle122.576s,12014 requests; idle six active VFX counts/warnings0, released Game and owned drawing classes0. Added raw source/hash evidence, retained-root analysis, heap trend, practical/saturated performance and a focused review packet. Saturation regression is explicitly investigated; final evidence-commit CI and latest official exports are tracked separately. No new human rating or merge. Earlier entries remain historical.
+
+### 2026-12-07 — Codex, D-Final initial hardening
+
+Recovered PR #8 and main state, integrated current human/review records, reproduced and fixed three budget/retention defects, corrected trail reactivation and reduced-motion screen alpha, added five regression probes and true-idle probe behavior. Baseline build and VFX 52/52 pass. Full regression and memory work remain in progress. Continuation and remaining scope are recorded in evidence/d-final/STATUS.md.
+
+### 2026-12-07 — Claude Code — milestone 2, increment D (visual effects and game feel)
+
+- **Asked:** the D brief (sections 1–32): baseline audit and showcase, upstream research (Effekseer A/B/C and the
+  others), D1–D7, library and styles, resource policy, budgets, perf (3 runs), memory probe and 600 s soak,
+  authoring (schema, validator, catalogue, MCP/CLI, editor, 10 recipes, docs), BLINKSTRIKE A/B/C, an independent
+  clean-context agent, tests 1–50 plus one per defect, CI, owner checklist, docs, draft PRs. Do not merge; no E/F/A3.
+- **Done:** all of the above; see the report. Engine PR #8, playtests PR #10 (drafts).
+  - Defects found and fixed with a test each: a pooled particle view kept its old tint/blend (51); doubled moment
+    effects under `meta.vfx` (52, from the independent agent; narrowed to "same kind" after the BLINKSTRIKE bots
+    showed the first fix took the defeat burst off slashed kills); the catalogue generator leaked nested field notes
+    into the next block (`afterimage`, and `show` since B) (catalogue.smoke); the MCP server's `change_settings`
+    description had unescaped apostrophes (crashed mcp/learning/playtest smokes).
+  - Doc gaps from the agent fixed: game.mjs usage order, `scale` is a fixed number (and its error), the `effect`
+    field takes game ids, `Comparison` note, AGENTS-GAMES points to the catalogue instead of engine source.
+- **Tests:** local full regression, suites one at a time: 26/28 in full; smoke 475/477 (floating words: known flake;
+  basket: passed on rerun, 476/477), editor 373/374 (applied particles: known flake). vfx 52/52 on the final build.
+  CI on `7fa8b0d` (all code of this checkpoint): [run 47852907389](https://github.com/omidazarfar/bazisaz/actions/runs/47852907389) — **success**, build and all test jobs passed (31 jobs; `plan` and `bot` skipped, they run only on manual dispatch); later commits change docs only.
+- **Left / unverified:** human play and ratings; device performance; GPU memory; agent-reported limits (tap position,
+  while-overlapping trigger, scale amounts, lunge aim line, keep-out areas, `playtest --script`, lab observation
+  budget) are listed in report §14, not done.
 
 ### 2026-12-07 — Claude Code — C final resource audit and D readiness
 
@@ -2212,3 +2277,19 @@ say so in the log.
 - Tests: 442 PASS, 0 FAIL.
 - Left open: phone testing (owner), AI helper (hosting).
 
+
+### D-Final resume group 1, 2026-12-07
+
+Implemented bounded essential warning reserve and deferred automatic/explicit VFX arbitration within synchronous action executions. Build, 12 focused probes and 53 VFX browser scenarios pass. Historical concurrent local regression/memory runs were stopped without completed results. Checkpoint CI build/VFX jobs pass; full CI remains pending. Continue the resource/lifecycle group, then visual/export/final verification groups. Evidence and limits are in docs/milestones/evidence/d-final/STATUS.md.
+
+### D-Final resume group 2, 2026-12-07
+
+Added sequence-run UID cleanup, invalid shared-resource checks, priority-preserving ghost admission, combined ghost-pool cap, tile/preview ownership cleanup, immediate missing-trail detachment, cosmetic RNG isolation and owned audio-clock disposal. Source-confirmed audio-clock retention still requires heap quantification. Build, 20 focused checks and 54 VFX scenarios pass. All 270 C checks passed an earlier lifecycle iteration. Final exact-commit C/audio/full regression remain scheduled. Audio rerun is in progress after correcting a fixed-seed variation regression. Continue with Slash and actual encounter warning presentation. See evidence/d-final/STATUS.md for policy and commands.
+
+### 2026-12-07 — Codex D-Final group 3 implementation
+
+Added contact slash taper/entrance, actual-phase direction/progress warnings, custom warning intent, combined reduced-motion flash/camera limits and transformed pointer mapping. 25 focused and 60 browser VFX checks passed (arc-only visual fix repeated focused + scenario57); audio63 passed. Final-game generator preserves nonvisual Designed data and old builds. Screenshot inspection caught and fixed an unwanted arc connector. See d-final/STATUS.md for exact outstanding exports, memory, full regressions and CI. Continue implementation; this is not final acceptance. Memory-probe improvements are intentionally uncommitted for the measurement group.
+
+### 2026-12-08 — Codex D-Final official export group
+
+New draft playtests PR11 at44e3b885: four official verified exports from runtime a47f65e, historical builds untouched, original Ember bytes preserved. Engine CI47921488526 passed build+31 test suites including C270; local npm test interrupted after slow screenshot-heavy authoring progress, not a local pass. Added27th focused coverage and browser61 for nested/independent/outlive run ownership. Independent authoring trial pending. Measurement group now investigates true retainers: initial preflight found its own undisposed readiness handle retained Game; corrected probe is being verified. Long soak still NOT completed. Continue memory, isolated perf and finalCI; do not stop at this checkpoint.

@@ -3,8 +3,8 @@
  "formatVersion": 3,
  "counts": {
   "triggers": 35,
-  "actions": 86,
-  "behaviors": 35,
+  "actions": 87,
+  "behaviors": 37,
   "visuals": 9,
   "amounts": 7
  },
@@ -72,6 +72,12 @@
      "type": "CustomBehavior[]",
      "required": false,
      "about": "Behaviors the user made from rules (item 3 of the 2026-11-27 roadmap), usable on objects of any scene."
+    },
+    {
+     "name": "effects",
+     "type": "EffectProfile[]",
+     "required": false,
+     "about": "The game's own named visual effects (milestone 2, D), used by the `vfx` action by id: a library `preset` (in a `style`, recoloured, resized), its own `parts`, or both. Any scene can use them. See src/format/vfx.ts."
     },
     {
      "name": "scenes",
@@ -166,6 +172,12 @@
      "type": "boolean",
      "required": false,
      "about": "Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback."
+    },
+    {
+     "name": "vfx",
+     "type": "VfxStyle",
+     "required": false,
+     "about": "The game's visual-effects style (milestone 2, D): the default style of `vfx` actions, and, when set, the engine's moments (and `feedback` actions) also play the library's effect for them in it: hit → hit, damage → damage, destroy and death → defeat, dash → dash, collect → reward, attack → slash, land → dust, victory → powerUp. \"clean\" is the library as made. Absent: the moments play no library effects (as before)."
     },
     {
      "name": "audio",
@@ -1264,7 +1276,7 @@
   },
   {
    "name": "Comparison",
-   "about": "One object by id, or every object of a group.",
+   "about": "How a number is compared with a value: at least, at most, equal, not equal, more, less.",
    "type": "'>=' | '<=' | '==' | '!=' | '>' | '<'",
    "forms": [
     {
@@ -1902,6 +1914,7 @@
     "seconds": 1
    },
    "related": [
+    "behavior afterimage",
     "trigger start",
     "trigger eachEvery",
     "trigger after"
@@ -2794,6 +2807,7 @@
     "seconds": 1
    },
    "related": [
+    "action vfx",
     "action feedback",
     "action sequence",
     "action tutorial"
@@ -3138,6 +3152,160 @@
    ]
   },
   {
+   "type": "vfx",
+   "title": "جلوه‌ی ضربه و حرکت",
+   "purpose": "Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id.",
+   "about": "Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id. Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays with each timed part lasting at most 3 s after at most 2 s delay; particle emission plus life can span 8 s. Visual only: it touches nothing, changes no value, and is no hit area.\n- `at`: where, the object's centre (or `place` \"contact\": the point of its edge nearest `toward`/`from`; \"top\", \"bottom\"). Without `at`, the point `x`, `y` of the world.\n- Direction (sparks, slashes): `toward` (from `at` toward that object; a beam ends there), else `from` (away from that object: an impact facing away from the attacker), else `angle` (degrees, 0 right, 90 down), else the way `at` is moving, else the way it faces.\n- `color` replaces the effect's colour (\"main\"); `scale` sizes it (a fixed number, not a formula: 1 as made; 0.2 to 4; the editor's slider 0.25 to 3); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).\n- `follow`: rings, slashes and glows stay on the object as it moves.\n- Started by a sequence step, it belongs to that sequence and goes the moment the sequence is stopped or restarted, unless `outlive`.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "effect",
+     "type": "string",
+     "required": true,
+     "values": [
+      "hit",
+      "hitHeavy",
+      "hitCritical",
+      "defeat",
+      "damage",
+      "block",
+      "dash",
+      "blink",
+      "impact",
+      "ability",
+      "powerUp",
+      "reward",
+      "combo",
+      "warning",
+      "bigImpact",
+      "dust",
+      "slash",
+      "slashHeavy",
+      "shockwave",
+      "spark"
+     ],
+     "label": "کدام جلوه"
+    },
+    {
+     "name": "at",
+     "type": "Target",
+     "required": false,
+     "names": "a Target: \"first\", \"second\", or a Ref",
+     "label": "روی کدام شیء"
+    },
+    {
+     "name": "x",
+     "type": "number",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "y",
+     "type": "number",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "place",
+     "type": "'centre' | 'contact' | 'top' | 'bottom'",
+     "required": false,
+     "values": [
+      "centre",
+      "contact",
+      "top",
+      "bottom"
+     ],
+     "notInEditor": true
+    },
+    {
+     "name": "toward",
+     "type": "Target",
+     "required": false,
+     "names": "a Target: \"first\", \"second\", or a Ref",
+     "label": "رو به کدام شیء",
+     "advanced": true
+    },
+    {
+     "name": "from",
+     "type": "Target",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "angle",
+     "type": "number",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "required": false,
+     "names": "a colour, \"#rrggbb\"",
+     "whenAbsent": "",
+     "label": "رنگ",
+     "advanced": true
+    },
+    {
+     "name": "scale",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0.25,
+      "max": 3,
+      "step": 0.25
+     },
+     "whenAbsent": 1,
+     "label": "بزرگی",
+     "advanced": true
+    },
+    {
+     "name": "style",
+     "type": "VfxStyle",
+     "required": false,
+     "values": [
+      "",
+      "clean",
+      "neon",
+      "retro",
+      "minimal",
+      "fantasy",
+      "pixel"
+     ],
+     "whenAbsent": "",
+     "label": "سبک",
+     "advanced": true
+    },
+    {
+     "name": "follow",
+     "type": "boolean",
+     "required": false,
+     "whenAbsent": false,
+     "label": "همراه شیء حرکت کند",
+     "advanced": true
+    },
+    {
+     "name": "outlive",
+     "type": "boolean",
+     "required": false,
+     "notInEditor": true
+    }
+   ],
+   "example": {
+    "type": "vfx",
+    "effect": "slash",
+    "at": "first",
+    "toward": "second",
+    "color": "#bdf3ff"
+   },
+   "related": [
+    "action musicIntensity",
+    "action feedback",
+    "action sequence",
+    "action tutorial"
+   ]
+  },
+  {
    "type": "slowMotion",
    "title": "زمان آهسته",
    "purpose": "Time runs slower for a while (real seconds): 0.3 is a third of the speed; 0 freezes the game for a moment, a \"hit stop\".",
@@ -3278,6 +3446,7 @@
    },
    "related": [
     "action musicIntensity",
+    "action vfx",
     "action sequence",
     "action tutorial"
    ]
@@ -4888,6 +5057,7 @@
     "speed": 360
    },
    "related": [
+    "behavior particles",
     "action kick",
     "action blast",
     "action cut",
@@ -5058,8 +5228,7 @@
   {
    "type": "show",
    "title": "نشان دادن شیء",
-   "purpose": "With \"inView\" or \"inScene\": how far in from the edges (px).",
-   "about": "With \"inView\" or \"inScene\": how far in from the edges (px). At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). At least this far (edge to edge, px) from every object sharing a group with the prefab. At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. Never overlapping any object of this group (walls, water), even with ifNoRoom \"anyway\". Places tried before giving up (1–50, default 12). When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). Each try moves the place up to this many px from where it would be. Shows objects that were hidden; they touch things again.",
+   "purpose": "Shows objects that were hidden; they touch things again.",
    "group": "اشیا",
    "fields": [
     {
@@ -6424,6 +6593,7 @@
    },
    "related": [
     "action musicIntensity",
+    "action vfx",
     "action feedback",
     "action tutorial"
    ]
@@ -6460,6 +6630,7 @@
    },
    "related": [
     "action musicIntensity",
+    "action vfx",
     "action feedback",
     "action sequence"
    ]
@@ -7107,7 +7278,9 @@
    },
    "related": [
     "trigger interact",
-    "behavior attack"
+    "behavior attack",
+    "behavior streak",
+    "behavior afterimage"
    ]
   },
   {
@@ -7581,6 +7754,18 @@
      "label": "هشدار پیش از حمله"
     },
     {
+     "name": "indicator",
+     "type": "'auto' | 'direction' | 'none'",
+     "required": false,
+     "values": [
+      "auto",
+      "direction",
+      "none"
+     ],
+     "whenAbsent": "auto",
+     "label": "نشانهٔ جهت هشدار"
+    },
+    {
      "name": "active",
      "type": "number",
      "required": true,
@@ -7703,7 +7888,9 @@
    },
    "related": [
     "trigger attackPhase",
-    "behavior interactable"
+    "behavior interactable",
+    "behavior streak",
+    "behavior afterimage"
    ]
   },
   {
@@ -9318,6 +9505,13 @@
      "label": "سرعت"
     },
     {
+     "name": "curves",
+     "type": "{ size?: VfxCurve; alpha?: VfxCurve; speed?: VfxCurve; spin?: VfxCurve; color?: VfxColorCurve }",
+     "required": false,
+     "about": "Lifetime curves (milestone 2, D1): each replaces the preset's own change of that property over a particle's life. `size`: a multiple of `size` (from 1 to 0: shrinks away); `alpha`: 0 to 1; `speed`: a multiple of its starting speed (from 1 to 0.2: slows down); `spin`: degrees a second; `color`: from one colour to another. Each is a number, or {\"from\", \"to\", \"mid\"?, \"ease\"?} with eases linear, in, out, inOut, back; any point may be a random [low, high] range, picked once per particle. No code: plain numbers only.",
+     "notInEditor": true
+    },
+    {
      "name": "onlyIn",
      "type": "number[]",
      "required": false,
@@ -9334,6 +9528,7 @@
     "speed": 1
    },
    "related": [
+    "action spin",
     "behavior animate",
     "behavior light",
     "behavior rotate",
@@ -9623,6 +9818,230 @@
     "behavior rotate",
     "behavior pulse",
     "behavior blink"
+   ]
+  },
+  {
+   "type": "streak",
+   "title": "نوار نور پشت سر",
+   "purpose": "A ribbon of light following the object (a dash, a thrown blade, a comet): wide at the object, narrowing and fading over `seconds`.",
+   "about": "A ribbon of light following the object (a dash, a thrown blade, a comet): wide at the object, narrowing and fading over `seconds`. `when`: \"always\", \"moving\" (faster than 20 px/s), \"fast\" (faster than `speed` px/s) or \"dashing\" (during a `dash`). The same look at any frame rate (a sample every `minDistance` px). A jump further than 260 px in one step (a teleport) starts a new ribbon instead of drawing a line across the screen. When the object is hidden or stops, no new ribbon is drawn and the old one fades; when it is destroyed, the ribbon fades and is let go. Visual only: nothing touches it.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "color",
+     "type": "string",
+     "required": true,
+     "names": "a colour, \"#rrggbb\"",
+     "label": "رنگ"
+    },
+    {
+     "name": "endColor",
+     "type": "string",
+     "required": false,
+     "names": "a colour, \"#rrggbb\"",
+     "whenAbsent": "",
+     "label": "رنگ انتها",
+     "advanced": true
+    },
+    {
+     "name": "width",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 2,
+      "max": 80,
+      "step": 1
+     },
+     "label": "پهنا"
+    },
+    {
+     "name": "seconds",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
+     },
+     "label": "درازا (ثانیه)"
+    },
+    {
+     "name": "when",
+     "type": "'always' | 'moving' | 'fast' | 'dashing'",
+     "required": false,
+     "values": [
+      "always",
+      "moving",
+      "fast",
+      "dashing"
+     ],
+     "whenAbsent": "moving",
+     "label": "کی"
+    },
+    {
+     "name": "speed",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 100,
+      "max": 2000,
+      "step": 50
+     },
+     "whenAbsent": 400,
+     "label": "از چه سرعتی",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "blend",
+     "type": "VfxBlend",
+     "required": false,
+     "values": [
+      "add",
+      "normal"
+     ],
+     "whenAbsent": "add",
+     "label": "درخشان (روی هم روشن‌تر)",
+     "advanced": true
+    },
+    {
+     "name": "minDistance",
+     "type": "number",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "onlyIn",
+     "type": "number[]",
+     "required": false,
+     "about": "Works only while the object's own value `state` is one of these numbers; absent: always.",
+     "notInEditor": true
+    }
+   ],
+   "example": {
+    "type": "streak",
+    "color": "#7fe7ff",
+    "endColor": "#2a6cff",
+    "width": 18,
+    "seconds": 0.25,
+    "when": "moving",
+    "blend": "add"
+   },
+   "related": [
+    "behavior interactable",
+    "behavior attack",
+    "behavior afterimage"
+   ]
+  },
+  {
+   "type": "afterimage",
+   "title": "سایه‌های پشت سر",
+   "purpose": "Afterimages: copies of the object left behind it as it moves, each fading over `fade` seconds; one every `every` seconds while `when` holds (as streak: \"always\", \"moving\", \"fast\", \"dashing\"), at most `count` at once.",
+   "about": "Afterimages: copies of the object left behind it as it moves, each fading over `fade` seconds; one every `every` seconds while `when` holds (as streak: \"always\", \"moving\", \"fast\", \"dashing\"), at most `count` at once. A picture's copies show the frame it had (its animation); a shape's copy is its shape; anything else, a plain box. `color` tints them (\"\" keeps the object's colours); `alpha` is how strong each starts. Drawn behind the object. Visual only: never an object of the game, nothing touches them, no rule sees them.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "every",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0.02,
+      "max": 0.3,
+      "step": 0.01
+     },
+     "label": "هر چند ثانیه یکی"
+    },
+    {
+     "name": "fade",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
+     },
+     "label": "چقدر بماند"
+    },
+    {
+     "name": "count",
+     "type": "number",
+     "required": true,
+     "range": {
+      "min": 1,
+      "max": 12,
+      "step": 1
+     },
+     "label": "حداکثر چندتا"
+    },
+    {
+     "name": "color",
+     "type": "string",
+     "required": false,
+     "names": "a colour, \"#rrggbb\"",
+     "whenAbsent": "",
+     "label": "رنگ (خالی: رنگ خودش)"
+    },
+    {
+     "name": "alpha",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05
+     },
+     "whenAbsent": 0.5,
+     "label": "پررنگی"
+    },
+    {
+     "name": "when",
+     "type": "'always' | 'moving' | 'fast' | 'dashing'",
+     "required": false,
+     "values": [
+      "always",
+      "moving",
+      "fast",
+      "dashing"
+     ],
+     "whenAbsent": "moving",
+     "label": "کی"
+    },
+    {
+     "name": "speed",
+     "type": "number",
+     "required": false,
+     "range": {
+      "min": 100,
+      "max": 2000,
+      "step": 50
+     },
+     "whenAbsent": 400,
+     "label": "از چه سرعتی",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "onlyIn",
+     "type": "number[]",
+     "required": false,
+     "about": "Works only while the object's own value `state` is one of these numbers; absent: always.",
+     "notInEditor": true
+    }
+   ],
+   "example": {
+    "type": "afterimage",
+    "every": 0.04,
+    "fade": 0.25,
+    "count": 6,
+    "color": "#7fe7ff",
+    "alpha": 0.5,
+    "when": "dashing"
+   },
+   "related": [
+    "trigger every",
+    "behavior interactable",
+    "behavior attack",
+    "behavior streak"
    ]
   },
   {

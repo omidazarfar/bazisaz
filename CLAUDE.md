@@ -12,6 +12,8 @@
 
 - The owner is a founder, not a programmer. Answer simply and step by step
   (in Finglish, as above), and explain each step you take with an example.
+- Visual effects (hits, slashes, ribbons, styles): `docs/agents/vfx.md`; the engine side and its resource rules
+  (pools, shared contexts never destroyed) are in `AGENTS.md` item 0.
 - Designing an engine system? Read `docs/research/upstream-adoption.md` and `docs/roadmap/capability-adoption.md`
   first (upstream study of Phaser, Godot, Nez, Defold, Box2D, Effekseer, Bevy, HaxeFlixel; licences; backlog).
 - What the product is, the decisions made so far and what is still unverified:

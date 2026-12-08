@@ -1,0 +1,701 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "probeSha256": "9d4e9f4964eb2c3242ae67c9c59cf58afe65d07fc5c97aa8cde345cb3a79e706",
+  "dpr": 0.5,
+  "counts": [
+    0,
+    100,
+    500
+  ],
+  "builds": [
+    {
+      "label": "before",
+      "path": "/workspace/work/bazisaz-d-baseline/dist-memory/index.html",
+      "url": "http://127.0.0.1:41859/index.html",
+      "sourceCommit": "ac3f32e1365f66f2312a15ca8168bd1e90e42e39",
+      "runtimeDiff": "",
+      "sha256": "eec10b4f9ff76770f01c0fda20a0b5b369338e0f714e84af8cafc1084e55186b"
+    },
+    {
+      "label": "final",
+      "path": "/workspace/work/bazisaz/dist-memory/index.html",
+      "url": "http://127.0.0.1:39157/index.html",
+      "sourceCommit": "3350167725236d8d60ab13c4c9e0c7cd4f3221f7",
+      "runtimeDiff": "",
+      "sha256": "07cf9e6325300d0a2a047b68be781c77544812c4f9f3b7735abbe7b21878e72d"
+    }
+  ],
+  "results": [
+    {
+      "case": "vfx-scene-reload",
+      "build": "before",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 7.03,
+          "census": {
+            "requests": 102,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 1496
+            },
+            "graphics": {
+              "live": 59,
+              "emptied": 1496
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 40
+            },
+            "glBuffers": {
+              "live": 6,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 35
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 1,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 56,
+                "shapes": 3,
+                "ghosts": 0
+              },
+              "started": 102,
+              "released": 102,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 10,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 311.3,
+          "heapTotalMB": 7.33,
+          "census": {
+            "requests": 204,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 2992
+            },
+            "graphics": {
+              "live": 59,
+              "emptied": 2992
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 79
+            },
+            "glBuffers": {
+              "live": 6,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 69
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 1,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 59,
+                "shapes": 3,
+                "ghosts": 0
+              },
+              "started": 204,
+              "released": 204,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 21,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 34,
+            "actual": 204,
+            "target": 202,
+            "reached": true,
+            "elapsedWallSeconds": 1.305,
+            "batches": [
+              {
+                "rounds": 34,
+                "actual": 204,
+                "target": 202,
+                "reached": true,
+                "roundMs": {
+                  "p50": 4.5,
+                  "p95": 34.4,
+                  "p99": 42.7,
+                  "max": 42.7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 818.3,
+          "heapTotalMB": 7.83,
+          "census": {
+            "requests": 603,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 58,
+              "emptied": 8844
+            },
+            "graphics": {
+              "live": 59,
+              "emptied": 8844
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 232
+            },
+            "glBuffers": {
+              "live": 6,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 202
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 1,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 61,
+                "shapes": 3,
+                "ghosts": 0
+              },
+              "started": 603,
+              "released": 603,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 60,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 133,
+            "actual": 603,
+            "target": 602,
+            "reached": true,
+            "elapsedWallSeconds": 5.75,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 504,
+                "target": 602,
+                "reached": false,
+                "roundMs": {
+                  "p50": 7.2,
+                  "p95": 37.5,
+                  "p99": 42.6,
+                  "max": 42.6
+                }
+              },
+              {
+                "rounds": 33,
+                "actual": 603,
+                "target": 602,
+                "reached": true,
+                "roundMs": {
+                  "p50": 5.2,
+                  "p95": 41.6,
+                  "p99": 44.2,
+                  "max": 44.2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": {
+        "heapKB": 834.1,
+        "census": {
+          "requests": 603,
+          "renderer": "webgl",
+          "contexts": {
+            "live": 58,
+            "emptied": 8844
+          },
+          "graphics": {
+            "live": 59,
+            "emptied": 8844
+          },
+          "texts": {
+            "live": 1,
+            "emptied": 232
+          },
+          "glBuffers": {
+            "live": 6,
+            "emptied": 0
+          },
+          "glTextures": {
+            "live": 7,
+            "emptied": 0
+          },
+          "gcManaged": 0,
+          "textTextures": {
+            "live": 1,
+            "emptied": 202
+          },
+          "texturePool": null,
+          "overlayBuilt": 0,
+          "overlayDestroyed": 0,
+          "layerChildren": 0,
+          "vfx": {
+            "effects": 0,
+            "particles": 0,
+            "shapes": 0,
+            "ghosts": 1,
+            "trails": 1,
+            "pending": 0,
+            "pools": {
+              "particles": 61,
+              "shapes": 3,
+              "ghosts": 0
+            },
+            "started": 603,
+            "released": 603,
+            "dropped": {
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "effects": 0,
+              "screen": 60,
+              "criticalOverBudget": 0
+            }
+          }
+        }
+      },
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-scene-reload",
+      "build": "final",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 7.11,
+          "census": {
+            "requests": 102,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 59,
+              "emptied": 1496
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 1496
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 40
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 35
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 1,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 59,
+                "shapes": 3,
+                "ghosts": 0
+              },
+              "started": 102,
+              "released": 102,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 2,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 5,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 100,
+          "heapKB": 291.7,
+          "heapTotalMB": 7.4,
+          "census": {
+            "requests": 204,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 59,
+              "emptied": 2992
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 2992
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 79
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 69
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 1,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 59,
+                "shapes": 3,
+                "ghosts": 0
+              },
+              "started": 204,
+              "released": 204,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 4,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 10,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 34,
+            "actual": 204,
+            "target": 202,
+            "reached": true,
+            "elapsedWallSeconds": 1.408,
+            "batches": [
+              {
+                "rounds": 34,
+                "actual": 204,
+                "target": 202,
+                "reached": true,
+                "roundMs": {
+                  "p50": 9,
+                  "p95": 38.3,
+                  "p99": 51.7,
+                  "max": 51.7
+                }
+              }
+            ]
+          }
+        },
+        {
+          "n": 500,
+          "heapKB": 842.7,
+          "heapTotalMB": 7.94,
+          "census": {
+            "requests": 603,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 59,
+              "emptied": 8844
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 8844
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 232
+            },
+            "glBuffers": {
+              "live": 8,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 7,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 202
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 1,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 60,
+                "shapes": 3,
+                "ghosts": 0
+              },
+              "started": 603,
+              "released": 603,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 10,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 30,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 133,
+            "actual": 603,
+            "target": 602,
+            "reached": true,
+            "elapsedWallSeconds": 6.239,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 504,
+                "target": 602,
+                "reached": false,
+                "roundMs": {
+                  "p50": 7.6,
+                  "p95": 41,
+                  "p99": 43.6,
+                  "max": 43.6
+                }
+              },
+              {
+                "rounds": 33,
+                "actual": 603,
+                "target": 602,
+                "reached": true,
+                "roundMs": {
+                  "p50": 8.4,
+                  "p95": 48.2,
+                  "p99": 49,
+                  "max": 49
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": {
+        "heapKB": 849.8,
+        "census": {
+          "requests": 603,
+          "renderer": "webgl",
+          "contexts": {
+            "live": 59,
+            "emptied": 8844
+          },
+          "graphics": {
+            "live": 60,
+            "emptied": 8844
+          },
+          "texts": {
+            "live": 1,
+            "emptied": 232
+          },
+          "glBuffers": {
+            "live": 8,
+            "emptied": 0
+          },
+          "glTextures": {
+            "live": 7,
+            "emptied": 0
+          },
+          "gcManaged": 0,
+          "textTextures": {
+            "live": 1,
+            "emptied": 202
+          },
+          "texturePool": null,
+          "overlayBuilt": 0,
+          "overlayDestroyed": 0,
+          "layerChildren": 0,
+          "vfx": {
+            "effects": 0,
+            "particles": 0,
+            "shapes": 0,
+            "ghosts": 1,
+            "trails": 1,
+            "pending": 0,
+            "pools": {
+              "particles": 60,
+              "shapes": 3,
+              "ghosts": 0
+            },
+            "started": 603,
+            "released": 603,
+            "dropped": {
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "effects": 0,
+              "screen": 10,
+              "pending": 0,
+              "pendingReplaced": 0,
+              "criticalOverBudget": 0
+            },
+            "warnings": {
+              "active": 0,
+              "visible": 0,
+              "capacity": 32,
+              "admitted": 30,
+              "degraded": 0,
+              "unrepresented": 0,
+              "coalesced": 0,
+              "indicators": []
+            }
+          }
+        }
+      },
+      "teardown": null,
+      "teardownReleased": null
+    }
+  ]
+}

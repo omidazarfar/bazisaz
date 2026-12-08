@@ -1,0 +1,178 @@
+{
+  "commit": "6d164281cd6991d3762d00fbf94ed582901a202c",
+  "runId": 48030584450,
+  "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48030584450",
+  "jobs": [
+    {
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "plan",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "test (smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx-final.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (mcp.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (amounts.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (interaction.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (agent.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (learning.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-ux.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (editor.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (authoring.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (cloud-agent.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (catalogue.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (contact.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (assets.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (playtest.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (sequence.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (audio.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (web.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation-unit.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-checks.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (art.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-reading.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (demos.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter-lifecycle.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (server.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-hardening.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (stress.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (fixtures.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx.smoke)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "bot (${{ matrix.bot }})",
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  ],
+  "note": "31 test matrix jobs plus build succeed; plan and bot workflow-dispatch jobs skip on pull_request."
+}

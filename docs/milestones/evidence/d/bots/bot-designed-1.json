@@ -1,0 +1,57 @@
+{
+ "file": "/tmp/claude-0/s/784432144882/scratchpad/bsv/designed.json",
+ "seed": 1,
+ "startWave": 1,
+ "seconds": 59.5,
+ "finalScene": "arena",
+ "final": {
+  "score": 2450,
+  "lives": 1,
+  "combo": 2,
+  "wave": 5
+ },
+ "vfx": {
+  "style": "neon",
+  "started": 260,
+  "released": 259,
+  "yielded": 0,
+  "liveAtEnd": 1,
+  "peak": {
+   "effects": 10,
+   "particles": 143,
+   "shapes": 9,
+   "ghosts": 3,
+   "trails": 1,
+   "pending": 4
+  },
+  "dropped": {
+   "particles": 0,
+   "shapes": 0,
+   "ghosts": 0,
+   "effects": 0,
+   "screen": 0,
+   "criticalOverBudget": 0
+  },
+  "byNameSeen": {
+   "dash (dash)": 59,
+   "blink": 59,
+   "heroStrike": 58,
+   "defeat (destroy)": 60,
+   "combo": 4,
+   "powerUp (victory)": 4,
+   "foeBreak": 1,
+   "damage (damage)": 3,
+   "telegraph": 5,
+   "bombBlast": 4,
+   "impact": 1,
+   "powerUp": 1,
+   "warning": 1
+  },
+  "pools": {
+   "particles": 194,
+   "shapes": 8,
+   "ghosts": 5
+  }
+ },
+ "stepMsMean": 0.176
+}

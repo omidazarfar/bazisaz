@@ -1,0 +1,5688 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "probeSha256": "87d2b3ac2f9baf1ae96b54f178006b9856c3558f8c32ba137dba7deab6c646ae",
+  "dpr": 0.5,
+  "counts": [
+    0,
+    2000
+  ],
+  "builds": [
+    {
+      "label": "before",
+      "path": "/workspace/work/bazisaz-d-baseline/dist-memory/index.html",
+      "url": "http://127.0.0.1:39393/index.html",
+      "sourceCommit": "ac3f32e1365f66f2312a15ca8168bd1e90e42e39",
+      "runtimeDiff": "",
+      "sha256": "eec10b4f9ff76770f01c0fda20a0b5b369338e0f714e84af8cafc1084e55186b"
+    },
+    {
+      "label": "final",
+      "path": "/workspace/work/bazisaz/dist-memory/index.html",
+      "url": "http://127.0.0.1:41623/index.html",
+      "sourceCommit": "6d164281cd6991d3762d00fbf94ed582901a202c",
+      "runtimeDiff": "",
+      "sha256": "07cf9e6325300d0a2a047b68be781c77544812c4f9f3b7735abbe7b21878e72d"
+    }
+  ],
+  "results": [
+    {
+      "case": "idle",
+      "build": "before",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0.9,
+          "heapTotalMB": 5.45,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 83.6,
+          "heapTotalMB": 5.53,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2001,
+            "actual": 2121.9999999999563,
+            "target": 2121,
+            "reached": true,
+            "elapsedWallSeconds": 0.47,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 220.99999999999952,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.6,
+                  "p99": 3.8,
+                  "max": 3.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 320.9999999999992,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 3.3,
+                  "max": 3.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 420.9999999999988,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.6,
+                  "p99": 0.7,
+                  "max": 0.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 521.0000000000007,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 1.4,
+                  "max": 1.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 621.0000000000057,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 0.6,
+                  "p99": 1.3,
+                  "max": 1.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 721.0000000000106,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.4,
+                  "max": 0.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 821.0000000000156,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 1.1,
+                  "max": 1.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 921.0000000000206,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 14.6,
+                  "max": 14.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1021.0000000000189,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.7,
+                  "max": 0.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1121.0000000000132,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.5,
+                  "p99": 2,
+                  "max": 2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1221.0000000000075,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 1,
+                  "max": 1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1321.0000000000018,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.5,
+                  "p99": 10.5,
+                  "max": 10.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1420.9999999999961,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.6,
+                  "max": 0.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1520.9999999999905,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.9,
+                  "max": 0.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1620.9999999999848,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 0.8,
+                  "p99": 7.8,
+                  "max": 7.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1720.999999999979,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 12.1,
+                  "max": 12.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1820.9999999999734,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 1,
+                  "max": 1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1920.999999999968,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.5,
+                  "p99": 1.1,
+                  "max": 1.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2020.9999999999623,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 0.5,
+                  "max": 0.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2120.999999999957,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.5,
+                  "p99": 1.6,
+                  "max": 1.6
+                }
+              },
+              {
+                "rounds": 1,
+                "actual": 2121.9999999999563,
+                "target": 2121,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.1,
+                  "p99": 0.1,
+                  "max": 0.1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "idle",
+      "build": "final",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 5.46,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 81.8,
+          "heapTotalMB": 5.54,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2001,
+            "actual": 2121.9999999999563,
+            "target": 2121,
+            "reached": true,
+            "elapsedWallSeconds": 0.387,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 220.99999999999952,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.8,
+                  "p99": 1.8,
+                  "max": 1.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 320.9999999999992,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 0.9,
+                  "max": 0.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 420.9999999999988,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.8,
+                  "max": 0.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 521.0000000000007,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.7,
+                  "max": 0.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 621.0000000000057,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 0.5,
+                  "p99": 3.1,
+                  "max": 3.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 721.0000000000106,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 0.7,
+                  "max": 0.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 821.0000000000156,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 0.5,
+                  "max": 0.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 921.0000000000206,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.4,
+                  "p99": 15.7,
+                  "max": 15.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1021.0000000000189,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.6,
+                  "max": 0.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1121.0000000000132,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.6,
+                  "p99": 2.5,
+                  "max": 2.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1221.0000000000075,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.2,
+                  "p99": 0.5,
+                  "max": 0.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1321.0000000000018,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 2,
+                  "max": 2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1420.9999999999961,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.2,
+                  "p99": 16.6,
+                  "max": 16.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1520.9999999999905,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.8,
+                  "p99": 2.7,
+                  "max": 2.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1620.9999999999848,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.6,
+                  "p99": 0.9,
+                  "max": 0.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1720.999999999979,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.2,
+                  "p99": 0.3,
+                  "max": 0.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1820.9999999999734,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.2,
+                  "p99": 0.3,
+                  "max": 0.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1920.999999999968,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.2,
+                  "p99": 0.3,
+                  "max": 0.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2020.9999999999623,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.6,
+                  "max": 0.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2120.999999999957,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.1,
+                  "p95": 0.3,
+                  "p99": 0.5,
+                  "max": 0.5
+                }
+              },
+              {
+                "rounds": 1,
+                "actual": 2121.9999999999563,
+                "target": 2121,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.2,
+                  "p99": 0.2,
+                  "max": 0.2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-slash",
+      "build": "before",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 6.38,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 60,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 6,
+              "particles": 18,
+              "shapes": 6,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 1,
+              "pools": {
+                "particles": 5,
+                "shapes": 1,
+                "ghosts": 0
+              },
+              "started": 100,
+              "released": 94,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 443.9,
+          "heapTotalMB": 6.81,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 60,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 6,
+              "particles": 20,
+              "shapes": 6,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 1,
+              "pools": {
+                "particles": 4,
+                "shapes": 1,
+                "ghosts": 0
+              },
+              "started": 2100,
+              "released": 2094,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 85.692,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.3,
+                  "p95": 33.6,
+                  "p99": 53.2,
+                  "max": 53.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 33.3,
+                  "p99": 69.9,
+                  "max": 69.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 6.7,
+                  "p99": 34,
+                  "max": 34
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.7,
+                  "p95": 13.3,
+                  "p99": 67.8,
+                  "max": 67.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 8.9,
+                  "p99": 35.5,
+                  "max": 35.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.8,
+                  "p95": 10.2,
+                  "p99": 37.4,
+                  "max": 37.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 8.4,
+                  "p99": 35.3,
+                  "max": 35.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.8,
+                  "p95": 9.8,
+                  "p99": 37.3,
+                  "max": 37.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 17.5,
+                  "p99": 68.9,
+                  "max": 68.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 30.6,
+                  "p99": 68.2,
+                  "max": 68.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 10.1,
+                  "p99": 77.7,
+                  "max": 77.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 5.9,
+                  "p99": 34.1,
+                  "max": 34.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 6,
+                  "p99": 32.6,
+                  "max": 32.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 6,
+                  "p99": 37.1,
+                  "max": 37.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.8,
+                  "p95": 10.4,
+                  "p99": 89.2,
+                  "max": 89.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.7,
+                  "p95": 17.1,
+                  "p99": 41,
+                  "max": 41
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 5.9,
+                  "p99": 9.3,
+                  "max": 9.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.5,
+                  "p95": 5.8,
+                  "p99": 32.5,
+                  "max": 32.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 5.6,
+                  "p99": 54.3,
+                  "max": 54.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 6.1,
+                  "p99": 28.2,
+                  "max": 28.2
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-slash",
+      "build": "final",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 6.41,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 60,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 7,
+              "particles": 21,
+              "shapes": 6,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 1,
+              "pools": {
+                "particles": 3,
+                "shapes": 1,
+                "ghosts": 0
+              },
+              "started": 100,
+              "released": 93,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 469,
+          "heapTotalMB": 6.87,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 60,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 60,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 7,
+              "particles": 21,
+              "shapes": 6,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 1,
+              "pools": {
+                "particles": 3,
+                "shapes": 1,
+                "ghosts": 0
+              },
+              "started": 2100,
+              "released": 2093,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 88.197,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 3.4,
+                  "p95": 30.4,
+                  "p99": 45.1,
+                  "max": 45.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 3.5,
+                  "p95": 38,
+                  "p99": 76.2,
+                  "max": 76.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.6,
+                  "p95": 10.4,
+                  "p99": 37.4,
+                  "max": 37.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.8,
+                  "p95": 33.1,
+                  "p99": 37.4,
+                  "max": 37.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.7,
+                  "p95": 36.6,
+                  "p99": 43.9,
+                  "max": 43.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 8.6,
+                  "p99": 32,
+                  "max": 32
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.8,
+                  "p95": 31.9,
+                  "p99": 48.9,
+                  "max": 48.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.5,
+                  "p95": 24.7,
+                  "p99": 41.4,
+                  "max": 41.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.1,
+                  "p95": 10,
+                  "p99": 34.9,
+                  "max": 34.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 22,
+                  "p99": 38,
+                  "max": 38
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.5,
+                  "p95": 29.2,
+                  "p99": 43.5,
+                  "max": 43.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.1,
+                  "p95": 9.9,
+                  "p99": 32.9,
+                  "max": 32.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 9.9,
+                  "p99": 37.8,
+                  "max": 37.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.4,
+                  "p95": 9.1,
+                  "p99": 29.4,
+                  "max": 29.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 7.4,
+                  "p99": 41.7,
+                  "max": 41.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 8.4,
+                  "p99": 39,
+                  "max": 39
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 3,
+                  "p95": 17.3,
+                  "p99": 72.6,
+                  "max": 72.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.6,
+                  "p95": 13.2,
+                  "p99": 46.7,
+                  "max": 46.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.1,
+                  "p95": 7.8,
+                  "p99": 38,
+                  "max": 38
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 7.6,
+                  "p99": 32.8,
+                  "max": 32.8
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-bursts",
+      "build": "before",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 6.68,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 7,
+              "particles": 416,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 64,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 100,
+              "released": 93,
+              "dropped": {
+                "particles": 384,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 305.6,
+          "heapTotalMB": 6.98,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 7,
+              "particles": 416,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 64,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 2100,
+              "released": 2093,
+              "dropped": {
+                "particles": 8384,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 81.657,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 3.1,
+                  "p95": 33.8,
+                  "p99": 42.5,
+                  "max": 42.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 3.1,
+                  "p95": 10.9,
+                  "p99": 39.2,
+                  "max": 39.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 9.4,
+                  "p99": 39.3,
+                  "max": 39.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 8.9,
+                  "p99": 38.4,
+                  "max": 38.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.8,
+                  "p95": 34.7,
+                  "p99": 40.4,
+                  "max": 40.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 8.4,
+                  "p99": 40.7,
+                  "max": 40.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 22.8,
+                  "p99": 38.7,
+                  "max": 38.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 7.1,
+                  "p99": 33,
+                  "max": 33
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 5.1,
+                  "p99": 35.7,
+                  "max": 35.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 5.4,
+                  "p99": 40.4,
+                  "max": 40.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 6.3,
+                  "p99": 34.3,
+                  "max": 34.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 8.4,
+                  "p99": 40.7,
+                  "max": 40.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 6.1,
+                  "p99": 37.3,
+                  "max": 37.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 8.7,
+                  "p99": 59.9,
+                  "max": 59.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 5.2,
+                  "p99": 32.8,
+                  "max": 32.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 6.9,
+                  "p99": 36.3,
+                  "max": 36.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.5,
+                  "p95": 10,
+                  "p99": 39.8,
+                  "max": 39.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 6.8,
+                  "p99": 41,
+                  "max": 41
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 7.6,
+                  "p99": 36.1,
+                  "max": 36.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 6.9,
+                  "p99": 34.4,
+                  "max": 34.4
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-bursts",
+      "build": "final",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 6.72,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 7,
+              "particles": 416,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 64,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 100,
+              "released": 93,
+              "dropped": {
+                "particles": 384,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 308.9,
+          "heapTotalMB": 7.02,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 7,
+              "particles": 416,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 64,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 2100,
+              "released": 2093,
+              "dropped": {
+                "particles": 8384,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 94.746,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.5,
+                  "p95": 9.6,
+                  "p99": 40.2,
+                  "max": 40.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.1,
+                  "p95": 33.8,
+                  "p99": 44.1,
+                  "max": 44.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 6.3,
+                  "p99": 40.3,
+                  "max": 40.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 9,
+                  "p99": 39.2,
+                  "max": 39.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.6,
+                  "p95": 10.2,
+                  "p99": 39.7,
+                  "max": 39.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 5.6,
+                  "p99": 32.4,
+                  "max": 32.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 33.2,
+                  "p99": 42.9,
+                  "max": 42.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.1,
+                  "p95": 32.3,
+                  "p99": 57.5,
+                  "max": 57.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 25.3,
+                  "p99": 45.6,
+                  "max": 45.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.6,
+                  "p95": 29,
+                  "p99": 41.9,
+                  "max": 41.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.9,
+                  "p95": 30.5,
+                  "p99": 57.9,
+                  "max": 57.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.4,
+                  "p95": 38.8,
+                  "p99": 66.7,
+                  "max": 66.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.8,
+                  "p95": 32.3,
+                  "p99": 41.9,
+                  "max": 41.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 9.6,
+                  "p99": 38.5,
+                  "max": 38.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.3,
+                  "p95": 31.1,
+                  "p99": 73.9,
+                  "max": 73.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.8,
+                  "p95": 19.1,
+                  "p99": 39.3,
+                  "max": 39.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 8.8,
+                  "p99": 43,
+                  "max": 43
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.3,
+                  "p95": 28.2,
+                  "p99": 35.8,
+                  "max": 35.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.1,
+                  "p95": 8.9,
+                  "p99": 38.2,
+                  "max": 38.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 2.5,
+                  "p95": 32,
+                  "p99": 38.6,
+                  "max": 38.6
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-persistent",
+      "build": "before",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 6.05,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 63,
+              "particles": 63,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 1,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 73,
+              "released": 10,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 27,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 368.2,
+          "heapTotalMB": 6.41,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 63,
+              "particles": 63,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 1,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 1479,
+              "released": 1416,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 621,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 109.327,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.5,
+                  "p95": 44.1,
+                  "p99": 125.8,
+                  "max": 125.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.3,
+                  "p95": 12.4,
+                  "p99": 35.8,
+                  "max": 35.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 11.3,
+                  "p99": 31.5,
+                  "max": 31.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.9,
+                  "p95": 5.2,
+                  "p99": 35.1,
+                  "max": 35.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 5,
+                  "p99": 42,
+                  "max": 42
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.7,
+                  "p99": 7,
+                  "max": 7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 3.8,
+                  "p99": 5.9,
+                  "max": 5.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 2.6,
+                  "p99": 35.7,
+                  "max": 35.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.8,
+                  "p95": 4,
+                  "p99": 34.4,
+                  "max": 34.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 9.4,
+                  "p99": 71.3,
+                  "max": 71.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.9,
+                  "p99": 32,
+                  "max": 32
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 2.1,
+                  "p99": 35.2,
+                  "max": 35.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 2,
+                  "p99": 34.3,
+                  "max": 34.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 1.2,
+                  "p99": 7.3,
+                  "max": 7.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 1.9,
+                  "p99": 6.8,
+                  "max": 6.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 1.4,
+                  "p99": 10.3,
+                  "max": 10.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 3.6,
+                  "p99": 35.6,
+                  "max": 35.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 0.9,
+                  "p99": 2.5,
+                  "max": 2.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 5.2,
+                  "p99": 35.9,
+                  "max": 35.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.7,
+                  "p99": 29.9,
+                  "max": 29.9
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-persistent",
+      "build": "final",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 6.08,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 63,
+              "particles": 63,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 1,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 73,
+              "released": 10,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 27,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 376,
+          "heapTotalMB": 6.45,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 53,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 63,
+              "particles": 63,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 1,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 1479,
+              "released": 1416,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 621,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 119.068,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 7.4,
+                  "p99": 37.7,
+                  "max": 37.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 10.8,
+                  "p99": 41.1,
+                  "max": 41.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.8,
+                  "p95": 5.2,
+                  "p99": 37,
+                  "max": 37
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.9,
+                  "p95": 4.3,
+                  "p99": 36.1,
+                  "max": 36.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 3.1,
+                  "p99": 4.5,
+                  "max": 4.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.8,
+                  "p99": 31.3,
+                  "max": 31.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.9,
+                  "p95": 7.5,
+                  "p99": 34.1,
+                  "max": 34.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.9,
+                  "p95": 16.5,
+                  "p99": 38.2,
+                  "max": 38.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 3.5,
+                  "p99": 37.5,
+                  "max": 37.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 2.4,
+                  "p99": 6.3,
+                  "max": 6.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 1.7,
+                  "p99": 3.5,
+                  "max": 3.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 2.9,
+                  "p99": 41.9,
+                  "max": 41.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 4.8,
+                  "p99": 34,
+                  "max": 34
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.8,
+                  "p95": 3.3,
+                  "p99": 6.7,
+                  "max": 6.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 1.5,
+                  "p99": 31.7,
+                  "max": 31.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 6.3,
+                  "p99": 16.8,
+                  "max": 16.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 6.1,
+                  "p99": 27.2,
+                  "max": 27.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.9,
+                  "p95": 11.2,
+                  "p99": 42.9,
+                  "max": 42.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.7,
+                  "p95": 7.5,
+                  "p99": 27.1,
+                  "max": 27.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 7.3,
+                  "p99": 34.8,
+                  "max": 34.8
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-saturation",
+      "build": "before",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 7.67,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 101,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 101,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 72,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 48,
+              "particles": 480,
+              "shapes": 48,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 100,
+              "released": 52,
+              "dropped": {
+                "particles": 3220,
+                "shapes": 52,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 457.9,
+          "heapTotalMB": 8.12,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 101,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 101,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 98,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 63,
+              "particles": 480,
+              "shapes": 48,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 1269,
+              "released": 1206,
+              "dropped": {
+                "particles": 42976,
+                "shapes": 808,
+                "ghosts": 0,
+                "effects": 831,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 229.478,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 28.7,
+                  "p99": 72.5,
+                  "max": 72.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.2,
+                  "p95": 32.9,
+                  "p99": 43.4,
+                  "max": 43.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 6.9,
+                  "p99": 32.7,
+                  "max": 32.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 6.7,
+                  "p99": 29.7,
+                  "max": 29.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 8,
+                  "p99": 32.7,
+                  "max": 32.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 13.1,
+                  "p99": 53.5,
+                  "max": 53.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 28.5,
+                  "p99": 91.5,
+                  "max": 91.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 16.3,
+                  "p99": 30.5,
+                  "max": 30.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 3.8,
+                  "p95": 41.4,
+                  "p99": 63.2,
+                  "max": 63.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.5,
+                  "p95": 20.7,
+                  "p99": 35.8,
+                  "max": 35.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 18.7,
+                  "p99": 46.6,
+                  "max": 46.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 25.5,
+                  "p99": 40.9,
+                  "max": 40.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.5,
+                  "p95": 24.8,
+                  "p99": 50.6,
+                  "max": 50.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 8.9,
+                  "p99": 38.5,
+                  "max": 38.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 16.4,
+                  "p99": 37.2,
+                  "max": 37.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1,
+                  "p95": 7.6,
+                  "p99": 34.4,
+                  "max": 34.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.7,
+                  "p95": 21.6,
+                  "p99": 40.4,
+                  "max": 40.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.5,
+                  "p95": 13.6,
+                  "p99": 34.3,
+                  "max": 34.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.6,
+                  "p95": 33.8,
+                  "p99": 45.4,
+                  "max": 45.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 6.9,
+                  "p99": 39,
+                  "max": 39
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-saturation",
+      "build": "final",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 7.71,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 101,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 101,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 72,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 48,
+              "particles": 480,
+              "shapes": 48,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 100,
+              "released": 52,
+              "dropped": {
+                "particles": 3220,
+                "shapes": 52,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 859.2,
+          "heapTotalMB": 8.55,
+          "census": {
+            "requests": 2100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 101,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 101,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 98,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 4,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 63,
+              "particles": 477,
+              "shapes": 47,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 3,
+                "shapes": 1,
+                "ghosts": 0
+              },
+              "started": 1304,
+              "released": 1241,
+              "dropped": {
+                "particles": 44044,
+                "shapes": 805,
+                "ghosts": 0,
+                "effects": 796,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2000,
+            "actual": 2100,
+            "target": 2100,
+            "reached": true,
+            "elapsedWallSeconds": 190.359,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 12.3,
+                  "p99": 37,
+                  "max": 37
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2.5,
+                  "p95": 22.8,
+                  "p99": 32.8,
+                  "max": 32.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.4,
+                  "p95": 10.5,
+                  "p99": 34.8,
+                  "max": 34.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 6.8,
+                  "p99": 35,
+                  "max": 35
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1,
+                  "p95": 12.2,
+                  "p99": 30,
+                  "max": 30
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.7,
+                  "p95": 9.6,
+                  "p99": 32.2,
+                  "max": 32.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 9.1,
+                  "p99": 36.5,
+                  "max": 36.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.7,
+                  "p95": 5.8,
+                  "p99": 36.1,
+                  "max": 36.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.9,
+                  "p95": 23.9,
+                  "p99": 36.1,
+                  "max": 36.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1100,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 2,
+                  "p95": 16.3,
+                  "p99": 32,
+                  "max": 32
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1200,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 7.6,
+                  "p99": 23,
+                  "max": 23
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1300,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 5.1,
+                  "p99": 32.1,
+                  "max": 32.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1400,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1,
+                  "p95": 6.8,
+                  "p99": 29.8,
+                  "max": 29.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1500,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 4,
+                  "p99": 28.2,
+                  "max": 28.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1600,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1,
+                  "p95": 4.6,
+                  "p99": 30.3,
+                  "max": 30.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1700,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1.2,
+                  "p95": 5.2,
+                  "p99": 31,
+                  "max": 31
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1800,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1,
+                  "p95": 4.7,
+                  "p99": 14.3,
+                  "max": 14.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1900,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.9,
+                  "p95": 3.6,
+                  "p99": 5.5,
+                  "max": 5.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2000,
+                "target": 2100,
+                "reached": false,
+                "roundMs": {
+                  "p50": 1,
+                  "p95": 30.8,
+                  "p99": 35.4,
+                  "max": 35.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2100,
+                "target": 2100,
+                "reached": true,
+                "roundMs": {
+                  "p50": 1.1,
+                  "p95": 5.2,
+                  "p99": 28.8,
+                  "max": 28.8
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-trails",
+      "build": "before",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0.4,
+          "heapTotalMB": 5.93,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 418.1,
+          "heapTotalMB": 6.33,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2001,
+            "actual": 2121.9999999999563,
+            "target": 2121,
+            "reached": true,
+            "elapsedWallSeconds": 33.972,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 220.99999999999952,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.7,
+                  "p99": 37.9,
+                  "max": 37.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 320.9999999999992,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 6.6,
+                  "p99": 33.5,
+                  "max": 33.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 420.9999999999988,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 5.6,
+                  "p99": 6.8,
+                  "max": 6.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 521.0000000000007,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 4.7,
+                  "p99": 38.1,
+                  "max": 38.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 621.0000000000057,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 4.9,
+                  "p99": 6.6,
+                  "max": 6.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 721.0000000000106,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.5,
+                  "p99": 39.6,
+                  "max": 39.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 821.0000000000156,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.3,
+                  "p99": 10.2,
+                  "max": 10.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 921.0000000000206,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 5.1,
+                  "p99": 41.6,
+                  "max": 41.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1021.0000000000189,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.1,
+                  "p99": 7.7,
+                  "max": 7.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1121.0000000000132,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 3.7,
+                  "p99": 7.6,
+                  "max": 7.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1221.0000000000075,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.5,
+                  "p99": 35.4,
+                  "max": 35.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1321.0000000000018,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 3.5,
+                  "p99": 8.1,
+                  "max": 8.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1420.9999999999961,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 3.9,
+                  "p99": 5.2,
+                  "max": 5.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1520.9999999999905,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 7,
+                  "p99": 38,
+                  "max": 38
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1620.9999999999848,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.7,
+                  "p99": 31,
+                  "max": 31
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1720.999999999979,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 3.3,
+                  "p99": 35.3,
+                  "max": 35.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1820.9999999999734,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.9,
+                  "p99": 3.5,
+                  "max": 3.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1920.999999999968,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 5.7,
+                  "p99": 49.7,
+                  "max": 49.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2020.9999999999623,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 2.3,
+                  "p99": 4.9,
+                  "max": 4.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2120.999999999957,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 0.7,
+                  "p99": 4,
+                  "max": 4
+                }
+              },
+              {
+                "rounds": 1,
+                "actual": 2121.9999999999563,
+                "target": 2121,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 0.5,
+                  "p99": 0.5,
+                  "max": 0.5
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-trails",
+      "build": "final",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 5.94,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 417.6,
+          "heapTotalMB": 6.35,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 1,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2001,
+            "actual": 2121.9999999999563,
+            "target": 2121,
+            "reached": true,
+            "elapsedWallSeconds": 34.11,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 220.99999999999952,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.9,
+                  "p99": 40.5,
+                  "max": 40.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 320.9999999999992,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 6,
+                  "p99": 41.3,
+                  "max": 41.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 420.9999999999988,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 6,
+                  "p99": 34.6,
+                  "max": 34.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 521.0000000000007,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 5.2,
+                  "p99": 7.9,
+                  "max": 7.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 621.0000000000057,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.6,
+                  "p95": 4.7,
+                  "p99": 37.2,
+                  "max": 37.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 721.0000000000106,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.9,
+                  "p99": 35.5,
+                  "max": 35.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 821.0000000000156,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 3.5,
+                  "p99": 6.1,
+                  "max": 6.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 921.0000000000206,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 3.9,
+                  "p99": 5.6,
+                  "max": 5.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1021.0000000000189,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 4.6,
+                  "p99": 7,
+                  "max": 7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1121.0000000000132,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 5.6,
+                  "p99": 36.5,
+                  "max": 36.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1221.0000000000075,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.8,
+                  "p99": 39.9,
+                  "max": 39.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1321.0000000000018,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 3.7,
+                  "p99": 35.9,
+                  "max": 35.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1420.9999999999961,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.8,
+                  "p99": 35.1,
+                  "max": 35.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1520.9999999999905,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.4,
+                  "p99": 4.9,
+                  "max": 4.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1620.9999999999848,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.4,
+                  "p99": 42.7,
+                  "max": 42.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1720.999999999979,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.5,
+                  "p99": 40.9,
+                  "max": 40.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1820.9999999999734,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.8,
+                  "p99": 8.3,
+                  "max": 8.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1920.999999999968,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4,
+                  "p99": 36.3,
+                  "max": 36.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2020.9999999999623,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.6,
+                  "p99": 5.8,
+                  "max": 5.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2120.999999999957,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 3.6,
+                  "p99": 53.1,
+                  "max": 53.1
+                }
+              },
+              {
+                "rounds": 1,
+                "actual": 2121.9999999999563,
+                "target": 2121,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.8,
+                  "p95": 0.8,
+                  "p99": 0.8,
+                  "max": 0.8
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-afterimages",
+      "build": "before",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 5.76,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 4,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 1
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 431,
+          "heapTotalMB": 6.18,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 5,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "criticalOverBudget": 0
+              }
+            }
+          },
+          "run": {
+            "rounds": 2001,
+            "actual": 2121.9999999999563,
+            "target": 2121,
+            "reached": true,
+            "elapsedWallSeconds": 36.783,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 220.99999999999952,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 6.3,
+                  "p99": 37,
+                  "max": 37
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 320.9999999999992,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 5.2,
+                  "p99": 44.5,
+                  "max": 44.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 420.9999999999988,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 5.3,
+                  "p99": 37,
+                  "max": 37
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 521.0000000000007,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 4.8,
+                  "p99": 32.4,
+                  "max": 32.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 621.0000000000057,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.4,
+                  "p99": 8.7,
+                  "max": 8.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 721.0000000000106,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.7,
+                  "p99": 7.6,
+                  "max": 7.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 821.0000000000156,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.3,
+                  "p99": 39.6,
+                  "max": 39.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 921.0000000000206,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 5.8,
+                  "p99": 11.3,
+                  "max": 11.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1021.0000000000189,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 1.2,
+                  "p99": 30.6,
+                  "max": 30.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1121.0000000000132,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.7,
+                  "p99": 35.4,
+                  "max": 35.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1221.0000000000075,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.5,
+                  "p99": 40.9,
+                  "max": 40.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1321.0000000000018,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 5.3,
+                  "p99": 39.2,
+                  "max": 39.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1420.9999999999961,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 4.6,
+                  "p99": 6.7,
+                  "max": 6.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1520.9999999999905,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 5,
+                  "p99": 33.5,
+                  "max": 33.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1620.9999999999848,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 5.9,
+                  "p99": 37.3,
+                  "max": 37.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1720.999999999979,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 2,
+                  "p99": 39.3,
+                  "max": 39.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1820.9999999999734,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 4.3,
+                  "p99": 8.2,
+                  "max": 8.2
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1920.999999999968,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 3.4,
+                  "p99": 9,
+                  "max": 9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2020.9999999999623,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 4.4,
+                  "p99": 35.1,
+                  "max": 35.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2120.999999999957,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.7,
+                  "p99": 9.1,
+                  "max": 9.1
+                }
+              },
+              {
+                "rounds": 1,
+                "actual": 2121.9999999999563,
+                "target": 2121,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.8,
+                  "p95": 0.8,
+                  "p99": 0.8,
+                  "max": 0.8
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    },
+    {
+      "case": "vfx-afterimages",
+      "build": "final",
+      "unit": "frames",
+      "warmUp": 120,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 5.78,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 4,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 1
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 2000,
+          "heapKB": 442.9,
+          "heapTotalMB": 6.21,
+          "census": {
+            "requests": 0,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 53,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 58,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 3,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 5,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0
+              },
+              "started": 0,
+              "released": 0,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 0,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 0,
+                "visible": 0,
+                "capacity": 32,
+                "admitted": 0,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": []
+              }
+            }
+          },
+          "run": {
+            "rounds": 2001,
+            "actual": 2121.9999999999563,
+            "target": 2121,
+            "reached": true,
+            "elapsedWallSeconds": 39.245,
+            "batches": [
+              {
+                "rounds": 100,
+                "actual": 220.99999999999952,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.8,
+                  "p95": 8.5,
+                  "p99": 39.5,
+                  "max": 39.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 320.9999999999992,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.9,
+                  "p99": 39.5,
+                  "max": 39.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 420.9999999999988,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 8.5,
+                  "p99": 36.9,
+                  "max": 36.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 521.0000000000007,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 7.2,
+                  "p99": 34.6,
+                  "max": 34.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 621.0000000000057,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.5,
+                  "p95": 8.1,
+                  "p99": 36.9,
+                  "max": 36.9
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 721.0000000000106,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 3.5,
+                  "p99": 8,
+                  "max": 8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 821.0000000000156,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 6,
+                  "p99": 54.1,
+                  "max": 54.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 921.0000000000206,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.2,
+                  "p99": 6,
+                  "max": 6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1021.0000000000189,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 4.9,
+                  "p99": 46.8,
+                  "max": 46.8
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1121.0000000000132,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.9,
+                  "p99": 8.1,
+                  "max": 8.1
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1221.0000000000075,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.7,
+                  "p99": 36,
+                  "max": 36
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1321.0000000000018,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 3.6,
+                  "p99": 11.5,
+                  "max": 11.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1420.9999999999961,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 8.7,
+                  "p99": 38.4,
+                  "max": 38.4
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1520.9999999999905,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 5.4,
+                  "p99": 34.6,
+                  "max": 34.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1620.9999999999848,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.5,
+                  "p99": 36.7,
+                  "max": 36.7
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1720.999999999979,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 3.4,
+                  "p99": 5.6,
+                  "max": 5.6
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1820.9999999999734,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.3,
+                  "p95": 4.2,
+                  "p99": 34.3,
+                  "max": 34.3
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 1920.999999999968,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 1.8,
+                  "p99": 32.5,
+                  "max": 32.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2020.9999999999623,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 3.2,
+                  "p99": 34.5,
+                  "max": 34.5
+                }
+              },
+              {
+                "rounds": 100,
+                "actual": 2120.999999999957,
+                "target": 2121,
+                "reached": false,
+                "roundMs": {
+                  "p50": 0.2,
+                  "p95": 1.8,
+                  "p99": 38.9,
+                  "max": 38.9
+                }
+              },
+              {
+                "rounds": 1,
+                "actual": 2121.9999999999563,
+                "target": 2121,
+                "reached": true,
+                "roundMs": {
+                  "p50": 0.4,
+                  "p95": 0.4,
+                  "p99": 0.4,
+                  "max": 0.4
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": null,
+      "snapLast": null,
+      "afterRendererGc": null,
+      "teardown": null,
+      "teardownReleased": null
+    }
+  ]
+}

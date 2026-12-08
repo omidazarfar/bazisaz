@@ -1,4 +1,4 @@
-import { Application, BlurFilter, ColorMatrixFilter, Container, CullerPlugin, extensions, FillGradient, Graphics, Matrix, NineSliceSprite, Rectangle, RenderTexture, Sprite, Text, Texture, TilingSprite, type Filter } from 'pixi.js';
+import { Application, BlurFilter, ColorMatrixFilter, Container, CullerPlugin, extensions, FillGradient, Graphics, Matrix, NineSliceSprite, Rectangle, RenderTexture, Sprite, Text, TextStyle, Texture, TilingSprite, type Filter } from 'pixi.js';
 import { AdvancedBloomFilter, CRTFilter, DropShadowFilter, GlowFilter, OldFilmFilter, PixelateFilter, ShockwaveFilter } from 'pixi-filters';
 import type {
   Action,
@@ -37,7 +37,7 @@ import type {
 import { ANIMATED_TILE_STYLES, EMPTY_TILE, isBuiltinMusic, MATERIALS, ruleActions, type AudioEvent } from '../format/types';
 import { bagSlots, drawBag, slotAt } from './bag';
 import { CrowdGrid, EncounterLog, resolveCrowd, type EncounterReading, type SpawnWorld } from './encounter';
-import { advanceParticle, spawnParticle, type Particle } from './particleView';
+import { advanceParticle, resetParticleView, spawnParticle, type Particle } from './particleView';
 import { shadeOf } from './color';
 import { SkyView } from './sky';
 import { animateEffect, isHeavy, makeEffect, remadeFor, setEffectValue, type LiveEffect } from './effects';
@@ -59,6 +59,11 @@ import { Contacts } from './contacts';
 import { stepTweens, type PropTween } from './tweens';
 import { evaluate, resolveName } from './formula';
 import { destroyTree } from './dispose';
+import { VfxSystem, type VfxEntity, type VfxReading } from './vfx';
+import { effectNamed, type VfxPresetName, type VfxStyle } from '../format/vfx';
+
+/** The library effect each engine moment plays under meta.vfx (D). */
+const MOMENT_EFFECTS: Partial<Record<FeedbackEvent, VfxPresetName>> = { hit: 'hit', damage: 'damage', destroy: 'defeat', death: 'defeat', dash: 'dash', collect: 'reward', attack: 'slash', land: 'dust', victory: 'powerUp' };
 import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackProfile } from './feedback';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
@@ -484,6 +489,8 @@ export interface GameState {
   /** The old-screen look in use ('none' when a slow phone dropped it), ripples running, and how far the view is punched in (1 for not). */
   retro: string;
   waves: number;
+  /** Visual effects now (milestone 2, D): counts, pools, budget, drops, the last effects started. */
+  vfx: VfxReading;
   /** The frame water and lava cells show now; -1 when there are none. */
   liquidFrame: number;
   /** What the camera is visiting for a while, if anything. */
@@ -718,8 +725,18 @@ export class Game {
   nextScene: string | null = null;
   private shownValues = '';
   private particles: Particle[] = [];
+  /** Particle views let go, kept for the next particle (D resource policy: no new Graphics per particle). */
+  private readonly particlePool: Graphics[] = [];
+  /** Visual effects, streaks and afterimages (milestone 2, D): runtime/vfx.ts. */
+  readonly vfx: VfxSystem = new VfxSystem(this);
+  /** Who the actions being run now belong to ("sequence:<id>"), so effects they start go when it stops. */
+  actingOwner: string | null = null;
+  actingRun: number | undefined;
+  private releaseAudioClock: (() => void) | null = null;
   /** Words floating up from objects, and how long each has left. */
   private floats: { view: Text; life: number; span: number; from: number }[] = [];
+  private readonly floatPool: Text[] = [];
+  private readonly floatStyles = new Map<string, TextStyle>();
   /** The weather over the screen. */
   private readonly weather = new WeatherView(() => (this.lightTexture ??= softSpot(256, 'rgba(255,255,255,1)', 'rgba(255,255,255,0)', 0.25)));
   /** The scene's old-screen look, and the ripples of explosions running over the picture. */
@@ -792,6 +809,8 @@ export class Game {
   cameraTravel = 0;
   shakeLeft = 0;
   shakeStrength = 0;
+  private readonly shakeOffset = { x: 0, y: 0 };
+  private readonly flashAt = new WeakMap<Entity, number>();
   /** Slow motion: how fast time runs, and for how many more real seconds. */
   slowScale = 1;
   slowLeft = 0;
@@ -926,9 +945,9 @@ export class Game {
     await this.loadImages(this.project);
 
     this.mount.appendChild(this.app.canvas);
-    this.scenery.addChild(this.backdrop, this.world, this.physicsView, this.weather.view, this.shade, this.glow, this.weather.flash, this.vignette, this.hud);
+    this.scenery.addChild(this.backdrop, this.world, this.physicsView, this.weather.view, this.shade, this.glow, this.weather.flash, this.vignette, this.hud, this.debugView);
     this.weather.onThunder = () => this.sound('boom', 30);
-    this.app.stage.addChild(this.scenery, this.stick, this.tutorials.view, this.debugView, this.curtain, this.overlay);
+    this.app.stage.addChild(this.scenery, this.stick, this.tutorials.view, this.curtain, this.overlay);
     this.vignette.texture = softSpot(512, 'rgba(0,0,0,0)', 'rgba(0,0,0,0.65)', 0.45);
     this.resetVariables(true);
     this.fitToMount(false);
@@ -1092,7 +1111,7 @@ export class Game {
   /** One particle of a stream, drawn as its kind looks. */
   private emit(e: Entity, b: ParticlesBehavior): void {
     if (this.particles.length >= MAX_PARTICLES) return;
-    const p = spawnParticle(b, this.boxOf(e));
+    const p = spawnParticle(b, this.boxOf(e), this.particlePool.pop(), this.vfx.random);
     const layer = this.layerOf(e);
     if (p.behind && e.view.parent === layer) layer.addChildAt(p.view, layer.getChildIndex(e.view));
     else layer.addChild(p.view);
@@ -1101,8 +1120,16 @@ export class Game {
 
   /** Moves particles along: they fly, fall or rise, drift, turn, change size and fade away. */
   private stepParticles(dt: number): void {
-    for (const p of this.particles) advanceParticle(p, dt);
-    this.particles = this.particles.filter((p) => p.life > 0);
+    // Finished particles give their view back to the pool (D): no Graphics is made or destroyed per particle once
+    // the pool is warm. The list is compacted in place.
+    let w = 0;
+    for (let i = 0; i < this.particles.length; i++) {
+      const p = this.particles[i];
+      advanceParticle(p, dt);
+      if (p.life > 0) this.particles[w++] = p;
+      else this.releaseParticleView(p.view);
+    }
+    this.particles.length = w;
     for (const f of this.floats) {
       f.life -= dt;
       const age = f.span - f.life;
@@ -1110,25 +1137,52 @@ export class Game {
       f.view.scale.set(age < 0.12 ? 0.4 + (age / 0.12) * 0.9 : age < 0.24 ? 1.3 - ((age - 0.12) / 0.12) * 0.3 : 1);
       f.view.y = f.from - 110 * (1 - (1 - Math.min(1, age / f.span)) ** 2);
       f.view.alpha = Math.min(1, (f.life / f.span) * 2.5);
-      if (f.life <= 0) f.view.destroy();
+      if (f.life <= 0) {
+        f.view.removeFromParent();
+        if (this.floatPool.length < 24) this.floatPool.push(f.view);
+        else f.view.destroy();
+      }
     }
     this.floats = this.floats.filter((f) => f.life > 0);
   }
 
+  private releaseParticleView(g: Graphics): void {
+    if (g.destroyed) return;
+    if (this.particlePool.length < MAX_PARTICLES) {
+      resetParticleView(g);
+      this.particlePool.push(g);
+    } else g.destroy();
+  }
+
   /** Words that pop up over an object and float away. */
   floatText(e: Entity, text: string, color: string, size: number): void {
-    const view = new Text({
-      text,
-      style: {
-        fontFamily: [this.project.meta.fontFamily, FALLBACK_FONT, 'sans-serif'],
+    // One style per look, kept (at most 32), and pooled views (D resource policy: combat text makes no new style or
+    // Text per number once warm).
+    const font = this.project.meta.fontFamily;
+    const key = `${font}|${color}|${size}`;
+    let style = this.floatStyles.get(key);
+    if (!style) {
+      if (this.floatStyles.size >= 32) {
+        const [oldest, old] = this.floatStyles.entries().next().value!;
+        this.floatStyles.delete(oldest);
+        // A style still used by a floating text is left to it (it is small); only the cache lets go.
+        if (!this.floats.some((f) => f.view.style === old) && !this.floatPool.some((v) => v.style === old)) old.destroy();
+      }
+      style = new TextStyle({
+        fontFamily: [font, FALLBACK_FONT, 'sans-serif'],
         fontSize: size,
         fontWeight: 'bold',
         fill: color,
         stroke: { color: shadeOf(color, -0.6), width: Math.max(3, Math.round(size / 8)), join: 'round' },
         dropShadow: { color: '#000000', alpha: 0.4, blur: 2, distance: Math.max(2, size / 16), angle: Math.PI / 2 },
         padding: Math.ceil(size * 0.4),
-      },
-    });
+      });
+      this.floatStyles.set(key, style);
+    }
+    const view = this.floatPool.pop() ?? new Text({ text: '', style });
+    view.style = style;
+    view.text = text;
+    view.alpha = 1;
     view.anchor.set(0.5, 1);
     const box = this.boxOf(e);
     view.position.set(box.x + box.width / 2, box.y);
@@ -1136,6 +1190,7 @@ export class Game {
     this.layerOf(e).addChild(view);
     this.floats.push({ view, life: 1, span: 1, from: box.y });
   }
+
 
   /** Puts the scene's colour treatment and vignette in place. */
   applyLook(): void {
@@ -1345,7 +1400,15 @@ export class Game {
     for (const field of this.inputs.values()) field.remove();
     this.inputs.clear();
     this.cleanup.forEach((fn) => fn());
+    this.releaseAudioClock?.();
+    this.releaseAudioClock = null;
+    this.vfx.destroy();
+    for (const g of this.particlePool.splice(0)) g.destroy();
+    for (const t of this.floatPool.splice(0)) t.destroy();
     this.app.destroy({ removeView: true }, { children: true, context: true });
+    // After the texts that used them are gone.
+    for (const style of this.floatStyles.values()) style.destroy();
+    this.floatStyles.clear();
   }
 
   /**
@@ -1511,6 +1574,7 @@ export class Game {
       weather: this.weather.state(),
       retro: this.retroFilter ? (this.scene.retro ?? 'none') : 'none',
       waves: this.waves.length,
+      vfx: this.vfx.read(),
       liquidFrame: this.liquidTiles.length ? this.liquidFrame : -1,
       focus: this.focus ? this.focus.entity.def.id : null,
       dialogue: this.dialogue ? { speaker: this.dialogue.speaker, text: this.dialogue.text, shown: this.dialogueShown() } : null,
@@ -1518,7 +1582,7 @@ export class Game {
       toast: this.toast ? (this.toast.view.getChildAt(1) as Text).text : null,
       top: this.topScores(),
       punch: this.scenery.scale.x,
-      shakeAt: { x: this.app.stage.position.x, y: this.app.stage.position.y },
+      shakeAt: { ...this.shakeOffset },
       lit: this.lit.map((l) => ({ id: l.id, points: [...l.points], beyond: l.beyond.map((p) => [...p]) })),
       floats: this.floats.map((f) => ({ text: f.view.text, x: f.view.x, y: f.view.y, alpha: f.view.alpha })),
       entities: this.entities.map((e) => ({
@@ -1625,6 +1689,8 @@ export class Game {
     this.backdrop.clear().rect(-60, -60, this.view.width + 120, this.view.height + 120).fill(backdrop);
     // On a phone taller or wider than the game, the strips beside it take the scene's colour instead of standing out.
     this.mount.style.background = backdrop;
+    // Effects first: their ghosts share drawings they do not own, so they are detached, not destroyed with the layers.
+    this.vfx.clear();
     for (const layer of [this.world, this.hud]) {
       layer.removeChildren().forEach((child) => destroyTree(child));
     }
@@ -1720,11 +1786,15 @@ export class Game {
     this.punch = null;
     this.focus = null;
     this.scenery.scale.set(1);
+    this.shakeOffset.x = this.shakeOffset.y = 0;
+    this.scenery.pivot.set(this.view.width / 2, this.view.height / 2);
+    this.scenery.position.copyFrom(this.scenery.pivot);
     this.slowScale = 1;
     this.app.stage.position.set(0, 0);
     // The game's own mix (none for games made before it), and intensity back to the whole piece.
     configureAudio(this.project.meta.audio);
-    setAudioClock(() => this.inputNow() / 1000);
+    this.releaseAudioClock?.();
+    this.releaseAudioClock = setAudioClock(() => this.inputNow() / 1000);
     setMusicIntensity(100, 0);
     this.soundLog = [];
     // Music belongs to the game being played, never to the frozen picture in the editor.
@@ -2193,6 +2263,7 @@ export class Game {
 
   /** Draws an object anew after a rule changed its colour or picture, in the same place among the others. */
   redraw(e: Entity): void {
+    this.vfx.forget(e);
     const old = e.view;
     const layer = old.parent;
     e.view = this.createView(e.def, e);
@@ -2725,10 +2796,7 @@ export class Game {
   }
 
   inSpace(fixed: boolean, screen: Point): Point {
-    const z = this.z;
-    if (!fixed) return { x: screen.x / z + this.camera.x, y: screen.y / z + this.camera.y };
-    const origin = this.hudOrigin();
-    return { x: (screen.x - origin.x) / this.hudZ, y: (screen.y - origin.y) / this.hudZ };
+    return (fixed ? this.hud : this.world).toLocal(screen);
   }
 
   // ── Simulation ───────────────────────────────────────────────────────────
@@ -2998,6 +3066,7 @@ export class Game {
         this.syncView(e);
       } else {
         e.fading?.sprite.destroy();
+        this.vfx.forget(e);
         destroyTree(e.view);
       }
     }
@@ -3606,7 +3675,7 @@ export class Game {
     for (let i = 0; i < 6 && this.particles.length < MAX_PARTICLES; i++) {
       const side = i % 2 === 0 ? -1 : 1;
       const size = 8 + Math.random() * 10;
-      const view = new Graphics().circle(0, 0, size / 2).fill('#f2ede4');
+      const view = (this.particlePool.pop() ?? new Graphics()).circle(0, 0, size / 2).fill('#f2ede4');
       view.position.set(feet.x + side * e.width * 0.25, feet.y - 4);
       layer.addChild(view);
       const span = 0.35 + Math.random() * 0.2;
@@ -3651,11 +3720,15 @@ export class Game {
    */
   feel(event: FeedbackEvent, e: Entity | null, strength = 1, fromRule: FeedbackProfile | null = null, color?: string): void {
     const profile = fromRule ?? feedbackProfileOf(this.project.meta);
-    if (!profile) return;
+    const style = this.project.meta.vfx;
+    if (!profile && !style) return;
+    if (style && e && e.alive) this.momentEffect(event, e, strength, style, color, !!profile);
     const key = `${event}:${e ? (this.uids.get(e) ?? e.def.id) : '-'}`;
     const last = this.lastFeel.get(key);
     if (last !== undefined && this.time - last < 0.1 && this.time >= last) return;
     this.lastFeel.set(key, this.time);
+    // The game's effects style (meta.vfx, D): the library's effect for this moment, as well as the feedback.
+    if (!profile) return;
     const r = feedbackRecipe(profile, event, strength, this.reducedMotion());
     this.feelLog.push({ event, time: this.time, id: e?.def.id ?? null, shake: r.shake ?? 0, hitstop: r.hitstop ?? 0 });
     if (this.feelLog.length > 32) this.feelLog.shift();
@@ -3677,12 +3750,7 @@ export class Game {
     if (e && e.alive) {
       if (r.burst) this.burst(e, color ?? r.color ?? '#ffffff', r.burst);
       if (r.dust) this.dust(e);
-      if (r.flash) {
-        const filter = e.flash?.filter ?? new ColorMatrixFilter();
-        e.flash = { color: event === 'damage' || event === 'death' ? '#ff5252' : '#ffffff', left: r.flash, span: r.flash, filter };
-        this.applyFilters(e);
-        this.paintFlash(e);
-      }
+      if (r.flash) this.flashObject(e, event === 'damage' || event === 'death' ? '#ff5252' : '#ffffff', r.flash);
     }
     if (r.vibrate) {
       try {
@@ -3691,6 +3759,37 @@ export class Game {
         // No vibration on this device.
       }
     }
+  }
+
+  /**
+   * meta.vfx (D): an engine moment also plays the library effect for it, in the game's style. With a feedback
+   * profile as well, the effect's own shake, hit-stop and punch are left to the profile (never both). A rule's own
+   * matching explicit VFX in the same synchronous action execution replaces the deferred automatic VFX.
+   */
+  private momentEffect(event: FeedbackEvent, e: Entity, strength: number, style: VfxStyle, color: string | undefined, profiled: boolean): void {
+    const name = MOMENT_EFFECTS[event];
+    if (!name) return;
+    const effect = effectNamed(name, this.project.effects, style);
+    if (!effect) return;
+    const parts = profiled ? effect.parts.filter((p) => p.kind !== 'shake' && p.kind !== 'hitstop' && p.kind !== 'punch' && p.kind !== 'flash') : effect.parts;
+    const moving = Math.hypot(e.vx, e.vy) > 20;
+    const main = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : event === 'destroy' || event === 'hit' ? this.colourOf(e) : (effect.color ?? '#ffffff');
+    this.vfx.play({ ...effect, parts }, {
+      x: e.x + e.width / 2,
+      y: event === 'land' ? e.y + e.height : e.y + e.height / 2,
+      angle: event === 'land' ? -Math.PI / 2 : moving ? Math.atan2(e.vy, e.vx) + (event === 'dash' ? Math.PI : 0) : e.facing < 0 ? Math.PI : 0,
+      to: null,
+      entity: e,
+      follow: false,
+      fixed: !!e.def.fixed,
+      color: /^#[0-9a-fA-F]{6}$/.test(main) ? parseInt(main.slice(1), 16) : 0xffffff,
+      scale: clamp(strength, 0.5, 2),
+      owner: this.actingOwner,
+      runId: this.actingRun,
+      name: `${name} (${event})`,
+      moment: true,
+      kind: name,
+    });
   }
 
   /**
@@ -3995,6 +4094,15 @@ export class Game {
 
   /** Performs actions in order. A "wait" sets the rest aside until its time has passed. */
   private runActions(actions: Action[], context: Context): void {
+    this.vfx.beginEvent();
+    try {
+      this.executeActions(actions, context);
+    } finally {
+      this.vfx.endEvent();
+    }
+  }
+
+  private executeActions(actions: Action[], context: Context): void {
     // An action of a custom behavior, even one that waited: "this object" is the one it was about.
     if (context.self && this.self !== context.self) {
       const before = this.self;
@@ -4044,7 +4152,7 @@ export class Game {
       const size = 6 + Math.random() * 10;
       const angle = Math.random() * Math.PI * 2;
       const speed = 150 + Math.random() * 400;
-      const view = new Graphics().rect(-size / 2, -size / 2, size, size).fill(color);
+      const view = (this.particlePool.pop() ?? new Graphics()).rect(-size / 2, -size / 2, size, size).fill(color);
       view.position.set(box.x + box.width / 2, box.y + box.height / 2);
       this.layerOf(from).addChild(view);
       const span = 0.4 + Math.random() * 0.4;
@@ -4055,7 +4163,7 @@ export class Game {
   /** Leaves one dot of a trail where an object is, drawn behind it. */
   puff(from: Entity, color: string, size: number): void {
     if (this.particles.length >= MAX_PARTICLES) return;
-    const view = new Graphics().circle(0, 0, size / 2).fill(color);
+    const view = (this.particlePool.pop() ?? new Graphics()).circle(0, 0, size / 2).fill(color);
     view.position.set(from.x + from.width / 2, from.y + from.height / 2);
     const layer = this.layerOf(from);
     layer.addChildAt(view, Math.max(0, layer.getChildIndex(from.view)));
@@ -4149,27 +4257,85 @@ export class Game {
     }
 
     this.stepParticles(dt);
+    this.vfx.step(dt);
     this.stepBag(dt);
 
+    this.shakeOffset.x = this.shakeOffset.y = 0;
     if (this.shakeLeft > 0) {
       this.shakeLeft -= dt;
       // The shake dies away rather than stopping dead.
       const reach = this.shakeStrength * Math.max(0, this.shakeLeft / SHAKE_SECONDS);
       // Along one line when asked, swinging from side to side rather than jittering.
       const swing = Math.sin(this.shakeLeft * 70) * reach;
-      if (this.shakeAxis === 'side') this.app.stage.position.set(swing, 0);
-      else if (this.shakeAxis === 'up') this.app.stage.position.set(0, swing);
-      else this.app.stage.position.set((Math.random() * 2 - 1) * reach, (Math.random() * 2 - 1) * reach);
+      if (this.shakeAxis === 'side') this.shakeOffset.x = swing;
+      else if (this.shakeAxis === 'up') this.shakeOffset.y = swing;
+      else {
+        this.shakeOffset.x = (this.vfx.random() * 2 - 1) * reach;
+        this.shakeOffset.y = (this.vfx.random() * 2 - 1) * reach;
+      }
     }
     this.stepScreenEffects(dt);
     this.stepDayNight();
     this.stepLiquids();
   }
 
+  // ── What the effects system asks of the game (runtime/vfx.ts VfxHost) ──────────────────────────────
+
+  vfxLayer(fixed: boolean): Container {
+    return fixed ? this.hud : this.world;
+  }
+
+  screenSize(): { width: number; height: number } {
+    return this.view;
+  }
+
+  shakeView(strength: number, axis: 'both' | 'side' | 'up'): void {
+    if (this.reducedMotion()) return;
+    if (strength <= (this.shakeLeft > 0 ? this.shakeStrength : 0)) return;
+    this.shakeLeft = SHAKE_SECONDS;
+    this.shakeStrength = strength;
+    this.shakeAxis = axis;
+  }
+
+  hitstopFor(seconds: number): void {
+    if (this.reducedMotion()) return;
+    if (this.slowLeft > 0) return;
+    this.slowScale = 0;
+    this.slowLeft = seconds;
+  }
+
+  punchView(amount: number): void {
+    if (this.reducedMotion()) return;
+    if (!this.punch) this.punch = { amount: 1 + amount, left: 0.15, span: 0.15 };
+  }
+
+  flashObject(e: VfxEntity, color: string, seconds: number): void {
+    const ent = e as Entity;
+    if (!ent.alive) return;
+    const fullScreen = ent.width >= this.view.width * 0.9 && ent.height >= this.view.height * 0.9;
+    if (fullScreen && !this.vfx.admitScreenFlash(seconds)) return;
+    const previous = this.flashAt.get(ent);
+    if (!fullScreen && this.reducedMotion() && previous !== undefined && this.time >= previous && this.time - previous < 0.34) {
+      if (ent.flash) ent.flash.left = Math.max(ent.flash.left, Math.max(0.05, seconds));
+      return;
+    }
+    this.flashAt.set(ent, this.time);
+    const filter = ent.flash?.filter ?? new ColorMatrixFilter();
+    ent.flash = { color, left: Math.max(0.05, seconds), span: Math.max(0.05, seconds), filter };
+    this.applyFilters(ent);
+    this.paintFlash(ent);
+  }
+
+  soundFx(name: string, volume?: number): void {
+    this.sound(name, volume === undefined ? undefined : volume * 100);
+  }
+
   /** Mixes the flash colour into the object's own, strongly at first and fading to nothing. */
   paintFlash(e: Entity): void {
     if (!e.flash) return;
-    const k = clamp(e.flash.left / e.flash.span, 0, 1);
+    const fullScreen = e.width >= this.view.width * 0.9 && e.height >= this.view.height * 0.9;
+    const intensity = this.reducedMotion() ? (fullScreen ? 0.06 : 0.25) : 1;
+    const k = clamp(e.flash.left / e.flash.span, 0, 1) * intensity;
     const hex = e.flash.color.replace('#', '');
     const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255 || 0);
     const keep = 1 - k;
@@ -4489,7 +4655,7 @@ export class Game {
     }
     this.stepToast(dt);
     this.scenery.pivot.set(width / 2, height / 2);
-    this.scenery.position.set(width / 2, height / 2);
+    this.scenery.position.set(width / 2 + this.shakeOffset.x, height / 2 + this.shakeOffset.y);
     this.scenery.scale.set(scale);
     this.animateRetro(dt);
   }
@@ -5163,8 +5329,17 @@ export class Game {
   // ── Sequences, tutorials and the input they hold back (milestone 2, C1–C6) ──────────────────────────
 
   /** Runs actions as a rule would (a sequence's `do`, a tutorial's `do`, `done` and `finish`). */
-  doActions(actions: Action[], context: Context): void {
-    this.runActions(actions, context);
+  doActions(actions: Action[], context: Context, owner: string | null = null, runId?: number): void {
+    const previousRun = this.actingRun;
+    this.actingRun = runId ?? previousRun;
+    const before = this.actingOwner;
+    this.actingOwner = owner ?? before;
+    try {
+      this.runActions(actions, context);
+    } finally {
+      this.actingOwner = before;
+      this.actingRun = previousRun;
+    }
   }
 
   /** A tutorial step's demonstration (`play`): started owned by the step, unless it already runs (then not taken). */
@@ -5212,7 +5387,9 @@ export class Game {
     this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
   }
 
-  releaseGate(owner: string): void {
+  releaseGate(owner: string, runId?: number): void {
+    // A stopped sequence lets go of its effects too (D7): the director calls this for every run it stops.
+    this.vfx.releaseOwner(owner, runId);
     if (!this.gates.delete(owner)) return;
     this.gateKinds = new Set([...this.gates.values()].flatMap((g) => [...g.kinds]));
   }
@@ -5357,13 +5534,11 @@ export class Game {
 
   /** An object's box on the screen, in view pixels: through the camera, or on the screen for a fixed one. */
   screenBoxOf(e: Entity): { x: number; y: number; width: number; height: number } {
-    const b = this.boxOf(e);
-    if (e.def.fixed) {
-      const o = this.hudOrigin();
-      return { x: o.x + b.x * this.hudZ, y: o.y + b.y * this.hudZ, width: b.width * this.hudZ, height: b.height * this.hudZ };
-    }
-    const z = this.z;
-    return { x: (b.x - this.camera.x) * z, y: (b.y - this.camera.y) * z, width: b.width * z, height: b.height * z };
+    const box = this.boxOf(e);
+    const layer = e.def.fixed ? this.hud : this.world;
+    const top = layer.toGlobal({ x: box.x, y: box.y });
+    const bottom = layer.toGlobal({ x: box.x + box.width, y: box.y + box.height });
+    return { x: top.x, y: top.y, width: bottom.x - top.x, height: bottom.y - top.y };
   }
 
   font(): string[] {
@@ -5710,6 +5885,7 @@ export class Game {
     d.rows[row] = d.rows[row].slice(0, col) + key + d.rows[row].slice(col + 1);
     d.changed = true;
     // The map is drawn again at once from the painted rows; the editor hears of them when the stroke ends.
+    this.vfx.forget(e);
     const old = e.view;
     e.view = centred(this.drawTiles({ ...v, rows: d.rows }), e.def);
     old.parent?.addChildAt(e.view, old.parent.getChildIndex(old));

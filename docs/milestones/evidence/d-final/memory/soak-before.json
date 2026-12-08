@@ -1,0 +1,4200 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "probeSha256": "87d2b3ac2f9baf1ae96b54f178006b9856c3558f8c32ba137dba7deab6c646ae",
+  "dpr": 1,
+  "counts": [
+    0
+  ],
+  "builds": [
+    {
+      "label": "before",
+      "path": "/workspace/work/bazisaz-d-baseline/dist-memory/index.html",
+      "url": "http://127.0.0.1:46867/index.html",
+      "sourceCommit": "ac3f32e1365f66f2312a15ca8168bd1e90e42e39",
+      "runtimeDiff": "",
+      "sha256": "eec10b4f9ff76770f01c0fda20a0b5b369338e0f714e84af8cafc1084e55186b"
+    }
+  ],
+  "results": [
+    {
+      "case": "vfx soak (real time, rendered)",
+      "build": "before",
+      "soakSeconds": 120,
+      "idleSeconds": 120,
+      "completedChurnSeconds": 122.251,
+      "completedIdleSeconds": 121.647,
+      "actualRequests": 1231,
+      "measuredRequests": 1220,
+      "effectEveryMs": 100,
+      "samples": [
+        {
+          "phase": "churn",
+          "seconds": 10,
+          "heapKB": 1204,
+          "frames": 83,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 113,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 11,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 27,
+              "particles": 231,
+              "shapes": 19,
+              "ghosts": 5,
+              "trails": 1,
+              "pending": 7,
+              "pools": {
+                "particles": 51,
+                "shapes": 4,
+                "ghosts": 0
+              },
+              "started": 113,
+              "released": 86,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 6,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 20,
+          "heapKB": 2031.8,
+          "frames": 94,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 214,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 11,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 19,
+              "particles": 190,
+              "shapes": 15,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 6,
+              "pools": {
+                "particles": 92,
+                "shapes": 8,
+                "ghosts": 1
+              },
+              "started": 214,
+              "released": 195,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 11,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 31,
+          "heapKB": 2411.2,
+          "frames": 76,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 316,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 11,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 25,
+              "particles": 211,
+              "shapes": 17,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 7,
+              "pools": {
+                "particles": 71,
+                "shapes": 6,
+                "ghosts": 1
+              },
+              "started": 316,
+              "released": 291,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 16,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 41,
+          "heapKB": 1554.1,
+          "frames": 86,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 418,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 12,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 19,
+              "particles": 147,
+              "shapes": 12,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 10,
+              "pools": {
+                "particles": 135,
+                "shapes": 11,
+                "ghosts": 1
+              },
+              "started": 418,
+              "released": 399,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 21,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 51,
+          "heapKB": 2469.7,
+          "frames": 86,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 520,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 16,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 18,
+              "particles": 150,
+              "shapes": 13,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 7,
+              "pools": {
+                "particles": 132,
+                "shapes": 10,
+                "ghosts": 1
+              },
+              "started": 520,
+              "released": 502,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 26,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 61,
+          "heapKB": 1724,
+          "frames": 91,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 621,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 16,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 17,
+              "particles": 137,
+              "shapes": 10,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 1,
+              "pools": {
+                "particles": 145,
+                "shapes": 13,
+                "ghosts": 1
+              },
+              "started": 621,
+              "released": 604,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 31,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 71,
+          "heapKB": 1721,
+          "frames": 103,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 723,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 16,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 18,
+              "particles": 176,
+              "shapes": 13,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 4,
+              "pools": {
+                "particles": 106,
+                "shapes": 10,
+                "ghosts": 1
+              },
+              "started": 723,
+              "released": 705,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 36,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 82,
+          "heapKB": 2515.8,
+          "frames": 107,
+          "frameMs": {
+            "p50": 99.9,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 825,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 78,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 83,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 16,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 16,
+              "particles": 183,
+              "shapes": 13,
+              "ghosts": 5,
+              "trails": 1,
+              "pending": 1,
+              "pools": {
+                "particles": 99,
+                "shapes": 10,
+                "ghosts": 0
+              },
+              "started": 825,
+              "released": 809,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 42,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 92,
+          "heapKB": 1734.4,
+          "frames": 95,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 926,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 75,
+              "emptied": 3
+            },
+            "graphics": {
+              "live": 80,
+              "emptied": 3
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 16,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 17,
+              "particles": 181,
+              "shapes": 14,
+              "ghosts": 5,
+              "trails": 1,
+              "pending": 1,
+              "pools": {
+                "particles": 101,
+                "shapes": 9,
+                "ghosts": 0
+              },
+              "started": 926,
+              "released": 909,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 47,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 102,
+          "heapKB": 1690.1,
+          "frames": 93,
+          "frameMs": {
+            "p50": 100,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1028,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 76,
+              "emptied": 2
+            },
+            "graphics": {
+              "live": 81,
+              "emptied": 2
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 16,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 20,
+              "particles": 202,
+              "shapes": 16,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 1,
+              "pools": {
+                "particles": 80,
+                "shapes": 7,
+                "ghosts": 1
+              },
+              "started": 1028,
+              "released": 1008,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 52,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 112,
+          "heapKB": 1745,
+          "frames": 106,
+          "frameMs": {
+            "p50": 83.4,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1129,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 76,
+              "emptied": 2
+            },
+            "graphics": {
+              "live": 81,
+              "emptied": 2
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 17,
+              "particles": 177,
+              "shapes": 14,
+              "ghosts": 5,
+              "trails": 1,
+              "pending": 4,
+              "pools": {
+                "particles": 105,
+                "shapes": 9,
+                "ghosts": 0
+              },
+              "started": 1129,
+              "released": 1112,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 57,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "churn",
+          "seconds": 122,
+          "heapKB": 2629.4,
+          "frames": 105,
+          "frameMs": {
+            "p50": 99.9,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 74,
+              "emptied": 4
+            },
+            "graphics": {
+              "live": 79,
+              "emptied": 4
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 17,
+              "particles": 166,
+              "shapes": 15,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 5,
+              "pools": {
+                "particles": 116,
+                "shapes": 8,
+                "ghosts": 1
+              },
+              "started": 1231,
+              "released": 1214,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 132,
+          "heapKB": 1656.6,
+          "frames": 143,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 74,
+              "emptied": 4
+            },
+            "graphics": {
+              "live": 79,
+              "emptied": 4
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 143,
+          "heapKB": 1678.2,
+          "frames": 147,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 74,
+              "emptied": 4
+            },
+            "graphics": {
+              "live": 79,
+              "emptied": 4
+            },
+            "texts": {
+              "live": 4,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 153,
+          "heapKB": 1612.2,
+          "frames": 144,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 66,
+              "emptied": 12
+            },
+            "graphics": {
+              "live": 70,
+              "emptied": 13
+            },
+            "texts": {
+              "live": 3,
+              "emptied": 1
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 163,
+          "heapKB": 1621.4,
+          "frames": 155,
+          "frameMs": {
+            "p50": 66.6,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 66,
+              "emptied": 12
+            },
+            "graphics": {
+              "live": 70,
+              "emptied": 13
+            },
+            "texts": {
+              "live": 3,
+              "emptied": 1
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 173,
+          "heapKB": 1706.4,
+          "frames": 156,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 66,
+              "emptied": 12
+            },
+            "graphics": {
+              "live": 70,
+              "emptied": 13
+            },
+            "texts": {
+              "live": 3,
+              "emptied": 1
+            },
+            "glBuffers": {
+              "live": 26,
+              "emptied": 2
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 183,
+          "heapKB": 1611.2,
+          "frames": 152,
+          "frameMs": {
+            "p50": 66.6,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 56,
+              "emptied": 22
+            },
+            "graphics": {
+              "live": 56,
+              "emptied": 27
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 24,
+              "emptied": 4
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 193,
+          "heapKB": 1564.2,
+          "frames": 156,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 56,
+              "emptied": 22
+            },
+            "graphics": {
+              "live": 56,
+              "emptied": 27
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 24,
+              "emptied": 4
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 203,
+          "heapKB": 1644.9,
+          "frames": 145,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 56,
+              "emptied": 22
+            },
+            "graphics": {
+              "live": 56,
+              "emptied": 27
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 24,
+              "emptied": 4
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 214,
+          "heapKB": 1533,
+          "frames": 132,
+          "frameMs": {
+            "p50": 83.3,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 24
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 29
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 26
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 224,
+          "heapKB": 1533.1,
+          "frames": 146,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 24
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 29
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 26
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 234,
+          "heapKB": 1536.9,
+          "frames": 150,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 24
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 29
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 26
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        },
+        {
+          "phase": "idle",
+          "seconds": 244,
+          "heapKB": 1635.9,
+          "frames": 151,
+          "frameMs": {
+            "p50": 66.7,
+            "p95": 100,
+            "p99": 100,
+            "max": 100
+          },
+          "census": {
+            "requests": 1231,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 54,
+              "emptied": 24
+            },
+            "graphics": {
+              "live": 54,
+              "emptied": 29
+            },
+            "texts": {
+              "live": 1,
+              "emptied": 3
+            },
+            "glBuffers": {
+              "live": 2,
+              "emptied": 26
+            },
+            "glTextures": {
+              "live": 17,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 1,
+              "emptied": 1
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 0,
+              "particles": 0,
+              "shapes": 0,
+              "ghosts": 0,
+              "trails": 0,
+              "pending": 0,
+              "pools": {
+                "particles": 282,
+                "shapes": 23,
+                "ghosts": 5
+              },
+              "started": 1231,
+              "released": 1231,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 62,
+                "criticalOverBudget": 0
+              }
+            }
+          }
+        }
+      ],
+      "snapshotAtStart": {
+        "selfSizeTotalKB": 12980,
+        "totalsByType": {
+          "synthetic": {
+            "n": 32,
+            "bytes": 0
+          },
+          "native": {
+            "n": 18785,
+            "bytes": 8139997
+          },
+          "string": {
+            "n": 45370,
+            "bytes": 1003528
+          },
+          "object shape": {
+            "n": 11347,
+            "bytes": 669148
+          },
+          "code": {
+            "n": 43864,
+            "bytes": 2508744
+          },
+          "array": {
+            "n": 2141,
+            "bytes": 286976
+          },
+          "number": {
+            "n": 26262,
+            "bytes": 65052
+          },
+          "symbol": {
+            "n": 90,
+            "bytes": 560
+          },
+          "object": {
+            "n": 10058,
+            "bytes": 295900
+          },
+          "closure": {
+            "n": 9505,
+            "bytes": 274532
+          },
+          "concatenated string": {
+            "n": 2263,
+            "bytes": 45260
+          },
+          "regexp": {
+            "n": 38,
+            "bytes": 912
+          },
+          "sliced string": {
+            "n": 41,
+            "bytes": 820
+          }
+        },
+        "count": {
+          "Game": 1,
+          "VfxSystem": 1,
+          "Graphics": 58,
+          "GraphicsContext": 57,
+          "Text": 1,
+          "TextStyle": 1,
+          "Texture": 6,
+          "TextureSource": 6,
+          "CanvasSource": 2,
+          "Container": 12,
+          "BatchableGraphics": 99,
+          "BatchableText": 1,
+          "GraphicsGpuData": 57,
+          "GpuGraphicsContext": 54,
+          "GraphicsContextRenderData": 0,
+          "InstructionSet": 1,
+          "Batch": 3,
+          "Buffer": 8,
+          "Geometry": 4,
+          "Batcher": 1,
+          "DefaultBatcher": 1,
+          "BindGroup": 7,
+          "Bounds": 175,
+          "EventEmitter": 16,
+          "Events": 170
+        },
+        "retainers": {
+          "GraphicsContext": [
+            "Graphics._ownedContext",
+            "Game.curtain",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).19 / blink::ScriptStateProtectingContext::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).19 / blink::ScriptStateProtectingContext::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Game": [
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).19 / blink::ScriptStateProtectingContext::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "VfxSystem": [
+            "Game.vfx",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).19 / blink::ScriptStateProtectingContext::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 45370,
+            "kb": 980
+          },
+          "native:system / Map": {
+            "n": 174,
+            "kb": 0
+          },
+          "code:system / ScopeInfo": {
+            "n": 1976,
+            "kb": 96
+          },
+          "native:system / PropertyArray": {
+            "n": 1321,
+            "kb": 46
+          },
+          "array:": {
+            "n": 372,
+            "kb": 56
+          },
+          "code:system / FeedbackCell": {
+            "n": 6571,
+            "kb": 103
+          },
+          "code:system / ObjectBoilerplateDescription": {
+            "n": 2743,
+            "kb": 124
+          },
+          "code:system / ArrayBoilerplateDescription": {
+            "n": 1212,
+            "kb": 14
+          },
+          "code:system / ClosureFeedbackCellArray": {
+            "n": 467,
+            "kb": 29
+          },
+          "array:(object elements)": {
+            "n": 1441,
+            "kb": 84
+          },
+          "code:system / FeedbackMetadata": {
+            "n": 1720,
+            "kb": 73
+          },
+          "native:system / ArrayList": {
+            "n": 109,
+            "kb": 76
+          },
+          "native:system / WeakFixedArray": {
+            "n": 54,
+            "kb": 3
+          },
+          "native:system / AccessorInfo": {
+            "n": 1992,
+            "kb": 17
+          },
+          "native:system / PropertyCell": {
+            "n": 2560,
+            "kb": 50
+          },
+          "code:system / SharedFunctionInfo": {
+            "n": 1716,
+            "kb": 79
+          },
+          "code:system / TrustedByteArray": {
+            "n": 1108,
+            "kb": 106
+          },
+          "code:(constant pool)": {
+            "n": 1638,
+            "kb": 100
+          },
+          "native:system / WeakArrayList": {
+            "n": 130,
+            "kb": 5
+          },
+          "native:system / FunctionTemplateInfo": {
+            "n": 3557,
+            "kb": 222
+          },
+          "native:system / ObjectTemplateInfo": {
+            "n": 216,
+            "kb": 6
+          },
+          "object:Object": {
+            "n": 4169,
+            "kb": 117
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1387,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 2390,
+            "kb": 37
+          },
+          "code:system / SharedFunctionInfo / get": {
+            "n": 48,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / set": {
+            "n": 24,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / clear": {
+            "n": 28,
+            "kb": 1
+          },
+          "code:system / CodeWrapper": {
+            "n": 3036,
+            "kb": 4
+          },
+          "code:system / SharedFunctionInfo / toString": {
+            "n": 28,
+            "kb": 1
+          },
+          "closure:set": {
+            "n": 106,
+            "kb": 3
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "native:system / AccessorPair": {
+            "n": 2981,
+            "kb": 35
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 42,
+            "kb": 2
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "object:WeakMap": {
+            "n": 21,
+            "kb": 0
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 99,
+            "kb": 2
+          },
+          "array:(object properties)": {
+            "n": 323,
+            "kb": 140
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "native:system / FunctionTemplateRareData": {
+            "n": 252,
+            "kb": 10
+          },
+          "native:system / ExternalStringData": {
+            "n": 101,
+            "kb": 6957
+          },
+          "code:system / WeakFixedArray": {
+            "n": 473,
+            "kb": 42
+          },
+          "code:system / Code": {
+            "n": 504,
+            "kb": 35
+          },
+          "code:system / SharedFunctionInfo / reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / destroy": {
+            "n": 143,
+            "kb": 7
+          },
+          "code:system / SharedFunctionInfo / init": {
+            "n": 41,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / execute": {
+            "n": 22,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / contextChange": {
+            "n": 29,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / run": {
+            "n": 100,
+            "kb": 5
+          },
+          "code:system / SharedFunctionInfo / make": {
+            "n": 161,
+            "kb": 8
+          },
+          "code:system / SharedFunctionInfo / sentence": {
+            "n": 159,
+            "kb": 7
+          },
+          "code:system / SharedFunctionInfo / check": {
+            "n": 61,
+            "kb": 3
+          },
+          "code:system / SharedFunctionInfo / subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / fired": {
+            "n": 35,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / showIf": {
+            "n": 66,
+            "kb": 3
+          },
+          "code:system / SharedFunctionInfo / step": {
+            "n": 30,
+            "kb": 1
+          },
+          "code:system / BytecodeArray": {
+            "n": 1807,
+            "kb": 450
+          },
+          "code:(context local names)": {
+            "n": 1,
+            "kb": 32
+          },
+          "code:(constant elements)": {
+            "n": 1146,
+            "kb": 25
+          },
+          "code:system / UncompiledDataWithoutPreparseData": {
+            "n": 4748,
+            "kb": 93
+          },
+          "code:system / InstructionStream": {
+            "n": 504,
+            "kb": 647
+          },
+          "native:system / ClassPositions": {
+            "n": 286,
+            "kb": 3
+          },
+          "native:system / ClassBoilerplate": {
+            "n": 276,
+            "kb": 9
+          },
+          "code:system / BytecodeWrapper": {
+            "n": 1807,
+            "kb": 14
+          },
+          "code:system / FeedbackVector": {
+            "n": 463,
+            "kb": 81
+          },
+          "object:Rectangle": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:Matrix": {
+            "n": 329,
+            "kb": 13
+          },
+          "object:ObservablePoint": {
+            "n": 177,
+            "kb": 4
+          },
+          "object:Bounds": {
+            "n": 175,
+            "kb": 5
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 28,
+            "kb": 2
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 161,
+            "kb": 4
+          },
+          "native:system / RegExpDataWrapper": {
+            "n": 41,
+            "kb": 0
+          },
+          "native:system / IrRegExpData": {
+            "n": 37,
+            "kb": 4
+          },
+          "code:system / LoadHandler": {
+            "n": 677,
+            "kb": 11
+          },
+          "code:system / AllocationSite": {
+            "n": 117,
+            "kb": 3
+          },
+          "code:system / StoreHandler": {
+            "n": 61,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "native:system / WeakHomomorphicFixedArray": {
+            "n": 57,
+            "kb": 2
+          },
+          "closure:check": {
+            "n": 61,
+            "kb": 2
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:system / Context / scope @91991": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:destroy": {
+            "n": 119,
+            "kb": 3
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 66,
+            "kb": 2
+          },
+          "object:Events": {
+            "n": 170,
+            "kb": 3
+          },
+          "object:EE": {
+            "n": 282,
+            "kb": 7
+          },
+          "object:Graphics": {
+            "n": 58,
+            "kb": 14
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:_GraphicsContext": {
+            "n": 57,
+            "kb": 5
+          },
+          "object:GraphicsGpuData": {
+            "n": 57,
+            "kb": 1
+          },
+          "object:GraphicsPath": {
+            "n": 106,
+            "kb": 3
+          },
+          "object:GpuGraphicsContext": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 100,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 159,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "object:system / Context / scope @227623": {
+            "n": 73,
+            "kb": 1
+          },
+          "native:system / Foreign (CFunctionTag)": {
+            "n": 215,
+            "kb": 2
+          },
+          "object:ShapePath": {
+            "n": 48,
+            "kb": 2
+          },
+          "object:RoundedRectangle": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:BatchableGraphics": {
+            "n": 99,
+            "kb": 7
+          },
+          "native:blink::CSSNumericLiteralValue": {
+            "n": 139,
+            "kb": 3
+          },
+          "native:blink::CSSValuePair": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:blink::CSSSelectorList": {
+            "n": 103,
+            "kb": 4
+          },
+          "native:blink::StyleRuleNestedDeclarations": {
+            "n": 62,
+            "kb": 1
+          },
+          "native:blink::StyleRule": {
+            "n": 410,
+            "kb": 41
+          },
+          "native:blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::StyleRuleBase, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 34,
+            "kb": 1
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::StyleRuleBase, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 122,
+            "kb": 4
+          },
+          "native:blink::ImmutableCSSPropertyValueSet": {
+            "n": 434,
+            "kb": 45
+          },
+          "native:blink::CSSSelector::RareData": {
+            "n": 158,
+            "kb": 11
+          },
+          "native:blink::CSSVariableData": {
+            "n": 279,
+            "kb": 17
+          },
+          "native:blink::RegisteredEventListener": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:EventListener": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:ExtensionTracker": {
+            "n": 79,
+            "kb": 2
+          },
+          "native:V8EventListener": {
+            "n": 23,
+            "kb": 1
+          },
+          "native:blink::CSSIdentifierValue": {
+            "n": 177,
+            "kb": 3
+          },
+          "native:blink::cssvalue::CSSColor": {
+            "n": 48,
+            "kb": 2
+          },
+          "native:blink::CSSValueList": {
+            "n": 87,
+            "kb": 4
+          },
+          "native:blink::StyleRuleSupports": {
+            "n": 85,
+            "kb": 4
+          },
+          "native:blink::CSSUnparsedDeclarationValue": {
+            "n": 263,
+            "kb": 6
+          },
+          "native:blink::CSSLightDarkValuePair": {
+            "n": 26,
+            "kb": 1
+          },
+          "native:blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>": {
+            "n": 30,
+            "kb": 1
+          },
+          "native:blink::cssvalue::CSSPendingSubstitutionValue": {
+            "n": 72,
+            "kb": 2
+          },
+          "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>": {
+            "n": 2,
+            "kb": 40
+          },
+          "native:blink::FontResource": {
+            "n": 9,
+            "kb": 26
+          }
+        }
+      },
+      "snapshotAtEnd": {
+        "selfSizeTotalKB": 16000,
+        "totalsByType": {
+          "synthetic": {
+            "n": 32,
+            "bytes": 0
+          },
+          "native": {
+            "n": 22401,
+            "bytes": 8739376
+          },
+          "string": {
+            "n": 60615,
+            "bytes": 1002504
+          },
+          "object shape": {
+            "n": 11743,
+            "bytes": 689752
+          },
+          "code": {
+            "n": 51815,
+            "bytes": 4348344
+          },
+          "array": {
+            "n": 3267,
+            "bytes": 444016
+          },
+          "number": {
+            "n": 41428,
+            "bytes": 229644
+          },
+          "symbol": {
+            "n": 90,
+            "bytes": 560
+          },
+          "object": {
+            "n": 17288,
+            "bytes": 599704
+          },
+          "closure": {
+            "n": 9803,
+            "bytes": 282904
+          },
+          "concatenated string": {
+            "n": 2263,
+            "bytes": 45260
+          },
+          "sliced string": {
+            "n": 41,
+            "bytes": 820
+          },
+          "regexp": {
+            "n": 38,
+            "bytes": 912
+          }
+        },
+        "count": {
+          "Game": 1,
+          "VfxSystem": 1,
+          "Graphics": 83,
+          "GraphicsContext": 80,
+          "Text": 4,
+          "TextStyle": 2,
+          "Texture": 21,
+          "TextureSource": 18,
+          "CanvasSource": 5,
+          "Container": 12,
+          "BatchableGraphics": 173,
+          "BatchableText": 1,
+          "GraphicsGpuData": 54,
+          "GpuGraphicsContext": 54,
+          "GraphicsContextRenderData": 12,
+          "InstructionSet": 13,
+          "Batch": 43,
+          "Buffer": 32,
+          "Geometry": 4,
+          "Batcher": 1,
+          "DefaultBatcher": 13,
+          "BindGroup": 9,
+          "Bounds": 517,
+          "EventEmitter": 16,
+          "Events": 598
+        },
+        "retainers": {
+          "GraphicsContext": [
+            "Graphics._ownedContext",
+            "Object.g",
+            "Array.[22]",
+            "VfxSystem.shapePool",
+            "Game.vfx",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Game": [
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "VfxSystem": [
+            "Game.vfx",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 60615,
+            "kb": 979
+          },
+          "native:system / Map": {
+            "n": 174,
+            "kb": 0
+          },
+          "code:system / ScopeInfo": {
+            "n": 2187,
+            "kb": 106
+          },
+          "native:system / PropertyArray": {
+            "n": 1899,
+            "kb": 59
+          },
+          "array:": {
+            "n": 412,
+            "kb": 123
+          },
+          "code:system / WeakArrayList": {
+            "n": 93,
+            "kb": 4
+          },
+          "code:system / FeedbackCell": {
+            "n": 6607,
+            "kb": 103
+          },
+          "code:system / ObjectBoilerplateDescription": {
+            "n": 2820,
+            "kb": 127
+          },
+          "code:system / ArrayBoilerplateDescription": {
+            "n": 1226,
+            "kb": 14
+          },
+          "code:system / ClosureFeedbackCellArray": {
+            "n": 487,
+            "kb": 29
+          },
+          "array:(object elements)": {
+            "n": 2080,
+            "kb": 135
+          },
+          "code:system / FeedbackMetadata": {
+            "n": 1926,
+            "kb": 80
+          },
+          "native:system / ArrayList": {
+            "n": 111,
+            "kb": 76
+          },
+          "native:system / WeakFixedArray": {
+            "n": 62,
+            "kb": 3
+          },
+          "native:system / AccessorInfo": {
+            "n": 1992,
+            "kb": 17
+          },
+          "native:system / PropertyCell": {
+            "n": 2561,
+            "kb": 50
+          },
+          "code:system / SharedFunctionInfo": {
+            "n": 1748,
+            "kb": 80
+          },
+          "code:system / TrustedByteArray": {
+            "n": 2795,
+            "kb": 428
+          },
+          "code:(constant pool)": {
+            "n": 1841,
+            "kb": 110
+          },
+          "native:system / ProtectedFixedArray": {
+            "n": 375,
+            "kb": 6
+          },
+          "native:system / WeakArrayList": {
+            "n": 1338,
+            "kb": 122
+          },
+          "native:system / FunctionTemplateInfo": {
+            "n": 3565,
+            "kb": 223
+          },
+          "native:system / ObjectTemplateInfo": {
+            "n": 220,
+            "kb": 6
+          },
+          "object:Object": {
+            "n": 5860,
+            "kb": 168
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1394,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 3341,
+            "kb": 52
+          },
+          "code:system / SharedFunctionInfo / get": {
+            "n": 48,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / set": {
+            "n": 24,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / clear": {
+            "n": 28,
+            "kb": 1
+          },
+          "code:system / CodeWrapper": {
+            "n": 3805,
+            "kb": 10
+          },
+          "code:system / SharedFunctionInfo / toString": {
+            "n": 28,
+            "kb": 1
+          },
+          "code:(constant elements)": {
+            "n": 1144,
+            "kb": 25
+          },
+          "closure:_onUpdate": {
+            "n": 290,
+            "kb": 8
+          },
+          "array:(object properties)": {
+            "n": 770,
+            "kb": 175
+          },
+          "native:system / ClassPositions": {
+            "n": 286,
+            "kb": 3
+          },
+          "native:system / ClassBoilerplate": {
+            "n": 276,
+            "kb": 9
+          },
+          "native:system / AccessorPair": {
+            "n": 2984,
+            "kb": 35
+          },
+          "code:system / BytecodeWrapper": {
+            "n": 2016,
+            "kb": 16
+          },
+          "code:system / BytecodeArray": {
+            "n": 2016,
+            "kb": 493
+          },
+          "code:system / UncompiledDataWithoutPreparseData": {
+            "n": 4576,
+            "kb": 89
+          },
+          "code:system / Code": {
+            "n": 1273,
+            "kb": 90
+          },
+          "code:system / InstructionStream": {
+            "n": 1273,
+            "kb": 1754
+          },
+          "code:system / SharedFunctionInfo / reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / destroy": {
+            "n": 143,
+            "kb": 7
+          },
+          "code:system / SharedFunctionInfo / init": {
+            "n": 41,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / execute": {
+            "n": 22,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / contextChange": {
+            "n": 29,
+            "kb": 1
+          },
+          "object:Sprite": {
+            "n": 284,
+            "kb": 69
+          },
+          "object:Float32Array": {
+            "n": 385,
+            "kb": 23
+          },
+          "code:system / SharedFunctionInfo / make": {
+            "n": 162,
+            "kb": 8
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 397,
+            "kb": 20
+          },
+          "code:system / SharedFunctionInfo / sentence": {
+            "n": 159,
+            "kb": 7
+          },
+          "code:system / SharedFunctionInfo / run": {
+            "n": 100,
+            "kb": 5
+          },
+          "code:system / SharedFunctionInfo / check": {
+            "n": 61,
+            "kb": 3
+          },
+          "code:system / SharedFunctionInfo / subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / fired": {
+            "n": 35,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / showIf": {
+            "n": 66,
+            "kb": 3
+          },
+          "code:system / WeakFixedArray": {
+            "n": 952,
+            "kb": 54
+          },
+          "code:system / LoadHandler": {
+            "n": 1624,
+            "kb": 25
+          },
+          "code:system / StoreHandler": {
+            "n": 190,
+            "kb": 3
+          },
+          "object:Texture": {
+            "n": 21,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / step": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 139,
+            "kb": 2
+          },
+          "object:GraphicsGpuData": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:EE": {
+            "n": 550,
+            "kb": 13
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:Matrix": {
+            "n": 969,
+            "kb": 38
+          },
+          "object:GpuGraphicsContext": {
+            "n": 54,
+            "kb": 1
+          },
+          "object:ShapePath": {
+            "n": 43,
+            "kb": 1
+          },
+          "object:system / Context / scope @176071": {
+            "n": 284,
+            "kb": 6
+          },
+          "object:Bounds": {
+            "n": 517,
+            "kb": 16
+          },
+          "native:system / JSArrayBufferData": {
+            "n": 314,
+            "kb": 294
+          },
+          "object:BatchableSprite": {
+            "n": 283,
+            "kb": 19
+          },
+          "object:Graphics": {
+            "n": 83,
+            "kb": 19
+          },
+          "object:Events": {
+            "n": 598,
+            "kb": 9
+          },
+          "object:ObservablePoint": {
+            "n": 1063,
+            "kb": 25
+          },
+          "object:_GraphicsContext": {
+            "n": 80,
+            "kb": 7
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "object:system / Context / scope @227623": {
+            "n": 73,
+            "kb": 1
+          },
+          "closure:set": {
+            "n": 108,
+            "kb": 3
+          },
+          "object:GraphicsPath": {
+            "n": 124,
+            "kb": 3
+          },
+          "object:Batch": {
+            "n": 43,
+            "kb": 3
+          },
+          "object:BatchTextureArray": {
+            "n": 43,
+            "kb": 1
+          },
+          "object:_TextureStyle": {
+            "n": 20,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 119,
+            "kb": 3
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "native:system / FunctionTemplateRareData": {
+            "n": 254,
+            "kb": 10
+          },
+          "native:system / ExternalStringData": {
+            "n": 125,
+            "kb": 6966
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:WeakMap": {
+            "n": 21,
+            "kb": 0
+          },
+          "closure:clear": {
+            "n": 30,
+            "kb": 1
+          },
+          "code:system / AllocationSite": {
+            "n": 226,
+            "kb": 6
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:BatchableGraphics": {
+            "n": 173,
+            "kb": 12
+          },
+          "object:Rectangle": {
+            "n": 36,
+            "kb": 1
+          },
+          "native:system / IrRegExpData": {
+            "n": 37,
+            "kb": 4
+          },
+          "closure:run": {
+            "n": 100,
+            "kb": 3
+          },
+          "native:ArrayBuffer": {
+            "n": 29,
+            "kb": 3
+          },
+          "object:Buffer$1": {
+            "n": 32,
+            "kb": 2
+          },
+          "code:system / FeedbackVector": {
+            "n": 871,
+            "kb": 152
+          },
+          "native:system / Foreign (CFunctionTag)": {
+            "n": 215,
+            "kb": 2
+          },
+          "closure:check": {
+            "n": 61,
+            "kb": 2
+          },
+          "native:system / WeakHomomorphicFixedArray": {
+            "n": 80,
+            "kb": 3
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:system / Context / scope @91991": {
+            "n": 398,
+            "kb": 11
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:make": {
+            "n": 161,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "code:(context local names)": {
+            "n": 1,
+            "kb": 32
+          },
+          "closure:step": {
+            "n": 29,
+            "kb": 1
+          },
+          "native:system / RegExpDataWrapper": {
+            "n": 42,
+            "kb": 0
+          },
+          "closure:sentence": {
+            "n": 159,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 66,
+            "kb": 2
+          },
+          "object:RoundedRectangle": {
+            "n": 41,
+            "kb": 1
+          },
+          "code:system / ProtectedFixedArray": {
+            "n": 374,
+            "kb": 116
+          },
+          "code:system / TrustedWeakFixedArray": {
+            "n": 374,
+            "kb": 13
+          },
+          "native:system / SharedFunctionInfoWrapper": {
+            "n": 374,
+            "kb": 3
+          },
+          "native:blink::CSSNumericLiteralValue": {
+            "n": 140,
+            "kb": 3
+          },
+          "native:blink::CSSValuePair": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:blink::CSSSelectorList": {
+            "n": 103,
+            "kb": 4
+          },
+          "native:blink::StyleRuleNestedDeclarations": {
+            "n": 62,
+            "kb": 1
+          },
+          "native:blink::StyleRule": {
+            "n": 410,
+            "kb": 41
+          },
+          "native:blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::StyleRuleBase, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 34,
+            "kb": 1
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::StyleRuleBase, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 122,
+            "kb": 4
+          },
+          "native:blink::ImmutableCSSPropertyValueSet": {
+            "n": 434,
+            "kb": 45
+          },
+          "native:blink::CSSSelector::RareData": {
+            "n": 158,
+            "kb": 11
+          },
+          "native:blink::CSSVariableData": {
+            "n": 279,
+            "kb": 17
+          },
+          "native:blink::RegisteredEventListener": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:EventListener": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:ExtensionTracker": {
+            "n": 79,
+            "kb": 2
+          },
+          "native:V8EventListener": {
+            "n": 23,
+            "kb": 1
+          },
+          "native:blink::CSSIdentifierValue": {
+            "n": 178,
+            "kb": 3
+          },
+          "native:blink::cssvalue::CSSColor": {
+            "n": 48,
+            "kb": 2
+          },
+          "native:blink::CSSValueList": {
+            "n": 88,
+            "kb": 4
+          },
+          "native:blink::StyleRuleSupports": {
+            "n": 85,
+            "kb": 4
+          },
+          "native:blink::CSSUnparsedDeclarationValue": {
+            "n": 263,
+            "kb": 6
+          },
+          "native:blink::CSSLightDarkValuePair": {
+            "n": 26,
+            "kb": 1
+          },
+          "native:blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>": {
+            "n": 30,
+            "kb": 1
+          },
+          "native:PerformanceScriptTiming": {
+            "n": 107,
+            "kb": 13
+          },
+          "native:blink::ScriptTimingInfo": {
+            "n": 107,
+            "kb": 14
+          },
+          "native:PerformanceLongTaskTiming": {
+            "n": 30,
+            "kb": 3
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::TaskAttributionTiming, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 30,
+            "kb": 1
+          },
+          "native:TaskAttributionTiming": {
+            "n": 30,
+            "kb": 4
+          },
+          "native:blink::cssvalue::CSSPendingSubstitutionValue": {
+            "n": 72,
+            "kb": 2
+          },
+          "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>": {
+            "n": 4,
+            "kb": 24
+          },
+          "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>": {
+            "n": 4,
+            "kb": 80
+          },
+          "native:PerformanceLongAnimationFrameTiming": {
+            "n": 200,
+            "kb": 34
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::PerformanceScriptTiming, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 106,
+            "kb": 2
+          },
+          "native:blink::FontResource": {
+            "n": 9,
+            "kb": 26
+          }
+        },
+        "growers": [
+          {
+            "kind": "code:system / InstructionStream",
+            "n": 769,
+            "kb": 1107,
+            "heldBy": [
+              "system / Code.instruction_stream",
+              "runOnHash.code",
+              "Object.runOnHash",
+              "_GCSystem.__proto__",
+              "WebGLRenderer.gc",
+              "_Application.renderer",
+              "Game.app",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "code:system / TrustedByteArray",
+            "n": 1687,
+            "kb": 322,
+            "heldBy": [
+              "system / Code.bytecode_offset_table",
+              "system / SharedFunctionInfo / animateRetro.trusted_function_data",
+              "animateRetro.shared",
+              "Object.animateRetro",
+              "Game.__proto__",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "native:system / JSArrayBufferData",
+            "n": 314,
+            "kb": 294,
+            "heldBy": [
+              "ArrayBuffer.backing_store",
+              "Uint16Array.buffer",
+              "_DefaultBatcher.indexBuffer",
+              "GraphicsContextRenderData.batcher",
+              "Array.[1]",
+              "Pool$1._pool",
+              ".20",
+              "Map.table",
+              "PoolGroupClass._poolsByClass",
+              "system / Context / scope @64001.BigPool",
+              "CapacitorException.context",
+              "Object.Exception",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+              "system / NativeContext / http://127.0.0.1:46867.global_object"
+            ]
+          },
+          {
+            "kind": "native:system / WeakArrayList",
+            "n": 1208,
+            "kb": 117,
+            "heldBy": [
+              "system / Map.dependent_code",
+              "Graphics.map",
+              "Array.[0]",
+              "VfxSystem.trailPool",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "code:system / ProtectedFixedArray",
+            "n": 374,
+            "kb": 116,
+            "heldBy": [
+              "system / Code.deoptimization_data",
+              "executeInstructions.code",
+              "system / Context / scope @64001.executeInstructions",
+              "CapacitorException.context",
+              "Object.Exception",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "code:system / FeedbackVector",
+            "n": 408,
+            "kb": 71,
+            "heldBy": [
+              "system / FeedbackCell.value",
+              "system / ClosureFeedbackCellArray.[0]",
+              "system / FeedbackVector.[1]",
+              "system / FeedbackCell.value",
+              "read.feedback_cell",
+              "Object.read",
+              "VfxSystem.__proto__",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:Sprite",
+            "n": 284,
+            "kb": 69,
+            "heldBy": [
+              "Object.sprite",
+              "Array.[182]",
+              "VfxSystem.piecePool",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "array:",
+            "n": 40,
+            "kb": 67,
+            "heldBy": [
+              "Map.table",
+              "Object.1 / part of key (Object @294061) -> value (Map @455487) pair in WeakMap (table @425961)",
+              "Array.[17]",
+              "Game.entities",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "code:system / Code",
+            "n": 769,
+            "kb": 55,
+            "heldBy": [
+              "system / SharedFunctionInfo.trusted_function_data",
+              "system / InstructionStream.[71]",
+              "system / Code.instruction_stream",
+              "read.code",
+              "Object.read",
+              "VfxSystem.__proto__",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "array:(object elements)",
+            "n": 639,
+            "kb": 51,
+            "heldBy": [
+              "Array.elements",
+              "Events.unload",
+              "_GraphicsContext._events",
+              "Graphics._ownedContext",
+              "Array.[1]",
+              "Container.children",
+              "Game.world",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:Object",
+            "n": 1691,
+            "kb": 51,
+            "heldBy": [
+              "Object.to",
+              "Object.inst",
+              "Array.[22]",
+              "VfxSystem.shapePool",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "code:system / BytecodeArray",
+            "n": 209,
+            "kb": 43,
+            "heldBy": [
+              "system / ProtectedFixedArray.[16]",
+              "system / ProtectedFixedArray.[1]",
+              "system / Code.deoptimization_data",
+              "updatePlaying.code",
+              "Object.updatePlaying",
+              "Game.__proto__",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>",
+            "n": 2,
+            "kb": 40,
+            "heldBy": [
+              "blink::FrameShapeCache.[2]",
+              "blink::HeapHashTableBacking<blink::HashTable<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, blink::KeyValuePair<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, cppgc::internal::BasicMember<blink::FrameShapeCache, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HashTraits<cppgc::internal::BasicMember<blink::FrameShapeCache, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>, blink::HashTraits<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HeapAllocator>>.1 / part of key (blink::FontFallbackList @9166) -> value (blink::FrameShapeCache @9170) pair in WeakMap (table @9862)",
+              "blink::PlainTextPainter.[1]",
+              "<canvas width=\"128\" height=\"128\">.[6]",
+              "Object.canvas",
+              "Array.[0]",
+              ".9",
+              "Map.table",
+              "CanvasPoolClass._buckets",
+              "system / Context / scope @64001.CanvasPool",
+              "CapacitorException.context",
+              "Object.Exception",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+              "system / NativeContext / http://127.0.0.1:46867.global_object"
+            ]
+          },
+          {
+            "kind": "array:(object properties)",
+            "n": 447,
+            "kb": 35,
+            "heldBy": [
+              "Object.properties",
+              "Geometry._gpuData",
+              "system / Context / scope @64001.quadGeometry",
+              "CapacitorException.context",
+              "Object.Exception",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "native:PerformanceLongAnimationFrameTiming",
+            "n": 200,
+            "kb": 34,
+            "heldBy": [
+              "blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::PerformanceEntry, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>.[161]",
+              "Performance.[10]",
+              "blink::(anonymous namespace)::GlobalPerformanceImpl<blink::LocalDOMWindow, blink::WindowPerformance>.[1]",
+              "blink::HeapHashTableBacking<blink::HashTable<const char *, blink::KeyValuePair<const char *, cppgc::internal::BasicMember<blink::Supplement<blink::LocalDOMWindow>, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<const char *>, blink::HashTraits<cppgc::internal::BasicMember<blink::Supplement<blink::LocalDOMWindow>, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>, blink::HashTraits<const char *>, blink::HeapAllocator>>.[3]",
+              "Window / http://127.0.0.1:46867.[34]",
+              "system / NativeContext / http://127.0.0.1:46867.global_proxy_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:Matrix",
+            "n": 640,
+            "kb": 25,
+            "heldBy": [
+              "Sprite.localTransform",
+              "Object.sprite",
+              "Array.[45]",
+              "VfxSystem.piecePool",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>",
+            "n": 4,
+            "kb": 24,
+            "heldBy": [
+              "blink::FrameShapeCache.[1]",
+              "blink::HeapHashTableBacking<blink::HashTable<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, blink::KeyValuePair<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, cppgc::internal::BasicMember<blink::FrameShapeCache, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HashTraits<cppgc::internal::BasicMember<blink::FrameShapeCache, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>, blink::HashTraits<cppgc::internal::BasicMember<blink::FontFallbackList, cppgc::internal::WeakMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>, blink::HeapAllocator>>.1 / part of key (blink::FontFallbackList @9166) -> value (blink::FrameShapeCache @9170) pair in WeakMap (table @9862)",
+              "blink::PlainTextPainter.[1]",
+              "<canvas width=\"128\" height=\"128\">.[6]",
+              "Object.canvas",
+              "Array.[0]",
+              ".9",
+              "Map.table",
+              "CanvasPoolClass._buckets",
+              "system / Context / scope @64001.CanvasPool",
+              "CapacitorException.context",
+              "Object.Exception",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+              "system / NativeContext / http://127.0.0.1:46867.global_object"
+            ]
+          },
+          {
+            "kind": "object:Float32Array",
+            "n": 357,
+            "kb": 21,
+            "heldBy": [
+              "_RenderTarget._size",
+              ".42",
+              "Map.table",
+              "GlRenderTargetSystem._renderSurfaceToRenderTargetHash",
+              "WebGLRenderer.renderTarget",
+              "_Application.renderer",
+              "Game.app",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:ObservablePoint",
+            "n": 886,
+            "kb": 21,
+            "heldBy": [
+              "Sprite._anchor",
+              "Object.sprite",
+              "Array.[45]",
+              "VfxSystem.piecePool",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          {
+            "kind": "object:BatchableSprite",
+            "n": 283,
+            "kb": 19,
+            "heldBy": [
+              "Object.[0]",
+              "Sprite._gpuData",
+              "Object.sprite",
+              "Array.[223]",
+              "VfxSystem.piecePool",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:46867.__game",
+              "system / NativeContext / http://127.0.0.1:46867.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          }
+        ]
+      },
+      "afterTeardownSnapshot": {
+        "selfSizeTotalKB": 14424,
+        "totalsByType": {
+          "synthetic": {
+            "n": 32,
+            "bytes": 0
+          },
+          "native": {
+            "n": 20657,
+            "bytes": 8545361
+          },
+          "string": {
+            "n": 44805,
+            "bytes": 994564
+          },
+          "object shape": {
+            "n": 10692,
+            "bytes": 640156
+          },
+          "code": {
+            "n": 50889,
+            "bytes": 3636168
+          },
+          "array": {
+            "n": 1667,
+            "bytes": 323432
+          },
+          "number": {
+            "n": 25634,
+            "bytes": 53676
+          },
+          "symbol": {
+            "n": 90,
+            "bytes": 560
+          },
+          "object": {
+            "n": 8447,
+            "bytes": 256648
+          },
+          "closure": {
+            "n": 9456,
+            "bytes": 273248
+          },
+          "concatenated string": {
+            "n": 2249,
+            "bytes": 44980
+          },
+          "regexp": {
+            "n": 38,
+            "bytes": 912
+          },
+          "sliced string": {
+            "n": 41,
+            "bytes": 820
+          }
+        },
+        "count": {
+          "Game": 1,
+          "VfxSystem": 1,
+          "Graphics": 54,
+          "GraphicsContext": 2,
+          "Text": 1,
+          "TextStyle": 2,
+          "Texture": 17,
+          "TextureSource": 18,
+          "CanvasSource": 3,
+          "Container": 11,
+          "BatchableGraphics": 173,
+          "BatchableText": 0,
+          "GraphicsGpuData": 0,
+          "GpuGraphicsContext": 0,
+          "GraphicsContextRenderData": 12,
+          "InstructionSet": 12,
+          "Batch": 43,
+          "Buffer": 30,
+          "Geometry": 4,
+          "Batcher": 1,
+          "DefaultBatcher": 13,
+          "BindGroup": 5,
+          "Bounds": 21,
+          "EventEmitter": 15,
+          "Events": 171
+        },
+        "retainers": {
+          "GraphicsContext": [
+            "VfxSystem.boxContext",
+            "Game.vfx",
+            "system / Context / scope @123719.this",
+            "system / Context / scope @268275.previous",
+            ".context",
+            "system / Context / scope @64001.clock",
+            "CapacitorException.context",
+            "Object.Exception",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Text": [
+            "Object.view",
+            "Array.[41]",
+            "Game.entities",
+            "system / Context / scope @123719.this",
+            "system / Context / scope @268275.previous",
+            ".context",
+            "system / Context / scope @64001.clock",
+            "CapacitorException.context",
+            "Object.Exception",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Game": [
+            "system / Context / scope @123719.this",
+            "system / Context / scope @268275.previous",
+            ".context",
+            "system / Context / scope @64001.clock",
+            "CapacitorException.context",
+            "Object.Exception",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "VfxSystem": [
+            "Game.vfx",
+            "system / Context / scope @123719.this",
+            "system / Context / scope @268275.previous",
+            ".context",
+            "system / Context / scope @64001.clock",
+            "CapacitorException.context",
+            "Object.Exception",
+            "Window [JSGlobalObject] / http://127.0.0.1:46867.Capacitor",
+            "system / NativeContext / http://127.0.0.1:46867.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 44805,
+            "kb": 971
+          },
+          "native:system / Map": {
+            "n": 174,
+            "kb": 0
+          },
+          "code:system / ScopeInfo": {
+            "n": 2299,
+            "kb": 111
+          },
+          "native:system / PropertyArray": {
+            "n": 1433,
+            "kb": 49
+          },
+          "array:": {
+            "n": 409,
+            "kb": 123
+          },
+          "code:system / WeakArrayList": {
+            "n": 89,
+            "kb": 4
+          },
+          "code:system / FeedbackCell": {
+            "n": 6606,
+            "kb": 103
+          },
+          "code:system / ObjectBoilerplateDescription": {
+            "n": 2819,
+            "kb": 127
+          },
+          "code:system / ArrayBoilerplateDescription": {
+            "n": 1224,
+            "kb": 14
+          },
+          "code:system / ClosureFeedbackCellArray": {
+            "n": 495,
+            "kb": 29
+          },
+          "array:(object elements)": {
+            "n": 902,
+            "kb": 51
+          },
+          "code:system / FeedbackMetadata": {
+            "n": 2034,
+            "kb": 83
+          },
+          "native:system / ArrayList": {
+            "n": 111,
+            "kb": 76
+          },
+          "native:system / WeakFixedArray": {
+            "n": 58,
+            "kb": 3
+          },
+          "native:system / AccessorInfo": {
+            "n": 1992,
+            "kb": 17
+          },
+          "native:system / PropertyCell": {
+            "n": 2560,
+            "kb": 50
+          },
+          "code:system / SharedFunctionInfo": {
+            "n": 1745,
+            "kb": 80
+          },
+          "code:system / TrustedByteArray": {
+            "n": 2308,
+            "kb": 252
+          },
+          "code:(constant pool)": {
+            "n": 1949,
+            "kb": 113
+          },
+          "native:system / ProtectedFixedArray": {
+            "n": 171,
+            "kb": 2
+          },
+          "native:system / WeakArrayList": {
+            "n": 1059,
+            "kb": 103
+          },
+          "native:system / FunctionTemplateInfo": {
+            "n": 3565,
+            "kb": 223
+          },
+          "native:system / ObjectTemplateInfo": {
+            "n": 220,
+            "kb": 6
+          },
+          "object:Object": {
+            "n": 3950,
+            "kb": 112
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1370,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 1867,
+            "kb": 29
+          },
+          "code:system / SharedFunctionInfo / get": {
+            "n": 48,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / set": {
+            "n": 24,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / clear": {
+            "n": 28,
+            "kb": 1
+          },
+          "code:system / CodeWrapper": {
+            "n": 3611,
+            "kb": 8
+          },
+          "code:system / SharedFunctionInfo / toString": {
+            "n": 28,
+            "kb": 1
+          },
+          "code:(constant elements)": {
+            "n": 1150,
+            "kb": 25
+          },
+          "native:system / ClassPositions": {
+            "n": 286,
+            "kb": 3
+          },
+          "native:system / ClassBoilerplate": {
+            "n": 276,
+            "kb": 9
+          },
+          "native:system / AccessorPair": {
+            "n": 2981,
+            "kb": 35
+          },
+          "code:system / BytecodeWrapper": {
+            "n": 2128,
+            "kb": 17
+          },
+          "code:system / BytecodeArray": {
+            "n": 2128,
+            "kb": 505
+          },
+          "code:system / UncompiledDataWithoutPreparseData": {
+            "n": 4461,
+            "kb": 87
+          },
+          "code:system / Code": {
+            "n": 1079,
+            "kb": 76
+          },
+          "code:system / InstructionStream": {
+            "n": 1079,
+            "kb": 1311
+          },
+          "code:system / SharedFunctionInfo / reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / destroy": {
+            "n": 143,
+            "kb": 7
+          },
+          "code:system / SharedFunctionInfo / init": {
+            "n": 41,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / execute": {
+            "n": 22,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / contextChange": {
+            "n": 29,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / make": {
+            "n": 162,
+            "kb": 8
+          },
+          "code:system / SharedFunctionInfo / sentence": {
+            "n": 159,
+            "kb": 7
+          },
+          "code:system / SharedFunctionInfo / run": {
+            "n": 100,
+            "kb": 5
+          },
+          "code:system / SharedFunctionInfo / check": {
+            "n": 61,
+            "kb": 3
+          },
+          "code:system / SharedFunctionInfo / subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "code:system / SharedFunctionInfo / fired": {
+            "n": 35,
+            "kb": 2
+          },
+          "code:system / SharedFunctionInfo / showIf": {
+            "n": 66,
+            "kb": 3
+          },
+          "code:system / WeakFixedArray": {
+            "n": 993,
+            "kb": 55
+          },
+          "code:system / LoadHandler": {
+            "n": 1700,
+            "kb": 27
+          },
+          "code:system / StoreHandler": {
+            "n": 190,
+            "kb": 3
+          },
+          "code:system / SharedFunctionInfo / step": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Map": {
+            "n": 137,
+            "kb": 2
+          },
+          "native:system / IrRegExpData": {
+            "n": 37,
+            "kb": 4
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "object:system / Context / scope @91991": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:Matrix": {
+            "n": 208,
+            "kb": 8
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:get": {
+            "n": 127,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 102,
+            "kb": 3
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "array:(object properties)": {
+            "n": 351,
+            "kb": 142
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "object:Events": {
+            "n": 171,
+            "kb": 3
+          },
+          "object:Bounds": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:WeakMap": {
+            "n": 20,
+            "kb": 0
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 119,
+            "kb": 3
+          },
+          "object:Batch": {
+            "n": 43,
+            "kb": 3
+          },
+          "object:Rectangle": {
+            "n": 25,
+            "kb": 1
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:Buffer$1": {
+            "n": 30,
+            "kb": 2
+          },
+          "closure:make": {
+            "n": 161,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:clear": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:EE": {
+            "n": 132,
+            "kb": 3
+          },
+          "code:system / FeedbackVector": {
+            "n": 887,
+            "kb": 154
+          },
+          "closure:run": {
+            "n": 100,
+            "kb": 3
+          },
+          "code:system / AllocationSite": {
+            "n": 222,
+            "kb": 6
+          },
+          "native:system / WeakHomomorphicFixedArray": {
+            "n": 86,
+            "kb": 3
+          },
+          "native:ArrayBuffer": {
+            "n": 27,
+            "kb": 3
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "native:system / ExternalStringData": {
+            "n": 123,
+            "kb": 6960
+          },
+          "object:BatchableGraphics": {
+            "n": 173,
+            "kb": 12
+          },
+          "object:BatchTextureArray": {
+            "n": 43,
+            "kb": 1
+          },
+          "native:system / RegExpDataWrapper": {
+            "n": 42,
+            "kb": 0
+          },
+          "native:system / FunctionTemplateRareData": {
+            "n": 254,
+            "kb": 10
+          },
+          "native:system / JSArrayBufferData": {
+            "n": 30,
+            "kb": 168
+          },
+          "closure:step": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "native:system / Foreign (CFunctionTag)": {
+            "n": 215,
+            "kb": 2
+          },
+          "object:Graphics": {
+            "n": 54,
+            "kb": 13
+          },
+          "object:system / Context / scope @227623": {
+            "n": 70,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 61,
+            "kb": 2
+          },
+          "closure:sentence": {
+            "n": 159,
+            "kb": 4
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 66,
+            "kb": 2
+          },
+          "code:(context local names)": {
+            "n": 1,
+            "kb": 32
+          },
+          "code:system / ProtectedFixedArray": {
+            "n": 170,
+            "kb": 38
+          },
+          "code:system / TrustedWeakFixedArray": {
+            "n": 170,
+            "kb": 5
+          },
+          "native:system / SharedFunctionInfoWrapper": {
+            "n": 170,
+            "kb": 1
+          },
+          "native:blink::CSSNumericLiteralValue": {
+            "n": 137,
+            "kb": 3
+          },
+          "native:blink::CSSValuePair": {
+            "n": 33,
+            "kb": 1
+          },
+          "native:blink::CSSSelectorList": {
+            "n": 103,
+            "kb": 4
+          },
+          "native:blink::StyleRuleNestedDeclarations": {
+            "n": 62,
+            "kb": 1
+          },
+          "native:blink::StyleRule": {
+            "n": 410,
+            "kb": 41
+          },
+          "native:blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::StyleRuleBase, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 34,
+            "kb": 1
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::StyleRuleBase, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 122,
+            "kb": 4
+          },
+          "native:blink::ImmutableCSSPropertyValueSet": {
+            "n": 434,
+            "kb": 45
+          },
+          "native:blink::CSSSelector::RareData": {
+            "n": 158,
+            "kb": 11
+          },
+          "native:blink::CSSVariableData": {
+            "n": 279,
+            "kb": 17
+          },
+          "native:ExtensionTracker": {
+            "n": 39,
+            "kb": 1
+          },
+          "native:blink::CSSIdentifierValue": {
+            "n": 178,
+            "kb": 3
+          },
+          "native:blink::cssvalue::CSSColor": {
+            "n": 48,
+            "kb": 2
+          },
+          "native:blink::CSSValueList": {
+            "n": 86,
+            "kb": 4
+          },
+          "native:blink::StyleRuleSupports": {
+            "n": 85,
+            "kb": 4
+          },
+          "native:blink::CSSUnparsedDeclarationValue": {
+            "n": 263,
+            "kb": 6
+          },
+          "native:blink::CSSLightDarkValuePair": {
+            "n": 26,
+            "kb": 1
+          },
+          "native:PerformanceScriptTiming": {
+            "n": 107,
+            "kb": 13
+          },
+          "native:blink::ScriptTimingInfo": {
+            "n": 107,
+            "kb": 14
+          },
+          "native:PerformanceLongTaskTiming": {
+            "n": 30,
+            "kb": 3
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::TaskAttributionTiming, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 30,
+            "kb": 1
+          },
+          "native:TaskAttributionTiming": {
+            "n": 30,
+            "kb": 4
+          },
+          "native:blink::cssvalue::CSSPendingSubstitutionValue": {
+            "n": 72,
+            "kb": 2
+          },
+          "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::NodeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::NodeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>": {
+            "n": 4,
+            "kb": 24
+          },
+          "native:blink::HeapHashTableBacking<blink::HashTable<std::pair<blink::String, blink::TextDirection>, blink::KeyValuePair<std::pair<blink::String, blink::TextDirection>, blink::FrameShapeCache::ShapeEntry>, blink::KeyValuePairExtractor, blink::HashMapValueTraits<blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HashTraits<blink::FrameShapeCache::ShapeEntry>>, blink::HashTraits<std::pair<blink::String, blink::TextDirection>>, blink::HeapAllocator>>": {
+            "n": 4,
+            "kb": 80
+          },
+          "native:PerformanceLongAnimationFrameTiming": {
+            "n": 200,
+            "kb": 34
+          },
+          "native:blink::HeapVectorBacking<cppgc::internal::BasicMember<blink::PerformanceScriptTiming, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>": {
+            "n": 106,
+            "kb": 2
+          },
+          "native:blink::FontResource": {
+            "n": 9,
+            "kb": 26
+          }
+        }
+      },
+      "afterTeardownKB": 133.4
+    }
+  ]
+}

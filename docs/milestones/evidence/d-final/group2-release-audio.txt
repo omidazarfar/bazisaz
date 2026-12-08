@@ -1,0 +1,68 @@
+PASS  a game made now has a sound mix (meta.audio)  ({"music":60,"effects":100,"ui":80,"duck":true,"vary":8,"crossfade":0.8})
+PASS  an old game (no meta.audio) plays without the mix  ({"available":true,"context":"running","unlocked":true,"mix":false,"music":"music:calm","intensity":100,"parts":[1,1,1],"playing":3,"voices":0,"recent":[]})
+PASS  the scene's built-in music plays, its three parts started together  ({"available":true,"context":"running","unlocked":true,"mix":false,"music":"music:calm","intensity":100,"parts":[1,1,1],"playing":3,"voices":0,"recent":[]})
+PASS  audio is set up after the first tap  (running)
+headless audio context: running unlocked: true (a real phone needs a person to confirm)
+PASS  a rule's built-in music plays (without a mix)  (music:dungeon)
+PASS  a rule's built-in music plays (with a mix)  (music:dungeon)
+PASS  "" stops the music  (null)
+PASS  intensity 20: bass and chords only  ({"available":true,"context":"running","unlocked":true,"mix":true,"music":"music:calm","intensity":20,"parts":[1,0,0],"playing":3,"voices":0,"recent":[]})
+PASS  intensity from a formula (wave 2 → 50): drums half in, no tune yet  ({"available":true,"context":"running","unlocked":true,"mix":true,"music":"music:calm","intensity":50,"parts":[1,0.48484848484848486,0],"playing":3,"voices":0,"recent":[]})
+PASS  intensity 100: the whole piece  ([1,1,1])
+PASS  a kill sound's pitch follows the combo (formula combo = 5 → 5 semitones)  ({"name":"slash","time":0.10833333333333332,"played":true,"pitch":5,"channel":"effects","duck":false})
+PASS  a button sound goes on the interface channel  ({"name":"click","time":0.10833333333333332,"played":true,"pitch":0,"channel":"ui","duck":false})
+PASS  "duck" dips the music under a sound  ({"name":"coin","time":0.10833333333333332,"played":true,"pitch":0,"channel":"effects","duck":true})
+PASS  with a mix, ten copies of a sound in one moment play once (no machine-gun stack)  ([true,"merged","merged","merged","merged","merged","merged","merged","merged","merged"])
+PASS  with a mix, repeats of a sound vary a little (within ±0.12 semitones at vary 8)  ([-0.10284571157768368,0.11788218006491662,0.10229507222771644,0.044407274164259436])
+PASS  an old game still plays all ten, unchanged in pitch  ([0,0,0,0,0,0,0,0,0,0])
+PASS  an old game's big sounds do not duck (nothing changes without a mix)
+PASS  with a mix, an explosion ducks the music by itself
+PASS  the sound list names every built-in effect and music, and nothing else
+PASS  searching by intent: "kill" finds slash, "explosion" boom, "boss music" dungeon and tense, "menu" click
+PASS  every listed Kenney recording can be stored by use_sound  (kenney-sfx-coin, kenney-sfx-gem, kenney-sfx-hurt, kenney-sfx-jump, kenney-sfx-jump-high, kenney-sfx-bump, kenney-sfx-magic, kenney-sfx-select, kenney-sfx-disappear, kenney-sfx-throw)
+PASS  an unknown Kenney sound is refused with the list
+PASS  stored recordings pass restricted provenance (from Kenney's pack)  ([])
+PASS  a stored recording plays, at the pitch asked (2 semitones)  ({"name":"kenney-sfx-coin","time":0.10833333333333332,"played":true,"pitch":2,"channel":"effects","duck":false})
+PASS  check names a pitch, variation, channel or intensity out of range  (scene "level-1" ("Level 1"): rule "b", then[0]: action playSound has "channel": "radio", which is not one of its choices. Its choices: "effects", "ui". Fix: use one of these. | scene "level-1" ("Level 1"): rule "b" (when after) needs "vary" between 0 and 100. Fix: e.g. "vary": 10, or leave it out. | scene "level-1" ("Level 1"): rule "b" (when after) needs "pitch" in semitones between -24 and 24. Fix: e.g. "pitch": 3, or a formula such as {"formula": "min(12, combo)"}. | scene "level-1" ("Level 1"): rule "b" (when after) needs "channel" "effects" or "ui". Fix: "channel": "ui" for buttons and menus, or leave it out. | scene "level-1" ("Level 1"): rule "b" (when after) needs "level" between 0 and 100. Fix: e.g. "level": 40 for calm, 100 for the whole piece, or a formula.)
+PASS  a restarted game starts with no voices held from the one before  (before 2, after restart 0)
+PASS  with a mix, effects slider 0.5 lowers a sound by 6.0 dB and 0.25 by 12.0 dB (before the fix: 12 and 24, applied on the sound and again on the channel)  (full -27.99, 0.5 → −6.02 dB, 0.25 → −12.04 dB)
+PASS  without a mix, slider 0.5 = the sound at volume 50, not 25 (applied once, as before)  (-38.19 / -38.19 / -43.81 dBFS)
+PASS  the slider lowers interface sounds once too (0.5 → −6 dB)
+PASS  effects slider at 0: nothing comes out  (peak 0)
+PASS  the music slider at 0.5 lowers the music by 6 dB, once  (full -18.81 dBFS)
+PASS  every built-in effect renders a real signal (peak above −40 dBFS)
+PASS  pitch is in the signal: coin's first note at 988 Hz, +5 semitones ×1.335, +12 ×2  (987.98 Hz, 1318.81 Hz, 1975.99 Hz)
+PASS  60 sounds at once with a mix: no sample clips, the peak stays under full scale  (peak -1.87 dBFS, clipped 0)
+measured: the same pile-up without a mix (old games, unchanged): peak 1.33 dBFS, 12 clipped samples
+PASS  with a mix, 24 ordinary sounds fill the voices and a 25th ordinary one is limited  ({"played":false,"why":"limited"})
+PASS  important sounds: 4 use the reserve, the next 2 replace the oldest ordinary sounds (never unbounded)  (["reserve","reserve","reserve","reserve","replaced","replaced"])
+PASS  the crowd does not clip either  (peak -2)
+PASS  without a mix, any game is capped at 48 sounds at once (hard cap)  (48)
+PASS  a library loop wraps with no click (the bend at the seam is within the piece's own 99.9th percentile)  (seam 0.02101, 99.9th percentile 0.07861)
+PASS  … and no gap (every 20 ms around the seam above −45 dBFS)  (-20 -20 -22 -22 -17 -19 -20 -21 -22 -20 -22 -16 -12 -15 -15 -18 -22 -22 -23 -17)
+PASS  a 1 s crossfade has no hole (no 100 ms window below −40 dBFS) and the music keeps going  (-22 -21 -20 -22 -22 -21 -24 -22 -18 -22 -22 -20 -17 -19 -20 -22 -23 -16)
+PASS  stopping with a 0.5 s fade reaches silence within 0.6 s  (-20 -21 -23 -23 -32 -36 -64 -200 -200 -200 -200)
+PASS  intensity is in the signal (music:tense): brighter from 0 to 50 to 100, by at least 6 dB  (brightness -54.3 → -49.0 → -39.9 dB; loudness -21.3 → -20.0 dBFS)
+PASS  intensity is in the signal (arcade-music-intense): brighter from 0 to 50 to 100, by at least 6 dB  (brightness -51.1 → -43.7 → -41.0 dB; loudness -19.2 → -19.3 dBFS)
+PASS  a 3 s intensity change rises gradually, not at once  (-55.0 -53.5 -51.0 -45.4 -42.2 -43.8 -39.7 -38.5 -41.4 -38.3 -37.7)
+PASS  ducking: the music dips about 8 dB under an important sound, then recovers fully  (dip 7.01 dB, after 0.00 dB)
+PASS  … and not at all with "duck": false  (0.00 dB)
+PASS  every library file is CC0, with its archive, page, author and sha256 recorded
+PASS  every stored library file matches the sha256 in the manifest
+PASS  the credits name every pack the library uses
+PASS  the library covers the gameplay, interface and music roles asked for
+PASS  every library effect can be stored and renders a real signal without clipping
+PASS  stored library sounds (with their variants) pass restricted provenance  ([])
+PASS  a library sound whose variant was swapped is caught by provenance
+PASS  the library music keeps its measured loop
+PASS  a sound with variants picks among them and never repeats the same one twice in a row  ([2,0,1,0,2,0,1,2,1,2,1,0])
+PASS  profile retro-arcade: mix and a sound for each moment, the game still checks clean  (dash,attack,hit,damage,collect,interact,destroy,death,victory,button,achievement)
+PASS  profile neon-arcade: mix and a sound for each moment, the game still checks clean  (dash,attack,hit,damage,collect,interact,destroy,death,victory,button,achievement)
+PASS  profile minimal-electronic: mix and a sound for each moment, the game still checks clean  (dash,attack,hit,damage,collect,interact,destroy,death,victory,button,achievement)
+PASS  a profile's sound can be overridden per moment or role
+PASS  an unknown profile or moment is refused with the list
+PASS  the feedback action plays the profile's sound for the moment (hit → neon-hit override, collect → retro-collect)  (arcade-neon-hit,arcade-retro-collect)
+PASS  check names a wrong moment or a missing sound in meta.audio.sounds  (meta.audio.sounds has "kill", which is not a moment. The moments: "jump", "land", "dash", "attack", "hit", "damage", "collect", "interact", "destroy", "death", "victory", "button", "achievement". Fix:)
+measured (peak/RMS dBFS): slash -12.63/-32.01 vs arcade-retro-slash -14.85/-31.74
+
+All checks passed. audio.smoke.mjs: 63 executed, 63 passed, 0 failed, 0 skipped

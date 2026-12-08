@@ -8,6 +8,10 @@ This project is worked on by two agents in turn, Claude Code and Codex.
    profiling)? First read `docs/research/upstream-adoption.md` (what eight mature engines do, licences, decisions)
    and `docs/roadmap/capability-adoption.md` (the ordered backlog). Defold code must never be copied (its licence
    forbids derivative game engines); other upstream code only with its notice and an entry there.
+   **Visual effects** (since D): the system is `src/runtime/vfx.ts` (guide for game makers: `docs/agents/vfx.md`).
+   Pool what is made per frame; never make a texture per effect; never destroy a GraphicsContext or texture you
+   share (afterimages share the object's): `destroyTree` only on trees that own theirs. Prove a plateau with the
+   soak in `scripts/benchmarks/c-memory-probe.mjs --soak-case vfx`.
 1. **First, read `HANDOFF.md` in full.** It has where the work stands, how
    to talk to the owner, how to build, test and *see* your work, and the
    session log.

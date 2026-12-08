@@ -1,0 +1,23 @@
+{
+  "pixi": "8.23.0",
+  "source": "node_modules/pixi.js/lib/rendering/renderers/shared/GCSystem.mjs",
+  "sourceSha256": "9fbeffcc989a2b488b0e2f4b6ba872374bd33279b7f4768174e43843fe3556aa",
+  "method": "GCSystem.prototype.runOnHash called on diagnostic plain hash, not a live renderer",
+  "results": [
+    {
+      "beforeNulls": 9999,
+      "afterNulls": 9999,
+      "live": 1
+    },
+    {
+      "beforeNulls": 10000,
+      "afterNulls": 0,
+      "live": 1
+    },
+    {
+      "beforeNulls": 20000,
+      "afterNulls": 0,
+      "live": 1
+    }
+  ]
+}

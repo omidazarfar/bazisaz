@@ -15,6 +15,7 @@
  */
 
 import type { EffectPlace, VisualEffect } from './effects';
+import type { EffectProfile, VfxColorCurve, VfxCurve, VfxStyle } from './vfx';
 export type { EffectKind, EffectPlace, VisualEffect } from './effects';
 
 /** 3: `lists` (Phase 4). See src/format/migrate.ts for how older projects are brought up to date. */
@@ -42,6 +43,13 @@ export interface GameProject {
   lists: ListVariable[];
   /** Behaviors the user made from rules (item 3 of the 2026-11-27 roadmap), usable on objects of any scene. */
   customBehaviors?: CustomBehavior[];
+  /**
+   * The game's own named visual effects (milestone 2, D), used by the `vfx` action by id: a library `preset` (in a
+   * `style`, recoloured, resized), its own `parts`, or both. Any scene can use them. See src/format/vfx.ts.
+   * @example
+   * [{"id":"enemyHit","preset":"hit","color":"#ff5a5f","parts":[{"kind":"sound","sound":"hit"}]}]
+   */
+  effects?: EffectProfile[];
   /** Levels and screens, in order (nextScene goes from one to the next). */
   scenes: Scene[];
   /** Id of the scene the game opens with. */
@@ -76,6 +84,13 @@ export interface GameMeta {
   feedback?: 'minimal' | 'subtle' | 'responsive' | 'arcade' | 'heavy';
   /** Keep motion small for players who need it: no shake, camera punch, flashes or hit-stop from feedback. */
   reducedMotion?: boolean;
+  /**
+   * The game's visual-effects style (milestone 2, D): the default style of `vfx` actions, and, when set, the
+   * engine's moments (and `feedback` actions) also play the library's effect for them in it: hit → hit,
+   * damage → damage, destroy and death → defeat, dash → dash, collect → reward, attack → slash, land → dust,
+   * victory → powerUp. "clean" is the library as made. Absent: the moments play no library effects (as before).
+   */
+  vfx?: VfxStyle;
   /**
    * The game's sound mix (2026-12-04). Left out (every game made before): sounds and music as loud as they always
    * were. Present: music, effects and interface sounds each have their own level; music crossfades and gets quieter
@@ -891,6 +906,16 @@ export interface ParticlesBehavior {
   size: number;
   /** 1 is the stream's own speed, 2 twice as fast. */
   speed: number;
+  /**
+   * Lifetime curves (milestone 2, D1): each replaces the preset's own change of that property over a particle's
+   * life. `size`: a multiple of `size` (from 1 to 0: shrinks away); `alpha`: 0 to 1; `speed`: a multiple of its
+   * starting speed (from 1 to 0.2: slows down); `spin`: degrees a second; `color`: from one colour to another. Each is
+   * a number, or {"from", "to", "mid"?, "ease"?} with eases linear, in, out, inOut, back; any point may be a random
+   * [low, high] range, picked once per particle. No code: plain numbers only.
+   * @example
+   * {"size":{"from":1,"to":0,"ease":"in"},"alpha":{"from":1,"mid":0.8,"to":0},"color":{"from":"#ffffff","to":"#ff5a00"}}
+   */
+  curves?: { size?: VfxCurve; alpha?: VfxCurve; speed?: VfxCurve; spin?: VfxCurve; color?: VfxColorCurve };
 }
 
 export const PARTICLE_PRESETS = [
@@ -1542,7 +1567,7 @@ export interface Rule {
   note?: string;
 }
 
-/** One object by id, or every object of a group. */
+/** How a number is compared with a value: at least, at most, equal, not equal, more, less. */
 export type Comparison = '>=' | '<=' | '==' | '!=' | '>' | '<';
 
 /** A test on one of an object's own values, e.g. "open is 1". A value the object does not have counts as 0. */

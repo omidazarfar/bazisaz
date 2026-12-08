@@ -40,6 +40,9 @@ try {
   check('a field with a slider gives its range; a field with a fallback its value when absent', speed.range?.min === 10 && c.behaviors.find((b) => b.type === 'chase').fields.find((f) => f.name === 'spread').whenAbsent === 0, JSON.stringify(speed));
   check('related blocks: send ↔ message, tween ↔ tweenDone', c.actions.find((a) => a.type === 'send').related.includes('trigger message') && c.actions.find((a) => a.type === 'tween').related.includes('trigger tweenDone'));
   check('the project structure is explained: project, scene, object, rule, variable', ['GameProject', 'Scene', 'GameObject', 'Rule', 'Variable'].every((n) => c.structure.some((s) => s.name === n && s.about)));
+  // D defect: the field notes inside a nested { } (streak's fields) became the purpose of the next block (afterimage).
+  const purposeOf = (t) => [...c.triggers, ...c.actions, ...c.behaviors].find((b) => b.type === t)?.purpose ?? '';
+  check('a block\'s purpose is its own note, not the fields of the block before it (afterimage, show)', purposeOf('afterimage').startsWith('Afterimages:') && purposeOf('show').startsWith('Shows objects'), `${purposeOf('afterimage').slice(0, 80)} | ${purposeOf('show').slice(0, 80)}`);
   check('the readable catalogue has a section for every block', blocks.every((b) => made.markdown.includes(`\n### ${b.type}\n`)));
 
   // ── 2. Messages that say where, what and how to fix ─────────────────────

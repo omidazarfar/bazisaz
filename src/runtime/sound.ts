@@ -1,5 +1,9 @@
+import { seededRandom } from './random';
+
 import { isBuiltinMusic, SOUND_NAMES, type AudioMix, type GameProject, type LoopPoints, type SoundName } from '../format/types';
 import { builtinMusic, builtinStems, limit } from './music';
+
+const audioRandom = seededRandom(crypto.getRandomValues(new Uint32Array(1))[0]);
 
 /**
  * Built-in sound effects, synthesised on the spot so a game needs no audio
@@ -218,7 +222,7 @@ function whiteNoise(audio: Ctx): AudioBuffer {
   if (!noise) {
     noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
     const data = noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < data.length; i++) data[i] = audioRandom() * 2 - 1;
   }
   return noise;
 }
@@ -273,12 +277,23 @@ const DUCKERS = new Set(['lose', 'win', 'boom']);
  * frames count as the time they stand for, and audio that has not been unlocked yet (its clock stands still) does
  * not hold voices forever.
  */
-let clock: () => number = () => performance.now() / 1000;
-export function setAudioClock(read: () => number): void {
-  clock = read;
+const wallClock = () => performance.now() / 1000;
+let clock: () => number = wallClock;
+export function setAudioClock(read: () => number): () => void {
+  let currentRead = read;
+  const ownedClock = () => currentRead();
+  clock = ownedClock;
   // A new clock is a new timeline (a restart, another lab session): voices counted on the old one would otherwise
   // hold their places until the new clock caught up with their end times.
   voices = [];
+  return () => {
+    // Also releases the callback when an offline render temporarily saves this clock.
+    currentRead = wallClock;
+    if (clock === ownedClock) {
+      clock = wallClock;
+      voices = [];
+    }
+  };
 }
 
 type Admission = { ok: true; replaced: boolean } | { ok: false; why: 'limited' | 'merged' };
@@ -342,7 +357,7 @@ export function playEffect(project: GameProject, name: string, volume = 100, opt
 const lastVariant = new Map<string, number>();
 function nextVariant(name: string, count: number): number {
   const last = lastVariant.get(name);
-  let pick = Math.floor(Math.random() * (last === undefined ? count : count - 1));
+  let pick = Math.floor(audioRandom() * (last === undefined ? count : count - 1));
   if (last !== undefined && pick >= last) pick++;
   lastVariant.set(name, pick);
   return pick;
@@ -351,8 +366,8 @@ function nextVariant(name: string, count: number): number {
 /** The pitch a play is at, in semitones, and how much quieter it is (0 to 1), with the game's variation. */
 function varied(options: SoundOptions): { semitones: number; quieter: number } {
   const vary = (options.vary ?? (mix ? (mix.vary ?? MIX_DEFAULTS.vary) : 0)) / 100;
-  const semitones = Math.max(-24, Math.min(24, options.pitch ?? 0)) + (Math.random() * 2 - 1) * 1.5 * vary;
-  return { semitones, quieter: Math.random() * 0.3 * vary };
+  const semitones = Math.max(-24, Math.min(24, options.pitch ?? 0)) + (audioRandom() * 2 - 1) * 1.5 * vary;
+  return { semitones, quieter: audioRandom() * 0.3 * vary };
 }
 
 /** A voice's own level, into the channel; cutting it short fades it in 20 ms and stops its sources. */

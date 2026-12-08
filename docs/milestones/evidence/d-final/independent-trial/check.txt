@@ -1,0 +1,4 @@
+It runs, and the editor has no warnings.
+Quality notes (not errors; how it will likely feel, with how sure the check is):
+  - [low] There is one playable scene: the game may end before it has built up any challenge. Fix: Consider more levels (make_levels) that add one new idea each, if the game is meant to last.
+  - [medium] No rule leads anywhere (another scene, a win screen): the player cannot finish or win. Fix: Add a goal: a rule that goes to the next scene or opens a win screen.

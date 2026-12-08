@@ -112,6 +112,24 @@ yet reproduced.
 
 (newest first)
 
+### D — professional visual effects and game feel (2026-12-07)
+
+Branch `claude/d-visual-effects`, engine PR #8 and playtests PR #10, drafts, not merged. Answers finding **D1** (no
+streak, segment, afterimage or slash; BLINKSTRIKE 08 §1, 09). D2 (an abstract asset family) is not addressed.
+
+- **Baseline (D0):** before D, bursts of squares, flashes, shakes and a dotted `trail`; no ribbon, slash, directional
+  impact, curves, styles or budgets. Showcase pictures before/after in `evidence/d/`.
+- **Engine (reusable):** `vfx` action (20 presets or named `effects`; `toward`/`from`/`angle`; contact, top, bottom;
+  `follow`; owned by its sequence unless `outlive`), six styles (`meta.vfx`, looks only), `streak` ribbons and
+  `afterimage` copies, curves over life (also opt-in on `particles`), budgets with critical priority, light devices,
+  flashing limit, reduced motion, pools with shared contexts never destroyed; engine moments play presets under a
+  style and yield to a rule's own effect of the same kind.
+- **Authoring:** validator, catalogue, MCP, CLI, 10 recipes, `docs/agents/vfx.md`, editor panel with live preview.
+- **Tests:** vfx.smoke 1–52 (two defect tests); the 270 C onboarding checks unchanged and passing.
+- **Demos:** BLINKSTRIKE baseline/minimal/designed (only effects differ) and `vfx-showcase`; bots: no drops.
+- **Independent agent:** made Ember Blink from docs only; its doubling and doc findings fixed.
+- Not yet played by a person; not measured on a phone. Report: [`d-visual-effects-report.md`](d-visual-effects-report.md).
+
 ### C final 2 — tutorial safety, readability and contextual timing (2026-12-06)
 
 Same branch and engine PR #7, not merged; new playtests PR #9 (`spark-courier-c2/`), draft. Started from the owner's
@@ -381,3 +399,15 @@ Authoring effort, before and after:
 | Music following the waves | not possible (one rendered mix; switching restarts it) | one `musicIntensity` action with a formula |
 | Find a sound for "explosion" | read the 20 names in the catalogue | `sounds` with search `explosion` → `boom`, with what it is |
 | Use a Kenney recording | editor only | `use_sound kenney:magic` (provenance: pack) |
+
+## D-Final implementation in progress — 2026-12-07
+
+Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15ca8168bd1e90e42e39` and integrates main `f3c86c44915c0477ae7a8b4375b9b29670423ef3` through merge `42cb094`, preserving historical records. Baseline build and all 52 D VFX scenarios passed. Focused probes reproduced same-frame shape-array growth (96 against hard cap 60), critical pending-queue growth (960 against cap 96), and shape-pool instance/definition retention. Fixes also cover inactive/restarted trail heads and the arbitrary reduced-motion screen alpha cap of 0.06. Five focused probes pass. Detailed evidence, verification status and remaining acceptance work are in `docs/milestones/evidence/d-final/STATUS.md`. D-Final remains incomplete. Full regression and memory investigation are in progress. Warning fallback, event-aware feedback semantics, complete ownership audit, visual improvements, new playable exports and human re-evaluation remain open. No D-Final acceptance or merge is recorded.
+
+## D-Final continuation — implemented, measurement/review gate open (2026-12-08)
+
+Groups1–4 now implement finite essential warnings, execution-aware override semantics, sequence run ownership, resource cleanup, contact slash taper/entrance, actual-phase direction/progress warnings, combined motion limits and transformed pointer mapping. Official exports are in draft playtests PR11; original Ember and historical comparisons are preserved. An independent clean-context authoring trial completed with actual locked-aim/dodge/contact evidence; its validation/tooling friction is recorded. Runtime a47f65e passed full CI (build+31 test suites); later teardown-retainer correction is being measured and final CI will be checked. A probe-owned handle and player pagehide capture were distinguished by heap root paths; after the correction, released Game/VFX and retained visual classes reach zero in the teardown preflight. This does not substitute for the ongoing matched workloads and long rendered soak. Current evidence and limitations are in d-final/STATUS.md, RESOURCE-AUDIT.md and COVERAGE.md. Owner scores remain slash3/warnings3/other9 criteria4, preferred Designed C. No merge or D closure; E/F/Audio A3 remain deferred.
+
+## D-Final completed measurements — 2026-12-08
+
+The current consolidated review packet is [FINAL-REVIEW.md](evidence/d-final/FINAL-REVIEW.md). All14 focused memory cases,7×3 production performance runs, rendered1203.507s churn+122.576s idle and a shorter baseline reference completed. Final12014 requests; true-idle six active counts/warnings0; released Game/VfxSystem/Graphics/GraphicsContext/Text0. Heap warm-up/cache details and saturated performance regression are explicit, not treated as phone measurements. Runtime6d16428 full CI48030584450 passed build+31 test jobs. Final artifact/test evidence verification is tracked in the review packet. Owner scores remain unchanged; independent review and re-evaluation are still required. No merge/E/F/A3.

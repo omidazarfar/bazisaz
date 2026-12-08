@@ -1111,6 +1111,23 @@ await tick('درخشش نورها');
 const lit = await scene();
 check('a scene can be made dark, given a look and given ready-made music', lit.darkness === 0.8 && lit.look === 'old' && lit.music === 'music:forest' && (await page.$('.problem')) === null);
 check('and given a painted backdrop and bloom', lit.sky === 'snow' && lit.bloom === true && (await gameState(page)).sky === 'snow');
+// D: the effects section — a style for the whole game, and a live preview of a preset on its own canvas.
+await click('نئون، نورانی', '.panel-inspector');
+check('effects: choosing a style writes meta.vfx', (await editor()).project.meta.vfx === 'neon');
+await page.click('[data-vfx="slashHeavy"]');
+const vfxPreviewDrawn = await until(page, () => {
+  const canvas = document.querySelector('[data-vfx-preview] canvas');
+  const ctx = canvas?.getContext('2d');
+  if (!ctx) return false;
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let bright = 0;
+  for (let i = 0; i < data.length; i += 4) if (data[i] > 180 && data[i + 1] > 180 && data[i + 2] > 180) bright++;
+  return bright > 30;
+}, null, 10000);
+check('effects: the preview draws the chosen preset (bright pixels on its own canvas)', vfxPreviewDrawn);
+await page.screenshot({ path: resolve(shots, 'editor-vfx-preview.png') });
+await click('بدون سبک (مثل قبل)', '.panel-inspector');
+check('effects: "no style" removes meta.vfx (the game looks as before)', (await editor()).project.meta.vfx === undefined);
 await click('شیء', '.tabs');
 await click('+ شکل', '.object-list');
 const plainShape = (await editor()).selection;

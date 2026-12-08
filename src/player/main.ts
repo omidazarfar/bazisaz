@@ -49,8 +49,10 @@ async function main(): Promise<void> {
     });
     void startAds(project.ads).then((started) => (ads = started));
     // Playtest marks (flagship Phase G): leaving the game is one; they are kept on the phone when it goes.
-    const game = window.__game;
     addEventListener('pagehide', () => {
+      // Look up the current owner at dispatch time: this page hook must not retain a torn-down Game.
+      const game = window.__game;
+      if (!game) return;
       game.markPlaytest('quit');
       try {
         localStorage.setItem(`playtest:${project.app.appId}`, JSON.stringify(game.playtest.slice(-300)));

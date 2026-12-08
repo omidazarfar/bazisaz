@@ -1,0 +1,20 @@
+PASS same-frame priority eviction keeps arrays bounded
+PASS critical delayed parts stay within pending limit
+PASS pooled shapes release instance and definition references
+PASS inactive trail detaches its live head and reactivation starts fresh
+PASS arbitrary reduced-motion screen tint is capped at 0.06
+PASS essential warnings survive ordinary instance saturation with a bounded reserve
+PASS delayed warnings reserve before their delay and cancel without pending parts
+PASS warning expiry and scene cleanup recycle their owned graphics
+PASS event arbitration executes immediate feedback once, automaticFirst=true
+PASS event arbitration executes immediate feedback once, automaticFirst=false
+PASS rejected explicit admission preserves deferred automatic feedback
+PASS event replacement prevents delayed automatic parts from being queued
+PASS sequence run cancellation releases deferred moments and preserves a newer run
+PASS afterimages release externally destroyed shared GraphicsContexts before drawing
+PASS afterimages release externally destroyed shared textures before drawing
+PASS randomized VFX never consume the gameplay Math.random stream
+PASS a removed streak behavior stops following on its first missing update
+PASS mixed sprite and graphics ghost pools share a total capacity of 64
+PASS audio clock disposal releases callbacks and preserves a newer owner
+PASS critical ghost admission evicts cosmetic ghosts and cosmetic owner limits preserve critical ghosts

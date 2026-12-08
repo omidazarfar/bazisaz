@@ -74,7 +74,8 @@ function pieces(text, separators) {
     code = '';
   };
   scan(text, (i, c, depth, end) => {
-    if (c === '/*') {
+    // A note inside a nested { } belongs to that type's members, not to the next piece here.
+    if (c === '/*' && depth === 0) {
       code += text.slice(start, i);
       (code.trim() ? after : docs).push(text.slice(i, end));
       start = end;

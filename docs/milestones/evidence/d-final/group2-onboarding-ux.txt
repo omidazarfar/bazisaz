@@ -1,0 +1,45 @@
+PASS 24: the first eligible lesson shows first
+PASS 24: the others wait in order (scene order, then the rule's)
+PASS 24: then the second
+PASS 24: then the mechanic's lesson, started by the rule
+PASS 25: the finished lesson is remembered, the other is not
+PASS 25: the other still shows when its rule starts it
+PASS 25: a seen lesson shows again on replay
+PASS 26: the hint shows after the idle time
+PASS 26: a hint has no Skip and holds nothing back
+PASS 26: the lab does not call a hint skippable
+PASS 26: a tap during a hint is the game's
+PASS 27: placed as a callout next to the target
+PASS 27: it does not cover the target
+PASS 27: it covers nothing reserved
+PASS 27: inside the screen
+PASS 27: the reason shows with the action
+PASS 28: next to the target
+PASS 28: it covers neither the jump button nor the HUD
+PASS 29: the words keep clear of Skip
+PASS 29: Skip works
+PASS 30: the side does not flip as the target jitters
+PASS 31: the camera scrolled
+PASS 31: the words stay next to the moving target
+PASS 31: the card is built once for the step (no per-frame text)
+PASS 32: off screen: the words go with the edge arrow
+PASS 32: next to the arrow, at the side the target is
+PASS 33: missing target: the panel, with the reason
+PASS 33: the lab notes the target is gone
+PASS 34: small portrait: inside the screen, next to the target
+PASS 34: wide landscape: inside the screen, next to the target
+PASS 35: long text: inside the screen, not over the target
+PASS 35: long text: no page errors
+PASS 35: Persian text: inside the screen, not over the target
+PASS 35: Persian text: no page errors
+PASS 37: an explicit side is kept
+PASS 37: placement "panel" keeps the first layout
+PASS 36: normal: the card fades in
+PASS 36: normal: it grows in
+PASS 36: normal: a moving target does not replay the entrance
+PASS 36: normal: the next step enters afresh
+PASS 36: reduced motion: the card fades in
+PASS 36: reduced motion: no scaling
+PASS 36: reduced motion: a moving target does not replay the entrance
+PASS 36: reduced motion: the next step enters afresh
+onboarding-ux.smoke: 44 passed, 0 failed
