@@ -2275,3 +2275,7 @@ Added sequence-run UID cleanup, invalid shared-resource checks, priority-preserv
 ### 2026-12-07 — Codex D-Final group 3 implementation
 
 Added contact slash taper/entrance, actual-phase direction/progress warnings, custom warning intent, combined reduced-motion flash/camera limits and transformed pointer mapping. 25 focused and 60 browser VFX checks passed (arc-only visual fix repeated focused + scenario57); audio63 passed. Final-game generator preserves nonvisual Designed data and old builds. Screenshot inspection caught and fixed an unwanted arc connector. See d-final/STATUS.md for exact outstanding exports, memory, full regressions and CI. Continue implementation; this is not final acceptance. Memory-probe improvements are intentionally uncommitted for the measurement group.
+
+### 2026-12-08 — Codex D-Final official export group
+
+New draft playtests PR11 at44e3b885: four official verified exports from runtime a47f65e, historical builds untouched, original Ember bytes preserved. Engine CI47921488526 passed build+32 suites including C270; local npm test interrupted after slow screenshot-heavy authoring progress, not a local pass. Added27th focused coverage and browser61 for nested/independent/outlive run ownership. Independent authoring trial pending. Measurement group now investigates true retainers: initial preflight found its own undisposed readiness handle retained Game; corrected probe is being verified. Long soak still NOT completed. Continue memory, isolated perf and finalCI; do not stop at this checkpoint.

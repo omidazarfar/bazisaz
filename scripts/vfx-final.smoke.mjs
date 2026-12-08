@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { loadEngine } from './catalogue/build.mjs';
+import { sampleProject, loadEngine } from './catalogue/build.mjs';
 const engine = await loadEngine();
 try {
   const { VfxSystem, VFX_BUDGET } = await engine.load('/src/runtime/vfx.ts');
@@ -10,6 +10,7 @@ try {
   const host = { light: false, time: 0, reducedMotion: () => false, vfxLayer: () => layer };
   const at = { x: 0, y: 0, angle: 0, to: null, entity: null, follow: false, fixed: false, color: 0xffffff, scale: 1, owner: null, name: 'probe' };
   const ring = { kind: 'ring', seconds: 1, radius: 20, width: 2, color: 'main', alpha: 1 };
+  const quality = await engine.load('/src/editor/quality.ts');
   const failures = [];
   const test = (name, fn) => { try { fn(); console.log('PASS', name); } catch (e) { failures.push(name); console.log('FAIL', name, e.message); } };
   test('same-frame priority eviction keeps arrays bounded', () => {
@@ -311,6 +312,36 @@ try {
     for (const invalid of [0, 1, [0.01, 0.1], null]) assert.ok(format.vfxPartsProblems([{ ...part, sweepSeconds: invalid }]).length > 0);
     assert.equal(format.profileProblems({ id: 'warningTest', warning: true, parts: [ring] }).length, 0);
     assert.ok(format.profileProblems({ id: 'warningTest', warning: 'yes', parts: [ring] }).length > 0);
+  });
+  test('rapid streak reactivation at 15 fps keeps one bounded path and never bridges a teleport', () => {
+    const vfx = new VfxSystem(host), view = new Container();
+    const e = { x: 0, y: 0, width: 10, height: 10, view, alive: true, visible: true, facing: 1, def: { id: 'rapid' } };
+    const settings = { color: '#ffffff', width: 10, seconds: 0.25 };
+    for (let frame=0; frame<300; frame++) {
+      host.time += 1/15;
+      e.x += frame%20 === 0 ? 500 : 12;
+      const on = frame%4 !== 3;
+      vfx.streak(e, settings, on); vfx.step(1/15);
+      assert.ok(vfx.trails.size <= 1);
+      const trail = vfx.trails.get(e);
+      if (trail) { assert.ok(trail.count <= VFX_BUDGET.samples); assert.ok(trail.longest < 260); }
+    }
+    host.time += 1; vfx.step(1);
+    assert.equal(vfx.read().trails, 0); assert.ok(vfx.trailPool.length <= VFX_BUDGET.trails);
+    host.time=0; vfx.destroy(); view.destroy();
+  });
+  test('authoring notes distinguish warning timing and immediate owned sequence completion', () => {
+    const p = sampleProject(), scene=p.scenes[0];
+    scene.objects[1].behaviors.push({type:'attack',targetTag:'player',reach:20,telegraph:.8,active:.2,cooldown:1});
+    scene.rules.push({id:'mismatch',when:{type:'attackPhase',target:{by:'id',id:scene.objects[1].id},phase:'telegraph'},condition:null,then:[{type:'vfx',effect:'warning',at:'first'}]});
+    scene.sequences=[{id:'ends',steps:[{do:[{type:'vfx',effect:'hit',at:{by:'id',id:scene.objects[0].id}}]}]}];
+    let notes=quality.qualityNotes(p);
+    assert.ok(notes.some(n=>n.id==='vfx-warning-timing'));
+    assert.ok(notes.some(n=>n.id==='vfx-sequence-final-step'));
+    scene.sequences[0].steps[0].do[0].outlive=true;
+    scene.objects[1].behaviors.at(-1).telegraph=.6;
+    notes=quality.qualityNotes(p);
+    assert.ok(!notes.some(n=>n.id==='vfx-warning-timing'||n.id==='vfx-sequence-final-step'));
   });
   assert.equal(failures.length, 0, failures.join(', '));
 } finally { await engine.close(); }

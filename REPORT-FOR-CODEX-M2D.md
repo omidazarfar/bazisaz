@@ -94,3 +94,7 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 ### D-Final continuation group 3
 
 Implemented fast pointed normal/heavy slash, actual locked-aim/progress warning, phase-accurate custom warning intent, combined legacy/D reduced motion, and camera-aware native pointer projection. No collision, damage or targeting change. The reproducible final-game generator asserts Designed's nonvisual data matches its historical source. Details and completed test evidence: docs/milestones/evidence/d-final/STATUS.md. Runtime and authoring are implemented; official exports and final memory/performance/full-suite verification are still pending. Existing owner ratings remain unchanged.
+
+### D-Final official export checkpoint
+
+Review builds: https://github.com/omidazarfar/bazisaz-playtests/pull/11 (draft, unmerged). Four official exports from a47f65e; every verification.json has source and byte hashes. Complete nonvisual Designed equality and original Ember preservation were checked. Full runtime CI47921488526 succeeded, including all C suites. Latest27 focused probes and nested VFX61 pass locally. See d-final/STATUS.md and RESOURCE-AUDIT.md. Memory/performance final evidence remains in progress; no human re-rating is inferred.

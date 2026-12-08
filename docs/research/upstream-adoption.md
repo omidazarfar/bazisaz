@@ -378,3 +378,14 @@ Every adopted capability ships with: a JSON field or block with `@example`; `blo
 values; editor field in Persian; catalogue entry (`npm run catalogue`); a recipe or a section in AGENTS-GAMES;
 lab observability (a number the agent can read); an editor warning for the likely mistake; a smoke test; GUIDE-fa.
 Increment B's `attack.wallTag` and spawn rules follow this; the crowd grid is internal and needs only tests and data.
+
+## D-Final targeted follow-up (implemented, unmerged)
+
+Re-read exact upstream source through the GitHub connector, preserving the eight revisions/licence decisions above and the Recast reference. No upstream code or asset was copied.
+
+- Nez f7018c6c1c185bc623d0bce7a0e3cd79fd5211ad, `Nez.Portable/Utils/Collections/Pool.cs`, MIT: `IPoolable.Reset` explicitly calls for nulling object references. Adopted independently in VFX shape/ghost release and combined pool checks. The upstream cache itself is not a suitable finite admission policy; Bazisaz uses its own explicit limits.
+- Same Nez revision, `ECS/Components/Renderables/Sprites/SpriteTrail.cs`, MIT: time-based fade, spacing and optional fade-before-disable. Rechecked against Bazisaz's orphan/fade/reactivation policy. Bazisaz deliberately starts one fresh chain at reactivation; no second ribbon system or external trail implementation was added.
+- Godot 5ba7e0ac415f3c73859c42241a0c4c174f7d29a1, `scene/2d/line_2d.h`, MIT: separate width Curve, Gradient and cap controls. D-Final's small analytic slash taper and independent entrance time apply that separation within existing Pixi primitives, without adopting Godot rendering code or a general curve editor.
+- Effekseer b5700082b49bc5f919610880dafddc90211a9a4e remains the native declarative-part reference (§2.9). Runtime integration remains rejected; offline authoring remains assessed/unbuilt. Final implementation uses native bounded Graphics/sprites only.
+
+Lifecycle and resource paths: `docs/milestones/evidence/d-final/RESOURCE-AUDIT.md`. Warning reservation and event arbitration follow Bazisaz's actual action execution and attack state rather than importing a generic event framework. Defold remains ideas only; no code was consulted for reuse. E/F/Audio A3 remain deferred.
