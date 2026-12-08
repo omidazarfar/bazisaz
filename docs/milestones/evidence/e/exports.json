@@ -1,0 +1,90 @@
+{
+  "newExports": [
+    {
+      "slug": "e-showcase",
+      "game": "Touch & Collision Lab",
+      "build": {
+        "engineCommit": "d27b0879843ff9508a6c3c555f948a247ed1bce7",
+        "playerSha256": "4d2513abafa77cddc4adc5f9d7d89c49c08dcee543b1d215b642034114aa191b",
+        "editorSha256": "afa1d1dba05c2ca55c0c18c21ad83bcd0fc4d4ebad84577183870d0f1c067a50"
+      },
+      "export": {
+        "htmlSha256": "f4ccb93f2be6853c884105064e7a59f76e9cb5bc675a665cf5cbed0c3f0dcf42",
+        "zipSha256": "59231ec90280019601df04f7dd9dcf2348d3f04dbdd7b57cab5dcf4a5fbf5a16",
+        "bytes": {
+          "html": 1996431,
+          "zip": 1996549
+        },
+        "projectSha256": "d1b4922b2da7cdb424fe38a01b5ffe8a837af0ef3682fecc638674bac275aff5"
+      },
+      "verified": [
+        "loads from its own bytes",
+        "title is the game name",
+        "the clock runs",
+        "no page errors",
+        "no request leaves the page"
+      ],
+      "errors": [],
+      "outsideRequests": [],
+      "testedAt": "2026-12-08T20:47:38.247Z"
+    },
+    {
+      "slug": "e-blinkstrike-b",
+      "game": "BLINKSTRIKE — Designed Final",
+      "build": {
+        "engineCommit": "d27b0879843ff9508a6c3c555f948a247ed1bce7",
+        "playerSha256": "4d2513abafa77cddc4adc5f9d7d89c49c08dcee543b1d215b642034114aa191b",
+        "editorSha256": "afa1d1dba05c2ca55c0c18c21ad83bcd0fc4d4ebad84577183870d0f1c067a50"
+      },
+      "export": {
+        "htmlSha256": "00c46d1d157282de333e73c3fbd1f30de97a4ff70d66bb7155a00d1ebf022212",
+        "zipSha256": "ba463a069df1d198a78d01ef9d36819ad0ef8e024e835727f38f8c5d9be722ea",
+        "bytes": {
+          "html": 6401424,
+          "zip": 6401542
+        },
+        "projectSha256": "5fcf72686e5919e8473043699f692120730306b0c23d360f06c5c5ef947b4cd2"
+      },
+      "verified": [
+        "loads from its own bytes",
+        "title is the game name",
+        "the clock runs",
+        "pressing Enter starts scene arena",
+        "no page errors",
+        "no request leaves the page"
+      ],
+      "errors": [],
+      "outsideRequests": [],
+      "testedAt": "2026-12-08T20:43:06.498Z"
+    },
+    {
+      "slug": "e-independent",
+      "game": "Firefly Post",
+      "build": {
+        "engineCommit": "d27b0879843ff9508a6c3c555f948a247ed1bce7",
+        "playerSha256": "4d2513abafa77cddc4adc5f9d7d89c49c08dcee543b1d215b642034114aa191b",
+        "editorSha256": "afa1d1dba05c2ca55c0c18c21ad83bcd0fc4d4ebad84577183870d0f1c067a50"
+      },
+      "export": {
+        "htmlSha256": "312397891675c20c7639f476a63c14965c63d2feb62dffeaacad7a3c2f9b1471",
+        "zipSha256": "0719c582fc2d117bd1643d4e8e3057b77f58903f6465a58c1339279f7093701f",
+        "bytes": {
+          "html": 1987172,
+          "zip": 1987290
+        },
+        "projectSha256": "f220df39aa0429c54ec95685aeea504e4f815d50a178878d84efed71185b4435"
+      },
+      "verified": [
+        "loads from its own bytes",
+        "title is the game name",
+        "the clock runs",
+        "no page errors",
+        "no request leaves the page"
+      ],
+      "errors": [],
+      "outsideRequests": [],
+      "testedAt": "2026-12-08T20:49:16.334Z"
+    }
+  ],
+  "acceptedA": "HTML/ZIP byte-identical to historical accepted artifact; no new A verification claim"
+}

@@ -1,50 +1,53 @@
-# Increment E durable status
+# Increment E — durable review checkpoint
 
-Baseline: main `b18b9a2d513c11219391b21cb5775b846f6608cc`. Branch `codex/e-touch-collision-playtest`; playtests `codex/e-playtests` from main160baa0. Draft engine PR10: https://github.com/omidazarfar/bazisaz/pull/10. E authorized; F/Audio A3 not authorized. D is closed: all seven human ratings4/5, Galaxy S23 Ultra, both Designed Final and Ember Blink enjoyed; Designed selection arbitrary, no comparative winner. Preserve exact historical feedback, C/D resource policy, B2 and D saturation performance debts.
+Final implementation/tooling source: **22e127e07739b9aac6259b3ca12795c643c2fb20**. Engine draft [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests draft [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12). No merge, E human ratings or independent implementation approval. Stop at E review; no F, Audio A3, Planck replacement or full economic benchmark platform.
 
-| Checkpoint | Status | Scope / next action |
+## Current gate
+
+Standard full CI [run48158981903](https://github.com/omidazarfar/bazisaz/actions/runs/48158981903) at exact22e127e is **in progress, not claimed passed**. Do not restart the milestone or rerun successful browser experiments. Later E report/evidence-only updates are excluded by the existing narrow PR filter and must contain no implementation/author-guide/test changes. Final CI receipt will be ci-final.json here. Technical review and actual-device owner ratings remain separate after CI.
+
+## Completed implementation checkpoints
+
+| Checkpoint | Commit / evidence | State |
 |---|---|---|
-| E0 | Complete: `a131cbd7f1a3b82ce7c5d94e2023e513bc800d5a` | AUDIT.md, baseline.json and reproducible baseline script; build/preflight pass; actual cancel/blur/ref/glide/formula/lab findings. No runtime changes. |
-| E1 | Implemented and focused-tested: `a7663c47c9513b7688182bf2343a70529282ddf4`; integration CI passed at20f274f | Touch-only CSS padding/minimum size, stable bounded nearest policy, pointer amounts/formulas and lifecycle/gesture authoring, relevant ref validation. Existing exact taps/controllers/gates/camera behavior preserved. |
-| E2 | Implemented/focused-tested; `e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a` | Reuse Contacts grid for bounded point/radius/box/segment/AABB-sweep queries; opt-in swept glide/lunge/projectiles, explicit hits, owner dedup; touch lifecycle. Validate small fixtures/rates before performance10/100/300. |
-| E3 | Implemented/focused-tested; exact source commit follows | Scheduled concurrent pointer operations; bounded state-only/selective observations, rule/gameplay summaries, non-TTY scripts using the same Lab. Payload/storage/operation measurements. |
-| E4 | Planned | Official schema/catalogue/MCP/CLI/editor/recipes/Persian docs; compact showcase and A/B accepted-game comparison, one clean-context independent authoring trial, verified separate exports, draft PRs and exact final full CI. |
+| E0 | a131cbd7f1a3b82ce7c5d94e2023e513bc800d5a; AUDIT.md/baseline.json | Baseline b18b9a2; actual repros before changes |
+| E1 | a7663c47c9513b7688182bf2343a70529282ddf4; full CI20f274f/run48107615417 | Touch/pointer/gates;34 CI successes,2 expected skips |
+| E2 | e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a; full CIa5ae44f/run48115461788 | Swept queries/hits/overlap;36 successes,2 skips |
+| E3 | b76decf7cbe2a8823358db851b33c81d998deac2; E3.md | Lab/observations/diagnostics/scripts; focused tests pass. CI found real catalogue/provenance/MCP-schema issues, fixed in E4; cancelled/superseded, not green |
+| E4 | f7de961, d27b087, e55e206, final22e127e | Ownership/availability and authoring integration, verified artifacts/one independent trial complete; final full CI pending |
 
-## Execution discipline
+Implemented: CSS-only touch padding/minimum and stable bounded nearest policy; declarative pointer snapshots/lifecycle; indexed conservative queries, opt-in sweeps/casts/explicit hit and overlap lifecycle; deterministic Lab gestures/concurrent pointers; state-only/selective object values; bounded rule/gameplay diagnostics and non-TTY scripts. All official schema/validator/catalogue/MCP/CLI/editor/recipes/Persian docs updated. Named inputs/global touch profiles deferred; existing controllers/prefabs suffice.
 
-Continue E1→E4 without pausing for routine approval. Commit coherent checkpoints, focused tests and exact reproduction evidence. Run browser workloads sequentially; no repeated20-minute soak absent a new unresolved retention risk. Full CI at meaningful integration and final head. No merge or F/A3. Original comprehensive owner E brief remains authoritative; this table is the recovery index, not a reduction of its requirements.
+Focused evidence:28 input assertions,3 editor,9 spatial units,16 collision scenarios,6 controls/ownership scenarios,24 Lab checks,44 unchanged legacy Lab checks, three new recipes functionally passed through official tools. Before/after defects retained. See COVERAGE.md/E2.md/E3.md/E4-INTEGRATION.md; CI is the final compatibility gate, not inferred from launched commands.
 
-Named inputs are provisionally deferred: existing keys/pad/controller groups plus pointer events cover the core use cases without a general remapping framework. Revisit only if a concrete recipe demonstrates need. Query shape semantics and moving-target limits must be explicit, not disguised as exact arbitrary-shape continuous physics. No new runtime dependency or Planck replacement.
+## Artifacts and independent trial
 
-## Evidence and reproduction
+Playtests source **6dcda8a36c9a186267e1e13039b6c98209cbdb54**, PR12. New three-tab e-showcase (10 non-TTY script assertions/80 frames), e-blinkstrike-b (minimal touch changes, Enter→arena verified), e-independent (Firefly Post) exports passed standalone/hash/clock/error/external-request checks. Exact receipts: exports.json/EXPORTS.md and each verification.json. Export runtime build revision is d27b087; later changes were the authored showcase generator and Node selected-health reporting, not bundled frontend runtime changes. A is byte-identical historical accepted HTML/ZIP, original folder untouched. Do not claim a new A test or perfect engine-version isolation.
 
-- `AUDIT.md`: source audit matrix, recovered independent reports and observed vs expected behavior.
-- `baseline.json`: actual baseline source and results; build/preflight logs retained here.
-- Commands: `npm run build`; `node scripts/game.mjs preflight`; `node scripts/e/baseline.mjs <report.json>` (baseline only).
-- Upstream exact revisions remain in `docs/research/upstream-adoption.md`; E targeted source/test reading is underway. No upstream code copied. Planck1.5.1 exposes low-level ShapeCast and TimeOfImpact; it does not have modern Box2D v3 world-shape-cast APIs, and its ShapeCast initial-overlap return contract differs.
+One fresh-context author used only official docs/catalogue/recipes/CLI/Lab, no runtime source or prescribed field names. One continuous700-frame run verified cancel, wall clip, loss, authored retry and win,162 inputs,6 observations/2 PNGs. Exact successful trial source f3bf08e… is preserved; same-author presentation revision f220df39… changes four outline leaves only, parent strict/export/view checks passed. No second trial/run for more evidence. Initial usage-limit startup produced no work; same agent resumed. Trial is not independent engine-code review or human satisfaction.
 
-## Remaining acceptance
+Personal authenticated HTTP preview prepared on configured3000 and internally verified; no user tab automatically opened or public draft game deployment. Root contains only prepared export links. Actual-device review link is offered in chat; other reviewers use PR exports. Preview server is intentionally running, not a retained browser session.
 
-Remaining E2–E4 runtime/tooling, focused coverage, official recipes, proportionate benchmarks, showcase/comparison/trial exports, owner nine-question checklist, reports and exact final CI. No E human rating or independent code review yet. Authoring productivity: record operations/JSON+response bytes/validation repairs/lab modes; token/cost data unavailable unless separately measured. Future direct coding/Phaser/Bazisaz cost-quality methodology stays a small proposal.
+## Resource/productivity evidence and limits
 
-## E1 focused verification
+Query10/100/300 Node/headless batches and short Lab/owner churn probes completed. e3-lab-benchmark.json identifies its measured E3 working-tree bytes: screenshot398ms mean, state4.30ms, selected2.92ms, no PNG for lightweight modes. Short720-frame/5760-cast post-GC heap approaches6.79MB; custom churn cached roots836→4 for4 live actors. No new20-minute rendered soak justified. Headless measurements are not phone/GPU/FPS evidence. AUTHORING-PRODUCTIVITY.md records real operations/bytes, no invented tokens/billing savings; future controlled cost/quality methodology only.
 
-28 input assertions +2 focused editor assertions pass. Original D60 passes unchanged. Amounts10 and catalogue36 pass. Last build/typecheck pass. Reproduced a new native-capture regression in development (lostpointercapture after normal up retracted the completed tap); fixed by cancelling only active pointers, preserved failure and passing logs. No assertion weakened. Relevant reference validation, generated catalogue/shape metadata, editor controls, MCP/CLI guide discovery and Persian guide updated. Named input mapping stays deferred.
+Conservative AABB/current target pose, not exact arbitrary/rotational/moving-target TOI. Physics.bullet for native Planck bodies; query filters separate. Results/seen IDs64 per motion, callbacks128/recent32, overlap1024 numeric pairs/rule-owner; runtime pointers10/events128/capture tables512. Lab2048 total observations,128 PNG/32MiB,64KiB payload, latest256 or8MiB observation history,4096 inputs,36000 frames/1800call,16 runs. Long-lived piercing ownership can exhaust its explicit total target budget. Rule aggregates256/conventional role sampling; some diagnostics remain string-based. Full contracts in agent guides.
 
-Commands: `npm run build`; `node scripts/e-input.smoke.mjs`; `node scripts/e-editor.smoke.mjs`; `ONLY=60 node scripts/vfx.smoke.mjs`; `node scripts/amounts.smoke.mjs`; `node scripts/catalogue.smoke.mjs`. Browser commands run sequentially. New suites are in standard npm test/CI. Full integration CI will be recorded on the pushed checkpoint head, not inferred from launched commands. E2 is next.
+## Reproduction and next action
 
-E1 source commit: `a7663c47c9513b7688182bf2343a70529282ddf4`. The following docs-only checkpoint records its SHA; use the PR's current CI head/result for integration verification. No E2 implementation is claimed yet.
+```
+npm run build
+node scripts/e-input.smoke.mjs
+node scripts/e-editor.smoke.mjs
+node scripts/e-spatial-unit.smoke.mjs
+node scripts/e-collision.smoke.mjs
+node scripts/e-controls.smoke.mjs
+node scripts/e-playtest.smoke.mjs
+node scripts/playtest.smoke.mjs
+RECIPES=e-mobile-selection,e-swept-projectile,e-gesture-overlap node scripts/learning.smoke.mjs
+```
 
-## E2 implementation checkpoint
+Run browsers sequentially. Original E0 script only on the E0 runtime, not as latest-head acceptance. Export/script commands are in EXPORTS.md. Already-valid experiments need not be repeated. Standard CI matrix covers npm test plus existing CI-only suites. Preserve failed/superseded results rather than relabelling them historical flakes.
 
-See `E2.md` for exact scope/contracts,15 collision scenarios (11 original+4 added independently passing),8 unit assertions, benchmarks and limitations. Combined standard CI coverage added. Build/typecheck/catalogue pass. E1 full CI run48107615417 at20f274f has33 successful jobs, navigation still running,2 skipped as of this checkpoint; result remains pending. Do not cancel that valid run with a premature push. E3 follows: extend existing PlaytestLab, bounded observations/diagnostics and scripted operations, no second implementation.
-
-E1 full CI completed successfully: exact20f274f65f730faca668e7819d8324c53ea1d351, run48107615417,34 successes,2 expected dispatch skips (`e1-ci.json`). E2 source: e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a. E3 implementation in progress; no E3 acceptance claim.
-
-## E3 checkpoint
-
-See `E3.md`:22 focused Lab checks,44 unchanged legacy checks, build/typecheck and short payload/resource measurements passed. Source changes and official interfaces are implemented; official new recipe validation, additional integration fixtures and final full CI remain E4. E2 full CI succeeded at a5ae44f4b28644517c6631aef158fb788f7dfe60, run48115461788 (`e2-ci.json`). E4 next: source integration, new recipe checks, compact showcase, minimal Designed Final A/B comparison, one clean-context Firefly Post authoring trial (currently running), exports and reports. No owner E ratings submitted.
-
-## E4 integration progress
-
-See `E4-INTEGRATION.md`: official recipe functional checks pass; metadata/catalogue/MCP schema regressions found by E3 CI were repaired without weakening tests. Captured-control joystick conflict and custom overlap owner-cache retention reproduced/fixed. Core focused tests pass; source-free independent Firefly Post trial completed successfully. Exact final implementation commit/CI will follow. Remaining: verified showcase/B/trial exports, data-only CLI script end-to-end verification, comparison/readme/evaluation/productivity/report updates, draft playtests PR, final source CI and review packet. Human ratings and independent implementation review remain pending. No merges/F/A3.
+Next: collect exact final CI conclusion/job list; update the two E reports/this evidence only; check evidence-only diff vs22e127e; then stop at independent code review and owner nine-question checklist/device/preference. Owner D acceptance remains seven4/5 ratings, Galaxy S23 Ultra, both games enjoyed, arbitrary selection/no winner. C/D ownership findings, B2 navigation and D saturation performance debts, eight upstream repos/Recast, deferred A3 and future Agent Efficiency proposal remain intact.
