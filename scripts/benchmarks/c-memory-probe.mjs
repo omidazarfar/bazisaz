@@ -212,6 +212,7 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text', 'Game', 'VfxSys
   const all = new Map();
   const firstOf = {};
   let total = 0;
+  const totalsByType={};
   const n = nodes.length / N;
   // Reverse edges, for retainer paths.
   const parent = new Int32Array(n).fill(-1), parentEdge = new Int32Array(n).fill(-1);
@@ -223,6 +224,7 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text', 'Game', 'VfxSys
     total += nodes[base + iSelf];
     const t = types[nodes[base + iType]];
     const name = strings[nodes[base + iName]];
+    const group=totalsByType[t]??(totalsByType[t]={n:0,bytes:0});group.n++;group.bytes+=nodes[base+iSelf];
     const canonical = name.replace(/^_/, '').replace(/(?:\$)?\d+$/, '');
     if (t === 'object' && canonical in count) count[canonical]++;
     if (['object','array','closure','string','code','hidden','native'].includes(t)) {
@@ -262,11 +264,11 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text', 'Game', 'VfxSys
     return path;
   };
   const retainers = Object.fromEntries(trace.filter((t) => firstOf[t] !== undefined).map((t) => [t, pathOf(firstOf[t])]));
-  const byName = Object.fromEntries([...all].filter(([, v]) => v.n >= 20).map(([k, v]) => [k, { n: v.n, kb: Math.round(v.kb) }]));
+  const byName = Object.fromEntries([...all].filter(([, v]) => v.n >= 20 || v.kb >= 16).map(([k, v]) => [k, { n: v.n, kb: Math.round(v.kb) }]));
   // The last-made object of a kind is a better sample of what accumulates than the first: kept for growers.
   const lastOf = {};
   for (let i = 0; i < n; i++) { const t = types[nodes[i * N + iType]]; const k = `${t}:${t === 'string' ? '(string)' : strings[nodes[i * N + iName]]}`; if (all.has(k)) lastOf[k] = i; }
-  return { selfSizeTotalKB: Math.round(total / 1024), count, retainers, byName, pathOfLast: (k) => (lastOf[k] !== undefined ? pathOf(lastOf[k]) : null) };
+  return { selfSizeTotalKB: Math.round(total / 1024), totalsByType, count, retainers, byName, pathOfLast: (k) => (lastOf[k] !== undefined ? pathOf(lastOf[k]) : null) };
 }
 
 async function runCase(browser, build, name, c) {
@@ -385,6 +387,7 @@ async function soak(browser, build) {
       if (!t.active) t.command('m', 'replay'); else g.tap();
     }, 250);
   });
+  const snapshotAtStart = snapshots ? await snapshot(cdp) : null;
   const heap0 = await heapAfterGc(cdp);
   const requestsAtStart = await page.evaluate(() => window.__vfxN ?? 0);
   const samples = [];
@@ -419,6 +422,10 @@ async function soak(browser, build) {
   const completedIdleSeconds = (Date.now() - t1) / 1000;
   const actualRequests = await page.evaluate(() => window.__vfxN ?? 0);
   const last = snapshots ? await snapshot(cdp) : null;
+  if(snapshotAtStart && last) {
+    last.growers=Object.entries(last.byName).map(([k,v])=>({kind:k,n:v.n-(snapshotAtStart.byName[k]?.n??0),kb:v.kb-(snapshotAtStart.byName[k]?.kb??0)})).filter(x=>x.kb>0).sort((a,b)=>b.kb-a.kb).slice(0,20).map(g=>({...g,heldBy:last.pathOfLast(g.kind)}));
+    delete snapshotAtStart.pathOfLast;delete last.pathOfLast;
+  }
   await page.evaluate(() => { window.__game.destroy(); delete window.__game; });
   const heap = await heapAfterGc(cdp);
   const afterTeardownSnapshot = snapshots ? await snapshot(cdp) : null;
@@ -428,7 +435,7 @@ async function soak(browser, build) {
   }
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} soak: ${errors.join('\n')}`);
-  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, completedChurnSeconds, completedIdleSeconds, actualRequests, measuredRequests: actualRequests - requestsAtStart, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtEnd: last, afterTeardownSnapshot, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
+  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, completedChurnSeconds, completedIdleSeconds, actualRequests, measuredRequests: actualRequests - requestsAtStart, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtStart, snapshotAtEnd: last, afterTeardownSnapshot, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
 }
 
 const validator=await loadEngine();
