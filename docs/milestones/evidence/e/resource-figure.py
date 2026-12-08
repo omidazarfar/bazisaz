@@ -23,3 +23,6 @@ for a in axes:a.spines[['top','right']].set_visible(False);a.grid(axis='y',alpha
 fig.suptitle('E Playtest Lab — saved local headless measurements',fontsize=13)
 fig.supxlabel('Small samples; no phone/FPS, universal leak-free or monetary-cost claim. Exact source/build hashes in e3-lab-benchmark.json.',fontsize=8)
 fig.savefig(root/'resource-summary.png',dpi=180);fig.savefig(root/'resource-summary.svg')
+
+svg=root/'resource-summary.svg'
+svg.write_text('\n'.join(line.rstrip() for line in svg.read_text().splitlines())+'\n')
