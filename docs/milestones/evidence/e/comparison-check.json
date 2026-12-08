@@ -1,0 +1,52 @@
+{
+  "verified": true,
+  "changes": [
+    {
+      "path": ".scenes.1.prefabs.7.touch",
+      "to": {
+        "minSize": 44,
+        "padding": 4
+      }
+    },
+    {
+      "path": ".scenes.1.prefabs.8.touch",
+      "to": {
+        "minSize": 44,
+        "padding": 4
+      }
+    },
+    {
+      "path": ".scenes.1.prefabs.9.touch",
+      "to": {
+        "minSize": 44,
+        "padding": 4
+      }
+    },
+    {
+      "path": ".scenes.1.prefabs.11.touch",
+      "to": {
+        "minSize": 44,
+        "padding": 4
+      }
+    },
+    {
+      "path": ".scenes.1.prefabs.13.touch",
+      "to": {
+        "minSize": 44,
+        "padding": 4
+      }
+    },
+    {
+      "path": ".scenes.1.prefabs.15.touch",
+      "to": {
+        "minSize": 44,
+        "padding": 4
+      }
+    },
+    {
+      "path": ".scenes.1.rules.1.when.assist",
+      "to": 24
+    }
+  ],
+  "scope": "Exactly six touch declarations and one assistance field; all other source data identical"
+}

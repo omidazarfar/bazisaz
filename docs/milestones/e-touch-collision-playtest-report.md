@@ -1,6 +1,6 @@
 # Milestone 2, Increment E — Touch, collision and Playtest intelligence
 
-E is implemented and focused-tested on the review branch, not merged or human-validated. Final source: `22e127e07739b9aac6259b3ca12795c643c2fb20`. Standard full CI: [run48158981903](https://github.com/omidazarfar/bazisaz/actions/runs/48158981903), pending at report authoring; current authoritative result is recorded in [STATUS](evidence/e/STATUS.md). Draft engine [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12) at6dcda8a36c9a186267e1e13039b6c98209cbdb54. Do not merge without explicit owner approval, begin F/Audio A3, or rerun accepted D experiments.
+E is implemented and focused-tested on the review branch, not merged or human-validated. Product/tooling source: `22e127e07739b9aac6259b3ca12795c643c2fb20`; final CI integration source: `f7fcbe03fcd42d9d721a67d27e307589105f136e`. Standard full CI: [run48162935990](https://github.com/omidazarfar/bazisaz/actions/runs/48162935990), pending at report authoring; current authoritative result is recorded in [STATUS](evidence/e/STATUS.md). Draft engine [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12) at6dcda8a36c9a186267e1e13039b6c98209cbdb54. Do not merge without explicit owner approval, begin F/Audio A3, or rerun accepted D experiments.
 
 ## Recovery and baseline
 
@@ -61,6 +61,10 @@ Actual E integration defects preserved before/after: native lost-capture after c
 [Upstream adoption](../research/upstream-adoption.md) retains exact revisions/licences/source/test paths for Phaser, Godot, Box2D, Nez, HaxeFlixel, Bevy, Defold and Effekseer; Recast supplementary. Targeted actual source/tests were inspected, not compiled or claimed passing. Independently implemented ideas only; no Defold source copied, no new runtime dependency, no Effekseer integration or Planck replacement.
 
 Spatial measurements:10/100/300 objects,1000 measured queries each in Node;8000 measured queries each in headless eight-query batches over crowded grids. At300 objects batch mean0.1875ms,p95≈0.2ms,worst33.6ms (GC/scheduling included). Lab observations: screenshot mean398.1ms/7542B JSON plus PNG; state4.30ms/5558B; selected2.92ms/866B, zero PNG.30 scheduling calls/420 normalized gesture events measured separately. Short official720-frame/5760-cast resource run approached post-GC6.69→6.79MB, last batches flattening;32 objects, callback queue80≤128, recent sweep32, tracked rules3. Extra custom overlap churn proved removed-owner metadata cleanup. These are narrow headless measurements, not phone/GPU/FPS or universal leak-free claims. No new20-minute rendered soak was justified. B2 and D saturation debts remain for F.
+
+![Saved E Lab measurements](evidence/e/resource-summary.png)
+
+The CI guard was corrected after discovering that PR paths-ignore is cumulative. It now compares the individual push before/after and scopes concurrency to scheduled heavy jobs. Evidence-only updates cannot cancel or repeat valid source jobs; actual source/guide/test/workflow changes still require full CI. Interrupted prior runs are not called passed.
 
 ## Games, productivity and review gates
 

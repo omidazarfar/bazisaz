@@ -1,6 +1,6 @@
 # Bazisaz M2E — handoff for independent implementation review
 
-Implemented, not merged or human-validated. Final source22e127e07739b9aac6259b3ca12795c643c2fb20; draft engine PR10: https://github.com/omidazarfar/bazisaz/pull/10 . Current exact CI/exports/playtests PR/gates: [STATUS](docs/milestones/evidence/e/STATUS.md). Full report: [touch/collision/Playtest](docs/milestones/e-touch-collision-playtest-report.md). Final standard CI run48158981903 is pending at this packet's initial authoring; do not treat a launched run as success.
+Implemented, not merged or human-validated. Product/tooling source22e127e07739b9aac6259b3ca12795c643c2fb20; final CI integration sourcef7fcbe03fcd42d9d721a67d27e307589105f136e; draft engine PR10: https://github.com/omidazarfar/bazisaz/pull/10 . Current exact CI/exports/playtests PR/gates: [STATUS](docs/milestones/evidence/e/STATUS.md). Full report: [touch/collision/Playtest](docs/milestones/e-touch-collision-playtest-report.md). Final standard CI run48162935990 is pending at this packet's initial authoring; do not treat a launched run as success.
 
 Started at mainb18b9a2 after accepted/merged D/DFinal. All seven D-Final actual ratings4/5, Galaxy S23 Ultra; both Designed Final and Ember Blink enjoyable, selection arbitrary/no winner. Historical evidence/feedback/games remain unchanged. No F, Audio A3, Planck replacement, full economic benchmark platform or merge.
 

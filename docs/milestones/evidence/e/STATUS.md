@@ -1,10 +1,10 @@
 # Increment E — durable review checkpoint
 
-Final implementation/tooling source: **22e127e07739b9aac6259b3ca12795c643c2fb20**. Engine draft [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests draft [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12). No merge, E human ratings or independent implementation approval. Stop at E review; no F, Audio A3, Planck replacement or full economic benchmark platform.
+Product/tooling source: **22e127e07739b9aac6259b3ca12795c643c2fb20**; final CI integration source: **f7fcbe03fcd42d9d721a67d27e307589105f136e**. Engine draft [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests draft [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12). CI guard source01399fb/f7fcbe0 compares synchronize before/after SHAs and applies concurrency only to scheduled heavy jobs; source/guide/test/workflow changes always run full CI. Evidence-only runs do not cancel the active source run. The earlier paths-ignore attempt was ineffective for cumulative PR diffs; interrupted runs are not passed. No merge, E human ratings or independent implementation approval. Stop at E review; no F, Audio A3, Planck replacement or full economic benchmark platform.
 
 ## Current gate
 
-Standard full CI [run48158981903](https://github.com/omidazarfar/bazisaz/actions/runs/48158981903) at exact22e127e is **in progress, not claimed passed**. Do not restart the milestone or rerun successful browser experiments. Later E report/evidence-only updates are excluded by the existing narrow PR filter and must contain no implementation/author-guide/test changes. Final CI receipt will be ci-final.json here. Technical review and actual-device owner ratings remain separate after CI.
+Standard full CI [run48162935990](https://github.com/omidazarfar/bazisaz/actions/runs/48162935990) at exactf7fcbe0 is **in progress, not claimed passed**. Do not restart the milestone or rerun successful browser experiments. Later E report/evidence-only updates are handled by the tested narrow per-push CI scope guard and must contain no implementation/author-guide/test changes. Final CI receipt will be ci-final.json here. Technical review and actual-device owner ratings remain separate after CI.
 
 ## Completed implementation checkpoints
 
@@ -50,4 +50,4 @@ RECIPES=e-mobile-selection,e-swept-projectile,e-gesture-overlap node scripts/lea
 
 Run browsers sequentially. Original E0 script only on the E0 runtime, not as latest-head acceptance. Export/script commands are in EXPORTS.md. Already-valid experiments need not be repeated. Standard CI matrix covers npm test plus existing CI-only suites. Preserve failed/superseded results rather than relabelling them historical flakes.
 
-Next: collect exact final CI conclusion/job list; update the two E reports/this evidence only; check evidence-only diff vs22e127e; then stop at independent code review and owner nine-question checklist/device/preference. Owner D acceptance remains seven4/5 ratings, Galaxy S23 Ultra, both games enjoyed, arbitrary selection/no winner. C/D ownership findings, B2 navigation and D saturation performance debts, eight upstream repos/Recast, deferred A3 and future Agent Efficiency proposal remain intact.
+Next: collect exact final CI conclusion/job list; update the two E reports/this evidence only; check evidence-only diff vsf7fcbe0; then stop at independent code review and owner nine-question checklist/device/preference. Owner D acceptance remains seven4/5 ratings, Galaxy S23 Ultra, both games enjoyed, arbitrary selection/no winner. C/D ownership findings, B2 navigation and D saturation performance debts, eight upstream repos/Recast, deferred A3 and future Agent Efficiency proposal remain intact.
