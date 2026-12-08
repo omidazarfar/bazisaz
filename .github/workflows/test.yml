@@ -12,9 +12,6 @@ on:
     branches: [main]
     paths-ignore: ["**.md"]
   pull_request:
-    # E evidence/report-only updates reuse the exact tested implementation revision.
-    # Author guides, catalogue, recipes, source and test changes still run the full workflow.
-    paths-ignore: ["docs/milestones/evidence/e/**", "docs/milestones/e-touch-collision-playtest-report.md", "REPORT-FOR-CODEX-M2E.md"]
   workflow_dispatch:
     inputs:
       bots:
@@ -38,7 +35,23 @@ env:
   TIME_SCALE: 3
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/e/ci-scope.mjs --self-test
+      - id: scope
+        run: node scripts/e/ci-scope.mjs --event
   build:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
