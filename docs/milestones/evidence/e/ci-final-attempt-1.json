@@ -1,0 +1,177 @@
+{
+  "run": 48162935990,
+  "head": "f7fcbe03fcd42d9d721a67d27e307589105f136e",
+  "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48162935990",
+  "conclusion": "failure",
+  "jobs": [
+    {
+      "name": "scope",
+      "conclusion": "success"
+    },
+    {
+      "name": "plan",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "build",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (mcp.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (learning.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (agent.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (cloud-agent.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-playtest.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (authoring.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation-unit.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter-lifecycle.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (assets.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "bot (${{ matrix.bot }})",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "test (encounter.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (editor.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-hardening.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-controls.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (stress.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (contact.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx-final.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (interaction.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-ux.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (fixtures.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-spatial-unit.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-reading.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-checks.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (playtest.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (amounts.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (server.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (demos.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-input.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation.smoke)",
+      "conclusion": "failure"
+    },
+    {
+      "name": "test (sequence.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (catalogue.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (audio.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (art.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-editor.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (web.smoke)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-collision.smoke)",
+      "conclusion": "success"
+    }
+  ],
+  "cause": "E default Lab observation serialized absent guard/attack/nav as null; legacy navigation contract requires omitted fields. Navigation scenarios A\u2013K passed. Existing assertion unchanged.",
+  "focusedFixVerification": [
+    "ONLY=L node scripts/navigation.smoke.mjs: 1 passed",
+    "node scripts/e-playtest.smoke.mjs: 25 checks passed"
+  ]
+}

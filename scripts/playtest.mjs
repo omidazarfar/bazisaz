@@ -240,7 +240,7 @@ export class PlaytestLab {
       const entries=Object.entries(state.variables).filter(([k])=>!variables||variables.includes(k));
       const entities=mode==='summary'?[]:ordered.slice(0,limit).map(e=>{
         const values=Object.fromEntries([...e.values].slice(0,32));
-        const all={instance:g.uids.get(e),definition:e.def.id,tags:e.def.tags.slice(0,12),x:e.x,y:e.y,width:e.width,height:e.height,vx:e.vx,vy:e.vy,health:e.health,grounded:e.grounded,visible:e.visible,ground:e.ground?g.uids.get(e.ground):null,against:e.against?g.uids.get(e.against):null,guard:e.guard?{mood:e.guard.mood,suspicion:e.guard.suspicion,pathPoints:e.guard.path.length}:null,attack:g.attackOf?.(e)??null,nav:g.navOf?.(e)??null,values,valuesTruncated:e.values.size>32};
+        const all={instance:g.uids.get(e),definition:e.def.id,tags:e.def.tags.slice(0,12),x:e.x,y:e.y,width:e.width,height:e.height,vx:e.vx,vy:e.vy,health:e.health,grounded:e.grounded,visible:e.visible,ground:e.ground?g.uids.get(e.ground):null,against:e.against?g.uids.get(e.against):null,guard:e.guard?{mood:e.guard.mood,suspicion:e.guard.suspicion,pathPoints:e.guard.path.length}:undefined,attack:g.attackOf?.(e)??undefined,nav:g.navOf?.(e)??undefined,values,valuesTruncated:e.values.size>32};
         if(!requestedFields)return all;
         const row={instance:all.instance,definition:all.definition,unavailable:[]};
         for(const field of requestedFields){if(field.startsWith('values.')){const name=field.slice(7);row[field]=e.values.has(name)?e.values.get(name):null;if(!e.values.has(name))row.unavailable.push(field);}else{const value=field==='health'&&e.def.health===undefined?undefined:all[field];row[field]=value??null;if(value===undefined)row.unavailable.push(field);}}
