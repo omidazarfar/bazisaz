@@ -144,7 +144,7 @@ const CASES = {
 // Focused matched workloads distinguish curves/particles, persistent drawing and continuous owner effects.
 for (const [name, effect] of [['vfx-slash','slash'],['vfx-bursts','probeBurst'],['vfx-persistent','probeGlow'],['vfx-saturation','bigImpact']]) {
   const p=game([]);
-  p.effects=[{id:'probeBurst',parts:[{kind:'sparks',count:64,life:.25,speed:180,spread:180,size:4,color:'#ffffff'}]}, {id:'probeGlow',parts:[{kind:'glow',seconds:3,radius:30,color:'#7fe7ff',alpha:.4}]}];
+  p.effects=[{id:'probeBurst',parts:[{kind:'sparks',count:64,life:.25,speed:180,spread:180,size:4,color:'#ffffff',shape:'dot'}]}, {id:'probeGlow',parts:[{kind:'glow',seconds:3,radius:30,color:'#7fe7ff',alpha:.4}]}];
   const play=PLAY_ONE.replace('names[n % names.length]', JSON.stringify(effect));
   ROUND[name]=`${play} step(); ${name==='vfx-saturation' ? '' : 'step();'} return 0;`;
   CASES[name]={project:p,round:name,render:true,unit:'effects',needsVfx:true};
@@ -388,6 +388,10 @@ async function soak(browser, build) {
     }, 250);
   });
   const snapshotAtStart = snapshots ? await snapshot(cdp) : null;
+  if(assertReleased) {
+    assert.equal(snapshotAtStart?.count.Game,1,'Teardown assertion needs readable constructor names: use a vite --minify false build');
+    assert.equal(snapshotAtStart?.count.VfxSystem,1,'VFX constructor must be visible before testing its release');
+  }
   const heap0 = await heapAfterGc(cdp);
   const requestsAtStart = await page.evaluate(() => window.__vfxN ?? 0);
   const samples = [];

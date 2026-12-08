@@ -13,7 +13,8 @@
 //   saturate        bigImpact + hitCritical every frame (the budget full: drops counted)
 //   ribbons-24      24 boxes with a streak and afterimages (the ribbon budget)
 //   light-mixed-20  mixed-20 on a device marked light (half the pieces)
-import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -30,6 +31,8 @@ const seconds = Number(opt('--seconds', 10));
 const playerPath = resolve(opt('--dist', resolve(root, 'dist')), 'index.html');
 const transport = await startBuiltPages({player:playerPath,editor:resolve(root,'dist-editor/editor.html')});
 const url = transport.player;
+const sourceCommit=execFileSync('git',['-C',dirname(playerPath),'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+const runtimeDiff=execFileSync('git',['-C',dirname(playerPath),'diff','--name-only','HEAD','--','src'],{encoding:'utf8'}).trim();
 const playerSha256 = createHash('sha256').update(readFileSync(playerPath)).digest('hex');
 const PRESETS = ['hit', 'hitHeavy', 'hitCritical', 'defeat', 'damage', 'block', 'dash', 'blink', 'impact', 'ability', 'powerUp', 'reward', 'combo', 'warning', 'bigImpact', 'dust', 'slash', 'slashHeavy', 'shockwave', 'spark'];
 
@@ -115,4 +118,4 @@ try {
   await browser.close();
   await transport.close();
 }
-if (opt('--out', null)) writeFileSync(opt('--out'), JSON.stringify({ machine: 'headless Chromium (software GL), this container; not a phone; JS step/draw submission ms per frame, excluding RAF pacing every10 frames; not end-to-end GPU frame time', seconds, benchmarkSha256, playerPath, playerSha256, results }, null, 1) + '\n');
+if (opt('--out', null)) writeFileSync(opt('--out'), JSON.stringify({ machine: 'headless Chromium (software GL), this container; not a phone; JS step/draw submission ms per frame, excluding RAF pacing every10 frames; not end-to-end GPU frame time', seconds, sourceCommit, runtimeDiff, benchmarkSha256, playerPath, playerSha256, results }, null, 1) + '\n');
