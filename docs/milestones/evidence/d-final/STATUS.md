@@ -1,7 +1,12 @@
 # Current D-Final status — 2026-12-08
 
-[FINAL-REVIEW.md](FINAL-REVIEW.md) is the consolidated review packet; [MEMORY-ANALYSIS.md](MEMORY-ANALYSIS.md) and [PERFORMANCE.md](PERFORMANCE.md) contain actual completed results. The1200-second rendered soak and shorter baseline reference are complete, with12014 final requests, true-idle zeros and released Game/drawing-class zeros. All14 focused cases and all7×3 performance runs completed. Targeted saturation CPU/heap attribution is complete and recorded without a speculative runtime rewrite. Strengthened shared-child scenario61, latest-source official re-exports and exact final evidence-commit CI are the last verification steps, recorded in PR9 as they finish. Runtime6d16428 full CI48030584450 already passed build+31 test jobs. No owner re-rating, independent final approval or merge is recorded.
+[FINAL-REVIEW.md](FINAL-REVIEW.md) is the consolidated review packet; [MEMORY-ANALYSIS.md](MEMORY-ANALYSIS.md) and [PERFORMANCE.md](PERFORMANCE.md) contain actual completed results. The1200-second rendered soak and shorter baseline reference are complete, with12014 final requests, true-idle zeros and released Game/drawing-class zeros. All14 focused cases and all7×3 performance runs completed. Targeted saturation CPU/heap attribution is complete and recorded without a speculative runtime rewrite. Strengthened shared-child scenario61, final build and all four latest-source official exports passed. Exact final evidence/test-head CI is tracked in PR9. Runtime6d16428 full CI48030584450 already passed build+31 test jobs. No owner re-rating, independent final approval or merge is recorded.
 
+
+
+## Final export and verification checkpoint
+
+All four official exports were rebuilt and verified from engine `10557c018f05f7a01c88628fb4c6acc82dc950ae` (runtime tree identical to6d16428). Playtests head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f` is pushed to draft PR11. Source/hashes/checks are preserved in [exports/README.md](exports/README.md). Strengthened shared-child browser61 passed, final build passed, and no runtime source changed after the completed measurements/full runtime CI. Exact final evidence/test-head CI is linked and checked in PR9; the prior6d green run is not mislabeled as that final head. No merge, independent final approval or new human score is claimed.
 ## Historical implementation log (new current status above supersedes pending-work statements)
 
 # D-Final implementation checkpoint

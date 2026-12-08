@@ -993,7 +993,7 @@ look:
 
 ### D-Final continuation — authoritative current checkpoint, 2026-12-08
 
-Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports are in draft playtests PR11; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
+Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports from engine10557c0 are verified in draft playtests PR11, head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f`; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
 
 The completed rendered run has1203.507 seconds churn+122.576 seconds true idle,12014 requests, all six VFX active counts/warnings0 at idle and Game/VfxSystem/Graphics/GraphicsContext/Text0 after release. Matched snapshot root causes, pool/cache limits and late heap drift are documented. Saturation performance regresses despite practical cases generally improving. Targeted CPU/heap attribution is complete: no speculative runtime optimization was justified; exact final evidence-commit verification is tracked in PR9. Use [the review packet](docs/milestones/evidence/d-final/FINAL-REVIEW.md), [memory analysis](docs/milestones/evidence/d-final/MEMORY-ANALYSIS.md) and [performance](docs/milestones/evidence/d-final/PERFORMANCE.md), not historical claims below.
 
@@ -1356,7 +1356,7 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
-Finalize targeted saturation evidence, latest-source official exports and exact final-commit CI. Then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
+Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
 
 - Milestone 2:
   - **D done to its review checkpoint (engine PR #8, playtests PR #10, drafts).** Next: the owner plays

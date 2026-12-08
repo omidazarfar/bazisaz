@@ -42,3 +42,8 @@ The owner previously rated slash3/5 and warning clarity/timing3/5, all nine othe
 [QUESTIONS-FOR-OWNER.md](../../../../QUESTIONS-FOR-OWNER.md) contains seven current questions: slash, warning clarity, warning timing, readability, balance, overall visual feel and perceived smoothness. Proposed bar: slash/clarity/timing/readability≥4/5, with no material balance/smoothness regression. Also inspect rapid ribbon reactivation and reduced-motion comfort. Automated results do not assign these scores or establish approval.
 
 Recommendation: submit this implementation to independent technical review and owner re-evaluation; do not close D or merge until those gates are satisfied. Review hardest: finite-warning exhaustion semantics, event scope across waits, shared resource invalidation, nested/shared sequence ownership, saturated performance, and the heap/cache distinctions above. Preserve the existing B2 navigation performance debt and pre-existing touch-reference validation gap; no unrelated E work was added.
+
+
+## Final export and verification checkpoint
+
+All four official exports were rebuilt and verified from engine `10557c018f05f7a01c88628fb4c6acc82dc950ae` (runtime tree identical to6d16428). Playtests head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f` is pushed to draft PR11. Source/hashes/checks are preserved in [exports/README.md](exports/README.md). Strengthened shared-child browser61 passed, final build passed, and no runtime source changed after the completed measurements/full runtime CI. Exact final evidence/test-head CI is linked and checked in PR9; the prior6d green run is not mislabeled as that final head. No merge, independent final approval or new human score is claimed.

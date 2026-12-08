@@ -80,3 +80,14 @@ Real-time ticker deltaMS is capped at100ms. Raw frame intervals therefore are no
 `memory/saturation-snapshots.json` repeats100 warm-up+2000 requests per source, with actual retained-object snapshots. Post-GC deltas are803.3KB before and875.6KB corrected: the earlier focused difference of401.3KB is not a reproducible fixed added allocation; this instrumented run differs by72.3KB. Snapshot overhead/warm-up changes the absolute baseline, so these runs remain separate rather than replacing the focused result.
 
 Both retain exactly102 Graphics,104 GraphicsContexts,182 BatchableGraphics,1 Game and1 VfxSystem from warm to end. Renderer live contexts101 and textures4 stay constant. GL buffer entries grow72→98 on both; snapshot Buffer78→104 and DefaultBatcher36→49 match the same warm-up of13 shape geometry batches. Code self-size grows514.0KB before/529.9KB corrected; ordinary object data21.3/20.9KB. Array growth138.7/213.4KB is rooted in live GraphicsPath/ShapePath geometry; native backing stores and compiled/deoptimization data account for other recorded growth. These are bounded live-shape geometry/batch caches and VM warm-up, not a rising population of retained Game/Graphics wrappers. This does not turn the original unexplained number into a universal leak-free guarantee. Raw roots/counts distinguish the causes and the completed long-run trend supplies the separate time-domain evidence.
+
+## Reproduction
+
+Build the chosen checkout with `npm ci`, `npm run build`, then `npx vite build --minify false --outDir dist-memory`. Use a separate worktree for baselineac3f32e; do not switch a working checkout under an active measurement. The probe's strict fixture validator is loaded from the corrected checkout.
+
+- Matched saturation snapshots: `node scripts/benchmarks/c-memory-probe.mjs --build before=<baseline>/dist-memory/index.html --build final=dist-memory/index.html --counts 0,2000 --cases vfx-saturation --dpr .5 --snapshots --out <report.json>`.
+- Completed real-time protocol: `node scripts/benchmarks/c-memory-probe.mjs --build final=dist-memory/index.html --counts 0 --cases none --soak-case vfx --soak 1200 --idle 120 --dpr 1 --snapshots --assert-released --out <report.json>`. Every raw report records the requested and completed durations and hashes.
+- Production performance: `node scripts/benchmarks/vfx-perf.mjs --dist dist --runs 3 --seconds 5 --out <report.json>`.
+- Diagnostic CPU: `node scripts/benchmarks/vfx-saturation-profile.mjs --dist dist-memory --out <report.json>`.
+
+Run browser workloads sequentially. Preserve the raw output even on failure; partial/progress files are not completed results. Never accept minified zero constructor counts as teardown proof. Generated readable builds are local measurement artifacts, excluded from commits.
