@@ -22,8 +22,12 @@ export const touch = triggerBlock({
   },
   sentence: (w, { scene }) => `وقتی ${describeRef(scene, w.a)} ${w.from === 'above' ? 'از بالا روی' : 'به'} ${describeRef(scene, w.b)} ${w.from === 'above' ? 'می‌افتد' : w.from === 'side' ? 'از پهلو می‌خورد' : 'می‌خورد'}`,
   subjects: (when, { scene }) => ({ first: `همان اولی (${describeRef(scene, when.a)})`, second: `همان دومی (${describeRef(scene, when.b)})` }),
-  check: (w, { checkRef }) => {
-    [w.a, w.b].forEach((r) => checkRef(r));
+  check: (w, { checkRef, say }) => {
+    for (const field of ['a','b'] as const) {
+      const r = w[field];
+      if (!r || typeof r !== 'object') say(`touch.${field} must be a Ref object. Fix: {"by":"tag","tag":"enemy"}.`);
+      else checkRef(r);
+    }
   },
   fired: (game, w, rule) => {
     const before = game.touching.get(rule.id) ?? new Set<string>();

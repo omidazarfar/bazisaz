@@ -77,6 +77,7 @@ import { wait } from './actions/wait';
 import { start } from './triggers/start';
 import { tap } from './triggers/tap';
 import { tapObject } from './triggers/tapObject';
+import { pointer } from './triggers/pointer';
 import { swipe } from './triggers/swipe';
 import { padButton } from './triggers/padButton';
 import { inputDone } from './triggers/inputDone';
@@ -208,7 +209,7 @@ export const everyActionIsABlock: [ActionWithoutBlock] extends [never] ? true : 
 /** Every trigger, in its own file in src/blocks/triggers/. A new trigger: one file there, and one line below. */
 const triggers = [
   // The screen.
-  tap, tapObject, swipe, holding, padButton, inputDone,
+  tap, tapObject, pointer, swipe, holding, padButton, inputDone,
   // Objects.
   touch, near, interact, land, offscreen, noneLeft, dead,
   // Real physics.

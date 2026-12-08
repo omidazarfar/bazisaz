@@ -1,3 +1,4 @@
+import type { PointerField, TouchSettings } from './input';
 /**
  * The game data format, version 2.
  *
@@ -524,6 +525,8 @@ export interface GameObject {
   visible: boolean;
   /** Shrinks the collision box on every side, to make hits feel fair. */
   hitboxInset?: number;
+  /** Optional touch-only CSS hit area; never enlarges a collider. */
+  touch?: TouchSettings;
   /**
    * Hits this object can take. Present only on objects that can be damaged;
    * the "damage" action lowers it and the "dead" trigger fires at zero.
@@ -1605,7 +1608,7 @@ export type Trigger =
    * Fires each time the player taps an object of `target`, like a button. That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that
    * key does the same, so an on-screen button also works from a keyboard.
    */
-  | { type: 'tapObject'; target: Ref; key?: string }
+  | { type: 'tapObject'; target: Ref; key?: string; assist?: number }
   /** Fires when the player uses an object with the `interactable` behavior (its key, its prompt, or a tap on it). */
   | { type: 'interact'; target: Ref }
   /**
@@ -1782,6 +1785,12 @@ export type Amount =
    * {"sensor":"tiltX"}
    */
   | { sensor: 'tiltX' | 'tiltY' }
+  /**
+   * Event pointer number; x/y in world units, screenX/Y in design-screen units, duration in seconds.
+   * @example
+   * {"pointer":"x"}
+   */
+  | { pointer: PointerField }
   /** Worked out from values, e.g. "(6 + 3 * up.wand) * might": the names of the game's values, `first.`/`second.`/`self.` values of the rule's objects, numbers, + - * / %, comparisons (1 or 0) and functions such as min, max, round and random (src/runtime/formula.ts). */
   /**
    * @example

@@ -15,6 +15,8 @@ the engine code when this guide does not say enough.
 the command line: the same tools, plus a change-by-change check, undo and a catalogue search, on the games in one
 folder. Setup and the tools: **`docs/agents/README.md`**. The model and advice below hold for both.
 
+Touch targets, tap-position movement and hold/release gestures: **`docs/agents/input.md`** (MCP `read_guide "input"`).
+
 **Learn from these first** (made from the genre games and Night Survivors, and tested): **`docs/agents/start-here.md`**
 (the loop: plan, build, check, run, look at pictures, fix), **`docs/agents/recipes.md`** (17 small working pieces:
 player movement, enemies, score, lives and game over, levels, start and game-over screens, pause, dialogue, key and

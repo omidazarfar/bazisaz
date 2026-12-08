@@ -1,0 +1,29 @@
+PASS validation: touch bounds
+PASS validation: touch type
+PASS validation: assist bound
+PASS validation: malformed touch reference
+PASS validation: pointer field
+PASS exact taps retain reverse overlapping target order
+PASS near miss stays a miss without opt-in
+PASS touch CSS sizing preserves render and physical dimensions
+PASS nearest, priority and stable visual tie-break
+PASS hidden, disabled and destroyed targets rejected
+PASS HUD consumes world assistance
+PASS pointer cancel never releases or swipes
+PASS focus loss and lost capture clear held input
+PASS release owner survives movement outside; duration uses manual clock
+PASS concurrent pointers hold one control while another releases
+PASS tap coordinates work directly in formulas and glide
+PASS gate intersection cannot be bypassed by assistance or pointer up
+PASS restart releases held pointers and event bindings
+PASS pointer queue and concurrent finger count bounded
+PASS drag ownership remains with the first finger outside the canvas
+PASS ordinary pause consumes no queued gameplay release
+PASS reading-style freeze drops pointer actions without replay
+PASS native padded taps follow camera shake/punch, fixed=false
+PASS native padded taps follow camera shake/punch, fixed=true
+PASS legacy dotted variables take precedence; explicit pointer amount is unambiguous
+PASS cancelling a physical sling does not launch it
+PASS captured target hidden before release is not activated
+PASS raw pointer formulas cannot bypass a tap gate
+E input: 28 focused assertions passed

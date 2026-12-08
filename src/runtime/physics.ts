@@ -380,6 +380,23 @@ export class Physics<T extends Thing> {
     held.joint?.setTarget({ x: point.x / M, y: point.y / M });
   }
 
+  /** System cancellation drops a grab and never launches a sling. */
+  cancelHold(t: T): void {
+    const rec = this.recs.get(t), held = rec?.held;
+    if (!rec || !held) return;
+    rec.held = null;
+    if (held.joint) this.world.destroyJoint(held.joint);
+    else {
+      rec.ignore = null;
+      this.refilter(rec);
+      if (rec.home && rec.ready) { this.reload(rec); return; }
+      rec.body.setType('dynamic');
+      rec.body.setLinearVelocity({ x: 0, y: 0 });
+      rec.body.setAngularVelocity(0);
+      t.vx = t.vy = 0;
+    }
+  }
+
   /** The finger lets go: a grabbed thing drops, a slung one is thrown. */
   letGo(t: T): void {
     const rec = this.recs.get(t);

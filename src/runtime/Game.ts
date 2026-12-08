@@ -1,3 +1,4 @@
+import { pointerName, type PointerReading, type PointerField, type PointerPhase } from '../format/input';
 import { Application, BlurFilter, ColorMatrixFilter, Container, CullerPlugin, extensions, FillGradient, Graphics, Matrix, NineSliceSprite, Rectangle, RenderTexture, Sprite, Text, TextStyle, Texture, TilingSprite, type Filter } from 'pixi.js';
 import { AdvancedBloomFilter, CRTFilter, DropShadowFilter, GlowFilter, OldFilmFilter, PixelateFilter, ShockwaveFilter } from 'pixi-filters';
 import type {
@@ -165,6 +166,7 @@ export interface Point {
 
 /** A tap of one step; `only` when an input gate let it through for these objects alone (see Game.taps). */
 export interface Tap extends Point {
+  pointer?: PointerReading;
   only?: Entity[];
 }
 
@@ -383,6 +385,7 @@ function softSpot(size: number, inner: string, outer: string, from = 0): Texture
 }
 
 interface Pointer extends Point {
+  pressWorld?: Point;
   startX: number;
   startY: number;
   startedAt: number;
@@ -414,6 +417,8 @@ export type OnboardingReading = {
 } | null;
 
 export interface Context {
+  /** Immutable numeric snapshot: safe across waits and later pointer events. */
+  pointer?: PointerReading;
   first?: Entity;
   second?: Entity;
   /** In a custom behavior's rules (item 3): the object whose turn it is, "this object". */
@@ -842,6 +847,12 @@ export class Game {
 
   // Input since the last frame, and what is being held right now. All in screen coordinates.
   pointers = new Map<number, Pointer>();
+  private lastPointer: PointerReading | null = null;
+  private tapPointer: PointerReading | null = null;
+  private pointerEvents: { phase: PointerPhase; pointer: PointerReading }[] = [];
+  private readonly pointerBindings = new Map<string, Map<number, number>>();
+  readonly inputStats = { rejectedPointers: 0, eventsDropped: 0, assisted: 0, exact: 0, rejectedTargets: 0 };
+
   // Fingers already on the screen when a new scene began: a paddle or a ship that follows the finger
   // keeps following them into the next level. Nothing else sees them (no taps, no jumps, no buttons).
   readonly heldOver = new Map<number, Point>();
@@ -1396,6 +1407,9 @@ export class Game {
 
   /** Stops the game and removes it from the page. */
   destroy(): void {
+    this.cancelInputs(false);
+    this.pointerBindings.clear();
+    this.lastPointer = this.tapPointer = null;
     setMusic(null);
     for (const field of this.inputs.values()) field.remove();
     this.inputs.clear();
@@ -1615,7 +1629,10 @@ export class Game {
   /** A touch at a point on the screen, in design pixels (the middle if omitted). For tests and keyboards. */
   tap(x = this.view.width / 2, y = this.view.height / 2): void {
     if (this.mode.kind !== 'play') return;
-    this.taps.push({ x, y });
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const pointer = this.readPointer(0, { x, y, startX: x, startY: y, startedAt: this.inputNow(), drag: null });
+    this.tapPointer = this.lastPointer = pointer;
+    this.taps.push({ x, y, pointer });
     this.lastTap = { x, y };
   }
 
@@ -1807,6 +1824,7 @@ export class Game {
     this.waiting = [];
     this.outbox = [];
     this.inbox = [];
+    this.flushPointerEvents();
     this.taps = [];
     this.drops = [];
     this.swipes = [];
@@ -1818,6 +1836,8 @@ export class Game {
     this.pointers.clear();
     // While a gate filters this step's input, the fingers above were the filtered view: restoreGates sees this count
     // change and carries the rest over too (explicit, rather than guessing from an empty map).
+    this.pointerBindings.clear();
+    this.lastPointer = this.tapPointer = null;
     this.sceneSerial++;
     this.ruleClock.clear();
     this.ruleDone.clear();
@@ -3096,6 +3116,7 @@ export class Game {
       }
     }
 
+    this.flushPointerEvents();
     this.taps = [];
     this.drops = [];
     this.swipes = [];
@@ -3142,7 +3163,8 @@ export class Game {
       for (const owner of [...this.freezes.keys()]) if (owner.startsWith('tutorial:')) this.freezes.delete(owner);
       this.tutorials.stopForError(error instanceof Error ? error.message : String(error));
     } finally {
-      this.taps = [];
+      this.flushPointerEvents();
+    this.taps = [];
       this.drops = [];
       this.swipes = [];
       this.keyTap = false;
@@ -3160,7 +3182,8 @@ export class Game {
     const tapped = this.taps.length > 0 || this.keyTap;
     if (this.dialogue) {
       this.stepDialogue(tapped);
-      this.taps = [];
+      this.flushPointerEvents();
+    this.taps = [];
       this.drops = [];
       this.swipes = [];
       this.keyTap = false;
@@ -3179,6 +3202,7 @@ export class Game {
       e.tappable = e.visible;
       this.syncView(e);
     }
+    this.flushPointerEvents();
     this.taps = [];
     this.drops = [];
     this.swipes = [];
@@ -4712,10 +4736,11 @@ export class Game {
     if ('variable' in amount) return this.variables.get(this.nameOf(amount.variable, context)) ?? 0;
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
+    if ('pointer' in amount) return this.pointerValue(amount.pointer, context);
     if ('sensor' in amount) return Math.round((amount.sensor === 'tiltX' ? this.tilt.x : this.tilt.y) * 100) / 100;
     if ('formula' in amount) {
       return evaluate(amount.formula, {
-        value: (name) => this.variables.get(name),
+        value: (name) => { const field = pointerName(name); return this.variables.has(name) ? this.variables.get(name) : field ? this.pointerValue(field, context, name.startsWith('tap.')) : undefined; },
         objectValue: (who, name) => {
           const e = context[who];
           if (!e) return undefined;
@@ -5317,12 +5342,115 @@ export class Game {
     return { ...audioState(), recent: this.soundLog.slice(-12) };
   }
 
+  private pointerValue(field: PointerField, context: Context, tap = false): number {
+    if (!context.pointer && (this.frozen || this.blocked('tap'))) return 0;
+    return (context.pointer ?? (tap ? this.tapPointer : this.lastPointer))?.[field] ?? 0;
+  }
+
+  private readPointer(id: number, p: Pointer): PointerReading {
+    const world = this.inSpace(false, p);
+    const press = p.pressWorld ?? this.inSpace(false, { x: p.startX, y: p.startY });
+    return { id, x: world.x, y: world.y, screenX: p.x, screenY: p.y, pressX: press.x, pressY: press.y, pressScreenX: p.startX, pressScreenY: p.startY, dx: world.x - press.x, dy: world.y - press.y, screenDx: p.x - p.startX, screenDy: p.y - p.startY, duration: Math.max(0, (this.inputNow() - p.startedAt) / 1000) };
+  }
+
+  private recordPointer(phase: PointerPhase, id: number, p: Pointer): void {
+    const pointer = this.readPointer(id, p);
+    this.lastPointer = pointer;
+    if (this.pointerEvents.length >= 128) { this.pointerEvents.shift(); this.inputStats.eventsDropped++; }
+    this.pointerEvents.push({ phase, pointer });
+  }
+
+  private flushPointerEvents(): void {
+    this.pointerEvents = [];
+    for (const [key, owners] of this.pointerBindings) {
+      for (const id of owners.keys()) if (!this.pointers.has(id)) owners.delete(id);
+      if (!owners.size) this.pointerBindings.delete(key);
+    }
+  }
+
+  private cancelPointer(id: number, report = true): void {
+    const p = this.pointers.get(id);
+    // Native capture is lost AFTER a normal up too. It must not retract that completed tap.
+    if (!p) { this.heldOver.delete(id); return; }
+    if (report) this.recordPointer('cancel', id, p);
+    if (p?.drag?.held) this.physics?.cancelHold(p.drag.entity);
+    if (this.bagDrag?.pointer === id) { this.bagDrag.view.destroy(); this.bagDrag = null; }
+    this.pointers.delete(id);
+    try { if (this.mount.hasPointerCapture(id)) this.mount.releasePointerCapture(id); } catch { /* Already released by the browser. */ }
+    this.heldOver.delete(id);
+    this.taps = this.taps.filter(t => t.pointer?.id !== id);
+  }
+
+  private cancelInputs(report = true): void {
+    for (const id of this.pointers.keys()) this.cancelPointer(id, report);
+    this.heldOver.clear();
+    this.keys.clear(); this.keyboard.clear(); this.padKeys.clear(); this.pressed.clear(); this.padPressed = [];
+    this.keyTap = false; this.swipes = []; this.drops = [];
+    if (!report) this.flushPointerEvents();
+  }
+
+  /** A CSS-sized input box, entirely independent of rendering, contact and navigation. */
+  touchHit(e: Entity, screen: Point, extra = 0): boolean {
+    if (!e.alive || !e.visible || !e.tappable || e.def.touch?.enabled === false) return false;
+    if (!e.def.touch && !extra) return contains(this.boxOf(e), this.inSpaceOf(e, screen));
+    const b = this.screenBoxOf(e), r = this.app.canvas.getBoundingClientRect();
+    const sx = this.view.width / (r.width || this.view.width), sy = this.view.height / (r.height || this.view.height);
+    const padding = e.def.touch?.padding ?? 0, min = e.def.touch ? e.def.touch.minSize ?? 44 : 0;
+    const px = Math.max(padding * sx, (min * sx - b.width) / 2, 0) + extra * sx;
+    const py = Math.max(padding * sy, (min * sy - b.height) / 2, 0) + extra * sy;
+    return contains({ x: b.x - px, y: b.y - py, width: b.width + px * 2, height: b.height + py * 2 }, screen);
+  }
+
+  /** Existing reverse entity order wins exact hits; assistance is explicit and bounded in actual CSS pixels. */
+  pickTap(target: Ref, tap: Tap, assist = 0, record = true): Entity | undefined {
+    const candidates = this.matching(target).filter(e => e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)));
+    const exact = [...candidates].reverse().find(e => this.touchHit(e, tap));
+    if (exact) { if (record) this.inputStats.exact++; return exact; }
+    if (!(assist > 0) || assist > 128 || !Number.isFinite(assist) || tap.only) return undefined;
+    // Any actual HUD control under the finger consumes assistance into the world.
+    if (this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && this.touchHit(e, tap)))) return undefined;
+    const r = this.app.canvas.getBoundingClientRect(), sx = (r.width || this.view.width) / this.view.width, sy = (r.height || this.view.height) / this.view.height;
+    const distance = (e: Entity) => { const b = this.screenBoxOf(e); return Math.hypot(Math.max(b.x - tap.x, 0, tap.x - b.x - b.width) * sx, Math.max(b.y - tap.y, 0, tap.y - b.y - b.height) * sy); };
+    const near = candidates.map((e, order) => ({ e, order, d: distance(e) })).filter(x => x.d <= assist);
+    near.sort((a,b) => (b.e.def.touch?.priority ?? 0) - (a.e.def.touch?.priority ?? 0) || a.d - b.d || b.order - a.order);
+    if (record) { if (near[0]) this.inputStats.assisted++; else this.inputStats.rejectedTargets++; }
+    return near[0]?.e;
+  }
+
+  pointerContexts(when: { phase: PointerPhase; target?: Ref }, ruleId: string): Context[] {
+    if (this.age <= TAP_GRACE || this.frozen) return [];
+    const key = `${ruleId}|${this.self ? this.uids.get(this.self) : 0}`;
+    let owners = this.pointerBindings.get(key);
+    const out: Context[] = [];
+    for (const event of this.pointerEvents) {
+      const p = event.pointer, at = { x: p.screenX, y: p.screenY };
+      const only = this.blocked('tap') ? this.tapThrough(at) : undefined;
+      if (only === null || (event.phase === 'move' && (this.blocked('drag') || (!when.target && this.blocked('move'))))) continue;
+      let first: Entity | undefined;
+      if (when.target) {
+        if (event.phase === 'down') {
+          first = this.pickTap(when.target, { ...at, only });
+          if (first) {
+            if (!owners) { if (this.pointerBindings.size >= 512) { this.inputStats.eventsDropped++; continue; } owners = new Map(); this.pointerBindings.set(key, owners); }
+            owners.set(p.id, this.uids.get(first)!);
+          }
+        } else {
+          const uid = owners?.get(p.id), eligible = new Set(this.matching(when.target));
+          first = this.entities.find(e => this.uids.get(e) === uid && eligible.has(e) && e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!only || only.includes(e)));
+        }
+        if (!first) continue;
+      } else if (this.onControl({ x: p.pressScreenX, y: p.pressScreenY })) continue;
+      if (event.phase === when.phase) out.push({ first, pointer: p });
+    }
+    return out;
+  }
+
   // ── Input ────────────────────────────────────────────────────────────────
 
   hitsTag(screen: Point | Tap, tag: string): boolean {
     const only = (screen as Tap).only;
     return this.entities.some(
-      (e) => e.alive && e.visible && e.def.tags.includes(tag) && (!only || only.includes(e)) && contains(this.boxOf(e), this.inSpaceOf(e, screen)),
+      (e) => e.alive && e.visible && e.def.tags.includes(tag) && (!only || only.includes(e)) && this.touchHit(e, screen),
     );
   }
 
@@ -5432,7 +5560,7 @@ export class Game {
   private essentialAt(screen: Point): Entity | null {
     for (const rule of this.scene.rules) {
       if (rule.when.type !== 'tapObject' || !ruleActions(rule).some((a) => a?.type === 'pause')) continue;
-      const hit = this.matching(rule.when.target).find((e) => e.visible && e.tappable && contains(this.boxOf(e), this.inSpaceOf(e, screen)));
+      const hit = this.matching(rule.when.target).find((e) => e.visible && e.tappable && this.touchHit(e, screen));
       if (hit) return hit;
     }
     return null;
@@ -5449,7 +5577,7 @@ export class Game {
     let by = '';
     for (const [owner, g] of this.gates) {
       if (!g.kinds.has('tap')) continue;
-      const here = g.allow ? this.matching(g.allow).filter((e) => e.alive && e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))) : [];
+      const here = g.allow ? this.matching(g.allow).filter((e) => e.alive && e.visible && this.touchHit(e, screen)) : [];
       allowed = allowed === null ? here : allowed.filter((e) => here.includes(e));
       if (!allowed.length) {
         by = owner;
@@ -5494,7 +5622,7 @@ export class Game {
       const through: Tap[] = [];
       for (const t of this.taps) {
         const only = this.tapThrough(t);
-        if (only) through.push({ x: t.x, y: t.y, only });
+        if (only) through.push({ ...t, only });
       }
       this.taps = through;
       this.keyTap = false;
@@ -5618,7 +5746,7 @@ export class Game {
     return this.scene.rules.some(
       (rule) =>
         rule.when.type === 'tapObject' &&
-        this.matching(rule.when.target).some((e) => e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))),
+        (rule.when.assist ? Boolean(this.pickTap(rule.when.target, screen, rule.when.assist, false)) : this.matching(rule.when.target).some((e) => e.visible && this.touchHit(e, screen))),
     );
   }
 
@@ -5629,6 +5757,14 @@ export class Game {
       x: ((clientX - rect.left) / rect.width) * this.view.width,
       y: ((clientY - rect.top) / rect.height) * this.view.height,
     };
+  }
+
+  private topmostTouch(screen: Point, accept: (e: Entity) => boolean): Entity | undefined {
+    for (const fixed of [true, false]) for (let i = this.entities.length - 1; i >= 0; i--) {
+      const e = this.entities[i];
+      if (Boolean(e.def.fixed) === fixed && accept(e) && this.touchHit(e, screen)) return e;
+    }
+    return undefined;
   }
 
   private topmostAt(screen: Point, accept: (e: Entity) => boolean): Entity | undefined {
@@ -5652,35 +5788,43 @@ export class Game {
         resumeMusic();
       }
 
+      if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y) || !Number.isInteger(ev.pointerId) || ev.pointerId < 0 || this.pointers.size >= 10) { this.inputStats.rejectedPointers++; return; }
+      if (this.pointers.has(ev.pointerId)) this.cancelPointer(ev.pointerId, false);
+      try { this.mount.setPointerCapture(ev.pointerId); } catch { /* Synthetic official input has no native capture. */ }
+      const pointer: Pointer = { ...screen, startX: screen.x, startY: screen.y, startedAt: this.inputNow(), pressWorld: this.inSpace(false, screen), drag: null };
+      this.recordPointer('down', ev.pointerId, pointer);
+      const mayDrag = !this.frozen && !this.paused && !this.blocked('drag');
       // A finger on an object with physics that can be grabbed or slung takes hold of it; that is not a tap.
       const physics = this.physics;
-      const holdable = physics && this.age > TAP_GRACE ? this.topmostAt(screen, (e) => e.visible && physics.canHold(e)) : undefined;
+      const holdable = mayDrag && physics && this.age > TAP_GRACE ? this.topmostTouch(screen, (e) => e.visible && e.def.touch?.enabled !== false && physics.canHold(e) && ![...this.pointers.values()].some(p => p.drag?.entity === e)) : undefined;
       if (physics && holdable) {
         physics.hold(holdable, this.inSpaceOf(holdable, screen));
-        this.pointers.set(ev.pointerId, { ...screen, startX: screen.x, startY: screen.y, startedAt: this.inputNow(), drag: { entity: holdable, dx: 0, dy: 0, held: true } });
+        this.pointers.set(ev.pointerId, { ...pointer, drag: { entity: holdable, dx: 0, dy: 0, held: true } });
         return;
       }
 
       // A finger on a thing in the bag that some rule wants dragged onto something picks it up.
-      if (this.age > TAP_GRACE && !this.bagDrag && this.startBagDrag(ev.pointerId, screen)) return;
+      if (mayDrag && this.age > TAP_GRACE && !this.bagDrag && this.startBagDrag(ev.pointerId, screen)) return;
 
-      const draggable = this.topmostAt(screen, (e) => e.visible && e.def.behaviors.some((b) => b.type === 'draggable'));
+      const draggable = mayDrag ? this.topmostTouch(screen, (e) => e.visible && e.def.touch?.enabled !== false && e.def.behaviors.some((b) => b.type === 'draggable') && ![...this.pointers.values()].some(p => p.drag?.entity === e)) : undefined;
       const grip = draggable && this.inSpaceOf(draggable, screen);
       this.pointers.set(ev.pointerId, {
-        ...screen,
-        startX: screen.x,
-        startY: screen.y,
-        startedAt: this.inputNow(),
+        ...pointer,
         drag: draggable && grip ? { entity: draggable, dx: grip.x - draggable.x, dy: grip.y - draggable.y } : null,
       });
-      this.taps.push(screen);
+      const reading = this.readPointer(ev.pointerId, pointer);
+      this.tapPointer = reading;
+      this.taps.push({ ...screen, pointer: reading });
       this.lastTap = screen;
     };
     const onMove = (ev: PointerEvent) => {
       const screen = this.toScreen(ev.clientX, ev.clientY);
       if (this.editDrag) return this.editMove(screen, ev);
       const pointer = this.pointers.get(ev.pointerId) ?? this.heldOver.get(ev.pointerId);
+      if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y)) return;
       if (pointer) Object.assign(pointer, screen);
+      const active = this.pointers.get(ev.pointerId);
+      if (active) this.recordPointer('move', ev.pointerId, active);
       // The thing taken out of the bag follows the finger, held a little above it so it can be seen.
       if (this.bagDrag?.pointer === ev.pointerId) this.bagDrag.view.position.set(screen.x, screen.y - this.bagDrag.size * 0.4);
     };
@@ -5689,6 +5833,9 @@ export class Game {
       if (this.mode.kind === 'play' && this.soundOn) unlockAudio();
       if (this.bagDrag?.pointer === ev.pointerId) this.endBagDrag(this.toScreen(ev.clientX, ev.clientY));
       const pointer = this.pointers.get(ev.pointerId);
+      const screen = this.toScreen(ev.clientX, ev.clientY);
+      if (pointer && Number.isFinite(screen.x) && Number.isFinite(screen.y)) Object.assign(pointer, screen);
+      if (pointer) this.recordPointer('up', ev.pointerId, pointer);
       this.pointers.delete(ev.pointerId);
       this.heldOver.delete(ev.pointerId);
       if (pointer?.drag?.held && this.mode.kind === 'play') {
@@ -5705,6 +5852,8 @@ export class Game {
       }
       this.editUp();
     };
+    const onCancel = (ev: PointerEvent) => { if (this.mode.kind === 'play') this.cancelPointer(ev.pointerId); else this.editUp(); };
+    const onBlur = () => this.cancelInputs();
     const onWheel = (ev: WheelEvent) => {
       if (this.mode.kind !== 'edit') return;
       ev.preventDefault();
@@ -5750,6 +5899,7 @@ export class Game {
     // Out of sight (another app, another tab) the game and its music stand still.
     const onVisibility = () => {
       if (document.hidden) {
+        this.cancelInputs();
         this.app.ticker.stop();
         pauseMusic();
       } else {
@@ -5773,7 +5923,9 @@ export class Game {
     this.mount.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    this.mount.addEventListener('lostpointercapture', onCancel);
+    window.addEventListener('blur', onBlur);
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
     // Tilting the phone (item 6). Its readings are turned with the screen, so "right" is always to the player's right.
@@ -5803,7 +5955,9 @@ export class Game {
       () => this.mount.removeEventListener('wheel', onWheel),
       () => window.removeEventListener('pointermove', onMove),
       () => window.removeEventListener('pointerup', onUp),
-      () => window.removeEventListener('pointercancel', onUp),
+      () => window.removeEventListener('pointercancel', onCancel),
+      () => this.mount.removeEventListener('lostpointercapture', onCancel),
+      () => window.removeEventListener('blur', onBlur),
       () => window.removeEventListener('keydown', onKey),
       () => window.removeEventListener('keyup', onKey),
       () => resizeObserver.disconnect(),

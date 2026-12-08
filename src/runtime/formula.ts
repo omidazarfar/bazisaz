@@ -1,3 +1,4 @@
+import { pointerName } from '../format/input';
 /**
  * Formulas (gap 3 of Night Survivors, 2026-11-29): an amount worked out from values, such as
  * `(6 + 3 * up.wand) * might` or `max(1, hp / 2)`. A formula is text in the project (`{ formula: "…" }`); it is
@@ -188,7 +189,7 @@ export function formulaGroups(source: string): string[] {
 export function formulaNames(source: string): string[] {
   const names = new Set<string>();
   collect(source, names, new Set());
-  return [...names];
+  return [...names].filter((name) => !pointerName(name));
 }
 
 function collect(source: string, names: Set<string>, parts: Set<string>): void {

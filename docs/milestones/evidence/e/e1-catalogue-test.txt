@@ -1,0 +1,59 @@
+PASS  the catalogue: the code has everything it needs (a purpose and a working example for every block)
+PASS  the catalogue: docs/agents/catalogue.json is up to date with the code (else run `npm run catalogue`)
+PASS  the catalogue: docs/agents/catalogue.md is up to date with the code (else run `npm run catalogue`)
+PASS  the catalogue: src/format/blockShapes.ts is up to date with the code (else run `npm run catalogue`)
+PASS  the catalogue has every trigger, action and behavior of the registry  (36/36 87/87 37/37)
+PASS  every block has a purpose, an example and its editor name
+PASS  every visual and amount has a purpose and an example
+PASS  conditions: a purpose and an example of each kind (value, object value, touching, question)
+PASS  a field says its type, whether it is required and its allowed values  ({"name":"op","type":"'set' | 'add' | 'subtract' | 'max' | 'multiply' | 'divide'","required":true,"values":["set","add","subtract","max","multiply","divide"],"label":"چه کار"})
+PASS  a field with a slider gives its range; a field with a fallback its value when absent  ({"name":"speed","type":"number","required":true,"range":{"min":10,"max":1000,"step":10},"label":"سرعت"})
+PASS  related blocks: send ↔ message, tween ↔ tweenDone
+PASS  the project structure is explained: project, scene, object, rule, variable
+PASS  a block's purpose is its own note, not the fields of the block before it (afterimage, show)  (Afterimages: copies of the object left behind it as it moves, each fading over ` | Shows objects that were hidden; they touch things again.)
+PASS  the readable catalogue has a section for every block
+PASS  a missing object: where (scene, rule), what, the scene's objects and how to fix  (scene "level-1" ("Level 1"): rule "r1" (when tap) refers to missing object "hero". The scene's objects: "player", "ground", "coin", "enemy", "scoreText", "levelupTitle", "bullet". Fix: use one of these ids, or a group: {"by": "tag", "tag": "<group>"}.)
+PASS  a misspelt value: "did you mean" the right one  (scene "level-1" ("Level 1"): rule "r1" (when tap) uses missing variable "scroe". Did you mean "score"? The game's number values: "score", "lives", "best", "key", "lvl.1", "lvl.2", "pick". Fix: add {"name": "scroe", "initial": 0, "saved": false} to project.variables, or use one of these.)
+PASS  an action Bazisaz does not have: where in the rule, and the nearest real ones  (scene "level-1" ("Level 1"): rule "r1", then[0]: there is no action of type "moveTowards" in Bazisaz. Did you mean "moveTo"? Fix: use one of the 87 actions (search_catalogue {"search": "<word>"} finds them; or docs/agents/catalogue.md).)
+PASS  a trigger Bazisaz does not have  (scene "level-1" ("Level 1"): rule "r1": there is no trigger of type "whenTouch" in Bazisaz. Did you mean "touch"? Fix: use one of the 36 triggers (search_catalogue {"search": "<word>"} finds them; or docs/agents/catalogue.md).)
+PASS  a behavior Bazisaz does not have: which object, which behavior  (scene "level-1" ("Level 1"): "player", behaviors[0]: there is no behavior of type "gravity" in Bazisaz. Fix: use one of the 37 behaviors (search_catalogue {"search": "<word>"} finds them; or docs/agents/catalogue.md).)
+PASS  a missing prefab: the scene's prefabs, and where they go  (scene "level-1" ("Level 1"): rule "r1" (when tap) creates missing prefab "bulet". Did you mean "bullet"? The scene's prefabs: "bullet". Fix: add an object with that id to the scene's "prefabs" (not its "objects"), or use one of these.)
+PASS  a scene named by its name: "did you mean" its id  (scene "level-1" ("Level 1"): rule "r1" (when tap) goes to missing scene "Game Over". Did you mean "game-over"? The game's scenes: "level-1", "game-over". Fix: use one of these scene ids (not the scene's name).)
+PASS  strict: a misspelt field, a missing one, and a word not among the choices  (scene "level-1" ("Level 1"): rule "r1", then[0]: action setVariable has a field "ammount" that it does not have. Did you mean "amount"? Its fields: name (required), op (required), amount (required). Fix: rename or remove "ammount".
+scene "level-1" ("Level 1"): rule "r1", then[0]: action setVariable has no "amount", which it needs. Its fields: name (required), op (required), amount (required). Fix: add "amount"; search_catalogue {"block": "setVariable"} (or docs/agents/catalogue.md) shows an example.
+scene "level-1" ("Level 1"): rule "r1", then[0]: action setVariable has "op": "plus", which is not one of its choices. Its choices: "set", "add", "subtract", "max", "multiply", "divide". Fix: use one of these.)
+PASS  a visual Bazisaz does not have: the kinds there are  (scene "level-1" ("Level 1"): "box" has a visual of kind "square", which Bazisaz does not have. The kinds: "terrain", "rect", "ellipse", "image", "text", "bar", "tiles", "bag", "input". Fix: use one of these (docs/agents/catalogue.md, Visuals).)
+PASS  a missing function: the scene's functions  (scene "level-1" ("Level 1"): rule "r1" (when tap) calls function "rest", which no rule of the scene is. Did you mean "reset"? The scene's functions (rules with the trigger called): "reset". Fix: add a rule {"when": {"type": "called", "name": "rest"}, ...} with the actions, or call one of these.)
+PASS  a missing screen: the scene's screens  (scene "level-1" ("Level 1"): rule "r1" (when tap) opens screen "shop", which no object of the scene belongs to. The scene's screens over the game (its objects' screen): "levelup". Fix: give the objects of that screen "screen": "shop", or open one of these.)
+PASS  a condition on a misspelt value  (scene "level-1" ("Level 1"): rule "r1" (when tap) uses missing variable "live". Did you mean "lives"? The game's number values: "score", "lives", "best", "key", "lvl.1", "lvl.2", "pick". Fix: add {"name": "live", "initial": 0, "saved": false} to project.variables, or use one of these.)
+PASS  strict: a misspelt part of a rule  (scene "level-1" ("Level 1"): rule "r1": the rule has a field "conditon" that it does not have. Did you mean "condition"? Its fields: id (required), when (required), condition (required), also, then (required), otherwise, sub, group, note. Fix: rename or remove "conditon".
+scene "level-1" ("Level 1"): rule "r1": the rule has no "condition", which it needs. Its fields: id (required), when (required), condition (required), also, then (required), otherwise, sub, group, note. Fix: add "condition"; docs/agents/catalogue.md (search_catalogue with the tools) has an example.)
+PASS  every message says how to fix it (15 messages)
+PASS  the start scene, music and pictures say the right names  (startScene "level1" is not one of the scenes. Did you mean "level-1"? The game's scenes: "level-1", "game-over". Fix: set startScene to the id of the first scene.
+scene "level-1" ("Level 1"): its music "music:hapy" is missing. Did you mean "music:happy" or "music:calm"? The music: "music:happy", "music:adventure", "music:calm", "music:tense", "music:mystery", "music:dungeon", "music:orbit", "music:forest", "ding". Fix: use one of these, or null for none.
+scene "level-1" ("Level 1"): id "player" is used more than once. Fix: give each object and prefab of the scene its own id.
+scene "level-1" ("Level 1"): "player" uses missing image "heroo". Did you mean "hero"? The game's pictures (image assets): "hero", "coin". Fix: store a library picture or add an image asset with that id, or use one of these.
+scene "level-1" ("Level 1"): "player" jumps but has no body. Fix: add a behavior {"type": "body", "gravity": true, "solidTag": "<the ground's group>", "bounce": 0, "edges": "none", "oneWay": false} to it.
+scene "level-1" ("Level 1"): spawner "player" refers to missing prefab "nope". The scene's prefabs: "bullet". Fix: add an object with that id to the scene's "prefabs", or use one of these.
+scene "level-1" ("Level 1"): spawner "player" needs 0 < minInterval <= maxInterval (now 2 and 1). Fix: e.g. "minInterval": 1, "maxInterval": 2.
+scene "level-1" ("Level 1"): rule "r1", then[1]: action setVariable has "op": "plus", which is not one of its choices. Its choices: "set", "add", "subtract", "max", "multiply", "divide". Fix: use one of these.
+scene "level-1" ("Level 1"): rule "r1" (when tap) refers to missing object "hero". The scene's objects: "player", "ground", "coin", "enemy", "scoreText", "levelupTitle", "bullet". Fix: use one of these ids, or a group: {"by": "tag", "tag": "<group>"}.
+scene "level-1" ("Level 1"): rule "r1" (when tap) uses missing variable "scroe". Did you mean "score"? The game's number values: "score", "lives", "best", "key", "lvl.1", "lvl.2", "pick". Fix: add {"name": "scroe", "initial": 0, "saved": false} to project.variables, or use one of these.
+scene "level-1" ("Level 1"): rule "r1" (when tap) creates missing prefab "x". The scene's prefabs: "bullet". Fix: add an object with that id to the scene's "prefabs" (not its "objects"), or use one of these.
+scene "level-1" ("Level 1"): rule "r1" (when tap) goes to missing scene "x". The game's scenes: "level-1", "game-over". Fix: use one of these scene ids (not the scene's name).
+scene "level-1" ("Level 1"): rule "r1" (when tap) plays missing sound "dingg". Did you mean "ding"? The sounds: "jump", "coin", "hit", "win", "lose", "click", "pop", "laser", "boom", "powerup", "bounce", "tick", "knock", "clang", "thud" and 6 more. Fix: use one of these.
+scene "level-1" ("Level 1"): rule "r1" (when tap) shows missing image "nope". The game's pictures (image assets): "hero", "coin". Fix: store a library picture or use one of these.
+scene "level-1" ("Level 1"): rule "r1" (when tap) has a formula "max(1" that ends where ")" was expected. Fix: write it like "(score + 2) * 3" (docs/agents/catalogue.md, Amounts and formulas).)
+PASS  the editor's warnings have English words with a fix  (Prefab "bullet" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "bullet".
+Prefab "unused" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "unused".
+Rule "r2" (when message) does nothing yet. Fix: give it actions in "then", or remove it.
+Rule "r2" waits for the message "won", which no rule of this scene sends. Fix: add the action {"type": "send", "name": "won"} to a rule.
+No rule takes the game to scene "game-over" ("Game Over"). Fix: add the action goToScene with "scene": "game-over" (or nextScene) to a rule, or remove the scene.)
+PASS  strict checks find nothing in examples/night-survivors.json
+PASS  strict checks find nothing in examples/star-catch.json
+PASS  strict checks find nothing in scripts/fixtures/v2-oldest-shape.json
+PASS  strict checks find nothing in scripts/fixtures/v2-sky-quest.json
+PASS  strict checks find nothing in scripts/fixtures/v2-star-catch.json
+PASS  strict checks find nothing in scripts/fixtures/v3-sky-quest-functions.json
+
+All checks passed. catalogue.smoke.mjs: 36 executed, 36 passed, 0 failed, 0 skipped

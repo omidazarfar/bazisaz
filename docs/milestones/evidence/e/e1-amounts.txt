@@ -1,0 +1,18 @@
+PASS every right kind of amount is accepted  ([])
+PASS a game with right amounts has no amount problems (normal and strict)
+PASS {"var":"score"} is refused by the normal checks (player, editor)  (scene "level-1" ("Level 1"): rule "r-amount", then[0]: action setVariable has "amount" that is {"var":"score"}: "var" is not a kind of amount. Fix: write {"variable":"score"} (the kinds: variable, random, count, value, sensor, pointer, formula).)
+PASS … and by the strict checks (CLI check, MCP)
+PASS … saying where and how to fix it  (scene "level-1" ("Level 1"): rule "r-amount", then[0]: action setVariable has "amount" that is {"var":"score"}: "var" is not a kind of amount. Fix: write {"variable":"score"} (the kinds: variable, random, count, value, sensor, pointer, formula).)
+PASS … and the game is not rewritten
+PASS 23 malformed amounts each refused with its fix
+PASS every message says "Fix:"
+PASS amounts deep in a rule are checked where they are (trigger, condition, also, call, otherwise, sub-rule)  (missing: 
+scene "level-1" ("Level 1"): rule "r-nested": its trigger (every) has "seconds" that is {"var":"lives"}: "var" is not a kind of amount. Fix: write {"variable":"lives"} (the kinds: variable, random, count, value, sensor, pointer, formula).
+scene "level-1" ("Level 1"): rule "r-nested", then[0]: action call has "a1" that is {"random":[1]}: "random" must be two numbers, the lowest and the highest. Fix: write e.g. {"random":[1,6]}.
+scene "level-1" ("Level 1"): rule "r-nested", otherwise[0]: action wait has "seconds" that is [1,2], a bare pair. Fix: for a random whole number between them write {"random":[1,2]}.
+scene "level-1" ("Level 1"): rule "r-nested", condition: the condition has "value" that is {"expr":"lives"}: "expr" is not a kind of amount. Fix: write {"formula":"lives"} (the kinds: variable, random, count, value, sensor, pointer, formula).
+scene "level-1" ("Level 1"): rule "r-nested", also[0]: the condition has "value" that is the text "score", not an amount. Fix: for a variable's value write {"variable":"score"}; for a sum write {"formula":"score"}.
+scene "level-1" ("Level 1"): rule "r-nested", sub-rule "s1", then[0]: action listAdd has "value" that is {"count":3}: "count" must be the name of a group, as text. Fix: write e.g. {"count":"enemy"}.
+scene "level-1" ("Level 1"): rule "r-nested" (when every) calls function "f", which no rule of the scene is. The scene's functions (rules with the trigger called): "reset". Fix: add a rule {"when": {"type": "called", "name": "f"}, ...} with the actions, or call one of these.)
+PASS the project's own games (7) have no amount problems
+amounts.smoke: 10 passed, 0 failed

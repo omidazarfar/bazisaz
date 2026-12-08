@@ -2,11 +2,11 @@
  "about": "Every block a Bazisaz game is made of, made from the engine code by `npm run catalogue`. Do not edit by hand.",
  "formatVersion": 3,
  "counts": {
-  "triggers": 35,
+  "triggers": 36,
   "actions": 87,
   "behaviors": 37,
   "visuals": 9,
-  "amounts": 7
+  "amounts": 8
  },
  "structure": [
   {
@@ -428,6 +428,12 @@
      "type": "number",
      "required": false,
      "about": "Shrinks the collision box on every side, to make hits feel fair."
+    },
+    {
+     "name": "touch",
+     "type": "TouchSettings",
+     "required": false,
+     "about": "Optional touch-only CSS hit area; never enlarges a collider."
     },
     {
      "name": "health",
@@ -1298,6 +1304,36 @@
      "type": "'<'"
     }
    ]
+  },
+  {
+   "name": "TouchSettings",
+   "about": "A touch-only CSS hit area; enabled only when configured. Never changes physical or navigation shapes.",
+   "fields": [
+    {
+     "name": "padding",
+     "type": "number",
+     "required": false,
+     "about": "Extra CSS pixels on each side,0–64. Render/collision/navigation sizes do not change."
+    },
+    {
+     "name": "minSize",
+     "type": "number",
+     "required": false,
+     "about": "Minimum effective touch width and height in CSS pixels,0–128;44 when touch is present."
+    },
+    {
+     "name": "priority",
+     "type": "number",
+     "required": false,
+     "about": "Explicit assistance priority,−100–100; exact hits still win."
+    },
+    {
+     "name": "enabled",
+     "type": "boolean",
+     "required": false,
+     "about": "False disables this object's touch interaction, without changing its visibility or collision."
+    }
+   ]
   }
  ],
  "triggers": [
@@ -1312,6 +1348,7 @@
    },
    "related": [
     "trigger tapObject",
+    "trigger pointer",
     "trigger swipe",
     "trigger holding",
     "trigger padButton"
@@ -1351,6 +1388,13 @@
      "whenAbsent": "",
      "label": "دکمه‌ی صفحه‌کلید هم همین کار را بکند",
      "advanced": true
+    },
+    {
+     "name": "assist",
+     "type": "number",
+     "required": false,
+     "label": "کمک انتخاب نزدیک (پیکسل واقعی صفحه)",
+     "advanced": true
     }
    ],
    "example": {
@@ -1362,6 +1406,51 @@
    },
    "related": [
     "trigger tap",
+    "trigger pointer",
+    "trigger swipe",
+    "trigger holding",
+    "trigger padButton"
+   ]
+  },
+  {
+   "type": "pointer",
+   "title": "انگشت لمس می‌کند یا رها می‌شود",
+   "purpose": "A finger lifecycle event. target captures an eligible object on down and keeps that instance through up/cancel.",
+   "about": "A finger lifecycle event. target captures an eligible object on down and keeps that instance through up/cancel. Without target, only fingers beginning outside controls count. pointer.x/y are world coordinates; pointer.screenX/Y are design-screen coordinates. A cancellation never counts as an up or swipe.",
+   "group": "لمس صفحه و دسته‌ی بازی",
+   "fields": [
+    {
+     "name": "phase",
+     "type": "PointerPhase",
+     "required": true,
+     "values": [
+      "down",
+      "move",
+      "up",
+      "cancel"
+     ],
+     "label": "چه زمانی"
+    },
+    {
+     "name": "target",
+     "type": "Ref",
+     "required": false,
+     "names": "one object or a group: {\"by\":\"id\",\"id\":…} or {\"by\":\"tag\",\"tag\":…}",
+     "label": "شیء آغاز لمس (اختیاری)",
+     "advanced": true
+    }
+   ],
+   "example": {
+    "type": "pointer",
+    "phase": "up",
+    "target": {
+     "by": "tag",
+     "tag": "charge"
+    }
+   },
+   "related": [
+    "trigger tap",
+    "trigger tapObject",
     "trigger swipe",
     "trigger holding",
     "trigger padButton"
@@ -1393,6 +1482,7 @@
    "related": [
     "trigger tap",
     "trigger tapObject",
+    "trigger pointer",
     "trigger holding",
     "trigger padButton"
    ]
@@ -1409,6 +1499,7 @@
    "related": [
     "trigger tap",
     "trigger tapObject",
+    "trigger pointer",
     "trigger swipe",
     "trigger padButton"
    ]
@@ -1451,6 +1542,7 @@
    "related": [
     "trigger tap",
     "trigger tapObject",
+    "trigger pointer",
     "trigger swipe",
     "trigger holding"
    ]
@@ -10709,6 +10801,14 @@
    "purpose": "How far the phone is tilted (item 6), from -1 to 1: to the left and right (x), or toward and away (y).",
    "example": {
     "sensor": "tiltX"
+   }
+  },
+  {
+   "kind": "pointer",
+   "shape": "{ pointer: PointerField }",
+   "purpose": "Event pointer number; x/y in world units, screenX/Y in design-screen units, duration in seconds.",
+   "example": {
+    "pointer": "x"
    }
   },
   {

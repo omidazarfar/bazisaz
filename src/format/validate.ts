@@ -290,6 +290,15 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (ids.has(obj.id)) say(`${where}: id "${obj.id}" is used more than once. Fix: give each object and prefab of the scene its own id.`);
       ids.add(obj.id);
       shape(`object "${obj.id}"`, obj, BLOCK_SHAPES.structure.object, where);
+      if (obj.touch !== undefined && (!obj.touch || typeof obj.touch !== 'object' || Array.isArray(obj.touch))) say(`${it}.touch must be an object. Fix: use {"minSize":44}.`);
+      else if (obj.touch) {
+        for (const key of Object.keys(obj.touch)) if (!['padding','minSize','priority','enabled'].includes(key)) say(`${it}.touch.${key} is unknown. Fix: use padding, minSize, priority or enabled.`);
+        if (obj.touch.enabled !== undefined && typeof obj.touch.enabled !== 'boolean') say(`${it}.touch.enabled must be true or false.`);
+        for (const [field, lo, hi] of [['padding', 0, 64], ['minSize', 0, 128], ['priority', -100, 100]] as const) {
+          const n = obj.touch[field];
+          if (n !== undefined && (!Number.isFinite(n) || n < lo || n > hi)) say(`${it}.touch.${field} must be a finite number from ${lo} to ${hi}. Fix: use ${field === 'minSize' ? 44 : 0}.`);
+        }
+      }
       const visualShape = BLOCK_SHAPES.visual[obj.visual.kind];
       if (!visualShape) say(`${it} has a visual of kind ${JSON.stringify(obj.visual.kind)}, which Bazisaz does not have.${namesHint('The kinds', String(obj.visual.kind), Object.keys(BLOCK_SHAPES.visual))} Fix: use one of these (${CATALOGUE}, Visuals).`);
       else shape(`the visual (${obj.visual.kind}) of "${obj.id}"`, obj.visual, visualShape, where);
@@ -598,7 +607,11 @@ export function validateProject(project: GameProject, options: ValidateOptions =
   function checkRules(rules: Rule[], scene: Scene, where: string, ids: Set<string>, prefabIds: Set<string>, behavior: string | null, part?: string): void {
     const hint = hintIn(scene);
     const checkRef = (ref: Ref | Place, rule: string) => {
-      if (typeof ref !== 'object' || ref === null) return;
+      if (typeof ref === 'string') {
+        if (!['first', 'second', 'self', 'tap', 'offscreen', 'inView', 'inScene'].includes(ref)) say(`${where}: ${rule} has invalid reference ${JSON.stringify(ref)}. Fix: use {"by":"id","id":${JSON.stringify(ref)}} or {"by":"tag","tag":${JSON.stringify(ref)}}.`);
+        return;
+      }
+      if (typeof ref !== 'object' || ref === null) { say(`${where}: ${rule} needs a reference object. Fix: {"by":"id","id":"hero"}.`); return; }
       if (ref.by === 'id' && behavior !== null) say(`${where}: ${rule} names one object ("${ref.id}"); a behavior's rules name "this object" or groups. Fix: use {"by": "self"} or {"by": "tag", "tag": "<group>"}.`);
       else if (ref.by === 'id' && !ids.has(ref.id)) say(`${where}: ${rule} refers to missing object "${ref.id}".${hint('object', ref.id)} Fix: use one of these ids, or a group: {"by": "tag", "tag": "<group>"}.`);
       if (ref.by === 'self' && behavior === null) say(`${where}: ${rule} says "this object", which only a custom behavior's rules can. Fix: use "first", "second", {"by": "id", "id": …} or {"by": "tag", "tag": …}.`);
@@ -633,7 +646,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       const trigger = triggerBlocks.get(w.type);
       if (!trigger) unknownBlock('trigger', w.type, `${where}: ${label}`);
       else {
-        if ('target' in w) checkRef(w.target, name);
+        if ('target' in w && w.target !== undefined) checkRef(w.target, name);
         shape(`its trigger (${w.type})`, w, BLOCK_SHAPES.trigger[w.type], `${where}: ${label}`);
         trigger.check?.(w as never, kit);
       }

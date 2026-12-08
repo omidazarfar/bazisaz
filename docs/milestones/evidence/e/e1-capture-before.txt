@@ -1,0 +1,18 @@
+FAIL 60: native pointer input and lab boxes follow camera punch and shake for world and HUD objects — [{"fixed":false,"hit":0,"clientX":109.82389585248066,"clientY":245.4555631783747,"bounds":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333314},"box":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333371}},{"fixed":true,"hit":0,"clientX":109.82389585248066,"clientY":245.4555631783747,"bounds":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333314},"box":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333371}}]
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: 60: native pointer input and lab boxes follow camera punch and shake for world and HUD objects — [{"fixed":false,"hit":0,"clientX":109.82389585248066,"clientY":245.4555631783747,"bounds":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333314},"box":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333371}},{"fixed":true,"hit":0,"clientX":109.82389585248066,"clientY":245.4555631783747,"bounds":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333314},"box":{"x":213.6061250382947,"y":484.86945969008275,"width":12.083333333333314,"height":12.083333333333371}}]
+    at check (file:///workspace/work/bazisaz/scripts/vfx.smoke.mjs:30:23)
+    at file:///workspace/work/bazisaz/scripts/vfx.smoke.mjs:753:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

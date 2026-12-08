@@ -1,0 +1,37 @@
+
+> engine@0.1.0 prebuild
+> node scripts/clean-stale.mjs
+
+
+> engine@0.1.0 build
+> tsc --noEmit && vite build && vite build --mode editor
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 1145 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-BvuzsWun.js
+[plugin vite:singlefile] Inlining: style-Cx1rODHp.css
+computing gzip size...
+dist/index.html  1,948.62 kB │ gzip: 676.02 kB
+
+✓ built in 927ms
+vite v8.3.8 building client environment for editor...
+transforming...
+✓ 1257 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: editor-C72Zl8cl.js
+[plugin vite:singlefile] Inlining: style-CfBsMxFt.css
+computing gzip size...
+dist-editor/editor.html  9,826.69 kB │ gzip: 5,255.02 kB
+
+✓ built in 1.89s
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

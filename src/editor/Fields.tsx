@@ -1,3 +1,4 @@
+import { POINTER_FIELDS } from '../format/input';
 import { effectSettings, type EffectKind } from '../format/effects';
 import { useState, type ReactNode } from 'react';
 import { formulaNames, formulaProblem } from '../runtime/formula';
@@ -231,7 +232,7 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
   );
   /** An amount: a number, a game value, a random number, a count, an object's value, the tilt, or a formula (gap 3). */
   const amountControl = (key: string, label: string, amount: Amount, set: (next: unknown) => void, hint?: string) => {
-            const kind = typeof amount === 'number' ? '#' : 'random' in amount ? '?' : 'count' in amount ? '*' : 'value' in amount ? '@' : 'sensor' in amount ? amount.sensor : 'formula' in amount ? 'f' : amount.variable;
+            const kind = typeof amount === 'number' ? '#' : 'random' in amount ? '?' : 'count' in amount ? '*' : 'value' in amount ? '@' : 'sensor' in amount ? amount.sensor : 'formula' in amount ? 'f' : 'pointer' in amount ? 'pointer' : amount.variable;
     return (
       <div key={key} className="control" data-amount={key}>
         <Select
@@ -244,12 +245,14 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
             { value: '?', label: 'یک عدد تصادفی' },
             { value: '*', label: 'تعداد اشیای یک گروه' },
             { value: '@', label: 'مقدار یک شیء' },
+            { value: 'pointer', label: 'مختصات یا مدت لمس' },
             { value: 'tiltX', label: 'کج شدن گوشی به چپ و راست (۱- تا ۱)' },
             { value: 'tiltY', label: 'کج شدن گوشی به جلو و عقب (۱- تا ۱)' },
             ...variableOptions.map((o) => ({ ...o, label: `مقدار ${o.label}` })),
           ]}
-          onChange={(s) => set(s === 'f' ? { formula: typeof amount === 'number' ? String(amount) : '' } : s === 'tiltX' || s === 'tiltY' ? { sensor: s } : s === '#' ? 1 : s === '?' ? { random: [1, 6] } : s === '*' ? { count: tags[0] ?? '' } : s === '@' ? { value: names[0] ?? 'kind', of: ctx.behavior !== undefined ? { by: 'self' } : subjects?.first ? 'first' : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: tags[0] ?? '' } } : { variable: s })}
+          onChange={(s) => set(s === 'pointer' ? { pointer: 'x' } : s === 'f' ? { formula: typeof amount === 'number' ? String(amount) : '' } : s === 'tiltX' || s === 'tiltY' ? { sensor: s } : s === '#' ? 1 : s === '?' ? { random: [1, 6] } : s === '*' ? { count: tags[0] ?? '' } : s === '@' ? { value: names[0] ?? 'kind', of: ctx.behavior !== undefined ? { by: 'self' } : subjects?.first ? 'first' : scene.objects[0] ? { by: 'id', id: scene.objects[0].id } : { by: 'tag', tag: tags[0] ?? '' } } : { variable: s })}
         />
+        {typeof amount === 'object' && 'pointer' in amount && <Select label="داده‌ی لمس (x/y جهان، screenX/Y صفحه، duration ثانیه)" value={amount.pointer} options={POINTER_FIELDS.map(value => ({ value, label: value }))} onChange={pointer => set({ pointer })} />}
         {typeof amount === 'object' && 'value' in amount && (
           <>
             <Select label="مقدارِ کدام شیء" value={encode(amount.of)} options={refOptions(amount.of, true)} onChange={(s) => set({ ...amount, of: decode(s) })} />
@@ -304,7 +307,7 @@ function FieldList({ fields, value, ctx, subjects, onChange }: Props) {
           case 'place':
             return (
               <div key={field.key} className="control-group">
-                <Select label={field.label} hint={field.hint} value={encode(v as Place)} options={refOptions(v as Place, field.kind !== 'ref', field.kind === 'place')} onChange={(s) => set(decode(s) as Ref)} />
+                <Select label={field.label} hint={field.hint} value={v === undefined && field.optional ? '' : encode(v as Place)} options={[...(field.optional ? [{ value: '', label: 'بدون محدودیت شیء' }] : []), ...refOptions((v ?? '') as Place, field.kind !== 'ref', field.kind === 'place').filter(o => !field.optional || o.value !== '')]} onChange={(s) => set(field.optional && s === '' ? undefined : decode(s) as Ref)} />
                 {typeof v === 'object' && v !== null && (v as Ref).by === 'tag' && <GroupFilter key={(v as GroupRef).tag} value={v as GroupRef} names={names} tags={tags} onChange={set} />}
               </div>
             );

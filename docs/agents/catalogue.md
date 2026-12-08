@@ -4,12 +4,12 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 35 triggers, 87 actions, 37 behaviors, 9 visuals, 7 kinds of amount.
+Format version 3: 36 triggers, 87 actions, 37 behaviors, 9 visuals, 8 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
-- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
+- [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [pointer](#trigger-pointer) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
 - [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
 - [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [streak](#behavior-streak) · [afterimage](#behavior-afterimage) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
@@ -103,6 +103,7 @@ A thing in a scene, or a prefab to copy during play: where it is, its size, how 
 | `tags` | `string[]` | yes | Groups the object belongs to. Rules and behaviors refer to groups by name. |  |
 | `visible` | `boolean` | yes | False for objects that start hidden until a rule shows them. Hidden objects touch nothing. |  |
 | `hitboxInset` | `number` |  | Shrinks the collision box on every side, to make hits feel fair. |  |
+| `touch` | `TouchSettings` |  | Optional touch-only CSS hit area; never enlarges a collider. |  |
 | `health` | `number` |  | Hits this object can take. Present only on objects that can be damaged; the "damage" action lowers it and the "dead" trigger fires at zero. |  |
 | `template` | `string` |  | A live copy of a template: the id of one of the scene's prefabs. Everything but its place, size and name is the template's; the editor keeps them in step, so changing one copy changes them all. The game itself ignores it. |  |
 | `invincible` | `number` |  | After losing health, this many seconds in which it cannot lose more; it blinks meanwhile. |  |
@@ -347,6 +348,17 @@ How a number is compared with a value: at least, at most, equal, not equal, more
 - `'>'`
 - `'<'`
 
+### TouchSettings
+
+A touch-only CSS hit area; enabled only when configured. Never changes physical or navigation shapes.
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `padding` | `number` |  | Extra CSS pixels on each side,0–64. Render/collision/navigation sizes do not change. |  |
+| `minSize` | `number` |  | Minimum effective touch width and height in CSS pixels,0–128;44 when touch is present. |  |
+| `priority` | `number` |  | Explicit assistance priority,−100–100; exact hits still win. |  |
+| `enabled` | `boolean` |  | False disables this object's touch interaction, without changing its visibility or collision. |  |
+
 ## Triggers
 
 The `when` of a rule. "first" and "second" in its actions are the objects the trigger was about.
@@ -366,7 +378,7 @@ Example:
 {"type":"tap"}
 ```
 
-Related: [tapObject](#trigger-tapobject), [swipe](#trigger-swipe), [holding](#trigger-holding), [padButton](#trigger-padbutton).
+Related: [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding), [padButton](#trigger-padbutton).
 
 ### tapObject
 <a id="trigger-tapobject"></a>
@@ -379,6 +391,7 @@ In the editor: «روی یک شیء زده می‌شود» (group «لمس صف�
 |---|---|---|---|---|
 | `target` | `Ref` | yes | Is one object or a group: {"by":"id","id":…} or {"by":"tag","tag":…}. | کدام شیء |
 | `key` | `string` |  | One of: ``, `Escape`, `KeyP`, `Enter`, `Space`, `KeyE`, `KeyR`, `KeyM`, `Digit1`, `Digit2`, `Digit3`. When absent: `""`. | دکمه‌ی صفحه‌کلید هم همین کار را بکند |
+| `assist` | `number` |  |  | کمک انتخاب نزدیک (پیکسل واقعی صفحه) |
 
 Example:
 
@@ -386,7 +399,27 @@ Example:
 {"type":"tapObject","target":{"by":"id","id":"player"}}
 ```
 
-Related: [tap](#trigger-tap), [swipe](#trigger-swipe), [holding](#trigger-holding), [padButton](#trigger-padbutton).
+Related: [tap](#trigger-tap), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding), [padButton](#trigger-padbutton).
+
+### pointer
+<a id="trigger-pointer"></a>
+
+**A finger lifecycle event. target captures an eligible object on down and keeps that instance through up/cancel.** Without target, only fingers beginning outside controls count. pointer.x/y are world coordinates; pointer.screenX/Y are design-screen coordinates. A cancellation never counts as an up or swipe.
+
+In the editor: «انگشت لمس می‌کند یا رها می‌شود» (group «لمس صفحه و دسته‌ی بازی»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `phase` | `PointerPhase` | yes | One of: `down`, `move`, `up`, `cancel`. | چه زمانی |
+| `target` | `Ref` |  | Is one object or a group: {"by":"id","id":…} or {"by":"tag","tag":…}. | شیء آغاز لمس (اختیاری) |
+
+Example:
+
+```json
+{"type":"pointer","phase":"up","target":{"by":"tag","tag":"charge"}}
+```
+
+Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [swipe](#trigger-swipe), [holding](#trigger-holding), [padButton](#trigger-padbutton).
 
 ### swipe
 <a id="trigger-swipe"></a>
@@ -405,7 +438,7 @@ Example:
 {"type":"swipe","direction":"right"}
 ```
 
-Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [holding](#trigger-holding), [padButton](#trigger-padbutton).
+Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [holding](#trigger-holding), [padButton](#trigger-padbutton).
 
 ### holding
 <a id="trigger-holding"></a>
@@ -422,7 +455,7 @@ Example:
 {"type":"holding"}
 ```
 
-Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [swipe](#trigger-swipe), [padButton](#trigger-padbutton).
+Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [padButton](#trigger-padbutton).
 
 ### padButton
 <a id="trigger-padbutton"></a>
@@ -441,7 +474,7 @@ Example:
 {"type":"padButton","button":"start"}
 ```
 
-Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [swipe](#trigger-swipe), [holding](#trigger-holding).
+Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding).
 
 ### inputDone
 <a id="trigger-inputdone"></a>
@@ -4019,6 +4052,7 @@ Wherever a field takes an Amount, any of these may go:
 | count | `{ count: string; where?: ValueCheck }` | How many objects of a group there are right now; with `where`, only those whose own value passes the test. | `{"count":"enemy"}` |
 | value | `{ value: string; of: Target }` | One of an object's own values. | `{"value":"open","of":"first"}` |
 | sensor | `{ sensor: 'tiltX' \| 'tiltY' }` | How far the phone is tilted (item 6), from -1 to 1: to the left and right (x), or toward and away (y). | `{"sensor":"tiltX"}` |
+| pointer | `{ pointer: PointerField }` | Event pointer number; x/y in world units, screenX/Y in design-screen units, duration in seconds. | `{"pointer":"x"}` |
 | formula | `{ formula: string }` | Worked out from values, e.g. "(6 + 3 * up.wand) * might": the names of the game's values, `first.`/`second.`/`self.` values of the rule's objects, numbers, + - * / %, comparisons (1 or 0) and functions such as min, max, round and random (src/runtime/formula.ts). | `{"formula":"score * 2 + lives"}` |
 
 Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=` `==` `!=`; functions `min`, `max`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `clamp`, `random`, `pick`. Names are the game's values; `first.hp`, `second.x` and `self.speed` read objects of the rule; `lvl[pick]` is `lvl.3` when pick is 3.

@@ -58,3 +58,17 @@ now; replacing Planck; a Phaser runtime; any Defold code (licence §4a).
 ### D-Final continuation status
 
 Implemented, unmerged on `codex/d-final`: finite essential-warning reserve and truthful exhaustion; synchronous event arbitration; sequence run ownership; shared-resource release; fast tapered contact slash; actual encounter locked-direction/progress warning; unified reduced-motion flash/camera channels; camera-aware pointer projection. Native Effekseer-inspired parts remain the chosen architecture. No new runtime dependency. Final memory/performance/full-suite evidence and owner visual acceptance are separate gates, recorded in `docs/milestones/evidence/d-final/STATUS.md`; implementation is not human validation. E, F and Audio A3 are not started.
+
+## Current E continuation (2026-12-08; supersedes historical stage statuses above)
+
+D/PR8 and D-Final/PR9 are merged and human-validated: seven actual4/5 ratings, both Designed Final and Ember Blink enjoyed; no comparative winner. E begins from main b18b9a2 with checkpoints in `docs/milestones/evidence/e/STATUS.md`.
+
+| E capability | Status | Reference / evidence |
+|---|---|---|
+| Touch-only CSS hit areas and bounded nearest assistance | Implemented, focused-tested; not yet merged or human-rated | Phaser input hit areas/ordering, Godot transforms; E input tests |
+| Declarative pointer snapshots, lifecycle cancellation, captured target and independent concurrent fingers | Implemented, focused-tested; not yet merged or human-rated | Bevy touch cancellation tests, HaxeFlixel active-ID lifecycle, Defold ideas only; E input/editor and original D60 |
+| Swept casts, opt-in movement/hit ownership, overlap lifecycle | E2 next | Box2D cast/TOI tests, exact installed Planck comparison, Nez grid/Mover; no dependency replacement |
+| Persistent Lab pointer operations, state-only/selective observations and bounded diagnostics | E3 next | Existing manual clock and bounded service; Bevy selective query ideas, no ECS rewrite |
+| Named input mapping | Deferred P2 | Existing keys/pad/controller groups plus pointer events cover core E uses; add mapping only with concrete evidence |
+
+Preserve B2 navigation and D saturation performance debts for F. No F, Audio A3 or general engine rewrite. Cost/quality benchmarking remains a future proposal; E records lightweight authoring metrics only.

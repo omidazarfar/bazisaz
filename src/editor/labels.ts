@@ -142,7 +142,7 @@ export const BEHAVIOR_GROUPS = withRest<Behavior['type']>([
 ], BEHAVIOR_BLOCKS.filter((b) => b.type !== 'custom'));
 
 export const TRIGGER_GROUPS = withRest<Trigger['type']>([
-  { title: 'لمس صفحه و دسته‌ی بازی', types: ['tap', 'tapObject', 'swipe', 'holding', 'padButton'] },
+  { title: 'لمس صفحه و دسته‌ی بازی', types: ['tap', 'tapObject', 'pointer', 'swipe', 'holding', 'padButton'] },
   { title: 'اشیا', types: ['touch', 'near', 'land', 'offscreen', 'noneLeft', 'dead'] },
   { title: 'فیزیک واقعی', types: ['hit', 'thrown', 'rest', 'snap'] },
   { title: 'زمان', types: ['start', 'every', 'eachEvery', 'after'] },
