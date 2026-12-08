@@ -16,6 +16,7 @@ export const zoomPunch = actionBlock({
   },
   sentence: () => 'دوربین را یک لحظه جلو بپران',
   run: (game, action) => {
+    if (game.reducedMotion()) return;
     game.punch = { amount: clamp(action.amount, 1, 2), left: Math.max(0.05, action.seconds), span: Math.max(0.05, action.seconds) };
   },
 });

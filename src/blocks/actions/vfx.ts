@@ -7,7 +7,7 @@ import { actionBlock } from '../types';
 declare module '../../format/types' {
   interface MoreActions {
     /**
-     * Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id. Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays and are gone within 3 s. Visual only: it touches nothing, changes no value, and is no hit area.
+     * Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id. Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays with each timed part lasting at most 3 s after at most 2 s delay; particle emission plus life can span 8 s. Visual only: it touches nothing, changes no value, and is no hit area.
      * - `at`: where, the object's centre (or `place` "contact": the point of its edge nearest `toward`/`from`; "top", "bottom"). Without `at`, the point `x`, `y` of the world.
      * - Direction (sparks, slashes): `toward` (from `at` toward that object; a beam ends there), else `from` (away from that object: an impact facing away from the attacker), else `angle` (degrees, 0 right, 90 down), else the way `at` is moving, else the way it faces.
      * - `color` replaces the effect's colour ("main"); `scale` sizes it (a fixed number, not a formula: 1 as made; 0.2 to 4; the editor's slider 0.25 to 3); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
@@ -93,7 +93,7 @@ export const vfx = actionBlock({
     const scale = clampTo(Number.isFinite(action.scale) ? action.scale! : 1, 0.2, 4) * effect.scale;
     const main = HEX.test(action.color ?? '') ? action.color! : (effect.color ?? '#ffffff');
     // Its kind (the preset it is made from): an engine moment of the same kind on the same object gives way to it.
-    const kind = game.project.effects?.find((p) => p.id === action.effect)?.preset ?? ((VFX_PRESET_NAMES as readonly string[]).includes(action.effect) ? action.effect : undefined);
+    const kind = game.project.effects?.find((p) => p.id === action.effect)?.preset ?? (effect.warning ? 'warning' : (VFX_PRESET_NAMES as readonly string[]).includes(action.effect) ? action.effect : undefined);
     for (const e of ats) {
       if (e && !e.alive) continue;
       let { x, y } = e ? centre(e) : { x: action.x ?? 0, y: action.y ?? 0 };
@@ -104,12 +104,21 @@ export const vfx = actionBlock({
         y = clampTo(o.y, e.y, e.y + e.height);
       } else if (e && action.place === 'top') y = e.y;
       else if (e && action.place === 'bottom') y = e.y + e.height;
+      const directionOwner = from ?? e;
+      let fallback = directionOwner && directionOwner.facing < 0 ? Math.PI : 0;
+      if (directionOwner && Math.hypot(directionOwner.vx, directionOwner.vy) > 20) fallback = Math.atan2(directionOwner.vy, directionOwner.vx);
+      else if (directionOwner && Math.hypot(directionOwner.x - directionOwner.lastX, directionOwner.y - directionOwner.lastY) > 0.001) fallback = Math.atan2(directionOwner.y - directionOwner.lastY, directionOwner.x - directionOwner.lastX);
       let angle: number;
-      if (toward && toward !== e) angle = Math.atan2(centre(toward).y - y, centre(toward).x - x);
-      else if (from && from !== e) angle = Math.atan2(y - centre(from).y, x - centre(from).x);
-      else if (Number.isFinite(action.angle)) angle = (action.angle! * Math.PI) / 180;
-      else if (e && Math.hypot(e.vx, e.vy) > 20) angle = Math.atan2(e.vy, e.vx);
-      else angle = e && e.facing < 0 ? Math.PI : 0;
+      if (toward && toward !== e) {
+        const dx = centre(toward).x - x;
+        const dy = centre(toward).y - y;
+        angle = Math.hypot(dx, dy) > 0.001 ? Math.atan2(dy, dx) : fallback;
+      } else if (from && from !== e) {
+        const dx = x - centre(from).x;
+        const dy = y - centre(from).y;
+        angle = Math.hypot(dx, dy) > 0.001 ? Math.atan2(dy, dx) : fallback;
+      } else if (Number.isFinite(action.angle)) angle = (action.angle! * Math.PI) / 180;
+      else angle = fallback;
       game.vfx.play(effect, {
         x,
         y,
@@ -121,6 +130,7 @@ export const vfx = actionBlock({
         color: parseInt(main.slice(1), 16),
         scale,
         owner,
+        runId: game.actingRun,
         name: action.effect,
         kind,
       });

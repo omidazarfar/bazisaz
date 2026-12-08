@@ -1,0 +1,55 @@
+PASS 1: curves: linear 10→0 is 10, 7.5, 5, 0; a middle point peaks at the middle; "out" is past half at half time
+PASS 2: curves: random ranges are picked once within their bounds and repeatably (same source, same curve); colour curves blend
+PASS 3: malformed effects are refused (NaN, Infinity, text, unknown ease, backwards range, unknown kind, too many parts, too many pieces, too long, zero life, bad blend, bad colour, long delay, code in a curve) and every preset passes
+PASS 4: particles with lifetime curves shrink, fade and turn red over their life as written
+PASS 5: compatibility: a stream without curves keeps its preset's own look (no curves resolved, white)
+PASS 6: stream particles are pooled: 10 s of streaming makes hundreds of particles from a few dozen reused views
+PASS 7: a streak on an object standing still draws nothing (one sample, no pieces)
+PASS 8: a streak on a moving object draws a ribbon behind it, its samples bounded (≤ 48)
+PASS 9: frame-rate stable: at 30 and 120 frames a second the ribbon has about the same number of pieces (±25%)
+PASS 10: accelerating, turning and reversing: the ribbon follows with no broken numbers
+PASS 11: a teleport (500 px in one step) draws no line across the screen: no piece longer than the break distance
+PASS 12: the object destroyed: its ribbon only fades (orphan), then is let go
+PASS 13: a scene change lets go of every effect, particle, shape and ribbon at once, with no error
+PASS 14: paused: particles keep their life and place, the ribbon gains no sample
+PASS 15: frozen for reading: effects stand still too
+PASS 16: slow motion: an effect ages at the slowed pace (0.2 s at quarter speed ≈ 0.05 s)
+PASS 17: a hidden object draws no ribbon (its old one fades and goes)
+PASS 18: a picture's afterimages are sprites of its own frame textures (shared, not copied)
+PASS 19: afterimages keep the object's turn and facing
+PASS 20: afterimages fade with age (older fainter) and none outlives its fade
+PASS 21: never more than `count` afterimages of one object at once
+PASS 22: afterimages are drawn behind the object, and are not objects of the game
+PASS 23: a drawn shape's afterimages share its drawing (no new context): 3 s more of afterimages leave the renderer's contexts as they were (±2)
+PASS 26: anything else (a text) gets a plain box afterimage (the system's own shape, not shared with it)
+PASS 24: the shape destroyed while its afterimages share its drawing: they go at once, and later renders raise no error
+PASS 25: afterimages touch nothing: no touch rule fires for them and they are not in the game's objects
+PASS 27: "toward": the slash faces from the attacker to the target (the gameplay aim)
+PASS 28: "from": an impact faces away from the attacker
+PASS 29: "angle": 90 is straight down
+PASS 30: without a direction: the way it moves (left: 180), else the way it faces (left: 180)
+PASS 31: the slash is drawn on the side of its direction (toward the target: right and up)
+PASS 32: effects are visual only: no object made, no value changed
+PASS 33: "contact": the impact is placed on the target's edge facing the shooter (x 300, y 650)
+PASS 34: "follow": a ring stays on a moving object
+PASS 35: composition: one named effect gives flash, sparks, ring, shake, hit-stop and the game's own sound together
+PASS 36: reduced motion: no shake, hit-stop or zoom punch; the screen tint is soft (≤ 0.06); the rest still shows
+PASS 37: no rapid full-screen flashing: 20 critical hits in a second start at most 3 screen tints (the rest are counted as dropped)
+PASS 38: a named effect of the game (a preset, recoloured, resized, plus its own ring) plays by its id
+PASS 39: an unknown effect plays nothing and raises nothing at run time
+PASS 40: the validator: an unknown effect is an error naming the right one ("enemyHit"); a profile hiding a preset or with a bad blend is an error; an effect written before its users or its sound is not
+PASS 41: an effect started by a sequence step belongs to it and goes the moment the sequence is stopped
+PASS 42: restarting the sequence lets go of the old run's effects; the new run has its own
+PASS 43: "outlive": an effect may finish after its sequence stops, but only when it says so
+PASS 44: a step that times out and stops the sequence lets go of its effects
+PASS 46: an object destroyed under an effect following it: the effect stops following and finishes; nothing raised
+PASS 45: restarting the scene clears every effect; destroying the game with effects, ribbons and afterimages running raises nothing and empties the pools
+PASS 47: budget: past 480 particles new ones are dropped and counted; a critical warning is never dropped (all 10 start)
+PASS 48: on a slow device (light) an effect lets out half its pieces (bigImpact: 18 of 36), within half the budget
+PASS 49: compatibility: a game without meta.vfx plays no library effect for its moments; with meta.vfx "neon" the hit moment plays "hit"
+PASS 50: the lab reads every count (bounded: 8 recent); 20 s of effects every 0.1 s (≈ 400 effects, text, a ribbon, afterimages) leave contexts, graphics, GL textures and texts as after warm-up (±4) and one text style
+PASS 51: defect: a pooled particle view is reset (tint, blend, turn) before it is used again
+PASS 52: defect: under meta.vfx a moment and the rule's own effect of the same kind on the same object show once (either order, a game effect made from the preset too); on another object, or of another kind, both show
+PASS 53: two independent damage executions at the same timestamp each produce hit VFX
+
+vfx.smoke.mjs: 53 executed, 53 passed, 0 failed, 0 skipped

@@ -1,3 +1,4 @@
+import { seededRandom as seeded } from './random';
 import { Container, Sprite, Texture, TilingSprite } from 'pixi.js';
 import type { Sky } from '../format/types';
 import { destroyTree } from './dispose';
@@ -29,17 +30,6 @@ interface Layer {
   drift?: { x: number; y: number };
   /** A gentle pulse of its opacity: stars twinkling, light shimmering. */
   pulse?: { speed: number; low: number; phase: number };
-}
-
-/** A little random number source with a fixed seed, so every backdrop is the same each time. */
-function seeded(seed: number): () => number {
-  let s = seed >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    return (s >>> 0) / 4294967296;
-  };
 }
 
 function canvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {

@@ -735,7 +735,7 @@ tool('effects', `The visual-effects library (milestone 2, D). Without \`name\`: 
     return text(JSON.stringify(made, null, 1));
   }, READ);
 
-tool('set_effect', `Adds, replaces or removes one of the open game's named visual effects (GameProject.effects), used by the vfx action by id. \`effect\`: {"id", "preset"? (a library preset), "style"?, "color"? "#rrggbb", "scale"?, "priority"? critical|normal|cosmetic, "parts"? (added after the preset's: ring, slash, sparks, glow, beam, ghost, shake, hitstop, flash, screen, punch, sound, text), "about"?}. Checked like the rest of the game (bounded counts and seconds, finite numbers, known kinds, blends and eases); an effect may be added before the rules that play it, and may name a sound not stored yet. \`remove\`: the id to remove.`,
+tool('set_effect', `Adds, replaces or removes one of the open game's named visual effects (GameProject.effects), used by the vfx action by id. \`effect\`: {"id", "preset"? (a library preset), "style"?, "color"? "#rrggbb", "scale"?, "priority"? critical|normal|cosmetic, "warning"? true (reserve essential geometry for custom warnings), "parts"? (added after the preset's: ring, slash, sparks, glow, beam, ghost, shake, hitstop, flash, screen, punch, sound, text), "about"?}. Checked like the rest of the game (bounded counts and seconds, finite numbers, known kinds, blends and eases); an effect may be added before the rules that play it, and may name a sound not stored yet. \`remove\`: the id to remove.`,
   { properties: { effect: { type: 'object' }, remove: { type: 'string' } } },
   ({ effect, remove }) => change(remove ? `remove effect ${remove}` : `set effect ${effect?.id}`, (p) => {
     p.effects ??= [];

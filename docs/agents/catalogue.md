@@ -1301,7 +1301,7 @@ Related: [playSound](#action-playsound), [playMusic](#action-playmusic), [effect
 ### vfx
 <a id="action-vfx"></a>
 
-**Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id.** Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays and are gone within 3 s. Visual only: it touches nothing, changes no value, and is no hit area.
+**Plays a visual effect: a library preset (hit, hitHeavy, hitCritical, defeat, damage, block, dash, blink, impact, ability, powerUp, reward, combo, warning, bigImpact, dust, slash, slashHeavy, shockwave, spark) or one of the game's own `effects` by id.** Layered parts (rings, slashes, sparks, glows, a beam, a ghost, plus shake, hit-stop, flash, screen tint, sound, text) start together or after their delays with each timed part lasting at most 3 s after at most 2 s delay; particle emission plus life can span 8 s. Visual only: it touches nothing, changes no value, and is no hit area.
 - `at`: where, the object's centre (or `place` "contact": the point of its edge nearest `toward`/`from`; "top", "bottom"). Without `at`, the point `x`, `y` of the world.
 - Direction (sparks, slashes): `toward` (from `at` toward that object; a beam ends there), else `from` (away from that object: an impact facing away from the attacker), else `angle` (degrees, 0 right, 90 down), else the way `at` is moving, else the way it faces.
 - `color` replaces the effect's colour ("main"); `scale` sizes it (a fixed number, not a formula: 1 as made; 0.2 to 4; the editor's slider 0.25 to 3); `style` picks a variant (clean, neon, retro, minimal, fantasy, pixel; default the game's `meta.vfx`).
@@ -3197,6 +3197,7 @@ In the editor: «حمله با نوبت و هشدار» (group «بقیه»).
 | `slot` | `string` |  | Is a line of text; {name} shows a value. When absent: `"attack"`. | نوع نوبت |
 | `prepare` | `number` |  | Editor range 0 to 3, step 0.05. When absent: `0`. | آماده شدن (پیش از هشدار) |
 | `telegraph` | `number` | yes | Editor range 0 to 3, step 0.05. | هشدار پیش از حمله |
+| `indicator` | `'auto' \| 'direction' \| 'none'` |  | One of: `auto`, `direction`, `none`. When absent: `"auto"`. | نشانهٔ جهت هشدار |
 | `active` | `number` | yes | Editor range 0.05 to 3, step 0.05. | خود حمله |
 | `recover` | `number` |  | Editor range 0 to 3, step 0.05. When absent: `0`. | بازگشت (بعد از حمله، بی‌دفاع) |
 | `cooldown` | `number` | yes | Editor range 0 to 10, step 0.1. | استراحت بعد از حمله |

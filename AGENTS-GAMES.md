@@ -227,11 +227,11 @@ Full guide: `docs/agents/vfx.md` (MCP `read_guide "vfx"`); tested pieces: the `v
   `moving`, `fast` or `dashing`: put them on the hero, not on every spawned enemy.
 - `meta.vfx` picks a style for the whole game (clean, neon, retro, minimal, fantasy, pixel) and makes the engine's
   own moments play the matching preset. Without it old games look as before. A rule's own `vfx` of the same kind
-  (that preset, or an effect made from it) on the same object within 0.1 s replaces the moment's effect (no
+  (that preset, or an effect made from it) on the same object in one synchronous action execution replaces the deferred moment's effect after admission (no
   doubles); the lab counts it as `yielded`. Other kinds layer.
 - Name effects once in `effects` (`set_effect`): a preset recoloured or resized, or your own parts with curves.
 - Effects are visual only: never a hit area, never seen by rules. Heavy presets (hit-stop, shake) for heavy moments
-  only. `damage` and `warning` are critical (never dropped by the budget); dust and sparkle are cosmetic (dropped
+  only. `damage` and `warning` have critical priority. Warning-derived effects reserve one essential indicator, up to 32 simultaneous indicators; exhaustion is reported in `vfx.warnings`. dust and sparkle are cosmetic (dropped
   first). Started by a sequence, an effect goes when the sequence is stopped, unless `outlive`.
 
 ### Sound and music
@@ -651,3 +651,5 @@ With MCP, use `start_playtest`, `observe_playtest`, `advance_playtest`, then obs
 Read [the playtest contract](docs/agents/playtest.md) (`read_guide` topic `playtest`) before using it.
 Use genuine inputs from the normal start through failure/retry/completion; isolated `run` overrides do not prove this.
 Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.
+
+D-Final: use contact placement for strikes, and the attack behavior indicator for locked direction/progress. For timer-driven source warnings, custom `warning:true` parts must match the actual wait; preset parts append. See `docs/agents/vfx.md`. Do not change damage, attack timings or targeting to improve presentation.

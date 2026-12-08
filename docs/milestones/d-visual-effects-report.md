@@ -5,8 +5,7 @@ from `main` at `1a46f28`). Draft pull requests; **nothing merged**. This is the 
 were not started.
 
 Historical ratings, unchanged: Needle Run 3/100; improved Needle Run 13.5/100; BLINKSTRIKE 48/100; audio-designed
-BLINKSTRIKE audio 3.2/10; C2 onboarding 4/5. **No person has looked at any D build yet: nothing below is a human
-rating.**
+BLINKSTRIKE audio 3.2/10; C2 onboarding 4/5. At the initial D checkpoint no person had evaluated it. Later owner evaluation: slash3/5, warning clarity/timing3/5, nine other criteria4/5, preferred C Designed on Galaxy S23 Ultra. See D-Final supplement and PROJECT-STATE; automated results are not human ratings.
 
 ## 1. What D adds, in one paragraph
 
@@ -18,9 +17,9 @@ slash, slashHeavy, shockwave, spark) or one of the game's own **named effects** 
 (`meta.vfx`: clean, neon, retro, minimal, fantasy, pixel) that change looks and never timing; a **`streak`**
 behavior (a continuous ribbon of light behind a moving object) and an **`afterimage`** behavior (fading copies);
 **curves over life** (start / middle / end, five eases, random ranges) on every effect part and, opt-in, on the old
-`particles` behavior; **budgets with priorities** (critical effects are never dropped); **ownership** (an effect
+`particles` behavior; **budgets with priorities** (critical presentation has finite overflow; D-Final reserves essential warnings separately); **ownership** (an effect
 started by a sequence goes with it); pooled, bounded resources; lab diagnostics; MCP tools, CLI, catalogue, recipes,
-an agent guide and a Persian editor panel with a live preview. Old games look exactly as before.
+an agent guide and a Persian editor panel with a live preview. Old games receive no automatic D effects without a style; D-Final applies shared flash and reduced-motion limits to legacy actions.
 
 ## 2. D0 — the baseline (what Bazisaz had before D)
 
@@ -131,18 +130,14 @@ clears every effect (test 13); destroying the game destroys the pools and the te
 **Budgets and priorities.** At once at most 480 pieces (240 on a light device, where every effect also lets out half
 its pieces: test 48), 48 shapes, 64 afterimages, 24 ribbons, 64 effects, 96 waiting parts. A full budget drops
 cosmetic effects first; a normal effect takes room from cosmetic ones; a **critical** effect (damage, warning, or a
-game effect marked critical) is never dropped and may go up to 25 % over (test 47: 10 critical warnings all start).
+game effect marked critical) can use up to 25 % finite overflow (test 47: 10 critical warnings all start).
 Every drop is counted in the lab (`vfx.dropped`).
 
 **The engine's moments under `meta.vfx`.** With a style set, the engine's own moments (hit, damage, destroy/death,
 dash, collect, attack, land, victory) also play the matching preset in that style (with `meta.feedback` the preset's
 own shake/hit-stop/punch/flash are left to the feedback profile, so nothing is doubled). Without `meta.vfx` nothing
 changes (test 49). A rule's own `vfx` **of the same kind** (that preset, or a game effect
-made from it) on the same object within 0.1 s takes the moment's place in either order (the moment's effect is not
-started, or is let go if it started first), so a game that adds its own kill effect does not get two defeats at
-once; another kind (a slash on the kill) or another object layers (test 52, defect found by the independent agent,
-§10). The first version of the fix yielded to any effect on the object; the BLINKSTRIKE bots showed it took the
-defeat burst off every slashed kill, so it was narrowed to the same kind. The lab counts these as `vfx.yielded`.
+made from it) now replaces automatic effects only within the same synchronous action execution and only after actual admission. Nested actions share that execution; waits and separate rule executions are distinct events even at the same timestamp. Different kinds/targets layer. The initial D implementation used a0.1 s approximation; D-Final supersedes it and adds rejected-replacement/immediate/delayed-order tests. The original independent-agent slash/defeat correction remains covered. Executed legacy profile feedback retains its own contract and is not retroactively undone by a D override.
 
 ## 5. The library
 
@@ -373,3 +368,7 @@ Plus your own words. A target to pass D, if you agree: **4/5 on 1, 2, 4, 6 and 8
 - Not done, reported by the independent agent: tap position in formulas, a "while overlapping" trigger, amounts for
   `vfx.scale`, an aim line for a lunge, spawn keep-out areas, a non-interactive `playtest --script`, a larger lab
   observation budget. B2 performance debt and audio A3 are unchanged; E and F were not started.
+
+## D-Final implementation in progress — 2026-12-07
+
+Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15ca8168bd1e90e42e39` and integrates main `f3c86c44915c0477ae7a8b4375b9b29670423ef3` through merge `42cb094`, preserving historical records. Baseline build and all 52 D VFX scenarios passed. Focused probes reproduced same-frame shape-array growth (96 against hard cap 60), critical pending-queue growth (960 against cap 96), and shape-pool instance/definition retention. Fixes also cover inactive/restarted trail heads and the arbitrary reduced-motion screen alpha cap of 0.06. Five focused probes pass. Detailed evidence, verification status and remaining acceptance work are in `docs/milestones/evidence/d-final/STATUS.md`. D-Final remains incomplete. Full regression and memory investigation are in progress. Warning fallback, event-aware feedback semantics, complete ownership audit, visual improvements, new playable exports and human re-evaluation remain open. No D-Final acceptance or merge is recorded.

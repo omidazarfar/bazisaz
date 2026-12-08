@@ -1,0 +1,3 @@
+PASS 61: nested cancellation releases child-run VFX, preserves independent run and outlive warning, and leaves executed host feedback bounded
+
+vfx.smoke.mjs: 1 executed, 1 passed, 0 failed, 0 skipped

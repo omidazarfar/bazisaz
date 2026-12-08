@@ -34,12 +34,12 @@ export interface SequenceHost {
   readonly paused: boolean;
   amount(amount: Amount, context?: Context): number;
   /** `owner` ("sequence:<id>"): effects the actions start belong to it, and go when it stops (D7). */
-  doActions(actions: Action[], context: Context, owner?: string | null): void;
+  doActions(actions: Action[], context: Context, owner?: string | null, runId?: number): void;
   triggerFired(rule: Rule, step: TriggerStep): Context[];
   holdsCondition(condition: Condition, context: Context): boolean;
   forgetRule(id: string): void;
   setGate(owner: string, kinds: readonly InputKind[], allow?: null): void;
-  releaseGate(owner: string): void;
+  releaseGate(owner: string, runId?: number): void;
   /** Whether the scene is about to change this moment (an action asked for another scene). */
   leaving(): boolean;
 }
@@ -345,7 +345,7 @@ export class SequenceDirector {
     this.stopping++;
     try {
       for (const child of run.children) if (child.owned) this.stop(child.id, 'stopped', `its group "${id}" ended`, quiet, child.uid);
-      this.host.releaseGate(`sequence:${id}`);
+      this.host.releaseGate(`sequence:${id}`, run.uid);
       this.ended({ id, how, at: this.host.time, step: run.step, reason });
       this.stats.ended++;
       if (!quiet && how !== 'finished' && run.sequence.ifStopped?.length) {
@@ -434,7 +434,7 @@ export class SequenceDirector {
     this.stats.stepsTaken++;
     const ctx = run.context;
     if (step.do) {
-      this.host.doActions(step.do, ctx, `sequence:${run.sequence.id}`);
+      this.host.doActions(step.do, ctx, `sequence:${run.sequence.id}`, run.uid);
       return;
     }
     const waiter = new Waiter(this.host, `seq:${run.sequence.id}:${run.step}`, step.when, step.condition, this.pass);

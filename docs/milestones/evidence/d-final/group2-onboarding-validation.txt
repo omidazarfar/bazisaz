@@ -1,0 +1,50 @@
+PASS N: a right sequence and tutorial pass (normal and strict)
+PASS N: duplicate sequence id is refused with where and how to fix it
+PASS N: a step of two kinds is refused with where and how to fix it
+PASS N: an empty step is refused with where and how to fix it
+PASS N: a wrong amount for a wait is refused with where and how to fix it
+PASS N: a negative wait is refused with where and how to fix it
+PASS N: the action wait inside do is refused with where and how to fix it
+PASS N: an unknown action in do is refused with where and how to fix it
+PASS N: an action naming a missing object is refused with where and how to fix it
+PASS N: a trigger that never happens while waiting is refused with where and how to fix it
+PASS N: an unknown trigger is refused with where and how to fix it
+PASS N: a condition on a missing variable is refused with where and how to fix it
+PASS N: a timeout on a wait step is refused with where and how to fix it
+PASS N: ifTimeout not a choice is refused with where and how to fix it
+PASS N: a group naming a missing sequence is refused with where and how to fix it
+PASS N: a group with itself is refused with where and how to fix it
+PASS N: groups in a circle is refused with where and how to fix it
+PASS N: groups too deep is refused with where and how to fix it
+PASS N: a loop that takes no time is refused with where and how to fix it
+PASS N: a loop by sequenceDone that takes no time is refused with where and how to fix it
+PASS N: too many steps is refused with where and how to fix it
+PASS N: too many sequences is refused with where and how to fix it
+PASS N: a block that is not an input kind is refused with where and how to fix it
+PASS N: the action naming a missing sequence is refused with where and how to fix it
+PASS N: sequenceDone naming a missing sequence is refused with where and how to fix it
+PASS N: a tutorial without steps is refused with where and how to fix it
+PASS N: a tutorial step without text is refused with where and how to fix it
+PASS N: duplicate step ids is refused with where and how to fix it
+PASS N: a target that is not there is refused with where and how to fix it
+PASS N: a gesture Bazisaz does not draw is refused with where and how to fix it
+PASS N: a wait with a when is refused with where and how to fix it
+PASS N: a timeout on a read step is refused with where and how to fix it
+PASS N: a tap step that blocks taps is refused with where and how to fix it
+PASS N: tapObject on another object while taps are blocked is refused with where and how to fix it
+PASS N: a swipe step that blocks swipes (tutorial-wide) is refused with where and how to fix it
+PASS N: a long text is refused with where and how to fix it
+PASS N: a version that is not a whole number is refused with where and how to fix it
+PASS N: a start that is not a choice is refused with where and how to fix it
+PASS N: a wrong amount for a timeout is refused with where and how to fix it
+PASS N: a wrong action in finish is refused with where and how to fix it
+PASS N: the action naming a missing tutorial is refused with where and how to fix it
+PASS N (strict): a sequence no rule starts yet is allowed (step-by-step authoring)
+PASS N (strict): a tutorial started by an action not written yet is allowed
+PASS N (strict): a field a step does not have is said (typo)
+PASS N: the same tutorial id in two scenes is refused
+PASS N: every case above is refused by the normal checks the player runs
+PASS N: sequences/tutorials that are not lists are said, not thrown
+PASS Q: the project's own games (7) have no sequence or tutorial problems
+PASS Q: migrating an old game adds no sequence or tutorial (never silently enabled)
+onboarding-checks.smoke: 49 passed, 0 failed

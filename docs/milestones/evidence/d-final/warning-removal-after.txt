@@ -1,0 +1,4 @@
+PASS 57: encounter indicator keeps the locked lunge aim, advances progress and cancels with the attack
+PASS 63: removing an attack behavior cancels its own reduced-motion warning tint as well as direction geometry
+
+vfx.smoke.mjs: 2 executed, 2 passed, 0 failed, 0 skipped

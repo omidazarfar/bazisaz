@@ -57,7 +57,7 @@ cost, intensity, priority and limits. In short:
 no screen tint), `fantasy` (stars, softer colours). A style changes looks only, never timing or meaning.
 
 `meta.vfx` also makes the engine's own moments (hit, damage, defeat, dash, collect, attack, land, victory) play the
-matching preset in that style. Without `meta.vfx`, old games look exactly as before.
+matching preset in that style. Without `meta.vfx`, no automatic D effects are added. D-Final still applies shared full-screen flash limits and reduced-motion safeguards to legacy actions.
 
 ## Your own effects: `effects`
 
@@ -78,9 +78,9 @@ The game's `effects` list names effects once; any `vfx` action uses them by id.
 MCP: `set_effect` adds, replaces or removes one (`{"effect": {...}}` or `{"remove": "<id>"}`);
 `effects {"name": "hitHeavy"}` prints a preset's parts to copy and change. An id may not be a preset's name.
 
-**Parts** (at most 12; an effect is over within 3 s; each part may wait `delay` seconds):
+**Parts** (at most 12; timed parts last at most 3 s and may wait up to 2 s; delayed particle emission plus particle life can span 8 s):
 `ring` (radius, width, `fill`, `sides` 3–12 for a polygon), `slash` (radius, `arc` degrees, width, `edge`, `sweep`,
-`turn`, `flip`), `sparks` (count, `seconds` + `rate` to spread them, life, speed, spread, size, `speedCurve`,
+`turn`, `flip`, optional `sweepSeconds` for a fast entrance and `taper` for pointed ends), `sparks` (count, `seconds` + `rate` to spread them, life, speed, spread, size, `speedCurve`,
 alpha, colour, `spin`, `gravity`, shape dot/spark/square/star/ring, `offset`), `glow`, `beam` (to `toward`),
 `ghost` (one afterimage), `shake`, `hitstop`, `flash` (the object), `screen` (tint: at most 0.5 alpha, at most
 about three a second), `punch` (zoom), `sound`, `text`.
@@ -97,15 +97,15 @@ in its `curves` field (size, alpha, speed, spin, color).
   on one moment.
 - **No doubles under `meta.vfx`.** With a style set, the engine's own moments (a dash, a hit, a `destroy` feedback,
   damage) already play the library's effect (dash, hit, defeat, damage…). If a rule plays its own `vfx` of the same
-  kind (that preset, or a game effect made from it) on the same object within 0.1 s, the moment's effect gives way
-  to it (either order), so the rule's effect is the one seen; the lab counts it as `yielded`. Another kind (a slash
+  kind (that preset, or a game effect made from it) on the same object in one synchronous action execution, the deferred moment's effect gives way
+  to it after successful admission (either order), so the explicit effect is the one seen; the lab counts it as `yielded`. Another kind (a slash
   on a kill) or another object: both play, layered.
 - **Direction sells it.** Give `toward` (the target) or `from` (the attacker) so sparks fly the way the blow went.
 - **Hit-stop and shake are spices.** Keep them for heavy moments; on every hit they tire the player and slow the
   game clock (hit-stop freezes the world for its length).
 - **Speed you can see.** A dash or blink: `streak` (and/or `afterimage`) with `when: "dashing"` or `"moving"`, plus
   `dash` at the start, or `blink` with `toward` for a teleport.
-- **Telegraphs stay readable.** `warning` is critical (never dropped). Do not cover a telegraph with cosmetic
+- **Telegraphs stay readable.** `warning` uses a separate reserve of 32 essential indicators. Do not cover a telegraph with cosmetic
   effects at the same place and time.
 - **Fewer, clearer.** A ribbon on every spawned enemy, or a constant shake, turns into noise; the quality notes say so.
 - **Reduced motion** (`meta.reducedMotion`): shake, punch and hit-stop are left out, screen tints are softened. Do
@@ -113,9 +113,11 @@ in its `curves` field (size, alpha, speed, spin, color).
 
 ## Budgets and priorities
 
-At once, at most: 480 pieces (240 on a slow device), 48 rings/slashes/beams/glows, 64 afterimages, 24 ribbons, 64
-effects. When full, a cosmetic effect is dropped first, a normal one takes room from cosmetic ones, and a critical
-one is never dropped (it may go a little over). `observe_playtest` → `vfx` shows what is alive, by name and owner,
+Nominal budgets are 480 particles (240 in light mode), 48 shapes, 64 afterimages, 24 ribbons, 64 effects and 96 pending parts. Critical overflow permits at most 600 particles (300 in light mode), 60 shapes and 80 effect instances. Every budget is finite.
+
+Effects using `warning`, including named effects derived from that preset, and custom effects with `warning: true`, reserve one essential ring or beam independently of decorative admission. The reserve holds 32 indicators in both quality modes. The first authored ring or beam supplies its geometry, curves, delay and duration. If neither exists, a source outline identifies the threatening object. Author actual attack-area geometry when that information matters. Other parts remain subject to ordinary budgets. `vfx.warnings` reports active, capacity, admitted, degraded and unrepresented essential indicators. Once all 32 slots are occupied, additional essential indicators can be unrepresented. Use sequence ownership to cancel interrupted warnings. Cosmetic budget decisions never change attack timing or damage.
+
+Automatic VFX are deferred until the end of one synchronous action execution. An admitted explicit effect of the same preset kind on the same entity replaces those automatic VFX before their immediate or delayed parts execute. Nested actions share the execution. A wait or a separate rule/action execution starts another event, even at the same timestamp. Different kinds and targets layer. Custom-parts effects without a base preset layer independently. Legacy feedback profiles retain their existing contract. Their immediate feedback is not undone by a later D override; avoid manually duplicating those host effects. Combined reduced-motion channels share the flash budget. `observe_playtest` → `vfx` shows what is alive, by name and owner,
 the pools, and `dropped` (what the budget refused).
 
 ## Checking
@@ -125,3 +127,27 @@ the pools, and `dropped` (what the budget refused).
 - `quality` gives notes, not errors: `vfx-cluttered` (too many effects at once), `vfx-expensive` (a costly effect
   played often), `vfx-constant-shake`, `vfx-outlives-target`, `vfx-hides-telegraph`, `vfx-ribbon-on-every-spawn`.
 - Look at pictures (`screenshot_game`) mid-effect; a still frame shows whether a hit reads.
+
+## Bounded presentation and reduced motion
+
+Reduced-motion screen tints are capped at 0.06 alpha. A disabled streak fades from stored samples. Reactivation starts a fresh ribbon and discards the previous sample chain. Delayed parts have a hard global cap of 96. Higher-priority parts may replace lower-priority pending parts. Diagnostics `dropped.pending` and `dropped.pendingReplaced` report refusals and replacements. Warning reservation is independent of the decorative limits; exhaustion is exposed, not described as an unlimited guarantee.
+
+## Resource and sequence lifecycle
+
+Sequence effects retain the owner label `sequence:<id>` and also carry the sequence run UID internally. Stopping a run releases its visuals and deferred moments. A later run of the same sequence has a distinct UID. `outlive: true` allows an effect to finish after the sequence ends. Immediate host feedback such as sound, flash, hit-stop, camera shake, camera punch, screen tint and floating text follows its existing bounded lifecycle after execution. Delayed host feedback is cancelled with its effect owner.
+
+Picture afterimages retain their captured texture frame. Graphics afterimages share the source drawing, including in-place changes such as a bar value. A full source redraw releases those shared-drawing ghosts first. An expired or invalid-resource ghost releases its source references without destroying shared textures or contexts. The combined sprite/graphics ghost pool is capped at 64. Effect previews explicitly destroy their owned GraphicsContexts.
+
+VFX sampling, D particle curves, camera jitter and audio variation use independent cosmetic random streams. Cosmetic sampling and budget degradation therefore do not consume the gameplay `Math.random` stream. Existing deterministic traces that depended on cosmetic consumption of global randomness can change. Tile and sky generation retain their existing seeded algorithm and seeds.
+
+## Contact and actual attack phases (D-Final)
+
+Use `place: "contact"` with `from` for a strike on another object. Overlapping centres use the attacker's movement direction. The normal and heavy slash presets now enter quickly, taper to a point and fade after contact; custom slash parts without `sweepSeconds` / `taper` keep their previous sweep and width profile. These pictures never expand collision reach.
+
+The `attack` behavior accepts `indicator: "auto" | "direction" | "none"`. Auto enables a reserved direction/progress indicator when `meta.vfx` is set. Direction enables it explicitly; none leaves the authored warning alone. The line uses the behavior's actual locked aim and lunge distance; its ring advances over the actual telegraph. It disappears when the phase ends, target hides, or attack cancels. It is not a swept collision volume or a promise that every point on the line causes damage. Moving targets do not steer it.
+
+For timer-driven shooting, warn for the actual wait before the shot. Use a custom `warning: true` profile with its own parts instead of deriving from `warning` when changing the duration: preset parts are appended, not replaced. A source ring is honest when targeting is selected only at firing time. Do not draw a falsely locked aim. `warning: false` explicitly opts out of essential reservation.
+
+Reduced motion suppresses legacy and D camera shake/punch and VFX hit-stop. D screen tints and viewport-covering legacy flashes share a minimum 0.34 s admission window, extended through a longer flash's duration. Alpha is capped at 0.06 for these full-screen cues. Local object flashes coalesce within 0.34 s and tint alpha is at most 0.25; encounter warning tint is applied once per phase. These tested constraints are not a broad photosensitivity certification. Authored gameplay `slowMotion` still changes game timing.
+
+Camera punch and shake act on the scenery container. World/HUD pointer projection and lab screen boxes use its real transform, while tutorial/dialogue/stick viewport overlays remain stable. Camera feedback never changes collision positions.

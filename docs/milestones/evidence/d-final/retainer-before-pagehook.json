@@ -1,0 +1,1440 @@
+{
+  "machine": "headless Chromium, this container (not a phone; JS heap only, not GPU memory)",
+  "pixi": "8.23.0",
+  "counts": [
+    0,
+    20
+  ],
+  "builds": [
+    {
+      "label": "final",
+      "path": "/workspace/work/bazisaz/dist-memory/index.html",
+      "url": "http://127.0.0.1:42179/index.html",
+      "sourceCommit": "a47f65e3b85a88f41cb76c87317c0faf5e180f98",
+      "runtimeDiff": "",
+      "sha256": "ccd14024dca3640f80e384b8d177051965146191f94fb6b150f57939c226e51d"
+    }
+  ],
+  "results": [
+    {
+      "case": "vfx-teardown",
+      "build": "final",
+      "unit": "effects",
+      "warmUp": 100,
+      "points": [
+        {
+          "n": 0,
+          "heapKB": 0,
+          "heapTotalMB": 7.52,
+          "census": {
+            "requests": 100,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 74,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 79,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 3,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 18,
+              "particles": 148,
+              "shapes": 14,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 3,
+              "pools": {
+                "particles": 79,
+                "shapes": 3,
+                "ghosts": 1
+              },
+              "started": 100,
+              "released": 82,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 5,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 1,
+                "visible": 1,
+                "capacity": 32,
+                "admitted": 5,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": [
+                  {
+                    "source": "m13",
+                    "to": {
+                      "x": 620.4000000000001,
+                      "y": 813.5999999999997
+                    },
+                    "progress": null,
+                    "visible": true
+                  }
+                ]
+              }
+            }
+          },
+          "run": null
+        },
+        {
+          "n": 20,
+          "heapKB": 117.3,
+          "heapTotalMB": 7.63,
+          "census": {
+            "requests": 120,
+            "renderer": "webgl",
+            "contexts": {
+              "live": 74,
+              "emptied": 0
+            },
+            "graphics": {
+              "live": 79,
+              "emptied": 0
+            },
+            "texts": {
+              "live": 3,
+              "emptied": 0
+            },
+            "glBuffers": {
+              "live": 28,
+              "emptied": 0
+            },
+            "glTextures": {
+              "live": 8,
+              "emptied": 0
+            },
+            "gcManaged": 0,
+            "textTextures": {
+              "live": 2,
+              "emptied": 0
+            },
+            "texturePool": null,
+            "overlayBuilt": 0,
+            "overlayDestroyed": 0,
+            "layerChildren": 0,
+            "vfx": {
+              "effects": 18,
+              "particles": 148,
+              "shapes": 14,
+              "ghosts": 4,
+              "trails": 1,
+              "pending": 3,
+              "pools": {
+                "particles": 79,
+                "shapes": 3,
+                "ghosts": 1
+              },
+              "started": 120,
+              "released": 102,
+              "dropped": {
+                "particles": 0,
+                "shapes": 0,
+                "ghosts": 0,
+                "effects": 0,
+                "screen": 6,
+                "pending": 0,
+                "pendingReplaced": 0,
+                "criticalOverBudget": 0
+              },
+              "warnings": {
+                "active": 1,
+                "visible": 1,
+                "capacity": 32,
+                "admitted": 6,
+                "degraded": 0,
+                "unrepresented": 0,
+                "coalesced": 0,
+                "indicators": [
+                  {
+                    "source": "m33",
+                    "to": {
+                      "x": 715.2000000000002,
+                      "y": 876.7999999999996
+                    },
+                    "progress": null,
+                    "visible": true
+                  }
+                ]
+              }
+            }
+          },
+          "run": {
+            "rounds": 20,
+            "actual": 120,
+            "target": 120,
+            "reached": true,
+            "roundMs": {
+              "p50": 22.8,
+              "p95": 209.8,
+              "p99": 209.8,
+              "max": 209.8
+            }
+          }
+        }
+      ],
+      "afterOneRender": null,
+      "afterTwoRenders": null,
+      "snapFirst": {
+        "selfSizeTotalKB": 15711,
+        "count": {
+          "Game": 1,
+          "VfxSystem": 1,
+          "Graphics": 79,
+          "GraphicsContext": 76,
+          "Text": 3,
+          "TextStyle": 2,
+          "Texture": 12,
+          "TextureSource": 9,
+          "CanvasSource": 5,
+          "Container": 12,
+          "BatchableGraphics": 153,
+          "BatchableText": 3,
+          "GraphicsGpuData": 79,
+          "GpuGraphicsContext": 74,
+          "GraphicsContextRenderData": 12,
+          "InstructionSet": 13,
+          "Batch": 34,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 1,
+          "DefaultBatcher": 13,
+          "BindGroup": 9,
+          "Bounds": 482,
+          "EventEmitter": 16,
+          "Events": 498
+        },
+        "retainers": {
+          "GraphicsContext": [
+            "Graphics._ownedContext",
+            "Object.g",
+            "Array.[0]",
+            "VfxSystem.shapePool",
+            "Game.vfx",
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Game": [
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "VfxSystem": [
+            "Game.vfx",
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 58555,
+            "kb": 980
+          },
+          "array:": {
+            "n": 373,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 2347,
+            "kb": 305
+          },
+          "object:Object": {
+            "n": 5716,
+            "kb": 161
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1395,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 3373,
+            "kb": 53
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "closure:set": {
+            "n": 108,
+            "kb": 3
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "closure:clear": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Batch": {
+            "n": 34,
+            "kb": 2
+          },
+          "object:BatchTextureArray": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:BatchableGraphics": {
+            "n": 153,
+            "kb": 11
+          },
+          "object:Buffer$1": {
+            "n": 32,
+            "kb": 2
+          },
+          "object:Events": {
+            "n": 498,
+            "kb": 8
+          },
+          "object:Bounds": {
+            "n": 482,
+            "kb": 15
+          },
+          "array:(object properties)": {
+            "n": 680,
+            "kb": 166
+          },
+          "object:EE": {
+            "n": 572,
+            "kb": 13
+          },
+          "object:Matrix": {
+            "n": 872,
+            "kb": 34
+          },
+          "object:GlBuffer": {
+            "n": 28,
+            "kb": 1
+          },
+          "object:Graphics": {
+            "n": 79,
+            "kb": 19
+          },
+          "object:_GraphicsContext": {
+            "n": 76,
+            "kb": 6
+          },
+          "object:GraphicsPath": {
+            "n": 149,
+            "kb": 4
+          },
+          "object:Float32Array": {
+            "n": 315,
+            "kb": 18
+          },
+          "object:ObservablePoint": {
+            "n": 891,
+            "kb": 21
+          },
+          "object:Sprite": {
+            "n": 229,
+            "kb": 55
+          },
+          "object:ArrayBuffer": {
+            "n": 328,
+            "kb": 17
+          },
+          "object:BatchableSprite": {
+            "n": 229,
+            "kb": 16
+          },
+          "object:GraphicsGpuData": {
+            "n": 79,
+            "kb": 2
+          },
+          "object:GpuGraphicsContext": {
+            "n": 74,
+            "kb": 2
+          },
+          "closure:_onUpdate": {
+            "n": 234,
+            "kb": 6
+          },
+          "object:system / Context / scope @63145": {
+            "n": 229,
+            "kb": 4
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:WeakMap": {
+            "n": 21,
+            "kb": 0
+          },
+          "object:Map": {
+            "n": 100,
+            "kb": 2
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:destroy": {
+            "n": 119,
+            "kb": 3
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:Rectangle": {
+            "n": 27,
+            "kb": 1
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:ShapePath": {
+            "n": 72,
+            "kb": 2
+          },
+          "closure:step": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 61,
+            "kb": 2
+          },
+          "object:system / Context / scope @151243": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "object:system / Context / scope @254761": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:RoundedRectangle": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 100,
+            "kb": 3
+          },
+          "closure:make": {
+            "n": 161,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:sentence": {
+            "n": 159,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 66,
+            "kb": 2
+          }
+        }
+      },
+      "snapLast": {
+        "selfSizeTotalKB": 15782,
+        "count": {
+          "Game": 1,
+          "VfxSystem": 1,
+          "Graphics": 79,
+          "GraphicsContext": 76,
+          "Text": 3,
+          "TextStyle": 2,
+          "Texture": 12,
+          "TextureSource": 9,
+          "CanvasSource": 5,
+          "Container": 12,
+          "BatchableGraphics": 153,
+          "BatchableText": 3,
+          "GraphicsGpuData": 79,
+          "GpuGraphicsContext": 74,
+          "GraphicsContextRenderData": 12,
+          "InstructionSet": 13,
+          "Batch": 34,
+          "Buffer": 0,
+          "Geometry": 4,
+          "Batcher": 1,
+          "DefaultBatcher": 13,
+          "BindGroup": 9,
+          "Bounds": 482,
+          "EventEmitter": 16,
+          "Events": 498
+        },
+        "retainers": {
+          "GraphicsContext": [
+            "Graphics._ownedContext",
+            "Game.curtain",
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Text": [
+            "Array.[0]",
+            "Container.children",
+            "Game.hud",
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "Game": [
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ],
+          "VfxSystem": [
+            "Game.vfx",
+            "Window [JSGlobalObject] / http://127.0.0.1:42179.__game",
+            "system / NativeContext / http://127.0.0.1:42179.global_object",
+            "(Global handles).301 / V8PerContextData::context_",
+            "(GC roots).[10]",
+            ".[1]"
+          ]
+        },
+        "byName": {
+          "string:(string)": {
+            "n": 58547,
+            "kb": 980
+          },
+          "array:": {
+            "n": 373,
+            "kb": 119
+          },
+          "array:(object elements)": {
+            "n": 2347,
+            "kb": 305
+          },
+          "object:Object": {
+            "n": 5716,
+            "kb": 161
+          },
+          "closure:apply": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:": {
+            "n": 1395,
+            "kb": 41
+          },
+          "object:Array": {
+            "n": 3373,
+            "kb": 53
+          },
+          "object:BatchableSprite": {
+            "n": 229,
+            "kb": 16
+          },
+          "closure:set": {
+            "n": 108,
+            "kb": 3
+          },
+          "closure:next": {
+            "n": 41,
+            "kb": 1
+          },
+          "closure:clear": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Error": {
+            "n": 39,
+            "kb": 1
+          },
+          "array:(object properties)": {
+            "n": 680,
+            "kb": 166
+          },
+          "closure:toString": {
+            "n": 54,
+            "kb": 1
+          },
+          "closure:valueOf": {
+            "n": 24,
+            "kb": 1
+          },
+          "closure:get [Symbol.species]": {
+            "n": 24,
+            "kb": 1
+          },
+          "object:TypedArray": {
+            "n": 36,
+            "kb": 1
+          },
+          "object:ArrayBuffer": {
+            "n": 328,
+            "kb": 17
+          },
+          "closure:add": {
+            "n": 23,
+            "kb": 1
+          },
+          "object:WeakMap": {
+            "n": 21,
+            "kb": 0
+          },
+          "closure:get": {
+            "n": 130,
+            "kb": 4
+          },
+          "object:Set": {
+            "n": 27,
+            "kb": 0
+          },
+          "object:Map": {
+            "n": 100,
+            "kb": 2
+          },
+          "closure:test": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:supportedLocalesOf": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:resolvedOptions": {
+            "n": 30,
+            "kb": 1
+          },
+          "closure:check": {
+            "n": 61,
+            "kb": 2
+          },
+          "closure:reset": {
+            "n": 21,
+            "kb": 1
+          },
+          "closure:init": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:EE": {
+            "n": 572,
+            "kb": 13
+          },
+          "closure:destroy": {
+            "n": 119,
+            "kb": 3
+          },
+          "closure:_onUpdate": {
+            "n": 234,
+            "kb": 6
+          },
+          "object:system / Context / scope @254761": {
+            "n": 73,
+            "kb": 1
+          },
+          "object:Events": {
+            "n": 498,
+            "kb": 8
+          },
+          "object:Rectangle": {
+            "n": 27,
+            "kb": 1
+          },
+          "object:Float32Array": {
+            "n": 315,
+            "kb": 18
+          },
+          "object:_GraphicsContext": {
+            "n": 76,
+            "kb": 6
+          },
+          "object:Graphics": {
+            "n": 79,
+            "kb": 19
+          },
+          "object:Matrix": {
+            "n": 872,
+            "kb": 34
+          },
+          "object:Bounds": {
+            "n": 482,
+            "kb": 15
+          },
+          "object:Buffer$1": {
+            "n": 32,
+            "kb": 2
+          },
+          "object:_Filter": {
+            "n": 32,
+            "kb": 0
+          },
+          "closure:native_bind": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:Point": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:GlBuffer": {
+            "n": 28,
+            "kb": 1
+          },
+          "object:GpuGraphicsContext": {
+            "n": 74,
+            "kb": 2
+          },
+          "object:GraphicsPath": {
+            "n": 149,
+            "kb": 4
+          },
+          "object:ShapePath": {
+            "n": 72,
+            "kb": 2
+          },
+          "object:RoundedRectangle": {
+            "n": 41,
+            "kb": 1
+          },
+          "object:BatchableGraphics": {
+            "n": 153,
+            "kb": 11
+          },
+          "object:system / Context / scope @151243": {
+            "n": 398,
+            "kb": 11
+          },
+          "object:ObservablePoint": {
+            "n": 891,
+            "kb": 21
+          },
+          "object:Batch": {
+            "n": 34,
+            "kb": 2
+          },
+          "closure:make": {
+            "n": 161,
+            "kb": 4
+          },
+          "object:Vec22": {
+            "n": 30,
+            "kb": 1
+          },
+          "object:FilterEffect": {
+            "n": 46,
+            "kb": 1
+          },
+          "object:GraphicsGpuData": {
+            "n": 79,
+            "kb": 2
+          },
+          "object:Sprite": {
+            "n": 229,
+            "kb": 55
+          },
+          "closure:fired": {
+            "n": 35,
+            "kb": 1
+          },
+          "closure:step": {
+            "n": 29,
+            "kb": 1
+          },
+          "closure:run": {
+            "n": 100,
+            "kb": 3
+          },
+          "closure:sentence": {
+            "n": 159,
+            "kb": 4
+          },
+          "closure:subjects": {
+            "n": 22,
+            "kb": 1
+          },
+          "closure:showIf": {
+            "n": 66,
+            "kb": 2
+          },
+          "object:BatchTextureArray": {
+            "n": 34,
+            "kb": 1
+          },
+          "object:system / Context / scope @63145": {
+            "n": 229,
+            "kb": 4
+          }
+        },
+        "growers": []
+      },
+      "teardown": {
+        "heapKB": -1220.6,
+        "snapshot": {
+          "selfSizeTotalKB": 14300,
+          "count": {
+            "Game": 1,
+            "VfxSystem": 1,
+            "Graphics": 54,
+            "GraphicsContext": 2,
+            "Text": 2,
+            "TextStyle": 2,
+            "Texture": 8,
+            "TextureSource": 9,
+            "CanvasSource": 3,
+            "Container": 11,
+            "BatchableGraphics": 153,
+            "BatchableText": 0,
+            "GraphicsGpuData": 0,
+            "GpuGraphicsContext": 0,
+            "GraphicsContextRenderData": 12,
+            "InstructionSet": 12,
+            "Batch": 34,
+            "Buffer": 0,
+            "Geometry": 4,
+            "Batcher": 1,
+            "DefaultBatcher": 13,
+            "BindGroup": 5,
+            "Bounds": 21,
+            "EventEmitter": 15,
+            "Events": 145
+          },
+          "retainers": {
+            "GraphicsContext": [
+              "VfxSystem.boxContext",
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:42179.__keptGame",
+              "system / NativeContext / http://127.0.0.1:42179.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ],
+            "Text": [
+              "Object.view",
+              "Array.[41]",
+              "Game.entities",
+              "Window [JSGlobalObject] / http://127.0.0.1:42179.__keptGame",
+              "system / NativeContext / http://127.0.0.1:42179.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ],
+            "Game": [
+              "Window [JSGlobalObject] / http://127.0.0.1:42179.__keptGame",
+              "system / NativeContext / http://127.0.0.1:42179.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ],
+            "VfxSystem": [
+              "Game.vfx",
+              "Window [JSGlobalObject] / http://127.0.0.1:42179.__keptGame",
+              "system / NativeContext / http://127.0.0.1:42179.global_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          "byName": {
+            "string:(string)": {
+              "n": 44642,
+              "kb": 973
+            },
+            "array:": {
+              "n": 370,
+              "kb": 119
+            },
+            "array:(object elements)": {
+              "n": 863,
+              "kb": 48
+            },
+            "object:Object": {
+              "n": 3861,
+              "kb": 108
+            },
+            "closure:apply": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:": {
+              "n": 1371,
+              "kb": 41
+            },
+            "object:Array": {
+              "n": 1807,
+              "kb": 28
+            },
+            "closure:set": {
+              "n": 102,
+              "kb": 3
+            },
+            "closure:next": {
+              "n": 41,
+              "kb": 1
+            },
+            "closure:clear": {
+              "n": 30,
+              "kb": 1
+            },
+            "object:Error": {
+              "n": 39,
+              "kb": 1
+            },
+            "array:(object properties)": {
+              "n": 326,
+              "kb": 139
+            },
+            "closure:check": {
+              "n": 61,
+              "kb": 2
+            },
+            "closure:add": {
+              "n": 23,
+              "kb": 1
+            },
+            "closure:get": {
+              "n": 127,
+              "kb": 4
+            },
+            "closure:toString": {
+              "n": 54,
+              "kb": 1
+            },
+            "closure:destroy": {
+              "n": 119,
+              "kb": 3
+            },
+            "closure:fired": {
+              "n": 35,
+              "kb": 1
+            },
+            "object:_Filter": {
+              "n": 32,
+              "kb": 0
+            },
+            "closure:reset": {
+              "n": 21,
+              "kb": 1
+            },
+            "closure:step": {
+              "n": 29,
+              "kb": 1
+            },
+            "closure:init": {
+              "n": 34,
+              "kb": 1
+            },
+            "object:Map": {
+              "n": 98,
+              "kb": 2
+            },
+            "object:Set": {
+              "n": 27,
+              "kb": 0
+            },
+            "closure:make": {
+              "n": 161,
+              "kb": 4
+            },
+            "object:Vec22": {
+              "n": 30,
+              "kb": 1
+            },
+            "closure:run": {
+              "n": 100,
+              "kb": 3
+            },
+            "closure:sentence": {
+              "n": 159,
+              "kb": 4
+            },
+            "closure:subjects": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:showIf": {
+              "n": 66,
+              "kb": 2
+            },
+            "object:Events": {
+              "n": 145,
+              "kb": 2
+            },
+            "object:Bounds": {
+              "n": 21,
+              "kb": 1
+            },
+            "object:Matrix": {
+              "n": 210,
+              "kb": 8
+            },
+            "object:Buffer$1": {
+              "n": 30,
+              "kb": 2
+            },
+            "object:system / Context / scope @151243": {
+              "n": 398,
+              "kb": 11
+            },
+            "object:TypedArray": {
+              "n": 36,
+              "kb": 1
+            },
+            "object:ArrayBuffer": {
+              "n": 23,
+              "kb": 1
+            },
+            "object:EE": {
+              "n": 114,
+              "kb": 3
+            },
+            "object:WeakMap": {
+              "n": 20,
+              "kb": 0
+            },
+            "closure:test": {
+              "n": 21,
+              "kb": 1
+            },
+            "object:system / Context / scope @254761": {
+              "n": 70,
+              "kb": 1
+            },
+            "closure:valueOf": {
+              "n": 24,
+              "kb": 1
+            },
+            "object:Graphics": {
+              "n": 54,
+              "kb": 13
+            },
+            "object:BatchableGraphics": {
+              "n": 153,
+              "kb": 11
+            },
+            "object:Batch": {
+              "n": 34,
+              "kb": 2
+            },
+            "object:BatchTextureArray": {
+              "n": 34,
+              "kb": 1
+            },
+            "closure:get [Symbol.species]": {
+              "n": 24,
+              "kb": 1
+            },
+            "closure:supportedLocalesOf": {
+              "n": 30,
+              "kb": 1
+            },
+            "closure:resolvedOptions": {
+              "n": 30,
+              "kb": 1
+            }
+          }
+        }
+      },
+      "teardownReleased": {
+        "heapKB": -1220.6,
+        "snapshot": {
+          "selfSizeTotalKB": 14300,
+          "count": {
+            "Game": 1,
+            "VfxSystem": 1,
+            "Graphics": 54,
+            "GraphicsContext": 2,
+            "Text": 2,
+            "TextStyle": 2,
+            "Texture": 8,
+            "TextureSource": 9,
+            "CanvasSource": 3,
+            "Container": 11,
+            "BatchableGraphics": 153,
+            "BatchableText": 0,
+            "GraphicsGpuData": 0,
+            "GpuGraphicsContext": 0,
+            "GraphicsContextRenderData": 12,
+            "InstructionSet": 12,
+            "Batch": 34,
+            "Buffer": 0,
+            "Geometry": 4,
+            "Batcher": 1,
+            "DefaultBatcher": 13,
+            "BindGroup": 5,
+            "Bounds": 21,
+            "EventEmitter": 15,
+            "Events": 145
+          },
+          "retainers": {
+            "GraphicsContext": [
+              "VfxSystem.boxContext",
+              "Game.vfx",
+              "system / Context / scope @92297.game",
+              ".context",
+              "V8EventListener.[1]",
+              "EventListener.[1]",
+              "blink::RegisteredEventListener.[1]",
+              "blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>.[1]",
+              "blink::HeapVectorBacking<std::pair<blink::AtomicString, cppgc::internal::BasicMember<blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>.[2]",
+              "blink::EventTargetData.[1]",
+              "Window / http://127.0.0.1:42179.[24]",
+              "system / NativeContext / http://127.0.0.1:42179.global_proxy_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]"
+            ],
+            "Text": [
+              "Object.view",
+              "Array.[41]",
+              "Game.entities",
+              "system / Context / scope @92297.game",
+              ".context",
+              "V8EventListener.[1]",
+              "EventListener.[1]",
+              "blink::RegisteredEventListener.[1]",
+              "blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>.[1]",
+              "blink::HeapVectorBacking<std::pair<blink::AtomicString, cppgc::internal::BasicMember<blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>.[2]",
+              "blink::EventTargetData.[1]",
+              "Window / http://127.0.0.1:42179.[24]",
+              "system / NativeContext / http://127.0.0.1:42179.global_proxy_object",
+              "(Global handles).301 / V8PerContextData::context_"
+            ],
+            "Game": [
+              "system / Context / scope @92297.game",
+              ".context",
+              "V8EventListener.[1]",
+              "EventListener.[1]",
+              "blink::RegisteredEventListener.[1]",
+              "blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>.[1]",
+              "blink::HeapVectorBacking<std::pair<blink::AtomicString, cppgc::internal::BasicMember<blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>.[2]",
+              "blink::EventTargetData.[1]",
+              "Window / http://127.0.0.1:42179.[24]",
+              "system / NativeContext / http://127.0.0.1:42179.global_proxy_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ],
+            "VfxSystem": [
+              "Game.vfx",
+              "system / Context / scope @92297.game",
+              ".context",
+              "V8EventListener.[1]",
+              "EventListener.[1]",
+              "blink::RegisteredEventListener.[1]",
+              "blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>.[1]",
+              "blink::HeapVectorBacking<std::pair<blink::AtomicString, cppgc::internal::BasicMember<blink::BasicHeapVector<blink::internal::HeapCollectionType::kGCed, cppgc::internal::BasicMember<blink::RegisteredEventListener, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>, 1>, cppgc::internal::StrongMemberTag, cppgc::internal::DijkstraWriteBarrierPolicy>>>.[2]",
+              "blink::EventTargetData.[1]",
+              "Window / http://127.0.0.1:42179.[24]",
+              "system / NativeContext / http://127.0.0.1:42179.global_proxy_object",
+              "(Global handles).301 / V8PerContextData::context_",
+              "(GC roots).[10]",
+              ".[1]"
+            ]
+          },
+          "byName": {
+            "string:(string)": {
+              "n": 44641,
+              "kb": 972
+            },
+            "array:": {
+              "n": 370,
+              "kb": 119
+            },
+            "array:(object elements)": {
+              "n": 863,
+              "kb": 48
+            },
+            "object:Object": {
+              "n": 3861,
+              "kb": 108
+            },
+            "closure:apply": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:": {
+              "n": 1371,
+              "kb": 41
+            },
+            "object:Array": {
+              "n": 1807,
+              "kb": 28
+            },
+            "closure:set": {
+              "n": 102,
+              "kb": 3
+            },
+            "closure:next": {
+              "n": 41,
+              "kb": 1
+            },
+            "closure:clear": {
+              "n": 30,
+              "kb": 1
+            },
+            "object:Error": {
+              "n": 39,
+              "kb": 1
+            },
+            "array:(object properties)": {
+              "n": 326,
+              "kb": 139
+            },
+            "closure:check": {
+              "n": 61,
+              "kb": 2
+            },
+            "closure:add": {
+              "n": 23,
+              "kb": 1
+            },
+            "closure:get": {
+              "n": 127,
+              "kb": 4
+            },
+            "closure:toString": {
+              "n": 54,
+              "kb": 1
+            },
+            "closure:destroy": {
+              "n": 119,
+              "kb": 3
+            },
+            "closure:fired": {
+              "n": 35,
+              "kb": 1
+            },
+            "object:_Filter": {
+              "n": 32,
+              "kb": 0
+            },
+            "closure:reset": {
+              "n": 21,
+              "kb": 1
+            },
+            "closure:step": {
+              "n": 29,
+              "kb": 1
+            },
+            "closure:init": {
+              "n": 34,
+              "kb": 1
+            },
+            "object:Map": {
+              "n": 98,
+              "kb": 2
+            },
+            "object:Set": {
+              "n": 27,
+              "kb": 0
+            },
+            "closure:make": {
+              "n": 161,
+              "kb": 4
+            },
+            "object:Vec22": {
+              "n": 30,
+              "kb": 1
+            },
+            "closure:run": {
+              "n": 100,
+              "kb": 3
+            },
+            "closure:sentence": {
+              "n": 159,
+              "kb": 4
+            },
+            "closure:subjects": {
+              "n": 22,
+              "kb": 1
+            },
+            "closure:showIf": {
+              "n": 66,
+              "kb": 2
+            },
+            "object:Events": {
+              "n": 145,
+              "kb": 2
+            },
+            "object:Bounds": {
+              "n": 21,
+              "kb": 1
+            },
+            "object:Matrix": {
+              "n": 210,
+              "kb": 8
+            },
+            "object:Buffer$1": {
+              "n": 30,
+              "kb": 2
+            },
+            "object:system / Context / scope @151243": {
+              "n": 398,
+              "kb": 11
+            },
+            "object:TypedArray": {
+              "n": 36,
+              "kb": 1
+            },
+            "object:ArrayBuffer": {
+              "n": 23,
+              "kb": 1
+            },
+            "object:EE": {
+              "n": 114,
+              "kb": 3
+            },
+            "object:WeakMap": {
+              "n": 20,
+              "kb": 0
+            },
+            "closure:test": {
+              "n": 21,
+              "kb": 1
+            },
+            "object:system / Context / scope @254761": {
+              "n": 70,
+              "kb": 1
+            },
+            "closure:valueOf": {
+              "n": 24,
+              "kb": 1
+            },
+            "object:Graphics": {
+              "n": 54,
+              "kb": 13
+            },
+            "object:BatchableGraphics": {
+              "n": 153,
+              "kb": 11
+            },
+            "object:Batch": {
+              "n": 34,
+              "kb": 2
+            },
+            "object:BatchTextureArray": {
+              "n": 34,
+              "kb": 1
+            },
+            "closure:get [Symbol.species]": {
+              "n": 24,
+              "kb": 1
+            },
+            "closure:supportedLocalesOf": {
+              "n": 30,
+              "kb": 1
+            },
+            "closure:resolvedOptions": {
+              "n": 30,
+              "kb": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

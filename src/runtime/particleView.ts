@@ -41,7 +41,7 @@ const C_COLOR = 16;
  * One particle of a stream. `reuse`: a pooled view (cleared, reset), so a stream allocates nothing per particle once
  * its pool is warm (D resource policy).
  */
-export function spawnParticle(b: ParticlesBehavior, box: { x: number; y: number; width: number; height: number }, reuse?: Graphics): Particle & { behind: boolean } {
+export function spawnParticle(b: ParticlesBehavior, box: { x: number; y: number; width: number; height: number }, reuse?: Graphics, curveRandom: () => number = Math.random): Particle & { behind: boolean } {
   const spec = particle(b);
   const { width: w, height: h } = spec;
   const g = reuse ?? new Graphics();
@@ -71,10 +71,10 @@ export function spawnParticle(b: ParticlesBehavior, box: { x: number; y: number;
     if (curves.speed !== undefined) mask |= C_SPEED;
     if (curves.spin !== undefined) mask |= C_SPIN;
     if (curves.color !== undefined) mask |= C_COLOR;
-    resolveCurve(curves.size, 1, Math.random, cv, 0);
-    resolveCurve(curves.alpha, 1, Math.random, cv, 4);
-    resolveCurve(curves.speed, 1, Math.random, cv, 8);
-    resolveCurve(curves.spin, 0, Math.random, cv, 12, Math.PI / 180);
+    resolveCurve(curves.size, 1, curveRandom, cv, 0);
+    resolveCurve(curves.alpha, 1, curveRandom, cv, 4);
+    resolveCurve(curves.speed, 1, curveRandom, cv, 8);
+    resolveCurve(curves.spin, 0, curveRandom, cv, 12, Math.PI / 180);
     resolveColor(curves.color, parseInt(b.color.slice(1), 16) || 0xffffff, cv, 16);
     p.cv = cv;
     p.curves = mask;

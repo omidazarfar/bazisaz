@@ -1,4 +1,16 @@
-# Report — Milestone 2, increment D: professional visual effects and game feel (Claude Code, 2026-12-07)
+# D-Final current review report — Codex, 2026-12-08
+
+The complete continuation review packet is [FINAL-REVIEW.md](docs/milestones/evidence/d-final/FINAL-REVIEW.md). It supersedes the historical report below, including its unlimited-warning, budget, 0.1-second matching and no-human-evaluation claims. Current questions: [QUESTIONS-FOR-OWNER.md](QUESTIONS-FOR-OWNER.md).
+
+### D-Final continuation — authoritative current checkpoint, 2026-12-08
+
+Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports from engine10557c0 are verified in draft playtests PR11, head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f`; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
+
+The completed rendered run has1203.507 seconds churn+122.576 seconds true idle,12014 requests, all six VFX active counts/warnings0 at idle and Game/VfxSystem/Graphics/GraphicsContext/Text0 after release. Matched snapshot root causes, pool/cache limits and late heap drift are documented. Saturation performance regresses despite practical cases generally improving. Targeted CPU/heap attribution is complete: no speculative runtime optimization was justified; exact final evidence-commit verification is tracked in PR9. Use [the review packet](docs/milestones/evidence/d-final/FINAL-REVIEW.md), [memory analysis](docs/milestones/evidence/d-final/MEMORY-ANALYSIS.md) and [performance](docs/milestones/evidence/d-final/PERFORMANCE.md), not historical claims below.
+
+The owner record remains slash3/5, warning clarity/timing3/5, other nine criteria4/5, Galaxy S23 Ultra, preferred Designed C. No new scores are inferred. Independent technical review and the seven current [owner questions](QUESTIONS-FOR-OWNER.md) remain acceptance gates. E/F/Audio A3 are not started; B2 performance debt and C2's accepted human evaluation remain preserved.
+
+## Historical report — Milestone 2, increment D: professional visual effects and game feel (Claude Code, 2026-12-07)
 
 Engine PR [omidazarfar/bazisaz#8](https://github.com/omidazarfar/bazisaz/pull/8) and playtests PR
 [omidazarfar/bazisaz-playtests#10](https://github.com/omidazarfar/bazisaz-playtests/pull/10), both draft, **not
@@ -86,3 +98,15 @@ evidence: `docs/milestones/evidence/d/`.
 2. Afterimage context sharing versus `destroyTree` (`src/runtime/vfx.ts`, the detach before scene teardown).
 3. The soak's heap drift.
 4. Whether `effects` (named profiles) is justified: report §4 D6.
+
+## D-Final implementation in progress — 2026-12-07
+
+Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15ca8168bd1e90e42e39` and integrates main `f3c86c44915c0477ae7a8b4375b9b29670423ef3` through merge `42cb094`, preserving historical records. Baseline build and all 52 D VFX scenarios passed. Focused probes reproduced same-frame shape-array growth (96 against hard cap 60), critical pending-queue growth (960 against cap 96), and shape-pool instance/definition retention. Fixes also cover inactive/restarted trail heads and the arbitrary reduced-motion screen alpha cap of 0.06. Five focused probes pass. Detailed evidence, verification status and remaining acceptance work are in `docs/milestones/evidence/d-final/STATUS.md`. D-Final remains incomplete. Full regression and memory investigation are in progress. Warning fallback, event-aware feedback semantics, complete ownership audit, visual improvements, new playable exports and human re-evaluation remain open. No D-Final acceptance or merge is recorded.
+
+### D-Final continuation group 3
+
+Implemented fast pointed normal/heavy slash, actual locked-aim/progress warning, phase-accurate custom warning intent, combined legacy/D reduced motion, and camera-aware native pointer projection. No collision, damage or targeting change. The reproducible final-game generator asserts Designed's nonvisual data matches its historical source. Details and completed test evidence: docs/milestones/evidence/d-final/STATUS.md. Runtime and authoring are implemented; official exports and final memory/performance/full-suite verification are still pending. Existing owner ratings remain unchanged.
+
+### D-Final official export checkpoint
+
+Review builds: https://github.com/omidazarfar/bazisaz-playtests/pull/11 (draft, unmerged). Four official exports from a47f65e; every verification.json has source and byte hashes. Complete nonvisual Designed equality and original Ember preservation were checked. Full runtime CI47921488526 succeeded, including all C suites. Latest27 focused probes and nested VFX61 pass locally. See d-final/STATUS.md and RESOURCE-AUDIT.md. Memory/performance final evidence remains in progress; no human re-rating is inferred.

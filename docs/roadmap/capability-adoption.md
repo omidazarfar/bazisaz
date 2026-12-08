@@ -54,3 +54,7 @@ Priority: P0 blocks a planned milestone or fixes a defect; P1 clear value with e
 
 Rejected (see research §1): ECS rewrite; general behavior trees / GOAP; RVO2/ORCA now; Effekseer runtime in the page
 now; replacing Planck; a Phaser runtime; any Defold code (licence §4a).
+
+### D-Final continuation status
+
+Implemented, unmerged on `codex/d-final`: finite essential-warning reserve and truthful exhaustion; synchronous event arbitration; sequence run ownership; shared-resource release; fast tapered contact slash; actual encounter locked-direction/progress warning; unified reduced-motion flash/camera channels; camera-aware pointer projection. Native Effekseer-inspired parts remain the chosen architecture. No new runtime dependency. Final memory/performance/full-suite evidence and owner visual acceptance are separate gates, recorded in `docs/milestones/evidence/d-final/STATUS.md`; implementation is not human validation. E, F and Audio A3 are not started.

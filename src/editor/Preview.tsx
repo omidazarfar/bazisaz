@@ -74,7 +74,9 @@ export function Preview(props: Props) {
     );
     return () => {
       cancelled = true;
-      gameRef.current?.destroy();
+      const game = gameRef.current;
+      game?.destroy();
+      if (window.__game === game) delete window.__game;
       gameRef.current = null;
       latest.current.api.current = null;
       setReady(false);

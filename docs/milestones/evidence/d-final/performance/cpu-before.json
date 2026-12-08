@@ -1,0 +1,457 @@
+{
+  "method": "CDP CPU diagnostic,100us sampling, readable build, collection call-counter wrapper; not timing directly comparable to unprofiled benchmark",
+  "sourceCommit": "ac3f32e1365f66f2312a15ca8168bd1e90e42e39",
+  "runtimeDiff": "",
+  "playerPath": "/workspace/work/bazisaz-d-baseline/dist-memory/index.html",
+  "playerSha256": "eec10b4f9ff76770f01c0fda20a0b5b369338e0f714e84af8cafc1084e55186b",
+  "dpr": 0.5,
+  "seed": null,
+  "warmFrames": 120,
+  "measuredFrames": 300,
+  "durationMs": 64164.94,
+  "state": {
+    "collection": {
+      "available": false,
+      "calls": 0,
+      "potentialSlots": 0
+    },
+    "vfx": {
+      "effects": 64,
+      "byName": {
+        "bigImpact": 41,
+        "hitCritical": 23
+      },
+      "owners": {
+        "scene": 64
+      },
+      "particles": 456,
+      "shapes": 42,
+      "ghosts": 0,
+      "trails": 0,
+      "samples": 0,
+      "pending": 0,
+      "pools": {
+        "particles": 24,
+        "shapes": 6,
+        "ghosts": 0
+      },
+      "budget": {
+        "particles": 480,
+        "shapes": 48,
+        "ghosts": 64,
+        "trails": 24,
+        "effects": 64,
+        "pending": 96,
+        "samples": 48,
+        "particlesNow": 480
+      },
+      "dropped": {
+        "particles": 9090,
+        "shapes": 292,
+        "ghosts": 0,
+        "effects": 517,
+        "screen": 144,
+        "criticalOverBudget": 0
+      },
+      "started": 323,
+      "released": 259,
+      "yielded": 0,
+      "recent": [
+        {
+          "name": "bigImpact",
+          "x": 139,
+          "y": 260,
+          "owner": null,
+          "at": 1.31
+        },
+        {
+          "name": "bigImpact",
+          "x": 36,
+          "y": 261,
+          "owner": null,
+          "at": 1.33
+        },
+        {
+          "name": "bigImpact",
+          "x": 225,
+          "y": 331,
+          "owner": null,
+          "at": 1.33
+        },
+        {
+          "name": "hitCritical",
+          "x": 225,
+          "y": 331,
+          "owner": null,
+          "at": 1.33
+        },
+        {
+          "name": "bigImpact",
+          "x": 359,
+          "y": 331,
+          "owner": null,
+          "at": 1.34
+        },
+        {
+          "name": "bigImpact",
+          "x": 246,
+          "y": 122,
+          "owner": null,
+          "at": 1.36
+        },
+        {
+          "name": "bigImpact",
+          "x": 3,
+          "y": 122,
+          "owner": null,
+          "at": 1.36
+        },
+        {
+          "name": "bigImpact",
+          "x": 288,
+          "y": 193,
+          "owner": null,
+          "at": 1.36
+        }
+      ],
+      "trailList": []
+    },
+    "time": 1.3999999999999981,
+    "manualSeconds": 6.9999999999999805
+  },
+  "topSelf": [
+    {
+      "function": "(idle)",
+      "url": "",
+      "line": 0,
+      "selfMs": 60765.74,
+      "inclusiveMs": 60765.74
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "line": 0,
+      "selfMs": 513.04,
+      "inclusiveMs": 513.04
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "line": 0,
+      "selfMs": 497.72,
+      "inclusiveMs": 497.72
+    },
+    {
+      "function": "buildLine",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 34908,
+      "selfMs": 157.68,
+      "inclusiveMs": 157.68
+    },
+    {
+      "function": "packQuadAttributes",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23634,
+      "selfMs": 136.52,
+      "inclusiveMs": 136.52
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 35975,
+      "selfMs": 70.63,
+      "inclusiveMs": 324.76
+    },
+    {
+      "function": "break",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23298,
+      "selfMs": 61,
+      "inclusiveMs": 69.81
+    },
+    {
+      "function": "buildSimpleUvs",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 35469,
+      "selfMs": 54.54,
+      "inclusiveMs": 54.54
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84986,
+      "selfMs": 53.67,
+      "inclusiveMs": 100.21
+    },
+    {
+      "function": "_cullRecursive",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 43888,
+      "selfMs": 52.73,
+      "inclusiveMs": 58.64
+    },
+    {
+      "function": "update",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 91552,
+      "selfMs": 51.73,
+      "inclusiveMs": 338.44
+    },
+    {
+      "function": "bufferSubData",
+      "url": "",
+      "line": 0,
+      "selfMs": 51.28,
+      "inclusiveMs": 51.28
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84990,
+      "selfMs": 44.2,
+      "inclusiveMs": 44.2
+    },
+    {
+      "function": "bindTexture",
+      "url": "",
+      "line": 0,
+      "selfMs": 43.67,
+      "inclusiveMs": 43.67
+    },
+    {
+      "function": "bindVertexArray",
+      "url": "",
+      "line": 0,
+      "selfMs": 42.36,
+      "inclusiveMs": 42.36
+    },
+    {
+      "function": "collectRenderablesSimple",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 4845,
+      "selfMs": 40.03,
+      "inclusiveMs": 846.81
+    },
+    {
+      "function": "clear",
+      "url": "",
+      "line": 0,
+      "selfMs": 38.16,
+      "inclusiveMs": 38.16
+    },
+    {
+      "function": "execute",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 30756,
+      "selfMs": 37.74,
+      "inclusiveMs": 346.45
+    },
+    {
+      "function": "packAttributes",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23601,
+      "selfMs": 37.19,
+      "inclusiveMs": 37.19
+    },
+    {
+      "function": "upload",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23752,
+      "selfMs": 36.94,
+      "inclusiveMs": 53.78
+    },
+    {
+      "function": "_cullRecursive",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 43888,
+      "selfMs": 36.79,
+      "inclusiveMs": 37.55
+    },
+    {
+      "function": "step",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 85455,
+      "selfMs": 35.51,
+      "inclusiveMs": 213.76
+    },
+    {
+      "function": "prerender",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 25143,
+      "selfMs": 34.96,
+      "inclusiveMs": 35.56
+    },
+    {
+      "function": "build",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 35587,
+      "selfMs": 34.06,
+      "inclusiveMs": 34.06
+    },
+    {
+      "function": "queue",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84842,
+      "selfMs": 33.48,
+      "inclusiveMs": 33.48
+    },
+    {
+      "function": "get blendMode",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 35516,
+      "selfMs": 32.27,
+      "inclusiveMs": 32.27
+    },
+    {
+      "function": "_getGpuSprite",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 22931,
+      "selfMs": 29.53,
+      "inclusiveMs": 29.53
+    },
+    {
+      "function": "break",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23298,
+      "selfMs": 28.51,
+      "inclusiveMs": 173.6
+    },
+    {
+      "function": "add",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23272,
+      "selfMs": 28.2,
+      "inclusiveMs": 28.2
+    },
+    {
+      "function": "drawShape",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 85107,
+      "selfMs": 27.85,
+      "inclusiveMs": 87.86
+    },
+    {
+      "function": "collectRenderablesSimple",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 11712,
+      "selfMs": 27.61,
+      "inclusiveMs": 742.06
+    },
+    {
+      "function": "packAttributes",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23601,
+      "selfMs": 22.54,
+      "inclusiveMs": 22.54
+    },
+    {
+      "function": "bufferSubData",
+      "url": "",
+      "line": 0,
+      "selfMs": 21.95,
+      "inclusiveMs": 21.95
+    },
+    {
+      "function": "drawElements",
+      "url": "",
+      "line": 0,
+      "selfMs": 21.68,
+      "inclusiveMs": 21.68
+    },
+    {
+      "function": "break",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 23298,
+      "selfMs": 20.99,
+      "inclusiveMs": 75.8
+    },
+    {
+      "function": "getBoundingClientRect",
+      "url": "",
+      "line": 0,
+      "selfMs": 20.45,
+      "inclusiveMs": 20.45
+    },
+    {
+      "function": "matchMedia",
+      "url": "",
+      "line": 0,
+      "selfMs": 19.07,
+      "inclusiveMs": 19.07
+    },
+    {
+      "function": "addRenderable",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 47967,
+      "selfMs": 16.45,
+      "inclusiveMs": 33.87
+    },
+    {
+      "function": "uniformMatrix3fv",
+      "url": "",
+      "line": 0,
+      "selfMs": 15.8,
+      "inclusiveMs": 15.8
+    },
+    {
+      "function": "drawPiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 85092,
+      "selfMs": 14.24,
+      "inclusiveMs": 43.16
+    }
+  ],
+  "collectionFunctions": [
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84986,
+      "selfMs": 53.67,
+      "inclusiveMs": 100.21
+    },
+    {
+      "function": "takeShape",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 85027,
+      "selfMs": 1.37,
+      "inclusiveMs": 1.37
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84986,
+      "selfMs": 0.87,
+      "inclusiveMs": 1.19
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84986,
+      "selfMs": 0.41,
+      "inclusiveMs": 0.56
+    },
+    {
+      "function": "takeShape",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 85027,
+      "selfMs": 0.19,
+      "inclusiveMs": 0.71
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84986,
+      "selfMs": 0.18,
+      "inclusiveMs": 0.18
+    },
+    {
+      "function": "takePiece",
+      "url": "http://127.0.0.1:34965/index.html",
+      "line": 84986,
+      "selfMs": 0.18,
+      "inclusiveMs": 0.18
+    }
+  ],
+  "rawProfile": "/workspace/work/d-final-profiles/before.json.cpuprofile",
+  "errors": []
+}

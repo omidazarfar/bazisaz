@@ -1,0 +1,62 @@
+PASS same-frame priority eviction keeps arrays bounded
+PASS critical delayed parts stay within pending limit
+PASS pooled shapes release instance and definition references
+PASS inactive trail detaches its live head and reactivation starts fresh
+PASS arbitrary reduced-motion screen tint is capped at 0.06
+PASS essential warnings survive ordinary instance saturation with a bounded reserve
+PASS delayed warnings reserve before their delay and cancel without pending parts
+PASS warning expiry and scene cleanup recycle their owned graphics
+PASS event arbitration executes immediate feedback once, automaticFirst=true
+PASS event arbitration executes immediate feedback once, automaticFirst=false
+PASS rejected explicit admission preserves deferred automatic feedback
+PASS event replacement prevents delayed automatic parts from being queued
+FAIL sequence run cancellation releases deferred moments and preserves a newer run Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL afterimages release externally destroyed shared GraphicsContexts before drawing Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL afterimages release externally destroyed shared textures before drawing Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL randomized VFX never consume the gameplay Math.random stream Expected values to be strictly equal:
+
+96 !== 0
+
+FAIL a removed streak behavior stops following on its first missing update Expected values to be strictly equal:
+
+false !== true
+
+FAIL mixed sprite and graphics ghost pools share a total capacity of 64 The expression evaluated to a falsy value:
+
+  assert.ok(vfx.read().pools.ghosts <= 64)
+
+FAIL audio clock disposal releases callbacks and preserves a newer owner Expected values to be strictly equal:
+
+2 !== 1
+
+FAIL critical ghost admission evicts cosmetic ghosts and cosmetic owner limits preserve critical ghosts The expression evaluated to a falsy value:
+
+  assert.ok(id > 0)
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: sequence run cancellation releases deferred moments and preserves a newer run, afterimages release externally destroyed shared GraphicsContexts before drawing, afterimages release externally destroyed shared textures before drawing, randomized VFX never consume the gameplay Math.random stream, a removed streak behavior stops following on its first missing update, mixed sprite and graphics ghost pools share a total capacity of 64, audio clock disposal releases callbacks and preserves a newer owner, critical ghost admission evicts cosmetic ghosts and cosmetic owner limits preserve critical ghosts
+
+8 !== 0
+
+    at file:///workspace/work/bazisaz-before-resources/scripts/vfx-final.smoke.mjs:253:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 8,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

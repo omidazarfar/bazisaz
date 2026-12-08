@@ -1,4 +1,3 @@
-import { ColorMatrixFilter } from 'pixi.js';
 import type { Game, Entity } from '../../runtime/Game';
 import { boxGap, type AttackHold } from '../../runtime/encounter';
 import { fa, slider } from '../fields';
@@ -28,6 +27,8 @@ declare module '../../format/types' {
       slot?: string;
       prepare?: number;
       telegraph: number;
+      /** Direction and progress from the locked aim. Auto enables it with meta.vfx. None keeps the authored flash alone. */
+      indicator?: 'auto' | 'direction' | 'none';
       active: number;
       recover?: number;
       cooldown: number;
@@ -68,6 +69,7 @@ interface AttackState {
   /** Scene time of the last warning flash. */
   flashedAt: number;
   telegraphStart: number;
+  warningFlash: Entity['flash'];
   /** Attacks begun (slots granted), for the lab: are turns shared fairly? */
   turns: number;
 }
@@ -91,7 +93,7 @@ const coordinator = (game: Game): Coordinator => {
 };
 const stateOf = (e: Entity): AttackState => {
   let st = states.get(e);
-  if (!st) states.set(e, (st = { phase: 'approach', left: 0, target: null, aim: null, waitingSince: null, holding: null, flashedAt: -1, telegraphStart: 0, turns: 0 }));
+  if (!st) states.set(e, (st = { phase: 'approach', left: 0, target: null, aim: null, waitingSince: null, holding: null, flashedAt: -1, telegraphStart: 0, warningFlash: null, turns: 0 }));
   return st;
 };
 const slotOf = (b: AttackBehavior) => b.slot || 'attack';
@@ -132,7 +134,14 @@ export function attackSummary(e: Entity): { phase: AttackPhase; slot: string | n
   return st ? { phase: st.phase, slot: st.holding, turns: st.turns } : null;
 }
 
+function clearWarning(game: Game, e: Entity, st: AttackState): void {
+  game.vfx.cancelAttackWarning(e);
+  if (st.warningFlash && e.flash === st.warningFlash) st.warningFlash.left = 0;
+  st.warningFlash = null;
+}
+
 function enter(game: Game, e: Entity, st: AttackState, phase: AttackPhase, seconds: number): void {
+  if (phase !== 'telegraph') clearWarning(game, e, st);
   st.phase = phase;
   st.left = Math.max(0, seconds);
   e.values.set('attacking', phase === 'active' ? 1 : 0);
@@ -141,15 +150,15 @@ function enter(game: Game, e: Entity, st: AttackState, phase: AttackPhase, secon
 }
 
 function release(game: Game, e: Entity, st: AttackState): void {
+  clearWarning(game, e, st);
   if (st.holding) coordinator(game).holders.delete(e);
   st.holding = null;
 }
 
-function flash(game: Game, e: Entity, color: string): void {
-  const filter = e.flash?.filter ?? new ColorMatrixFilter();
-  e.flash = { color, left: 0.12, span: 0.12, filter };
-  game.applyFilters(e);
-  game.paintFlash(e);
+function flash(game: Game, e: Entity, color: string, seconds = 0.12): Entity['flash'] {
+  const previous = e.flash;
+  game.flashObject(e, color, seconds);
+  return e.flash !== previous ? e.flash : null;
 }
 
 export const attack = behaviorBlock({
@@ -162,6 +171,7 @@ export const attack = behaviorBlock({
       { key: 'targetTag', label: 'به کدام گروه حمله کند', kind: 'tag' },
       slider('reach', 'از چه فاصله‌ای حمله را شروع کند', 0, 800, 5, 'لبه تا لبه. برای حمله‌ی نزدیک حدود ۴۰، برای شلیک حدود ۳۰۰.', 'پیکسل'),
       { key: 'slot', label: 'نوع نوبت', hint: 'مثلاً melee برای نزدیک و ranged برای دور. تعداد هر نوع در تنظیم صحنه است.', kind: 'text', fallback: 'attack' },
+      { key: 'indicator', label: 'نشانهٔ جهت هشدار', kind: 'choice', fallback: 'auto', options: [{ value: 'auto', label: 'خودکار با جلوه‌های بازی' }, { value: 'direction', label: 'جهت نشانه و پیشرفت' }, { value: 'none', label: 'فقط هشدار طراحی‌شده' }] },
       slider('telegraph', 'هشدار پیش از حمله', 0, 3, 0.05, 'زمانی که بازیکن فرصت دارد ببیند و جاخالی بدهد. کمتر از ۰٫۲۵ ثانیه برای آدم سخت است.', 'ثانیه'),
       slider('active', 'خود حمله', 0.05, 3, 0.05, undefined, 'ثانیه'),
       slider('cooldown', 'استراحت بعد از حمله', 0, 10, 0.1, undefined, 'ثانیه'),
@@ -182,6 +192,7 @@ export const attack = behaviorBlock({
       if (v !== undefined && !(Number.isFinite(v) && (key === 'priority' || v >= 0))) say(`"${object.id}": attack "${key}" must be a number${key === 'priority' ? '' : ' 0 or more'} (now ${JSON.stringify(v)}).`);
     }
     if (b.ifBlocked !== undefined && b.ifBlocked !== 'cancel' && b.ifBlocked !== 'strike') say(`"${object.id}": attack "ifBlocked" must be "cancel" or "strike" (now ${JSON.stringify(b.ifBlocked)}).`);
+    if (b.indicator !== undefined && !['auto', 'direction', 'none'].includes(b.indicator)) say(`"${object.id}": attack indicator must be auto, direction or none.`);
     if (!(b.active > 0)) say(`"${object.id}": attack "active" must be above 0 seconds, or the strike never happens. Fix: e.g. "active": 0.25.`);
   },
   step: (game, e, b, frame) => {
@@ -248,9 +259,16 @@ export const attack = behaviorBlock({
         }
         break;
       case 'telegraph':
-        if (b.warnColor !== '' && game.time - st.flashedAt >= 0.16) {
-          st.flashedAt = game.time;
-          flash(game, e, b.warnColor ?? '#ff3b30');
+        if (b.warnColor !== '') {
+          if (game.reducedMotion()) {
+            if (st.flashedAt < st.telegraphStart) {
+              st.flashedAt = game.time;
+              st.warningFlash = flash(game, e, b.warnColor ?? '#ff3b30', Math.max(0.01, st.left));
+            }
+          } else if (game.time - st.flashedAt >= 0.16) {
+            st.flashedAt = game.time;
+            st.warningFlash = flash(game, e, b.warnColor ?? '#ff3b30');
+          }
         }
         if (st.left <= 0) {
           game.encounters?.warned(game.time - st.telegraphStart);
@@ -293,6 +311,17 @@ export const attack = behaviorBlock({
         if (st.left <= 0) enter(game, e, st, 'approach', 0);
         break;
     }
+    const indicator = b.indicator ?? 'auto';
+    const directional = indicator === 'direction' || (indicator === 'auto' && Boolean(game.project.meta.vfx));
+    if (directional && st.phase === 'telegraph' && st.aim) {
+      const origin = center(e);
+      const dx = st.aim.x - origin.x;
+      const dy = st.aim.y - origin.y;
+      const distance = Math.hypot(dx, dy);
+      const travel = b.lunge && b.lunge > 0 ? b.lunge * b.active : b.reach + Math.max(e.width, e.height) / 2;
+      const scale = distance > 0 ? Math.min(distance, travel) / distance : 0;
+      game.vfx.attackWarning(e, { x: origin.x + dx * scale, y: origin.y + dy * scale }, st.left, 1 - st.left / Math.max(0.01, b.telegraph), b.warnColor || '#ff3b30');
+    } else game.vfx.cancelAttackWarning(e);
     if (st.phase === 'prepare' || st.phase === 'telegraph' || st.phase === 'recover') {
       e.vx = 0;
       e.vy = 0;
@@ -308,6 +337,7 @@ export const attack = behaviorBlock({
       if (e.alive && e.visible && has) continue;
       const st = states.get(e);
       if (st) {
+        clearWarning(game, e, st);
         if (LOCKED.has(st.phase) && game.encounters) game.encounters.attacks.cancelled++;
         Object.assign(st, { phase: 'approach', left: 0, target: null, aim: null, waitingSince: null, holding: null });
         e.values.set('attacking', 0);

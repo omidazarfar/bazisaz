@@ -36,7 +36,7 @@ function VfxPreview({ project, name, style, color, round }: { project: GameProje
     let ready = false;
     let system: VfxSystem | null = null;
     void app.init({ preference: 'canvas', width: W, height: H, background: '#151a2c', autoStart: false }).then(() => {
-      if (closed) { app.destroy({ removeView: true }, { children: true }); return; }
+      if (closed) { app.destroy({ removeView: true }, { children: true, context: true }); return; }
       ready = true;
       host.current!.appendChild(app.canvas);
       const world = new Container();
@@ -78,6 +78,7 @@ function VfxPreview({ project, name, style, color, round }: { project: GameProje
               x: 330, y: 130, angle: 0, to: { x: 90, y: 130 }, entity: null, follow: false, fixed: false,
               color: parseInt((/^#[0-9a-fA-F]{6}$/.test(now.color) ? now.color : effect.color ?? '#ffffff').slice(1), 16),
               scale: effect.scale, owner: null, name: now.name,
+              kind: now.project.effects?.find((e) => e.id === now.name)?.preset ?? now.name,
             });
           }
         }
@@ -88,7 +89,7 @@ function VfxPreview({ project, name, style, color, round }: { project: GameProje
     return () => {
       closed = true;
       system?.destroy();
-      if (ready) app.destroy({ removeView: true }, { children: true });
+      if (ready) app.destroy({ removeView: true }, { children: true, context: true });
     };
   }, []);
   return <div className="particle-preview" data-vfx-preview ref={host} role="img" aria-label="پیش‌نمایش زنده‌ی جلوه">{failed && 'پیش‌نمایش جلوه در این مرورگر در دسترس نیست.'}</div>;

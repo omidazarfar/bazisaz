@@ -12,7 +12,7 @@ import { mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, openPage, root } from './lib.mjs';
-import { box, project as encounterProject } from './benchmarks/encounter-fixtures.mjs';
+import { box, freeBody, project as encounterProject } from './benchmarks/encounter-fixtures.mjs';
 import { loadEngine } from './catalogue/build.mjs';
 
 const url = pathToFileURL(resolve(process.env.DIST ? resolve(process.env.DIST) : resolve(root, 'dist'), 'index.html')).href;
@@ -600,6 +600,195 @@ try {
       feelFirst.names.join() === 'defeat' && feelFirst.yielded === 1 && ownFirst.names.join() === 'defeat' && ownFirst.yielded === 1 && elsewhere.names.join() === 'defeat,defeat (destroy)' && elsewhere.yielded === 0
       && profile.names.join() === 'foeBreak' && profile.yielded === 1 && otherKind.names.join() === 'defeat (destroy),slash' && otherKind.yielded === 0, { feelFirst, ownFirst, elsewhere, profile, otherKind });
   }
+  if (want(53)) {
+    const g = await play(project({ objects: [box('foe', 300, 600, 60, 60, { health: 20 })], rules: [] }, { meta: { vfx: 'neon' } }));
+    const result = await g.eval(() => {
+      const game = window.__game;
+      const hit = [{ type: 'damage', target: { by: 'id', id: 'foe' }, amount: 1 }];
+      const before = game.vfx.read().started;
+      game.doActions(hit, {});
+      game.doActions(hit, {});
+      return { started: game.vfx.read().started - before, health: game.entities.find((e) => e.def.id === 'foe').health };
+    });
+    check('53: two independent damage executions at the same timestamp each produce hit VFX', result.started === 2 && result.health === 18, result);
+    await g.close();
+  }
+
+  if (want(54)) {
+    const g = await play(project({ objects: [box('foe', 300, 600, 60, 60)], rules: [] }, { effects: [{ id: 'cameraOnly', parts: [{ kind: 'shake', strength: 10 }] }] }));
+    const result = await g.eval(() => {
+      const game = window.__game;
+      const original = Math.random;
+      let calls = 0;
+      Math.random = () => { calls++; return 0.5; };
+      try {
+        game.doActions([{ type: 'vfx', effect: 'cameraOnly', at: { by: 'id', id: 'foe' } }], {});
+        game.stepManualFrame(1 / 60);
+        return { calls, shaking: game.shakeLeft > 0 };
+      } finally { Math.random = original; }
+    });
+    check('54: VFX camera shake consumes no gameplay Math.random calls', result.shaking && result.calls === 0, result);
+    await g.close();
+  }
+
+  if (want(55)) {
+    const g = await play(project({ objects: [box('hero', 300, 600, 60, 60), box('foe', 300, 600, 60, 60)], rules: [] }));
+    const angle = await g.eval(() => {
+      const game = window.__game;
+      const hero = game.entities.find((e) => e.def.id === 'hero');
+      hero.vy = -500;
+      game.doActions([{ type: 'vfx', effect: 'slash', at: { by: 'id', id: 'foe' }, from: { by: 'id', id: 'hero' }, place: 'contact' }], {});
+      return game.vfx.shapes[0].inst.angle;
+    });
+    check('55: an overlapping contact strike keeps the attacker movement direction', Math.abs(angle + Math.PI / 2) < 1e-6, angle);
+    await g.close();
+  }
+  if (want(56)) {
+    const g = await play(project({ objects: [box('screen', 0, 0, 720, 1280)], rules: [] }, { meta: { reducedMotion: true, feedback: 'arcade' }, effects: [{ id: 'maxTint', parts: [{ kind: 'screen', seconds: 0.2, alpha: 0.5, color: '#ffffff' }] }] }));
+    const combined = await g.eval(() => {
+      const game = window.__game;
+      game.doActions([
+        { type: 'shake', strength: 40 },
+        { type: 'zoomPunch', amount: 1.5, seconds: 1 },
+        { type: 'flash', target: { by: 'id', id: 'screen' }, color: '#ffffff', seconds: 0.2 },
+        { type: 'feedback', event: 'damage', target: { by: 'id', id: 'screen' } },
+        { type: 'vfx', effect: 'maxTint', at: { by: 'id', id: 'screen' } },
+        { type: 'vfx', effect: 'bigImpact', at: { by: 'id', id: 'screen' } },
+      ], {});
+      const entity = game.entities.find((e) => e.def.id === 'screen');
+      return { shake: game.shakeLeft, punch: Boolean(game.punch), hitstop: game.slowLeft, objectIntensity: entity.flash.filter.matrix[4], tint: game.vfx.screen.left, admission: game.vfx.read().screenFlash };
+    });
+    check('56: combined legacy and D reduced-motion feedback shares the fullscreen budget and suppresses camera motion', combined.shake === 0 && !combined.punch && combined.hitstop === 0 && combined.objectIntensity <= 0.06 + 1e-8 && combined.tint === 0 && combined.admission.admitted === 1 && combined.admission.rejected >= 1, combined);
+    await g.close();
+  }
+  if (want(57)) {
+    const g = await play(project({ objects: [
+      box('hero', 400, 300, 40, 40, { tags: ['hero'] }),
+      box('foe', 100, 300, 40, 40, { tags: ['foe'], behaviors: [freeBody(), { type: 'attack', targetTag: 'hero', reach: 1000, prepare: 0.05, telegraph: 0.8, active: 0.4, recover: 0.2, cooldown: 1, lunge: 300, indicator: 'direction' }] }),
+    ], rules: [] }, { meta: { reducedMotion: true } }));
+    await g.run(0.2);
+    const first = await g.vfx();
+    await g.eval(() => window.__game.doActions([{ type: 'moveTo', target: { by: 'id', id: 'hero' }, x: 50, y: 50 }], {}));
+    await g.run(0.15);
+    const moved = await g.vfx();
+    await g.eval(() => window.__game.doActions([{ type: 'hide', target: { by: 'id', id: 'hero' } }], {}));
+    await g.run(0.05);
+    const cancelled = await g.vfx();
+    const a = first.warnings.indicators[0];
+    const b = moved.warnings.indicators[0];
+    check('57: encounter indicator keeps the locked lunge aim, advances progress and cancels with the attack', first.warnings.visible === 1 && moved.warnings.visible === 1 && a.to.x === b.to.x && a.to.y === b.to.y && Math.abs(a.to.x - 240) < 0.1 && b.progress > a.progress && cancelled.warnings.active === 0, { first: first.warnings, moved: moved.warnings, cancelled: cancelled.warnings });
+    await g.close();
+  }
+  if (want(58)) {
+    const run = async (mode) => {
+      const p = project({ objects: [
+        box('hero', 100, 500, 40, 40, { tags: ['hero'], behaviors: [freeBody(), { type: 'walker', speed: 120, control: 'buttons', leftTag: '', rightTag: '' }] }),
+        box('foe', 500, 500, 40, 40, { health: 20 }),
+      ], rules: [rule('roll', { type: 'every', seconds: 0.1 }, [set('n', { random: [1, 100] }, 'add')]), rule('hit', { type: 'every', seconds: 0.2 }, [{ type: 'damage', target: id('foe'), amount: 1 }])] }, { effects: ['cosmetic', 'normal', 'critical'].map((priority) => ({ id: `pressure-${priority}`, priority, parts: [{ kind: 'ring', seconds: 0.5, radius: [5, 30], width: 2, color: '#ffffff' }] })) });
+      if (mode !== 'baseline') p.meta.vfx = 'neon';
+      const g = await play(p);
+      await g.eval(() => {
+        let seed = 123456;
+        window.__randomCalls = 0;
+        Math.random = () => { window.__randomCalls++; seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return (seed >>> 0) / 4294967296; };
+      });
+      const advance = (n) => g.eval(({ mode, n }) => {
+        const game = window.__game;
+        for (let frame = 0; frame < n; frame++) {
+          if (mode !== 'baseline' && frame % 15 === 0) {
+            const count = mode === 'pressure' ? 200 : 1;
+            const priorities = ['cosmetic', 'normal', 'critical'];
+            game.doActions(Array.from({ length: count }, (_, i) => ({ type: 'vfx', effect: `pressure-${priorities[i % priorities.length]}`, at: { by: 'id', id: 'hero' } })), {});
+          }
+          game.stepManualFrame(1 / 60);
+          if (frame % 15 === 0) game.app.render();
+        }
+      }, { mode, n });
+      await g.page.keyboard.down('ArrowRight');
+      await advance(45);
+      await g.page.keyboard.up('ArrowRight');
+      await advance(45);
+      const result = await g.eval(() => {
+        const game = window.__game;
+        return { time: game.time, calls: window.__randomCalls, values: [...game.variables], entities: game.entities.map((e) => ({ id: e.def.id, x: e.x, y: e.y, vx: e.vx, health: e.health })) };
+      });
+      await g.close();
+      return result;
+    };
+    const baseline = await run('baseline');
+    const cosmetic = await run('cosmetic');
+    const pressure = await run('pressure');
+    check('58: matched seeds and keyboard input preserve gameplay under cosmetic effects and mixed-priority saturation', JSON.stringify(baseline) === JSON.stringify(cosmetic) && JSON.stringify(baseline) === JSON.stringify(pressure), { baseline, cosmetic, pressure });
+  }
+  if (want(59)) {
+    const g = await play(project({ objects: [box('foe', 300, 600, 60, 60)], rules: [], sequences: [{ id: 'cancelSelf', autoStart: true, steps: [{ do: [{ type: 'feedback', event: 'destroy', target: id('foe') }, { type: 'sequence', name: 'cancelSelf', op: 'stop' }] }] }] }, { meta: { vfx: 'neon' } }));
+    await g.run(0.1);
+    const reading = await g.vfx();
+    check('59: cancelling a sequence within its action list cancels deferred automatic VFX from that run', reading.effects === 0 && reading.started === 0, reading);
+    await g.close();
+  }
+
+  if (want(60)) {
+    const results = [];
+    for (const fixed of [false, true]) {
+      const g = await play(project({ objects: [box('button', 250, 500, 10, 10, { fixed })], rules: [rule('tap', { type: 'tapObject', target: id('button') }, [set('hits', 1, 'add')])] }));
+      await g.run(0.3);
+      await g.eval(() => window.__game.doActions([{ type: 'shake', strength: 20 }, { type: 'zoomPunch', amount: 1.5, seconds: 1 }], {}));
+      await g.run(0.08);
+      const position = await g.eval(() => {
+        const game = window.__game;
+        const entity = game.entities.find((e) => e.def.id === 'button');
+        game.app.render();
+        const bounds = entity.view.getBounds();
+        const box = game.screenBoxOf(entity);
+        const rect = game.app.canvas.getBoundingClientRect();
+        return { clientX: rect.left + (bounds.x + bounds.width / 2) / game.view.width * rect.width, clientY: rect.top + (bounds.y + bounds.height / 2) / game.view.height * rect.height, bounds: { x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height }, box };
+      });
+      await g.page.mouse.click(position.clientX, position.clientY);
+      await g.run(1 / 60);
+      const hit = (await g.vars()).hits;
+      results.push({ fixed, hit, ...position });
+      await g.close();
+    }
+    check('60: native pointer input and lab boxes follow camera punch and shake for world and HUD objects', results.every((r) => r.hit === 1 && Math.abs(r.box.x - r.bounds.x) < 0.01 && Math.abs(r.box.width - r.bounds.width) < 0.01), results);
+  }
+
+  if (want(61)) {
+    const child = (name, outlive=false) => ({id:name,steps:[{do:[vfx('warning',{at:id('hero'),outlive}),vfx('hitHeavy',{at:id('hero')})]},{wait:5}]});
+    const g = await play(project({objects:[box('hero',300,600,60,60)],sequences:[child('a'),child('b',true),child('independent'),{id:'parent',steps:[{together:['a','b','independent']},{wait:5}]}]}));
+    await g.eval(() => window.__game.doActions([{type:'sequence',name:'independent',op:'start'},{type:'sequence',name:'parent',op:'start'}],{}));
+    await g.run(.02);
+    const before=await g.vfx();
+    await g.eval(() => window.__game.doActions([{type:'sequence',name:'parent',op:'stop'}],{}));
+    const after=await g.vfx();
+    const host=await g.eval(()=>({shake:window.__game.shakeLeft>0,stop:window.__game.slowLeft>0}));
+    check('61: nested cancellation releases child-run VFX, preserves independent run and outlive warning, and leaves executed host feedback bounded', before.owners['sequence:a']>0 && !after.owners['sequence:a'] && !after.owners['sequence:b'] && after.owners['sequence:independent']>0 && after.warnings.active===2 && host.shake, {before,after,host});
+    await g.close();
+  }
+
+  if (want(62)) {
+    const g=await play(project({objects:[box('hero',300,600,40,40,{behaviors:[{type:'camera'}]})],rules:[]}));
+    const result=await g.eval(()=>{
+      const game=window.__game, key=`playtest:${game.project.app.appId}`;
+      dispatchEvent(new Event('pagehide'));
+      const saved=JSON.parse(localStorage.getItem(key));
+      return {saved,log:game.playtest.slice(-1)};
+    });
+    check('62: player pagehide still records quit while looking up the current Game at dispatch', result.saved?.at(-1)?.kind==='quit' && result.log?.at(-1)?.kind==='quit',result);
+    await g.close();
+  }
+
+  if (want(63)) {
+    const g=await play(project({objects:[box('hero',400,300,40,40,{tags:['hero']}),box('foe',100,300,40,40,{behaviors:[freeBody(),{type:'attack',targetTag:'hero',reach:1000,prepare:.05,telegraph:.8,active:.3,cooldown:1,indicator:'direction'}]})],rules:[]},{meta:{reducedMotion:true}}));
+    await g.run(.2);
+    const before=await g.eval(()=>{const e=window.__game.entities.find(e=>e.def.id==='foe');return {flash:e.flash?.left??0,warnings:window.__game.vfx.read().warnings.active};});
+    await g.eval(()=>{const e=window.__game.entities.find(e=>e.def.id==='foe');e.def={...e.def,behaviors:e.def.behaviors.filter(b=>b.type!=='attack')};});
+    await g.run(1/60);
+    const after=await g.eval(()=>{const e=window.__game.entities.find(e=>e.def.id==='foe');return {flash:e.flash?.left??0,warnings:window.__game.vfx.read().warnings.active};});
+    check('63: removing an attack behavior cancels its own reduced-motion warning tint as well as direction geometry',before.flash>0&&before.warnings===1&&after.flash<=0&&after.warnings===0,{before,after});
+    await g.close();
+  }
+
 } finally {
   await browser.close();
   await engine?.close();
