@@ -993,7 +993,7 @@ look:
 
 ## Increment E — current work, 2026-12-08
 
-D is closed and merged (PR9 7e6b3f9, PR8 486f82c, state b18b9a2). All seven D-Final human ratings are4/5 on Galaxy S23 Ultra. Both Designed Final and Ember Blink were enjoyed; the selection was arbitrary, not a comparative winner. E begins from latest main b18b9a2 on `codex/e-touch-collision-playtest`, with five durable checkpoints E0–E4. Current scope/results/reproduction/remaining work: [E STATUS](docs/milestones/evidence/e/STATUS.md). E0 reproduced cancelled swipe, stale held pointer after blur, invalid touch ref acceptance, absent tap formulas/lab gestures and unswept glide crossing a thin wall. E1 implementation is next; do not redo valid D workloads. Preserve B2/D saturation debt for F; F and Audio A3 remain deferred. No E acceptance or merge.
+D is closed and merged (PR9 7e6b3f9, PR8 486f82c, state b18b9a2). All seven D-Final human ratings are4/5 on Galaxy S23 Ultra. Both Designed Final and Ember Blink were enjoyed; the selection was arbitrary, not a comparative winner. E begins from latest main b18b9a2 on `codex/e-touch-collision-playtest`, with five durable checkpoints E0–E4. Current scope/results/reproduction/remaining work: [E STATUS](docs/milestones/evidence/e/STATUS.md). E0 reproduced cancelled swipe, stale held pointer after blur, invalid touch ref acceptance, absent tap formulas/lab gestures and unswept glide crossing a thin wall. E1 is implemented at a7663c47c9513b7688182bf2343a70529282ddf4:28 input+2 editor assertions, original D60, amounts10/catalogue36 pass. Integration CI is next; continue E2 after starting it. Do not redo valid D workloads. Preserve B2/D saturation debt for F; F and Audio A3 remain deferred. No E acceptance or merge.
 
 ### D-Final continuation — authoritative current checkpoint, 2026-12-08
 
@@ -1560,6 +1560,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-08 — Codex, E1 touch/input
+
+Source a7663c4 adds CSS-only touch sizing/nearest policy, event pointer amounts/formulas, captured lifecycle trigger, cancel/focus/multitouch cleanup and non-launching sling cancellation; validation/catalogue/editor/agent guide/Persian docs integrated.28 input+2 editor checks pass; original D60 unchanged passes, amounts10/catalogue36 pass. Reproduced/fixed native capture-loss retracting a normal tap; failure retained. E2 queries/sweeps next.
 
 ### 2026-12-08 — Codex, E0 audit and baseline
 

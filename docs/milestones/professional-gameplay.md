@@ -411,3 +411,7 @@ Groups1–4 now implement finite essential warnings, execution-aware override se
 ## D-Final completed measurements — 2026-12-08
 
 The current consolidated review packet is [FINAL-REVIEW.md](evidence/d-final/FINAL-REVIEW.md). All14 focused memory cases,7×3 production performance runs, rendered1203.507s churn+122.576s idle and a shorter baseline reference completed. Final12014 requests; true-idle six active counts/warnings0; released Game/VfxSystem/Graphics/GraphicsContext/Text0. Heap warm-up/cache details and saturated performance regression are explicit, not treated as phone measurements. Runtime6d16428 full CI48030584450 passed build+31 test jobs. Final artifact/test evidence verification is tracked in the review packet. Owner scores remain unchanged; independent review and re-evaluation are still required. No merge/E/F/A3.
+
+## E0/E1 — touch/input checkpoints (2026-12-08)
+
+D is closed on main b18b9a2 with seven actual4/5 ratings, both distinct games enjoyed, no comparative winner. E0 a131cbd reproduces real limits with strict small fixtures. E1 a7663c4 implements CSS-only hit areas, bounded nearest assistance, pointer snapshots/formulas/lifecycle, capture/focus cancellation and independent fingers;28 input+2 editor checks pass alongside original D60, amounts and catalogue. Research revisits pinned sources/tests; no dependency or copied code. Current scope/evidence/commands and next E2–E4 work: evidence/e/STATUS.md. No E human validation, merge, F or Audio A3.
