@@ -1,0 +1,1301 @@
+{
+  "contract": "bazisaz-playtest/1",
+  "session": "01eabbbf-3798-40c5-b184-67cad235a154",
+  "projectRevision": "b5219c729a68827238497c747ef9b5dd880d3001513fd9429f9a302327713e41",
+  "engine": {
+    "gitHead": "a47f65e3b85a88f41cb76c87317c0faf5e180f98",
+    "playerSha256": "d82f5268dd93284e6ea856db8af560cb7e93521fe6cb040c075e38dfc68b553d",
+    "editorSha256": "f075bc5b39bc2edec28732bba0decdfa12422f8b44b995b0936ec75aca3dfd31"
+  },
+  "initialization": {
+    "startScene": "level-1",
+    "storage": "isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries",
+    "layout": "design",
+    "viewport": "design aspect, 360 CSS pixels on shorter side",
+    "fill": false,
+    "adaptiveGraphics": false,
+    "manualClock": true,
+    "firstFrame": 0,
+    "fps": 60,
+    "frameSeconds": 0.016666666666666666,
+    "inputCoordinates": "view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime",
+    "timing": "events at N precede advancement N to N+1, array/call order breaks ties",
+    "randomness": "native runtime randomness; deterministic replay is NOT claimed"
+  },
+  "createdAt": "2026-12-08T08:56:58.903Z",
+  "status": "closed",
+  "run": 1,
+  "frame": 113,
+  "labSeconds": 1.8833333333333333,
+  "settings": {
+    "layout": "design",
+    "fps": 60,
+    "adaptiveGraphics": false
+  },
+  "realElapsedSeconds": 149.586064021,
+  "heldKeys": [],
+  "pendingInputs": 0,
+  "errors": [],
+  "runs": [
+    {
+      "run": 0,
+      "reason": "start",
+      "firstFrame": 0,
+      "lastFrame": 120,
+      "errors": []
+    },
+    {
+      "run": 1,
+      "reason": "explicit lab restart (fresh initialization)",
+      "firstFrame": 0,
+      "lastFrame": 113,
+      "errors": []
+    }
+  ],
+  "inputs": [
+    {
+      "frame": 60,
+      "type": "keyDown",
+      "code": "ArrowUp",
+      "sequence": 0,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "frame": 78,
+      "type": "keyUp",
+      "code": "ArrowUp",
+      "sequence": 1,
+      "run": 0,
+      "dispatched": true
+    }
+  ],
+  "observations": [
+    {
+      "session": "01eabbbf-3798-40c5-b184-67cad235a154",
+      "status": "active",
+      "run": 0,
+      "frame": 0,
+      "labSeconds": 0,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false
+      },
+      "realElapsedSeconds": 86.61630326399998,
+      "projectRevision": "b5219c729a68827238497c747ef9b5dd880d3001513fd9429f9a302327713e41",
+      "heldKeys": [],
+      "pendingInputs": 0,
+      "errors": [],
+      "observation": 0,
+      "scene": "level-1",
+      "sceneTime": 0,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "feedback": {
+        "profile": "minimal",
+        "reducedMotion": true,
+        "recent": []
+      },
+      "audio": {
+        "available": true,
+        "context": "suspended",
+        "unlocked": false,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 0,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {},
+          "slots": {},
+          "mostAtOnce": 0,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 0,
+          "worst": 0
+        }
+      },
+      "vfx": {
+        "style": "minimal",
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "navigation": null,
+      "onboarding": null,
+      "variables": {
+        "hits": 0,
+        "strikes": 0
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 7,
+          "definition": "sentinel",
+          "tags": [
+            "sentinel"
+          ],
+          "x": 180,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null
+        },
+        {
+          "instance": 8,
+          "definition": "player",
+          "tags": [
+            "player"
+          ],
+          "x": 350,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null
+        }
+      ],
+      "entitiesTruncated": false,
+      "entityCount": 2,
+      "debug": {
+        "recentRules": [],
+        "profile": {
+          "steps": 0,
+          "frames": 0,
+          "stepMs": 0,
+          "worst": 0,
+          "ms": {}
+        },
+        "dialogue": null
+      },
+      "absent": [],
+      "image": {
+        "sha256": "53cbd945592fe4ec474a14ecd142bb268989c02308ced108b8a09fc81201ffb7",
+        "mimeType": "image/png",
+        "frame": 0,
+        "run": 0
+      }
+    },
+    {
+      "session": "01eabbbf-3798-40c5-b184-67cad235a154",
+      "status": "active",
+      "run": 0,
+      "frame": 60,
+      "labSeconds": 1,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false
+      },
+      "realElapsedSeconds": 98.61462867899999,
+      "projectRevision": "b5219c729a68827238497c747ef9b5dd880d3001513fd9429f9a302327713e41",
+      "heldKeys": [],
+      "pendingInputs": 0,
+      "errors": [],
+      "observation": 1,
+      "scene": "level-1",
+      "sceneTime": 0.9999999999999989,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "feedback": {
+        "profile": "minimal",
+        "reducedMotion": true,
+        "recent": []
+      },
+      "audio": {
+        "available": true,
+        "context": "suspended",
+        "unlocked": false,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 120,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {
+            "telegraph": 1
+          },
+          "slots": {
+            "melee": {
+              "used": 1,
+              "limit": 1
+            },
+            "total": {
+              "used": 1,
+              "limit": 1
+            }
+          },
+          "mostAtOnce": 1,
+          "started": 1,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 1.653,
+          "worst": 40.5
+        }
+      },
+      "vfx": {
+        "style": "minimal",
+        "warnings": {
+          "active": 1,
+          "visible": 1,
+          "capacity": 32,
+          "admitted": 1,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 82,
+          "indicators": [
+            {
+              "source": "sentinel",
+              "to": {
+                "x": 332,
+                "y": 632
+              },
+              "progress": 0.5694444444444424,
+              "visible": true
+            }
+          ]
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "navigation": null,
+      "onboarding": null,
+      "variables": {
+        "hits": 0,
+        "strikes": 0
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 7,
+          "definition": "sentinel",
+          "tags": [
+            "sentinel"
+          ],
+          "x": 180,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "attack": {
+            "phase": "telegraph",
+            "slot": "melee",
+            "turns": 1
+          }
+        },
+        {
+          "instance": 8,
+          "definition": "player",
+          "tags": [
+            "player"
+          ],
+          "x": 350,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null
+        }
+      ],
+      "entitiesTruncated": false,
+      "entityCount": 2,
+      "debug": {
+        "recentRules": [],
+        "profile": {
+          "steps": 120,
+          "frames": 60,
+          "stepMs": 198.40000000002328,
+          "worst": 40.5,
+          "ms": {
+            "behaviors and bodies": 25.200000000419095,
+            "encounters": 3.599999999976717,
+            "bump separation": 16.70000000006985,
+            "real physics": 0.09999999997671694,
+            "camera and leaving the view": 2.5,
+            "rules": 8.299999999231659,
+            "effects and particles": 73.60000000032596,
+            "pictures and texts": 22.599999999976717,
+            "frame: joints and health bars": 2.5999999998603016,
+            "frame: sky and weather": 0.6999999999534339,
+            "frame: darkness and lights": 13.29999999993015
+          }
+        },
+        "dialogue": null
+      },
+      "absent": [],
+      "image": {
+        "sha256": "5465c2eacca554cfd41a4857c6b0793ec18738a81dbae55d15ad962a7c222866",
+        "mimeType": "image/png",
+        "frame": 60,
+        "run": 0
+      }
+    },
+    {
+      "session": "01eabbbf-3798-40c5-b184-67cad235a154",
+      "status": "active",
+      "run": 0,
+      "frame": 78,
+      "labSeconds": 1.3,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false
+      },
+      "realElapsedSeconds": 110.03428711099998,
+      "projectRevision": "b5219c729a68827238497c747ef9b5dd880d3001513fd9429f9a302327713e41",
+      "heldKeys": [
+        "ArrowUp"
+      ],
+      "pendingInputs": 1,
+      "errors": [],
+      "observation": 2,
+      "scene": "level-1",
+      "sceneTime": 1.2999999999999978,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "feedback": {
+        "profile": "minimal",
+        "reducedMotion": true,
+        "recent": []
+      },
+      "audio": {
+        "available": true,
+        "context": "running",
+        "unlocked": true,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 36,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {
+            "telegraph": 1
+          },
+          "slots": {
+            "melee": {
+              "used": 1,
+              "limit": 1
+            },
+            "total": {
+              "used": 1,
+              "limit": 1
+            }
+          },
+          "mostAtOnce": 1,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 0.561,
+          "worst": 9.9
+        }
+      },
+      "vfx": {
+        "style": "minimal",
+        "warnings": {
+          "active": 1,
+          "visible": 1,
+          "capacity": 32,
+          "admitted": 1,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 118,
+          "indicators": [
+            {
+              "source": "sentinel",
+              "to": {
+                "x": 332,
+                "y": 632
+              },
+              "progress": 0.8194444444444431,
+              "visible": true
+            }
+          ]
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "navigation": null,
+      "onboarding": null,
+      "variables": {
+        "hits": 0,
+        "strikes": 0
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 7,
+          "definition": "sentinel",
+          "tags": [
+            "sentinel"
+          ],
+          "x": 180,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "attack": {
+            "phase": "telegraph",
+            "slot": "melee",
+            "turns": 1
+          }
+        },
+        {
+          "instance": 8,
+          "definition": "player",
+          "tags": [
+            "player"
+          ],
+          "x": 350,
+          "y": 527.906255163399,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": -259.99661810260994,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null
+        }
+      ],
+      "entitiesTruncated": false,
+      "entityCount": 2,
+      "debug": {
+        "recentRules": [],
+        "profile": {
+          "steps": 156,
+          "frames": 78,
+          "stepMs": 218.5999999997439,
+          "worst": 40.5,
+          "ms": {
+            "behaviors and bodies": 34.90000000037253,
+            "encounters": 4.099999999860302,
+            "bump separation": 17.000000000116415,
+            "real physics": 0.09999999997671694,
+            "camera and leaving the view": 2.700000000069849,
+            "rules": 9.299999998998828,
+            "effects and particles": 80.40000000037253,
+            "pictures and texts": 23.19999999983702,
+            "frame: joints and health bars": 3,
+            "frame: sky and weather": 9.599999999976717,
+            "frame: darkness and lights": 13.29999999993015
+          }
+        },
+        "dialogue": null
+      },
+      "absent": [],
+      "image": {
+        "sha256": "dae12783fd5576d33b7a8d4d841ed6be34ba23260310eac4ec0bc42361451042",
+        "mimeType": "image/png",
+        "frame": 78,
+        "run": 0
+      }
+    },
+    {
+      "session": "01eabbbf-3798-40c5-b184-67cad235a154",
+      "status": "active",
+      "run": 0,
+      "frame": 120,
+      "labSeconds": 2,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false
+      },
+      "realElapsedSeconds": 117.39314413599999,
+      "projectRevision": "b5219c729a68827238497c747ef9b5dd880d3001513fd9429f9a302327713e41",
+      "heldKeys": [],
+      "pendingInputs": 0,
+      "errors": [],
+      "observation": 3,
+      "scene": "level-1",
+      "sceneTime": 1.9999999999999953,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "feedback": {
+        "profile": "minimal",
+        "reducedMotion": true,
+        "recent": []
+      },
+      "audio": {
+        "available": true,
+        "context": "running",
+        "unlocked": true,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 84,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {
+            "recover": 1
+          },
+          "slots": {
+            "melee": {
+              "used": 1,
+              "limit": 1
+            },
+            "total": {
+              "used": 1,
+              "limit": 1
+            }
+          },
+          "mostAtOnce": 1,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": 1.208
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 0.731,
+          "worst": 25.8
+        }
+      },
+      "vfx": {
+        "style": "minimal",
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 1,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 144,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "navigation": null,
+      "onboarding": null,
+      "variables": {
+        "hits": 0,
+        "strikes": 1
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 7,
+          "definition": "sentinel",
+          "tags": [
+            "sentinel"
+          ],
+          "x": 297.5,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "attack": {
+            "phase": "recover",
+            "slot": "melee",
+            "turns": 1
+          }
+        },
+        {
+          "instance": 8,
+          "definition": "player",
+          "tags": [
+            "player"
+          ],
+          "x": 350,
+          "y": 522.0291154006304,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null
+        }
+      ],
+      "entitiesTruncated": false,
+      "entityCount": 2,
+      "debug": {
+        "recentRules": [
+          {
+            "scene": "level-1",
+            "rule": "count-strike",
+            "time": 1.524999999999997,
+            "ran": true,
+            "count": 1
+          }
+        ],
+        "profile": {
+          "steps": 240,
+          "frames": 120,
+          "stepMs": 279.9999999998836,
+          "worst": 40.5,
+          "ms": {
+            "behaviors and bodies": 42.00000000081491,
+            "encounters": 9.399999999674037,
+            "bump separation": 17.000000000116415,
+            "real physics": 0.19999999995343387,
+            "camera and leaving the view": 3.8000000002793968,
+            "rules": 18.899999998742715,
+            "effects and particles": 88.20000000006985,
+            "pictures and texts": 50.79999999993015,
+            "frame: joints and health bars": 3.5,
+            "frame: sky and weather": 10.199999999953434,
+            "frame: darkness and lights": 13.499999999883585
+          }
+        },
+        "dialogue": null
+      },
+      "absent": [],
+      "image": {
+        "sha256": "5a4260103dd8ca475ad09e2ae4ca0c57a11912231b31d54026b4d2cba82b54a6",
+        "mimeType": "image/png",
+        "frame": 120,
+        "run": 0
+      }
+    },
+    {
+      "session": "01eabbbf-3798-40c5-b184-67cad235a154",
+      "status": "active",
+      "run": 1,
+      "frame": 113,
+      "labSeconds": 1.8833333333333333,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false
+      },
+      "realElapsedSeconds": 149.53020021700002,
+      "projectRevision": "b5219c729a68827238497c747ef9b5dd880d3001513fd9429f9a302327713e41",
+      "heldKeys": [],
+      "pendingInputs": 0,
+      "errors": [],
+      "observation": 4,
+      "scene": "level-1",
+      "sceneTime": 1.883333333333329,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "feedback": {
+        "profile": "minimal",
+        "reducedMotion": true,
+        "recent": []
+      },
+      "audio": {
+        "available": true,
+        "context": "suspended",
+        "unlocked": false,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 226,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {
+            "active": 1
+          },
+          "slots": {
+            "melee": {
+              "used": 1,
+              "limit": 1
+            },
+            "total": {
+              "used": 1,
+              "limit": 1
+            }
+          },
+          "mostAtOnce": 1,
+          "started": 1,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": 1.208
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 1.039,
+          "worst": 44.7
+        }
+      },
+      "vfx": {
+        "style": "minimal",
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 1,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 144,
+          "indicators": []
+        },
+        "effects": 1,
+        "byName": {
+          "slash": 1
+        },
+        "owners": {
+          "scene": 1
+        },
+        "particles": 0,
+        "shapes": 1,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 1,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 1,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [
+          {
+            "name": "slash",
+            "x": 350,
+            "y": 632,
+            "owner": null,
+            "at": 1.88
+          }
+        ],
+        "trailList": []
+      },
+      "navigation": null,
+      "onboarding": null,
+      "variables": {
+        "hits": 1,
+        "strikes": 1
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 7,
+          "definition": "sentinel",
+          "tags": [
+            "sentinel"
+          ],
+          "x": 287.5,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 300,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "attack": {
+            "phase": "active",
+            "slot": "melee",
+            "turns": 1
+          }
+        },
+        {
+          "instance": 8,
+          "definition": "player",
+          "tags": [
+            "player"
+          ],
+          "x": 350,
+          "y": 600,
+          "width": 64,
+          "height": 64,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null
+        }
+      ],
+      "entitiesTruncated": false,
+      "entityCount": 2,
+      "debug": {
+        "recentRules": [
+          {
+            "scene": "level-1",
+            "rule": "count-strike",
+            "time": 1.524999999999997,
+            "ran": true,
+            "count": 1
+          },
+          {
+            "scene": "level-1",
+            "rule": "contact",
+            "time": 1.883333333333329,
+            "ran": true,
+            "count": 1
+          }
+        ],
+        "profile": {
+          "steps": 226,
+          "frames": 113,
+          "stepMs": 234.9000000001397,
+          "worst": 44.699999999953434,
+          "ms": {
+            "behaviors and bodies": 113.80000000016298,
+            "encounters": 6.300000000279397,
+            "bump separation": 1.2999999999301508,
+            "real physics": 0,
+            "camera and leaving the view": 8.5,
+            "rules": 46.200000000186265,
+            "effects and particles": 37.29999999969732,
+            "pictures and texts": 8.300000000279397,
+            "frame: joints and health bars": 1.2999999999301508,
+            "frame: sky and weather": 13.000000000349246,
+            "frame: darkness and lights": 3.0000000001164153
+          }
+        },
+        "dialogue": null
+      },
+      "absent": [],
+      "image": {
+        "sha256": "f8167bb522cf584d5d66e3325d692ef4ee08000ca6d2f9edf82c3accbdbe5922",
+        "mimeType": "image/png",
+        "frame": 113,
+        "run": 1
+      }
+    }
+  ],
+  "terminalErrors": [],
+  "replay": "Restart creates fresh storage and frame zero. Re-submit the recorded normalized inputs per run. Native randomness is uncontrolled; no deterministic replay guarantee."
+}

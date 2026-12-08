@@ -27,9 +27,14 @@
 // resource GC, which runs on performance.now(), every 30 s, unloading what was unused for 60 s). The soak case runs
 // the game in real time, rendering every frame, for --soak seconds of churn and --idle seconds without, so that GC
 // does run; it reports frame times from the ticker.
-import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { resolve, dirname } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { startBuiltPages } from '../built-pages.mjs';
+import { appendFileSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 import { launch, openPage, root } from '../lib.mjs';
 import { box, project } from './encounter-fixtures.mjs';
 
@@ -39,11 +44,23 @@ const builds = [];
 args.forEach((a, i) => {
   if (a !== '--build') return;
   const [label, path] = args[i + 1].includes('=') ? args[i + 1].split('=') : ['build', args[i + 1]];
-  builds.push({ label, url: pathToFileURL(resolve(path)).href });
+  builds.push({ label, path: resolve(path), url: pathToFileURL(resolve(path)).href });
 });
-if (!builds.length) builds.push({ label: 'current', url: pathToFileURL(resolve(root, 'dist/index.html')).href });
+if (!builds.length) builds.push({ label: 'current', path: resolve(root, 'dist/index.html'), url: pathToFileURL(resolve(root, 'dist/index.html')).href });
+const servers = [];
+for (const b of builds) {
+ b.sourceCommit = execFileSync('git',['-C',dirname(b.path),'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+ b.runtimeDiff = execFileSync('git',['-C',dirname(b.path),'diff','--name-only','HEAD','--','src'],{encoding:'utf8'}).trim();
+ b.sha256 = createHash('sha256').update(readFileSync(b.path)).digest('hex');
+ const server = await startBuiltPages({player:b.path, editor:resolve(root,'dist-editor/editor.html')});
+ servers.push(server); b.url = server.player;
+}
 const counts = opt('--counts', '0,100,500,1000,5000').split(',').map(Number);
 const out = opt('--out', null);
+const progress = (record) => {
+  console.log(JSON.stringify(record));
+  if (out) appendFileSync(`${out}.progress.jsonl`, JSON.stringify(record) + '\n');
+};
 const soakSeconds = Number(opt('--soak', 0));
 const idleSeconds = Number(opt('--idle', 0));
 const snapshots = args.includes('--snapshots');
@@ -125,6 +142,7 @@ const census = () => {
   const pool = (() => { try { const p = r && Object.values(r).find((v) => v?._texturePool); const tp = p?._texturePool; return tp ? Object.values(tp).reduce((s, a) => s + a.length, 0) : null; } catch { return null; } })();
   const st = g?.tutorials?.stats ?? {};
   return {
+    requests: window.__vfxN ?? 0,
     renderer: r ? r.name ?? r.type : null,
     contexts: hash(r?.graphicsContext?._managedContexts?.items),
     graphics: hash(r?.renderPipes?.graphics?._managedGraphics?.items),
@@ -148,8 +166,8 @@ async function heapAfterGc(cdp) {
 }
 
 // A heap snapshot, counted by constructor name; with the retainer path of the first object of each `trace` name.
-const NAMES = ['Graphics', 'GraphicsContext', 'Text', 'TextStyle', 'Texture', 'TextureSource', 'CanvasSource', 'Container', 'BatchableGraphics', 'BatchableText', 'GraphicsGpuData', 'GpuGraphicsContext', 'GraphicsContextRenderData', 'InstructionSet', 'Batch', 'Buffer', 'Geometry', 'Batcher', 'DefaultBatcher', 'BindGroup', 'Bounds', 'EventEmitter', 'Events'];
-async function snapshot(cdp, trace = ['GraphicsContext', 'Text']) {
+const NAMES = ['Game', 'VfxSystem', 'Graphics', 'GraphicsContext', 'Text', 'TextStyle', 'Texture', 'TextureSource', 'CanvasSource', 'Container', 'BatchableGraphics', 'BatchableText', 'GraphicsGpuData', 'GpuGraphicsContext', 'GraphicsContextRenderData', 'InstructionSet', 'Batch', 'Buffer', 'Geometry', 'Batcher', 'DefaultBatcher', 'BindGroup', 'Bounds', 'EventEmitter', 'Events'];
+async function snapshot(cdp, trace = ['GraphicsContext', 'Text', 'Game', 'VfxSystem']) {
   const chunks = [];
   const onChunk = (e) => chunks.push(e.chunk);
   cdp.on('HeapProfiler.addHeapSnapshotChunk', onChunk);
@@ -170,19 +188,23 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text']) {
   const n = nodes.length / N;
   // Reverse edges, for retainer paths.
   const parent = new Int32Array(n).fill(-1), parentEdge = new Int32Array(n).fill(-1);
+  const starts = new Int32Array(n);
   let e = 0;
   for (let i = 0; i < n; i++) {
     const base = i * N;
+    starts[i] = e;
     total += nodes[base + iSelf];
     const t = types[nodes[base + iType]];
     const name = strings[nodes[base + iName]];
-    if (t === 'object' && name in count) count[name]++;
+    const canonical = name.replace(/^_/, '').replace(/(?:\$)?\d+$/, '');
+    if (t === 'object' && canonical in count) count[canonical]++;
     if (t === 'object' || t === 'array' || t === 'closure' || t === 'string') {
       const key = `${t}:${t === 'string' ? '(string)' : name}`;
       const v = all.get(key) ?? { n: 0, kb: 0 };
       v.n++; v.kb += nodes[base + iSelf] / 1024;
       all.set(key, v);
       if (firstOf[name] === undefined && t === 'object') firstOf[name] = i;
+      if (firstOf[canonical] === undefined && t === 'object') firstOf[canonical] = i;
       if (firstOf[key] === undefined) firstOf[key] = i;
     }
     const ec = nodes[base + iEdges];
@@ -190,10 +212,16 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text']) {
       const et2 = etypes[edges[e + eType]];
       if (et2 === 'weak' || et2 === 'shortcut') continue;
       const to = edges[e + eTo] / N;
-      if (parent[to] === -1 && to !== 0) { parent[to] = i; parentEdge[to] = e; }
+      // Parent selection is done below from the GC root.
     }
   }
-  // The first-found parent is a breadth-ordered approximation: good enough to name who holds an object.
+  const queue = new Int32Array(n); let head=0, tail=1; queue[0]=0; parent[0]=0;
+  while (head<tail) { const i=queue[head++]; let edge=starts[i]; const end=edge+nodes[i*N+iEdges]*E;
+   for(;edge<end;edge+=E) { const t=etypes[edges[edge+eType]]; if(t==='weak') continue; const to=edges[edge+eTo]/N;
+    if(parent[to]!==-1) continue; parent[to]=i;parentEdge[to]=edge;queue[tail++]=to;
+   }
+  }
+  // Shortest root-reachable strong-edge path (including V8 internal/shortcut edges).
   const pathOf = (i) => {
     const path = [];
     for (let guard = 0; i > 0 && guard < 14; guard++) {
@@ -217,7 +245,7 @@ async function snapshot(cdp, trace = ['GraphicsContext', 'Text']) {
 async function runCase(browser, build, name, c) {
   const ctx = await browser.createBrowserContext();
   const { page, errors } = await openPage(ctx, build.url, { project: c.project, manual: true, freshStorage: true, viewport: { width: 360, height: 640 } });
-  await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 120000 });
+  await (await page.waitForFunction(() => Boolean(window.__game || document.querySelector('.load-error')), { timeout: 120000 })).dispose();
   const loadError = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
   if (loadError) throw new Error(`${build.label} ${name}: ${loadError}`);
   const cdp = await page.createCDPSession();
@@ -230,12 +258,13 @@ async function runCase(browser, build, name, c) {
   if (!has) { await ctx.close(); return { case: name, build: build.label, skipped: `this build has no ${c.needs}` }; }
   if (c.needsVfx && !(await page.evaluate(() => Boolean(window.__game.vfx?.read)))) { await ctx.close(); return { case: name, build: build.label, skipped: 'this build has no effects system (before D)' }; }
   // Warm-up: the first cards build caches (fonts, text measurement, shaders, pools); measured from after it.
-  const drive = async (target) => page.evaluate(({ round, render, target, unit }) => {
+  const drive = async (target) => {
+    const result = await page.evaluate(({ round, render, target, unit }) => {
     const g = window.__game;
     const step = () => { g.stepManualFrame(1 / 60); if (render) g.app.render(); };
     const fn = new Function('g', 'step', round);
     const times = [];
-    const st = () => (unit === 'frames' ? g.manualSeconds * 60 : unit === 'effects' ? g.vfx.read().started : g.tutorials.stats.overlayBuilt);
+    const st = () => (unit === 'frames' ? g.manualSeconds * 60 : unit === 'effects' ? (window.__vfxN ?? 0) : g.tutorials.stats.overlayBuilt);
     let guard = 0;
     while (st() < target && guard++ < 200000) {
       const t0 = performance.now();
@@ -244,11 +273,14 @@ async function runCase(browser, build, name, c) {
     }
     times.sort((a, b) => a - b);
     const q = (p) => (times.length ? +times[Math.min(times.length - 1, Math.floor(times.length * p))].toFixed(3) : null);
-    return { rounds: times.length, roundMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) } };
+    return { rounds: times.length, actual: st(), target, reached: st() >= target, roundMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) } };
   }, { round: ROUND[c.round], render: c.render, target, unit: c.unit ?? 'cards' });
+    assert.ok(result.reached, `${name}: workload stopped at ${result.actual}, target ${target}`);
+    return result;
+  };
   const warm = c.unit === 'frames' ? 120 : c.unit === 'effects' ? 100 : 20;
   await drive(warm);
-  const startAt = await page.evaluate((u) => (u === 'frames' ? window.__game.manualSeconds * 60 : u === 'effects' ? window.__game.vfx.read().started : window.__game.tutorials.stats.overlayBuilt), c.unit ?? 'cards');
+  const startAt = await page.evaluate((u) => (u === 'frames' ? window.__game.manualSeconds * 60 : u === 'effects' ? (window.__vfxN ?? 0) : window.__game.tutorials.stats.overlayBuilt), c.unit ?? 'cards');
   const heap0 = await heapAfterGc(cdp);
   const points = [];
   let snapFirst = null, snapLast = null;
@@ -256,6 +288,7 @@ async function runCase(browser, build, name, c) {
     const run = k > 0 ? await drive(startAt + k) : null;
     const heap = await heapAfterGc(cdp);
     points.push({ n: k, heapKB: +((heap - heap0) / 1024).toFixed(1), heapTotalMB: +(heap / 1048576).toFixed(2), census: await page.evaluate(census), run });
+    progress({ case: name, build: build.label, checkpoint: k, ...points.at(-1) });
     if (snapshots && k === counts[0]) snapFirst = await snapshot(cdp);
   }
   if (snapshots) {
@@ -279,15 +312,19 @@ async function runCase(browser, build, name, c) {
     afterTwoRenders = { heapKB: +(((await heapAfterGc(cdp)) - heap0) / 1024).toFixed(1) };
   }
   let teardown = null;
+  let teardownReleased = null;
   if (c.teardown) {
     // The whole game destroyed (as the editor and the player page do): what is left of it.
     await page.evaluate(() => { window.__game.destroy(); window.__keptGame = window.__game; delete window.__game; });
     const heap = await heapAfterGc(cdp);
     teardown = { heapKB: +((heap - heap0) / 1024).toFixed(1), snapshot: await snapshot(cdp) };
+    await page.evaluate(() => { delete window.__keptGame; });
+    teardownReleased = { heapKB: +(((await heapAfterGc(cdp)) - heap0) / 1024).toFixed(1), snapshot: await snapshot(cdp) };
+    progress({ case: name, build: build.label, heldGameTeardownKB: teardown.heapKB, releasedGameTeardownKB: teardownReleased.heapKB });
   }
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} ${name}: ${errors.join('\n')}`);
-  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, afterTwoRenders, snapFirst, snapLast, teardown };
+  return { case: name, build: build.label, unit: c.unit ?? 'cards', warmUp: warm, points, afterOneRender, afterTwoRenders, snapFirst, snapLast, teardown, teardownReleased };
 }
 
 // Real time: the game's own ticker, a new card every 250 ms of wall clock for `soak` s, then `idle` s with no card.
@@ -295,7 +332,7 @@ async function soak(browser, build) {
   const ctx = await browser.createBrowserContext();
   const vfx = soakCase === 'vfx';
   const { page, errors } = await openPage(ctx, build.url, { project: vfx ? vfxGame() : CASES['churn-render'].project, freshStorage: true, viewport: { width: 360, height: 640 } });
-  await page.waitForFunction(() => window.__game);
+  await (await page.waitForFunction(() => Boolean(window.__game))).dispose();
   const cdp = await page.createCDPSession();
   if (vfx) await page.evaluate((play) => {
     const g = window.__game;
@@ -314,6 +351,7 @@ async function soak(browser, build) {
     }, 250);
   });
   const heap0 = await heapAfterGc(cdp);
+  const requestsAtStart = await page.evaluate(() => window.__vfxN ?? 0);
   const samples = [];
   const t0 = Date.now();
   const sample = async (phase) => {
@@ -322,6 +360,13 @@ async function soak(browser, build) {
     const q = (p) => (frames.length ? +frames[Math.min(frames.length - 1, Math.floor(frames.length * p))].toFixed(2) : null);
     const heap = await heapAfterGc(cdp);
     samples.push({ phase, seconds: Math.round((Date.now() - t0) / 1000), heapKB: +((heap - heap0) / 1024).toFixed(1), frames: frames.length, frameMs: { p50: q(0.5), p95: q(0.95), p99: q(0.99), max: q(1) }, census: await page.evaluate(census) });
+    const last = samples.at(-1);
+    if (vfx && phase === 'idle') {
+      const reading = last.census.vfx;
+      for (const key of ['effects', 'particles', 'shapes', 'ghosts', 'trails', 'pending']) assert.equal(reading[key], 0, `true idle ${key}`);
+      assert.equal(reading.warnings?.active ?? 0, 0, 'true idle warnings');
+    }
+    progress({ case: 'soak', build: build.label, ...last });
   };
   const every = 10;
   while (Date.now() - t0 < soakSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('churn'); }
@@ -333,14 +378,17 @@ async function soak(browser, build) {
       e.def = { ...e.def, behaviors: e.def.behaviors.filter((b) => b.type !== 'streak' && b.type !== 'afterimage') };
     }
   }, vfx);
+  const completedChurnSeconds = (Date.now() - t0) / 1000;
   const t1 = Date.now();
   while (Date.now() - t1 < idleSeconds * 1000) { await new Promise((r) => setTimeout(r, every * 1000)); await sample('idle'); }
+  const completedIdleSeconds = (Date.now() - t1) / 1000;
+  const actualRequests = await page.evaluate(() => window.__vfxN ?? 0);
   const last = snapshots ? await snapshot(cdp) : null;
   await page.evaluate(() => { window.__game.destroy(); delete window.__game; });
   const heap = await heapAfterGc(cdp);
   await ctx.close();
   if (errors.length) throw new Error(`${build.label} soak: ${errors.join('\n')}`);
-  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtEnd: last, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
+  return { case: vfx ? 'vfx soak (real time, rendered)' : 'soak (real time, rendered)', build: build.label, soakSeconds, idleSeconds, completedChurnSeconds, completedIdleSeconds, actualRequests, measuredRequests: actualRequests - requestsAtStart, ...(vfx ? { effectEveryMs: 100 } : { cardEveryMs: 250 }), samples, snapshotAtEnd: last, afterTeardownKB: +((heap - heap0) / 1024).toFixed(1) };
 }
 
 const browser = await launch();
@@ -350,6 +398,7 @@ try {
     for (const build of builds) {
       const r = await runCase(browser, build, name, CASES[name]);
       results.push(r);
+      if(out) writeFileSync(out, JSON.stringify({partial:true,counts,builds,results},null,2)+'\n');
       const last = r.points?.at(-1);
       console.log(JSON.stringify({ case: name, build: build.label, skipped: r.skipped, heapKB: r.points?.map((p) => p.heapKB), contexts: last?.census.contexts, built: last?.census.overlayBuilt, vfx: last?.census.vfx && { started: last.census.vfx.started, live: last.census.vfx.effects, pools: last.census.vfx.pools }, afterOneRenderKB: r.afterOneRender?.heapKB, afterTwoRendersKB: r.afterTwoRenders?.heapKB, teardownKB: r.teardown?.heapKB }));
     }
@@ -357,9 +406,11 @@ try {
   if (soakSeconds) for (const build of builds) {
     const r = await soak(browser, build);
     results.push(r);
+      if(out) writeFileSync(out, JSON.stringify({partial:true,counts,builds,results},null,2)+'\n');
     console.log(JSON.stringify({ case: r.case, build: build.label, heapKB: r.samples.map((s) => s.heapKB), contexts: r.samples.map((s) => s.census.contexts?.live), effects: r.samples.map((s) => s.census.vfx?.started), afterTeardownKB: r.afterTeardownKB }));
   }
 } finally {
   await browser.close();
+  await Promise.all(servers.map(s=>s.close()));
 }
 if (out) writeFileSync(out, JSON.stringify({ machine: 'headless Chromium, this container (not a phone; JS heap only, not GPU memory)', pixi: '8.23.0', counts, builds, results }, null, 2) + '\n');

@@ -15,7 +15,9 @@
 //   light-mixed-20  mixed-20 on a device marked light (half the pieces)
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { startBuiltPages } from '../built-pages.mjs';
 import { launch, openPage, root } from '../lib.mjs';
 import { box, project } from './encounter-fixtures.mjs';
 
@@ -23,7 +25,10 @@ const args = process.argv.slice(2);
 const opt = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const runs = Number(opt('--runs', 3));
 const seconds = Number(opt('--seconds', 10));
-const url = pathToFileURL(resolve(opt('--dist', resolve(root, 'dist')), 'index.html')).href;
+const playerPath = resolve(opt('--dist', resolve(root, 'dist')), 'index.html');
+const transport = await startBuiltPages({player:playerPath,editor:resolve(root,'dist-editor/editor.html')});
+const url = transport.player;
+const playerSha256 = createHash('sha256').update(readFileSync(playerPath)).digest('hex');
 const PRESETS = ['hit', 'hitHeavy', 'hitCritical', 'defeat', 'damage', 'block', 'dash', 'blink', 'impact', 'ability', 'powerUp', 'reward', 'combo', 'warning', 'bigImpact', 'dust', 'slash', 'slashHeavy', 'shockwave', 'spark'];
 
 const game = (ribbons = 0) => {
@@ -72,7 +77,7 @@ async function once(browser, name, c) {
     }
     const q = (a, p) => { const s = [...a].sort((x, y) => x - y); return +s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(3); };
     const v = g.vfx?.read ? g.vfx.read() : null;
-    return { step: { p50: q(step, 0.5), p95: q(step, 0.95), max: q(step, 1) }, draw: { p50: q(draw, 0.5), p95: q(draw, 0.95), max: q(draw, 1) }, vfx: v && { started: v.started, live: v.effects, particles: v.particles, shapes: v.shapes, ghosts: v.ghosts, trails: v.trails, dropped: v.dropped } };
+    return { step: { p50: q(step, 0.5), p95: q(step, 0.95), max: q(step, 1) }, draw: { p50: q(draw, 0.5), p95: q(draw, 0.95), max: q(draw, 1) }, vfx: v && { started: v.started, live: v.effects, particles: v.particles, shapes: v.shapes, ghosts: v.ghosts, trails: v.trails, dropped: v.dropped, pending: v.pending, warnings: v.warnings, pools:v.pools } };
   }, { each: c.each, frames: seconds * 60, light: !!c.light });
   await ctx.close();
   if (errors.length) throw new Error(`${name}: ${errors.join('\n')}`);
@@ -101,5 +106,6 @@ try {
   }
 } finally {
   await browser.close();
+  await transport.close();
 }
-if (opt('--out', null)) writeFileSync(opt('--out'), JSON.stringify({ machine: 'headless Chromium (software GL), this container; not a phone; times in ms per frame', seconds, url, results }, null, 1) + '\n');
+if (opt('--out', null)) writeFileSync(opt('--out'), JSON.stringify({ machine: 'headless Chromium (software GL), this container; not a phone; times in ms per frame', seconds, playerPath, playerSha256, results }, null, 1) + '\n');

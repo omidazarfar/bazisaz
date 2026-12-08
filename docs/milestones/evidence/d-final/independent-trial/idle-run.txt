@@ -1,0 +1,4 @@
+0.0 s  starts in "Still Line"  {"hits":0,"strikes":0}
+1.4 s  strikes: 0 -> 1
+1.8 s  hits: 0 -> 1
+End: {"scene":"Still Line","sceneTime":3.1,"variables":{"hits":1,"strikes":1},"groups":{"reset":1,"sentinel":1,"player":1},"players":[]}

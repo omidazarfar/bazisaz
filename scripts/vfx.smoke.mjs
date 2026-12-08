@@ -766,6 +766,18 @@ try {
     await g.close();
   }
 
+  if (want(62)) {
+    const g=await play(project({objects:[box('hero',300,600,40,40,{behaviors:[{type:'camera'}]})],rules:[]}));
+    const result=await g.eval(()=>{
+      const game=window.__game, key=`playtest:${game.project.app.appId}`;
+      dispatchEvent(new Event('pagehide'));
+      const saved=JSON.parse(localStorage.getItem(key));
+      return {saved,log:game.playtest.slice(-1)};
+    });
+    check('62: player pagehide still records quit while looking up the current Game at dispatch', result.saved?.at(-1)?.kind==='quit' && result.log?.at(-1)?.kind==='quit',result);
+    await g.close();
+  }
+
 } finally {
   await browser.close();
   await engine?.close();
