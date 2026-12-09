@@ -1,0 +1,60 @@
+FAIL callbacks: queue rejection does not consume hit-once admission Expected values to be strictly equal:
+
+1 !== 0
+
+FAIL callbacks: scene/restart reset inside callback cancels remaining batch scene
+
+2 !== 1
+
+FAIL callbacks: removed and hidden participants never execute source/removed drop is observable
+
+0 !== 1
+
+PASS callbacks: earlier callback can destroy a later target; admitted cancellation stays consumed
+PASS callbacks: generated casts wait for next dispatch; independent attacks hit again
+PASS callbacks: hit precedes block and geometry remains independent of callbacks
+PASS callbacks: results and ownership remain capped at64
+FAIL input: geometric exact beats later padding Expected values to be strictly equal:
+
+'b' !== 'a'
+
+PASS input: exact overlap keeps visual order regardless of priority; legacy unchanged
+FAIL input: padded overlaps use priority, distance, visual order Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'b',
++   'b',
++   'b'
+-   'a',
+-   'a'
+  ]
+
+PASS input: assisted ties stable, ineligible exact cannot steal padding, HUD and gate preserved
+FAIL input: reused ID pointerup/miss in one batch Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
+    'a',
++   'a'
+  ]
+
+PASS input: reused ID pointerup/b in one batch
+FAIL input: reused ID pointercancel/miss in one batch Expected values to be strictly deep-equal:
++ actual - expected
+
++ [
++   'a'
++ ]
+- []
+
+PASS input: reused ID pointercancel/b in one batch
+PASS input: independent capture, release outside, native lost capture after up
+FAIL motion: mover samples only final clipped pose [{"kind":"streak","x":220},{"kind":"afterimage","x":220},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75},{"kind":"streak","x":337.75},{"kind":"afterimage","x":337.75}]
+FAIL motion: lunge samples only final clipped pose Expected values to be strictly equal:
++ actual - expected
+
++ 224
+- 137.7500480445858
+
+E-Final: 9/18 passed
