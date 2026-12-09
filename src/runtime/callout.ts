@@ -25,6 +25,15 @@ export interface Obstacle {
   weight: number;
 }
 
+/** Global notices share C's reservations, but defer rather than cover an essential region. */
+export function placeNotice(size: {width:number;height:number}, safe: Box, avoid: Obstacle[], previous?: Box | null): Box | null {
+  const fits = (b:Box) => b.x>=safe.x && b.y>=safe.y && b.x+b.width<=safe.x+safe.width && b.y+b.height<=safe.y+safe.height && avoid.every(o=>overlap(b,{x:o.box.x-4,y:o.box.y-4,width:o.box.width+8,height:o.box.height+8})===0);
+  if(previous && previous.width===size.width && previous.height===size.height && fits(previous))return previous;
+  const x=safe.x+(safe.width-size.width)/2,y=safe.y+(safe.height-size.height)/2;
+  const candidates=[{x,y:safe.y},{x,y:safe.y+safe.height-size.height},{x,y},{x:safe.x,y},{x:safe.x+safe.width-size.width,y}].map(p=>({...p,...size}));
+  return candidates.find(fits)??null;
+}
+
 export interface Candidate {
   side: Side;
   box: Box;

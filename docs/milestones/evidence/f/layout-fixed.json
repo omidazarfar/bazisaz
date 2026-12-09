@@ -1,0 +1,617 @@
+{
+  "revision": "df26ee25588df89b8dbddb9f1c5539ec7c83873a",
+  "baseline": false,
+  "rows": [
+    {
+      "name": "design",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "initial": {
+        "x": 500,
+        "y": 1000
+      },
+      "expected": {
+        "x": 600,
+        "y": 1100
+      },
+      "moved": {
+        "x": 600,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 79,
+        "y": 1163,
+        "width": 562,
+        "height": 106
+      },
+      "hud": {
+        "x": 180,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": false,
+      "queued": 7,
+      "resized": {
+        "view": {
+          "width": 720,
+          "height": 1280
+        },
+        "x": 600,
+        "y": 1100,
+        "expected": {
+          "x": 600,
+          "y": 1100
+        },
+        "notifications": {
+          "active": 1,
+          "retained": 1,
+          "queued": 7,
+          "queueCapacity": 8,
+          "shown": 1,
+          "overflow": 32,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 0,
+          "relayouts": 0,
+          "placement": {
+            "x": 80,
+            "y": 1164,
+            "width": 560,
+            "height": 104
+          }
+        }
+      },
+      "checks": [
+        [
+          "repeat design has no drift",
+          true
+        ],
+        [
+          "legacy runtime survives layout",
+          true
+        ],
+        [
+          "one axis tween preserves other anchor",
+          true
+        ],
+        [
+          "design glide reaches mapped endpoint",
+          true
+        ],
+        [
+          "design swept glide respects wall",
+          true
+        ],
+        [
+          "bounded notifications",
+          true
+        ],
+        [
+          "notification teardown",
+          true
+        ],
+        [
+          "long label remains bounded",
+          true,
+          {
+            "height": 34,
+            "text": "A very long achievement label A ve\u2026"
+          }
+        ],
+        [
+          "reduced motion is opaque and stationary",
+          true
+        ],
+        [
+          "reading freeze hides notification",
+          true
+        ],
+        [
+          "scene restart resets declared layout",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "tall",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": {
+        "width": 720,
+        "height": 1558
+      },
+      "initial": {
+        "x": 500,
+        "y": 1278
+      },
+      "expected": {
+        "x": 600,
+        "y": 1378
+      },
+      "moved": {
+        "x": 600,
+        "y": 1378
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 79,
+        "y": 1441,
+        "width": 562,
+        "height": 106
+      },
+      "hud": {
+        "x": 180,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": false,
+      "queued": 7,
+      "resized": {
+        "view": {
+          "width": 720,
+          "height": 1547
+        },
+        "x": 600,
+        "y": 1367,
+        "expected": {
+          "x": 600,
+          "y": 1367
+        },
+        "notifications": {
+          "active": 1,
+          "retained": 1,
+          "queued": 7,
+          "queueCapacity": 8,
+          "shown": 3,
+          "overflow": 64,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 2,
+          "relayouts": 0,
+          "placement": {
+            "x": 80,
+            "y": 1431,
+            "width": 560,
+            "height": 104
+          }
+        }
+      },
+      "checks": [
+        [
+          "repeat design has no drift",
+          true
+        ],
+        [
+          "legacy runtime survives layout",
+          true
+        ],
+        [
+          "one axis tween preserves other anchor",
+          true
+        ],
+        [
+          "design glide reaches mapped endpoint",
+          true
+        ],
+        [
+          "design swept glide respects wall",
+          true
+        ],
+        [
+          "bounded notifications",
+          true
+        ],
+        [
+          "notification teardown",
+          true
+        ],
+        [
+          "long label remains bounded",
+          true,
+          {
+            "height": 34,
+            "text": "A very long achievement label A ve\u2026"
+          }
+        ],
+        [
+          "reduced motion is opaque and stationary",
+          true
+        ],
+        [
+          "reading freeze hides notification",
+          true
+        ],
+        [
+          "scene restart resets declared layout",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "wide",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": {
+        "width": 1152,
+        "height": 1280
+      },
+      "initial": {
+        "x": 932,
+        "y": 1000
+      },
+      "expected": {
+        "x": 1032,
+        "y": 1100
+      },
+      "moved": {
+        "x": 1032,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 295,
+        "y": 1163,
+        "width": 562,
+        "height": 106
+      },
+      "hud": {
+        "x": 396,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": false,
+      "queued": 7,
+      "resized": {
+        "view": {
+          "width": 1152,
+          "height": 1280
+        },
+        "x": 1032,
+        "y": 1100,
+        "expected": {
+          "x": 1032,
+          "y": 1100
+        },
+        "notifications": {
+          "active": 1,
+          "retained": 1,
+          "queued": 7,
+          "queueCapacity": 8,
+          "shown": 5,
+          "overflow": 96,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 4,
+          "relayouts": 0,
+          "placement": {
+            "x": 296,
+            "y": 1164,
+            "width": 560,
+            "height": 104
+          }
+        }
+      },
+      "checks": [
+        [
+          "repeat design has no drift",
+          true
+        ],
+        [
+          "legacy runtime survives layout",
+          true
+        ],
+        [
+          "one axis tween preserves other anchor",
+          true
+        ],
+        [
+          "design glide reaches mapped endpoint",
+          true
+        ],
+        [
+          "design swept glide respects wall",
+          true
+        ],
+        [
+          "bounded notifications",
+          true
+        ],
+        [
+          "notification teardown",
+          true
+        ],
+        [
+          "long label remains bounded",
+          true,
+          {
+            "height": 34,
+            "text": "A very long achievement label A ve\u2026"
+          }
+        ],
+        [
+          "reduced motion is opaque and stationary",
+          true
+        ],
+        [
+          "reading freeze hides notification",
+          true
+        ],
+        [
+          "scene restart resets declared layout",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "view": {
+        "width": 1152,
+        "height": 1280
+      },
+      "initial": {
+        "x": 932,
+        "y": 1000
+      },
+      "expected": {
+        "x": 1032,
+        "y": 1100
+      },
+      "moved": {
+        "x": 1032,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 295,
+        "y": 1163,
+        "width": 562,
+        "height": 106
+      },
+      "hud": {
+        "x": 396,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": false,
+      "queued": 7,
+      "resized": {
+        "view": {
+          "width": 1152,
+          "height": 1280
+        },
+        "x": 1032,
+        "y": 1100,
+        "expected": {
+          "x": 1032,
+          "y": 1100
+        },
+        "notifications": {
+          "active": 1,
+          "retained": 1,
+          "queued": 7,
+          "queueCapacity": 8,
+          "shown": 7,
+          "overflow": 128,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 6,
+          "relayouts": 0,
+          "placement": {
+            "x": 296,
+            "y": 1164,
+            "width": 560,
+            "height": 104
+          }
+        }
+      },
+      "checks": [
+        [
+          "repeat design has no drift",
+          true
+        ],
+        [
+          "legacy runtime survives layout",
+          true
+        ],
+        [
+          "one axis tween preserves other anchor",
+          true
+        ],
+        [
+          "design glide reaches mapped endpoint",
+          true
+        ],
+        [
+          "design swept glide respects wall",
+          true
+        ],
+        [
+          "bounded notifications",
+          true
+        ],
+        [
+          "notification teardown",
+          true
+        ],
+        [
+          "long label remains bounded",
+          true,
+          {
+            "height": 34,
+            "text": "A very long achievement label A ve\u2026"
+          }
+        ],
+        [
+          "reduced motion is opaque and stationary",
+          true
+        ],
+        [
+          "reading freeze hides notification",
+          true
+        ],
+        [
+          "scene restart resets declared layout",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "landscape",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": {
+        "width": 1558,
+        "height": 720
+      },
+      "initial": {
+        "x": 639,
+        "y": 500
+      },
+      "expected": {
+        "x": 739,
+        "y": 550
+      },
+      "moved": {
+        "x": 739,
+        "y": 550
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 498,
+        "y": 307,
+        "width": 562,
+        "height": 106
+      },
+      "hud": {
+        "x": 180,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": false,
+      "queued": 7,
+      "resized": {
+        "view": {
+          "width": 1354,
+          "height": 720
+        },
+        "x": 637,
+        "y": 550,
+        "expected": {
+          "x": 637,
+          "y": 550
+        },
+        "notifications": {
+          "active": 1,
+          "retained": 1,
+          "queued": 7,
+          "queueCapacity": 8,
+          "shown": 9,
+          "overflow": 160,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 8,
+          "relayouts": 0,
+          "placement": {
+            "x": 499,
+            "y": 308,
+            "width": 560,
+            "height": 104
+          }
+        }
+      },
+      "checks": [
+        [
+          "repeat design has no drift",
+          true
+        ],
+        [
+          "legacy runtime survives layout",
+          true
+        ],
+        [
+          "one axis tween preserves other anchor",
+          true
+        ],
+        [
+          "design glide reaches mapped endpoint",
+          true
+        ],
+        [
+          "design swept glide respects wall",
+          true
+        ],
+        [
+          "bounded notifications",
+          true
+        ],
+        [
+          "notification teardown",
+          true
+        ],
+        [
+          "long label remains bounded",
+          true,
+          {
+            "height": 34,
+            "text": "A very long achievement label A ve\u2026"
+          }
+        ],
+        [
+          "reduced motion is opaque and stationary",
+          true
+        ],
+        [
+          "reading freeze hides notification",
+          true
+        ],
+        [
+          "scene restart resets declared layout",
+          true
+        ]
+      ]
+    }
+  ],
+  "provenanceNote": "Executed built F1 draft subsequently committed as the F1 implementation checkpoint; revision is parent HEAD during test. STATUS records the implementation SHA. Tests were repeated only after confirmed label/layout fixture defects, not for evidence accumulation."
+}

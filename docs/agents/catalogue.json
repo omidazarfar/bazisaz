@@ -4459,7 +4459,8 @@
   {
    "type": "moveTo",
    "title": "بردن شیء به یک نقطه",
-   "purpose": "Puts an object at a point at once: the x and y of its top-left corner (of its anchor, for text), as the object's own x and y are given.",
+   "purpose": "Puts an object at a point at once: top-left (text anchor) coordinates.",
+   "about": "Puts an object at a point at once: top-left (text anchor) coordinates. Default runtime space uses world units or current HUD/view units for fixed objects; space:\"design\" maps a fixed endpoint through its responsive anchor/third-shift. Runtime repositioning persists on resize; scene restart restores declarations.",
    "group": "حرکت دادن",
    "fields": [
     {
@@ -4482,6 +4483,18 @@
      "required": true,
      "amount": true,
      "label": "فاصله از بالا"
+    },
+    {
+     "name": "space",
+     "type": "'runtime' | 'design'",
+     "required": false,
+     "values": [
+      "runtime",
+      "design"
+     ],
+     "whenAbsent": "runtime",
+     "label": "فضای مختصات",
+     "advanced": true
     }
    ],
    "example": {
@@ -4572,6 +4585,7 @@
    "type": "glide",
    "title": "حرکت نرم به یک نقطه",
    "purpose": "Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent).",
+   "about": "Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent). Coordinates default to runtime (world for world objects, current HUD/view for fixed). `space:\"design\"` maps fixed endpoints through responsive anchors/third-shift and preserves that layout after resize.",
    "group": "حرکت دادن",
    "fields": [
     {
@@ -4627,6 +4641,18 @@
      "type": "SweepSettings",
      "required": false,
      "label": "برخورد پیوسته (اختیاری)",
+     "advanced": true
+    },
+    {
+     "name": "space",
+     "type": "'runtime' | 'design'",
+     "required": false,
+     "values": [
+      "runtime",
+      "design"
+     ],
+     "whenAbsent": "runtime",
+     "label": "فضای مختصات",
      "advanced": true
     }
    ],

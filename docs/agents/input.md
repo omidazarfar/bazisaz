@@ -52,3 +52,17 @@ C tutorial gates retain owner intersection. Reading freeze consumes gameplay eve
 A target captured by a new scene `pointer` rule owns that finger until release/cancel: its drag does not also drive the virtual stick or become a generic swipe. Legacy tapObject/swipe behavior remains compatible. This ownership also prevents generic background taps from consuming that control press.
 
 Capture belongs to one down→up/cancel lifecycle, not permanently to its pointer ID. Up/cancel releases that owner even when gated; a later down using the same ID starts fresh, including a miss in the same simulation batch. Ordinary captured drags can still release outside the original target. Focus/scene/restart/destroy cleanup and tutorial gate intersections remain in force.
+
+### Moving fixed HUD objects (F)
+
+`moveTo` and `glide` keep their compatible default `space:"runtime"`: world objects use world units; fixed objects use the current logical HUD/view units. These are not CSS pixels. Pointer world/screen formulas remain in their documented runtime spaces; do not add a responsive offset to them again.
+
+For a fixed button moving to a declared design slot, opt into `space:"design"`:
+
+```json
+{"type":"moveTo","target":{"by":"id","id":"button"},"x":600,"y":1100,"space":"design"}
+```
+
+This applies the same explicit anchor/containing fixed panel/third-shift rule as initial layout. World objects are unchanged. Repeating the action does not accumulate offsets. A design-space glide resolves its destination against the current viewport; a completed unblocked glide keeps that design anchor on later resize. Swept blocking retains the clipped runtime position. Runtime moves persist across resize rather than restoring the original declaration. Scene restart reconstructs declared placement. Property tweens of x/y are runtime operations; the untouched axis retains its anchor. A move of a panel does not move unrelated children: containment chooses responsive offsets, not transform parenting.
+
+Achievement notifications use a finite FIFO of eight pending notices plus one active notice. New notices beyond capacity are dropped, while achievements remain saved. Display labels are capped at160 code points/two lines; notices expire after10 game seconds and display for2.6 visible seconds. Placement tries stable top/bottom/centre/side slots while avoiding existing C control/HUD regions, tutorial cards/buttons and active essential VFX warning extents. If none fits, the notice waits or hides until expiry. Reading freeze and ordinary pause hide the notice; reduced motion uses a stationary opaque notice. This is conservative best-effort placement, not a general UI layout engine. `readNotifications()` reports queue, overflow, expiry and placement without exposing Pixi objects.

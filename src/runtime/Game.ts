@@ -1,3 +1,4 @@
+import {placeNotice,type Box as CalloutBox} from './callout';
 import {RuleIntelligence,GameplayIntelligence} from './intelligence';
 import { OverlapTracker } from './overlap';
 import { SpatialQueries } from './spatial';
@@ -341,6 +342,7 @@ interface Tween {
   ease?: Ease;
   sweep?: SweepSettings;
   motion?: MotionRun;
+  space?: 'runtime' | 'design';
 }
 
 /** How far along a smooth move is, for a share `t` of its time, by the chosen kind of easing. */
@@ -614,7 +616,7 @@ export class Game {
   /** The screen in game pixels: the design's size, or taller or wider when filling a phone's screen. */
   view = { width: 0, height: 0 };
   /** Where each screen-fixed object was designed to be, before keeping it to its edge of a larger screen. */
-  private readonly hudBase = new WeakMap<Entity, { x: number; y: number; width: number; height: number }>();
+  private readonly hudBase = new WeakMap<Entity, Box & { spaceX?: 'runtime' | 'design'; spaceY?: 'runtime' | 'design' }>();
   /** Objects in the world, shifted as the camera moves. */
   private readonly world = new Container();
   /** Objects fixed to the screen, drawn over the world. */
@@ -775,8 +777,9 @@ export class Game {
   /** A character speaking: the words, who says them, when they began, and what to do once the player has read them. */
   private dialogue: { speaker: string; text: string; color: string; since: number; rest: Action[]; context: Context; view: Container } | null = null;
   /** Achievement banners waiting to be shown, and the one showing. */
-  private toasts: string[] = [];
-  private toast: { view: Container; left: number } | null = null;
+  private toasts: {text:string;expires:number}[] = [];
+  readonly notificationStats = {shown:0,overflow:0,expired:0,deferred:0,truncated:0,relayouts:0};
+  private toast: { view: Container; left: number; expires: number; box: CalloutBox | null; label:string; width:number } | null = null;
   /** The outline of each light that walls block, as last drawn. */
   private lit: { id: string; points: number[]; beyond: number[][] }[] = [];
   tweens: Tween[] = [];
@@ -1078,6 +1081,7 @@ export class Game {
     this.drawShade();
     if (profile) t = this.lap('frame: darkness and lights', t);
     this.tutorials.draw(Math.min(elapsed, MAX_FRAME));
+    if(this.paused || this.frozen){if(this.toast)this.toast.view.visible=false;}else this.stepToast(total);
     this.drawDebug();
     if (profile) profile.frames += 1;
   }
@@ -1429,6 +1433,7 @@ export class Game {
 
   /** Stops the game and removes it from the page. */
   destroy(): void {
+    this.clearToasts();
     this.contacts.clear();
     this.swept.clear();
     this.overlaps.clear();
@@ -1457,6 +1462,7 @@ export class Game {
    * project is not playable.
    */
   async setProject(project: GameProject): Promise<void> {
+    this.clearToasts();
     assertPlayable(project);
     await this.loadImages(project);
 
@@ -4359,9 +4365,12 @@ export class Game {
         case 'glide': {
           // Slow at both ends and quick in the middle, unless another easing was chosen.
           const along = eased(t.ease, part);
-          const x = t.from.x + (t.to.x - t.from.x) * along, y = t.from.y + (t.to.y - t.from.y) * along;
-          if (t.sweep && t.motion) { if (this.swept.move(e, x, y, t.sweep, t.motion).stopped) t.elapsed = t.seconds; this.place(e,e.x,e.y); }
+          const to = t.space === 'design' ? this.designPoint(e, t.to.x, t.to.y) : t.to;
+          const x = t.from.x + (to.x - t.from.x) * along, y = t.from.y + (to.y - t.from.y) * along;
+          let blocked = false;
+          if (t.sweep && t.motion) { blocked = this.swept.move(e, x, y, t.sweep, t.motion).stopped; if (blocked) t.elapsed = t.seconds; this.place(e,e.x,e.y); }
           else this.place(e, x, y);
+          if (done && !blocked && t.space === 'design') this.place(e, t.to.x, t.to.y, 'design');
           break;
         }
         case 'press':
@@ -4549,41 +4558,61 @@ export class Game {
     try {
       localStorage.setItem(this.savedKey('#achievements'), JSON.stringify([...got, name]));
     } catch { /* Storage unavailable: shown, not kept. */ }
-    this.toasts.push(name);
+    if(this.toasts.length>=8){this.notificationStats.overflow++;return;}
+    const text=Array.from(name).slice(0,160).join('');if(text!==name)this.notificationStats.truncated++;
+    this.toasts.push({text,expires:this.age+10});
+  }
+
+  private clearToasts(): void {
+    if(this.toast){destroyTree(this.toast.view);this.toast=null;}this.toasts=[];
+  }
+
+  readNotifications() {
+    return {active:this.toast?.view.visible?1:0,retained:this.toast?1:0,queued:this.toasts.length,queueCapacity:8,...this.notificationStats,placement:this.toast?.box?{...this.toast.box}:null};
+  }
+
+  private makeToastView(label:string,width:number):Container {
+    const view=new Container(),font=[this.project.meta.fontFamily,FALLBACK_FONT,'sans-serif'];
+    view.addChild(new Graphics().roundRect(0,0,width,104,18).fill({color:'#2a1f05',alpha:.95}).stroke({width:2,color:'#ffd23f'}));
+    const text=new Text({text:label,style:{fontFamily:font,fontSize:28,lineHeight:32,fontWeight:'bold',fill:'#ffe066',wordWrap:true,breakWords:true,wordWrapWidth:Math.max(1,width-84),padding:4}});
+    if(text.height>64){
+      const letters=Array.from(label);let low=0,high=letters.length,best='…';
+      for(let n=0;low<=high&&n<8;n++){const middle=Math.floor((low+high)/2);text.text=letters.slice(0,middle).join('')+'…';if(text.height<=64){best=text.text;low=middle+1;}else high=middle-1;}
+      text.text=best;
+    }
+    if(text.text!==label)this.notificationStats.truncated++;
+    text.position.set(72,36);view.addChild(text);
+    const heading=new Text({text:'Achievement',style:{fontFamily:font,fontSize:18,fontWeight:'bold',fill:'#ffd23f',padding:4}});heading.position.set(72,8);heading.visible=width>=220;view.addChild(heading);
+    const cup=new Text({text:'🏆',style:{fontSize:36,padding:4}});cup.position.set(18,24);view.addChild(cup);
+    return view;
   }
 
   private stepToast(dt: number): void {
-    if (!this.toast && this.toasts.length) {
-      const { width: W } = this.view;
-      const font = [this.project.meta.fontFamily, FALLBACK_FONT, 'sans-serif'];
-      const view = new Container();
-      // Slim, along the very top edge: above a menu's title (which starts lower), over the score only briefly.
-      view.addChild(new Graphics().roundRect(0, 0, W - 160, 84, 22).fill({ color: '#2a1f05', alpha: 0.95 }).stroke({ width: 4, color: '#ffd23f' }));
-      const text = new Text({ text: this.toasts.shift()!, style: { fontFamily: font, fontSize: 30, fontWeight: 'bold', fill: '#ffe066', padding: 8 } });
-      text.position.set(96, 36);
-      const heading = new Text({ text: 'Achievement unlocked', style: { fontFamily: font, fontSize: 20, fill: '#ffd23f', padding: 8 } });
-      heading.position.set(96, 8);
-      view.addChild(text, heading);
-      const cup = new Text({ text: '🏆', style: { fontSize: 46, padding: 8 } });
-      cup.position.set(22, 12);
-      view.addChild(cup);
-      // Never wider than the box: a long name gets smaller letters.
-      if (text.width > W - 160 - 110) text.scale.set((W - 160 - 110) / text.width);
-      view.position.set(80, -110);
-      this.app.stage.addChild(view);
-      this.toast = { view, left: 2.6 };
-      this.momentSound('achievement', 'powerup', 60, { channel: 'ui' });
+    if(!this.toast && !this.toasts.length)return;
+    while(this.toasts[0] && this.toasts[0].expires<=this.age){this.toasts.shift();this.notificationStats.expired++;}
+    const W=this.view.width,H=this.view.height,width=Math.min(560,Math.max(1,W-24)),height=104;
+    if(this.toast && this.toast.width!==width){
+      const view=this.makeToastView(this.toast.label,width);destroyTree(this.toast.view);this.app.stage.addChild(view);
+      this.toast.view=view;this.toast.width=width;this.toast.box=null;this.notificationStats.relayouts++;
     }
-    if (!this.toast) return;
-    this.toast.left -= dt;
-    const shown = 2.6 - this.toast.left;
-    // Slides down, waits, slides back up.
-    const y = shown < 0.3 ? -110 + (shown / 0.3) * 122 : this.toast.left < 0.3 ? 12 - ((0.3 - this.toast.left) / 0.3) * 122 : 12;
-    this.toast.view.y = y;
-    if (this.toast.left <= 0) {
-      destroyTree(this.toast.view);
-      this.toast = null;
+    const tutorial=this.tutorials.read();
+    const avoid=[...this.controlBoxes().map(box=>({box,label:'control',weight:3})),...this.hudBoxes().map(box=>({box,label:'HUD',weight:2})),...this.vfx.reservedBoxes().map(box=>({box,label:'essential warning',weight:3}))];
+    if(tutorial?.placement?.box)avoid.push({box:tutorial.placement.box,label:'tutorial',weight:3});
+    for(const box of [tutorial?.skipButton,tutorial?.continueButton])if(box)avoid.push({box,label:'tutorial control',weight:3});
+    const box=placeNotice({width,height},{x:12,y:12,width:W-24,height:H-24},avoid,this.toast?.box);
+    if(!this.toast){
+      if(!this.toasts.length)return;
+      if(!box){this.notificationStats.deferred++;return;}
+      const item=this.toasts.shift()!,view=this.makeToastView(item.text,width);
+      this.app.stage.addChild(view);this.toast={view,left:2.6,expires:item.expires,box,label:item.text,width};this.notificationStats.shown++;
+      this.momentSound('achievement','powerup',60,{channel:'ui'});
     }
+    const toast=this.toast;
+    if(toast.expires<=this.age || toast.left<=0){if(toast.expires<=this.age)this.notificationStats.expired++;destroyTree(toast.view);this.toast=null;return;}
+    toast.view.visible=Boolean(box);
+    if(!box){this.notificationStats.deferred++;return;}
+    toast.box=box;toast.view.position.set(box.x,box.y);toast.left-=dt;
+    toast.view.alpha=this.reducedMotion()?1:Math.min(1,(2.6-toast.left)/.15,toast.left/.15);
   }
 
   private topScores(): number[] {
@@ -4791,7 +4820,6 @@ export class Game {
       scale = 1 + (this.punch.amount - 1) * k;
       if (this.punch.left <= 0) this.punch = null;
     }
-    this.stepToast(dt);
     this.scenery.pivot.set(width / 2, height / 2);
     this.scenery.position.set(width / 2 + this.shakeOffset.x, height / 2 + this.shakeOffset.y);
     this.scenery.scale.set(scale);
@@ -4831,13 +4859,36 @@ export class Game {
     if (part >= 1) this.zoomGlide = null;
   }
 
-  place(e: Entity, x: number, y: number): void {
+  /** Runtime coordinates remain the compatible default; fixed design points explicitly opt into layout. */
+  place(e: Entity, x: number, y: number, space: 'runtime' | 'design' = 'runtime'): void {
+    if (e.def.fixed && this.mode.kind === 'play') {
+      const base = this.hudBase.get(e) ?? { x: e.x, y: e.y, width: e.width, height: e.height };
+      Object.assign(base, { x, y, spaceX: space, spaceY: space });
+      this.hudBase.set(e, base);
+      if (space === 'design') { const offset = this.hudOffset(e, base); x += offset.x; y += offset.y; }
+    }
     e.x = e.homeX = x;
     e.y = e.homeY = y;
     e.age = 0;
     e.sway = 0;
     e.animApplied = null;
     this.contacts.moved(e);
+  }
+
+  /** A position tween changes only its own axis; the untouched axis keeps its responsive anchor. */
+  placeAxis(e: Entity, axis: 'x' | 'y', value: number): void {
+    const base = this.hudBase.get(e), other = axis === 'x' ? 'y' : 'x';
+    const saved = base && { value: base[other], space: other === 'x' ? base.spaceX : base.spaceY };
+    this.place(e, axis === 'x' ? value : e.x, axis === 'y' ? value : e.y);
+    if (base && saved) { base[other] = saved.value; if (other === 'x') base.spaceX = saved.space; else base.spaceY = saved.space; }
+  }
+
+  /** Resolve a design-space HUD endpoint without mutating it (glides may recompute after a resize). */
+  designPoint(e: Entity, x: number, y: number): Point {
+    if (!e.def.fixed) return { x, y };
+    const original = this.hudBase.get(e) ?? e;
+    const offset = this.hudOffset(e, { x, y, width: original.width, height: original.height });
+    return { x: x + offset.x, y: y + offset.y };
   }
 
   /** A value's name with any numbered part worked out (gap 7): `lvl[pick]` is `lvl.3` when pick is 3. */
@@ -6543,40 +6594,39 @@ export class Game {
    * inside another (a word on a button, a button on a menu) goes with it. A cover the size of the whole
    * screen grows to the new size.
    */
+  private hudOffset(e: Entity, base: Box): Point {
+    const { width: W, height: H } = this.project.meta;
+    const cover = (b: Box) => b.width >= W * 0.9 && b.height >= H * 0.9;
+    if (cover(base)) return { x: 0, y: 0 };
+    const centre = { x: base.x + base.width / 2, y: base.y + base.height / 2 };
+    let outer: Entity | undefined, holder = base, largest = base.width * base.height;
+    for (const o of this.entities) {
+      if (o === e || !o.def.fixed) continue;
+      const stored = this.hudBase.get(o); if (!stored) continue;
+      // A runtime move is not a new declarative parent for other fixed objects.
+      const b = { x: stored.spaceX === 'runtime' ? o.def.x : stored.x, y: stored.spaceY === 'runtime' ? o.def.y : stored.y, width: stored.width, height: stored.height };
+      const area = b.width * b.height;
+      if (!cover(b) && area > largest && contains(b, centre)) { outer = o; holder = b; largest = area; }
+    }
+    const anchor = (outer ?? e).def.anchor ?? e.def.anchor;
+    const share = (at: number, size: number) => at < size / 3 ? 0 : at > size * 2 / 3 ? 1 : .5;
+    const [sx, sy] = anchor ? ANCHORS[anchor] : [share(holder.x + holder.width / 2, W), share(holder.y + holder.height / 2, H)];
+    return { x: (this.view.width - W) * sx, y: (this.view.height - H) * sy };
+  }
+
   private placeOnScreen(entities: Entity[]): void {
     if (this.mode.kind !== 'play') return;
     const { width: W, height: H } = this.project.meta;
-    const [moreW, moreH] = [this.view.width - W, this.view.height - H];
-    const fixed = entities.filter((e) => e.def.fixed);
+    const fixed = entities.filter(e => e.def.fixed);
     for (const e of fixed) if (!this.hudBase.has(e)) this.hudBase.set(e, { x: e.x, y: e.y, width: e.width, height: e.height });
-    const share = (centre: number, size: number) => (centre < size / 3 ? 0 : centre > (size * 2) / 3 ? 1 : 0.5);
-    const cover = (b: { width: number; height: number }) => b.width >= W * 0.9 && b.height >= H * 0.9;
     for (const e of fixed) {
-      const base = this.hudBase.get(e)!;
-      if (cover(base)) {
-        Object.assign(e, { x: base.x, y: base.y, width: base.width + moreW, height: base.height + moreH });
-        continue;
+      const base = this.hudBase.get(e)!, layout = {...base,x:base.spaceX==='runtime'?e.def.x:base.x,y:base.spaceY==='runtime'?e.def.y:base.y}, offset = this.hudOffset(e, layout);
+      e.x = base.x + (base.spaceX === 'runtime' ? 0 : offset.x);
+      e.y = base.y + (base.spaceY === 'runtime' ? 0 : offset.y);
+      if (base.width >= W * .9 && base.height >= H * .9) {
+        e.width = base.width + this.view.width - W;
+        e.height = base.height + this.view.height - H;
       }
-      const centre = { x: base.x + base.width / 2, y: base.y + base.height / 2 };
-      // The outermost other fixed thing it sits inside decides where it goes (never a whole-screen cover), so a
-      // word on a button on a menu moves with the menu, as the button does: going by the button, a word on a
-      // button low on the menu went to the bottom while its button stayed with the menu.
-      const outer = fixed
-        .map((o) => ({ o, b: this.hudBase.get(o)! }))
-        .filter(({ o, b }) => o !== e && !cover(b) && b.width * b.height > base.width * base.height && contains(b, centre))
-        .sort((a, b) => b.b.width * b.b.height - a.b.width * a.b.height)[0];
-      const holder = outer?.b ?? base;
-      // An anchor, its own or its holder's, says outright which edge it keeps to (flagship Phase D).
-      const anchor = (outer?.o ?? e).def.anchor ?? e.def.anchor;
-      if (anchor) {
-        const [sx, sy] = ANCHORS[anchor];
-        e.x = base.x + moreW * sx;
-        e.y = base.y + moreH * sy;
-        continue;
-      }
-      const at = { x: holder.x + holder.width / 2, y: holder.y + holder.height / 2 };
-      e.x = base.x + moreW * share(at.x, W);
-      e.y = base.y + moreH * share(at.y, H);
     }
   }
 

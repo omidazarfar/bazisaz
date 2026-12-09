@@ -1855,7 +1855,7 @@ Related: [checkpoint](#action-checkpoint), [moveTo](#action-moveto), [cast](#act
 ### moveTo
 <a id="action-moveto"></a>
 
-**Puts an object at a point at once: the x and y of its top-left corner (of its anchor, for text), as the object's own x and y are given.**
+**Puts an object at a point at once: top-left (text anchor) coordinates.** Default runtime space uses world units or current HUD/view units for fixed objects; space:"design" maps a fixed endpoint through its responsive anchor/third-shift. Runtime repositioning persists on resize; scene restart restores declarations.
 
 In the editor: «بردن شیء به یک نقطه» (group «حرکت دادن»).
 
@@ -1864,6 +1864,7 @@ In the editor: «بردن شیء به یک نقطه» (group «حرکت دادن
 | `target` | `Target` | yes | Is a Target: "first", "second", or a Ref. | کدام شیء |
 | `x` | `Amount` | yes |  | فاصله از چپ |
 | `y` | `Amount` | yes |  | فاصله از بالا |
+| `space` | `'runtime' \| 'design'` |  | One of: `runtime`, `design`. When absent: `"runtime"`. | فضای مختصات |
 
 Example:
 
@@ -1899,7 +1900,7 @@ Related: [checkpoint](#action-checkpoint), [respawn](#action-respawn), [moveTo](
 ### glide
 <a id="action-glide"></a>
 
-**Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent).**
+**Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent).** Coordinates default to runtime (world for world objects, current HUD/view for fixed). `space:"design"` maps fixed endpoints through responsive anchors/third-shift and preserves that layout after resize.
 
 In the editor: «حرکت نرم به یک نقطه» (group «حرکت دادن»).
 
@@ -1911,6 +1912,7 @@ In the editor: «حرکت نرم به یک نقطه» (group «حرکت دادن
 | `seconds` | `number` | yes | Editor range 0.1 to 5, step 0.1. | چقدر طول بکشد |
 | `ease` | `Ease` |  | One of: `smooth`, `linear`, `in`, `out`, `bounce`, `elastic`, `back`. When absent: `"smooth"`. | چطور حرکت کند |
 | `sweep` | `SweepSettings` |  |  | برخورد پیوسته (اختیاری) |
+| `space` | `'runtime' \| 'design'` |  | One of: `runtime`, `design`. When absent: `"runtime"`. | فضای مختصات |
 
 Example:
 
