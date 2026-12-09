@@ -412,3 +412,20 @@ E1 evidence: `scripts/e-input.smoke.mjs`, `scripts/e-editor.smoke.mjs`, original
 ### E implemented disposition and agent benefit
 
 The eight exact revisions/licences/source tests above remain the references; upstream suites were inspected, not compiled or claimed passing. E2 independently implemented the slab/AABB query over Contacts with stable bounded results, opt-in sweeps and explicit hit callbacks; Planck1.5.1 remains installed with native bullet support. E3 implemented normalized pointer lifecycle and finite selective state without PNGs, not an ECS/InputMap rewrite. E4 adds captured-control ownership and releases custom actor rule-cache roots exposed by enhanced overlap churn. Evidence: E spatial/collision/control/Lab suites and `docs/milestones/evidence/e/E2.md`, `E3.md`, `E4-INTEGRATION.md`. Expected agent benefit is fewer marker/timer workarounds, direct values and cheap diagnostic repair; observed Lab payload/time figures and one clean-context trial support that narrow claim, not a monetary/token saving or fun guarantee. No external runtime dependency/source copied. Defold ideas only (§4a); Effekseer record preserved without new integration; Recast remains supplementary.
+
+## F targeted investigation (2026-12-09; implementation/evidence pending)
+
+Source inspection uses the existing pinned revisions, not a new broad repository survey. Exact URLs, byte hashes and revisions: [F source manifest](../milestones/evidence/f/UPSTREAM-SOURCES.json). These are independently implemented ideas; no upstream code or new dependency is imported. Inspection is not execution of upstream tests.
+
+| Source at recorded revision | Relevant observed contract | F decision / expected author benefit | Licence / validation |
+|---|---|---|---|
+| Bevy `crates/bevy_diagnostic/src/diagnostic.rs` | `Diagnostic` bounded `VecDeque`, enable flag, finite-value sum; deferred buffer clears when store is absent; `test_clear_history` checks repeated reset/average | Extend existing opt-in profiler with bounded distributions and explicit reset/stop; compact hot-system diagnosis | MIT/Apache-2.0; source and its test inspected, not compiled |
+| Defold `engine/profiler/src/profiler.cpp` | Frame counters, per-scope time/self-time/call count; explicit out-of-samples warning | Ideas only: finite collection and clear overflow diagnostics; no engine code reuse | Defold licence §4a restriction; no copied code |
+| Phaser `src/core/TimeStep.js` | Finite delta history, separate smoothed delta and actual FPS counters | Distinguish manual subdivisions, CPU submission and wall scheduling; never label CPU timing GPU FPS | MIT; source inspected |
+| Godot `main/performance.cpp` | Separate process/physics/navigation time, objects/cached resources/orphans, rendering calls and allocator-backed memory | Report active/cached/pooled resources separately; counts are not memory bytes | MIT; source inspected |
+| Nez `Nez.Portable/Utils/Collections/Pool.cs` | Obtain/release/reset contract, null owner references on reset; generic queue is not an admission cap | Preserve D ownership and finite pools; do not copy this uncapped pool or its apparent `TrimCache` comparison issue | MIT; source inspected |
+| HaxeFlixel `flixel/util/FlxPool.hx` | Accessible count distinct from backing array, duplicate-return guard, optional creation tracking | Distinguish pooled/active counters; no unnecessary replacement pool framework | MIT; source inspected |
+| Box2D `include/box2d/types.h` | `b2Profile` phases separate from `b2Counters` simulation size/tree/contact counts | Same separation for queries/navigation; modern counters are not assumed present in Planck | MIT; source inspected; Planck preserved |
+| Effekseer renderer `EffekseerRenderer.Renderer.h` | Explicit draw-call/vertex counters and resets | Matched requested/admitted effects plus CPU submission/call counts; do not infer GPU memory | MIT; source inspected; no new integration |
+
+Recast remains supplementary. Performance decisions must cite actual F measurements and focused Bazisaz regressions when completed; this table alone does not establish an optimization or licence to weaken correctness.
