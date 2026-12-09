@@ -2,7 +2,7 @@
 
 Human E acceptance is complete (bd34ada): all9 ratings4/5, Galaxy S23 Ultra, mean4.0/5; no noticeable A/B difference, gameplay enjoyed, positive Firefly Post/idea feedback. Playtests PR12 merged f7e0e52. Do not repeat the questionnaire, redesign assistance or infer a winner.
 
-Four independent-review areas were reproduced and hardened at **cedc3a2b2d1172db0241ab3d206a1399b5d83c70**. Current commands, final standard CI head/result, report and exact next action: **[E-Final STATUS](e-final/STATUS.md)** and [REVIEW](e-final/REVIEW.md). Focused24/24 plus input28/collision16/controls6/spatial9/Lab25/C48+49/D27+63 passed. All published builds and historical evidence are intact; no new export or human test required. No merge/F/A3/M3 or new broad cycle.
+Four independent-review areas were reproduced and hardened at **cedc3a2b2d1172db0241ab3d206a1399b5d83c70**. Single standard CI48318958705 passed40 jobs with2 expected skips and0 failures at integration head3e9ba24. Technical merge-readiness recommendation, current commands, exact receipt and next action: **[E-Final STATUS](e-final/STATUS.md)** and [REVIEW](e-final/REVIEW.md). Focused24/24 plus input28/collision16/controls6/spatial9/Lab25/C48+49/D27+63 passed. All published builds and historical evidence are intact; no new export or human test required. No merge/F/A3/M3 or new broad cycle.
 
 ---
 
