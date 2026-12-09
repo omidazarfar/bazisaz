@@ -1,6 +1,6 @@
 # E executable coverage map
 
-The standard workflow at final integration sourcee585acd runs the same suites as npm test plus existing CI-only agent coverage. Exact conclusion/job list is in ci-final.json when completed, linked from STATUS. Counts below describe focused coverage, not arbitrary acceptance scores or claimed human quality.
+The standard workflow at final integration sourced1d0a1b runs the same suites as npm test plus existing CI-only agent coverage. Exact conclusion/job list is in ci-final.json when completed, linked from STATUS. Counts below describe focused coverage, not arbitrary acceptance scores or claimed human quality.
 
 | Requirement | Executable/evidence |
 |---|---|
