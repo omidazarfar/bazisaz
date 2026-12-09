@@ -2,7 +2,7 @@
 
 Continues engine PR10, reviewed head99eb1232f0aa013899e3c6037d4e67313280121e. Main d391823 independent review and bd34ada human acceptance are preserved by docs-only merge80b144a. Playtests PR12 is already merged f7e0e52b021d0fdda57cdd6749a567ec226f7eab. No game folder or accepted artifact is modified.
 
-Implementation commit: **cedc3a2b2d1172db0241ab3d206a1399b5d83c70**. Final standard CI: see the current [STATUS](STATUS.md); never infer success from a launched workflow. Full E baseline CI48285274348 and reviewed-head CI48291788952 remain valid historical evidence, not a substitute for testing these runtime corrections.
+Implementation commit: **cedc3a2b2d1172db0241ab3d206a1399b5d83c70**. Single final standard [CI run48318958705](https://github.com/omidazarfar/bazisaz/actions/runs/48318958705) is running at integration head3e9ba244c9a4bbefbd0fe9a9b8203c69b81fa328; not yet passed. See the current [STATUS](STATUS.md); never infer success from a launched workflow. Full E baseline CI48285274348 and reviewed-head CI48291788952 remain valid historical evidence, not a substitute for testing these runtime corrections.
 
 ## Findings and disposition
 
