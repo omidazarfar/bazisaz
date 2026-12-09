@@ -1,0 +1,4249 @@
+{
+  "revision": "ff20aefa9f0abe15f2c0a5d0b25cb6610e71e680",
+  "runtimeDiff": "src/blocks/actions/glide.ts\nsrc/blocks/actions/moveTo.ts\nsrc/format/blockShapes.ts\nsrc/format/types.ts\nsrc/runtime/Game.ts\nsrc/runtime/callout.ts\nsrc/runtime/tweens.ts\nsrc/runtime/vfx.ts",
+  "playerSha256": "960311348be0b9bb1edca77b85e451442957c2af9f0f7dfb61b204c261a1a367",
+  "method": "Sequential matched fixtures, manual1/60 frames (normally two1/120 substeps), CPU simulation/render submission excluding RAF pacing. NavMeter reports per manual frame, not internal substep. Count-only aim/GL draw wrappers present in all runs. Cosmetic VFX seed7; no gameplay RNG replacement. Not GPU time or phone FPS.",
+  "environment": {
+    "node": "v24.22.3",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "platform": "linux",
+    "browser": "headless Chromium/Puppeteer/software GL"
+  },
+  "frames": 240,
+  "warm": 120,
+  "runs": 3,
+  "results": [
+    {
+      "name": "nav100",
+      "run": 0,
+      "fixtureSha256": "3485d1681f71fb202410216fb894f09624a788b457ad534c2a0ae32930fccf0e",
+      "step": {
+        "mean": 11.325000000015523,
+        "median": 8.400000002235174,
+        "p95": 38.599999997764826,
+        "worst": 63.5,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.2275000000217309,
+        "median": 0.3999999985098839,
+        "p95": 4.699999999254942,
+        "worst": 36.400000002235174,
+        "count": 240
+      },
+      "wallMs": 66288.80000000075,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 2635.900000024587,
+        "worst": 56.69999999925494,
+        "ms": {
+          "behaviors and bodies": 1908.6000000052154,
+          "encounters": 549.1000000052154,
+          "bump separation": 3.899999972432852,
+          "real physics": 0.4999999962747097,
+          "camera and leaving the view": 30.400000009685755,
+          "rules": 46.399999998509884,
+          "effects and particles": 21.100000016391277,
+          "pictures and texts": 34.80000001937151,
+          "frame: joints and health bars": 9.899999994784594,
+          "frame: sky and weather": 0.8999999947845936,
+          "frame: darkness and lights": 1.2000000029802322
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 3.587,
+          "median": 1.2,
+          "p95": 14.1,
+          "worst": 37.7,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 5.3,
+        "fieldBuilds": 6,
+        "fieldWorstMs": 5.5,
+        "classBuilds": 4,
+        "classWorstMs": 3,
+        "deferred": 180,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 2.329,
+          "median": 0.9,
+          "p95": 5.8,
+          "worst": 37.6,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 0,
+        "fieldWorstMs": 0,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 0,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 119,
+      "blendModes": []
+    },
+    {
+      "name": "nav100",
+      "run": 1,
+      "fixtureSha256": "3485d1681f71fb202410216fb894f09624a788b457ad534c2a0ae32930fccf0e",
+      "step": {
+        "mean": 13.684166666679085,
+        "median": 9.300000000745058,
+        "p95": 45.100000001490116,
+        "worst": 75.69999999925494,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.288333333392317,
+        "median": 0.3999999985098839,
+        "p95": 4.5,
+        "worst": 39.69999999925494,
+        "count": 240
+      },
+      "wallMs": 70959.20000000298,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 3114.900000028312,
+        "worst": 71.30000000074506,
+        "ms": {
+          "behaviors and bodies": 2122.2000000588596,
+          "encounters": 668.9999999478459,
+          "bump separation": 12.099999994039536,
+          "real physics": 0.3999999985098839,
+          "camera and leaving the view": 24.600000016391277,
+          "rules": 86.60000002384186,
+          "effects and particles": 61.19999996945262,
+          "pictures and texts": 94.60000002011657,
+          "frame: joints and health bars": 56.7999999858439,
+          "frame: sky and weather": 0.3999999947845936,
+          "frame: darkness and lights": 1.1999999955296516
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 5.013,
+          "median": 1.4,
+          "p95": 32.2,
+          "worst": 70,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 4.6,
+        "fieldBuilds": 6,
+        "fieldWorstMs": 7,
+        "classBuilds": 4,
+        "classWorstMs": 2.4,
+        "deferred": 180,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 2.562,
+          "median": 1.1,
+          "p95": 7.8,
+          "worst": 42.1,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 0,
+        "fieldWorstMs": 0,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 0,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 119,
+      "blendModes": []
+    },
+    {
+      "name": "nav100",
+      "run": 2,
+      "fixtureSha256": "3485d1681f71fb202410216fb894f09624a788b457ad534c2a0ae32930fccf0e",
+      "step": {
+        "mean": 12.539166666722545,
+        "median": 8.300000000745058,
+        "p95": 46.69999999925494,
+        "worst": 64.60000000149012,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.0399999999441207,
+        "median": 0.3999999985098839,
+        "p95": 4.800000000745058,
+        "worst": 23.300000000745058,
+        "count": 240
+      },
+      "wallMs": 72539.39999999851,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 2907.199999973178,
+        "worst": 56,
+        "ms": {
+          "behaviors and bodies": 2131.1000000424683,
+          "encounters": 518.9999999515712,
+          "bump separation": 3.0000000037252903,
+          "real physics": 0.8000000007450581,
+          "camera and leaving the view": 29.399999998509884,
+          "rules": 73.60000001639128,
+          "effects and particles": 103.6999999769032,
+          "pictures and texts": 34.00000002980232,
+          "frame: joints and health bars": 17.200000002980232,
+          "frame: sky and weather": 0.7000000029802322,
+          "frame: darkness and lights": 1.300000000745058
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 4.455,
+          "median": 1.2,
+          "p95": 31.3,
+          "worst": 48.8,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 3.9,
+        "fieldBuilds": 6,
+        "fieldWorstMs": 6.4,
+        "classBuilds": 4,
+        "classWorstMs": 4.1,
+        "deferred": 180,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 2.716,
+          "median": 0.9,
+          "p95": 9.2,
+          "worst": 43.5,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 0,
+        "fieldWorstMs": 0,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 0,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 119,
+      "blendModes": []
+    },
+    {
+      "name": "navMoving100",
+      "run": 0,
+      "fixtureSha256": "85ab6a1688689626e8b1d2d171d3036cffd592e880ed723c034f1a3de9266042",
+      "step": {
+        "mean": 18.589166666582848,
+        "median": 11.900000002235174,
+        "p95": 53.79999999701977,
+        "worst": 90.40000000223517,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.8870833333892127,
+        "median": 0.3999999985098839,
+        "p95": 8.699999999254942,
+        "worst": 49.70000000298023,
+        "count": 240
+      },
+      "wallMs": 89517,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 4308.099999956787,
+        "worst": 79.40000000223517,
+        "ms": {
+          "behaviors and bodies": 3120.5999999530613,
+          "encounters": 914.6000000275671,
+          "bump separation": 9.500000011175871,
+          "real physics": 2.2999999970197678,
+          "camera and leaving the view": 31.399999998509884,
+          "rules": 76.99999997392297,
+          "effects and particles": 63.099999990314245,
+          "pictures and texts": 42.70000000670552,
+          "frame: joints and health bars": 56.99999999627471,
+          "frame: sky and weather": 0.9999999962747097,
+          "frame: darkness and lights": 1.4000000022351742
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 5.942,
+          "median": 1.5,
+          "p95": 36.3,
+          "worst": 67,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 4.5,
+        "fieldBuilds": 38,
+        "fieldWorstMs": 41,
+        "classBuilds": 4,
+        "classWorstMs": 4.3,
+        "deferred": 444,
+        "legacyQueries": 0,
+        "fields": 10,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1469,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 431,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1469,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 4.952,
+          "median": 1.8,
+          "p95": 29.7,
+          "worst": 42.8,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 65,
+        "fieldWorstMs": 31.3,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 137,
+        "legacyQueries": 0,
+        "fields": 15,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1676,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 646,
+          "routesKB": 42,
+          "historyKB": 0,
+          "totalKB": 1676,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 119,
+      "blendModes": []
+    },
+    {
+      "name": "navMoving100",
+      "run": 1,
+      "fixtureSha256": "85ab6a1688689626e8b1d2d171d3036cffd592e880ed723c034f1a3de9266042",
+      "step": {
+        "mean": 16.504999999996894,
+        "median": 11.399999998509884,
+        "p95": 44.399999998509884,
+        "worst": 95.69999999925494,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.7695833332991848,
+        "median": 0.3999999985098839,
+        "p95": 5.900000002235174,
+        "worst": 40.69999999925494,
+        "count": 240
+      },
+      "wallMs": 81313.09999999776,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 3838.599999975413,
+        "worst": 84.59999999776483,
+        "ms": {
+          "behaviors and bodies": 2779.699999976903,
+          "encounters": 748.7000000365078,
+          "bump separation": 45.30000000074506,
+          "real physics": 6.199999995529652,
+          "camera and leaving the view": 67.30000000447035,
+          "rules": 54.69999999180436,
+          "effects and particles": 42.299999978393316,
+          "pictures and texts": 74.90000002086163,
+          "frame: joints and health bars": 25.99999999254942,
+          "frame: sky and weather": 0.9999999962747097,
+          "frame: darkness and lights": 1.1000000014901161
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 5.576,
+          "median": 2.1,
+          "p95": 30.6,
+          "worst": 40.3,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 13.5,
+        "fieldBuilds": 39,
+        "fieldWorstMs": 27.3,
+        "classBuilds": 4,
+        "classWorstMs": 6.7,
+        "deferred": 525,
+        "legacyQueries": 0,
+        "fields": 11,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1512,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 474,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1512,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 4.686,
+          "median": 1.8,
+          "p95": 29.1,
+          "worst": 41.6,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 62,
+        "fieldWorstMs": 33,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 183,
+        "legacyQueries": 0,
+        "fields": 13,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1590,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 560,
+          "routesKB": 42,
+          "historyKB": 0,
+          "totalKB": 1590,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 119,
+      "blendModes": []
+    },
+    {
+      "name": "navMoving100",
+      "run": 2,
+      "fixtureSha256": "85ab6a1688689626e8b1d2d171d3036cffd592e880ed723c034f1a3de9266042",
+      "step": {
+        "mean": 13.891249999962747,
+        "median": 8.699999999254942,
+        "p95": 42.69999999925494,
+        "worst": 110,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.0608333333550641,
+        "median": 0.30000000074505806,
+        "p95": 4.5,
+        "worst": 36.5,
+        "count": 240
+      },
+      "wallMs": 65058.199999999255,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 3204.699999976903,
+        "worst": 77.10000000149012,
+        "ms": {
+          "behaviors and bodies": 2276.599999964237,
+          "encounters": 704.5,
+          "bump separation": 11.700000002980232,
+          "real physics": 0.5000000037252903,
+          "camera and leaving the view": 23.200000017881393,
+          "rules": 71.40000001341105,
+          "effects and particles": 78.59999997913837,
+          "pictures and texts": 25.799999997019768,
+          "frame: joints and health bars": 73,
+          "frame: sky and weather": 0.5,
+          "frame: darkness and lights": 1.1000000052154064
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 4.885,
+          "median": 1.7,
+          "p95": 33.1,
+          "worst": 61.6,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 10.1,
+        "fieldBuilds": 40,
+        "fieldWorstMs": 34.1,
+        "classBuilds": 4,
+        "classWorstMs": 3,
+        "deferred": 264,
+        "legacyQueries": 0,
+        "fields": 12,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1555,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 517,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1555,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 3.256,
+          "median": 1.2,
+          "p95": 10.3,
+          "worst": 40.9,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 65,
+        "fieldWorstMs": 22.8,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 97,
+        "legacyQueries": 0,
+        "fields": 16,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1719,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 689,
+          "routesKB": 42,
+          "historyKB": 0,
+          "totalKB": 1719,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 119,
+      "blendModes": []
+    },
+    {
+      "name": "navMoving300",
+      "run": 0,
+      "fixtureSha256": "b03ded607db1e05c16d038c9eae3fe4cb82a9cac9c5c1468050338703d75eb78",
+      "step": {
+        "mean": 49.70416666660458,
+        "median": 43.100000001490116,
+        "p95": 94.09999999776483,
+        "worst": 210.5,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.4295833333395422,
+        "median": 0.5,
+        "p95": 4.700000002980232,
+        "worst": 56.600000001490116,
+        "count": 240
+      },
+      "wallMs": 72903.5,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 11825.400000002235,
+        "worst": 158.60000000149012,
+        "ms": {
+          "behaviors and bodies": 8190.700000029057,
+          "encounters": 3223.7000000029802,
+          "bump separation": 36.39999997988343,
+          "real physics": 0.10000000149011612,
+          "camera and leaving the view": 73.69999999925494,
+          "rules": 75.30000001192093,
+          "effects and particles": 60.400000013411045,
+          "pictures and texts": 137.2000000141561,
+          "frame: joints and health bars": 44.900000013411045,
+          "frame: sky and weather": 2.300000000745058,
+          "frame: darkness and lights": 5.5999999940395355
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 8.794,
+          "median": 4.8,
+          "p95": 42.6,
+          "worst": 56.3,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 3.1,
+        "fieldBuilds": 38,
+        "fieldWorstMs": 36.6,
+        "classBuilds": 4,
+        "classWorstMs": 2.8,
+        "deferred": 1553,
+        "legacyQueries": 0,
+        "fields": 10,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1576,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 431,
+          "routesKB": 157,
+          "historyKB": 0,
+          "totalKB": 1576,
+          "agents": 300
+        },
+        "agents": {
+          "moving": 268,
+          "closest": 27,
+          "unstuck": 5
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 8.856,
+          "median": 4.4,
+          "p95": 42.5,
+          "worst": 63.5,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 68,
+        "fieldWorstMs": 38.6,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 1100,
+        "legacyQueries": 0,
+        "fields": 16,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1822,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 689,
+          "routesKB": 145,
+          "historyKB": 0,
+          "totalKB": 1822,
+          "agents": 300
+        },
+        "agents": {
+          "moving": 270,
+          "closest": 28,
+          "unstuck": 2
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 144000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 319,
+      "blendModes": []
+    },
+    {
+      "name": "navMoving300",
+      "run": 1,
+      "fixtureSha256": "b03ded607db1e05c16d038c9eae3fe4cb82a9cac9c5c1468050338703d75eb78",
+      "step": {
+        "mean": 48.13166666662631,
+        "median": 43,
+        "p95": 81,
+        "worst": 127.80000000074506,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 2.256250000046566,
+        "median": 0.5,
+        "p95": 5.200000002980232,
+        "worst": 48.80000000074506,
+        "count": 240
+      },
+      "wallMs": 72299.89999999851,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 11413.699999976903,
+        "worst": 113.60000000149012,
+        "ms": {
+          "behaviors and bodies": 8067.899999972433,
+          "encounters": 2914.900000013411,
+          "bump separation": 23.19999998807907,
+          "real physics": 0.30000000074505806,
+          "camera and leaving the view": 39.7000000141561,
+          "rules": 97.99999999627471,
+          "effects and particles": 100.09999999403954,
+          "pictures and texts": 91.19999998807907,
+          "frame: joints and health bars": 22.399999983608723,
+          "frame: sky and weather": 0.8000000044703484,
+          "frame: darkness and lights": 7.00000000372529
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 10.386,
+          "median": 5.1,
+          "p95": 45.8,
+          "worst": 56.3,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 3.6,
+        "fieldBuilds": 36,
+        "fieldWorstMs": 40.8,
+        "classBuilds": 4,
+        "classWorstMs": 1.4,
+        "deferred": 2694,
+        "legacyQueries": 0,
+        "fields": 9,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1532,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 388,
+          "routesKB": 157,
+          "historyKB": 0,
+          "totalKB": 1532,
+          "agents": 300
+        },
+        "agents": {
+          "moving": 270,
+          "closest": 27,
+          "unstuck": 3
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 9.27,
+          "median": 5.8,
+          "p95": 40,
+          "worst": 52.2,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 68,
+        "fieldWorstMs": 7.4,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 2936,
+        "legacyQueries": 0,
+        "fields": 16,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1822,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 689,
+          "routesKB": 145,
+          "historyKB": 0,
+          "totalKB": 1822,
+          "agents": 300
+        },
+        "agents": {
+          "moving": 269,
+          "closest": 28,
+          "unstuck": 3
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 144000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 319,
+      "blendModes": []
+    },
+    {
+      "name": "navMoving300",
+      "run": 2,
+      "fixtureSha256": "b03ded607db1e05c16d038c9eae3fe4cb82a9cac9c5c1468050338703d75eb78",
+      "step": {
+        "mean": 49.52083333336438,
+        "median": 46,
+        "p95": 81.19999999925494,
+        "worst": 142.30000000074506,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.679583333292976,
+        "median": 0.6000000014901161,
+        "p95": 4.800000000745058,
+        "worst": 40.79999999701977,
+        "count": 240
+      },
+      "wallMs": 73353.80000000075,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 11780.500000026077,
+        "worst": 98.39999999850988,
+        "ms": {
+          "behaviors and bodies": 8169.100000020117,
+          "encounters": 3256.0999999828637,
+          "bump separation": 15.400000024586916,
+          "real physics": 1.5,
+          "camera and leaving the view": 101.6999999769032,
+          "rules": 80.09999999031425,
+          "effects and particles": 66.20000000670552,
+          "pictures and texts": 61.900000002235174,
+          "frame: joints and health bars": 6.799999989569187,
+          "frame: sky and weather": 0.8999999947845936,
+          "frame: darkness and lights": 5.399999991059303
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 9.31,
+          "median": 5.2,
+          "p95": 43.3,
+          "worst": 62.1,
+          "frames": 119
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 4.6,
+        "fieldBuilds": 36,
+        "fieldWorstMs": 8.7,
+        "classBuilds": 4,
+        "classWorstMs": 1.7,
+        "deferred": 2547,
+        "legacyQueries": 0,
+        "fields": 8,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1489,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 345,
+          "routesKB": 157,
+          "historyKB": 0,
+          "totalKB": 1489,
+          "agents": 300
+        },
+        "agents": {
+          "moving": 268,
+          "closest": 27,
+          "unstuck": 5
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 9.338,
+          "median": 6.1,
+          "p95": 38.8,
+          "worst": 77.8,
+          "frames": 239
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 65,
+        "fieldWorstMs": 38,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 1236,
+        "legacyQueries": 0,
+        "fields": 14,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1734,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 603,
+          "routesKB": 143,
+          "historyKB": 0,
+          "totalKB": 1734,
+          "agents": 300
+        },
+        "agents": {
+          "moving": 269,
+          "closest": 28,
+          "unstuck": 3
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 144000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 319,
+      "blendModes": []
+    },
+    {
+      "name": "navDoor100",
+      "run": 0,
+      "fixtureSha256": "bd9a5a8d6547a469633cda44ab82a7bfa8905317fcc71a89b745915c50b3e062",
+      "step": {
+        "mean": 14.60458333332402,
+        "median": 8.5,
+        "p95": 45.70000000298023,
+        "worst": 64.69999999925494,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 0.941249999962747,
+        "median": 0.3999999985098839,
+        "p95": 4.400000002235174,
+        "worst": 44.600000001490116,
+        "count": 240
+      },
+      "wallMs": 66101.39999999851,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 3365.699999988079,
+        "worst": 55.100000001490116,
+        "ms": {
+          "behaviors and bodies": 2383.8999999947846,
+          "encounters": 631.3000000342727,
+          "bump separation": 14.099999990314245,
+          "real physics": 0.8999999947845936,
+          "camera and leaving the view": 72.69999998062849,
+          "rules": 100.20000001043081,
+          "effects and particles": 103.39999999850988,
+          "pictures and texts": 25.899999983608723,
+          "frame: joints and health bars": 8.900000020861626,
+          "frame: sky and weather": 34.49999999627471,
+          "frame: darkness and lights": 1.2000000029802322
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 4.436,
+          "median": 1.1,
+          "p95": 29.8,
+          "worst": 57.9,
+          "frames": 119
+        },
+        "rebuilds": 3,
+        "rebuildWorstMs": 28.9,
+        "fieldBuilds": 18,
+        "fieldWorstMs": 4.1,
+        "classBuilds": 12,
+        "classWorstMs": 22.9,
+        "deferred": 522,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1301,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 55,
+          "historyKB": 0,
+          "totalKB": 1301,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 2.962,
+          "median": 1,
+          "p95": 10,
+          "worst": 45.3,
+          "frames": 239
+        },
+        "rebuilds": 8,
+        "rebuildWorstMs": 2.6,
+        "fieldBuilds": 48,
+        "fieldWorstMs": 35.1,
+        "classBuilds": 32,
+        "classWorstMs": 10.8,
+        "deferred": 1179,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 120,
+      "blendModes": []
+    },
+    {
+      "name": "navDoor100",
+      "run": 1,
+      "fixtureSha256": "bd9a5a8d6547a469633cda44ab82a7bfa8905317fcc71a89b745915c50b3e062",
+      "step": {
+        "mean": 12.31833333321847,
+        "median": 7.300000000745058,
+        "p95": 46.69999999925494,
+        "worst": 89.60000000149012,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.2770833333798994,
+        "median": 0.30000000074505806,
+        "p95": 5.100000001490116,
+        "worst": 35.19999999925494,
+        "count": 240
+      },
+      "wallMs": 66047.39999999851,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 2857.9000000096858,
+        "worst": 56.70000000298023,
+        "ms": {
+          "behaviors and bodies": 2081.7000000067055,
+          "encounters": 559.3999999985099,
+          "bump separation": 7.5,
+          "real physics": 0.19999999925494194,
+          "camera and leaving the view": 26.200000002980232,
+          "rules": 35.80000003799796,
+          "effects and particles": 21.69999999180436,
+          "pictures and texts": 96.1999999769032,
+          "frame: joints and health bars": 4.400000009685755,
+          "frame: sky and weather": 9.200000002980232,
+          "frame: darkness and lights": 1.2000000067055225
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 3.876,
+          "median": 1,
+          "p95": 20.5,
+          "worst": 54.1,
+          "frames": 119
+        },
+        "rebuilds": 3,
+        "rebuildWorstMs": 3.7,
+        "fieldBuilds": 18,
+        "fieldWorstMs": 6.2,
+        "classBuilds": 12,
+        "classWorstMs": 26.8,
+        "deferred": 422,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1301,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 55,
+          "historyKB": 0,
+          "totalKB": 1301,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 3.077,
+          "median": 0.8,
+          "p95": 14,
+          "worst": 45.8,
+          "frames": 239
+        },
+        "rebuilds": 8,
+        "rebuildWorstMs": 31.4,
+        "fieldBuilds": 48,
+        "fieldWorstMs": 4.6,
+        "classBuilds": 32,
+        "classWorstMs": 0.3,
+        "deferred": 1127,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 120,
+      "blendModes": []
+    },
+    {
+      "name": "navDoor100",
+      "run": 2,
+      "fixtureSha256": "bd9a5a8d6547a469633cda44ab82a7bfa8905317fcc71a89b745915c50b3e062",
+      "step": {
+        "mean": 14.071666666741173,
+        "median": 8.699999999254942,
+        "p95": 45.5,
+        "worst": 65.70000000298023,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.4387499999565383,
+        "median": 0.3999999985098839,
+        "p95": 4.599999997764826,
+        "worst": 40.80000000074506,
+        "count": 240
+      },
+      "wallMs": 64258.800000000745,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 3299.200000014156,
+        "worst": 63.5,
+        "ms": {
+          "behaviors and bodies": 2447.6999999806285,
+          "encounters": 660.8000000230968,
+          "bump separation": 4.799999989569187,
+          "real physics": 0.6999999918043613,
+          "camera and leaving the view": 15.300000008195639,
+          "rules": 118.80000001564622,
+          "effects and particles": 25.30000000447035,
+          "pictures and texts": 14.800000008195639,
+          "frame: joints and health bars": 4.4000000059604645,
+          "frame: sky and weather": 2.9999999925494194,
+          "frame: darkness and lights": 1.499999988824129
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 5.986,
+          "median": 1.4,
+          "p95": 35.7,
+          "worst": 60.4,
+          "frames": 119
+        },
+        "rebuilds": 3,
+        "rebuildWorstMs": 6.1,
+        "fieldBuilds": 18,
+        "fieldWorstMs": 5,
+        "classBuilds": 12,
+        "classWorstMs": 2.3,
+        "deferred": 522,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1301,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 55,
+          "historyKB": 0,
+          "totalKB": 1301,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 3.444,
+          "median": 1,
+          "p95": 13.1,
+          "worst": 44.3,
+          "frames": 239
+        },
+        "rebuilds": 8,
+        "rebuildWorstMs": 10.4,
+        "fieldBuilds": 48,
+        "fieldWorstMs": 19.4,
+        "classBuilds": 32,
+        "classWorstMs": 4.2,
+        "deferred": 1146,
+        "legacyQueries": 0,
+        "fields": 6,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1297,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 86,
+          "fieldsKB": 258,
+          "routesKB": 50,
+          "historyKB": 0,
+          "totalKB": 1297,
+          "agents": 100
+        },
+        "agents": {
+          "moving": 90,
+          "closest": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 48000,
+      "drawCalls": 240,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 120,
+      "blendModes": []
+    },
+    {
+      "name": "vfxOrdinary",
+      "run": 0,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 1.0166666666821886,
+        "median": 0.30000000074505806,
+        "p95": 4.5,
+        "worst": 70.5,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 0.6512500000341485,
+        "median": 0.30000000074505806,
+        "p95": 3.100000001490116,
+        "worst": 12.5,
+        "count": 240
+      },
+      "wallMs": 14505.60000000149,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 185.79999999329448,
+        "worst": 70.09999999776483,
+        "ms": {
+          "behaviors and bodies": 50.599999997764826,
+          "encounters": 3.8999999910593033,
+          "bump separation": 1.6000000014901161,
+          "real physics": 0.10000000149011612,
+          "camera and leaving the view": 9.600000008940697,
+          "rules": 8.300000008195639,
+          "effects and particles": 105.69999998435378,
+          "pictures and texts": 4.4000000059604645,
+          "frame: joints and health bars": 1.100000012665987,
+          "frame: sky and weather": 4.600000001490116,
+          "frame: darkness and lights": 4.600000001490116
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 720,
+      "requestedEffects": 40,
+      "admittedEffects": 40,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 18.625,
+          "median": 18,
+          "p95": 24,
+          "worst": 26,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 2,
+          "median": 2,
+          "p95": 2,
+          "worst": 2,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 2.5875,
+          "median": 3,
+          "p95": 3,
+          "worst": 3,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 2,
+        "byName": {
+          "hit": 2
+        },
+        "owners": {
+          "scene": 2
+        },
+        "particles": 14,
+        "shapes": 2,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 13,
+          "shapes": 1,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 60,
+        "released": 58,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [
+          {
+            "name": "hit",
+            "x": 236,
+            "y": 486,
+            "owner": null,
+            "at": 5.2
+          },
+          {
+            "name": "hit",
+            "x": 9,
+            "y": 490,
+            "owner": null,
+            "at": 5.3
+          },
+          {
+            "name": "hit",
+            "x": 320,
+            "y": 284,
+            "owner": null,
+            "at": 5.4
+          },
+          {
+            "name": "hit",
+            "x": 147,
+            "y": 358,
+            "owner": null,
+            "at": 5.5
+          },
+          {
+            "name": "hit",
+            "x": 292,
+            "y": 362,
+            "owner": null,
+            "at": 5.6
+          },
+          {
+            "name": "hit",
+            "x": 115,
+            "y": 436,
+            "owner": null,
+            "at": 5.7
+          },
+          {
+            "name": "hit",
+            "x": 256,
+            "y": 440,
+            "owner": null,
+            "at": 5.8
+          },
+          {
+            "name": "hit",
+            "x": 112,
+            "y": 514,
+            "owner": null,
+            "at": 5.9
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "add"
+      ]
+    },
+    {
+      "name": "vfxOrdinary",
+      "run": 1,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 0.4625,
+        "median": 0.30000000074505806,
+        "p95": 1.199999999254942,
+        "worst": 6.300000000745058,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 1.1395833333798995,
+        "median": 0.20000000298023224,
+        "p95": 4.099999997764826,
+        "worst": 37.19999999925494,
+        "count": 240
+      },
+      "wallMs": 15516,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 78.5999999716878,
+        "worst": 6,
+        "ms": {
+          "behaviors and bodies": 32.900000020861626,
+          "encounters": 1.2999999821186066,
+          "bump separation": 0.6000000014901161,
+          "real physics": 0.29999999701976776,
+          "camera and leaving the view": 3.3999999910593033,
+          "rules": 4.4000000059604645,
+          "effects and particles": 28.099999982863665,
+          "pictures and texts": 3.699999999254942,
+          "frame: joints and health bars": 1.8999999910593033,
+          "frame: sky and weather": 0.3999999985098839,
+          "frame: darkness and lights": 0.5
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 720,
+      "requestedEffects": 40,
+      "admittedEffects": 40,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 18.625,
+          "median": 18,
+          "p95": 24,
+          "worst": 26,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 2,
+          "median": 2,
+          "p95": 2,
+          "worst": 2,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 2.5875,
+          "median": 3,
+          "p95": 3,
+          "worst": 3,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 2,
+        "byName": {
+          "hit": 2
+        },
+        "owners": {
+          "scene": 2
+        },
+        "particles": 14,
+        "shapes": 2,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 13,
+          "shapes": 1,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 60,
+        "released": 58,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [
+          {
+            "name": "hit",
+            "x": 236,
+            "y": 486,
+            "owner": null,
+            "at": 5.2
+          },
+          {
+            "name": "hit",
+            "x": 9,
+            "y": 490,
+            "owner": null,
+            "at": 5.3
+          },
+          {
+            "name": "hit",
+            "x": 320,
+            "y": 284,
+            "owner": null,
+            "at": 5.4
+          },
+          {
+            "name": "hit",
+            "x": 147,
+            "y": 358,
+            "owner": null,
+            "at": 5.5
+          },
+          {
+            "name": "hit",
+            "x": 292,
+            "y": 362,
+            "owner": null,
+            "at": 5.6
+          },
+          {
+            "name": "hit",
+            "x": 115,
+            "y": 436,
+            "owner": null,
+            "at": 5.7
+          },
+          {
+            "name": "hit",
+            "x": 256,
+            "y": 440,
+            "owner": null,
+            "at": 5.8
+          },
+          {
+            "name": "hit",
+            "x": 112,
+            "y": 514,
+            "owner": null,
+            "at": 5.9
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "add"
+      ]
+    },
+    {
+      "name": "vfxOrdinary",
+      "run": 2,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 0.6870833332339923,
+        "median": 0.30000000074505806,
+        "p95": 2,
+        "worst": 31.200000002980232,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 0.7445833335009714,
+        "median": 0.29999999701976776,
+        "p95": 1,
+        "worst": 35.399999998509884,
+        "count": 240
+      },
+      "wallMs": 15563.10000000149,
+      "manualSeconds": 4,
+      "internalSteps": 480,
+      "profile": {
+        "steps": 480,
+        "frames": 240,
+        "stepMs": 128.49999997764826,
+        "worst": 30.700000002980232,
+        "ms": {
+          "behaviors and bodies": 44.50000003352761,
+          "encounters": 4.100000005215406,
+          "bump separation": 1.5999999903142452,
+          "real physics": 0.30000000074505806,
+          "camera and leaving the view": 4.899999983608723,
+          "rules": 6.2999999932944775,
+          "effects and particles": 54.99999997764826,
+          "pictures and texts": 8.99999999254942,
+          "frame: joints and health bars": 2,
+          "frame: sky and weather": 0.20000000298023224,
+          "frame: darkness and lights": 0.3999999985098839
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 720,
+      "requestedEffects": 40,
+      "admittedEffects": 40,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 18.625,
+          "median": 18,
+          "p95": 24,
+          "worst": 26,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 2,
+          "median": 2,
+          "p95": 2,
+          "worst": 2,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "effects": {
+          "mean": 2.5875,
+          "median": 3,
+          "p95": 3,
+          "worst": 3,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 2,
+        "byName": {
+          "hit": 2
+        },
+        "owners": {
+          "scene": 2
+        },
+        "particles": 14,
+        "shapes": 2,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 13,
+          "shapes": 1,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 60,
+        "released": 58,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [
+          {
+            "name": "hit",
+            "x": 236,
+            "y": 486,
+            "owner": null,
+            "at": 5.2
+          },
+          {
+            "name": "hit",
+            "x": 9,
+            "y": 490,
+            "owner": null,
+            "at": 5.3
+          },
+          {
+            "name": "hit",
+            "x": 320,
+            "y": 284,
+            "owner": null,
+            "at": 5.4
+          },
+          {
+            "name": "hit",
+            "x": 147,
+            "y": 358,
+            "owner": null,
+            "at": 5.5
+          },
+          {
+            "name": "hit",
+            "x": 292,
+            "y": 362,
+            "owner": null,
+            "at": 5.6
+          },
+          {
+            "name": "hit",
+            "x": 115,
+            "y": 436,
+            "owner": null,
+            "at": 5.7
+          },
+          {
+            "name": "hit",
+            "x": 256,
+            "y": 440,
+            "owner": null,
+            "at": 5.8
+          },
+          {
+            "name": "hit",
+            "x": 112,
+            "y": 514,
+            "owner": null,
+            "at": 5.9
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "add"
+      ]
+    },
+    {
+      "name": "vfxSaturated",
+      "run": 0,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 0.931250000015522,
+        "median": 0.6999999992549419,
+        "p95": 2.7999999970197678,
+        "worst": 6.400000002235174,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 3.0012499999410163,
+        "median": 1.300000000745058,
+        "p95": 7.099999997764826,
+        "worst": 36.599999997764826,
+        "count": 240
+      },
+      "wallMs": 63990.300000000745,
+      "manualSeconds": 4,
+      "internalSteps": 140,
+      "profile": {
+        "steps": 140,
+        "frames": 89,
+        "stepMs": 140.00000001117587,
+        "worst": 4.399999998509884,
+        "ms": {
+          "behaviors and bodies": 11.599999997764826,
+          "encounters": 1.7999999932944775,
+          "bump separation": 0.8999999985098839,
+          "real physics": 0,
+          "camera and leaving the view": 3,
+          "rules": 2.4000000059604645,
+          "effects and particles": 113.29999999329448,
+          "pictures and texts": 4.100000020116568,
+          "frame: joints and health bars": 1.4000000022351742,
+          "frame: sky and weather": 0,
+          "frame: darkness and lights": 0.30000000074505806
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 15826,
+      "requestedEffects": 480,
+      "admittedEffects": 122,
+      "dropped": {
+        "particles": 3269,
+        "shapes": 62,
+        "ghosts": 0,
+        "effects": 358,
+        "screen": 47,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 472.31666666666666,
+          "median": 480,
+          "p95": 480,
+          "worst": 480,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 44.37083333333333,
+          "median": 45,
+          "p95": 48,
+          "worst": 48,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0.6291666666666667,
+          "median": 1,
+          "p95": 1,
+          "worst": 1,
+          "count": 240
+        },
+        "effects": {
+          "mean": 63.22083333333333,
+          "median": 64,
+          "p95": 64,
+          "worst": 64,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 1,
+          "visible": 1,
+          "capacity": 32,
+          "admitted": 123,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 237,
+          "indicators": [
+            {
+              "source": "hero",
+              "to": {
+                "x": 300,
+                "y": 520
+              },
+              "progress": 0.9666666666666667,
+              "visible": true
+            }
+          ]
+        },
+        "effects": 64,
+        "byName": {
+          "bigImpact": 39,
+          "hitCritical": 25
+        },
+        "owners": {
+          "scene": 64
+        },
+        "particles": 480,
+        "shapes": 48,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 3,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 8831,
+          "shapes": 287,
+          "ghosts": 0,
+          "effects": 408,
+          "screen": 141,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 312,
+        "released": 248,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 4,
+          "rejected": 141,
+          "nextAllowedAt": 1.5466666666666646
+        },
+        "recent": [
+          {
+            "name": "bigImpact",
+            "x": 69,
+            "y": 185,
+            "owner": null,
+            "at": 1.17
+          },
+          {
+            "name": "bigImpact",
+            "x": 353,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "hitCritical",
+            "x": 353,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "bigImpact",
+            "x": 21,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "bigImpact",
+            "x": 261,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "hitCritical",
+            "x": 261,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "bigImpact",
+            "x": 305,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "bigImpact",
+            "x": 20,
+            "y": 328,
+            "owner": null,
+            "at": 1.25
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "normal",
+        "add"
+      ]
+    },
+    {
+      "name": "vfxSaturated",
+      "run": 1,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 1.2325000000341484,
+        "median": 0.8999999985098839,
+        "p95": 3.199999999254942,
+        "worst": 33.899999998509884,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 3.331666666579743,
+        "median": 1.5,
+        "p95": 8.699999999254942,
+        "worst": 46.69999999925494,
+        "count": 240
+      },
+      "wallMs": 63065.800000000745,
+      "manualSeconds": 4,
+      "internalSteps": 140,
+      "profile": {
+        "steps": 140,
+        "frames": 89,
+        "stepMs": 195.60000000149012,
+        "worst": 32.399999998509884,
+        "ms": {
+          "behaviors and bodies": 15.199999995529652,
+          "encounters": 1.7999999932944775,
+          "bump separation": 0.19999999925494194,
+          "real physics": 0.10000000149011612,
+          "camera and leaving the view": 3.7999999970197678,
+          "rules": 3.600000001490116,
+          "effects and particles": 165.10000001639128,
+          "pictures and texts": 4.00000000372529,
+          "frame: joints and health bars": 1,
+          "frame: sky and weather": 0.29999999701976776,
+          "frame: darkness and lights": 0
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 15826,
+      "requestedEffects": 480,
+      "admittedEffects": 122,
+      "dropped": {
+        "particles": 3269,
+        "shapes": 62,
+        "ghosts": 0,
+        "effects": 358,
+        "screen": 47,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 472.31666666666666,
+          "median": 480,
+          "p95": 480,
+          "worst": 480,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 44.37083333333333,
+          "median": 45,
+          "p95": 48,
+          "worst": 48,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0.6291666666666667,
+          "median": 1,
+          "p95": 1,
+          "worst": 1,
+          "count": 240
+        },
+        "effects": {
+          "mean": 63.22083333333333,
+          "median": 64,
+          "p95": 64,
+          "worst": 64,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 1,
+          "visible": 1,
+          "capacity": 32,
+          "admitted": 123,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 237,
+          "indicators": [
+            {
+              "source": "hero",
+              "to": {
+                "x": 300,
+                "y": 520
+              },
+              "progress": 0.9666666666666667,
+              "visible": true
+            }
+          ]
+        },
+        "effects": 64,
+        "byName": {
+          "bigImpact": 39,
+          "hitCritical": 25
+        },
+        "owners": {
+          "scene": 64
+        },
+        "particles": 480,
+        "shapes": 48,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 3,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 8831,
+          "shapes": 287,
+          "ghosts": 0,
+          "effects": 408,
+          "screen": 141,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 312,
+        "released": 248,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 4,
+          "rejected": 141,
+          "nextAllowedAt": 1.5466666666666646
+        },
+        "recent": [
+          {
+            "name": "bigImpact",
+            "x": 69,
+            "y": 185,
+            "owner": null,
+            "at": 1.17
+          },
+          {
+            "name": "bigImpact",
+            "x": 353,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "hitCritical",
+            "x": 353,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "bigImpact",
+            "x": 21,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "bigImpact",
+            "x": 261,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "hitCritical",
+            "x": 261,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "bigImpact",
+            "x": 305,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "bigImpact",
+            "x": 20,
+            "y": 328,
+            "owner": null,
+            "at": 1.25
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "normal",
+        "add"
+      ]
+    },
+    {
+      "name": "vfxSaturated",
+      "run": 2,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 2.048333333292976,
+        "median": 0.6999999992549419,
+        "p95": 5.300000000745058,
+        "worst": 75.60000000149012,
+        "count": 240
+      },
+      "drawSubmission": {
+        "mean": 3.092916666654249,
+        "median": 1.5,
+        "p95": 8.900000002235174,
+        "worst": 33.5,
+        "count": 240
+      },
+      "wallMs": 69287.39999999851,
+      "manualSeconds": 4,
+      "internalSteps": 140,
+      "profile": {
+        "steps": 140,
+        "frames": 89,
+        "stepMs": 298.4000000245869,
+        "worst": 53.100000001490116,
+        "ms": {
+          "behaviors and bodies": 62.30000000074506,
+          "encounters": 1.2000000067055225,
+          "bump separation": 2.2999999970197678,
+          "real physics": 0,
+          "camera and leaving the view": 6.399999998509884,
+          "rules": 11.099999979138374,
+          "effects and particles": 205.20000004023314,
+          "pictures and texts": 7.199999999254942,
+          "frame: joints and health bars": 2.2000000067055225,
+          "frame: sky and weather": 0,
+          "frame: darkness and lights": 0.3999999947845936
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 15826,
+      "requestedEffects": 480,
+      "admittedEffects": 122,
+      "dropped": {
+        "particles": 3269,
+        "shapes": 62,
+        "ghosts": 0,
+        "effects": 358,
+        "screen": 47,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 472.31666666666666,
+          "median": 480,
+          "p95": 480,
+          "worst": 480,
+          "count": 240
+        },
+        "shapes": {
+          "mean": 44.37083333333333,
+          "median": 45,
+          "p95": 48,
+          "worst": 48,
+          "count": 240
+        },
+        "warnings": {
+          "mean": 0.6291666666666667,
+          "median": 1,
+          "p95": 1,
+          "worst": 1,
+          "count": 240
+        },
+        "effects": {
+          "mean": 63.22083333333333,
+          "median": 64,
+          "p95": 64,
+          "worst": 64,
+          "count": 240
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 240
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 1,
+          "visible": 1,
+          "capacity": 32,
+          "admitted": 123,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 237,
+          "indicators": [
+            {
+              "source": "hero",
+              "to": {
+                "x": 300,
+                "y": 520
+              },
+              "progress": 0.9666666666666667,
+              "visible": true
+            }
+          ]
+        },
+        "effects": 64,
+        "byName": {
+          "bigImpact": 39,
+          "hitCritical": 25
+        },
+        "owners": {
+          "scene": 64
+        },
+        "particles": 480,
+        "shapes": 48,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 3,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 8831,
+          "shapes": 287,
+          "ghosts": 0,
+          "effects": 408,
+          "screen": 141,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 312,
+        "released": 248,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 4,
+          "rejected": 141,
+          "nextAllowedAt": 1.5466666666666646
+        },
+        "recent": [
+          {
+            "name": "bigImpact",
+            "x": 69,
+            "y": 185,
+            "owner": null,
+            "at": 1.17
+          },
+          {
+            "name": "bigImpact",
+            "x": 353,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "hitCritical",
+            "x": 353,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "bigImpact",
+            "x": 21,
+            "y": 256,
+            "owner": null,
+            "at": 1.21
+          },
+          {
+            "name": "bigImpact",
+            "x": 261,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "hitCritical",
+            "x": 261,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "bigImpact",
+            "x": 305,
+            "y": 328,
+            "owner": null,
+            "at": 1.24
+          },
+          {
+            "name": "bigImpact",
+            "x": 20,
+            "y": 328,
+            "owner": null,
+            "at": 1.25
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "normal",
+        "add"
+      ]
+    }
+  ],
+  "compiledSource": "7a55273ec8cf497ddc4de34a1f9226bfe61a871a",
+  "provenanceNote": "revision/runtimeDiff were captured at experiment finish while F1 source was edited but never built. The loaded player remained accepted-main bytes throughout; player SHA256 verified against immutable accepted-main copy."
+}
