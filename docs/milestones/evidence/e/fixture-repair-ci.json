@@ -1,0 +1,30 @@
+{
+  "source": "d1d0a1b415496aa11859cd0bd9ab1205963f4aba",
+  "run": 48285274348,
+  "evidence": "Decoded completed GitHub job logs; whole-workflow result recorded separately in ci-final.json.",
+  "jobs": [
+    {
+      "id": 148238454469,
+      "name": "audio.smoke",
+      "passed": 63,
+      "failed": 0,
+      "skipped": 0,
+      "uiGain": {
+        "fullDbFS": -28.61,
+        "halfDbFS": -34.63,
+        "quarterDbFS": -40.66,
+        "toleranceDb": 0.3
+      },
+      "logConclusion": "All checks passed. audio.smoke.mjs: 63 executed, 63 passed, 0 failed, 0 skipped"
+    },
+    {
+      "id": 148238455481,
+      "name": "learning.smoke",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "projectileRecipe": "PASS recipe e-swept-projectile: built with the tools as written, it runs and does what it says",
+      "logConclusion": "All checks passed. learning.smoke.mjs: 56 executed, 56 passed, 0 failed, 0 skipped"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # E executable coverage map
 
-The standard workflow at final integration sourced1d0a1b runs the same suites as npm test plus existing CI-only agent coverage. Exact conclusion/job list is in ci-final.json when completed, linked from STATUS. Counts below describe focused coverage, not arbitrary acceptance scores or claimed human quality.
+The standard workflow at final integration sourced1d0a1b runs the same suites as npm test plus existing CI-only agent coverage. Standard run48285274348 passed39 jobs with2 expected skips and0 failures; exact conclusion/job list is in ci-final.json, linked from STATUS. Counts below describe focused coverage, not arbitrary acceptance scores or claimed human quality.
 
 | Requirement | Executable/evidence |
 |---|---|
@@ -20,4 +20,4 @@ The standard workflow at final integration sourced1d0a1b runs the same suites as
 | Query/resources/observation overhead | e2-query-benchmark.json, e2-browser-query-benchmark.json, e3-lab-benchmark.json, short owner churn |
 | Existing C/D/B/B2/audio/controllers/export behavior | Standard full CI at final source; historical D acceptance retained separately |
 
-No local monolithic npm test rerun solely to accumulate evidence; standard CI runs all suites per configured matrix. Browser workloads were sequential locally; existing standard CI parallelism retained. Initial invalid entry-grace fixture was corrected rather than changing the runtime contract. All interrupted/superseded CI runs remain explicitly incomplete/cancelled, with actual failures preserved. No new failure was excused as historical.
+No local monolithic npm test rerun solely to accumulate evidence; standard CI runs all suites per configured matrix. Expensive performance, export and authoring-trial browser workloads were sequential locally; existing standard CI parallelism retained. The brief bounded offline-probe overlap while stopping the incomplete local audio attempt is documented in audio-ci-investigation.json; no performance result comes from that attempt. Initial invalid entry-grace fixture was corrected rather than changing the runtime contract. All interrupted/superseded CI runs remain explicitly incomplete/cancelled, with actual failures preserved. No new failure was excused as historical.

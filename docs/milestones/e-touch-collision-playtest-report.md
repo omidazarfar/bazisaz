@@ -1,6 +1,6 @@
 # Milestone 2, Increment E — Touch, collision and Playtest intelligence
 
-E is implemented and focused-tested on the review branch, not merged or human-validated. Final implementation/tooling/CI source: `d1d0a1b415496aa11859cd0bd9ab1205963f4aba`. Standard full CI: [run48285274348](https://github.com/omidazarfar/bazisaz/actions/runs/48285274348), pending at report authoring; current authoritative result is recorded in [STATUS](evidence/e/STATUS.md). Draft engine [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12) at6dcda8a36c9a186267e1e13039b6c98209cbdb54. Do not merge without explicit owner approval, begin F/Audio A3, or rerun accepted D experiments.
+E is implemented and passed standard full CI on the review branch, not merged or human-validated. Final implementation/tooling/CI source: `d1d0a1b415496aa11859cd0bd9ab1205963f4aba`. Standard full CI: [run48285274348](https://github.com/omidazarfar/bazisaz/actions/runs/48285274348), **passed:39 successful jobs,2 expected skips,0 failures**; exact receipt is ci-final.json and current review gates are recorded in [STATUS](evidence/e/STATUS.md). Draft engine [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12) at6dcda8a36c9a186267e1e13039b6c98209cbdb54. Do not merge without explicit owner approval, begin F/Audio A3, or rerun accepted D experiments.
 
 ## Recovery and baseline
 
@@ -18,7 +18,7 @@ Read the engine state/instructions/handoff, professional-gameplay/adoption roadm
 | E1 | a7663c47c9513b7688182bf2343a70529282ddf4; full CI20f274f | CSS-only hit padding/minimum, deterministic bounded assistance, pointer snapshots/formulas and cancellation/capture ownership |
 | E2 | e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a; full CIa5ae44f | Indexed spatial queries, conservative sweeps, explicit hits, dedup and overlap lifecycle |
 | E3 | b76decf7cbe2a8823358db851b33c81d998deac2 | Scheduled gestures, selective no-PNG state, rule/gameplay diagnostics and data-only scripts; CI found actual metadata/schema issues later fixed |
-| E4 | f7de961e206b4eec1a3b70fd24d610c6a7bfcf7a, e55e206, finald1d0a1b | Ownership/availability fixes, official surfaces, recipes, short resources, independent trial, comparison/showcase and verified exports; final full CI/review separately gated |
+| E4 | f7de961e206b4eec1a3b70fd24d610c6a7bfcf7a, e55e206, finald1d0a1b | Ownership/availability fixes, official surfaces, recipes, short resources, independent trial, comparison/showcase and verified exports; standard full CI atd1d0a1b passed; independent code review and owner ratings remain pending |
 
 ### Touch and declarative input
 
@@ -68,7 +68,7 @@ The CI guard was corrected after discovering that PR paths-ignore is cumulative.
 
 ## Games, productivity and review gates
 
-[Export receipts](evidence/e/exports.json) identify actual current project/HTML/ZIP/build hashes and standalone running-clock/zero-error/zero-external-request checks. New folders: e-showcase, e-blinkstrike-b, e-independent. Their compiled export revision is d27b087 (frontend/runtime source unchanged by the later generator/Node selected-health corrections); exact hashes, not an inferred final-head binary claim, identify them. A is the byte-identical historical accepted export, original folder untouched. B changes only six foe touch declarations and one assistance rule; no damage-rule/VFX/art/audio rewrite, no optional C. A retains D runtime, B E runtime; not perfect isolation of every engine change. Outcomes/difficulty may differ.
+[Export receipts](evidence/e/exports.json) identify actual current project/HTML/ZIP/build hashes and standalone running-clock/zero-error/zero-external-request checks. New folders: e-showcase, e-blinkstrike-b, e-independent. Their compiled export revision is d27b087 (frontend/runtime source unchanged by the later generator/Node Lab, fixture and CI corrections); exact hashes, not an inferred final-head binary claim, identify them. A is the byte-identical historical accepted export, original folder untouched. B changes only six foe touch declarations and one assistance rule; no damage-rule/VFX/art/audio rewrite, no optional C. A retains D runtime, B E runtime; not perfect isolation of every engine change. Outcomes/difficulty may differ.
 
 One clean-context author created **Firefly Post** from official docs/catalogue/recipes/CLI/Lab only, with no runtime source or prescribed field names. One continuous700-frame run verified cancel, wall clip, loss, authored retry and win (six deliveries/six of seven flights),162 inputs, six observations/two PNGs. One author validation repair and two field-name documentation errors are preserved. Original trial source/hash remains intact; four later presentation-only outline repairs were made by the same author and parent-verified, without another gameplay trial. This is independent authoring evidence, not independent code review or human satisfaction.
 
