@@ -1,0 +1,109 @@
+{
+  "revision": "05ae311f716c5bb0013db93e28e10ed54627a646",
+  "baseline": false,
+  "rows": [
+    {
+      "name": "callbacks: queue rejection does not consume hit-once admission",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: scene/restart reset inside callback cancels remaining batch",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: removed and hidden participants never execute",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: earlier callback can destroy a later target; admitted cancellation stays consumed",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: generated casts wait for next dispatch; independent attacks hit again",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: hit precedes block and geometry remains independent of callbacks",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: missing function rejects without consuming a reservation",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: block notification overflow cannot undo physical wall stop",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: results and ownership remain capped at64",
+      "result": "pass"
+    },
+    {
+      "name": "input: geometric exact beats later padding",
+      "result": "pass"
+    },
+    {
+      "name": "input: exact overlap keeps visual order regardless of priority; legacy unchanged",
+      "result": "pass"
+    },
+    {
+      "name": "input: padded overlaps use priority, distance, visual order",
+      "result": "pass"
+    },
+    {
+      "name": "input: assisted ties stable, ineligible exact cannot steal padding, HUD and gate preserved",
+      "result": "pass"
+    },
+    {
+      "name": "input: reused ID pointerup/miss in one batch",
+      "result": "pass"
+    },
+    {
+      "name": "input: reused ID pointerup/b in one batch",
+      "result": "pass"
+    },
+    {
+      "name": "input: reused ID pointercancel/miss in one batch",
+      "result": "pass"
+    },
+    {
+      "name": "input: reused ID pointercancel/b in one batch",
+      "result": "pass"
+    },
+    {
+      "name": "input: gate intersection releases terminal ownership",
+      "result": "pass"
+    },
+    {
+      "name": "input: focus loss and reading freeze cannot transfer a previous capture",
+      "result": "pass"
+    },
+    {
+      "name": "input: destroyed target releases binding while its pointer stays held",
+      "result": "pass"
+    },
+    {
+      "name": "input: independent capture, release outside, native lost capture after up",
+      "result": "pass"
+    },
+    {
+      "name": "callbacks: declarative scene/restart requests commit after current batch and clear pending work",
+      "result": "pass"
+    },
+    {
+      "name": "motion: mover samples only final clipped pose",
+      "result": "pass"
+    },
+    {
+      "name": "motion: lunge samples only final clipped pose",
+      "result": "pass"
+    }
+  ],
+  "implementationCommit": "cedc3a2b2d1172db0241ab3d206a1399b5d83c70",
+  "sourceHashes": {
+    "src/runtime/Game.ts": "b08456e62dc8a5b1711257958392945e5e22fee9ebdc10938504178b17557770",
+    "src/runtime/swept.ts": "c8c40d2af457db53985f9a5abdb7585226c3def0f4b3c523d7437ecaad10a151",
+    "scripts/e-final.smoke.mjs": "e3c8a043d57642d51b84d806eb72f962c3e7c5bb63037d829c4a66bc71539faf"
+  },
+  "note": "Executed immediately before source commit; source and fixture hashes verified against the committed bytes."
+}

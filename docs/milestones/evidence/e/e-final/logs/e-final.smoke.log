@@ -1,0 +1,25 @@
+PASS callbacks: queue rejection does not consume hit-once admission
+PASS callbacks: scene/restart reset inside callback cancels remaining batch
+PASS callbacks: removed and hidden participants never execute
+PASS callbacks: earlier callback can destroy a later target; admitted cancellation stays consumed
+PASS callbacks: generated casts wait for next dispatch; independent attacks hit again
+PASS callbacks: hit precedes block and geometry remains independent of callbacks
+PASS callbacks: missing function rejects without consuming a reservation
+PASS callbacks: block notification overflow cannot undo physical wall stop
+PASS callbacks: results and ownership remain capped at64
+PASS input: geometric exact beats later padding
+PASS input: exact overlap keeps visual order regardless of priority; legacy unchanged
+PASS input: padded overlaps use priority, distance, visual order
+PASS input: assisted ties stable, ineligible exact cannot steal padding, HUD and gate preserved
+PASS input: reused ID pointerup/miss in one batch
+PASS input: reused ID pointerup/b in one batch
+PASS input: reused ID pointercancel/miss in one batch
+PASS input: reused ID pointercancel/b in one batch
+PASS input: gate intersection releases terminal ownership
+PASS input: focus loss and reading freeze cannot transfer a previous capture
+PASS input: destroyed target releases binding while its pointer stays held
+PASS input: independent capture, release outside, native lost capture after up
+PASS callbacks: declarative scene/restart requests commit after current batch and clear pending work
+PASS motion: mover samples only final clipped pose
+PASS motion: lunge samples only final clipped pose
+E-Final: 24/24 passed

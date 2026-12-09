@@ -1,0 +1,8 @@
+PASS 1: captured charge owns its drag; joystick and global swipe do not steal it
+PASS 2: joystick remains held while another pointer attacks, then cancels cleanly
+PASS 3: world and actual CSS coordinates map to the same captured HUD control
+PASS 4: C tutorial waits complete from official Lab drag then swipe
+PASS 5: legacy tapObject plus swipe contract remains compatible
+{"cached":4,"live":4,"enter":836,"recent":32}
+PASS 6: custom overlap owners release cached rules during short spawn/destroy churn
+E controls: 6 scenarios passed

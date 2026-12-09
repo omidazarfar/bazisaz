@@ -83,5 +83,7 @@
       "result": "fail",
       "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 224\n- 137.7500480445858\n"
     }
-  ]
+  ],
+  "compiledRuntime": "80b144a docs-only merge; runtime identical to reviewed99eb123. This baseline predates production edits.",
+  "playerSha256": "4d2513abafa77cddc4adc5f9d7d89c49c08dcee543b1d215b642034114aa191b"
 }

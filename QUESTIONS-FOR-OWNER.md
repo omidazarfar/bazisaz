@@ -1,3 +1,13 @@
+# E human evaluation — completed
+
+Har9 criterion rooye Galaxy S23 Ultra **4/5** gereft; descriptive mean4.0/5. Tafavot-e cheshmgiri bein A/B ehsas nashod; gameplay doost dashtani bood va Firefly Post/idea-ash feedback-e mosbat gereft. Winner ya rating-e ezafi infer nemikonim. Human gate tamam ast; soal-haye zire form-e tarikhchi-e javab-dade-shode‌اند, na darkhast-e test-e dobare.
+
+E-Final faghat technical hardening ast. [Report](docs/milestones/evidence/e/e-final/REVIEW.md) va [CI/status](docs/milestones/evidence/e/e-final/STATUS.md) baraye reviewer amade‌اند. Export ya human evaluation-e jadid lazem nist. Merge faghat ba ejaze-ye sareeh-e owner, pas az technical disposition.
+
+---
+
+## Historical questionnaires (already answered)
+
 # Soal-ha baraye owner — Increment E
 
 E hanooz human-validated ya merged nist. Source/CI/build links: [E report](docs/milestones/e-touch-collision-playtest-report.md), [E STATUS](docs/milestones/evidence/e/STATUS.md), engine draft https://github.com/omidazarfar/bazisaz/pull/10 . Preview-ha pas az verified export amade mishavand; baz kardan-e preview faghat ba darkhast-e shomast.

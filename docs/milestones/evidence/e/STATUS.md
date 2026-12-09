@@ -1,3 +1,13 @@
+# Current continuation — E-Final
+
+Human E acceptance is complete (bd34ada): all9 ratings4/5, Galaxy S23 Ultra, mean4.0/5; no noticeable A/B difference, gameplay enjoyed, positive Firefly Post/idea feedback. Playtests PR12 merged f7e0e52. Do not repeat the questionnaire, redesign assistance or infer a winner.
+
+Four independent-review areas were reproduced and hardened at **cedc3a2b2d1172db0241ab3d206a1399b5d83c70**. Current commands, final standard CI head/result, report and exact next action: **[E-Final STATUS](e-final/STATUS.md)** and [REVIEW](e-final/REVIEW.md). Focused24/24 plus input28/collision16/controls6/spatial9/Lab25/C48+49/D27+63 passed. All published builds and historical evidence are intact; no new export or human test required. No merge/F/A3/M3 or new broad cycle.
+
+---
+
+## Historical E checkpoint at99eb123 (old pending-gate language below is historical)
+
 # Increment E — durable review checkpoint
 
 Final implementation/tooling/CI source: **d1d0a1b415496aa11859cd0bd9ab1205963f4aba**. Engine draft [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests draft [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12). CI guard source01399fb/f7fcbe0 compares synchronize before/after SHAs and applies concurrency only to scheduled heavy jobs; source/guide/test/workflow changes always run full CI. Evidence-only runs do not cancel the active source run. The earlier paths-ignore attempt was ineffective for cumulative PR diffs; interrupted runs are not passed. No merge, E human ratings or independent implementation approval. Stop at E review; no F, Audio A3, Planck replacement or full economic benchmark platform.

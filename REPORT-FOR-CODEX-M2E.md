@@ -1,3 +1,17 @@
+# Bazisaz E-Final — focused reviewer handoff
+
+The four d391823 review areas have reproduced defects and targeted corrections at **cedc3a2b2d1172db0241ab3d206a1399b5d83c70**: genuine hit precedence over padding; per-lifecycle pointer capture; final clipped pose for opted-in mover/attack feedback; transactional callback admission/reset/drop diagnostics. Focused24/24 plus existing input28/collision16/controls6/spatial9/Lab25/C gates48/reading49/D probes27/rendered VFX63 passed. No old assertion weakened. Exact final standard CI and source head are authoritative in [E-Final STATUS](docs/milestones/evidence/e/e-final/STATUS.md); do not infer a final pass from a launched run.
+
+Human E acceptance is **complete**: all nine ratings4/5, Galaxy S23 Ultra, mean4.0/5; owner enjoyed gameplay, did not notice a significant A/B difference and explicitly liked Firefly Post and its idea. No comparative winner, extra rating or need for stronger assistance inferred. Main review/acceptance d391823/bd34ada are preserved. Playtests PR12 merged f7e0e52; all published E games and historical artifacts stay intact. No new export or human test required for these edge corrections.
+
+[Concise finding-by-finding review](docs/milestones/evidence/e/e-final/REVIEW.md) contains reproductions, classifications, fixes, tests, limits and merge recommendation. Explicit remaining policies: once means at-most-once admission, not guaranteed callback execution; rejected paths are not automatically replayed; actual reset cancels pending/in-flight calls, while declarative scene requests retain end-of-step commit timing. Conservative current-pose AABB remains. No benchmark/soak/upstream/trial/game repetition. Preserve previous D acceptance, B2/D performance debts, deferred Audio A3 and future Agent Efficiency/cost-quality proposals.
+
+Return engine draft PR10 for focused reviewer confirmation after final CI. **Do not merge**, start F/Audio A3/M3 or redesign accepted UX/balance.
+
+---
+
+## Historical E packet at reviewed99eb123 (superseded gate status)
+
 # Bazisaz M2E — handoff for independent implementation review
 
 Implemented, not merged or human-validated. Final implementation/tooling/CI source `d1d0a1b415496aa11859cd0bd9ab1205963f4aba`; draft engine PR10: https://github.com/omidazarfar/bazisaz/pull/10 . Current exact CI/exports/playtests PR/gates: [STATUS](docs/milestones/evidence/e/STATUS.md). Full report: [touch/collision/Playtest](docs/milestones/e-touch-collision-playtest-report.md). Final standard [CI run48285274348](https://github.com/omidazarfar/bazisaz/actions/runs/48285274348) **passed:39 successful jobs,2 expected skips,0 failures**. Exact receipt: [ci-final.json](docs/milestones/evidence/e/ci-final.json). Earlier run48162935990 found an optional-field observation regression, repaired without changing its navigation assertion. Run48168229969 passed navigation but found two fixture defects; both have focused repairs and preserved evidence.
