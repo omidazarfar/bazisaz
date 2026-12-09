@@ -1,0 +1,2 @@
+PASS 15: moving targets are sampled at current poses during the projectile attack
+E collision: 1 scenarios passed

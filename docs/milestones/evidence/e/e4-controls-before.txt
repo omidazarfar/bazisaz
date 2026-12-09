@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 110.9722222222222
+- 100
+
+    at file:///workspace/work/bazisaz/scripts/e-controls.smoke.mjs:14:264
+    at async test (file:///workspace/work/bazisaz/scripts/e-controls.smoke.mjs:11:163)
+    at async file:///workspace/work/bazisaz/scripts/e-controls.smoke.mjs:14:2 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 110.9722222222222,
+  expected: 100,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

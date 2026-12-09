@@ -107,7 +107,7 @@ export function DebugPanel({ game, project, onOpenRule }: { game: RefObject<Game
                   <button type="button" className={entry.ran ? 'debug-rule' : 'debug-rule debug-rule-stopped'} data-debug-rule={entry.rule} title="برو به این قانون" onClick={() => onOpenRule(entry.scene, entry.rule)}>
                     <span dir="rtl">{triggerSentence(scene, top.when)}{rule !== top ? ' (زیرقانون)' : ''}</span>
                     <small>
-                      {entry.ran ? 'کارهایش انجام شد' : rule.otherwise?.length ? 'شرطش برقرار نبود؛ «وگرنه» انجام شد' : 'شرطش برقرار نبود؛ کاری نکرد'}
+                      {entry.status === 'question-evaluated' ? 'پرسش ارزیابی شد؛ کاری اجرا نمی‌کند' : entry.otherwiseExecuted ? 'شرط رد شد؛ «وگرنه» اجرا شد' : entry.actionsExecuted ? 'کارها اجرا شد' : entry.conditionPassed ? 'شرط برقرار بود؛ کاری اجرا نشد' : 'شرط رد شد؛ کاری اجرا نشد'}
                       {entry.count > 1 ? ` · ${fa(entry.count)} بار` : ''}
                       {ago === null ? ' · صحنه‌ی قبل' : ago < 0.5 ? ' · همین الان' : ` · ${fa(Math.round(ago * 10) / 10)} ثانیه پیش`}
                     </small>

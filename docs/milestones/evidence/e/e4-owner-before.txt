@@ -1,0 +1,18 @@
+{"cached":836,"live":4,"enter":836,"recent":32}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"cached":836,"live":4,"enter":836,"recent":32}
+    at file:///workspace/work/bazisaz/scripts/e-controls.smoke.mjs:21:496
+    at async test (file:///workspace/work/bazisaz/scripts/e-controls.smoke.mjs:13:163)
+    at async file:///workspace/work/bazisaz/scripts/e-controls.smoke.mjs:21:2 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

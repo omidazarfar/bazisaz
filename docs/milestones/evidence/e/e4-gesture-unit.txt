@@ -1,0 +1,1 @@
+PASS bounded curved points interpolate one continuous pointer lifecycle; unchanged no-path MCP assertion passes.

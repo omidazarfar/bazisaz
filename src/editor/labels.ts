@@ -142,7 +142,7 @@ export const BEHAVIOR_GROUPS = withRest<Behavior['type']>([
 ], BEHAVIOR_BLOCKS.filter((b) => b.type !== 'custom'));
 
 export const TRIGGER_GROUPS = withRest<Trigger['type']>([
-  { title: 'لمس صفحه و دسته‌ی بازی', types: ['tap', 'tapObject', 'swipe', 'holding', 'padButton'] },
+  { title: 'لمس صفحه و دسته‌ی بازی', types: ['tap', 'tapObject', 'pointer', 'swipe', 'holding', 'padButton'] },
   { title: 'اشیا', types: ['touch', 'near', 'land', 'offscreen', 'noneLeft', 'dead'] },
   { title: 'فیزیک واقعی', types: ['hit', 'thrown', 'rest', 'snap'] },
   { title: 'زمان', types: ['start', 'every', 'eachEvery', 'after'] },
@@ -158,7 +158,7 @@ export const ACTION_GROUPS = withRest<Action['type']>([
   { title: 'گفت‌وگو', types: ['say'] },
   { title: 'کوله‌پشتی', types: ['give', 'take'] },
   { title: 'اشیا', types: ['destroy', 'spawn', 'shoot', 'show', 'hide', 'damage', 'setBehavior'] },
-  { title: 'حرکت دادن', types: ['checkpoint', 'respawn', 'moveTo', 'glide', 'tween', 'moveBy', 'moveRandom', 'push', 'jump', 'turn'] },
+  { title: 'حرکت دادن', types: ['checkpoint', 'respawn', 'moveTo', 'cast', 'glide', 'tween', 'moveBy', 'moveRandom', 'push', 'jump', 'turn'] },
   { title: 'فیزیک واقعی', types: ['kick', 'spin', 'blast', 'cut', 'setPhysics'] },
   { title: 'ظاهر', types: ['setColor', 'setImage', 'setText', 'resize', 'setOpacity', 'flash', 'layer', 'setLook', 'setDarkness', 'setEffect'] },
   { title: 'صدا و جلوه', types: ['playSound', 'playMusic', 'effect', 'burst', 'floatText', 'shake', 'focus', 'zoomPunch', 'shockwave', 'slowMotion', 'vibrate', 'setSound'] },

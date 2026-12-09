@@ -44,6 +44,9 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 - [Shockwave ring from a stomp](#shockwave-ring-from-a-stomp) (`vfx-shockwave`)
 - [Reusable effect profiles and a game-wide style](#reusable-effect-profiles-and-a-game-wide-style) (`vfx-reusable-profiles`)
 - [Effects that stay cheap in a crowded fight](#effects-that-stay-cheap-in-a-crowded-fight) (`vfx-resource-safe`)
+- [Forgiving mobile selection and tap-position movement](#forgiving-mobile-selection-and-tap-position-movement) (`e-mobile-selection`)
+- [Piercing projectile with a blocking wall and explicit hit damage](#piercing-projectile-with-a-blocking-wall-and-explicit-hit-damage) (`e-swept-projectile`)
+- [Drag, hold-release and periodic overlap damage](#drag-hold-release-and-periodic-overlap-damage) (`e-gesture-overlap`)
 
 ## A platform player: walk, jump, on-screen buttons
 
@@ -1274,3 +1277,82 @@ add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.1},"then"
 ```
 
 Tested: `run_game` for 3 s: kills is at least 20.
+
+## Forgiving mobile selection and tap-position movement
+
+`e-mobile-selection` — Small enemies, nearby interactions and tap-to-blink games.
+
+*Learned from:* Ember Blink tap-position workaround and the BLINKSTRIKE independent evaluation; E.
+
+- touch enlarges CSS-pixel interaction only, never collision or art. Exact overlapping taps keep their existing visual order.
+- assist is an opt-in bounded miss radius in CSS pixels. Priority then nearest edge distance then stable visual order chooses among misses; HUD controls consume world assistance.
+- Use pointer amounts for tap world coordinates. glide destinations are top-left; subtract half the moving object dimensions for centered movement. No arbitrary JavaScript.
+
+**Playtest it:** Advance24 frames, tap near the enemy edge, observe selected with mode:state. Compare opt-out/opt-in padding. Tap empty space and inspect player x/y.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null}}
+add_value {"name":"selected","initial":0}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"enemy","x":300,"y":300,"width":20,"height":20,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"touch":{"padding":8,"minSize":44}}}
+add_object {"scene":"level-1","object":{"id":"player","name":"player","x":100,"y":700,"width":40,"height":40,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["player"]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"},"assist":28},"then":[{"type":"setVariable","name":"selected","op":"add","amount":1}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"tap"},"then":[{"type":"glide","target":{"by":"id","id":"player"},"x":{"formula":"tap.x-20"},"y":{"formula":"tap.y-20"},"seconds":0.12}]}}
+```
+
+Tested: `run_game` for 1 s, tapping every 0.5 s at (310, 310): selected is at least 1.
+
+## Piercing projectile with a blocking wall and explicit hit damage
+
+`e-swept-projectile` — Fast projectiles, dash hit regions and wall-blocked lunges.
+
+*Learned from:* BLINKSTRIKE spatial-query findings, reproduced by E thin-wall and piercing acceptance fixtures.
+
+- mover.sweep reports enemies crossed by an AABB, once per target per projectile, even at high velocity.
+- The called hit rule damages second explicitly. A wall always stops movement and excludes targets behind it.
+- Use the same sweep on glide for a dash, attack for a lunge; independent attack turns reset hit-once ownership. cast queries a sword/beam path without moving. See collision guide for shape/moving-target limits.
+- This autonomous collision fixture disables automatic feedback so it can run before any user activation; a player-driven game can keep its normal feedback profile. Hit damage and the wall stop remain explicit.
+
+**Playtest it:** Use state fields health/x and collision diagnostics after12 frames; projectile stops before wall and enemy loses exactly1 health. Do not equate VFX with damage.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_settings {"meta":{"feedback":null}}
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null}}
+add_value {"name":"hits","initial":0}
+add_object {"scene":"level-1","object":{"id":"projectile","name":"projectile","x":20,"y":500,"width":12,"height":12,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"mover","vx":2000,"vy":0,"speedVariable":"","atEdge":"nothing","sweep":{"blockTag":"wall","hitTag":"enemy","pierce":true,"onHit":"strike"}}]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"enemy","x":100,"y":495,"width":20,"height":30,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"health":3}}
+add_object {"scene":"level-1","object":{"id":"wall","name":"wall","x":200,"y":450,"width":20,"height":120,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["wall"]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"called","name":"strike"},"then":[{"type":"setVariable","name":"hits","op":"add","amount":1},{"type":"damage","target":"second","amount":1}]}}
+```
+
+Tested: `run_game` for 1 s: hits is 1.
+
+## Drag, hold-release and periodic overlap damage
+
+`e-gesture-overlap` — Drag-and-drop puzzles and charge abilities with testable pointer lifecycles.
+
+*Learned from:* BLINKSTRIKE gesture-testing limitations and Ember Blink overlap-authoring workaround; E.
+
+- A draggable uses the normal pointer lifecycle; pointer up can target the captured charge control after moving outside.
+- touch phase stay/every implements periodic overlap; phase exit identifies removed participants numerically. Existing touch keeps enter behavior.
+- The playtest guide gives concurrent pointer holds, swipe attacks and data-only scripts. State-only observations inspect object values without creating PNGs.
+
+**Playtest it:** At frame24 drag piece from130,430 to330,430 over12 frames; ticks stops growing. Hold charge x530,y930 for18 frames and release outside. Inspect releases/values through state mode. Use two IDs to hold while dragging.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null}}
+add_value {"name":"releases","initial":0}
+add_value {"name":"ticks","initial":0}
+add_object {"scene":"level-1","object":{"id":"piece","name":"piece","x":100,"y":400,"width":60,"height":60,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"draggable"}],"tags":["piece"]}}
+add_object {"scene":"level-1","object":{"id":"zone","name":"zone","x":80,"y":380,"width":100,"height":100,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["zone"]}}
+add_object {"scene":"level-1","object":{"id":"charge","name":"charge","x":500,"y":900,"width":60,"height":60,"visual":{"kind":"rect","color":"#70d6ff"},"touch":{}}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"pointer","phase":"up","target":{"by":"id","id":"charge"}},"then":[{"type":"setVariable","name":"releases","op":"add","amount":1}]}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"piece"},"b":{"by":"tag","tag":"zone"},"phase":"stay","every":0.25},"then":[{"type":"setVariable","name":"ticks","op":"add","amount":1}]}}
+```
+
+Tested: `run_game` for 1 s: ticks is at least 3.

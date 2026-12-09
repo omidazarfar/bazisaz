@@ -141,7 +141,7 @@ export function findIssues(project: GameProject): Issue[] {
         if (name !== '' && !knownValues.has(name)) say(`قانون «${title}» مقدار «${name}» را از اشیا می‌خواند، ولی هیچ شیئی در این صحنه چنین مقداری ندارد. شاید نامش اشتباه نوشته شده.`, `Rule "${r.id}" (when ${r.when.type}) reads the object value "${name}", but no object in this scene has such a value; maybe the name is misspelt.${namesHint("The values objects of the scene have", name, knownValues)} Fix: give the objects "values": {"${name}": 0}, or use one of these.`, where);
       }
       const w = r.when;
-      const refs: Ref[] = w.type === 'touch' || w.type === 'near' || w.type === 'hit' ? [w.a, w.b] : 'target' in w ? [w.target] : [];
+      const refs: Ref[] = w.type === 'touch' || w.type === 'near' || w.type === 'hit' ? [w.a, w.b] : 'target' in w && w.target ? [w.target] : [];
       for (const ref of refs) {
         if (refMissing(ref)) say(`قانون «${title}» با ${describeRef(scene, ref)} کار می‌کند، ولی هیچ شیئی در آن گروه نیست.`, `Rule "${r.id}" (when ${r.when.type}) works with the group "${ref.by === 'tag' ? ref.tag : ''}", but no object is in that group.${namesHint("The scene's groups", ref.by === 'tag' ? ref.tag : '', tags)} Fix: give some objects that tag, or use one of these.`, where);
       }

@@ -48,42 +48,38 @@ export function reach(e: Entity): Box {
  */
 class Grid {
   private cells = new Map<number, Entity[]>();
+  private records = new Map<Entity, { box: Box; keys: number[] | null }>();
+  private oversized = new Set<Entity>();
   constructor(private readonly size: number) {}
-
-  private key(cx: number, cy: number): number {
-    // Cells far outside any world still get keys of their own (2^20 cells each way).
-    return (cx + 524288) * 1048576 + (cy + 524288);
+  private key(cx: number, cy: number): number { return (cx + 524288) * 1048576 + (cy + 524288); }
+  private keys(box: Box): number[] | null {
+    const x0 = Math.floor(box.x / this.size), y0 = Math.floor(box.y / this.size);
+    const x1 = Math.floor((box.x + box.width) / this.size), y1 = Math.floor((box.y + box.height) / this.size);
+    // Oversized objects stay in one side list rather than allocating millions of cell memberships.
+    if ((x1-x0+1)*(y1-y0+1) > 256) return null;
+    const out: number[] = [];
+    for (let x=x0;x<=x1;x++) for(let y=y0;y<=y1;y++) out.push(this.key(x,y));
+    return out;
   }
-
-  add(e: Entity): void {
-    const box = reach(e);
-    const [x0, y0] = [Math.floor(box.x / this.size), Math.floor(box.y / this.size)];
-    const [x1, y1] = [Math.floor((box.x + box.width) / this.size), Math.floor((box.y + box.height) / this.size)];
-    for (let cx = x0; cx <= x1; cx++) {
-      for (let cy = y0; cy <= y1; cy++) {
-        const k = this.key(cx, cy);
-        const list = this.cells.get(k);
-        if (list) list.push(e);
-        else this.cells.set(k, [e]);
-      }
-    }
+  add(e: Entity): void { this.move(e, true); }
+  move(e: Entity, eligible: boolean): void {
+    const old = this.records.get(e), r = reach(e);
+    if (eligible && old && old.box.x===r.x && old.box.y===r.y && old.box.width===r.width && old.box.height===r.height) return;
+    const box = {x:r.x,y:r.y,width:r.width,height:r.height}, keys = eligible ? this.keys(box) : [];
+    if (eligible && old && ((old.keys===null && keys===null) || (old.keys && keys && old.keys.length===keys.length && old.keys.every((k,i)=>k===keys[i])))) { old.box=box; return; }
+    for(const k of old?.keys??[]) { const list=this.cells.get(k); if(list){ const i=list.indexOf(e);if(i>=0)list.splice(i,1);if(!list.length)this.cells.delete(k); } }
+    if(!eligible){this.records.delete(e);this.oversized.delete(e);return;}
+    this.records.set(e,{box,keys});
+    if(keys===null)this.oversized.add(e);else this.oversized.delete(e);
+    for(const k of keys??[]) {const list=this.cells.get(k);if(list)list.push(e);else this.cells.set(k,[e]);}
   }
-
-  /** Every object filed in a cell the box covers, each once: `stamp` marks the ones already given this time. */
   query(box: Box, stamp: number, out: Entity[]): void {
-    const [x0, y0] = [Math.floor(box.x / this.size), Math.floor(box.y / this.size)];
-    const [x1, y1] = [Math.floor((box.x + box.width) / this.size), Math.floor((box.y + box.height) / this.size)];
-    for (let cx = x0; cx <= x1; cx++) {
-      for (let cy = y0; cy <= y1; cy++) {
-        const list = this.cells.get(this.key(cx, cy));
-        if (!list) continue;
-        for (const e of list) {
-          if (e.contactStamp === stamp) continue;
-          e.contactStamp = stamp;
-          out.push(e);
-        }
-      }
-    }
+    const visit=(e:Entity)=>{if(e.contactStamp!==stamp){e.contactStamp=stamp;out.push(e);}};
+    const overlaps=(r:Box)=>r.x<=box.x+box.width&&r.x+r.width>=box.x&&r.y<=box.y+box.height&&r.y+r.height>=box.y;
+    const x0=Math.floor(box.x/this.size),y0=Math.floor(box.y/this.size),x1=Math.floor((box.x+box.width)/this.size),y1=Math.floor((box.y+box.height)/this.size);
+    if((x1-x0+1)*(y1-y0+1)>4096){for(const [e,r] of this.records)if(overlaps(r.box))visit(e);return;}
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(const e of this.cells.get(this.key(x,y))??[])visit(e);
+    for(const e of this.oversized){const r=this.records.get(e)!;if(overlaps(r.box))visit(e);}
   }
 }
 
@@ -104,6 +100,14 @@ export class Contacts {
   /** How many times the objects were gathered again (for the performance budget, Phase 5). */
   builds = 0;
 
+  /** Drop ownership immediately on scene/destroy, including an unused stale cache. */
+  clear(): void { this.fresh=false;this.all=null;this.groups.clear();this.order.clear(); }
+  removed(e: Entity): void {
+    this.all?.world.move(e,false);this.all?.screen.move(e,false);
+    for(const g of this.groups.values()){g.world.move(e,false);g.screen.move(e,false);}
+    this.order.delete(e);
+  }
+
   /** The grids no longer match the objects (something moved, appeared or went). */
   stale(): void {
     this.fresh = false;
@@ -117,6 +121,14 @@ export class Contacts {
     entities.forEach((e, i) => this.order.set(e, i));
     this.fresh = true;
     this.builds += 1;
+  }
+
+  /** E queries can run between movers. Update already-built grids without a full scene rebuild per cast. */
+  moved(e: Entity): void {
+    if(!this.fresh)return;
+    const eligible=e.alive&&e.visible;
+    if(this.all){this.all.world.move(e,eligible&&!e.def.fixed);this.all.screen.move(e,eligible&&Boolean(e.def.fixed));}
+    for(const [tag,g] of this.groups){const member=eligible&&e.def.tags.includes(tag);g.world.move(e,member&&!e.def.fixed);g.screen.move(e,member&&Boolean(e.def.fixed));}
   }
 
   /** The place of an object in the game's list (for sorting answers the way a search of the whole list gives them). */

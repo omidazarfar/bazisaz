@@ -1,3 +1,9 @@
+import {RuleIntelligence,GameplayIntelligence} from './intelligence';
+import { OverlapTracker } from './overlap';
+import { SpatialQueries } from './spatial';
+import { SweptMotion, type MotionRun } from './swept';
+import { hitName, overlapName, type OverlapReading, type HitReading, type SweepSettings } from '../format/spatial';
+import { pointerName, type PointerReading, type PointerField, type PointerPhase } from '../format/input';
 import { Application, BlurFilter, ColorMatrixFilter, Container, CullerPlugin, extensions, FillGradient, Graphics, Matrix, NineSliceSprite, Rectangle, RenderTexture, Sprite, Text, TextStyle, Texture, TilingSprite, type Filter } from 'pixi.js';
 import { AdvancedBloomFilter, CRTFilter, DropShadowFilter, GlowFilter, OldFilmFilter, PixelateFilter, ShockwaveFilter } from 'pixi-filters';
 import type {
@@ -68,7 +74,7 @@ import { SHAKE_SECONDS, STICK_REACH, TAP_GRACE } from './constants';
 import { feedbackProfileOf, feedbackRecipe, type FeedbackEvent, type FeedbackProfile } from './feedback';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorStep, TriggerStep } from '../blocks/types';
-import { attackSummary } from '../blocks/behaviors/attack';
+import { attackSummary, attackMotion } from '../blocks/behaviors/attack';
 import { SequenceDirector, type SequenceEnded, type SequenceReading } from './sequence';
 import { TutorialRunner, type OnboardingTutorialReading, type TutorialEnded } from './tutorial';
 import { NavMeter, NavSystem, type NavAgentReading, type NavReading } from './navigation';
@@ -142,7 +148,7 @@ export interface Box {
 export interface DebugInfo {
   variables: Record<string, number | string>;
   /** Rules whose trigger happened lately, newest last: whether their conditions let the actions run, and how many times in a row. */
-  log: { scene: string; rule: string; time: number; ran: boolean; count: number }[];
+  log: { scene: string; rule: string; time: number; ran: boolean; count: number; status?: string; triggerMatched?: boolean; conditionPassed?: boolean; actionsExecuted?: boolean; otherwiseExecuted?: boolean; reason?:string }[];
   time: number;
   fps: number;
   objects: number;
@@ -165,6 +171,7 @@ export interface Point {
 
 /** A tap of one step; `only` when an input gate let it through for these objects alone (see Game.taps). */
 export interface Tap extends Point {
+  pointer?: PointerReading;
   only?: Entity[];
 }
 
@@ -332,6 +339,8 @@ interface Tween {
   from: Point;
   to: Point;
   ease?: Ease;
+  sweep?: SweepSettings;
+  motion?: MotionRun;
 }
 
 /** How far along a smooth move is, for a share `t` of its time, by the chosen kind of easing. */
@@ -383,6 +392,9 @@ function softSpot(size: number, inner: string, outer: string, from = 0): Texture
 }
 
 interface Pointer extends Point {
+  /** Whether this finger began on an interactive control; stable until release. */
+  control?:boolean;
+  pressWorld?: Point;
   startX: number;
   startY: number;
   startedAt: number;
@@ -414,6 +426,13 @@ export type OnboardingReading = {
 } | null;
 
 export interface Context {
+  /** Diagnostic provenance only, never executable author source. */
+  ruleId?:string;
+  ruleBranch?:'then'|'otherwise';
+  overlap?: OverlapReading;
+  hit?: HitReading;
+  /** Immutable numeric snapshot: safe across waits and later pointer events. */
+  pointer?: PointerReading;
   first?: Entity;
   second?: Entity;
   /** In a custom behavior's rules (item 3): the object whose turn it is, "this object". */
@@ -611,6 +630,13 @@ export class Game {
   physics: Physics<Entity> | null = null;
   /** Where objects are, for the questions rules ask about contact (src/runtime/contacts.ts). */
   readonly contacts = new Contacts();
+  readonly spatial = new SpatialQueries(() => this.entities, this.contacts, tag => this.tagged(tag), e => this.uids.get(e)!);
+  readonly swept = new SweptMotion(this);
+  readonly ruleIntelligence=new RuleIntelligence();
+  readonly gameplayIntelligence=new GameplayIntelligence();
+  readRules(limit=16,ids?:string[]) {return this.ruleIntelligence.read(Math.max(1,Math.min(32,limit)),ids);}
+  readGameplay() {return{playerObserved:this.entities.some(e=>e.alive&&e.visible&&(e.def.tags.includes('player')||e.def.tags.includes('hero')||e.def.tags.includes('بازیکن'))),...this.gameplayIntelligence.totals,density:{...this.gameplayIntelligence.density},recent:this.gameplayIntelligence.recent.slice(-12),hitAttempts:this.swept.stats.attempts,hitCallbacks:this.swept.stats.hitCallbacks,stopCallbacks:this.swept.stats.blockCallbacks,scope:"Declared damage actions, swept hits, player movement and enemy-tag density; not a fun/quality score."};}
+  readonly overlaps = new OverlapTracker();
   /** Ropes, springs and a sling's band and aim, drawn over the world. */
   private readonly physicsView = new Graphics();
   private physicsDrawn = false;
@@ -842,6 +868,13 @@ export class Game {
 
   // Input since the last frame, and what is being held right now. All in screen coordinates.
   pointers = new Map<number, Pointer>();
+  private lastPointer: PointerReading | null = null;
+  private tapPointer: PointerReading | null = null;
+  private pointerEvents: { phase: PointerPhase; pointer: PointerReading }[] = [];
+  private readonly pointerBindings = new Map<string, Map<number, number>>();
+  private pointerControls:Rule[]=[];
+  readonly inputStats = { rejectedPointers: 0, eventsDropped: 0, assisted: 0, exact: 0, padded: 0, rejectedTargets: 0 };
+
   // Fingers already on the screen when a new scene began: a paddle or a ship that follows the finger
   // keeps following them into the next level. Nothing else sees them (no taps, no jumps, no buttons).
   readonly heldOver = new Map<number, Point>();
@@ -1396,6 +1429,13 @@ export class Game {
 
   /** Stops the game and removes it from the page. */
   destroy(): void {
+    this.contacts.clear();
+    this.swept.clear();
+    this.overlaps.clear();
+    this.ownRules=new WeakMap();
+    this.cancelInputs(false);
+    this.pointerBindings.clear();
+    this.lastPointer = this.tapPointer = null;
     setMusic(null);
     for (const field of this.inputs.values()) field.remove();
     this.inputs.clear();
@@ -1443,6 +1483,8 @@ export class Game {
     this.debug = { paused: false, speed: 1, shapes: false };
     this.debugSteps = 0;
     this.ruleLog = [];
+    this.ruleIntelligence.clear();
+    this.gameplayIntelligence.clear();
     this.debugView.clear();
     this.endFade();
     this.soundOn = true;
@@ -1615,7 +1657,10 @@ export class Game {
   /** A touch at a point on the screen, in design pixels (the middle if omitted). For tests and keyboards. */
   tap(x = this.view.width / 2, y = this.view.height / 2): void {
     if (this.mode.kind !== 'play') return;
-    this.taps.push({ x, y });
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    const pointer = this.readPointer(0, { x, y, startX: x, startY: y, startedAt: this.inputNow(), drag: null });
+    this.tapPointer = this.lastPointer = pointer;
+    this.taps.push({ x, y, pointer });
     this.lastTap = { x, y };
   }
 
@@ -1680,7 +1725,13 @@ export class Game {
   }
 
   private loadScene(id: string, keepView = false): void {
+    this.contacts.clear();
+    this.swept.clear();
+    this.overlaps.clear();
+    this.ownRules=new WeakMap();
+    this.ruleIntelligence.clear();
     this.scene = this.project.scenes.find((s) => s.id === id) ?? this.project.scenes[0];
+    this.pointerControls=this.scene.rules.filter(r=>r.when.type==='pointer'&&r.when.target);
     this.nav = null;
     this.heroSeen = undefined;
     const backdrop = this.scene.background ?? this.project.meta.background;
@@ -1807,6 +1858,7 @@ export class Game {
     this.waiting = [];
     this.outbox = [];
     this.inbox = [];
+    this.flushPointerEvents();
     this.taps = [];
     this.drops = [];
     this.swipes = [];
@@ -1818,6 +1870,8 @@ export class Game {
     this.pointers.clear();
     // While a gate filters this step's input, the fingers above were the filtered view: restoreGates sees this count
     // change and carries the rest over too (explicit, rather than guessing from an empty map).
+    this.pointerBindings.clear();
+    this.lastPointer = this.tapPointer = null;
     this.sceneSerial++;
     this.ruleClock.clear();
     this.ruleDone.clear();
@@ -2791,6 +2845,9 @@ export class Game {
   }
 
   /** A point on the screen, in the coordinates an object lives in: the screen for fixed objects, the world for the rest. */
+  /** Official lab/input transform, including camera punch and shake. */
+  worldToScreen(point: Point): Point {return this.world.toGlobal(point);}
+
   inSpaceOf(e: Entity, screen: Point): Point {
     return this.inSpace(Boolean(e.def.fixed), screen);
   }
@@ -2816,6 +2873,51 @@ export class Game {
     } finally {
       // Always given back, even if the step threw: a held key or finger is never lost to a gate.
       if (held) this.restoreGates(held);
+    }
+  }
+
+  /** Movement-derived pictures use the clipped pose for opted-in swept actors. */
+  private stepMovementVisuals(e: Entity, body: BodyBehavior | null, dt: number): void {
+    // Looks: which animation image is showing, and which way the picture faces.
+    const visual = e.def.visual;
+    if (e.frames) {
+      // In the air beats moving, which beats standing still.
+      // (Seen from above, with no gravity, walking up and down is moving too; a picture that only bobs is not walking.)
+      const fromAbove = body ? !body.gravity : !this.physics?.moves(e) && e.def.behaviors.some((b) => b.type === 'steer' || b.type === 'chase');
+      if (Math.abs(e.x - e.lastX) > 0.01 || (fromAbove && Math.abs(e.y - e.lastY) > 0.01)) e.movedAt = this.time;
+      const moving = this.time - (e.movedAt ?? -1) < 0.12;
+      e.anim = e.airFrames && (body?.gravity || this.physics?.moves(e)) && !e.grounded ? 'air' : e.moveFrames && moving ? 'move' : 'idle';
+      if (e.hurtFrames && this.time < (e.hurtPoseUntil ?? 0)) e.anim = 'hurt';
+      const set = e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
+      // A new animation fades in over the old one, rather than a hard cut (flagship Phase C).
+      const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
+      if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
+      e.animShown = e.anim;
+      const shown = Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
+      // A picture chosen by one of the object's values does not animate: the value says which one shows.
+      const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
+      e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
+      const sprite = e.view as Sprite;
+      if (sprite.texture !== set[e.frame]) {
+        sprite.texture = set[e.frame];
+        sprite.pivot.set(sprite.texture.width / 2, sprite.texture.height / 2);
+      }
+    }
+    if (!(body?.gravity || this.physics?.moves(e)) && Math.hypot(e.x - e.lastX, e.y - e.lastY) >= 30 * dt) {
+      const turn = Math.round(Math.atan2(e.y - e.lastY, e.x - e.lastX) / (Math.PI / 4)) * (Math.PI / 4);
+      e.went = { x: Math.round(Math.cos(turn) * 1000) / 1000, y: Math.round(Math.sin(turn) * 1000) / 1000 };
+    }
+    if (visual.kind === 'image' && visual.flip) {
+      // It turns to the way it goes sideways. Going (nearly) up or down without gravity keeps the way it faces:
+      // a finger on the stick never goes quite straight, and turning round at every wobble looked like blinking.
+      const [dx, dy] = [e.x - e.lastX, e.y - e.lastY];
+      // (Nor does a creep along a wall it is pushed against, slower than 30 pixels a second.)
+      const sideways = body?.gravity || this.physics?.moves(e) ? Math.abs(dx) > 0.01 : Math.abs(dx) >= Math.max(30 * dt, Math.abs(dy) * 0.35);
+      const way = dx < 0 ? -1 : 1;
+      if (sideways && way !== e.facing && this.time - (e.turnedAt ?? -1) > 0.15) {
+        e.facing = way;
+        e.turnedAt = this.time;
+      }
     }
   }
 
@@ -2861,9 +2963,13 @@ export class Game {
     };
     const order = this.entities.map((e) => ({ e, turn: turn(e) })).sort((a, b) => a.turn - b.turn);
     this.attackEvents = [];
+    const sweptMoves: {e:Entity;x:number;y:number;settings:SweepSettings;run:MotionRun;attack:boolean}[] = [];
+    const finalVisuals: {e: Entity; body: BodyBehavior | null; steered: boolean; attached: boolean}[] = [];
     this.stepCount++;
     for (const { e } of order) {
       if (!e.alive) continue;
+      const motionX=e.x,motionY=e.y;
+      const deferMotionVisuals=e.def.behaviors.some(b=>(b.type==='mover'||b.type==='attack')&&b.sweep);
       e.age += dt;
       this.applyState(e);
       frame.body = null;
@@ -2884,7 +2990,10 @@ export class Game {
       }
 
       // Every behavior is a block in its own file (src/blocks/behaviors/); some leave their work to the core below.
-      for (const b of e.def.behaviors) behaviorBlocks.get(b.type)?.step?.(this, e, b as never, frame);
+      for (const b of e.def.behaviors) {
+        if (deferMotionVisuals && (b.type === 'streak' || b.type === 'afterimage')) continue;
+        behaviorBlocks.get(b.type)?.step?.(this, e, b as never, frame);
+      }
       // Read back what the behaviors left (as BehaviorStep: TypeScript would otherwise still see the reset values above).
       const { body, steered, attached } = frame as BehaviorStep;
 
@@ -2948,49 +3057,14 @@ export class Game {
         e.fading.sprite.destroy();
         e.fading = null;
       }
-      // Looks: which animation image is showing, and which way the picture faces.
-      const visual = e.def.visual;
-      if (e.frames) {
-        // In the air beats moving, which beats standing still.
-        // (Seen from above, with no gravity, walking up and down is moving too; a picture that only bobs is not walking.)
-        const fromAbove = body ? !body.gravity : !this.physics?.moves(e) && e.def.behaviors.some((b) => b.type === 'steer' || b.type === 'chase');
-        if (Math.abs(e.x - e.lastX) > 0.01 || (fromAbove && Math.abs(e.y - e.lastY) > 0.01)) e.movedAt = this.time;
-        const moving = this.time - (e.movedAt ?? -1) < 0.12;
-        e.anim = e.airFrames && (body?.gravity || this.physics?.moves(e)) && !e.grounded ? 'air' : e.moveFrames && moving ? 'move' : 'idle';
-        if (e.hurtFrames && this.time < (e.hurtPoseUntil ?? 0)) e.anim = 'hurt';
-        const set = e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
-        // A new animation fades in over the old one, rather than a hard cut (flagship Phase C).
-        const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
-        if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
-        e.animShown = e.anim;
-        const shown = Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
-        // A picture chosen by one of the object's values does not animate: the value says which one shows.
-        const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
-        e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
-        const sprite = e.view as Sprite;
-        if (sprite.texture !== set[e.frame]) {
-          sprite.texture = set[e.frame];
-          sprite.pivot.set(sprite.texture.width / 2, sprite.texture.height / 2);
-        }
-      }
-      if (!(body?.gravity || this.physics?.moves(e)) && Math.hypot(e.x - e.lastX, e.y - e.lastY) >= 30 * dt) {
-        const turn = Math.round(Math.atan2(e.y - e.lastY, e.x - e.lastX) / (Math.PI / 4)) * (Math.PI / 4);
-        e.went = { x: Math.round(Math.cos(turn) * 1000) / 1000, y: Math.round(Math.sin(turn) * 1000) / 1000 };
-      }
-      if (visual.kind === 'image' && visual.flip) {
-        // It turns to the way it goes sideways. Going (nearly) up or down without gravity keeps the way it faces:
-        // a finger on the stick never goes quite straight, and turning round at every wobble looked like blinking.
-        const [dx, dy] = [e.x - e.lastX, e.y - e.lastY];
-        // (Nor does a creep along a wall it is pushed against, slower than 30 pixels a second.)
-        const sideways = body?.gravity || this.physics?.moves(e) ? Math.abs(dx) > 0.01 : Math.abs(dx) >= Math.max(30 * dt, Math.abs(dy) * 0.35);
-        const way = dx < 0 ? -1 : 1;
-        if (sideways && way !== e.facing && this.time - (e.turnedAt ?? -1) > 0.15) {
-          e.facing = way;
-          e.turnedAt = this.time;
-        }
-      }
-      e.lastX = e.x;
-      e.lastY = e.y;
+      if (!deferMotionVisuals) this.stepMovementVisuals(e, body, dt);
+      const attacking=attackMotion(e),moving=e.def.behaviors.find(b=>b.type==='mover'&&b.sweep);
+      if(!moving)this.swept.release(e,'mover');
+      if(attacking)sweptMoves.push({e,x:motionX,y:motionY,settings:attacking.settings,run:this.swept.owner(e,'attack',attacking.serial),attack:true});
+      else if(moving?.type==='mover'&&moving.sweep)sweptMoves.push({e,x:motionX,y:motionY,settings:moving.sweep,run:this.swept.owner(e,'mover'),attack:false});
+      this.contacts.moved(e);
+      if (deferMotionVisuals) finalVisuals.push({e,body,steered,attached});
+      else { e.lastX = e.x; e.lastY = e.y; }
     }
 
     if (this.profile) t = this.lap('behaviors and bodies', t);
@@ -3005,6 +3079,22 @@ export class Game {
     this.pendingSpawns = [];
     if (this.profile) t = this.lap('bump separation', t);
     if (this.physics) this.stepPhysics(dt);
+    if(sweptMoves.length){
+      this.contacts.stale();
+      for(const m of sweptMoves)if(m.e.alive){
+        const x=m.e.x,y=m.e.y;m.e.x=m.x;m.e.y=m.y;
+        const settings=m.attack&&!attackMotion(m.e)?{...m.settings,hitTag:undefined,onHit:undefined,onBlock:undefined}:m.settings;
+        this.swept.move(m.e,x,y,settings,m.run);
+      }
+    }
+    // Only opt-in swept movers/attacks defer these consumers. Legacy behavior timing stays intact.
+    for (const item of finalVisuals) if (item.e.alive) {
+      const e=item.e;
+      this.stepMovementVisuals(e,item.body,dt);
+      for (const b of e.def.behaviors) if (b.type==='streak'||b.type==='afterimage')
+        behaviorBlocks.get(b.type)?.step?.(this,e,b as never,{...frame,body:item.body,steered:item.steered,attached:item.attached});
+      e.lastX=e.x; e.lastY=e.y;
+    }
     if (this.profile) t = this.lap('real physics', t);
     const cameraBefore = { ...this.camera };
     this.followCameraTarget(false, dt);
@@ -3031,6 +3121,18 @@ export class Game {
 
     if (this.profile) t = this.lap('camera and leaving the view', t);
     this.stepInteractions();
+    this.swept.dispatch();
+    const diagnosticPlayer=this.entities.find(e=>e.alive&&e.visible&&(e.def.tags.includes('player')||e.def.tags.includes('hero')||e.def.tags.includes('بازیکن')));
+    if(diagnosticPlayer){
+      const p=diagnosticPlayer;
+      let density:{count:number;truncated:boolean}|undefined;
+      if(this.gameplayIntelligence.needsDensity(this.time)){
+        const ids=new Set<number>();let truncated=false;
+        for(const tag of ['enemy','foe']){const result=this.spatial.query({kind:'radius',x:p.x+p.width/2,y:p.y+p.height/2,radius:160,tag,limit:64});for(const h of result.hits)ids.add(this.uids.get(h.entity)!);truncated ||= result.truncated;}
+        density={count:Math.min(64,ids.size),truncated:truncated||ids.size>64};
+      }
+      this.gameplayIntelligence.sample(this.time,dt,Math.hypot(p.x-p.prevX,p.y-p.prevY)<dt*4,density);
+    }
     this.runRules(dt, screenTapped, left);
     this.physics?.endStep();
     const due = this.waiting.filter((w) => w.at <= this.time);
@@ -3065,6 +3167,9 @@ export class Game {
         if (e.slide && (e.slide.left -= dt) <= 0) e.slide = null;
         this.syncView(e);
       } else {
+        this.contacts.removed(e);
+        this.swept.remove(e);
+        this.forgetOwner(e);
         e.fading?.sprite.destroy();
         this.vfx.forget(e);
         destroyTree(e.view);
@@ -3096,6 +3201,7 @@ export class Game {
       }
     }
 
+    this.flushPointerEvents();
     this.taps = [];
     this.drops = [];
     this.swipes = [];
@@ -3142,7 +3248,8 @@ export class Game {
       for (const owner of [...this.freezes.keys()]) if (owner.startsWith('tutorial:')) this.freezes.delete(owner);
       this.tutorials.stopForError(error instanceof Error ? error.message : String(error));
     } finally {
-      this.taps = [];
+      this.flushPointerEvents();
+    this.taps = [];
       this.drops = [];
       this.swipes = [];
       this.keyTap = false;
@@ -3160,7 +3267,8 @@ export class Game {
     const tapped = this.taps.length > 0 || this.keyTap;
     if (this.dialogue) {
       this.stepDialogue(tapped);
-      this.taps = [];
+      this.flushPointerEvents();
+    this.taps = [];
       this.drops = [];
       this.swipes = [];
       this.keyTap = false;
@@ -3179,6 +3287,7 @@ export class Game {
       e.tappable = e.visible;
       this.syncView(e);
     }
+    this.flushPointerEvents();
     this.taps = [];
     this.drops = [];
     this.swipes = [];
@@ -4009,15 +4118,18 @@ export class Game {
    * order, each the same way and about the same objects; its "otherwise" if not (and no sub-rule).
    */
   private runRule(rule: Rule | SubRule, context: Context): void {
+    const sub=!('when' in rule);
+    this.ruleIntelligence.record(rule.id,sub?'subEvaluated':'matched',this.time);
     const before = this.self;
     if (context.self) this.self = context.self;
     try {
       const ran = [rule.condition, ...(rule.also ?? [])].every((c) => !c || this.holds(c, context));
-      this.logRule(rule.id, ran);
+      this.ruleIntelligence.record(rule.id,ran?'conditionPassed':'conditionFailed',this.time);
+      this.logRule(rule.id, ran,ran?'then':'otherwise',Boolean(rule.otherwise?.length),sub);
       if (ran) {
-        this.runActions(rule.then, context);
+        this.runActions(rule.then, {...context,ruleId:rule.id,ruleBranch:'then'});
         for (const sub of rule.sub ?? []) this.runRule(sub, context);
-      } else if (rule.otherwise?.length) this.runActions(rule.otherwise, context);
+      } else if (rule.otherwise?.length) this.runActions(rule.otherwise, {...context,ruleId:rule.id,ruleBranch:'otherwise'});
     } finally {
       this.self = before;
     }
@@ -4070,6 +4182,20 @@ export class Game {
     }
   }
 
+  /** Release the custom trigger cache when its actor ends, including E overlap owner metadata. */
+  private forgetOwner(e:Entity):void {
+    const number=this.uids.get(e);if(number===undefined)return;
+    for(const [key,owners] of this.pointerBindings){for(const [id,uid] of owners)if(uid===number)owners.delete(id);if(!owners.size)this.pointerBindings.delete(key);}
+    for(const b of (e.base??e.def).behaviors){
+      if(b.type!=='custom')continue;
+      const definition=this.project.customBehaviors?.find(d=>d.id===b.behavior);
+      for(const rule of definition?.rules??[]){
+        const cache=this.ownRules.get(rule),owned=cache?.get(number);
+        if(owned){this.forgetRule(owned.id);this.pointerBindings.delete(`${owned.id}|${number}`);this.overlaps.forget(owned);cache!.delete(number);}
+      }
+    }
+  }
+
   /** A custom behavior's rule as it is for one object: the same rule under an id of its own (id#object number). */
   private ownRule(rule: Rule, number: number): Rule {
     let forRule = this.ownRules.get(rule);
@@ -4080,15 +4206,15 @@ export class Game {
   }
 
   /** Notes for the try-out tools that a rule's trigger happened; the same rule again straight after is counted, not listed twice. */
-  logRule(rule: string, ran: boolean): void {
+  logRule(rule: string, ran: boolean,branch='question',otherwise=false,sub=false): void {
     if (this.mode.kind !== 'play') return;
     const last = this.ruleLog.at(-1);
-    if (last && last.rule === rule && last.ran === ran && last.scene === this.scene.id) {
+    if (last && last.rule === rule && last.ran === ran && last.reason === branch && last.scene === this.scene.id) {
       last.count += 1;
       last.time = this.time;
       return;
     }
-    this.ruleLog.push({ scene: this.scene.id, rule, time: this.time, ran, count: 1 });
+    this.ruleLog.push({ scene: this.scene.id, rule, time: this.time, ran, count: 1, status:branch==='question'?'question-evaluated':sub?'sub-rule-evaluated':ran?'condition-passed':otherwise?'otherwise-executed':'condition-failed',triggerMatched:branch==='question'?undefined:!sub,conditionPassed:ran,actionsExecuted:false,otherwiseExecuted:false,reason:branch });
     if (this.ruleLog.length > 40) this.ruleLog.shift();
   }
 
@@ -4123,14 +4249,24 @@ export class Game {
     for (let i = 0; i < actions.length; i++) {
       const action = actions[i];
       // A wait, or words to read: the rest of the rule runs later.
+      if (context.ruleId)this.noteRuleAction(context);
       if (actionBlocks.get(action.type)?.takesRest) return actionBlocks.get(action.type)!.run(this, action as never, context, actions.slice(i + 1));
       this.perform(action, context);
     }
   }
 
+  private noteRuleAction(context:Context):void {
+    this.ruleIntelligence.record(context.ruleId!,context.ruleBranch==='otherwise'?'otherwiseExecuted':'actionsExecuted',this.time);
+    const last=[...this.ruleLog].reverse().find(r=>r.rule===context.ruleId);
+    if(last){last.actionsExecuted=true;last.status=context.ruleBranch==='otherwise'?'otherwise-executed':'actions-executed';if(context.ruleBranch==='otherwise')last.otherwiseExecuted=true;}
+  }
+
   /** The occasions, this frame, on which a rule's trigger happened. Every trigger is a block in its own file (src/blocks/triggers/). */
   private fired(rule: Rule, step: TriggerStep): Context[] {
-    return triggerBlocks.get(rule.when.type)!.fired(this, rule.when as never, rule, step);
+    this.ruleIntelligence.record(rule.id,'evaluated',this.time);
+    const result=triggerBlocks.get(rule.when.type)!.fired(this, rule.when as never, rule, step);
+    if(!result.length){const input=['tap','tapObject','pointer','swipe','holding'].includes(rule.when.type);const blocked=input&&(this.frozen||this.blocked('tap'));this.ruleIntelligence.record(rule.id,blocked?'blocked':'skipped',this.time,blocked?'input gate/reading freeze (target exceptions may apply)':'trigger did not match');}
+    return result;
   }
 
   /** True on the frame a rule's test turns from false to true. `initial` is what it is taken to have been before the first frame. */
@@ -4223,7 +4359,9 @@ export class Game {
         case 'glide': {
           // Slow at both ends and quick in the middle, unless another easing was chosen.
           const along = eased(t.ease, part);
-          this.place(e, t.from.x + (t.to.x - t.from.x) * along, t.from.y + (t.to.y - t.from.y) * along);
+          const x = t.from.x + (t.to.x - t.from.x) * along, y = t.from.y + (t.to.y - t.from.y) * along;
+          if (t.sweep && t.motion) { if (this.swept.move(e, x, y, t.sweep, t.motion).stopped) t.elapsed = t.seconds; this.place(e,e.x,e.y); }
+          else this.place(e, x, y);
           break;
         }
         case 'press':
@@ -4699,6 +4837,7 @@ export class Game {
     e.age = 0;
     e.sway = 0;
     e.animApplied = null;
+    this.contacts.moved(e);
   }
 
   /** A value's name with any numbered part worked out (gap 7): `lvl[pick]` is `lvl.3` when pick is 3. */
@@ -4712,10 +4851,12 @@ export class Game {
     if ('variable' in amount) return this.variables.get(this.nameOf(amount.variable, context)) ?? 0;
     if ('count' in amount) return this.matching({ by: 'tag', tag: amount.count, where: amount.where }).length;
     if ('value' in amount) return this.targets(amount.of, context)[0]?.values.get(amount.value) ?? 0;
+    if ('hit' in amount) return context.hit?.[amount.hit] ?? 0;
+    if ('pointer' in amount) return this.pointerValue(amount.pointer, context);
     if ('sensor' in amount) return Math.round((amount.sensor === 'tiltX' ? this.tilt.x : this.tilt.y) * 100) / 100;
     if ('formula' in amount) {
       return evaluate(amount.formula, {
-        value: (name) => this.variables.get(name),
+        value: (name) => { const field = pointerName(name), hit = hitName(name), overlap=overlapName(name); return this.variables.has(name) ? this.variables.get(name) : field ? this.pointerValue(field, context, name.startsWith('tap.')) : hit ? context.hit?.[hit] ?? 0 : overlap ? context.overlap?.[overlap] ?? 0 : undefined; },
         objectValue: (who, name) => {
           const e = context[who];
           if (!e) return undefined;
@@ -4779,6 +4920,8 @@ export class Game {
     try {
       this.fillInputs(rule, [condition.a1, condition.a2, condition.a3], context);
       const yes = [rule.condition, ...(rule.also ?? [])].every((c) => !c || this.holds(c, context));
+      this.ruleIntelligence.record(rule.id,'evaluated',this.time,'asked question (no actions)');
+      this.ruleIntelligence.record(rule.id,yes?'conditionPassed':'conditionFailed',this.time);
       this.logRule(rule.id, yes);
       return yes;
     } finally {
@@ -5317,12 +5460,121 @@ export class Game {
     return { ...audioState(), recent: this.soundLog.slice(-12) };
   }
 
+  private pointerValue(field: PointerField, context: Context, tap = false): number {
+    if (!context.pointer && (this.frozen || this.blocked('tap'))) return 0;
+    return (context.pointer ?? (tap ? this.tapPointer : this.lastPointer))?.[field] ?? 0;
+  }
+
+  private readPointer(id: number, p: Pointer): PointerReading {
+    const world = this.inSpace(false, p);
+    const press = p.pressWorld ?? this.inSpace(false, { x: p.startX, y: p.startY });
+    return { id, x: world.x, y: world.y, screenX: p.x, screenY: p.y, pressX: press.x, pressY: press.y, pressScreenX: p.startX, pressScreenY: p.startY, dx: world.x - press.x, dy: world.y - press.y, screenDx: p.x - p.startX, screenDy: p.y - p.startY, duration: Math.max(0, (this.inputNow() - p.startedAt) / 1000) };
+  }
+
+  private recordPointer(phase: PointerPhase, id: number, p: Pointer): void {
+    const pointer = this.readPointer(id, p);
+    this.lastPointer = pointer;
+    if (this.pointerEvents.length >= 128) { this.pointerEvents.shift(); this.inputStats.eventsDropped++; }
+    this.pointerEvents.push({ phase, pointer });
+  }
+
+  private flushPointerEvents(): void {
+    this.pointerEvents = [];
+    for (const [key, owners] of this.pointerBindings) {
+      for (const id of owners.keys()) if (!this.pointers.has(id)) owners.delete(id);
+      if (!owners.size) this.pointerBindings.delete(key);
+    }
+  }
+
+  private cancelPointer(id: number, report = true): void {
+    const p = this.pointers.get(id);
+    // Native capture is lost AFTER a normal up too. It must not retract that completed tap.
+    if (!p) { this.heldOver.delete(id); return; }
+    if (report) this.recordPointer('cancel', id, p);
+    if (p?.drag?.held) this.physics?.cancelHold(p.drag.entity);
+    if (this.bagDrag?.pointer === id) { this.bagDrag.view.destroy(); this.bagDrag = null; }
+    this.pointers.delete(id);
+    try { if (this.mount.hasPointerCapture(id)) this.mount.releasePointerCapture(id); } catch { /* Already released by the browser. */ }
+    this.heldOver.delete(id);
+    this.taps = this.taps.filter(t => t.pointer?.id !== id);
+  }
+
+  private cancelInputs(report = true): void {
+    for (const id of this.pointers.keys()) this.cancelPointer(id, report);
+    this.heldOver.clear();
+    this.keys.clear(); this.keyboard.clear(); this.padKeys.clear(); this.pressed.clear(); this.padPressed = [];
+    this.keyTap = false; this.swipes = []; this.drops = [];
+    if (!report) this.flushPointerEvents();
+  }
+
+  /** A CSS-sized input box, entirely independent of rendering, contact and navigation. */
+  touchHit(e: Entity, screen: Point, extra = 0): boolean {
+    if (!e.alive || !e.visible || !e.tappable || e.def.touch?.enabled === false) return false;
+    if (!e.def.touch && !extra) return contains(this.boxOf(e), this.inSpaceOf(e, screen));
+    const b = this.screenBoxOf(e), r = this.app.canvas.getBoundingClientRect();
+    const sx = this.view.width / (r.width || this.view.width), sy = this.view.height / (r.height || this.view.height);
+    const padding = e.def.touch?.padding ?? 0, min = e.def.touch ? e.def.touch.minSize ?? 44 : 0;
+    const px = Math.max(padding * sx, (min * sx - b.width) / 2, 0) + extra * sx;
+    const py = Math.max(padding * sy, (min * sy - b.height) / 2, 0) + extra * sy;
+    return contains({ x: b.x - px, y: b.y - py, width: b.width + px * 2, height: b.height + py * 2 }, screen);
+  }
+
+  /** Geometric hits first (legacy visual order), then padding and bounded CSS-pixel assistance. */
+  pickTap(target: Ref, tap: Tap, assist = 0, record = true): Entity | undefined {
+    const candidates = this.matching(target).filter(e => e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)));
+    const exact = [...candidates].reverse().find(e => contains(this.boxOf(e), this.inSpaceOf(e, tap)));
+    if (exact) { if (record) {this.inputStats.exact++;this.gameplayIntelligence.note({kind:'target',policy:'exact',target:this.uids.get(exact)!,time:this.time});} return exact; }
+    const rejected=(reason:string)=>{if(record){this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:'rejected',reason,time:this.time});}return undefined;};
+    const r = this.app.canvas.getBoundingClientRect(), sx = (r.width || this.view.width) / this.view.width, sy = (r.height || this.view.height) / this.view.height;
+    const distance = (e: Entity) => { const b = this.screenBoxOf(e); return Math.hypot(Math.max(b.x - tap.x, 0, tap.x - b.x - b.width) * sx, Math.max(b.y - tap.y, 0, tap.y - b.y - b.height) * sy); };
+    const hud = this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && (!tap.only || tap.only.includes(e)) && this.touchHit(e, tap)));
+    const ranked = candidates.map((e, order) => ({ e, order, d: distance(e) })).filter(x => !hud || x.e.def.fixed);
+    ranked.sort((a,b) => (b.e.def.touch?.priority ?? 0) - (a.e.def.touch?.priority ?? 0) || a.d - b.d || b.order - a.order);
+    const padded = ranked.find(x => this.touchHit(x.e, tap));
+    if (padded) { if(record){this.inputStats.padded++;this.gameplayIntelligence.note({kind:'target',policy:'padded',target:this.uids.get(padded.e)!,distance:padded.d,time:this.time});}return padded.e; }
+    if (!(assist > 0) || assist > 128 || !Number.isFinite(assist) || tap.only) return rejected(tap.only?'input gate target restriction':'no exact/padded eligible hit');
+    const near = ranked.filter(x => x.d <= assist);
+    if (record) { if (near[0]) this.inputStats.assisted++; else this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:near[0]?'nearest':'rejected',target:near[0]?this.uids.get(near[0].e)!:null,distance:near[0]?.d??null,time:this.time}); }
+    return near[0]?.e;
+  }
+
+  pointerContexts(when: { phase: PointerPhase; target?: Ref }, ruleId: string): Context[] {
+    if (this.age <= TAP_GRACE || this.frozen) return [];
+    const key = `${ruleId}|${this.self ? this.uids.get(this.self) : 0}`;
+    let owners = this.pointerBindings.get(key);
+    const out: Context[] = [];
+    for (const event of this.pointerEvents) {
+      const p = event.pointer, at = { x: p.screenX, y: p.screenY };
+      // Capture belongs to one down→up/cancel lifecycle, including several lifecycles in one batch.
+      const captured = owners?.get(p.id);
+      if (event.phase === 'down' || event.phase === 'up' || event.phase === 'cancel') owners?.delete(p.id);
+      const only = this.blocked('tap') ? this.tapThrough(at) : undefined;
+      if (only === null || (event.phase === 'move' && (this.blocked('drag') || (!when.target && this.blocked('move'))))) continue;
+      let first: Entity | undefined;
+      if (when.target) {
+        if (event.phase === 'down') {
+          first = this.pickTap(when.target, { ...at, only });
+          if (first) {
+            if (!owners) { if (this.pointerBindings.size >= 512) { this.inputStats.eventsDropped++; continue; } owners = new Map(); this.pointerBindings.set(key, owners); }
+            owners.set(p.id, this.uids.get(first)!);
+          }
+        } else {
+          const uid = captured, eligible = new Set(this.matching(when.target));
+          first = this.entities.find(e => this.uids.get(e) === uid && eligible.has(e) && e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!only || only.includes(e)));
+        }
+        if (!first) continue;
+      } else if (this.onControl({ x: p.pressScreenX, y: p.pressScreenY })) continue;
+      if (event.phase === when.phase) out.push({ first, pointer: p });
+    }
+    return out;
+  }
+
   // ── Input ────────────────────────────────────────────────────────────────
 
   hitsTag(screen: Point | Tap, tag: string): boolean {
     const only = (screen as Tap).only;
     return this.entities.some(
-      (e) => e.alive && e.visible && e.def.tags.includes(tag) && (!only || only.includes(e)) && contains(this.boxOf(e), this.inSpaceOf(e, screen)),
+      (e) => e.alive && e.visible && e.def.tags.includes(tag) && (!only || only.includes(e)) && this.touchHit(e, screen),
     );
   }
 
@@ -5432,7 +5684,7 @@ export class Game {
   private essentialAt(screen: Point): Entity | null {
     for (const rule of this.scene.rules) {
       if (rule.when.type !== 'tapObject' || !ruleActions(rule).some((a) => a?.type === 'pause')) continue;
-      const hit = this.matching(rule.when.target).find((e) => e.visible && e.tappable && contains(this.boxOf(e), this.inSpaceOf(e, screen)));
+      const hit = this.matching(rule.when.target).find((e) => e.visible && e.tappable && this.touchHit(e, screen));
       if (hit) return hit;
     }
     return null;
@@ -5449,7 +5701,7 @@ export class Game {
     let by = '';
     for (const [owner, g] of this.gates) {
       if (!g.kinds.has('tap')) continue;
-      const here = g.allow ? this.matching(g.allow).filter((e) => e.alive && e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))) : [];
+      const here = g.allow ? this.matching(g.allow).filter((e) => e.alive && e.visible && this.touchHit(e, screen)) : [];
       allowed = allowed === null ? here : allowed.filter((e) => here.includes(e));
       if (!allowed.length) {
         by = owner;
@@ -5494,7 +5746,7 @@ export class Game {
       const through: Tap[] = [];
       for (const t of this.taps) {
         const only = this.tapThrough(t);
-        if (only) through.push({ x: t.x, y: t.y, only });
+        if (only) through.push({ ...t, only });
       }
       this.taps = through;
       this.keyTap = false;
@@ -5611,14 +5863,17 @@ export class Game {
    * on-screen control, or any visible object that a "tapped on an object" rule
    * is waiting for. Such a touch does not also make the player jump.
    */
+  private pointerControl(screen:Point):boolean {return this.pointerControls.some(rule=>rule.when.type==='pointer'&&rule.when.target&&this.matching(rule.when.target).some(e=>this.touchHit(e,screen)));}
+
   onControl(screen: Point): boolean {
     if ([...this.controlTags].some((tag) => this.hitsTag(screen, tag))) return true;
     // A thing in the bag that a rule lets the player use is a button too.
     if (this.scene.rules.some((rule) => rule.when.type === 'useItem' || rule.when.type === 'useItemOn') && this.bagHit(screen)) return true;
+    if(this.pointerControl(screen))return true;
     return this.scene.rules.some(
       (rule) =>
-        rule.when.type === 'tapObject' &&
-        this.matching(rule.when.target).some((e) => e.visible && contains(this.boxOf(e), this.inSpaceOf(e, screen))),
+        (rule.when.type === 'tapObject' &&
+        (rule.when.assist ? Boolean(this.pickTap(rule.when.target, screen, rule.when.assist, false)) : this.matching(rule.when.target).some((e) => e.visible && this.touchHit(e, screen)))),
     );
   }
 
@@ -5629,6 +5884,14 @@ export class Game {
       x: ((clientX - rect.left) / rect.width) * this.view.width,
       y: ((clientY - rect.top) / rect.height) * this.view.height,
     };
+  }
+
+  private topmostTouch(screen: Point, accept: (e: Entity) => boolean): Entity | undefined {
+    for (const fixed of [true, false]) for (let i = this.entities.length - 1; i >= 0; i--) {
+      const e = this.entities[i];
+      if (Boolean(e.def.fixed) === fixed && accept(e) && this.touchHit(e, screen)) return e;
+    }
+    return undefined;
   }
 
   private topmostAt(screen: Point, accept: (e: Entity) => boolean): Entity | undefined {
@@ -5652,35 +5915,43 @@ export class Game {
         resumeMusic();
       }
 
+      if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y) || !Number.isInteger(ev.pointerId) || ev.pointerId < 0 || this.pointers.size >= 10) { this.inputStats.rejectedPointers++; return; }
+      if (this.pointers.has(ev.pointerId)) this.cancelPointer(ev.pointerId, false);
+      try { this.mount.setPointerCapture(ev.pointerId); } catch { /* Synthetic official input has no native capture. */ }
+      const pointer: Pointer = { ...screen, control:this.pointerControl(screen), startX: screen.x, startY: screen.y, startedAt: this.inputNow(), pressWorld: this.inSpace(false, screen), drag: null };
+      this.recordPointer('down', ev.pointerId, pointer);
+      const mayDrag = !this.frozen && !this.paused && !this.blocked('drag');
       // A finger on an object with physics that can be grabbed or slung takes hold of it; that is not a tap.
       const physics = this.physics;
-      const holdable = physics && this.age > TAP_GRACE ? this.topmostAt(screen, (e) => e.visible && physics.canHold(e)) : undefined;
+      const holdable = mayDrag && physics && this.age > TAP_GRACE ? this.topmostTouch(screen, (e) => e.visible && e.def.touch?.enabled !== false && physics.canHold(e) && ![...this.pointers.values()].some(p => p.drag?.entity === e)) : undefined;
       if (physics && holdable) {
         physics.hold(holdable, this.inSpaceOf(holdable, screen));
-        this.pointers.set(ev.pointerId, { ...screen, startX: screen.x, startY: screen.y, startedAt: this.inputNow(), drag: { entity: holdable, dx: 0, dy: 0, held: true } });
+        this.pointers.set(ev.pointerId, { ...pointer, drag: { entity: holdable, dx: 0, dy: 0, held: true } });
         return;
       }
 
       // A finger on a thing in the bag that some rule wants dragged onto something picks it up.
-      if (this.age > TAP_GRACE && !this.bagDrag && this.startBagDrag(ev.pointerId, screen)) return;
+      if (mayDrag && this.age > TAP_GRACE && !this.bagDrag && this.startBagDrag(ev.pointerId, screen)) return;
 
-      const draggable = this.topmostAt(screen, (e) => e.visible && e.def.behaviors.some((b) => b.type === 'draggable'));
+      const draggable = mayDrag ? this.topmostTouch(screen, (e) => e.visible && e.def.touch?.enabled !== false && e.def.behaviors.some((b) => b.type === 'draggable') && ![...this.pointers.values()].some(p => p.drag?.entity === e)) : undefined;
       const grip = draggable && this.inSpaceOf(draggable, screen);
       this.pointers.set(ev.pointerId, {
-        ...screen,
-        startX: screen.x,
-        startY: screen.y,
-        startedAt: this.inputNow(),
+        ...pointer,
         drag: draggable && grip ? { entity: draggable, dx: grip.x - draggable.x, dy: grip.y - draggable.y } : null,
       });
-      this.taps.push(screen);
+      const reading = this.readPointer(ev.pointerId, pointer);
+      this.tapPointer = reading;
+      this.taps.push({ ...screen, pointer: reading });
       this.lastTap = screen;
     };
     const onMove = (ev: PointerEvent) => {
       const screen = this.toScreen(ev.clientX, ev.clientY);
       if (this.editDrag) return this.editMove(screen, ev);
       const pointer = this.pointers.get(ev.pointerId) ?? this.heldOver.get(ev.pointerId);
+      if (!Number.isFinite(screen.x) || !Number.isFinite(screen.y)) return;
       if (pointer) Object.assign(pointer, screen);
+      const active = this.pointers.get(ev.pointerId);
+      if (active) this.recordPointer('move', ev.pointerId, active);
       // The thing taken out of the bag follows the finger, held a little above it so it can be seen.
       if (this.bagDrag?.pointer === ev.pointerId) this.bagDrag.view.position.set(screen.x, screen.y - this.bagDrag.size * 0.4);
     };
@@ -5689,6 +5960,14 @@ export class Game {
       if (this.mode.kind === 'play' && this.soundOn) unlockAudio();
       if (this.bagDrag?.pointer === ev.pointerId) this.endBagDrag(this.toScreen(ev.clientX, ev.clientY));
       const pointer = this.pointers.get(ev.pointerId);
+      const screen = this.toScreen(ev.clientX, ev.clientY);
+      if (pointer && Number.isFinite(screen.x) && Number.isFinite(screen.y)) Object.assign(pointer, screen);
+      if(pointer?.drag&&!pointer.drag.held&&pointer.drag.entity.alive&&pointer.drag.entity.visible&&!this.paused&&!this.frozen&&!this.blocked('drag')) {
+        // Move+up can arrive between two simulation frames. Preserve the final drag position.
+        const e=pointer.drag.entity,finger=this.inSpaceOf(e,pointer);
+        e.x=finger.x-pointer.drag.dx;e.y=finger.y-pointer.drag.dy;e.vx=e.vy=0;this.contacts.moved(e);
+      }
+      if (pointer) this.recordPointer('up', ev.pointerId, pointer);
       this.pointers.delete(ev.pointerId);
       this.heldOver.delete(ev.pointerId);
       if (pointer?.drag?.held && this.mode.kind === 'play') {
@@ -5696,7 +5975,7 @@ export class Game {
         this.physics?.aim(pointer.drag.entity, this.inSpaceOf(pointer.drag.entity, pointer));
         this.physics?.letGo(pointer.drag.entity);
       }
-      if (pointer && !pointer.drag && (this.inputNow() - pointer.startedAt) / 1000 < SWIPE_SECONDS) {
+      if (pointer && !pointer.drag && !pointer.control && (this.inputNow() - pointer.startedAt) / 1000 < SWIPE_SECONDS) {
         const dx = pointer.x - pointer.startX;
         const dy = pointer.y - pointer.startY;
         if (Math.hypot(dx, dy) >= SWIPE_DISTANCE) {
@@ -5705,6 +5984,8 @@ export class Game {
       }
       this.editUp();
     };
+    const onCancel = (ev: PointerEvent) => { if (this.mode.kind === 'play') this.cancelPointer(ev.pointerId); else this.editUp(); };
+    const onBlur = () => this.cancelInputs();
     const onWheel = (ev: WheelEvent) => {
       if (this.mode.kind !== 'edit') return;
       ev.preventDefault();
@@ -5750,6 +6031,7 @@ export class Game {
     // Out of sight (another app, another tab) the game and its music stand still.
     const onVisibility = () => {
       if (document.hidden) {
+        this.cancelInputs();
         this.app.ticker.stop();
         pauseMusic();
       } else {
@@ -5773,7 +6055,9 @@ export class Game {
     this.mount.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    this.mount.addEventListener('lostpointercapture', onCancel);
+    window.addEventListener('blur', onBlur);
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
     // Tilting the phone (item 6). Its readings are turned with the screen, so "right" is always to the player's right.
@@ -5803,7 +6087,9 @@ export class Game {
       () => this.mount.removeEventListener('wheel', onWheel),
       () => window.removeEventListener('pointermove', onMove),
       () => window.removeEventListener('pointerup', onUp),
-      () => window.removeEventListener('pointercancel', onUp),
+      () => window.removeEventListener('pointercancel', onCancel),
+      () => this.mount.removeEventListener('lostpointercapture', onCancel),
+      () => window.removeEventListener('blur', onBlur),
       () => window.removeEventListener('keydown', onKey),
       () => window.removeEventListener('keyup', onKey),
       () => resizeObserver.disconnect(),

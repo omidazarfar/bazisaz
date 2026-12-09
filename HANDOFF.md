@@ -991,6 +991,12 @@ look:
 
 ## Current state (keep this up to date)
 
+## Increment E-Final — focused technical checkpoint, 2026-12-09
+
+E human acceptance is complete: all9 criteria4/5 on Galaxy S23 Ultra (mean4.0/5), overall gameplay enjoyed, no significant A/B difference and explicit positive Firefly Post/idea feedback. No winner or extra rating inferred; no assistance-strength or balance redesign. Main review d391823/human bd34ada preserved by merge80b144a. Playtests PR12 merged f7e0e52; all published E/historical folders remain intact.
+
+Four reviewer areas reproduced and fixed at cedc3a2b2d1172db0241ab3d206a1399b5d83c70: exact-before-padding tiers; reused-ID/gated/destroyed capture cleanup; final clipped pose consumers only for opt-in swept mover/attack; callback admission/reset/drop diagnostics. Focused24/24 and existing E/C/D suites passed; [E-Final STATUS](docs/milestones/evidence/e/e-final/STATUS.md) owns the exact final standard CI head/result and next action, not an inferred pass here. [REVIEW](docs/milestones/evidence/e/e-final/REVIEW.md) documents admission cancellation and end-of-step scene-request contracts. No new export/human test required. Return draft engine PR10 for focused reviewer confirmation and explicit owner merge decision; never merge automatically. No F, A3, M3, repeat benchmark/soak/upstream/authoring trial or new game. D acceptance, C/D resource policy, B2/D performance debts and Agent Efficiency proposals remain intact.
+
 ### D-Final continuation — authoritative current checkpoint, 2026-12-08
 
 Implemented warning reservation, event-aware automatic/explicit feedback, run ownership, shared-resource lifecycle, isolated cosmetic RNG, tapered contact slash, actual phase/locked-direction warnings, combined reduced motion and camera-aware input. Runtime source6d164281cd6991d3762d00fbf94ed582901a202c passed full CI48030584450 (build+31 test jobs, two dispatch-only skips). Four official review exports from engine10557c0 are verified in draft playtests PR11, head `e1dc8e80e02e27250ef91d2d1773d05a1129e56f`; engine draft PR9 targets PR8's branch. No merge or D acceptance is recorded.
@@ -1356,6 +1362,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+Follow E-Final STATUS for the exact final standard CI and focused reviewer disposition. Human acceptance and playtests publication are complete. No new export, owner questionnaire, game/trial, benchmark/soak or upstream research is needed. Stop at engine PR10 merge-readiness review; no merge/F/A3/M3. Historical requests below are history, not current work.
+
 Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
 
 - Milestone 2:
@@ -1554,6 +1562,24 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-09 — Codex, E-Final focused hardening
+
+Recovered main d391823/bd34ada, completed E human acceptance and merged playtests record without changing published games. Reproduced reviewer defects before production edits. Source cedc3a2b2d1172db0241ab3d206a1399b5d83c70 fixes three-tier hit selection, per-lifecycle capture, only opt-in swept actor pose feedback and callback admission/reset/drop accounting. Focused24/24, input28/collision16/controls6/spatial9/Lab25/C48+49/D27+63 pass; no weakened old assertion. Exact source, final standard CI and merge disposition live in E-Final STATUS/REVIEW. No benchmark/soak/research/trial/game repetition; no new export or human re-test needed. No PR merge, F/A3/M3.
+
+
+### 2026-12-08 — Codex, Increment E
+
+Implemented E0–E4 touch, swept gameplay and Playtest intelligence on the new branch, with checkpoint commits, focused repros, exact upstream pins, bounded ownership and selective observation evidence. E3 CI failures were actual generated-metadata/MCP-schema/provenance issues and were fixed without weaker assertions. One clean-context author produced and officially played Firefly Post through loss/retry/win using two PNGs. New source/review reports and final CI/export state live in E STATUS. Preserve old human feedback verbatim; E has no human scores, independent code approval or merge. Stop at review; no F/A3.
+
+
+### 2026-12-08 — Codex, E1 touch/input
+
+Source a7663c4 adds CSS-only touch sizing/nearest policy, event pointer amounts/formulas, captured lifecycle trigger, cancel/focus/multitouch cleanup and non-launching sling cancellation; validation/catalogue/editor/agent guide/Persian docs integrated.28 input+2 editor checks pass; original D60 unchanged passes, amounts10/catalogue36 pass. Reproduced/fixed native capture-loss retracting a normal tap; failure retained. E2 queries/sweeps next.
+
+### 2026-12-08 — Codex, E0 audit and baseline
+
+Started new E branch from main b18b9a2; verified D merges/human acceptance, recovered BLINKSTRIKE/Ember/trial limitations. Build+official preflight+strict deterministic baseline probes passed; actual limitations recorded in evidence/e. No runtime changes. Continue E1–E4 from STATUS, not a fresh milestone restart.
 
 ### 2026-12-08 — Codex, D-Final completed long-run measurement
 

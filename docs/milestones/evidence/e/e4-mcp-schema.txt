@@ -1,0 +1,1 @@
+PASS unchanged MCP no-filesystem/no-code schema contract, including pointer points

@@ -2,11 +2,11 @@
  "about": "Every block a Bazisaz game is made of, made from the engine code by `npm run catalogue`. Do not edit by hand.",
  "formatVersion": 3,
  "counts": {
-  "triggers": 35,
-  "actions": 87,
+  "triggers": 36,
+  "actions": 88,
   "behaviors": 37,
   "visuals": 9,
-  "amounts": 7
+  "amounts": 9
  },
  "structure": [
   {
@@ -428,6 +428,24 @@
      "type": "number",
      "required": false,
      "about": "Shrinks the collision box on every side, to make hits feel fair."
+    },
+    {
+     "name": "touch",
+     "type": "TouchSettings",
+     "required": false,
+     "about": "Optional touch-only CSS hit area; never enlarges a collider."
+    },
+    {
+     "name": "queryLayer",
+     "type": "number",
+     "required": false,
+     "about": "E spatial-query category bits,0–65535 (default1). Does not change Planck or body collision filtering."
+    },
+    {
+     "name": "querySensor",
+     "type": "boolean",
+     "required": false,
+     "about": "Marks an E query sensor; includeSensors:false excludes it. Does not create a physical fixture."
     },
     {
      "name": "health",
@@ -1298,6 +1316,111 @@
      "type": "'<'"
     }
    ]
+  },
+  {
+   "name": "TouchSettings",
+   "about": "A touch-only CSS hit area; enabled only when configured. Never changes physical or navigation shapes.",
+   "fields": [
+    {
+     "name": "padding",
+     "type": "number",
+     "required": false,
+     "about": "Extra CSS pixels on each side,0–64. Render/collision/navigation sizes do not change."
+    },
+    {
+     "name": "minSize",
+     "type": "number",
+     "required": false,
+     "about": "Minimum effective touch width and height in CSS pixels,0–128;44 when touch is present."
+    },
+    {
+     "name": "priority",
+     "type": "number",
+     "required": false,
+     "about": "Explicit assistance priority,−100–100; exact hits still win."
+    },
+    {
+     "name": "enabled",
+     "type": "boolean",
+     "required": false,
+     "about": "False disables this object's touch interaction, without changing its visibility or collision."
+    }
+   ]
+  },
+  {
+   "name": "SweepSettings",
+   "about": "Explicit gameplay sweep settings. An AABB query never creates damage or visual effects on its own.",
+   "fields": [
+    {
+     "name": "blockTag",
+     "type": "string",
+     "required": false,
+     "about": "Stop at the first object of this group."
+    },
+    {
+     "name": "hitTag",
+     "type": "string",
+     "required": false,
+     "about": "Eligible objects passed as second to onHit; mover is first."
+    },
+    {
+     "name": "pierce",
+     "type": "boolean",
+     "required": false,
+     "about": "Continue through hitTag targets; blocking walls always stop. Default false."
+    },
+    {
+     "name": "once",
+     "type": "boolean",
+     "required": false,
+     "about": "Once per target per motion/attack/projectile, default true; at most64 remembered numeric IDs."
+    },
+    {
+     "name": "onHit",
+     "type": "string",
+     "required": false,
+     "about": "Scene called-rule to execute for a detected target. No damage is implicit."
+    },
+    {
+     "name": "onBlock",
+     "type": "string",
+     "required": false,
+     "about": "Scene called-rule to execute for the first stop."
+    },
+    {
+     "name": "skin",
+     "type": "number",
+     "required": false,
+     "about": "Safe world-unit separation at a stop,0–8 (default.25)."
+    },
+    {
+     "name": "initial",
+     "type": "\"hit\" | \"ignore\"",
+     "required": false,
+     "about": "Initial overlap reports fraction0/normal0 by default; ignore permits escape."
+    },
+    {
+     "name": "mask",
+     "type": "number",
+     "required": false,
+     "about": "Query category mask0–65535; independent of physical body collision filters."
+    },
+    {
+     "name": "ignoreTags",
+     "type": "string[]",
+     "required": false
+    },
+    {
+     "name": "includeSensors",
+     "type": "boolean",
+     "required": false
+    },
+    {
+     "name": "maxHits",
+     "type": "number",
+     "required": false
+    }
+   ]
   }
  ],
  "triggers": [
@@ -1312,6 +1435,7 @@
    },
    "related": [
     "trigger tapObject",
+    "trigger pointer",
     "trigger swipe",
     "trigger holding",
     "trigger padButton"
@@ -1351,6 +1475,13 @@
      "whenAbsent": "",
      "label": "دکمه‌ی صفحه‌کلید هم همین کار را بکند",
      "advanced": true
+    },
+    {
+     "name": "assist",
+     "type": "number",
+     "required": false,
+     "label": "کمک انتخاب نزدیک (پیکسل واقعی صفحه)",
+     "advanced": true
     }
    ],
    "example": {
@@ -1362,6 +1493,51 @@
    },
    "related": [
     "trigger tap",
+    "trigger pointer",
+    "trigger swipe",
+    "trigger holding",
+    "trigger padButton"
+   ]
+  },
+  {
+   "type": "pointer",
+   "title": "انگشت لمس می‌کند یا رها می‌شود",
+   "purpose": "A finger lifecycle event. target captures an eligible object on down and keeps that instance through up/cancel.",
+   "about": "A finger lifecycle event. target captures an eligible object on down and keeps that instance through up/cancel. Without target, only fingers beginning outside controls count. pointer.x/y are world coordinates; pointer.screenX/Y are design-screen coordinates. A cancellation never counts as an up or swipe.",
+   "group": "لمس صفحه و دسته‌ی بازی",
+   "fields": [
+    {
+     "name": "phase",
+     "type": "PointerPhase",
+     "required": true,
+     "values": [
+      "down",
+      "move",
+      "up",
+      "cancel"
+     ],
+     "label": "چه زمانی"
+    },
+    {
+     "name": "target",
+     "type": "Ref",
+     "required": false,
+     "names": "one object or a group: {\"by\":\"id\",\"id\":…} or {\"by\":\"tag\",\"tag\":…}",
+     "label": "شیء آغاز لمس (اختیاری)",
+     "advanced": true
+    }
+   ],
+   "example": {
+    "type": "pointer",
+    "phase": "up",
+    "target": {
+     "by": "tag",
+     "tag": "charge"
+    }
+   },
+   "related": [
+    "trigger tap",
+    "trigger tapObject",
     "trigger swipe",
     "trigger holding",
     "trigger padButton"
@@ -1393,6 +1569,7 @@
    "related": [
     "trigger tap",
     "trigger tapObject",
+    "trigger pointer",
     "trigger holding",
     "trigger padButton"
    ]
@@ -1409,6 +1586,7 @@
    "related": [
     "trigger tap",
     "trigger tapObject",
+    "trigger pointer",
     "trigger swipe",
     "trigger padButton"
    ]
@@ -1451,6 +1629,7 @@
    "related": [
     "trigger tap",
     "trigger tapObject",
+    "trigger pointer",
     "trigger swipe",
     "trigger holding"
    ]
@@ -1514,6 +1693,26 @@
      ],
      "whenAbsent": "",
      "label": "از کدام طرف",
+     "advanced": true
+    },
+    {
+     "name": "phase",
+     "type": "'enter' | 'stay' | 'exit'",
+     "required": false,
+     "values": [
+      "enter",
+      "stay",
+      "exit"
+     ],
+     "whenAbsent": "enter",
+     "label": "مرحله‌ی هم‌پوشانی",
+     "advanced": true
+    },
+    {
+     "name": "every",
+     "type": "number",
+     "required": false,
+     "label": "فاصله‌ی تکرار تماس (ثانیه؛ فقط stay)",
      "advanced": true
     }
    ],
@@ -4224,10 +4423,10 @@
    "related": [
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
     "action tween",
-    "action moveBy",
-    "action moveRandom"
+    "action moveBy"
    ]
   },
   {
@@ -4251,10 +4450,10 @@
    "related": [
     "action checkpoint",
     "action moveTo",
+    "action cast",
     "action glide",
     "action tween",
-    "action moveBy",
-    "action moveRandom"
+    "action moveBy"
    ]
   },
   {
@@ -4297,10 +4496,76 @@
    "related": [
     "action checkpoint",
     "action respawn",
+    "action cast",
     "action glide",
     "action tween",
-    "action moveBy",
-    "action moveRandom"
+    "action moveBy"
+   ]
+  },
+  {
+   "type": "cast",
+   "title": "بررسی مسیر ضربه",
+   "purpose": "Explicit point/box path query, without moving or implicit damage.",
+   "about": "Explicit point/box path query, without moving or implicit damage. Endpoint x/y is the region center. onHit runs a scene called-rule (first=mover, second=target) with hit contact data before the next ordinary rule pass.",
+   "group": "حرکت دادن",
+   "fields": [
+    {
+     "name": "target",
+     "type": "Target",
+     "required": true,
+     "names": "a Target: \"first\", \"second\", or a Ref",
+     "label": "کدام شیء"
+    },
+    {
+     "name": "x",
+     "type": "Amount",
+     "required": true,
+     "amount": true,
+     "label": "پایان مسیر از چپ (مرکز)"
+    },
+    {
+     "name": "y",
+     "type": "Amount",
+     "required": true,
+     "amount": true,
+     "label": "پایان مسیر از بالا (مرکز)"
+    },
+    {
+     "name": "shape",
+     "type": "'point'|'box'",
+     "required": false,
+     "values": [
+      "point",
+      "box"
+     ],
+     "whenAbsent": "point",
+     "label": "ناحیه‌ی ضربه"
+    },
+    {
+     "name": "sweep",
+     "type": "SweepSettings",
+     "required": true,
+     "label": "برخورد و نتیجه‌ی مسیر"
+    }
+   ],
+   "example": {
+    "type": "cast",
+    "target": "first",
+    "x": 500,
+    "y": 600,
+    "shape": "point",
+    "sweep": {
+     "hitTag": "enemy",
+     "pierce": true
+    }
+   },
+   "related": [
+    "action checkpoint",
+    "action respawn",
+    "action moveTo",
+    "action glide",
+    "action tween",
+    "action moveBy"
    ]
   },
   {
@@ -4356,6 +4621,13 @@
      ],
      "whenAbsent": "smooth",
      "label": "چطور حرکت کند"
+    },
+    {
+     "name": "sweep",
+     "type": "SweepSettings",
+     "required": false,
+     "label": "برخورد پیوسته (اختیاری)",
+     "advanced": true
     }
    ],
    "example": {
@@ -4372,9 +4644,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action tween",
-    "action moveBy",
-    "action moveRandom"
+    "action moveBy"
    ]
   },
   {
@@ -4418,9 +4690,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
-    "action tween",
-    "action moveRandom"
+    "action tween"
    ]
   },
   {
@@ -4448,9 +4720,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
-    "action tween",
-    "action moveBy"
+    "action tween"
    ]
   },
   {
@@ -4495,9 +4767,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
-    "action tween",
-    "action moveBy"
+    "action tween"
    ]
   },
   {
@@ -4525,9 +4797,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
-    "action tween",
-    "action moveBy"
+    "action tween"
    ]
   },
   {
@@ -4579,9 +4851,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
-    "action tween",
-    "action moveBy"
+    "action tween"
    ]
   },
   {
@@ -4725,9 +4997,9 @@
     "action checkpoint",
     "action respawn",
     "action moveTo",
+    "action cast",
     "action glide",
-    "action moveBy",
-    "action moveRandom"
+    "action moveBy"
    ]
   },
   {
@@ -7333,6 +7605,14 @@
      "label": "وقتی از صفحه بیرون رفت"
     },
     {
+     "name": "sweep",
+     "type": "SweepSettings",
+     "required": false,
+     "about": "Optional explicit continuous AABB collision/hit policy.",
+     "label": "برخورد پیوسته (اختیاری)",
+     "advanced": true
+    },
+    {
      "name": "onlyIn",
      "type": "number[]",
      "required": false,
@@ -7700,7 +7980,7 @@
    "type": "attack",
    "title": "حمله با نوبت و هشدار",
    "purpose": "Attacks the nearest object of `targetTag` in turns, with a warning first.",
-   "about": "Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` \"cancel\", default) or strikes anyway (\"strike\"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag does not stop projectiles or a lunge: give those their own wall rules or a solid body. A telegraph under 0.25 s is hard for a person to react to.",
+   "about": "Attacks the nearest object of `targetTag` in turns, with a warning first. Within `reach` px (edge to edge) it asks for one of the target's attack slots (the scene's `attackSlots[slot]`, unlimited if absent; `attackSlots.total` caps all kinds together). With a slot: `prepare` s, `telegraph` s (it flashes `warnColor`; its aim is fixed now, so the player can still dodge), `active` s (value `attacking` is 1; with `lunge` it dashes at the fixed aim at that speed), `recover` s, then the slot is free and it rests `cooldown` s. Without a slot it waits `waitAt` px away. Each phase fires the trigger `attackPhase`. With `wallTag` it asks for a slot, and fixes its aim, only with a clear straight line (centre to centre) to the target, and at the moment of striking it checks the line to the fixed aim again: blocked, it cancels the strike (`ifBlocked` \"cancel\", default) or strikes anyway (\"strike\"). The aim never follows the target during the warning. If the target is destroyed or hidden during an attack, the attack is cancelled and its slot freed. wallTag checks visibility; opt in to sweep.blockTag to stop a non-Planck lunge at a wall. It does not change projectile collision. A telegraph under 0.25 s is hard for a person to react to.",
    "group": "بقیه",
    "fields": [
     {
@@ -7811,6 +8091,13 @@
      },
      "whenAbsent": 0,
      "label": "یورش به سمت هدف",
+     "advanced": true
+    },
+    {
+     "name": "sweep",
+     "type": "SweepSettings",
+     "required": false,
+     "label": "برخورد پیوسته‌ی یورش (اختیاری)",
      "advanced": true
     },
     {
@@ -8516,6 +8803,15 @@
      "whenAbsent": 0,
      "label": "رانش ملخ در آب",
      "onlySometimes": true
+    },
+    {
+     "name": "bullet",
+     "type": "boolean",
+     "required": false,
+     "about": "Native Planck continuous-body flag; does not reinterpret external teleports.",
+     "whenAbsent": false,
+     "label": "جسم پرسرعت (برخورد پیوسته‌ی واقعی)",
+     "advanced": true
     },
     {
      "name": "kind",
@@ -10709,6 +11005,22 @@
    "purpose": "How far the phone is tilted (item 6), from -1 to 1: to the left and right (x), or toward and away (y).",
    "example": {
     "sensor": "tiltX"
+   }
+  },
+  {
+   "kind": "pointer",
+   "shape": "{ pointer: PointerField }",
+   "purpose": "Event pointer number; x/y in world units, screenX/Y in design-screen units, duration in seconds.",
+   "example": {
+    "pointer": "x"
+   }
+  },
+  {
+   "kind": "hit",
+   "shape": "{ hit: HitField }",
+   "purpose": "Numeric contact data in a sweep callback; no current hit gives0.",
+   "example": {
+    "hit": "fraction"
    }
   },
   {

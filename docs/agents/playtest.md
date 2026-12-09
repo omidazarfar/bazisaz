@@ -1,4 +1,6 @@
-# Persistent playtesting — contract bazisaz-playtest/1
+# Persistent playtesting — contract bazisaz-playtest/2
+
+Version2 accepts historical bazisaz-playtest/1 key/tap inputs unchanged; recordings identify both supported input versions.
 
 Use this loop to assess actual play: start → observe → advance with normal inputs → observe → decide again.
 The CLI and MCP share `PlaytestLab` and the existing authoritative `Game`; there is no second simulator.
@@ -23,7 +25,7 @@ also contains built player/editor SHA-256 and git HEAD. Built bytes identify loc
 |---|---|---|
 | `start_playtest` | none; uses open project, no session argument | frame-zero session, snapshot and recording paths |
 | `advance_playtest` | `frames` OR `seconds`, optional `inputs` | compact current frame, scene/time, held keys, errors |
-| `observe_playtest` | optional `entityIds`, `variables`, `limit` | bounded state, matching PNG image, saved paths |
+| `observe_playtest` | optional `mode`, `entityIds`, `instances`, `tags`, `variables`, `fields`, `diagnostics`, `ruleIds`, `limit` | bounded selected state, optional matching PNG, saved paths |
 | `control_playtest` | `paused` and/or `step` | debugger freeze/resume or explicit one-frame step |
 | `restart_playtest` | none | same session, new run, fresh storage, frame zero |
 | `playtest_recording` | none | initialization, builds, exact normalized inputs, observations, saved path |
@@ -102,8 +104,7 @@ ticker. Lab advancement uses the runtime at 60 Hz. `frames:0` may enqueue inputs
   These use normal runtime keyboard handlers, including the game's configured controller behavior.
 - `tap` takes finite `x,y` in the project's design-screen pixels, origin top-left. It is not a world coordinate.
   The service maps through the actual canvas rectangle; the runtime handles camera and fixed UI. It dispatches
-  ordinary pointerdown/up for a single primary touch (pointerId 1) before advancing. There is no held touch,
-  swipe/drag, multi-touch or pointer-duration contract yet. New input types can extend this versioned event envelope.
+  ordinary pointerdown/up for a single primary touch (pointerId1) before advancing. Version2 adds a complete pointer lifecycle below. New input types can extend this versioned event envelope.
 
 Lab seconds = acknowledged frame / 60 within the current run. Scene time is the runtime's simulation clock:
 it resets on normal scene changes, stops for gameplay pause/hit stop, and scales under slow motion/debug speed.
@@ -181,7 +182,7 @@ budgets are per step (2 fields, 2 size classes or connectivity passes, ≤ 1 ms 
 a frame may hold more than one step.
 It is null when nothing in the game navigates.
 
-Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 128 observations
+Limits: 1800 frames/30 lab seconds per call; 36000 total frames across runs; 4096 normalized inputs; 2048 state observations /128 screenshots (see E bounds below)
 (observe at decisions, not every few frames: schedule inputs ahead with frame numbers and observe after them);
 16 runs; at most 32 entities and 32 variables per observation (default 12 entities), last 12 rules/errors and bounded
 text (dialogue at most 320 characters, with original length). An `advance` answer has the frame under `result.frame`.
@@ -203,5 +204,51 @@ scripted-regression evidence, human procedure and current limits.
 Build discipline: keep the server code and built HTML unchanged during a lab session and its re-execution.
 Build hashes are recorded at start; the lab does not archive runtime binaries. To change the engine, close the
 server, rebuild, and start a new tool process/session. Rebuilding files under a running server is unsupported.
-When re-submitting normalized input records, copy only `frame`, `type`, `code` (keys), and `x/y` (taps); omit
+When re-submitting normalized input records, copy only `frame`, `type`, `code` (keys), `x/y` (taps) or version2 `version/pointerId/space/x/y` (pointer events); omit
 record metadata (`sequence`, `run`, `dispatched`). The scripted regression demonstrates this ordinary re-execution.
+
+
+## E pointer gestures and observation recipes
+
+All gestures dispatch synthetic browser PointerEvents through the real player's handlers. This tests browser semantics, **not physical touch latency/device hardware**. No gameplay time passes while tools or screenshots wait. Absolute frames refer to the current run. A duration ending at frame40 releases only when frame40 advances. Normal0.35s entry grace applies; advance24 frames before testing a title tap.
+
+```json
+{"operation":"advance","frames":32,"inputs":[
+ {"version":2,"frame":24,"type":"hold","pointerId":2,"x":100,"y":1100,"frames":6},
+ {"version":2,"frame":25,"type":"hold","pointerId":3,"x":600,"y":1100,"frames":2}
+]}
+```
+
+This holds one control while tapping another. Legacy `tap` uses pointer1; choose a different ID for concurrent fingers. At most10 concurrent IDs. `pointerDown`, `pointerMove`, `pointerUp`, `pointerCancel` take `pointerId` (default1), finite x/y and `space` (`view` default, `world`, or canvas-local actual `css` pixels). World positions transform through the current camera, including punch/shake; HUD controls use view/css coordinates. Moves/releases may be outside the canvas. Invalid lifecycles reject the whole batch before queueing. Schedule cancellation explicitly; cancellation does not complete a swipe or sling.
+
+`hold` takes either keyboard `code` or pointer x/y, plus `frames`. `drag`/`swipe` take x/y, `toX/toY`, frames and optional ID/space. They interpolate one continuous pointer lifecycle each frame, never repeated taps. For a curved path replace toX/toY with `points:[{"at":5,"x":300,"y":500},{"at":10,"x":400,"y":600}]`; at is an increasing frame offset and the last equals frames. Maximum128 path points,4096 normalized session events. `release` defaults `up`; `cancel` aborts; `held` leaves the pointer down for a later explicit event. A10-frame interpolated drag creates12 events (down,10 moves,up); release may share the final move's frame.
+
+```json
+{"operation":"observe","mode":"state","tags":["enemy"],"fields":["health","attack","values.charges","values.cooldown"],"variables":["score"],"diagnostics":["collision","rules"]}
+```
+
+`state` has no PNG/render capture. `screenshot` is the compatible default, with image hash/run/frame; `summary` omits entity rows. Select `entityIds` (definition IDs), `instances` (runtime numeric IDs) or `tags` (any selected tag); combined filters intersect. Object `values.*` are independent of project variables. `fields` accepts the literal names `x`, `y`, `width`, `height`, `vx`, `vy`, `health`, `visible`, `grounded`, `ground`, `against`, `guard`, `attack`, `nav`, `tags`, `values` (and `values.<name>`). Conceptual names such as `position`, `size` and `velocity` are not field keys, with instance and definition always present. Default rows include at most32 custom values. Requested missing values return null and `unavailable`; destroyed copies return `absent`/`absentInstances`. Unknown definition IDs/game variables are actionable errors. `variables:[]` or `diagnostics:[]` omits those payloads. Limit≤32 entities/fields/variables. No internal JavaScript/functions/browser handles are exposed.
+
+Diagnostics select input, collision, rules, gameplay, feedback, onboarding, navigation or vfx. State defaults to the first four; screenshots retain existing rich observations. Rule aggregate counters distinguish evaluated, matched, passed/failed condition, actual executed actions, otherwise actions, sub-rules, skips and input-gate/freeze candidates. Legacy `ran` means condition passed; **ran:false can accompany an executed otherwise branch**, now explicit. Use `ruleIds` to select up to32 aggregate rule IDs. Recent matched rules≤40, aggregate rule IDs≤256 (overflow explicit). Unmatched rules use counters, not an event per frame. Recent status/reason and input gate/onboarding state explain absence of actions; a gate candidate is not proof a physical tap happened.
+
+Gameplay summaries report declared damage attempts/confirmed actions, player damage amounts/sources, swept hit attempts/hit callbacks (separate from stop callbacks; hidden/removed callback drops are explicit), idle time (player movement<4 world units/s), and enemy/foe-tag density within160 world units sampled every0.125 game seconds (64 unique results; truncation explicit). Auto player sampling uses tags player/hero/بازیکن; `playerObserved:false` explicitly marks unavailable samples for games using other conventions. It does not infer arbitrary actor roles. Rule aggregates reset at scene entry; recent matched-rule rows retain their scene labels. Source IDs may be null for source-free actions. These do not infer fun, time-to-react or phone performance. Feedback/vfx observations expose warning/feedback events independently of damaging geometry.
+
+Bounds per session:36000 frames (1800/call),4096 normalized input events,2048 total observations,128 screenshots and32MiB PNG bytes,64KiB per JSON observation. Retain the latest256 observations or8MiB JSON, whichever fills first; `observationsOmitted` identifies evicted history. Save important observations externally before eviction. Input records remain bounded;16 runs maximum. Screenshot exhaustion permits state-only calls. State exhaustion requires a new session. Close/cancel/restart release every held ID and player context. Engine/server idle timeout remains10 minutes. PNG files are artifacts, with recording metadata and hashes, not base64 histories.
+
+## Non-interactive script (data only)
+
+```sh
+node scripts/game.mjs playtest game.json --out work/trial --script work/test.json
+```
+
+```json
+{"version":1,"steps":[
+ {"operation":"advance","frames":24},
+ {"operation":"observe","mode":"state","entityIds":["player"],"fields":["health"],"diagnostics":[]},
+ {"operation":"assert","path":"entities.0.health","op":"gt","value":0},
+ {"operation":"restart"},
+ {"operation":"close"}
+]}
+```
+
+Open is implicit with normal start options; the same Lab implements every operation. At most256 steps/256KiB script. Assertions read the last observation through a bounded dot path; operators eq/ne/lt/lte/gt/gte/exists/includes. No expressions, code, arbitrary object writes or runtime overrides. A failed assertion stops, saves the recording and closes the session; CLI exits nonzero. stdout is JSON with dispatched inputs/frames/assertions/errors/final observation/artifact paths; result.json, recording.json and requested PNGs are saved. Native game randomness remains uncontrolled, so recorded inputs guarantee scheduling, not identical random outcomes. JSON-lines stdin remains available for interactive and piped decisions.

@@ -1,0 +1,10 @@
+PASS AABB cast fractions/contact normals in four directions
+PASS diagonal narrow obstacle and starting-overlap policy
+PASS boundary moving away or parallel is not a new block
+PASS all six query primitives, masks, sensors and exclusions
+PASS stable near-equal fraction order and truthful bounded results
+PASS incremental grid sees interleaved movement and removal
+PASS oversized colliders do not allocate a huge grid
+PASS query inputs reject nonfinite/oversized/unsupported combinations
+PASS moving-target crossing between poses is explicitly not relative-body TOI
+E spatial unit: 9 passed

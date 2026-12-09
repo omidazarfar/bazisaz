@@ -1,0 +1,31 @@
+{
+  "documentationHead": "a1c6695cd9f85e67e2a96f9e5f0fee749ada76f2",
+  "documentationRun": "https://github.com/omidazarfar/bazisaz/actions/runs/48163265462",
+  "scope": "E evidence/report-only push, no heavy job scheduled",
+  "jobs": [
+    {
+      "name": "scope",
+      "conclusion": "success"
+    },
+    {
+      "name": "plan",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "build",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "test (${{ matrix.suite }})",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "bot (${{ matrix.bot }})",
+      "conclusion": "skipped"
+    }
+  ],
+  "fullSourceHead": "f7fcbe03fcd42d9d721a67d27e307589105f136e",
+  "fullSourceRun": "https://github.com/omidazarfar/bazisaz/actions/runs/48162935990",
+  "fullSourceStateWhenObserved": "in_progress (not cancelled by documentation run)",
+  "frontendSourceVsExport": "git diff d27b087..f7fcbe0 -- src package.json package-lock.json vite.config.ts index.html editor.html: empty"
+}

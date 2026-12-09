@@ -9,6 +9,7 @@ export const physics = behaviorBlock({
     about: 'مثل دنیای واقعی می‌افتد، غلت می‌خورد، روی بقیه می‌ایستد و آن‌ها را می‌اندازد؛ با شکل واقعی‌اش، حتی وقتی کج است. برای جعبه، توپ، برج و پرتاب با کمان. هر دو شیئی که این را دارند به هم می‌خورند.',
     make: (ctx) => ({ type: 'physics', kind: 'moving', solidTag: groundTag(ctx), bounce: 0.2, friction: 0.5, weight: 1, rotates: true, gravity: true, slowdown: 0, edges: true, drag: 'none', power: 8, reload: true }),
     fields: [
+      {key:'bullet',label:'جسم پرسرعت (برخورد پیوسته‌ی واقعی)',kind:'bool',fallback:false,advanced:true},
       { key: 'kind', label: 'حرکت می‌کند؟', kind: 'choice', options: [
         { value: 'moving', label: 'بله، می‌افتد و غلت می‌خورد' },
         { value: 'still', label: 'نه، محکم سر جایش است (زمین، دیوار، میله‌ی چرخان)' },

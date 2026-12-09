@@ -53,7 +53,7 @@ export const steer = behaviorBlock({
         dx += (game.held(b.rightTag) ? 1 : 0) - (game.held(b.leftTag) ? 1 : 0);
         dy += (game.held(b.downTag) ? 1 : 0) - (game.held(b.upTag) ? 1 : 0);
       } else {
-        const finger = [...game.pointers.values()].find((p) => !p.drag && !game.onControl({ x: p.startX, y: p.startY }));
+        const finger = [...game.pointers.values()].find((p) => !p.drag && !p.control && !game.onControl({ x: p.startX, y: p.startY }));
         const pull = finger ? Math.hypot(finger.x - finger.startX, finger.y - finger.startY) : 0;
         // A short drag is a gentle push; past the stick's reach it is full speed.
         if (finger && pull > 8) {

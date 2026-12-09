@@ -1,0 +1,84 @@
+{
+  "implementationCommit": "cedc3a2b2d1172db0241ab3d206a1399b5d83c70",
+  "testedAsWorkingTreeBeforeCommit": true,
+  "sourceHashesVerifiedAgainstCommit": {
+    "src/runtime/Game.ts": "b08456e62dc8a5b1711257958392945e5e22fee9ebdc10938504178b17557770",
+    "src/runtime/swept.ts": "c8c40d2af457db53985f9a5abdb7585226c3def0f4b3c523d7437ecaad10a151",
+    "scripts/e-final.smoke.mjs": "e3c8a043d57642d51b84d806eb72f962c3e7c5bb63037d829c4a66bc71539faf"
+  },
+  "playerSha256": "960311348be0b9bb1edca77b85e451442957c2af9f0f7dfb61b204c261a1a367",
+  "build": "npm run build completed successfully",
+  "execution": "Sequential local browser workloads; vfx-final/spatial source units do not launch browsers. No benchmark or soak repeated.",
+  "suites": [
+    {
+      "command": "node scripts/e-final.smoke.mjs",
+      "passed": 24,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/e-final.smoke.log"
+    },
+    {
+      "command": "node scripts/e-input.smoke.mjs",
+      "passed": 28,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/e-input.smoke.log"
+    },
+    {
+      "command": "node scripts/e-collision.smoke.mjs",
+      "passed": 16,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/e-collision.smoke.log"
+    },
+    {
+      "command": "node scripts/e-controls.smoke.mjs",
+      "passed": 6,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/e-controls.smoke.log"
+    },
+    {
+      "command": "node scripts/e-spatial-unit.smoke.mjs",
+      "passed": 9,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/e-spatial-unit.smoke.log"
+    },
+    {
+      "command": "node scripts/e-playtest.smoke.mjs",
+      "passed": 25,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/e-playtest.smoke.log"
+    },
+    {
+      "command": "node scripts/vfx-final.smoke.mjs",
+      "passed": 27,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/vfx-final.smoke.log"
+    },
+    {
+      "command": "node scripts/onboarding-hardening.smoke.mjs",
+      "passed": 48,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/onboarding-hardening.smoke.log"
+    },
+    {
+      "command": "node scripts/onboarding-reading.smoke.mjs",
+      "passed": 49,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/onboarding-reading.smoke.log"
+    },
+    {
+      "command": "node scripts/vfx.smoke.mjs",
+      "passed": 63,
+      "failed": 0,
+      "result": "completed successfully",
+      "log": "logs/vfx.smoke.log"
+    }
+  ]
+}

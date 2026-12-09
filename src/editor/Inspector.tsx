@@ -587,6 +587,21 @@ export function Inspector({ editor }: { editor: Editor }) {
         )}
       </Section>
 
+      <Section title="ناحیه‌ی لمس" about="فقط لمس؛ اندازه‌ی تصویر، برخورد و راه‌یابی تغییر نمی‌کند. اندازه‌ها پیکسل واقعی صفحه‌اند.">
+        <Check label="ناحیه‌ی لمس راحت‌تر" value={object.touch !== undefined} onChange={(on) => update('touch.on', ({ touch: _old, ...o }) => on ? { ...o, touch: {} } : o)} />
+        {object.touch && <>
+          <Check label="لمس این شیء فعال باشد" value={object.touch.enabled !== false} onChange={(enabled) => update('touch.enabled', o => ({ ...o, touch: { ...o.touch, enabled } }))} />
+          <Slider label="حاشیه‌ی لمس" min={0} max={64} step={1} value={object.touch.padding ?? 0} onChange={(padding) => update('touch.padding', o => ({ ...o, touch: { ...o.touch, padding } }))} />
+          <Slider label="کمترین اندازه‌ی لمس" min={0} max={128} step={1} value={object.touch.minSize ?? 44} onChange={(minSize) => update('touch.minSize', o => ({ ...o, touch: { ...o.touch, minSize } }))} />
+          <Slider label="اولویت کمک انتخاب" min={-100} max={100} step={1} value={object.touch.priority ?? 0} onChange={(priority) => update('touch.priority', o => ({ ...o, touch: { ...o.touch, priority } }))} />
+        </>}
+      </Section>
+
+      <Section title="پرس‌وجوی مسیر" about="فیلتر ضربه و حرکت پیوسته؛ از لایه‌های فیزیک واقعی جداست.">
+        <NumberField label="لایه‌ی پرس‌وجو (۰ تا ۶۵۵۳۵)" value={object.queryLayer??1} onChange={n=>update('queryLayer',o=>({...o,queryLayer:Math.max(0,Math.min(65535,Math.round(n)||0))}))} />
+        <Check label="حسگر مسیر (به‌طور پیش‌فرض دیوار نیست)" value={object.querySensor??false} onChange={querySensor=>update('querySensor',o=>({...o,querySensor}))} />
+      </Section>
+
       <Section title="جان" about="برای دشمن یا آجری که با چند ضربه از بین می‌رود. کار «کم کردن جان شیء» آن را کم می‌کند.">
         <Check label="این شیء جان داشته باشد" value={object.health !== undefined} onChange={(on) => update('health.on', ({ health: _old, ...o }) => (on ? { ...o, health: 3 } : o))} />
         {object.health !== undefined && <NumberField label="چند ضربه تحمل کند" value={object.health} onChange={(n) => update('health', (o) => ({ ...o, health: Math.max(1, Math.round(n)) }))} />}

@@ -15,6 +15,8 @@ the engine code when this guide does not say enough.
 the command line: the same tools, plus a change-by-change check, undo and a catalogue search, on the games in one
 folder. Setup and the tools: **`docs/agents/README.md`**. The model and advice below hold for both.
 
+Touch targets, tap-position movement and hold/release gestures: **`docs/agents/input.md`** (MCP `read_guide "input"`).
+
 **Learn from these first** (made from the genre games and Night Survivors, and tested): **`docs/agents/start-here.md`**
 (the loop: plan, build, check, run, look at pictures, fix), **`docs/agents/recipes.md`** (17 small working pieces:
 player movement, enemies, score, lives and game over, levels, start and game-over screens, pause, dialogue, key and
@@ -653,3 +655,7 @@ Use genuine inputs from the normal start through failure/retry/completion; isola
 Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.
 
 D-Final: use contact placement for strikes, and the attack behavior indicator for locked direction/progress. For timer-driven source warnings, custom `warning:true` parts must match the actual wait; preset parts append. See `docs/agents/vfx.md`. Do not change damage, attack timings or targeting to improve presentation.
+
+Fast movement, explicit hit callbacks and overlap lifecycle: [collision guide](docs/agents/collision.md) (`read_guide` / CLI guide topic `collision`).
+
+For frequent inspection use `observe_playtest mode:"state"` with selected object `fields`/game `variables`; no PNG cost. `game.mjs playtest --script <data.json> --out <dir>` runs a bounded non-TTY sequence through the same Lab. Gesture and observation contracts: [playtest guide](docs/agents/playtest.md).

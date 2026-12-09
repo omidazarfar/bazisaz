@@ -9,7 +9,7 @@ export const tap = triggerBlock({
     fields: [],
   },
   sentence: () => 'وقتی صفحه لمس می‌شود',
-  fired: (_game, _w, _rule, { screenTapped }) => {
-    return screenTapped ? [{}] : [];
+  fired: (game, _w, _rule, { screenTapped }) => {
+    return screenTapped ? [{ pointer: game.taps.find(t => !game.onControl(t))?.pointer }] : [];
   },
 });

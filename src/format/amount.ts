@@ -1,9 +1,11 @@
+import { HIT_FIELDS } from './spatial';
+import { POINTER_FIELDS } from './input';
 // What is wrong with an amount, said so it can be fixed (the B2 review found {"var": "score"} accepted by the checks and
 // stopping the game when worked out). Only the amount's own shape: the names it uses (a variable the game has, a group,
 // a formula's words) are checked where they always were, in validate.ts. Nothing is rewritten: a wrong amount is said.
 
 /** The kinds of amount there are, besides a plain number (src/format/types.ts, Amount). */
-export const AMOUNT_KINDS = ['variable', 'random', 'count', 'value', 'sensor', 'formula'] as const;
+export const AMOUNT_KINDS = ['variable', 'random', 'count', 'value', 'sensor', 'pointer', 'hit', 'formula'] as const;
 
 /** Keys an amount may have besides its kind's own: `where` with count, `of` with value. */
 const EXTRA: Record<string, string[]> = { count: ['where'], value: ['of'] };
@@ -73,6 +75,10 @@ export function amountProblem(amount: unknown): string | null {
       return null;
     case 'sensor':
       return v === 'tiltX' || v === 'tiltY' ? null : `is ${show(amount)}: "sensor" is "tiltX" or "tiltY". Fix: use one of these.`;
+    case 'hit':
+      return (HIT_FIELDS as readonly unknown[]).includes(v) ? null : `has unsupported hit field ${show(v)}. Fix: use one of ${HIT_FIELDS.join(', ')}.`;
+    case 'pointer':
+      return (POINTER_FIELDS as readonly unknown[]).includes(v) ? null : `has unsupported pointer field ${show(v)}. Fix: use one of ${POINTER_FIELDS.join(', ')}.`;
     case 'formula':
       return typeof v === 'string' && v.trim() !== '' ? null : `is ${show(amount)}: "formula" must be text, e.g. "score * 2". Fix: write it so.`;
   }

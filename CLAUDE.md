@@ -24,3 +24,7 @@
   Ads, sign-up and hosting are set aside for now.
 - Before saying a change is done: `npm run build`, then `npm test` (needs Chrome;
   set `CHROME_PATH` if it is not in the usual place).
+
+## Increment E recovery and authoring boundary
+
+E runtime contracts: `docs/agents/input.md`, `docs/agents/collision.md`, `docs/agents/playtest.md`; implementation/reproduction/CI/export checkpoints: `docs/milestones/evidence/e/STATUS.md`. Resume there; do not restart E or repeat valid expensive experiments. Game authors need the concise guides/catalogue/recipes, not runtime source or milestone history. E evidence/report-only updates reuse the tested implementation revision; verify the exact source SHA and standard CI before claiming integration success. E human ratings and independent implementation review are separate gates. D is accepted/merged; preserve exact historical feedback and B2/D performance debts. No F, Audio A3, Planck replacement or merge without owner approval.

@@ -1,0 +1,19 @@
+PASS  docs/agents/recipes.md is up to date with recipes.json (else run `npm run learning`)
+PASS  at least 15 recipes (43)
+PASS  every recipe says what it is for, which game it was learned from, how it works, its calls and its test
+PASS  recipe ids are unique
+PASS  the recipes cover movement, enemies, score, lives, levels, menus, pause, shop and saving, dialogue, timer, boss, formulas, screens and groups
+PASS  resources: start here, the quality bar, the recipes and each recipe  (bazisaz://guide/input bazisaz://guide/collision bazisaz://guide/start bazisaz://guide/playtest bazisaz://guide/vfx bazisaz://guide/quality bazisaz://recipes bazisaz://recipes/platform-player bazisaz://recipes/top-down-player bazisaz://recipes/collectible-score bazisaz://recipes/lives-and-game-over bazisaz://recipes/chasing-enemy bazisaz://recipes/maze-navigation bazisaz://recipes/shooting bazisaz://recipes/levels bazisaz://recipes/start-screen bazisaz://recipes/game-over-screen bazisaz://recipes/pause-menu bazisaz://recipes/dialogue bazisaz://recipes/key-and-door bazisaz://recipes/timer bazisaz://recipes/boss bazisaz://recipes/shop-and-saving bazisaz://recipes/level-up-choice bazisaz://recipes/functions-and-groups bazisaz://recipes/enemy-crowd bazisaz://recipes/first-run-movement bazisaz://recipes/tap-to-attack bazisaz://recipes/collect-and-unlock bazisaz://recipes/contextual-ability bazisaz://recipes/gameplay-sequence bazisaz://recipes/boss-intro bazisaz://recipes/skip-and-replay bazisaz://recipes/objective-line bazisaz://recipes/lesson-per-level bazisaz://recipes/stuck-hint bazisaz://recipes/safe-new-hazard bazisaz://recipes/vfx-dash-trail bazisaz://recipes/vfx-blink-afterimage bazisaz://recipes/vfx-directional-slash bazisaz://recipes/vfx-layered-hit bazisaz://recipes/vfx-projectile-impact bazisaz://recipes/vfx-enemy-death bazisaz://recipes/vfx-boss-warning bazisaz://recipes/vfx-shockwave bazisaz://recipes/vfx-reusable-profiles bazisaz://recipes/vfx-resource-safe bazisaz://recipes/e-mobile-selection bazisaz://recipes/e-swept-projectile bazisaz://recipes/e-gesture-overlap)
+PASS  "start here" explains the loop: plan, build, check, run, look at pictures, fix
+PASS  the quality bar: screens, feel, phone controls, readable text, groups
+PASS  a recipe as a resource: its tool calls in order
+PASS  prompts: make-game and finish-game  (make-game, finish-game)
+PASS  the make-game prompt carries the idea and the guide
+PASS  read_guide gives "start here" by default (for programs that do not read resources)  (# Start here: making a game with Bazisaz
+
+Bazisaz makes mobile games from **data, not code**. A game is scenes; a scene has **objects** (each with a look,
+groups and ready-made **behaviors**) and **ru)
+PASS  read_guide recipes: every recipe in a list
+PASS  recipe e-swept-projectile: built with the tools as written, it runs and does what it says
+
+All checks passed. learning.smoke.mjs: 14 executed, 14 passed, 0 failed, 0 skipped

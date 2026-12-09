@@ -1,0 +1,61 @@
+{
+  "source": "b18b9a2d513c11219391b21cb5775b846f6608cc",
+  "planck": "1.5.1",
+  "limits": {
+    "framesPerCall": 1800,
+    "totalFrames": 36000,
+    "inputs": 4096,
+    "observations": 128,
+    "entities": 32,
+    "variables": 32
+  },
+  "findings": [
+    {
+      "name": "malformed touch reference accepted",
+      "errors": []
+    },
+    {
+      "name": "lab pointerDown unsupported"
+    },
+    {
+      "name": "unswept glide crosses thin wall",
+      "fps": 15,
+      "x": 600,
+      "hits": 0
+    },
+    {
+      "name": "unswept glide crosses thin wall",
+      "fps": 30,
+      "x": 600,
+      "hits": 0
+    },
+    {
+      "name": "unswept glide crosses thin wall",
+      "fps": 60,
+      "x": 600,
+      "hits": 0
+    },
+    {
+      "name": "unswept glide crosses thin wall",
+      "fps": 120,
+      "x": 600,
+      "hits": 0
+    },
+    {
+      "name": "pointer cancellation emits swipe",
+      "swipes": [
+        "right"
+      ],
+      "held": 0
+    },
+    {
+      "name": "blur retains held pointer",
+      "held": 1
+    },
+    {
+      "name": "tap position unavailable to formula",
+      "x": 0,
+      "y": 0
+    }
+  ]
+}

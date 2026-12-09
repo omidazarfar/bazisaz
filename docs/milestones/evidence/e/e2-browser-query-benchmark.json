@@ -1,0 +1,103 @@
+{
+  "method": "Headless Chromium, manual clock, eight queries per batch, crowded static combat grid. CPU wall time; includes scheduling/GC noise. No phone or rendered FPS claim.",
+  "rows": [
+    {
+      "objects": 10,
+      "batches": 1000,
+      "queries": 8000,
+      "warmQueries": 1600,
+      "simultaneousQueries": 8,
+      "meanBatchMs": 0.028500000003725292,
+      "p95BatchMs": 0.10000000149011612,
+      "worstBatchMs": 0.3999999985098839,
+      "hitsIncludingWarm": 4800,
+      "candidatesIncludingWarm": 14400
+    },
+    {
+      "objects": 100,
+      "batches": 1000,
+      "queries": 8000,
+      "warmQueries": 1600,
+      "simultaneousQueries": 8,
+      "meanBatchMs": 0.03969999999925494,
+      "p95BatchMs": 0.19999999925494194,
+      "worstBatchMs": 0.6000000014901161,
+      "hitsIncludingWarm": 48000,
+      "candidatesIncludingWarm": 225600
+    },
+    {
+      "objects": 300,
+      "batches": 1000,
+      "queries": 8000,
+      "warmQueries": 1600,
+      "simultaneousQueries": 8,
+      "meanBatchMs": 0.1874999999962747,
+      "p95BatchMs": 0.20000000298023224,
+      "worstBatchMs": 33.599999997764826,
+      "hitsIncludingWarm": 144000,
+      "candidatesIncludingWarm": 676800
+    }
+  ],
+  "resource": {
+    "frames": 2400,
+    "queries": 19200,
+    "samples": [
+      {
+        "frames": 300,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 42656631
+      },
+      {
+        "frames": 600,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 38681913
+      },
+      {
+        "frames": 900,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 63318941
+      },
+      {
+        "frames": 1200,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 90389601
+      },
+      {
+        "frames": 1500,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 116855477
+      },
+      {
+        "frames": 1800,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 55666113
+      },
+      {
+        "frames": 2100,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 82031841
+      },
+      {
+        "frames": 2400,
+        "entities": 300,
+        "recentSweeps": 0,
+        "recentOverlap": 0,
+        "heapBytes": 108522689
+      }
+    ]
+  }
+}

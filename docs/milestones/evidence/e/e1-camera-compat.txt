@@ -1,0 +1,3 @@
+PASS 60: native pointer input and lab boxes follow camera punch and shake for world and HUD objects
+
+vfx.smoke.mjs: 1 executed, 1 passed, 0 failed, 0 skipped

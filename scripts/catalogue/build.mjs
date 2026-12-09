@@ -34,7 +34,7 @@ export async function loadEngine() {
 
 /** Every source file whose notes the catalogue reads. */
 function sources() {
-  const files = [join(root, 'src/format/types.ts')];
+  const files = [join(root, 'src/format/types.ts'), join(root, 'src/format/input.ts'), join(root, 'src/format/spatial.ts')];
   for (const dir of ['triggers', 'actions', 'behaviors']) {
     for (const f of readdirSync(join(root, 'src/blocks', dir)).sort()) if (f.endsWith('.ts')) files.push(join(root, 'src/blocks', dir, f));
   }
@@ -363,7 +363,7 @@ export async function buildCatalogue(engine) {
     return { name, about: alias.doc.text, type: alias.type, ...(alias.union.length > 1 ? { forms: alias.union.map((u) => ({ type: u.type, ...(u.doc.text ? { about: u.doc.text } : {}) })) } : {}) };
   };
   const structure = ['GameProject', 'GameMeta', 'Scene', 'GameObject', 'Variable', 'ListVariable', 'Rule', 'SubRule', 'CustomBehavior', 'CustomSetting', 'Sequence', 'SequenceStep', 'Tutorial', 'TutorialStep', 'ImageAsset', 'SoundAsset'].map(describe);
-  const references = ['Target', 'Ref', 'Place', 'ValueCheck', 'Spot', 'Comparison'].map(describe);
+  const references = ['Target', 'Ref', 'Place', 'ValueCheck', 'Spot', 'Comparison', 'TouchSettings', 'SweepSettings'].map(describe);
   for (const x of [...structure, ...references]) if (!x.about) problems.push(`${x.name}: no note. Write a /** */ note above it in src/format/types.ts.`);
 
   const json = {

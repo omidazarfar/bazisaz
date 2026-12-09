@@ -1,0 +1,129 @@
+{
+  "identity": {
+    "gitHead": "a5ae44f4b28644517c6631aef158fb788f7dfe60",
+    "playerSha256": "99619d9f035c7870a36a1cdd9d2f081d1cfb529195735d0bb9bf75248ed3502a",
+    "labSha256": "b2bc5a15d8127c709648027ee2b8b25ca7b42df611201255d4d8ce37d3d1823e"
+  },
+  "method": "Sequential headless Chromium manual-clock Lab. JSON bytes measured with UTF-8 Buffer.byteLength, CPU wall times include CDP/screenshot overhead. Six short120-frame resource batches exercise eight explicit swept attacks per frame and collect post-GC heap; no phone/20-minute soak claim.",
+  "observations": [
+    {
+      "name": "screenshot",
+      "count": 6,
+      "meanMs": 398.1071488333334,
+      "p95Ms": 439.3524899999993,
+      "worstMs": 439.3524899999993,
+      "meanJsonBytes": 7542.166666666667,
+      "totalJsonBytes": 45253,
+      "pngBytes": 26892
+    },
+    {
+      "name": "state",
+      "count": 30,
+      "meanMs": 4.300174300000193,
+      "p95Ms": 10.839864000001398,
+      "worstMs": 12.131258000001253,
+      "meanJsonBytes": 5557.833333333333,
+      "totalJsonBytes": 166735,
+      "pngBytes": 0
+    },
+    {
+      "name": "selected",
+      "count": 30,
+      "meanMs": 2.92330660000019,
+      "p95Ms": 4.786758000000191,
+      "worstMs": 5.322431999999026,
+      "meanJsonBytes": 866.1666666666666,
+      "totalJsonBytes": 25985,
+      "pngBytes": 0
+    }
+  ],
+  "scheduling": {
+    "calls": 30,
+    "frames": 420,
+    "normalizedGestureEvents": 420,
+    "normalizedSessionEvents": 421,
+    "meanMs": 47.11700446666685,
+    "p95Ms": 83.46132500000022,
+    "worstMs": 130.1897170000011
+  },
+  "recording": {
+    "history": 67,
+    "bytes": 310204,
+    "pngCount": 7,
+    "pngBytes": 31374
+  },
+  "resource": [
+    {
+      "simulatedFrames": 120,
+      "castActions": 960,
+      "postGcHeapBytes": 6691656,
+      "entities": 32,
+      "queries": 968,
+      "callbackQueue": 80,
+      "recentSweeps": 32,
+      "recentGameplay": 31,
+      "ruleRows": 3,
+      "overlapRecent": 0
+    },
+    {
+      "simulatedFrames": 240,
+      "castActions": 1920,
+      "postGcHeapBytes": 6751560,
+      "entities": 32,
+      "queries": 1928,
+      "callbackQueue": 80,
+      "recentSweeps": 32,
+      "recentGameplay": 31,
+      "ruleRows": 3,
+      "overlapRecent": 0
+    },
+    {
+      "simulatedFrames": 360,
+      "castActions": 2880,
+      "postGcHeapBytes": 6769536,
+      "entities": 32,
+      "queries": 2888,
+      "callbackQueue": 80,
+      "recentSweeps": 32,
+      "recentGameplay": 31,
+      "ruleRows": 3,
+      "overlapRecent": 0
+    },
+    {
+      "simulatedFrames": 480,
+      "castActions": 3840,
+      "postGcHeapBytes": 6777544,
+      "entities": 32,
+      "queries": 3848,
+      "callbackQueue": 80,
+      "recentSweeps": 32,
+      "recentGameplay": 31,
+      "ruleRows": 3,
+      "overlapRecent": 0
+    },
+    {
+      "simulatedFrames": 600,
+      "castActions": 4800,
+      "postGcHeapBytes": 6784956,
+      "entities": 32,
+      "queries": 4808,
+      "callbackQueue": 80,
+      "recentSweeps": 32,
+      "recentGameplay": 31,
+      "ruleRows": 3,
+      "overlapRecent": 0
+    },
+    {
+      "simulatedFrames": 720,
+      "castActions": 5760,
+      "postGcHeapBytes": 6786140,
+      "entities": 32,
+      "queries": 5768,
+      "callbackQueue": 80,
+      "recentSweeps": 32,
+      "recentGameplay": 31,
+      "ruleRows": 3,
+      "overlapRecent": 0
+    }
+  ]
+}

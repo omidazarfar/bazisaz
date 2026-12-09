@@ -1,0 +1,63 @@
+{
+  "revision": "05ae311f716c5bb0013db93e28e10ed54627a646",
+  "baseline": true,
+  "rows": [
+    {
+      "name": "input: geometric exact beats later padding",
+      "result": "fail",
+      "error": "Expected values to be strictly equal:\n\n'b' !== 'a'\n"
+    },
+    {
+      "name": "input: exact overlap keeps visual order regardless of priority; legacy unchanged",
+      "result": "pass"
+    },
+    {
+      "name": "input: padded overlaps use priority, distance, visual order",
+      "result": "fail",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'b',\n+   'b',\n+   'b'\n-   'a',\n-   'a'\n  ]\n"
+    },
+    {
+      "name": "input: assisted ties stable, ineligible exact cannot steal padding, HUD and gate preserved",
+      "result": "pass"
+    },
+    {
+      "name": "input: reused ID pointerup/miss in one batch",
+      "result": "fail",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    'a',\n+   'a'\n  ]\n"
+    },
+    {
+      "name": "input: reused ID pointerup/b in one batch",
+      "result": "pass"
+    },
+    {
+      "name": "input: reused ID pointercancel/miss in one batch",
+      "result": "fail",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'a'\n+ ]\n- []\n"
+    },
+    {
+      "name": "input: reused ID pointercancel/b in one batch",
+      "result": "pass"
+    },
+    {
+      "name": "input: gate intersection releases terminal ownership",
+      "result": "fail",
+      "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    0,\n+   1\n-   0\n  ]\n"
+    },
+    {
+      "name": "input: focus loss and reading freeze cannot transfer a previous capture",
+      "result": "fail",
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+    },
+    {
+      "name": "input: destroyed target releases binding while its pointer stays held",
+      "result": "fail",
+      "error": "Expected values to be strictly equal:\n\n1 !== 0\n"
+    },
+    {
+      "name": "input: independent capture, release outside, native lost capture after up",
+      "result": "pass"
+    }
+  ],
+  "compiledRuntime": "Baseline build80b144a (runtime identical to reviewed99eb123); production edits present on disk but not built or loaded by browser.",
+  "playerSha256": "4d2513abafa77cddc4adc5f9d7d89c49c08dcee543b1d215b642034114aa191b"
+}

@@ -1,0 +1,3 @@
+{"cached":4,"live":4,"enter":836,"recent":32}
+PASS 6: custom overlap owners release cached rules during short spawn/destroy churn
+E controls: 1 scenarios passed

@@ -1,3 +1,35 @@
+# E human evaluation — completed
+
+Har9 criterion rooye Galaxy S23 Ultra **4/5** gereft; descriptive mean4.0/5. Tafavot-e cheshmgiri bein A/B ehsas nashod; gameplay doost dashtani bood va Firefly Post/idea-ash feedback-e mosbat gereft. Winner ya rating-e ezafi infer nemikonim. Human gate tamam ast; soal-haye zire form-e tarikhchi-e javab-dade-shode‌اند, na darkhast-e test-e dobare.
+
+E-Final faghat technical hardening ast. [Report](docs/milestones/evidence/e/e-final/REVIEW.md) va [CI/status](docs/milestones/evidence/e/e-final/STATUS.md) baraye reviewer amade‌اند. Export ya human evaluation-e jadid lazem nist. Merge faghat ba ejaze-ye sareeh-e owner, pas az technical disposition.
+
+---
+
+## Historical questionnaires (already answered)
+
+# Soal-ha baraye owner — Increment E
+
+E hanooz human-validated ya merged nist. Source/CI/build links: [E report](docs/milestones/e-touch-collision-playtest-report.md), [E STATUS](docs/milestones/evidence/e/STATUS.md), engine draft https://github.com/omidazarfar/bazisaz/pull/10 . Preview-ha pas az verified export amade mishavand; baz kardan-e preview faghat ba darkhast-e shomast.
+
+Lotfan device, browser, orientation va shomare-ye build ra benevisid. Ba sharayet-e moshabeh, har mored ra az1 ta5 nomre bedid:
+
+1. Rahati va responsiveness-e touch target-ha.
+2. Entekhab-e enemy-e mored-e nazar.
+3. Tabi'i boodan-e assistance, bedoone دخالت-e na-khaste.
+4. Ghabl-e entezar boodan-e movement va attack-e sari.
+5. Vazeh boodan-e hit va miss.
+6. Responsiveness-e drag/swipe/hold.
+7. Rezayat az control-e koll-e gameplay.
+8. Khana boodan-e gameplay va hefz-e keyfiyat-e tasviri-e D.
+9. Ravani-ye ehsas-shode rooye device-e vaghe'i.
+
+Kodom build ra tarjih midahid, A ya B, va chera? Firefly Post ra doost dashtid? Kojaye control ya collision هنوز گیج‌کننده بود؟ Nomre-ye pishnahadi-e pass: touch/intended-target/understandable-hits≥4/5, bedoone pasraft-e mohem-e D ya critical pointer/collision/compatibility defect. Bot win ya synthetic touch nomre-ye ensani nist. Hich E rating az shoma hadaf ya infer nashode.
+
+D/DFinal baste va merged ast: har7 javab-e jadid4/5, Galaxy S23 Ultra; ham Designed Final ham Ember Blink enjoyable boodand; entekhabarbitrary bood va comparativewinner nadasht. Soal-ha/javab-haye zire baraye tarikhche hefz shode‌اند, na darkhast-e dobare-ye D.
+
+---
+
 # Soal-ha baraye owner — D-Final
 
 Javab-ha ro too chat ya zir-e har soal benevisid. Faghat 7 soal-e aval baraye arzyabi-ye jadid hastan; soal-ha va javab-haye ghabli baraye tarikhche hefz shodan.

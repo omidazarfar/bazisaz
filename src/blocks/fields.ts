@@ -12,6 +12,8 @@ export type Field = {
   key: string;
   label: string;
   hint?: string;
+  /** A reference may be omitted; the editor offers an explicit none choice. */
+  optional?: boolean;
   /** Hides the field unless the block's other values make it relevant. */
   showIf?: (value: Record<string, unknown>) => boolean;
   /** What the field shows for a block saved before the field existed. */
@@ -30,6 +32,7 @@ export type Field = {
   /** The name of one of an object's own values. */
   | { kind: 'valueName' }
   /** One object or one group. */
+  | { kind: 'sweep' }
   | { kind: 'ref' }
   /** Like ref, plus "the object this rule is about". */
   | { kind: 'target' }

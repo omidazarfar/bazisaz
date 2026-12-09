@@ -176,7 +176,7 @@ function actionUses(action: Action, id: string): boolean {
 
 function ruleTriggerUses(rule: Rule, id: string): boolean {
   const w = rule.when;
-  if ('target' in w) return pointsAt(w.target, id);
+  if ('target' in w && w.target) return pointsAt(w.target, id);
   return (w.type === 'touch' || w.type === 'near' || w.type === 'hit') && (pointsAt(w.a, id) || pointsAt(w.b, id));
 }
 

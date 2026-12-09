@@ -24,18 +24,33 @@ on:
         description: 'How many times to play each bot'
         default: '1'
 
-# A newer push makes the older run pointless: stop it and save the minutes. A run of an earlier commit
-# (ref), or of other bots or repeats, is a group of its own, so it neither stops nor is stopped by the others.
-concurrency:
-  group: tests-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}
-  cancel-in-progress: true
-
+# Only scheduled heavy jobs replace matching source jobs. An evidence-only workflow
+# runs scope but schedules no build/test/bot, so it cannot cancel valid source CI.
 # GitHub's computers draw the games more slowly than the laptop: the checks wait three times as long.
 env:
   TIME_SCALE: 3
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.scope.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/e/ci-scope.mjs --self-test
+      - id: scope
+        run: node scripts/e/ci-scope.mjs --event
   build:
+    concurrency:
+      group: tests-build-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}
+      cancel-in-progress: true
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -57,6 +72,9 @@ jobs:
           retention-days: 3
 
   test:
+    concurrency:
+      group: tests-test-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}-${{ matrix.suite }}
+      cancel-in-progress: true
     # An earlier commit (ref) is tested for its bots only: its suites passed when it was made.
     if: inputs.ref == ''
     needs: build
@@ -65,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [vfx-final.smoke, smoke, amounts.smoke, editor.smoke, web.smoke, server.smoke, agent.smoke, contact.smoke, fixtures.smoke, stress.smoke, art.smoke, catalogue.smoke, mcp.smoke, learning.smoke, playtest.smoke, cloud-agent.smoke, authoring.smoke, interaction.smoke, assets.smoke, demos.smoke, audio.smoke, encounter.smoke, encounter-lifecycle.smoke, navigation.smoke, navigation-unit.smoke, onboarding-checks.smoke, sequence.smoke, onboarding-hardening.smoke, onboarding-ux.smoke, onboarding-reading.smoke, vfx.smoke]
+        suite: [e-final.smoke, e-controls.smoke, e-playtest.smoke, e-spatial-unit.smoke, e-collision.smoke, e-input.smoke, e-editor.smoke, vfx-final.smoke, smoke, amounts.smoke, editor.smoke, web.smoke, server.smoke, agent.smoke, contact.smoke, fixtures.smoke, stress.smoke, art.smoke, catalogue.smoke, mcp.smoke, learning.smoke, playtest.smoke, cloud-agent.smoke, authoring.smoke, interaction.smoke, assets.smoke, demos.smoke, audio.smoke, encounter.smoke, encounter-lifecycle.smoke, navigation.smoke, navigation-unit.smoke, onboarding-checks.smoke, sequence.smoke, onboarding-hardening.smoke, onboarding-ux.smoke, onboarding-reading.smoke, vfx.smoke]
     name: test (${{ matrix.suite }})
     steps:
       - uses: actions/checkout@v4
@@ -108,6 +126,9 @@ jobs:
           echo "bots=$(echo "$names" | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
 
   bot:
+    concurrency:
+      group: tests-bot-${{ github.ref }}-${{ inputs.ref }}-${{ inputs.bots }}-${{ inputs.repeat }}-${{ matrix.bot }}
+      cancel-in-progress: true
     needs: [build, plan]
     runs-on: ubuntu-latest
     timeout-minutes: 70

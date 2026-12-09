@@ -1,0 +1,3 @@
+PASS editor optional pointer target can be added and removed without a render error
+PASS editor touch area is opt-in and stored independently of width/height
+PASS editor query sensor is independent of touch and physical dimensions

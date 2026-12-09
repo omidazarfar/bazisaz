@@ -1,0 +1,17 @@
+PASS 1: thin wall sweep preflight stops, reports contact, excludes enemy behind wall
+PASS 2: 15/30/60/120 manual rates keep old glide and opt-in sweep distinct
+PASS 3: 2000px/s projectile meets a20px wall at all representative rates
+PASS 4: diagonal movement stops at a narrow obstacle
+PASS 5: starting inside a collider stops or explicitly ignores initial overlap
+PASS 6: piercing cast hits every eligible target once without moving or implicit damage
+PASS 7: same-fraction non-piercing target uses one stable identity; independent casts hit again
+PASS 8: once-per-projectile dedup is not a time-window throttle
+PASS 9: mask/filter/sensor policy and moving-target snapshot behavior are explicit
+PASS 10: overlap enter/stay interval/exit and removed identity
+PASS 11: fast attack lunge stops at wall, warning clips, recovery and target cleanup survive
+PASS 12: native Planck bullet opts in without replacing physical integration
+PASS 13: sequence waiter observes overlap exit using persistent trigger ownership
+PASS 14: queued hits release removed ownership and restart clears recent records
+PASS 15: moving targets are sampled at current poses during the projectile attack
+PASS 16: VFX rendering does not create hits or change physical query bounds
+E collision: 16 scenarios passed

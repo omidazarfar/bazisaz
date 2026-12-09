@@ -1,0 +1,3 @@
+PASS state preflight returns health/custom values without PNG
+E Lab preflight passed
+E Playtest: 1 checks passed
