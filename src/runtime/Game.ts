@@ -873,7 +873,7 @@ export class Game {
   private pointerEvents: { phase: PointerPhase; pointer: PointerReading }[] = [];
   private readonly pointerBindings = new Map<string, Map<number, number>>();
   private pointerControls:Rule[]=[];
-  readonly inputStats = { rejectedPointers: 0, eventsDropped: 0, assisted: 0, exact: 0, rejectedTargets: 0 };
+  readonly inputStats = { rejectedPointers: 0, eventsDropped: 0, assisted: 0, exact: 0, padded: 0, rejectedTargets: 0 };
 
   // Fingers already on the screen when a new scene began: a paddle or a ship that follows the finger
   // keeps following them into the next level. Nothing else sees them (no taps, no jumps, no buttons).
@@ -2876,6 +2876,51 @@ export class Game {
     }
   }
 
+  /** Movement-derived pictures use the clipped pose for opted-in swept actors. */
+  private stepMovementVisuals(e: Entity, body: BodyBehavior | null, dt: number): void {
+    // Looks: which animation image is showing, and which way the picture faces.
+    const visual = e.def.visual;
+    if (e.frames) {
+      // In the air beats moving, which beats standing still.
+      // (Seen from above, with no gravity, walking up and down is moving too; a picture that only bobs is not walking.)
+      const fromAbove = body ? !body.gravity : !this.physics?.moves(e) && e.def.behaviors.some((b) => b.type === 'steer' || b.type === 'chase');
+      if (Math.abs(e.x - e.lastX) > 0.01 || (fromAbove && Math.abs(e.y - e.lastY) > 0.01)) e.movedAt = this.time;
+      const moving = this.time - (e.movedAt ?? -1) < 0.12;
+      e.anim = e.airFrames && (body?.gravity || this.physics?.moves(e)) && !e.grounded ? 'air' : e.moveFrames && moving ? 'move' : 'idle';
+      if (e.hurtFrames && this.time < (e.hurtPoseUntil ?? 0)) e.anim = 'hurt';
+      const set = e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
+      // A new animation fades in over the old one, rather than a hard cut (flagship Phase C).
+      const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
+      if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
+      e.animShown = e.anim;
+      const shown = Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
+      // A picture chosen by one of the object's values does not animate: the value says which one shows.
+      const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
+      e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
+      const sprite = e.view as Sprite;
+      if (sprite.texture !== set[e.frame]) {
+        sprite.texture = set[e.frame];
+        sprite.pivot.set(sprite.texture.width / 2, sprite.texture.height / 2);
+      }
+    }
+    if (!(body?.gravity || this.physics?.moves(e)) && Math.hypot(e.x - e.lastX, e.y - e.lastY) >= 30 * dt) {
+      const turn = Math.round(Math.atan2(e.y - e.lastY, e.x - e.lastX) / (Math.PI / 4)) * (Math.PI / 4);
+      e.went = { x: Math.round(Math.cos(turn) * 1000) / 1000, y: Math.round(Math.sin(turn) * 1000) / 1000 };
+    }
+    if (visual.kind === 'image' && visual.flip) {
+      // It turns to the way it goes sideways. Going (nearly) up or down without gravity keeps the way it faces:
+      // a finger on the stick never goes quite straight, and turning round at every wobble looked like blinking.
+      const [dx, dy] = [e.x - e.lastX, e.y - e.lastY];
+      // (Nor does a creep along a wall it is pushed against, slower than 30 pixels a second.)
+      const sideways = body?.gravity || this.physics?.moves(e) ? Math.abs(dx) > 0.01 : Math.abs(dx) >= Math.max(30 * dt, Math.abs(dy) * 0.35);
+      const way = dx < 0 ? -1 : 1;
+      if (sideways && way !== e.facing && this.time - (e.turnedAt ?? -1) > 0.15) {
+        e.facing = way;
+        e.turnedAt = this.time;
+      }
+    }
+  }
+
   /** One step of play (see update). */
   private updatePlaying(dt: number): void {
     this.listChanged();
@@ -2919,10 +2964,12 @@ export class Game {
     const order = this.entities.map((e) => ({ e, turn: turn(e) })).sort((a, b) => a.turn - b.turn);
     this.attackEvents = [];
     const sweptMoves: {e:Entity;x:number;y:number;settings:SweepSettings;run:MotionRun;attack:boolean}[] = [];
+    const finalVisuals: {e: Entity; body: BodyBehavior | null; steered: boolean; attached: boolean}[] = [];
     this.stepCount++;
     for (const { e } of order) {
       if (!e.alive) continue;
       const motionX=e.x,motionY=e.y;
+      const deferMotionVisuals=e.def.behaviors.some(b=>(b.type==='mover'||b.type==='attack')&&b.sweep);
       e.age += dt;
       this.applyState(e);
       frame.body = null;
@@ -2943,7 +2990,10 @@ export class Game {
       }
 
       // Every behavior is a block in its own file (src/blocks/behaviors/); some leave their work to the core below.
-      for (const b of e.def.behaviors) behaviorBlocks.get(b.type)?.step?.(this, e, b as never, frame);
+      for (const b of e.def.behaviors) {
+        if (deferMotionVisuals && (b.type === 'streak' || b.type === 'afterimage')) continue;
+        behaviorBlocks.get(b.type)?.step?.(this, e, b as never, frame);
+      }
       // Read back what the behaviors left (as BehaviorStep: TypeScript would otherwise still see the reset values above).
       const { body, steered, attached } = frame as BehaviorStep;
 
@@ -3007,54 +3057,14 @@ export class Game {
         e.fading.sprite.destroy();
         e.fading = null;
       }
-      // Looks: which animation image is showing, and which way the picture faces.
-      const visual = e.def.visual;
-      if (e.frames) {
-        // In the air beats moving, which beats standing still.
-        // (Seen from above, with no gravity, walking up and down is moving too; a picture that only bobs is not walking.)
-        const fromAbove = body ? !body.gravity : !this.physics?.moves(e) && e.def.behaviors.some((b) => b.type === 'steer' || b.type === 'chase');
-        if (Math.abs(e.x - e.lastX) > 0.01 || (fromAbove && Math.abs(e.y - e.lastY) > 0.01)) e.movedAt = this.time;
-        const moving = this.time - (e.movedAt ?? -1) < 0.12;
-        e.anim = e.airFrames && (body?.gravity || this.physics?.moves(e)) && !e.grounded ? 'air' : e.moveFrames && moving ? 'move' : 'idle';
-        if (e.hurtFrames && this.time < (e.hurtPoseUntil ?? 0)) e.anim = 'hurt';
-        const set = e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
-        // A new animation fades in over the old one, rather than a hard cut (flagship Phase C).
-        const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
-        if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
-        e.animShown = e.anim;
-        const shown = Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
-        // A picture chosen by one of the object's values does not animate: the value says which one shows.
-        const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
-        e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
-        const sprite = e.view as Sprite;
-        if (sprite.texture !== set[e.frame]) {
-          sprite.texture = set[e.frame];
-          sprite.pivot.set(sprite.texture.width / 2, sprite.texture.height / 2);
-        }
-      }
-      if (!(body?.gravity || this.physics?.moves(e)) && Math.hypot(e.x - e.lastX, e.y - e.lastY) >= 30 * dt) {
-        const turn = Math.round(Math.atan2(e.y - e.lastY, e.x - e.lastX) / (Math.PI / 4)) * (Math.PI / 4);
-        e.went = { x: Math.round(Math.cos(turn) * 1000) / 1000, y: Math.round(Math.sin(turn) * 1000) / 1000 };
-      }
-      if (visual.kind === 'image' && visual.flip) {
-        // It turns to the way it goes sideways. Going (nearly) up or down without gravity keeps the way it faces:
-        // a finger on the stick never goes quite straight, and turning round at every wobble looked like blinking.
-        const [dx, dy] = [e.x - e.lastX, e.y - e.lastY];
-        // (Nor does a creep along a wall it is pushed against, slower than 30 pixels a second.)
-        const sideways = body?.gravity || this.physics?.moves(e) ? Math.abs(dx) > 0.01 : Math.abs(dx) >= Math.max(30 * dt, Math.abs(dy) * 0.35);
-        const way = dx < 0 ? -1 : 1;
-        if (sideways && way !== e.facing && this.time - (e.turnedAt ?? -1) > 0.15) {
-          e.facing = way;
-          e.turnedAt = this.time;
-        }
-      }
+      if (!deferMotionVisuals) this.stepMovementVisuals(e, body, dt);
       const attacking=attackMotion(e),moving=e.def.behaviors.find(b=>b.type==='mover'&&b.sweep);
       if(!moving)this.swept.release(e,'mover');
       if(attacking)sweptMoves.push({e,x:motionX,y:motionY,settings:attacking.settings,run:this.swept.owner(e,'attack',attacking.serial),attack:true});
       else if(moving?.type==='mover'&&moving.sweep)sweptMoves.push({e,x:motionX,y:motionY,settings:moving.sweep,run:this.swept.owner(e,'mover'),attack:false});
       this.contacts.moved(e);
-      e.lastX = e.x;
-      e.lastY = e.y;
+      if (deferMotionVisuals) finalVisuals.push({e,body,steered,attached});
+      else { e.lastX = e.x; e.lastY = e.y; }
     }
 
     if (this.profile) t = this.lap('behaviors and bodies', t);
@@ -3076,6 +3086,14 @@ export class Game {
         const settings=m.attack&&!attackMotion(m.e)?{...m.settings,hitTag:undefined,onHit:undefined,onBlock:undefined}:m.settings;
         this.swept.move(m.e,x,y,settings,m.run);
       }
+    }
+    // Only opt-in swept movers/attacks defer these consumers. Legacy behavior timing stays intact.
+    for (const item of finalVisuals) if (item.e.alive) {
+      const e=item.e;
+      this.stepMovementVisuals(e,item.body,dt);
+      for (const b of e.def.behaviors) if (b.type==='streak'||b.type==='afterimage')
+        behaviorBlocks.get(b.type)?.step?.(this,e,b as never,{...frame,body:item.body,steered:item.steered,attached:item.attached});
+      e.lastX=e.x; e.lastY=e.y;
     }
     if (this.profile) t = this.lap('real physics', t);
     const cameraBefore = { ...this.camera };
@@ -4167,6 +4185,7 @@ export class Game {
   /** Release the custom trigger cache when its actor ends, including E overlap owner metadata. */
   private forgetOwner(e:Entity):void {
     const number=this.uids.get(e);if(number===undefined)return;
+    for(const [key,owners] of this.pointerBindings){for(const [id,uid] of owners)if(uid===number)owners.delete(id);if(!owners.size)this.pointerBindings.delete(key);}
     for(const b of (e.base??e.def).behaviors){
       if(b.type!=='custom')continue;
       const definition=this.project.customBehaviors?.find(d=>d.id===b.behavior);
@@ -5500,19 +5519,21 @@ export class Game {
     return contains({ x: b.x - px, y: b.y - py, width: b.width + px * 2, height: b.height + py * 2 }, screen);
   }
 
-  /** Existing reverse entity order wins exact hits; assistance is explicit and bounded in actual CSS pixels. */
+  /** Geometric hits first (legacy visual order), then padding and bounded CSS-pixel assistance. */
   pickTap(target: Ref, tap: Tap, assist = 0, record = true): Entity | undefined {
     const candidates = this.matching(target).filter(e => e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)));
-    const exact = [...candidates].reverse().find(e => this.touchHit(e, tap));
-    if (exact) { if (record) {this.inputStats.exact++;this.gameplayIntelligence.note({kind:'target',policy:'exact/padded',target:this.uids.get(exact)!,time:this.time});} return exact; }
+    const exact = [...candidates].reverse().find(e => contains(this.boxOf(e), this.inSpaceOf(e, tap)));
+    if (exact) { if (record) {this.inputStats.exact++;this.gameplayIntelligence.note({kind:'target',policy:'exact',target:this.uids.get(exact)!,time:this.time});} return exact; }
     const rejected=(reason:string)=>{if(record){this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:'rejected',reason,time:this.time});}return undefined;};
-    if (!(assist > 0) || assist > 128 || !Number.isFinite(assist) || tap.only) return rejected(tap.only?'input gate target restriction':'no exact/padded eligible hit');
-    // Any actual HUD control under the finger consumes assistance into the world.
-    if (this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && this.touchHit(e, tap)))) return rejected('HUD interaction takes precedence');
     const r = this.app.canvas.getBoundingClientRect(), sx = (r.width || this.view.width) / this.view.width, sy = (r.height || this.view.height) / this.view.height;
     const distance = (e: Entity) => { const b = this.screenBoxOf(e); return Math.hypot(Math.max(b.x - tap.x, 0, tap.x - b.x - b.width) * sx, Math.max(b.y - tap.y, 0, tap.y - b.y - b.height) * sy); };
-    const near = candidates.map((e, order) => ({ e, order, d: distance(e) })).filter(x => x.d <= assist);
-    near.sort((a,b) => (b.e.def.touch?.priority ?? 0) - (a.e.def.touch?.priority ?? 0) || a.d - b.d || b.order - a.order);
+    const hud = this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && (!tap.only || tap.only.includes(e)) && this.touchHit(e, tap)));
+    const ranked = candidates.map((e, order) => ({ e, order, d: distance(e) })).filter(x => !hud || x.e.def.fixed);
+    ranked.sort((a,b) => (b.e.def.touch?.priority ?? 0) - (a.e.def.touch?.priority ?? 0) || a.d - b.d || b.order - a.order);
+    const padded = ranked.find(x => this.touchHit(x.e, tap));
+    if (padded) { if(record){this.inputStats.padded++;this.gameplayIntelligence.note({kind:'target',policy:'padded',target:this.uids.get(padded.e)!,distance:padded.d,time:this.time});}return padded.e; }
+    if (!(assist > 0) || assist > 128 || !Number.isFinite(assist) || tap.only) return rejected(tap.only?'input gate target restriction':'no exact/padded eligible hit');
+    const near = ranked.filter(x => x.d <= assist);
     if (record) { if (near[0]) this.inputStats.assisted++; else this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:near[0]?'nearest':'rejected',target:near[0]?this.uids.get(near[0].e)!:null,distance:near[0]?.d??null,time:this.time}); }
     return near[0]?.e;
   }
@@ -5524,6 +5545,9 @@ export class Game {
     const out: Context[] = [];
     for (const event of this.pointerEvents) {
       const p = event.pointer, at = { x: p.screenX, y: p.screenY };
+      // Capture belongs to one down→up/cancel lifecycle, including several lifecycles in one batch.
+      const captured = owners?.get(p.id);
+      if (event.phase === 'down' || event.phase === 'up' || event.phase === 'cancel') owners?.delete(p.id);
       const only = this.blocked('tap') ? this.tapThrough(at) : undefined;
       if (only === null || (event.phase === 'move' && (this.blocked('drag') || (!when.target && this.blocked('move'))))) continue;
       let first: Entity | undefined;
@@ -5535,7 +5559,7 @@ export class Game {
             owners.set(p.id, this.uids.get(first)!);
           }
         } else {
-          const uid = owners?.get(p.id), eligible = new Set(this.matching(when.target));
+          const uid = captured, eligible = new Set(this.matching(when.target));
           first = this.entities.find(e => this.uids.get(e) === uid && eligible.has(e) && e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!only || only.includes(e)));
         }
         if (!first) continue;

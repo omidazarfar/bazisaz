@@ -13,6 +13,7 @@ export const motionRun = (context: Context = {}): MotionRun => ({
 });
 /** State belongs to a motion or live actor, not an unbounded historical pair map. */
 export class SweptMotion {
+  private generation = 0;
   private actors = new WeakMap<
     Entity,
     Map<string, { serial: number; run: MotionRun }>
@@ -31,6 +32,7 @@ export class SweptMotion {
     attempts: 0,
     callbacks: 0,
     hitCallbacks:0,blockCallbacks:0,skippedCallbacks:0,
+    admittedCallbacks:0,rejectedCallbacks:0,
     stops: 0,
     truncated: 0,
     deduplicated: 0,
@@ -39,6 +41,8 @@ export class SweptMotion {
   };
   constructor(private game: Game) {}
   clear(): void {
+    this.generation++;
+    for (const c of this.calls) this.dropped(c, 'reset');
     this.actors = new WeakMap();
     this.calls = [];
     this.recent.length = 0;
@@ -61,11 +65,18 @@ export class SweptMotion {
   }
   remove(e: Entity): void {
     this.actors.delete(e);
-    this.calls = this.calls.filter((c) => c.source !== e && c.target !== e);
+    this.calls = this.calls.filter((c) => {
+      if(c.source!==e && c.target!==e)return true;
+      this.dropped(c,'removed');return false;
+    });
   }
   private note(row: Record<string, number | string | boolean>): void {
     this.recent.push(row);
     if (this.recent.length > 32) this.recent.shift();
+  }
+  private dropped(c: {source:Entity;target:Entity;kind:string}, reason:string): void {
+    this.stats.skippedCallbacks++;
+    this.note({kind:'callback-dropped',callback:c.kind,source:this.game.uids.get(c.source)!,target:this.game.uids.get(c.target)!,reason});
   }
   private enqueue(
     name: string | undefined,
@@ -73,24 +84,27 @@ export class SweptMotion {
     h: SpatialHit,
     run: MotionRun,
     kind:"hit"|"block",
-  ): void {
-    if (!name) return;
+  ): boolean {
+    if (!name) return true; // No gameplay callback requested: geometric hit-once remains meaningful.
     if (
       !this.game.scene.rules.some(
         (r) => r.when.type === "called" && r.when.name === name,
       )
     ) {
       this.stats.unsupported++;
+      this.stats.rejectedCallbacks++;
       this.note({
         kind: "missing-function",
         name,
         source: this.game.uids.get(source)!,
       });
-      return;
+      return false;
     }
     if (this.calls.length >= 128) {
       this.stats.overflow++;
-      return;
+      this.stats.rejectedCallbacks++;
+      this.note({kind:'callback-rejected',callback:kind,reason:'queue-full',source:this.game.uids.get(source)!,target:this.game.uids.get(h.entity)!});
+      return false;
     }
     const hit: HitReading = {
       x: h.x,
@@ -110,12 +124,16 @@ export class SweptMotion {
       hit,
       pointer: run.pointer,
     });
+    this.stats.admittedCallbacks++;
+    return true;
   }
   /** Callbacks are drained once before ordinary rules. Casts/glides made after that point dispatch next substep. */
   dispatch(): void {
     const batch = this.calls;
+    const generation = this.generation;
     this.calls = [];
-    for (const c of batch)
+    for (const c of batch) {
+      if(generation!==this.generation){this.dropped(c,'reset');continue;}
       if (
         c.source.alive &&
         c.source.visible &&
@@ -124,6 +142,7 @@ export class SweptMotion {
       ) {
         this.stats.callbacks++;
         this.stats[c.kind==='hit'?'hitCallbacks':'blockCallbacks']++;
+        this.note({kind:'callback-executed',callback:c.kind,source:this.game.uids.get(c.source)!,target:this.game.uids.get(c.target)!});
         this.game.callFunction(c.name, [], {
           first: c.source,
           second: c.target,
@@ -131,9 +150,9 @@ export class SweptMotion {
           pointer: c.pointer,
         });
       } else {
-        this.stats.skippedCallbacks++;
-        this.note({kind:'callback-dropped',source:this.game.uids.get(c.source)!,target:this.game.uids.get(c.target)!,reason:!c.source.alive||!c.target.alive?'removed':'hidden'});
+        this.dropped(c,!c.source.alive||!c.target.alive?'removed':'hidden');
       }
+    }
   }
   cast(
     e: Entity,
@@ -205,16 +224,20 @@ export class SweptMotion {
         const id = this.game.uids.get(h.entity)!;
         if (s.once !== false && run.seen.has(id)) {
           this.stats.deduplicated++;
+          this.note({kind:'deduplicated',source:this.game.uids.get(e)!,target:id});
           continue;
         }
         if (s.once !== false && run.seen.size >= 64) {
           this.stats.overflow++;
+          if(s.onHit)this.stats.rejectedCallbacks++;
+          this.note({kind:'callback-rejected',reason:'hit-once-budget',source:this.game.uids.get(e)!,target:id});
           continue;
         }
-        if (s.once !== false) run.seen.add(id);
-        this.enqueue(s.onHit, e, h, run, 'hit');
+        const accepted=this.enqueue(s.onHit, e, h, run, 'hit');
+        if (accepted && s.once !== false) run.seen.add(id);
         this.note({
           kind: "hit",
+          callback: !s.onHit?'none':accepted?'admitted':'rejected',
           source: this.game.uids.get(e)!,
           target: id,
           x: h.x,
