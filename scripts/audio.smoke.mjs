@@ -147,9 +147,12 @@ try {
     const legacy25 = await at(null, 1, 25);
     check('without a mix, slider 0.5 = the sound at volume 50, not 25 (applied once, as before)', near(legacyHalf, legacy50, 0.01) && !near(legacyHalf, legacy25, 1), `${legacyHalf} / ${legacy50} / ${legacy25} dBFS`);
   }
-  const ui = async (v) => (await probe({ seconds: 0.3, mix: STILL, volumes: [v, 1], steps: [{ at: 0.02, sound: 'click', channel: 'ui' }] })).rmsDb;
-  const uiFull = await ui(1);
-  check('the slider lowers interface sounds once too (0.5 → −6 dB)', near(uiFull - (await ui(0.5)), 6.02, 0.3));
+  // Compare the same deterministic waveform on the UI bus. click contains fresh random noise per
+  // offline context, so comparing two independent clicks sometimes exceeds the unchanged tolerance.
+  // click is still rendered by the built-in signal check below; this check isolates channel gain.
+  const ui = async (v) => (await probe({ seconds: 0.3, mix: STILL, volumes: [v, 1], steps: [{ at: 0.02, sound: 'coin', channel: 'ui' }] })).rmsDb;
+  const uiFull = await ui(1), uiHalf = await ui(0.5), uiQuarter = await ui(0.25);
+  check('the slider lowers interface sounds once too (0.5 → −6 dB; 0.25 → −12 dB)', near(uiFull - uiHalf, 6.02, 0.3) && near(uiFull - uiQuarter, 12.04, 0.3), `full ${uiFull}, half ${uiHalf}, quarter ${uiQuarter} dBFS`);
   const silentFx = await probe({ seconds: 0.3, mix: STILL, volumes: [0, 1], steps: [{ at: 0.02, sound: 'coin' }] });
   check('effects slider at 0: nothing comes out', silentFx.peak === 0, `peak ${silentFx.peak}`);
   const musicAt = async (v) => mean(span(await probe({ seconds: 2, mix: STILL, volumes: [1, v], window: 0.25, steps: [{ at: 0, music: 'music:calm' }] }), 0.5, 2));

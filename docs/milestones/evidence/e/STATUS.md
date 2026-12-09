@@ -1,10 +1,10 @@
 # Increment E — durable review checkpoint
 
-Product/tooling source: **22e127e07739b9aac6259b3ca12795c643c2fb20**; final CI integration source: **f7fcbe03fcd42d9d721a67d27e307589105f136e**. Engine draft [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests draft [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12). CI guard source01399fb/f7fcbe0 compares synchronize before/after SHAs and applies concurrency only to scheduled heavy jobs; source/guide/test/workflow changes always run full CI. Evidence-only runs do not cancel the active source run. The earlier paths-ignore attempt was ineffective for cumulative PR diffs; interrupted runs are not passed. No merge, E human ratings or independent implementation approval. Stop at E review; no F, Audio A3, Planck replacement or full economic benchmark platform.
+Final implementation/tooling/CI source: **e585acd9eb060397646ac80c42dd892ed1f2a3ed**. Engine draft [PR10](https://github.com/omidazarfar/bazisaz/pull/10), playtests draft [PR12](https://github.com/omidazarfar/bazisaz-playtests/pull/12). CI guard source01399fb/f7fcbe0 compares synchronize before/after SHAs and applies concurrency only to scheduled heavy jobs; source/guide/test/workflow changes always run full CI. Evidence-only runs do not cancel the active source run. The earlier paths-ignore attempt was ineffective for cumulative PR diffs; interrupted runs are not passed. No merge, E human ratings or independent implementation approval. Stop at E review; no F, Audio A3, Planck replacement or full economic benchmark platform.
 
 ## Current gate
 
-Standard full CI [run48162935990](https://github.com/omidazarfar/bazisaz/actions/runs/48162935990) at exactf7fcbe0 is **in progress, not claimed passed**. Do not restart the milestone or rerun successful browser experiments. Later E report/evidence-only updates are handled by the tested narrow per-push CI scope guard and must contain no implementation/author-guide/test changes. Final CI receipt will be ci-final.json here. Technical review and actual-device owner ratings remain separate after CI.
+Run48168229969 at e585acd completed:37 successes,2 expected skips,2 fixture failures (audio/learning), including passing full navigation after the omission repair. Details below and ci-final-attempt-2.json. The current fixture-repair checkpoint requires a new standard full CI; no success inferred. Final receipt will be ci-final.json. Human ratings and independent implementation review remain separate.
 
 ## Completed implementation checkpoints
 
@@ -14,11 +14,11 @@ Standard full CI [run48162935990](https://github.com/omidazarfar/bazisaz/actions
 | E1 | a7663c47c9513b7688182bf2343a70529282ddf4; full CI20f274f/run48107615417 | Touch/pointer/gates;34 CI successes,2 expected skips |
 | E2 | e30e7bfec9fe92f8c51e3f93865f369f6daf6b6a; full CIa5ae44f/run48115461788 | Swept queries/hits/overlap;36 successes,2 skips |
 | E3 | b76decf7cbe2a8823358db851b33c81d998deac2; E3.md | Lab/observations/diagnostics/scripts; focused tests pass. CI found real catalogue/provenance/MCP-schema issues, fixed in E4; cancelled/superseded, not green |
-| E4 | f7de961, d27b087, e55e206, final22e127e | Ownership/availability and authoring integration, verified artifacts/one independent trial complete; final full CI pending |
+| E4 | f7de961, d27b087, e55e206, finale585acd | Ownership/availability and authoring integration, verified artifacts/one independent trial complete; final full CI pending |
 
 Implemented: CSS-only touch padding/minimum and stable bounded nearest policy; declarative pointer snapshots/lifecycle; indexed conservative queries, opt-in sweeps/casts/explicit hit and overlap lifecycle; deterministic Lab gestures/concurrent pointers; state-only/selective object values; bounded rule/gameplay diagnostics and non-TTY scripts. All official schema/validator/catalogue/MCP/CLI/editor/recipes/Persian docs updated. Named inputs/global touch profiles deferred; existing controllers/prefabs suffice.
 
-Focused evidence:28 input assertions,3 editor,9 spatial units,16 collision scenarios,6 controls/ownership scenarios,24 Lab checks,44 unchanged legacy Lab checks, three new recipes functionally passed through official tools. Before/after defects retained. See COVERAGE.md/E2.md/E3.md/E4-INTEGRATION.md; CI is the final compatibility gate, not inferred from launched commands.
+Focused evidence:28 input assertions,3 editor,9 spatial units,16 collision scenarios,6 controls/ownership scenarios,25 Lab checks,44 unchanged legacy Lab checks, three new recipes functionally passed through official tools. Before/after defects retained. See COVERAGE.md/E2.md/E3.md/E4-INTEGRATION.md; CI is the final compatibility gate, not inferred from launched commands.
 
 ## Artifacts and independent trial
 
@@ -50,8 +50,16 @@ RECIPES=e-mobile-selection,e-swept-projectile,e-gesture-overlap node scripts/lea
 
 Run browsers sequentially. Original E0 script only on the E0 runtime, not as latest-head acceptance. Export/script commands are in EXPORTS.md. Already-valid experiments need not be repeated. Standard CI matrix covers npm test plus existing CI-only suites. Preserve failed/superseded results rather than relabelling them historical flakes.
 
-Next: collect exact final CI conclusion/job list; update the two E reports/this evidence only; check evidence-only diff vsf7fcbe0; then stop at independent code review and owner nine-question checklist/device/preference. Owner D acceptance remains seven4/5 ratings, Galaxy S23 Ultra, both games enjoyed, arbitrary selection/no winner. C/D ownership findings, B2 navigation and D saturation performance debts, eight upstream repos/Recast, deferred A3 and future Agent Efficiency proposal remain intact.
+Next: collect exact final CI conclusion/job list; update the two E reports/this evidence only; check evidence-only diff vse585acd; then stop at independent code review and owner nine-question checklist/device/preference. Owner D acceptance remains seven4/5 ratings, Galaxy S23 Ultra, both games enjoyed, arbitrary selection/no winner. C/D ownership findings, B2 navigation and D saturation performance debts, eight upstream repos/Recast, deferred A3 and future Agent Efficiency proposal remain intact.
 
 ### Final CI compatibility repair
 
 Run48162935990 completed with38 successes,2 expected skips and one real failure in navigation scenario L: default Lab observations converted absent guard/attack/nav properties to null. Gameplay navigation assertions A–K passed; this was an E observation contract regression, not a historical flake. Restore undefined/omitted optional default fields; selective unavailable values retain their documented null/status representation. Existing navigation assertion unchanged. Focused `ONLY=L node scripts/navigation.smoke.mjs` passes1 scenario; `node scripts/e-playtest.smoke.mjs` passes25 checks including a new omission regression assertion. Receipts: ci-final-attempt-1.json, navigation-legacy-compat.log, lab-final-compat.log. A new standard full CI is required at this source repair before final acceptance.
+
+### Final fixture investigation (run48168229969)
+
+Full CI found two fixture failures, retained rather than called green. The new autonomous swept recipe damages before user activation, so responsive feedback can log a Chromium blocked-vibration error. Set meta.feedback:null explicitly in that collision-only recipe, retaining hit/damage/error assertions and all production feedback behavior. Official focused recipe test14/14 passes; one intermediate changes-vs-meta authoring error was caught and corrected, log preserved.
+
+The unchanged UI gain test compared two independently randomized short click waveforms. A24-pair official audioProbe reproduction produced a5.60dB difference once, outside the original6.02±0.3 tolerance; source/probe/test blob hashes match accepted main (audio-ci-investigation.json). Correct the measurement fixture to a deterministic coin waveform on the same UI channel, retain the tolerance and add the quarter-volume12.04dB assertion. Built-in click signal coverage remains. No production audio change or Audio A3 work. A new standard full CI will validate both fixture repairs; do not claim run48168229969 passed or retry it as an alternative to testing the repaired source.
+
+Focused deterministic UI gain probe:24/24 pairs passed;6.02dB half,12.05dB quarter (rounded measurements), tolerance unchanged. The local monolithic audio run was deliberately stopped incomplete before its measurement section; owned browser processes closed. Its partial log is not a pass. Full strengthened audio coverage is required in final CI. Exact reproduction: `node docs/milestones/evidence/e/audio-noise-probe.mjs /tmp/e-audio-noise.json` (statistical diagnosis, not expected all-green); focused deterministic receipt audio-deterministic-probe.json.

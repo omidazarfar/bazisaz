@@ -1,0 +1,218 @@
+{
+  "run": 48168229969,
+  "head": "e585acd9eb060397646ac80c42dd892ed1f2a3ed",
+  "conclusion": "failure",
+  "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48168229969",
+  "counts": {
+    "success": 37,
+    "skipped": 2,
+    "failure": 2
+  },
+  "jobs": [
+    {
+      "name": "scope",
+      "id": 147838822767,
+      "conclusion": "success"
+    },
+    {
+      "name": "plan",
+      "id": 147838825301,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "build",
+      "id": 147838948222,
+      "conclusion": "success"
+    },
+    {
+      "name": "bot (${{ matrix.bot }})",
+      "id": 147839174918,
+      "conclusion": "skipped"
+    },
+    {
+      "name": "test (mcp.smoke)",
+      "id": 147839176570,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (smoke)",
+      "id": 147839176651,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-reading.smoke)",
+      "id": 147839176723,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter-lifecycle.smoke)",
+      "id": 147839176743,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (art.smoke)",
+      "id": 147839176747,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation-unit.smoke)",
+      "id": 147839176810,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (authoring.smoke)",
+      "id": 147839176893,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-spatial-unit.smoke)",
+      "id": 147839176897,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (playtest.smoke)",
+      "id": 147839176905,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (fixtures.smoke)",
+      "id": 147839177135,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-checks.smoke)",
+      "id": 147839177138,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (vfx.smoke)",
+      "id": 147839177166,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (audio.smoke)",
+      "id": 147839177167,
+      "conclusion": "failure"
+    },
+    {
+      "name": "test (vfx-final.smoke)",
+      "id": 147839177250,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-controls.smoke)",
+      "id": 147839177302,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-playtest.smoke)",
+      "id": 147839177313,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (demos.smoke)",
+      "id": 147839177354,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (sequence.smoke)",
+      "id": 147839177427,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (stress.smoke)",
+      "id": 147839177432,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-input.smoke)",
+      "id": 147839177580,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-hardening.smoke)",
+      "id": 147839177608,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-editor.smoke)",
+      "id": 147839177636,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (web.smoke)",
+      "id": 147839177639,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (server.smoke)",
+      "id": 147839177645,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (onboarding-ux.smoke)",
+      "id": 147839177693,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (agent.smoke)",
+      "id": 147839177702,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (encounter.smoke)",
+      "id": 147839177717,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (assets.smoke)",
+      "id": 147839177768,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (learning.smoke)",
+      "id": 147839177781,
+      "conclusion": "failure"
+    },
+    {
+      "name": "test (interaction.smoke)",
+      "id": 147839177810,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (catalogue.smoke)",
+      "id": 147839177868,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (editor.smoke)",
+      "id": 147839177878,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (contact.smoke)",
+      "id": 147839177948,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (e-collision.smoke)",
+      "id": 147839177953,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (amounts.smoke)",
+      "id": 147839177974,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (cloud-agent.smoke)",
+      "id": 147839178030,
+      "conclusion": "success"
+    },
+    {
+      "name": "test (navigation.smoke)",
+      "id": 147839178120,
+      "conclusion": "success"
+    }
+  ]
+}

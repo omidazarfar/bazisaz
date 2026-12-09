@@ -1,0 +1,7 @@
+PASS  a game made now has a sound mix (meta.audio)  ({"music":60,"effects":100,"ui":80,"duck":true,"vary":8,"crossfade":0.8})
+PASS  an old game (no meta.audio) plays without the mix  ({"available":true,"context":"running","unlocked":true,"mix":false,"music":"music:calm","intensity":100,"parts":[1,1,1],"playing":3,"voices":0,"recent":[]})
+PASS  the scene's built-in music plays, its three parts started together  ({"available":true,"context":"running","unlocked":true,"mix":false,"music":"music:calm","intensity":100,"parts":[1,1,1],"playing":3,"voices":0,"recent":[]})
+PASS  audio is set up after the first tap  (running)
+headless audio context: running unlocked: true (a real phone needs a person to confirm)
+PASS  a rule's built-in music plays (without a mix)  (music:dungeon)
+PASS  a rule's built-in music plays (with a mix)  (music:dungeon)

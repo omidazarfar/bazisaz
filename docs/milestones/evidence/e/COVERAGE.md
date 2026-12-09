@@ -1,6 +1,6 @@
 # E executable coverage map
 
-The standard workflow at final integration sourcef7fcbe0 runs the same suites as npm test plus existing CI-only agent coverage. Exact conclusion/job list is in ci-final.json when completed, linked from STATUS. Counts below describe focused coverage, not arbitrary acceptance scores or claimed human quality.
+The standard workflow at final integration sourcee585acd runs the same suites as npm test plus existing CI-only agent coverage. Exact conclusion/job list is in ci-final.json when completed, linked from STATUS. Counts below describe focused coverage, not arbitrary acceptance scores or claimed human quality.
 
 | Requirement | Executable/evidence |
 |---|---|
@@ -12,7 +12,7 @@ The standard workflow at final integration sourcef7fcbe0 runs the same suites as
 | Overlap enter/stay interval/exit/removal/reentry, sequence waiter, VFX collision-neutral, native bullet, attack warning/recovery/target destruction | e-collision; existing encounter/lifecycle/B/B2 suites |
 | Scene pointer control ownership, concurrent joystick/attack, cancel, world/CSS coordinates, tutorial drag→swipe, legacy gesture compatibility | e-controls first5 |
 | Removed custom overlap owner retention | e-controls sixth:836 cached roots/4 live before;4/4 after,836 enter, recent32 |
-| Down/move/up/cancel/hold/drag/swipe/concurrency/scheduling/manual wait, state/image/fields/custom/missing/destroyed, rule branches, recording, history/limits/restart/teardown/scripts | e-playtest (24), playtest legacy (44), curved points unit receipt |
+| Down/move/up/cancel/hold/drag/swipe/concurrency/scheduling/manual wait, state/image/fields/custom/missing/destroyed/legacy optional-field omission, rule branches, recording, history/limits/restart/teardown/scripts | e-playtest (25), playtest legacy (44), curved points unit receipt |
 | Official authoring recipes | e-mobile-selection/e-swept-projectile/e-gesture-overlap built/checked/played through MCP; metadata assertion corrected without weakening it |
 | Actual non-TTY CLI/scripted gameplay assertions | e-showcase/playtest.json → lab-final/result.json:10 assertions,80 acknowledged frames, matched PNG/state |
 | Source-free independent discovery/authoring/gameplay | e-independent report/metrics/actual700-frame recording; no second trial; presentation diff only four outlines |

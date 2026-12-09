@@ -2493,9 +2493,18 @@
    "how": [
     "mover.sweep reports enemies crossed by an AABB, once per target per projectile, even at high velocity.",
     "The called hit rule damages second explicitly. A wall always stops movement and excludes targets behind it.",
-    "Use the same sweep on glide for a dash, attack for a lunge; independent attack turns reset hit-once ownership. cast queries a sword/beam path without moving. See collision guide for shape/moving-target limits."
+    "Use the same sweep on glide for a dash, attack for a lunge; independent attack turns reset hit-once ownership. cast queries a sword/beam path without moving. See collision guide for shape/moving-target limits.",
+    "This autonomous collision fixture disables automatic feedback so it can run before any user activation; a player-driven game can keep its normal feedback profile. Hit damage and the wall stop remain explicit."
    ],
    "calls": [
+    [
+     "change_settings",
+     {
+      "meta": {
+       "feedback": null
+      }
+     }
+    ],
     [
      "change_scene",
      {

@@ -1312,12 +1312,14 @@ Tested: `run_game` for 1 s, tapping every 0.5 s at (310, 310): selected is at le
 - mover.sweep reports enemies crossed by an AABB, once per target per projectile, even at high velocity.
 - The called hit rule damages second explicitly. A wall always stops movement and excludes targets behind it.
 - Use the same sweep on glide for a dash, attack for a lunge; independent attack turns reset hit-once ownership. cast queries a sword/beam path without moving. See collision guide for shape/moving-target limits.
+- This autonomous collision fixture disables automatic feedback so it can run before any user activation; a player-driven game can keep its normal feedback profile. Hit damage and the wall stop remain explicit.
 
 **Playtest it:** Use state fields health/x and collision diagnostics after12 frames; projectile stops before wall and enemy loses exactly1 health. Do not equate VFX with damage.
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 
 ```
+change_settings {"meta":{"feedback":null}}
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null}}
 add_value {"name":"hits","initial":0}
 add_object {"scene":"level-1","object":{"id":"projectile","name":"projectile","x":20,"y":500,"width":12,"height":12,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"mover","vx":2000,"vy":0,"speedVariable":"","atEdge":"nothing","sweep":{"blockTag":"wall","hitTag":"enemy","pierce":true,"onHit":"strike"}}]}}
