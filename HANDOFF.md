@@ -1563,6 +1563,15 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-09 — Claude: independent agent game "Wispherd"
+- Owner asked for an agent that makes an original game with Bazisaz tools only (no own code). A clean subagent
+  built Wispherd (lead wisps home by lantern light, 3 nights) from `new blank` using only author docs, `game.mjs`
+  and hand JSON edits. check/check --restricted clean; playtested title to win, loss/retry, pause.
+- Exported with `scripts/benchmarks/export-game.mjs --press Enter --expect-scene night-1`; published in
+  bazisaz-playtests `wispherd/` (PR #13, merged by owner request). No engine change.
+- Agent findings (missing features) listed in `bazisaz-playtests/wispherd/README.md`. Night-3 hunter-eat rule
+  not playtested after last edit. Human rating pending.
+
 ### 2026-12-09 — Codex, E-Final focused hardening
 
 Recovered main d391823/bd34ada, completed E human acceptance and merged playtests record without changing published games. Reproduced reviewer defects before production edits. Source cedc3a2b2d1172db0241ab3d206a1399b5d83c70 fixes three-tier hit selection, per-lifecycle capture, only opt-in swept actor pose feedback and callback admission/reset/drop accounting. Focused24/24, input28/collision16/controls6/spatial9/Lab25/C48+49/D27+63 pass; no weakened old assertion. Exact source, final standard CI and merge disposition live in E-Final STATUS/REVIEW. No benchmark/soak/research/trial/game repetition; no new export or human re-test needed. No PR merge, F/A3/M3.
