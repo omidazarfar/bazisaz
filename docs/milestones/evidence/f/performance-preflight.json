@@ -1,0 +1,462 @@
+{
+  "revision": "7a55273ec8cf497ddc4de34a1f9226bfe61a871a",
+  "runtimeDiff": "",
+  "playerSha256": "960311348be0b9bb1edca77b85e451442957c2af9f0f7dfb61b204c261a1a367",
+  "method": "Sequential matched fixtures, manual1/60 frames (normally two1/120 substeps), CPU simulation/render submission excluding RAF pacing. NavMeter reports per manual frame, not internal substep. Count-only aim/GL draw wrappers present in all runs. Cosmetic VFX seed7; no gameplay RNG replacement. Not GPU time or phone FPS.",
+  "environment": {
+    "node": "v24.22.3",
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "platform": "linux",
+    "browser": "headless Chromium/Puppeteer/software GL"
+  },
+  "frames": 20,
+  "warm": 10,
+  "runs": 1,
+  "results": [
+    {
+      "name": "nav10",
+      "run": 0,
+      "fixtureSha256": "d791e82ad36afd2c87b35d33b8e0e90c3d6d6496604d71afac305784c4f27d55",
+      "step": {
+        "mean": 2.434999999590218,
+        "median": 1.300000000745058,
+        "p95": 7.300000000745058,
+        "worst": 7.300000000745058,
+        "count": 20
+      },
+      "drawSubmission": {
+        "mean": 2.340000000782311,
+        "median": 0.30000000074505806,
+        "p95": 31.600000001490116,
+        "worst": 31.600000001490116,
+        "count": 20
+      },
+      "wallMs": 5678.400000002235,
+      "manualSeconds": 0.3333333333333333,
+      "internalSteps": 40,
+      "profile": {
+        "steps": 40,
+        "frames": 20,
+        "stepMs": 46.50000000372529,
+        "worst": 6.5,
+        "ms": {
+          "behaviors and bodies": 37.20000000670552,
+          "encounters": 1.3000000081956387,
+          "bump separation": 0.09999999776482582,
+          "real physics": 0,
+          "camera and leaving the view": 0.6999999955296516,
+          "rules": 5.299999989569187,
+          "effects and particles": 1.1000000052154064,
+          "pictures and texts": 0.6000000052154064,
+          "frame: joints and health bars": 0.4000000022351742,
+          "frame: sky and weather": 0.10000000149011612,
+          "frame: darkness and lights": 0.19999999925494194
+        }
+      },
+      "coldNavigation": {
+        "ms": {
+          "mean": 5.722,
+          "median": 0.4,
+          "p95": 39.2,
+          "worst": 39.2,
+          "frames": 9
+        },
+        "rebuilds": 1,
+        "rebuildWorstMs": 9,
+        "fieldBuilds": 4,
+        "fieldWorstMs": 6.5,
+        "classBuilds": 4,
+        "classWorstMs": 3,
+        "deferred": 13,
+        "legacyQueries": 0,
+        "fields": 4,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1080,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 0,
+          "fieldsKB": 172,
+          "routesKB": 5,
+          "historyKB": 0,
+          "totalKB": 1080,
+          "agents": 10
+        },
+        "agents": {
+          "moving": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "navigation": {
+        "ms": {
+          "mean": 0.437,
+          "median": 0.2,
+          "p95": 4.9,
+          "worst": 4.9,
+          "frames": 19
+        },
+        "rebuilds": 0,
+        "rebuildWorstMs": 0,
+        "fieldBuilds": 0,
+        "fieldWorstMs": 0,
+        "classBuilds": 0,
+        "classWorstMs": 0,
+        "deferred": 0,
+        "legacyQueries": 0,
+        "fields": 4,
+        "grids": 1,
+        "gridsOver": 0,
+        "classes": 4,
+        "memoryKB": 1080,
+        "memory": {
+          "gridsKB": 859,
+          "classesKB": 43,
+          "componentsKB": 0,
+          "fieldsKB": 172,
+          "routesKB": 5,
+          "historyKB": 0,
+          "totalKB": 1080,
+          "agents": 10
+        },
+        "agents": {
+          "moving": 10
+        },
+        "cellPx": [
+          16
+        ]
+      },
+      "aimCalls": 400,
+      "drawCalls": 20,
+      "requestedEffects": 0,
+      "admittedEffects": 0,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "shapes": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "effects": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 0,
+        "byName": {},
+        "owners": {},
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 0,
+        "released": 0,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [],
+        "trailList": []
+      },
+      "entities": 29,
+      "blendModes": []
+    },
+    {
+      "name": "vfxOrdinary",
+      "run": 0,
+      "fixtureSha256": "6fa696ab42615926f28b034ca3e8fbf00473ad988803a9cbb34c5507cbc74d85",
+      "step": {
+        "mean": 1.034999999962747,
+        "median": 1,
+        "p95": 2.600000001490116,
+        "worst": 2.600000001490116,
+        "count": 20
+      },
+      "drawSubmission": {
+        "mean": 0.9450000001117587,
+        "median": 0.6000000014901161,
+        "p95": 3.800000000745058,
+        "worst": 3.800000000745058,
+        "count": 20
+      },
+      "wallMs": 107.19999999925494,
+      "manualSeconds": 0.3333333333333333,
+      "internalSteps": 40,
+      "profile": {
+        "steps": 40,
+        "frames": 20,
+        "stepMs": 16.599999994039536,
+        "worst": 2,
+        "ms": {
+          "behaviors and bodies": 4.799999989569187,
+          "encounters": 0,
+          "bump separation": 0,
+          "real physics": 0.09999999776482582,
+          "camera and leaving the view": 1.4000000022351742,
+          "rules": 0.9999999962747097,
+          "effects and particles": 7.899999998509884,
+          "pictures and texts": 1.0000000037252903,
+          "frame: joints and health bars": 0.30000000447034836,
+          "frame: sky and weather": 0,
+          "frame: darkness and lights": 0
+        }
+      },
+      "coldNavigation": null,
+      "navigation": null,
+      "aimCalls": 0,
+      "drawCalls": 60,
+      "requestedEffects": 4,
+      "admittedEffects": 4,
+      "dropped": {
+        "particles": 0,
+        "shapes": 0,
+        "ghosts": 0,
+        "effects": 0,
+        "screen": 0,
+        "pending": 0,
+        "pendingReplaced": 0,
+        "criticalOverBudget": 0
+      },
+      "active": {
+        "particles": {
+          "mean": 20.75,
+          "median": 21,
+          "p95": 26,
+          "worst": 26,
+          "count": 20
+        },
+        "shapes": {
+          "mean": 2.2,
+          "median": 2,
+          "p95": 3,
+          "worst": 3,
+          "count": 20
+        },
+        "warnings": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "effects": {
+          "mean": 2.75,
+          "median": 3,
+          "p95": 3,
+          "worst": 3,
+          "count": 20
+        },
+        "ghosts": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        },
+        "samples": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 20
+        }
+      },
+      "finalVfx": {
+        "warnings": {
+          "active": 0,
+          "visible": 0,
+          "capacity": 32,
+          "admitted": 0,
+          "degraded": 0,
+          "unrepresented": 0,
+          "coalesced": 0,
+          "indicators": []
+        },
+        "effects": 3,
+        "byName": {
+          "hit": 3
+        },
+        "owners": {
+          "scene": 3
+        },
+        "particles": 21,
+        "shapes": 2,
+        "ghosts": 0,
+        "trails": 0,
+        "samples": 0,
+        "pending": 0,
+        "pools": {
+          "particles": 5,
+          "shapes": 1,
+          "ghosts": 0
+        },
+        "budget": {
+          "particles": 480,
+          "shapes": 48,
+          "ghosts": 64,
+          "trails": 24,
+          "effects": 64,
+          "pending": 96,
+          "samples": 48,
+          "warnings": 32,
+          "particlesNow": 480
+        },
+        "dropped": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "effects": 0,
+          "screen": 0,
+          "pending": 0,
+          "pendingReplaced": 0,
+          "criticalOverBudget": 0
+        },
+        "started": 6,
+        "released": 3,
+        "yielded": 0,
+        "arbitrationOverflow": 0,
+        "screenFlash": {
+          "admitted": 0,
+          "rejected": 0,
+          "nextAllowedAt": null
+        },
+        "recent": [
+          {
+            "name": "hit",
+            "x": 28,
+            "y": 68,
+            "owner": null,
+            "at": 0
+          },
+          {
+            "name": "hit",
+            "x": 232,
+            "y": 72,
+            "owner": null,
+            "at": 0.1
+          },
+          {
+            "name": "hit",
+            "x": 38,
+            "y": 75,
+            "owner": null,
+            "at": 0.17
+          },
+          {
+            "name": "hit",
+            "x": 252,
+            "y": 79,
+            "owner": null,
+            "at": 0.27
+          },
+          {
+            "name": "hit",
+            "x": 132,
+            "y": 153,
+            "owner": null,
+            "at": 0.37
+          },
+          {
+            "name": "hit",
+            "x": 331,
+            "y": 157,
+            "owner": null,
+            "at": 0.47
+          }
+        ],
+        "trailList": []
+      },
+      "entities": 41,
+      "blendModes": [
+        "add"
+      ]
+    }
+  ]
+}
