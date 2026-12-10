@@ -1433,6 +1433,12 @@ export class NavSystem {
     return { gridsKB: kb(grids), classesKB: kb(classes), componentsKB: kb(components), fieldsKB: kb(fields), routesKB: kb(routes), historyKB: kb(history), totalKB: kb(total), agents: this.agents.size };
   }
 
+  /** Resource view never consumes the performance meter. */
+  resources() {
+    let classes=0;for(const {grid} of this.grids.values())classes+=grid.classes.size;
+    const memory=this.memory();return{fields:this.fields.size,grids:this.grids.size,classes,agents:this.agents.size,memoryKB:memory.totalKB,memory};
+  }
+
   /** What the lab shows of the system. */
   read(): NavReading {
     let classes = 0;

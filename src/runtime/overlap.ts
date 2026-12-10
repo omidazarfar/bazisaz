@@ -49,6 +49,11 @@ export class OverlapTracker {
     });
     if (this.recent.length > 32) this.recent.shift();
   }
+  /** Read live owners only; never retain owner/rule references to make counters enumerable. */
+  resources(rules:object[],owners:Entity[]) {
+    let states=0,pairs=0;for(const rule of rules){const r=this.rules.get(rule);if(!r)continue;if(r.scene.pairs.size){states++;pairs+=r.scene.pairs.size;}for(const owner of owners){const s=r.owners.get(owner);if(s?.pairs.size){states++;pairs+=s.pairs.size;}}}
+    return {states,pairs,scope:'declared scene/custom rules and live owners; zero-pair and compiled sub-rule states excluded',maxPairsPerState:this.maxPairs};
+  }
   forget(rule:object):void {this.rules.delete(rule);}
   clear(): void {
     this.rules = new WeakMap();

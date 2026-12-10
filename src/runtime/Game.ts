@@ -1,3 +1,4 @@
+import {ProfileSamples} from './profiling';
 import {placeNotice,type Box as CalloutBox} from './callout';
 import {RuleIntelligence,GameplayIntelligence} from './intelligence';
 import { OverlapTracker } from './overlap';
@@ -461,6 +462,7 @@ export interface Profile {
   worst: number;
   /** Milliseconds per part, summed over the steps (or frames, for "frame: …"). */
   ms: Record<string, number>;
+  distributions?: ReturnType<ProfileSamples['read']>;
 }
 
 /** A place in a level where a player lost a life, got stuck or left (flagship Phase G). */
@@ -735,6 +737,8 @@ export class Game {
   private markView: Graphics | null = null;
   /** What is being measured, when the performance budget asks (Phase 5). */
   private profile: Profile | null = null;
+  private profileSamples: ProfileSamples | null = null;
+  private destroyed = false;
   /** The encounter measurements (milestone 2, B), on only when the playtest lab or a test asks for them. */
   private encounterLog: EncounterLog | null = null;
   /** How deep functions and questions are calling each other now; a call past 32 deep is not made. */
@@ -1068,6 +1072,7 @@ export class Game {
       profile.steps += 1;
       profile.stepMs += took;
       profile.worst = Math.max(profile.worst, took);
+      this.profileSamples?.add('simulation step', took);
     }
     let t = profile ? performance.now() : 0;
     if (this.physics) this.drawPhysics();
@@ -1092,9 +1097,16 @@ export class Game {
    */
   startProfile(): void {
     this.profile = { steps: 0, frames: 0, stepMs: 0, worst: 0, ms: {} };
+    this.profileSamples = new ProfileSamples();
     this.navMeter = new NavMeter();
     if (this.nav) this.nav.meter = this.navMeter;
   }
+
+  /** Stops optional timing and releases its finite sample history. Encounter logging is a separate opt-in. */
+  stopProfile(): void {this.profile=null;this.profileSamples=null;this.navMeter=null;if(this.nav)this.nav.meter=null;}
+
+  /** A CPU-only operation timed outside update, e.g. explicit lab render/serialization. */
+  recordProfile(name: 'render submission' | 'observation projection', ms:number):void {this.profileSamples?.add(name,ms);}
 
   /** Starts the encounter measurements (src/runtime/encounter.ts): crowd, overlap, pressure, spawns, attacks. */
   startEncounterLog(): void {
@@ -1118,12 +1130,13 @@ export class Game {
 
   /** What was measured since startProfile: milliseconds per part (summed), and per step on average and at worst. */
   readProfile(): Profile | null {
-    return this.profile && { ...this.profile, ms: { ...this.profile.ms } };
+    return this.profile && { ...this.profile, ms: { ...this.profile.ms }, distributions:this.profileSamples?.read() };
   }
 
   private lap(part: string, since: number): number {
     const now = performance.now();
     this.profile!.ms[part] = (this.profile!.ms[part] ?? 0) + (now - since);
+    this.profileSamples?.add(part,now-since);
     return now;
   }
 
@@ -1433,6 +1446,8 @@ export class Game {
 
   /** Stops the game and removes it from the page. */
   destroy(): void {
+    this.destroyed=true;
+    this.stopProfile();
     this.clearToasts();
     this.contacts.clear();
     this.swept.clear();
@@ -1462,9 +1477,9 @@ export class Game {
    * project is not playable.
    */
   async setProject(project: GameProject): Promise<void> {
-    this.clearToasts();
     assertPlayable(project);
     await this.loadImages(project);
+    this.clearToasts();
 
     const sizeChanged =
       project.meta.width !== this.project.meta.width || project.meta.height !== this.project.meta.height;
@@ -1593,6 +1608,33 @@ export class Game {
   private hudOrigin(): Point {
     const { width, height } = this.view;
     return { x: (width - width * this.hudZ) / 2, y: (height - height * this.hudZ) / 2 };
+  }
+
+  /** Runtime facts/heuristics only; no claim that a game is unwinnable or unfun. */
+  readQualityDiagnostics() {
+    const rows:{code:string;severity:'warning'|'note';scene:string;path:string;observed:string|number;expected:string;suggestion:string}[]=[];
+    const add=(code:string,path:string,observed:string|number,expected:string,suggestion:string,severity:'warning'|'note'='warning')=>rows.push({code,severity,scene:this.scene.id,path,observed,expected,suggestion});
+    if(this.swept.stats.rejectedCallbacks)add('runtime.collision-callback-rejected','collision.callbacks',this.swept.stats.rejectedCallbacks,'requested callbacks admitted within finite limits','Inspect collision.recent reasons; reduce simultaneous casts or fix called-rule names. Rejected callbacks do not reserve hit-once state.');
+    if(this.swept.stats.truncated)add('runtime.collision-result-truncated','collision.results',this.swept.stats.truncated,'bounded query results cover the intended attack','Narrow hitTag/mask or split the intended region; keep max64 results.');
+    if(this.overlaps.stats.overflow)add('runtime.overlap-capacity','collision.overlap',this.overlaps.stats.overflow,'at most1024 pairs per state','Narrow overlap groups or use a less crowded hit region.');
+    const v=this.vfx.read();
+    if(v.warnings.unrepresented)add('runtime.essential-warning-unrepresented','vfx.warnings',v.warnings.unrepresented,'every gameplay-critical warning represented','Reduce simultaneous attacking sources or make critical warning geometry simpler; preserve warning reserve.');
+    if(v.dropped.effects)add('runtime.decorative-budget','vfx.effects',v.dropped.effects,'decorative admission within finite effect budget','Inspect requested/admitted counts and visual clutter before reducing decorative bursts. This is not a quality score.','note');
+    const conflicts=this.inputConflicts();if(conflicts.length)add('runtime.input-gate-conflict','onboarding.inputGates',conflicts.slice(0,3).join('; ').slice(0,360),'tutorial/sequence gate intersection leaves intended controls available','Inspect onboarding.inputBlocked and owner-specific allow references.');
+    if(this.notificationStats.deferred)add('runtime.hud-notice-deferred','notifications.placement',this.notificationStats.deferred,'notification fits without obscuring essential UI','Inspect reserved HUD/tutorial/warning geometry or issue fewer notifications. Deferral is intentional.','note');
+    const onboarding=this.readOnboarding();if(onboarding?.notes.length)add('runtime.onboarding-note','onboarding.notes',onboarding.notes.slice(-3).join('; ').slice(0,360),'bounded sequence/tutorial lifecycle completes as declared','Inspect selected onboarding notes and ended reason before editing the lesson.','note');
+    return {kind:'runtime facts and heuristic notes',limit:12,details:rows.slice(0,12),groups:Object.fromEntries(rows.map(r=>[r.code,1])),truncated:rows.length>12};
+  }
+
+  /** Small JSON projection for the official lab; getState remains compatible for editor callers. */
+  observationState() {
+    return {scene:this.scene.id,time:this.time,paused:this.paused,camera:{...this.camera},variables:Object.fromEntries([...this.variables,...this.textVariables]),dialogue:this.dialogue?{speaker:this.dialogue.speaker,text:this.dialogue.text,shown:this.dialogueShown()}:null};
+  }
+
+  /** Snapshot counters only: no retained internal objects, no profiler/nav-meter reset. */
+  readResources() {
+    const live=this.entities.filter(e=>e.alive),vfx=this.vfx.read(),nav=this.nav?.resources()??null;
+    return {destroyed:this.destroyed,active:{entities:this.destroyed?0:live.length,spawned:live.filter(e=>e.spawned).length,pendingSpawns:this.pendingSpawns.length,timers:this.waiting.length,sequences:this.sequences.running,tutorials:this.tutorials.isActive?1:0,inputGates:this.gates.size,freezes:this.freezes.size,pointers:this.pointers.size,collisionCallbacks:this.swept.pendingCallbacks(),overlap:this.overlaps.resources([...this.scene.rules,...(this.project.customBehaviors??[]).flatMap(b=>b.rules)],live),particles:this.particles.length,audioVoices:audioState().voices},pooled:{particles:this.particlePool.length,floatTexts:this.floatPool.length,vfx:{...vfx.pools}},cached:{textures:this.textures.size,floatStyles:this.floatStyles.size,navigation:nav},retained:{entities:this.entities.length,tweens:this.tweens.length+this.propTweens.length,pointerBindings:[...this.pointerBindings.values()].reduce((n,m)=>n+m.size,0)},notifications:this.readNotifications(),vfx:{particles:vfx.particles,shapes:vfx.shapes,ghosts:vfx.ghosts,trails:vfx.trails,samples:vfx.samples,effects:vfx.effects,pending:vfx.pending,essentialWarnings:vfx.warnings.active,unrepresentedWarnings:vfx.warnings.unrepresented},renderer:{canvasDestroyed:this.destroyed,countsOnly:true,stageChildren:this.destroyed?0:this.app.stage.children.length,entityViews:live.filter(e=>!e.view.destroyed).length},memory:{navigationEstimatedKB:nav?.memoryKB??0,measuredJSHeapBytes:null,heapStatus:'not collected by runtime; use a separate CDP memory experiment when justified',rendererBytes:null},ownership:'Scene counters follow existing C/D reset ownership. Retained entries may persist while a caller retains a destroyed Game; counts are not GPU memory.'};
   }
 
   getState(): GameState {

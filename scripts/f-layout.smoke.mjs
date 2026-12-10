@@ -52,7 +52,7 @@ try{
      g.doActions([g.scene.rules[1].then[0]],{});for(let n=0;n<20;n++)g.stepManualFrame(1/120);checks.push(['design glide reaches mapped endpoint',equal(e,g.designPoint(e,goal.x,goal.y))]);
      g.place(find('world'),20,200);g.doActions([{type:'glide',target:{by:'id',id:'world'},x:600,y:200,seconds:.1,ease:'linear',space:'design',sweep:{blockTag:'wall'}}],{});for(let n=0;n<20;n++)g.stepManualFrame(1/120);checks.push(['design swept glide respects wall',find('world').x<101]);
      const notice=g.readNotifications();checks.push(['bounded notifications',notice.queued<=8&&notice.overflow>=31&&notice.retained<=1]);
-     const before=g.toast?.view;g.clearToasts();checks.push(['notification teardown',!g.toast&&g.toasts.length===0&&(!before||before.destroyed)]);
+     const before=g.toast?.view;const invalid=structuredClone(g.project);invalid.startScene='absent';let refused=false;try{await g.setProject(invalid);}catch{refused=true;}checks.push(['invalid project preserves active notice',refused&&g.toast?.view===before]);g.clearToasts();checks.push(['notification teardown',!g.toast&&g.toasts.length===0&&(!before||before.destroyed)]);
      g.achieve('A very long achievement label '.repeat(30));for(let n=0;n<10;n++)g.stepManualFrame(1/60);g.app.render();
      checks.push(['long label remains bounded',Boolean(g.toast)&&g.toast.view.children[1].height<=64,{height:g.toast?.view.children[1].height,text:g.toast?.view.children[1].text}]);
      g.project.meta.reducedMotion=true;g.stepManualFrame(1/60);checks.push(['reduced motion is opaque and stationary',!g.toast||g.toast.view.alpha===1]);

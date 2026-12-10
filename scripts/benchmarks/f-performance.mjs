@@ -33,12 +33,14 @@ const fixture=name=>{
 const fixtures=Object.fromEntries(names.map(n=>[n,fixture(n)])),validator=await loadEngine();
 try{for(const p of Object.values(fixtures))assert.deepEqual(validator.validate.validateProject(p,{strict:true}),[]);}finally{await validator.close();}
 const browser=await launch(),results=[];
+const provenance={revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),compiledSource:opt('--source',null),runtimeDiff:execFileSync('git',['diff','--name-only','HEAD','--','src'],{encoding:'utf8'}).trim(),playerSha256:createHash('sha256').update(readFileSync(file)).digest('hex')};
+const checkpoint=()=>writeFileSync(opt('--out')+'.partial',JSON.stringify({incomplete:true,...provenance,frames,warm,runs,results},null,2)+'\n');
 try{for(const name of names)for(let run=0;run<runs;run++){
  const p=fixtures[name],ctx=await browser.createBrowserContext();
  try{
   const {page,errors}=await openPage(ctx,pathToFileURL(file).href,{project:p,manual:true,freshStorage:true,viewport:{width:360,height:640},adaptiveGraphics:false});
   await(await page.waitForFunction(()=>Boolean(window.__game))).dispose();
-  const row=await page.evaluate(async({name,warm,frames})=>{
+  const row=await page.evaluate(async({name,warm,frames,fine})=>{
    const g=window.__game,nav=name.startsWith('nav'),v=g.vfx;let seed=7;v.random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296;};
    let requested=0,aimCalls=0,drawCalls=0;const gl=g.app.renderer.gl;
    if(gl)for(const method of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])if(typeof gl[method]==='function'){const original=gl[method].bind(gl);gl[method]=(...a)=>{drawCalls++;return original(...a);};}
@@ -46,6 +48,8 @@ try{for(const name of names)for(let run=0;run<runs;run++){
    g.startProfile();for(let n=0;n<warm;n++){each(n);g.stepManualFrame(1/60);g.app.render();if(n%10===9)await new Promise(requestAnimationFrame);}
    const cold=nav?g.readNavigation():null;g.startProfile();requested=drawCalls=0;
    if(g.nav){const original=g.nav.aim.bind(g.nav);g.nav.aim=(...a)=>{aimCalls++;return original(...a);};}
+   const detail={};
+   if(fine&&g.nav)for(const method of ['beginStep','grid','classOf','field','stepOut','progress','follow','take','sweepSafe','dropFields']){const original=g.nav[method].bind(g.nav);detail[method]={calls:0,sum:0,worst:0};g.nav[method]=(...args)=>{const t=performance.now();try{return original(...args);}finally{const ms=performance.now()-t,r=detail[method];r.calls++;r.sum+=ms;r.worst=Math.max(r.worst,ms);}};}
    const before=v.read(),step=[],draw=[],active={particles:[],shapes:[],warnings:[],effects:[],ghosts:[],samples:[]},wallStart=performance.now();
    for(let n=0;n<frames;n++){
     const t=performance.now();each(n);g.stepManualFrame(1/60);const d=performance.now();g.app.render();const end=performance.now();step.push(d-t);draw.push(end-d);
@@ -54,10 +58,10 @@ try{for(const name of names)for(let run=0;run<runs;run++){
    }
    const wallMs=performance.now()-wallStart,profile=g.readProfile(),after=v.read();
    const stats=a=>{const s=[...a].sort((a,b)=>a-b);return{mean:a.reduce((x,y)=>x+y,0)/a.length,median:s[Math.floor(s.length*.5)],p95:s[Math.floor(s.length*.95)],worst:s.at(-1),count:s.length};};
-   return{step:stats(step),drawSubmission:stats(draw),wallMs,manualSeconds:frames/60,internalSteps:profile.steps,profile,coldNavigation:cold,navigation:nav?g.readNavigation():null,aimCalls,drawCalls,requestedEffects:requested,admittedEffects:after.started-before.started,dropped:Object.fromEntries(Object.keys(after.dropped).map(k=>[k,after.dropped[k]-before.dropped[k]])),active:Object.fromEntries(Object.entries(active).map(([k,a])=>[k,stats(a)])),finalVfx:after,entities:g.entities.length,blendModes:[...new Set([...v.pieces,...v.shapes].map(x=>(x.view??x.g??x.sprite)?.blendMode??'unknown'))]};
-  },{name,warm,frames});
+   return{detail,step:stats(step),drawSubmission:stats(draw),wallMs,manualSeconds:frames/60,internalSteps:profile.steps,profile,coldNavigation:cold,navigation:nav?g.readNavigation():null,aimCalls,drawCalls,requestedEffects:requested,admittedEffects:after.started-before.started,dropped:Object.fromEntries(Object.keys(after.dropped).map(k=>[k,after.dropped[k]-before.dropped[k]])),active:Object.fromEntries(Object.entries(active).map(([k,a])=>[k,stats(a)])),finalVfx:after,entities:g.entities.length,blendModes:[...new Set([...v.pieces,...v.shapes].map(x=>(x.view??x.g??x.sprite)?.blendMode??'unknown'))]};
+  },{name,warm,frames,fine:args.includes('--fine')});
   assert.deepEqual(errors,[]);assert.equal(row.step.count,frames);if(name.startsWith('nav'))assert.ok(row.aimCalls>0);
-  const entry={name,run,fixtureSha256:createHash('sha256').update(JSON.stringify(p)).digest('hex'),...row};results.push(entry);console.log(JSON.stringify({name,run,step:row.step.mean,nav:row.navigation?.ms,draw:row.drawSubmission.mean,requested:row.requestedEffects,admitted:row.admittedEffects}));
+  const entry={name,run,fixtureSha256:createHash('sha256').update(JSON.stringify(p)).digest('hex'),...row};results.push(entry);checkpoint();console.log(JSON.stringify({name,run,step:row.step.mean,nav:row.navigation?.ms,draw:row.drawSubmission.mean,requested:row.requestedEffects,admitted:row.admittedEffects}));
  }finally{await ctx.close();}
 }}finally{await browser.close();}
-writeFileSync(opt('--out'),JSON.stringify({revision:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),runtimeDiff:execFileSync('git',['diff','--name-only','HEAD','--','src'],{encoding:'utf8'}).trim(),playerSha256:createHash('sha256').update(readFileSync(file)).digest('hex'),method:'Sequential matched fixtures, manual1/60 frames (normally two1/120 substeps), CPU simulation/render submission excluding RAF pacing. NavMeter reports per manual frame, not internal substep. Count-only aim/GL draw wrappers present in all runs. Cosmetic VFX seed7; no gameplay RNG replacement. Not GPU time or phone FPS.',environment:{node:process.version,cpu:os.cpus()[0].model,platform:os.platform(),browser:'headless Chromium/Puppeteer/software GL'},frames,warm,runs,results},null,2)+'\n');
+writeFileSync(opt('--out'),JSON.stringify({...provenance,incomplete:false,fine:args.includes('--fine'),method:'Sequential matched fixtures, manual1/60 frames (normally two1/120 substeps), CPU simulation/render submission excluding RAF pacing. NavMeter reports per manual frame, not internal substep. Count-only aim/GL draw wrappers present in all runs. Cosmetic VFX seed7; no gameplay RNG replacement. Not GPU time or phone FPS.',environment:{node:process.version,cpu:os.cpus()[0].model,platform:os.platform(),browser:'headless Chromium/Puppeteer/software GL'},frames,warm,runs,results},null,2)+'\n');

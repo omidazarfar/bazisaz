@@ -56,7 +56,7 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true } = {}) {
   const original = url;
   url = await builtUrl(browser, url);
   standaloneEditor ||= original !== url && fileURLToPath(new URL(original)) === resolve(root, 'dist-editor/editor.html');
@@ -85,6 +85,7 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   }
   // Set before the editor's scripts execute, so it never polls the live editor API.
   if (standaloneEditor) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_STANDALONE_EDITOR__ = true));
+  if (!watermark) await page.evaluateOnNewDocument(() => (window.__WATERMARK__ = false));
   if (manual) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_MANUAL_CLOCK__ = true));
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
   // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).

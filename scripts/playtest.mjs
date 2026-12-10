@@ -77,13 +77,14 @@ export class PlaytestLab {
   }
 
   /** Checks start options; unknown ones are refused, not ignored. */
-  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, ...extra } = {}) {
-    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics.`);
+  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, ...extra } = {}) {
+    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling.`);
     if (!LAB_LAYOUTS.includes(layout)) throw new Error(`layout must be one of ${LAB_LAYOUTS.join(', ')}.`);
     const frameTime = LAB_FRAME_TIMES.find((t) => Math.round(1 / t) === fps);
     if (!frameTime) throw new Error('fps must be 60, 30, 20 or 15.');
     if (typeof adaptiveGraphics !== 'boolean') throw new Error('adaptiveGraphics must be true or false.');
-    return { layout, fps, frameTime, adaptiveGraphics };
+    if(typeof profiling!=='boolean')throw new Error('profiling must be true or false.');
+    return { layout, fps, frameTime, adaptiveGraphics, profiling };
   }
 
   async start(project, options = {}) {
@@ -93,7 +94,7 @@ export class PlaytestLab {
     const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), pointers: new Map(), observationCount:0, screenshotCount:0, screenshotBytes:0, recordingBytes:0, errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
     try {
-      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
+      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, profiling:settings.profiling, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
       s.manifest.engine = await this.buildIdentity();
       if (s.status !== 'starting') throw new Error('Playtest cancelled during startup.');
       await this.openRun(s);
@@ -116,12 +117,12 @@ export class PlaytestLab {
     s.held.clear();
     s.pointers.clear();
     s.runs.push({ run: s.run, reason: s.run ? 'explicit lab restart (fresh initialization)' : 'start', firstFrame: 0 });
-    await s.page.evaluate(() => { window.__game.startProfile(); window.__game.startEncounterLog?.(); });
+    await s.page.evaluate(profiling => { if(profiling){window.__game.startProfile();window.__game.startEncounterLog?.();}else window.__game.stopProfile?.(); },s.settings.profiling);
     s.status = 'active';
   }
 
   summary(s) {
-    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
+    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics, profiling:s.settings.profiling }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
   }
 
   async advance({ session, frames, seconds, inputs = [] }, explicitStep = false) {
@@ -208,18 +209,18 @@ export class PlaytestLab {
     s.busy=true;
     try {
     integer(limit, 1, LAB_LIMITS.entities, 'limit');
-    for (const [name,list,max] of [['ruleIds',ruleIds,32],['entityIds',entityIds,32],['tags',tags,16],['variables',variables,32],['fields',requestedFields,32],['diagnostics',diagnostics,8]])if(list!==undefined&&(!Array.isArray(list)||list.length>max||list.some(v=>typeof v!=='string'||v.length>120)))throw new Error(`${name} must contain at most${max} short names.`);
+    for (const [name,list,max] of [['ruleIds',ruleIds,32],['entityIds',entityIds,32],['tags',tags,16],['variables',variables,32],['fields',requestedFields,32],['diagnostics',diagnostics,12]])if(list!==undefined&&(!Array.isArray(list)||list.length>max||list.some(v=>typeof v!=='string'||v.length>120)))throw new Error(`${name} must contain at most${max} short names.`);
     const builtin=['definition','tags','x','y','width','height','vx','vy','health','grounded','visible','ground','against','guard','attack','nav','values'];
     if(requestedFields?.some(k=>!builtin.includes(k)&&!/^values\.[^.[\]]{1,100}$/.test(k)))throw new Error('fields must be declared object fields or values.<name>; unrestricted internals are unavailable.');
     if(instances!==undefined&&(!Array.isArray(instances)||instances.length>32||instances.some(n=>!Number.isInteger(n)||n<1)))throw new Error('instances must contain at most32 positive runtime IDs.');
-    const diagnosticNames=['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx'];
+    const diagnosticNames=['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx','profile','resources','quality'];
     if(diagnostics?.some(k=>!diagnosticNames.includes(k)))throw new Error('diagnostics must use '+diagnosticNames.join(', ')+'.');
     if(s.observationCount>=LAB_LIMITS.observations)throw new Error('State observation budget exhausted (2048); save recording and start another session.');
     if(mode==='screenshot'&&s.screenshotCount>=LAB_LIMITS.screenshots)throw new Error('Screenshot observation budget exhausted (128); use mode:state or save recording and close.');
     // An id or a value name that does not exist is a mistake to report, not a filter that silently matches nothing.
     const known = await s.page.evaluate(() => {
       const g = window.__game;
-      return { ids: [...new Set(g.entities.filter((e) => e.alive).map((e) => e.def.id))], defined: [...new Set([...g.scene.objects, ...g.scene.prefabs].map((o) => o.id))], variables: Object.keys(g.getState().variables) };
+      return { ids: [...new Set(g.entities.filter((e) => e.alive).map((e) => e.def.id))], defined: [...new Set([...g.scene.objects, ...g.scene.prefabs].map((o) => o.id))], variables: [...g.variables.keys(),...g.textVariables.keys()] };
     });
     // Defined in the scene but with no copy alive now (not spawned yet, destroyed): reported as `absent`, not an error.
     const absent = (entityIds ?? []).filter((id) => !known.ids.includes(id) && known.defined.includes(id));
@@ -231,10 +232,10 @@ export class PlaytestLab {
       if (missingVars.length) parts.push(`no game value ${missingVars.map((v) => `"${v}"`).join(', ')}${closest(missingVars[0], known.variables) ? ` (did you mean "${closest(missingVars[0], known.variables)}"?)` : ''}`);
       throw new Error(`Nothing was observed: ${parts.join('; ')}. Objects and prefabs of this scene: ${known.defined.slice(0, 40).join(', ') || 'none'}. Values: ${known.variables.slice(0, 40).join(', ') || 'none'}.`);
     }
-    const state=await s.page.evaluate(({mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit})=>{
+    const state=await s.page.evaluate(({mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit,pendingInputs})=>{
       const g=window.__game;
-      if(mode==='screenshot')g.app.render();
-      const state=g.getState(),debug=g.getDebug();
+      if(mode==='screenshot'){const t=performance.now();g.app.render();g.recordProfile?.('render submission',performance.now()-t);}
+      const started=performance.now(),state=g.observationState?.()??g.getState(),debug=g.getDebug();
       const selected=g.entities.filter(e=>e.alive&&(!entityIds||entityIds.includes(e.def.id))&&(!instances||instances.includes(g.uids.get(e)))&&(!tags||tags.some(t=>e.def.tags.includes(t))));
       const ordered=entityIds||instances?selected:[...selected.filter(e=>e.def.tags.includes('player')||e.def.tags.includes('بازیکن')),...selected.filter(e=>!e.def.tags.includes('player')&&!e.def.tags.includes('بازیکن'))];
       const entries=Object.entries(state.variables).filter(([k])=>!variables||variables.includes(k));
@@ -256,9 +257,13 @@ export class PlaytestLab {
       if(wanted.includes('onboarding'))out.onboarding=g.readOnboarding?.()??null;
       if(wanted.includes('navigation'))out.navigation=g.readNavigation?.()??null;
       if(wanted.includes('vfx'))out.vfx={style:g.project.meta.vfx??null,...g.vfx.read()};
+      if(wanted.includes('resources'))out.resources={...g.readResources?.(),lab:{pendingInputs:pendingInputs}};
+      if(wanted.includes('quality'))out.quality=g.readQualityDiagnostics?.()??null;
+      g.recordProfile?.('observation projection',performance.now()-started);
+      if(wanted.includes('profile'))out.profile=g.readProfile();
       if(mode==='screenshot'){out.audio=g.audio?.()??null;out.encounter=g.readEncounter?.()??null;out.debug.profile=g.readProfile();}
       return out;
-    },{mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit});
+    },{mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit,pendingInputs:s.pending.length});
     s.view=state.view;
     const observation={...this.summary(s),mode,observation:s.observationCount,...state,absent};
     let payloadBytes=Buffer.byteLength(JSON.stringify(observation));

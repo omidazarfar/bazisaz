@@ -1,5 +1,5 @@
 {
-  "revision": "df26ee25588df89b8dbddb9f1c5539ec7c83873a",
+  "revision": "0e07100eb91e1621d86917d004a8f94a3cdeb600",
   "baseline": false,
   "rows": [
     {
@@ -99,6 +99,10 @@
           true
         ],
         [
+          "invalid project preserves active notice",
+          true
+        ],
+        [
           "notification teardown",
           true
         ],
@@ -168,13 +172,13 @@
       "resized": {
         "view": {
           "width": 720,
-          "height": 1547
+          "height": 1558
         },
         "x": 600,
-        "y": 1367,
+        "y": 1378,
         "expected": {
           "x": 600,
-          "y": 1367
+          "y": 1378
         },
         "notifications": {
           "active": 1,
@@ -189,7 +193,7 @@
           "relayouts": 0,
           "placement": {
             "x": 80,
-            "y": 1431,
+            "y": 1442,
             "width": 560,
             "height": 104
           }
@@ -218,6 +222,10 @@
         ],
         [
           "bounded notifications",
+          true
+        ],
+        [
+          "invalid project preserves active notice",
           true
         ],
         [
@@ -343,6 +351,10 @@
           true
         ],
         [
+          "invalid project preserves active notice",
+          true
+        ],
+        [
           "notification teardown",
           true
         ],
@@ -462,6 +474,10 @@
         ],
         [
           "bounded notifications",
+          true
+        ],
+        [
+          "invalid project preserves active notice",
           true
         ],
         [
@@ -587,6 +603,10 @@
           true
         ],
         [
+          "invalid project preserves active notice",
+          true
+        ],
+        [
           "notification teardown",
           true
         ],
@@ -613,5 +633,5 @@
       ]
     }
   ],
-  "provenanceNote": "Executed built F1 draft subsequently committed as the F1 implementation checkpoint; revision is parent HEAD during test. STATUS records the implementation SHA. Tests were repeated only after confirmed label/layout fixture defects, not for evidence accumulation."
+  "provenanceNote": "F1 implementation0e07100 plus F2 correction: invalid setProject must retain active notice. Five viewport shapes and new failure-atomicity assertion passed; F2 implementation commit recorded in STATUS."
 }
