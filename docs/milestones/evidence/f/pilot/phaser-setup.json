@@ -1,0 +1,9 @@
+{
+  "dependency": "Phaser3.90.0",
+  "url": "https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js",
+  "bytes": 1196122,
+  "sha256": "e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7",
+  "licenseURL": "https://cdn.jsdelivr.net/npm/phaser@3.90.0/LICENSE.md",
+  "license": "MIT",
+  "setupNote": "Library downloaded successfully; initial GitHub license.txt URL404, corrected package license URL. Setup is separate from authoring."
+}

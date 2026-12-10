@@ -1,0 +1,246 @@
+{
+  "incomplete": true,
+  "rows": [
+    {
+      "method": "canvas",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "before": {
+        "canvas": {
+          "x": 0,
+          "y": 75.328125,
+          "width": 390,
+          "height": 693.328125
+        },
+        "events": [],
+        "player": {
+          "x": 179.5,
+          "y": 551.5
+        },
+        "labels": [
+          "PULSE HARBOR",
+          "BRING THE BEACON HOME",
+          "SPARKS",
+          "0 / 5",
+          "HULL",
+          "EXIT ◇",
+          "Gather all five sparks",
+          "HOLD + DRAG TO AIM  ·  RELEASE TO DASH"
+        ],
+        "runtimeObservation": "Visible player-color centroid and observed Canvas text calls; no game-state injection"
+      },
+      "after": {
+        "canvas": {
+          "x": 0,
+          "y": 75.328125,
+          "width": 390,
+          "height": 693.328125
+        },
+        "events": [
+          {
+            "type": "pointerdown",
+            "id": 2,
+            "x": 194.4583282470703,
+            "y": 672.781982421875
+          },
+          {
+            "type": "pointermove",
+            "id": 2,
+            "x": 69.33333587646484,
+            "y": 654.9071044921875
+          },
+          {
+            "type": "pointerup",
+            "id": 2,
+            "x": 69.33333587646484,
+            "y": 654.9071044921875
+          }
+        ],
+        "player": {
+          "x": 68.72222222222223,
+          "y": 535.2777777777778
+        },
+        "labels": [
+          "PULSE HARBOR",
+          "BRING THE BEACON HOME",
+          "SPARKS",
+          "1 / 5",
+          "HULL",
+          "EXIT ◇",
+          "Spark found · 1 / 5",
+          "HOLD + DRAG TO AIM  ·  RELEASE TO DASH",
+          "CHARGED"
+        ],
+        "runtimeObservation": "Visible player-color centroid and observed Canvas text calls; no game-state injection"
+      },
+      "errors": [],
+      "outside": [],
+      "checks": {
+        "initialized": true,
+        "nativeLifecycle": true,
+        "movement": true
+      },
+      "limitations": "Synthetic browser touch, not physical phone. This short native probe is separate from author isolated logic/Lab tests; no human quality or cost claim."
+    },
+    {
+      "method": "phaser",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "before": {
+        "canvas": {
+          "x": 0,
+          "y": 75,
+          "width": 390,
+          "height": 693.328125
+        },
+        "events": [],
+        "runtimeObservation": "unavailable; screenshot/native event evidence only"
+      },
+      "after": {
+        "canvas": {
+          "x": 0,
+          "y": 75,
+          "width": 390,
+          "height": 693.328125
+        },
+        "events": [
+          {
+            "type": "pointerdown",
+            "id": 2,
+            "x": 195,
+            "y": 670.828857421875
+          },
+          {
+            "type": "pointermove",
+            "id": 2,
+            "x": 56.33333206176758,
+            "y": 613.41259765625
+          },
+          {
+            "type": "pointerup",
+            "id": 2,
+            "x": 56.33333206176758,
+            "y": 613.41259765625
+          },
+          {
+            "type": "pointerdown",
+            "id": 3,
+            "x": 195,
+            "y": 670.828857421875
+          },
+          {
+            "type": "pointermove",
+            "id": 3,
+            "x": 56.33333206176758,
+            "y": 613.41259765625
+          },
+          {
+            "type": "pointerup",
+            "id": 3,
+            "x": 56.33333206176758,
+            "y": 613.41259765625
+          }
+        ],
+        "runtimeObservation": "unavailable; screenshot/native event evidence only"
+      },
+      "errors": [],
+      "outside": [],
+      "checks": {
+        "initialized": true,
+        "nativeLifecycle": true,
+        "movement": null
+      },
+      "limitations": "Synthetic browser touch, not physical phone. This short native probe is separate from author isolated logic/Lab tests; no human quality or cost claim."
+    },
+    {
+      "method": "bazisaz",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "before": {
+        "canvas": {
+          "x": 0,
+          "y": 0.5,
+          "width": 390,
+          "height": 843
+        },
+        "events": [],
+        "player": {
+          "x": 179,
+          "y": 531
+        },
+        "screen": {
+          "x": 179,
+          "y": 600.5
+        },
+        "view": {
+          "width": 360,
+          "height": 779
+        },
+        "variables": {
+          "sparks": 0,
+          "hp": 3,
+          "aiming": 0,
+          "ready": 0
+        },
+        "scene": "level-1",
+        "time": 0.21712999999972052
+      },
+      "after": {
+        "canvas": {
+          "x": 0,
+          "y": 0.5,
+          "width": 390,
+          "height": 843
+        },
+        "events": [
+          {
+            "type": "pointerdown",
+            "id": 2,
+            "x": 193.9166717529297,
+            "y": 650.3350219726562
+          },
+          {
+            "type": "pointerdown",
+            "id": 3,
+            "x": 125.78668975830078,
+            "y": 590.1994018554688
+          }
+        ],
+        "player": {
+          "x": 74.72532825809438,
+          "y": 438.8607502566627
+        },
+        "screen": {
+          "x": 69.59655875452862,
+          "y": 506.1717694810843
+        },
+        "view": {
+          "width": 360,
+          "height": 779
+        },
+        "variables": {
+          "sparks": 0,
+          "hp": 2,
+          "aiming": 0,
+          "ready": 0
+        },
+        "scene": "level-1",
+        "time": 1.1671633333330511
+      },
+      "errors": [],
+      "outside": [],
+      "checks": {
+        "initialized": true,
+        "nativeLifecycle": false,
+        "movement": true
+      },
+      "limitations": "Synthetic browser touch, not physical phone. This short native probe is separate from author isolated logic/Lab tests; no human quality or cost claim."
+    }
+  ]
+}

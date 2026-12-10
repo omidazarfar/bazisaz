@@ -1,0 +1,74 @@
+{
+  "title": "Pulse Harbor",
+  "method": "Direct HTML / Canvas 2D / JavaScript",
+  "run": "single exploratory n=1 authoring run",
+  "authoring_start_utc": "2026-12-10 18:32:03 UTC",
+  "authoring_end_utc": "2026-12-10 18:36:34 UTC",
+  "budget_seconds": 720,
+  "first_complete_artifact_unverified_utc": "2026-12-10 18:34:22 UTC",
+  "first_complete_artifact_elapsed_seconds": 139,
+  "first_playable_browser_verified_utc": null,
+  "first_playable_note": "Initial authored playable candidate captured after syntax check; no browser verification by author.",
+  "setup_library": "Native web platform: Canvas 2D, Pointer Events, CSS; no framework or external dependencies",
+  "node_version_used": "v24.22.3",
+  "counts": {
+    "basis": "self-reported, authoring only; excludes parent setup and verification",
+    "top_level_function_exec_calls": 6,
+    "collaboration_send_message_calls": 3,
+    "nested_tool_operations": 15,
+    "syntax_check_runs": 2,
+    "syntax_check_failures": 0,
+    "non_rendered_logic_check_runs": 2,
+    "non_rendered_logic_check_initial_failures": 1,
+    "test_only_repair_attempts": 1,
+    "gameplay_repairs_after_failed_checks": 0,
+    "browser_launches": 0
+  },
+  "validation": {
+    "syntax": "passed",
+    "non_rendered_logic": "passed final run; one initial test-only assertion failure corrected",
+    "initial_failure_detail": "Open-gap test swept through the next wall too; sweep reduced from 180px to 100px.",
+    "checks": [
+      "initialization",
+      "stub canvas draw-call smoke",
+      "synthetic pointer aim/hold/release",
+      "112px charged dash",
+      "thin-wall swept blocking and gap",
+      "damage/loss/retry",
+      "five collections/exit/win/replay"
+    ],
+    "not_executed": [
+      "browser initialization",
+      "native touch or pointer events",
+      "rendered readability",
+      "full route playthrough",
+      "human quality rating"
+    ]
+  },
+  "provider_usage": {
+    "input_tokens": null,
+    "cached_tokens": null,
+    "output_tokens": null,
+    "reasoning_tokens": null,
+    "billed_cost": null,
+    "reason": "Not supplied by tools; no estimates inferred."
+  },
+  "artifact_bytes": {
+    "index.html": 990,
+    "style.css": 1490,
+    "game.js": 10658,
+    "README.md": 3458,
+    "verify-node.cjs": 3469
+  },
+  "artifact_bytes_note": "Measured filesystem bytes. Metrics JSON excludes itself to avoid self-reference.",
+  "completion": "Complete authored candidate with static and non-rendered checks; parent rendered verification pending.",
+  "limitations": [
+    "one compact level",
+    "no keyboard gameplay or full screen-reader equivalent",
+    "no browser/device testing by author",
+    "no audio or persistence",
+    "fixed design text scales down on small viewports"
+  ],
+  "authoring_elapsed_seconds": 271,
+  "total_artifact_bytes_excluding_metrics": 20065
+}
