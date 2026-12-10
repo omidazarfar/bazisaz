@@ -31,6 +31,8 @@
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
 //                                                               adds a ready-made part (score, hearts, pause menu, buttons...)
+//   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
+//                                                               atomic declared edits; JSON result, no write on failure
 //   node scripts/game.mjs controller <file.json> <scene name|id> <object id> <precise|action|adventure|heavy|topdown>
 //                                                               how the player moves: writes a profile's values into its walker,
 //                                                               jumper and steer (acceleration, stop, turn, air control, coyote,
@@ -337,6 +339,15 @@ function cmdController() {
   console.log(`"${id}" now moves with the ${profile} profile: ${JSON.stringify(list[i].behaviors.filter((b) => ['walker', 'jumper', 'steer'].includes(b.type)))}`);
 }
 
+async function cmdBatch() {
+ const [file,operationsFile]=args;if(!file||!operationsFile)usage();
+ const made=await agentCall('batch',load(file),load(operationsFile),{dryRun:Boolean(flags['dry-run'])});
+ if(made.error)throw new Error(made.error);
+ if(made.ok&&!made.dryRun)save(flags.out??file,made.project);
+ console.log(JSON.stringify({ok:made.ok,applied:made.applied,dryRun:Boolean(made.dryRun),changed:made.changed??[],errors:made.errors??[],truncated:Boolean(made.truncated)}));
+ if(!made.ok)process.exitCode=1;
+}
+
 async function cmdPlaytest() {
   if (!args[0] || !flags.out || flags.out === 'yes') usage();
   built();
@@ -345,6 +356,7 @@ async function cmdPlaytest() {
   if (flags.layout) options.layout = flags.layout;
   if (flags.fps) options.fps = Number(flags.fps);
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
+  if(flags['no-profiling'])options.profiling=false;
   if(flags.script){
     const {runPlaytestScript}=await import('./playtest-script.mjs');
     const engine=new Engine();
@@ -353,7 +365,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

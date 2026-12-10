@@ -232,7 +232,7 @@ export class PlaytestLab {
       if (missingVars.length) parts.push(`no game value ${missingVars.map((v) => `"${v}"`).join(', ')}${closest(missingVars[0], known.variables) ? ` (did you mean "${closest(missingVars[0], known.variables)}"?)` : ''}`);
       throw new Error(`Nothing was observed: ${parts.join('; ')}. Objects and prefabs of this scene: ${known.defined.slice(0, 40).join(', ') || 'none'}. Values: ${known.variables.slice(0, 40).join(', ') || 'none'}.`);
     }
-    const state=await s.page.evaluate(({mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit,pendingInputs})=>{
+    const state=await s.page.evaluate(({mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit,labResources})=>{
       const g=window.__game;
       if(mode==='screenshot'){const t=performance.now();g.app.render();g.recordProfile?.('render submission',performance.now()-t);}
       const started=performance.now(),state=g.observationState?.()??g.getState(),debug=g.getDebug();
@@ -257,13 +257,13 @@ export class PlaytestLab {
       if(wanted.includes('onboarding'))out.onboarding=g.readOnboarding?.()??null;
       if(wanted.includes('navigation'))out.navigation=g.readNavigation?.()??null;
       if(wanted.includes('vfx'))out.vfx={style:g.project.meta.vfx??null,...g.vfx.read()};
-      if(wanted.includes('resources'))out.resources={...g.readResources?.(),lab:{pendingInputs:pendingInputs}};
+      if(wanted.includes('resources'))out.resources={...g.readResources?.(),lab:labResources};
       if(wanted.includes('quality'))out.quality=g.readQualityDiagnostics?.()??null;
       g.recordProfile?.('observation projection',performance.now()-started);
       if(wanted.includes('profile'))out.profile=g.readProfile();
       if(mode==='screenshot'){out.audio=g.audio?.()??null;out.encounter=g.readEncounter?.()??null;out.debug.profile=g.readProfile();}
       return out;
-    },{mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit,pendingInputs:s.pending.length});
+    },{mode,entityIds,instances,tags,variables,requestedFields,diagnostics,ruleIds,limit,labResources:{pendingInputs:s.pending.length,activeObservations:1,pendingObservations:0,retainedObservationHistory:s.observations.length,screenshots:s.screenshotCount,screenshotBytes:s.screenshotBytes}});
     s.view=state.view;
     const observation={...this.summary(s),mode,observation:s.observationCount,...state,absent};
     let payloadBytes=Buffer.byteLength(JSON.stringify(observation));

@@ -1,0 +1,187 @@
+{
+  "timingCaveat": "Before task includes first lazy editor startup; wall times are observed but not a fair comparative speed result. Operations, bytes and authored outcome are comparable.",
+  "task": "Three identical enemy objects and three tap rules; best existing bulk-object tool +3 rule calls vs one atomic batch",
+  "before": {
+    "operations": [
+      {
+        "name": "add_objects",
+        "requestBytes": 570,
+        "responseBytes": 110,
+        "wallMs": 6889.256375,
+        "ok": true
+      },
+      {
+        "name": "add_rule",
+        "requestBytes": 209,
+        "responseBytes": 100,
+        "wallMs": 6.974269999999706,
+        "ok": true
+      },
+      {
+        "name": "add_rule",
+        "requestBytes": 209,
+        "responseBytes": 100,
+        "wallMs": 5.882917999999336,
+        "ok": true
+      },
+      {
+        "name": "add_rule",
+        "requestBytes": 209,
+        "responseBytes": 100,
+        "wallMs": 40.475993999999446,
+        "ok": true
+      }
+    ],
+    "wallMs": 6942.668249,
+    "jsonBytes": 2728
+  },
+  "after": {
+    "operations": [
+      {
+        "name": "batch_edit",
+        "requestBytes": 1271,
+        "responseBytes": 326,
+        "wallMs": 25.62407499999972,
+        "ok": true
+      }
+    ],
+    "wallMs": 25.91726899999958,
+    "jsonBytes": 2728
+  },
+  "guides": {
+    "start": 2450,
+    "reference": 9005,
+    "batch": 3075,
+    "diagnostics": 2537
+  },
+  "metrics": [
+    {
+      "name": "open_game",
+      "requestBytes": 50,
+      "responseBytes": 290,
+      "wallMs": 6.248960000000011,
+      "ok": true
+    },
+    {
+      "name": "add_objects",
+      "requestBytes": 570,
+      "responseBytes": 110,
+      "wallMs": 6889.256375,
+      "ok": true
+    },
+    {
+      "name": "add_rule",
+      "requestBytes": 209,
+      "responseBytes": 100,
+      "wallMs": 6.974269999999706,
+      "ok": true
+    },
+    {
+      "name": "add_rule",
+      "requestBytes": 209,
+      "responseBytes": 100,
+      "wallMs": 5.882917999999336,
+      "ok": true
+    },
+    {
+      "name": "add_rule",
+      "requestBytes": 209,
+      "responseBytes": 100,
+      "wallMs": 40.475993999999446,
+      "ok": true
+    },
+    {
+      "name": "open_game",
+      "requestBytes": 49,
+      "responseBytes": 289,
+      "wallMs": 1.7535170000001017,
+      "ok": true
+    },
+    {
+      "name": "batch_edit",
+      "requestBytes": 1271,
+      "responseBytes": 326,
+      "wallMs": 25.62407499999972,
+      "ok": true
+    },
+    {
+      "name": "batch_edit",
+      "requestBytes": 135,
+      "responseBytes": 226,
+      "wallMs": 7.10599000000002,
+      "ok": true
+    },
+    {
+      "name": "batch_edit",
+      "requestBytes": 255,
+      "responseBytes": 712,
+      "wallMs": 39.91685799999959,
+      "ok": false
+    },
+    {
+      "name": "batch_edit",
+      "requestBytes": 199,
+      "responseBytes": 215,
+      "wallMs": 13.93112999999994,
+      "ok": true
+    },
+    {
+      "name": "check_game",
+      "requestBytes": 63,
+      "responseBytes": 496,
+      "wallMs": 12.222310000000107,
+      "ok": true
+    },
+    {
+      "name": "read_guide",
+      "requestBytes": 51,
+      "responseBytes": 2450,
+      "wallMs": 5.1306320000003325,
+      "ok": true
+    },
+    {
+      "name": "read_guide",
+      "requestBytes": 55,
+      "responseBytes": 9005,
+      "wallMs": 4.456804999999804,
+      "ok": true
+    },
+    {
+      "name": "read_guide",
+      "requestBytes": 51,
+      "responseBytes": 3075,
+      "wallMs": 5.699123000000327,
+      "ok": true
+    },
+    {
+      "name": "read_guide",
+      "requestBytes": 57,
+      "responseBytes": 2537,
+      "wallMs": 4.019688999999744,
+      "ok": true
+    },
+    {
+      "name": "search_catalogue",
+      "requestBytes": 99,
+      "responseBytes": 795,
+      "wallMs": 7.1326169999993,
+      "ok": true
+    },
+    {
+      "name": "export_web",
+      "requestBytes": 36,
+      "responseBytes": 236,
+      "wallMs": 561.1575690000009,
+      "ok": true
+    }
+  ],
+  "validationErrors": 1,
+  "repairOperations": 1,
+  "dryRuns": 1,
+  "tokens": "unavailable",
+  "billedCost": "unavailable",
+  "quality": "functional equivalence asserted; no human quality score",
+  "exported": "Wrote f-authoring-web.zip (1941 KB) to the games folder: /tmp/bazisaz-f-batch-hfWqjV/f-authoring-web.zip. On itch.io: \"Kind of project\" HTML, and tick \"This file will be played in the browser\".",
+  "measurementScope": "UTF-8 bytes of JSON-serialized tool arguments/results, excluding JSON-RPC/transport framing. Full game JSON file bytes are identical across equivalent outcomes; provider tokens and cost are unavailable.",
+  "receiptCorrection": "Initial duplicate text+structured success receipt produced508 response bytes versus410 legacy. Compact human text plus structured receipt measured326; retained only after a response-format change, not repeated solely for evidence."
+}
