@@ -56,6 +56,7 @@ async function editorCall(body) {
 
 /** The words of an undo step in the editor (after «هوش مصنوعی: »), by the tools' own names for their changes. */
 const PERSIAN = {
+  batch:'ویرایش گروهی',
   'add scene': 'صحنه اضافه شد', 'change scene': 'صحنه عوض شد', 'remove scene': 'صحنه حذف شد',
   'add object': 'شیء اضافه شد', 'change object': 'شیء عوض شد', 'remove object': 'شیء حذف شد',
   'add prefab': 'چیزی که حین بازی ساخته می‌شود اضافه شد', 'change prefab': 'چیزی که حین بازی ساخته می‌شود عوض شد', 'remove prefab': 'چیزی که حین بازی ساخته می‌شود حذف شد',
@@ -290,7 +291,7 @@ function searchCatalogue({ search, block }) {
       `lists of words: ${Object.keys(catalogue.lists).join(', ')} (block "<list>", such as "music")`,
     ].join('\n');
   }
-  const routes={'diagnostic:runtime.collision-callback-rejected':'cast glide mover','diagnostic:runtime.collision-result-truncated':'cast glide','diagnostic:runtime.overlap-capacity':'touch','diagnostic:runtime.input-gate-conflict':'tutorial gateInput sequence','diagnostic:runtime.essential-warning-unrepresented':'attack vfx','diagnostic:runtime.hud-notice-deferred':'achieve moveTo','genre:arena':'chase attack steer','genre:platform':'walker jumper','genre:puzzle':'draggable touch pointer'};
+  const routes={'diagnostic:runtime.collision-callback-rejected':'cast glide mover','diagnostic:runtime.collision-result-truncated':'cast glide','diagnostic:runtime.overlap-capacity':'touch','diagnostic:runtime.input-gate-conflict':'tutorial gateInput sequence','diagnostic:runtime.essential-warning-unrepresented':'attack vfx','diagnostic:runtime.hud-notice-deferred':'achieve moveTo','diagnostic:quality.no-ending':'goToScene openScreen nextScene','diagnostic:quality.no-feedback':'feedback vfx','diagnostic:quality.instant-movement':'walker steer','diagnostic:runtime.onboarding-note':'tutorial sequence','diagnostic:runtime.decorative-budget':'vfx','genre:arena':'chase attack steer','genre:platform':'walker jumper','genre:puzzle':'draggable touch pointer'};
   search=routes[String(search).toLowerCase()]??search;
   const words = String(search).toLowerCase().split(/\W+/).filter((w) => w.length > 1);
   const scored = [];

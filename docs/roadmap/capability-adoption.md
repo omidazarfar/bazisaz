@@ -74,3 +74,11 @@ D/PR8 and D-Final/PR9 are merged and human-validated: seven actual4/5 ratings, b
 Preserve B2 navigation and D saturation performance debts for F. No F, Audio A3 or general engine rewrite. Cost/quality benchmarking remains a future proposal; E records lightweight authoring metrics only.
 
 E4 integration: one clean-context authoring trial succeeded; compact showcase/minimal A-B and final verified exports/checks tracked in E STATUS. This does not close human acceptance or independent code review. Named mapping remains deferred P2; exact arbitrary/moving-shape CCD and broader F dashboards are not claimed. Economic benchmark preparation remains documentation and lightweight metrics only.
+
+## F consolidation checkpoint (2026-12-10)
+
+Implemented: explicit responsive HUD design endpoints/runtime persistence (K3), bounded reservation-aware notifications (K4), optional bounded CPU distributions/resource views, compact selective observations, stable runtime notes, atomic ordered authoring transactions/structured high-value errors (K5), targeted discovery and compositional recipe edits. Source/test/limits and final review gate: [F STATUS](../milestones/evidence/f/STATUS.md).
+
+Measured remaining debt: B2 moving/still100 and moving300 workloads miss the historical0.5ms/manual-frame navigation budget on the F machine; field/validation/crowd costs remain, clearance unchanged. D saturation needs further optimization under truly matched occupancy; ordinary appearance/warning reserve preserved. Default E intelligence work is retained; coarse rules-phase attribution does not establish an isolated disabled-overhead bound. The proposed<2% profiler-disabled overhead is unproven due noisy short paired samples. No unconditional phone/FPS/economic claim.
+
+F4 is exploratory n=1 per Canvas/Phaser/Bazisaz, with normal-tool/instrumentation differences and unavailable provider billing recorded. Quality ratings pending; a full controlled repeated cost–quality study remains a proposed Milestone3 objective. Recast remains supplementary; all eight upstream records/licence restrictions remain. Audio A3 stays deferred. M2 closure requires independent review and owner approval; F does not authorize M3 implementation.

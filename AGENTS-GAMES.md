@@ -659,3 +659,7 @@ D-Final: use contact placement for strikes, and the attack behavior indicator fo
 Fast movement, explicit hit callbacks and overlap lifecycle: [collision guide](docs/agents/collision.md) (`read_guide` / CLI guide topic `collision`).
 
 For frequent inspection use `observe_playtest mode:"state"` with selected object `fields`/game `variables`; no PNG cost. `game.mjs playtest --script <data.json> --out <dir>` runs a bounded non-TTY sequence through the same Lab. Gesture and observation contracts: [playtest guide](docs/agents/playtest.md).
+
+## F compact authoring entry points
+
+Start with `docs/agents/quick-start.md` (`read_guide` start). The complete earlier guide remains topic reference; targeted batch/diagnostics/input/collision/playtest/vfx guides and exact catalogue blocks avoid full-history context. `batch_edit` / CLI batch apply1–64 atomic operations with dry run, structured index/path errors and rollback; live editor writes remain one undo. `check_game` structured/codes/limit groups heuristic notes separately from deterministic validation. New batch object defaults and null-removal semantics are explicit in docs/agents/batch.md. Never embed arbitrary runtime JavaScript to work around an authoring gap. Normal verified exporter and flat game sandbox remain. Select state fields/diagnostics before screenshots; exact usage/cost is unavailable unless the platform supplies it.

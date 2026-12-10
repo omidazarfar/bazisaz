@@ -16,3 +16,5 @@ A mobile game is one JSON project: scenes contain objects/prefabs with visuals, 
 Progressive reference: topic reference is the complete authoring guide; quality, playtest, input, collision, vfx and level-design are focused guides. Engine PROJECT-STATE, research and runtime source are not prerequisites for game making. Tool-response bytes are not tokens or monetary cost.
 
 Fix only reproduced defects. `run_game` is a short sanity check; `take_pictures` inspects every changed scene. Use persistent Playtest for gestures/state. If a capability is missing, `report_missing` records the friction instead of hiding it with runtime code.
+
+Raw project JSON and change operations differ: omit an optional enum field or use its listed value (for example `sky:"none"`); `sky:null` is invalid raw JSON. In change/batch `changes`, null removes an optional field, except explicitly nullable condition/background/music. Read the validator's suggested values rather than copying a change payload into a declaration.

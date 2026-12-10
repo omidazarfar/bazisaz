@@ -1634,7 +1634,20 @@ export class Game {
   /** Snapshot counters only: no retained internal objects, no profiler/nav-meter reset. */
   readResources() {
     const live=this.entities.filter(e=>e.alive),vfx=this.vfx.read(),nav=this.nav?.resources()??null;
-    return {destroyed:this.destroyed,active:{entities:this.destroyed?0:live.length,spawned:live.filter(e=>e.spawned).length,pendingSpawns:this.pendingSpawns.length,timers:this.waiting.length,sequences:this.sequences.running,tutorials:this.tutorials.isActive?1:0,inputGates:this.gates.size,freezes:this.freezes.size,pointers:this.pointers.size,collisionCallbacks:this.swept.pendingCallbacks(),overlap:this.overlaps.resources([...this.scene.rules,...(this.project.customBehaviors??[]).flatMap(b=>b.rules)],live),particles:this.particles.length,audioVoices:audioState().voices},pooled:{particles:this.particlePool.length,floatTexts:this.floatPool.length,vfx:{...vfx.pools}},cached:{textures:this.textures.size,floatStyles:this.floatStyles.size,navigation:nav},retained:{entities:this.entities.length,tweens:this.tweens.length+this.propTweens.length,pointerBindings:[...this.pointerBindings.values()].reduce((n,m)=>n+m.size,0)},notifications:this.readNotifications(),vfx:{particles:vfx.particles,shapes:vfx.shapes,ghosts:vfx.ghosts,trails:vfx.trails,samples:vfx.samples,effects:vfx.effects,pending:vfx.pending,essentialWarnings:vfx.warnings.active,unrepresentedWarnings:vfx.warnings.unrepresented},renderer:{canvasDestroyed:this.destroyed,countsOnly:true,stageChildren:this.destroyed?0:this.app.stage.children.length,entityViews:live.filter(e=>!e.view.destroyed).length},memory:{navigationEstimatedKB:nav?.memoryKB??0,measuredJSHeapBytes:null,heapStatus:'not collected by runtime; use a separate CDP memory experiment when justified',rendererBytes:null},ownership:'Scene counters follow existing C/D reset ownership. Retained entries may persist while a caller retains a destroyed Game; counts are not GPU memory.'};
+    const overlap=this.overlaps.resources([...this.scene.rules,...(this.project.customBehaviors??[]).flatMap(b=>b.rules)],live);
+    const running=(n:number)=>this.destroyed?0:n;
+    return {
+      destroyed:this.destroyed,
+      active:{entities:running(live.length),spawned:running(live.filter(e=>e.spawned).length),pendingSpawns:running(this.pendingSpawns.length),timers:running(this.waiting.length),sequences:running(this.sequences.running),tutorials:running(this.tutorials.isActive?1:0),inputGates:running(this.gates.size),freezes:running(this.freezes.size),pointers:running(this.pointers.size),collisionCallbacks:running(this.swept.pendingCallbacks()),overlap:this.destroyed?{...overlap,states:0,pairs:0}:overlap,particles:running(this.particles.length),audioVoices:audioState().voices},
+      pooled:{particles:this.particlePool.length,floatTexts:this.floatPool.length,vfx:{...vfx.pools}},
+      cached:{textures:this.textures.size,floatStyles:this.floatStyles.size,navigation:nav},
+      retained:{entities:this.entities.length,timers:this.waiting.length,sequences:this.sequences.running,tutorials:this.tutorials.isActive?1:0,inputGates:this.gates.size,freezes:this.freezes.size,overlap:{states:overlap.states,pairs:overlap.pairs},particles:this.particles.length,tweens:this.tweens.length+this.propTweens.length,pointerBindings:[...this.pointerBindings.values()].reduce((n,m)=>n+m.size,0)},
+      notifications:this.readNotifications(),
+      vfx:{particles:vfx.particles,shapes:vfx.shapes,ghosts:vfx.ghosts,trails:vfx.trails,samples:vfx.samples,effects:vfx.effects,pending:vfx.pending,essentialWarnings:vfx.warnings.active,unrepresentedWarnings:vfx.warnings.unrepresented},
+      renderer:{canvasDestroyed:this.destroyed,countsOnly:true,stageChildren:this.destroyed?0:this.app.stage.children.length,entityViews:live.filter(e=>!e.view.destroyed).length},
+      memory:{navigationEstimatedKB:nav?.memoryKB??0,measuredJSHeapBytes:null,heapStatus:'not collected by runtime; use a separate CDP memory experiment when justified',rendererBytes:null},
+      ownership:'Game-owned active counters stop at destroy; retained data may persist while a caller retains the Game. audioVoices is module-global, not Game-owned. Counts are not GPU memory.'
+    };
   }
 
   getState(): GameState {

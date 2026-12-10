@@ -19,7 +19,7 @@ const applyChanges=(target:object,changes:Record<string,unknown>)=>{for(const [k
 const rule=(v:Record<string,unknown>)=>({condition:null,then:[],...v}) as unknown as Rule;
 export function applyBatch(project:GameProject,operations:unknown,options:{dryRun?:boolean}={}) {
  let index:number|null=null,nodes=0;
- const fail=(code:string,path:string,message:string,expected?:string):never=>{throw new Invalid({code,severity:'error',index,path,message,expected,suggestion:message.includes('Fix:')?message.split('Fix:').slice(1).join('Fix:').trim():'Correct only this operation and retry the transaction; the original project is unchanged.'});};
+ const fail=(code:string,path:string,message:string,expected?:string):never=>{const match=/^operations\[(\d+)\]/.exec(path);throw new Invalid({code,severity:'error',index:index??(match?Number(match[1]):null),path,message,expected,suggestion:message.includes('Fix:')?message.split('Fix:').slice(1).join('Fix:').trim():'Correct only this operation and retry the transaction; the original project is unchanged.'});};
  const safe=(v:unknown,path:string,depth=0):void=>{
   if(++nodes>32768)fail('batch.nodes',path,'Batch exceeds32768 JSON nodes. Split this authoring task.');
   if(depth>BATCH_LIMITS.depth)fail('batch.depth',path,'Declaration nesting exceeds32 levels.');
@@ -93,7 +93,15 @@ export function applyBatch(project:GameProject,operations:unknown,options:{dryRu
    }else fail('batch.op',`${path}.op`,`Unknown operation "${op.op}".`);
   }
   const problems=validateProject(draft,{strict:true});
-  if(problems.length){const errors=problems.slice(0,16).map(message=>{const match=[...changed].reverse().find(c=>(!c.scene||message.includes(`"${c.scene}"`))&&(!c.id||message.includes(`"${c.id}"`)));return{code:'validation.project',severity:'error' as const,index:match?.index??null,path:match?.path??'project',message,suggestion:message.includes('Fix:')?message.split('Fix:').slice(1).join('Fix:').trim():'Use the official schema/catalogue and repair the named declaration.',...(match?.scene?{scene:match.scene}:{}),...(match?.id?{id:match.id}:{})};});return{ok:false as const,applied:0,errors,truncated:problems.length>16};}
+  if(problems.length){
+    const errors=problems.slice(0,16).map(message=>{
+      const named=changed.filter(c=>c.id&&message.includes(`"${c.id}"`)&&(!c.scene||message.includes(`"${c.scene}"`)));
+      const candidates=named.length?named:changed.filter(c=>!c.id&&(c.scene?message.includes(`"${c.scene}"`):c.path==='effects'&&/effect|vfx/i.test(message)));
+      const relatedIndices=[...new Set(candidates.map(c=>c.index))],paths=[...new Set(candidates.map(c=>c.path))],match=candidates[0];
+      return{code:'validation.project',severity:'error' as const,index:relatedIndices.length===1?relatedIndices[0]:null,relatedIndices,path:paths.length===1?paths[0]:'project',message,suggestion:message.includes('Fix:')?message.split('Fix:').slice(1).join('Fix:').trim():'Use the official schema/catalogue and repair the named declaration.',...(match?.scene?{scene:match.scene}:{}),...(match?.id?{id:match.id}:{})};
+    });
+    return{ok:false as const,applied:0,errors,truncated:problems.length>16};
+  }
   return{ok:true as const,project:options.dryRun?project:draft,preview:options.dryRun?draft:undefined,dryRun:Boolean(options.dryRun),applied:(operations as unknown[]).length,changed:changed.map(c=>c.path),errors:[]};
  }catch(error){if(error instanceof Invalid)return{ok:false as const,applied:0,errors:[error.detail],truncated:false};throw error;}
 }

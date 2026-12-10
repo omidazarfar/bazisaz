@@ -991,6 +991,9 @@ look:
 
 ## Current state (keep this up to date)
 
+**Current F checkpoint (2026-12-10):** E/E-Final merged66d6d34; F branch `codex/f-diagnostics-performance-authoring`, draft engine PR11. F0–F4 implemented with focused/qualified pilot evidence. F5 exact source/CI/export receipts are authoritative in the linked STATUS/report, not inferred from a running workflow. Authoritative resume: `docs/milestones/evidence/f/STATUS.md`; implementation commits0e07100/fb34c7a/2c0ee3b (+format c3ead88). Keep B2/D performance debts, unproven profiler overhead target and unavailable provider billing explicit. No merge/Audio A3/M3. Earlier checkpoint prose below is historical; D/E accepted owner feedback is preserved in PROJECT-STATE/F audit.
+
+
 ## Increment E-Final — focused technical checkpoint, 2026-12-09
 
 E human acceptance is complete: all9 criteria4/5 on Galaxy S23 Ultra (mean4.0/5), overall gameplay enjoyed, no significant A/B difference and explicit positive Firefly Post/idea feedback. No winner or extra rating inferred; no assistance-strength or balance redesign. Main review d391823/human bd34ada preserved by merge80b144a. Playtests PR12 merged f7e0e52; all published E/historical folders remain intact.
@@ -1362,6 +1365,9 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+**F takes precedence:** finish the single three-method exploratory pilot without another E authoring trial; verify browser workloads sequentially; complete F5 source/tests/docs/full CI and seal exact SHA/jobs/URL. Return draft PR11 for independent review, not merge. Resume STATUS; no repeated baselines/soaks/upstream survey.
+
+
 Follow E-Final STATUS for the exact final standard CI and focused reviewer disposition. Human acceptance and playtests publication are complete. No new export, owner questionnaire, game/trial, benchmark/soak or upstream research is needed. Stop at engine PR10 merge-readiness review; no merge/F/A3/M3. Historical requests below are history, not current work.
 
 Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
@@ -1562,6 +1568,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-10 — Codex, F0–F3 checkpoint and F4/F5 continuation
+Recovered accepted main/E merge, original BLINKSTRIKE K3/K4/K5 and B2/D evidence. Reproduced/fixed responsive coordinate persistence and HUD-obscuring unbounded notices. Added finite optional CPU/resource/quality views, compact Lab projection and stopped real-time watermark from changing manual-frame screenshots (exports unchanged). Added atomic batches through existing AgentApi/MCP/CLI/live editor, exact high-value error paths, progressive guide/discovery and two converted recipes. Focused layout/C/D/E/Lab/authoring/recipe/MCP tests recorded in F STATUS. Matched performance preserves unresolved budgets and uncertainty; no token/cost or phone-performance claims. Draft engine PR11; F4 one-run candidates complete, final F5 receipts/review recommendation are maintained in STATUS/report. No published build overwritten, no merge.
+
 
 ### 2026-12-09 — Codex, E-Final focused hardening
 

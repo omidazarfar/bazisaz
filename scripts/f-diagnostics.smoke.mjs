@@ -28,7 +28,8 @@ try{
  check('projection timing sampled without advancing simulation',shot.observation.profile.steps===before.steps&&shot.observation.profile.distributions.categories['observation projection'].count>=3);
  await page.evaluate(()=>window.__game.stopProfile());check('stop releases CPU history',(await lab.observe({session,mode:'state',diagnostics:['profile']})).observation.profile===null);
  await page.evaluate(()=>window.__game.startProfile());check('restart begins a new profile',(await lab.observe({session,mode:'state',diagnostics:['profile']})).observation.profile.steps===0);
- const ended=await page.evaluate(()=>{const g=window.__game;g.destroy();return{profile:g.readProfile(),resources:g.readResources()};});check('destroy stops timing and exposes inactive canvas',ended.profile===null&&ended.resources.destroyed&&ended.resources.active.entities===0&&ended.resources.renderer.canvasDestroyed);
+ const ended=await page.evaluate(()=>{const g=window.__game;g.doActions([{type:'wait',seconds:10},{type:'setVariable',name:'score',op:'add',amount:1}],{});g.destroy();return{profile:g.readProfile(),resources:g.readResources()};});check('destroy stops timing and exposes inactive canvas',ended.profile===null&&ended.resources.destroyed&&ended.resources.active.entities===0&&ended.resources.renderer.canvasDestroyed);
+ check('destroy separates stopped timers from retained data',ended.resources.active.timers===0&&ended.resources.retained.timers===1);
  await lab.close({session});
  const second=await lab.start(p,{profiling:false});await lab.advance({session:second.session,frames:2});const off=(await lab.observe({session:second.session,mode:'state',diagnostics:['profile']})).observation;check('Lab profiling false disables timing/encounter sampling explicitly',off.profile===null&&off.settings.profiling===false);await lab.close({session:second.session});
  assert.throws(()=>PlaytestLab.options({profiling:'yes'}),/true or false/);

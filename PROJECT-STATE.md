@@ -1,10 +1,20 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-08
+Last updated: 2026-12-10
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
+
+## Increment F — current implementation checkpoint, 2026-12-10
+
+F is authorized from main7a55273 after E/E-Final merged as PR10 at66d6d34c0ff702572c8df6966366f0c7291c4be8. Current branch `codex/f-diagnostics-performance-authoring`, draft [engine PR11](https://github.com/omidazarfar/bazisaz/pull/11). Recover from [F STATUS](docs/milestones/evidence/f/STATUS.md); do not restart E/F or repeat valid expensive experiments. F0 audit/baseline commits e484911/ff20aef/df26ee2; F1 responsive layout0e07100; F2 profiling/resources fb34c7a; F3 atomic authoring/compact discovery2c0ee3b (format-only c3ead88). Exact F5 integration SHA/CI/export receipts and review recommendation are authoritative in STATUS/REPORT-FOR-CODEX-M2F.md and are recorded only after completion; do not infer a pass from an active workflow. E and all historical exports remain intact.
+
+K3 explicit design-space HUD move/glide and runtime resize persistence, K4 bounded reservation-aware notifications, optional bounded CPU distributions/resource diagnostics, compact selective observations, atomic MCP/CLI/live-editor authoring and structured errors are implemented with focused tests. B2 navigation0.5ms/manual-frame target is not achieved on the measured F workload; D saturation debt remains; disabled-profiler<2% target is unproven under noisy short measurements. Do not trade safety/warnings for performance or claim phone FPS. F4 completed one exploratory fresh-context run/method (Canvas/Phaser/Bazisaz); exact provider tokens/billed costs unavailable and human quality pending. No economic winner is inferred.
+
+Owner acceptance preserved: Needle Run3/100; improved13.5/100; original BLINKSTRIKE48/100; audio-designed descriptive audio mean3.2/10. C2 six criteria4/5, D-Final seven4/5, E nine4/5 (mean4.0/5). D/E device Galaxy S23 Ultra. Owner enjoyed Designed Final and Ember Blink, plus Firefly Post/idea; no significant E A/B control difference and no comparative winner. These questionnaires are not a controlled historical trend. E Playtests PR12 merged f7e0e52. D/E human acceptance is complete; F/Milestone2 closure still require independent review and owner approval. Audio A3/M3 implementation and automatic merge remain out of scope.
+
+### Historical E checkpoint (superseded by merged acceptance above)
 
 ## Increment E — implementation and review checkpoint, 2026-12-08
 
