@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "brief": "Pulse Harbor: hold/drag aim/release dash, five sparks then exit, two sentries, three health, thin wall, win/loss/retry; F common brief.",
+  "method": "canvas",
+  "model": null,
+  "modelSettings": null,
+  "engineRevision": null,
+  "instructions": "docs/milestones/evidence/f/pilot/PROTOCOL.md",
+  "assetAccess": "Original geometric art only; no external art/audio",
+  "timeBudgetSeconds": 720,
+  "timestamps": {
+    "authoringStart": null,
+    "authoringEnd": null
+  },
+  "seconds": {
+    "setup": null,
+    "authoring": 271,
+    "verification": null
+  },
+  "metrics": {
+    "toolOperations": null,
+    "toolResponseBytes": null,
+    "validationFailures": null,
+    "repairIterations": null,
+    "playtestOperations": null,
+    "stateObservations": null,
+    "screenshots": null
+  },
+  "verification": {
+    "method": "Syntax and stubbed logic tests; parent native probe separately",
+    "effort": "See original F raw author metrics and parent evidence; unequal methods",
+    "completion": "complete"
+  },
+  "provider": {
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "reasoningTokens": null,
+    "cost": null,
+    "currency": null,
+    "evidence": null
+  },
+  "human": {
+    "device": null,
+    "rawFeedback": "Bazisaz somewhat weaker visually; mechanics/logic approximately similar; Bazisaz pull magnitude communication better. No overall score or winner.",
+    "ratings": null
+  },
+  "limitations": [
+    "Historical descriptive elapsed; unequal verification, n=1, no economic ranking.",
+    "Model identity/settings, provider usage/cost and untranscribed metric fields unavailable in this compact backfill; original raw records retained.",
+    "Device and numerical ratings were not supplied."
+  ]
+}
