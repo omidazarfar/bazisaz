@@ -97,6 +97,22 @@ try {
     assert(r.facts.feedbackActions >= 1);
     assert.equal(r.facts.perScene[0].timedChanges, 1);
   });
+  await ok('retry per ending: a return to play is declared; restartScene in an ending only restarts that screen; mixed endings', async () => {
+    // M3.B-Final review finding (b98703d): restartScene anywhere in an ending counted as a retry.
+    const withEndings = (win, lost) => { const p = garden(); p.scenes.find((x) => x.id === 'win').rules[0].then = win; p.scenes.find((x) => x.id === 'lost').rules[0].then = lost; return p; };
+    const back = [{ type: 'goToScene', scene: 'garden' }], self = [{ type: 'restartScene' }], nothing = [{ type: 'setVariable', name: 'score', op: 'set', amount: 0 }];
+    const facts = async (p) => { const r = await engine.agent('designReview', p); return { every: r.facts.retryFromEveryEnding, by: Object.fromEntries(r.facts.endingRetry.map((e) => [e.scene, e.retry])), verified: r.facts.retryVerified, concern: r.concerns.find((c) => c.id === 'no-retry') }; };
+    let f = await facts(withEndings(back, back));
+    assert.deepEqual([f.every, f.by, f.verified, f.concern], [true, { win: 'declared-return', lost: 'declared-return' }, false, undefined]);
+    f = await facts(withEndings(back, self));
+    assert.deepEqual([f.every, f.by.lost], [false, 'restarts-ending-only']); assert(f.concern.evidence.includes('lost (restarts-ending-only)'), f.concern.evidence);
+    f = await facts(withEndings(self, self));
+    assert.deepEqual(f.by, { win: 'restarts-ending-only', lost: 'restarts-ending-only' }); assert(f.concern);
+    f = await facts(withEndings(back, nothing));
+    assert.deepEqual([f.every, f.by.lost], [false, 'missing']); assert(!f.concern.evidence.includes('win'));
+    const r = await engine.agent('designReview', withEndings(back, back));
+    assert(r.runtime.some((x) => /retry from it/.test(x)), 'retry is verified in the Lab, not by the declaration');
+  });
   await ok('a stated plan answers concerns (explained) without hiding the facts; a timed change removes "unchanging"', async () => {
     const r = await engine.agent('designReview', garden(), plan);
     assert.equal(r.intent.present, true); assert.equal(r.intent.problems.length, 0);

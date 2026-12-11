@@ -7,13 +7,13 @@ complaint, a targeted revised build, reusable knowledge. No new game, agent, M3.
 
 | Step | Status |
 |---|---|
-| F1 repair compatibility | in progress |
-| F2 signature matching / verification | pending |
-| F3 retry review | pending |
-| Last Lamp diagnosis | pending |
+| F1 repair compatibility | Done: reproduced (final-repro-repairs.json), fixed, m3b-repairs 23/23 |
+| F2 signature matching / verification | Done: shared signatureMatch, batch-op-key narrowed, scope:validation on 6 records |
+| F3 retry review | Done: reproduced (final-repro-retry.json), endingRetry per ending, m3b-design 16/16 |
+| Last Lamp diagnosis | in progress |
 | Last Lamp Final | pending |
 | Knowledge, docs, CI | pending |
 
 ## Next action
 
-Reproduce F1 (explicit-id fallback, includeInactive bypass, repairHints without version) before changing code.
+Last Lamp: Lab cases A–F on the published project (selected state, portrait taps), then the economy.

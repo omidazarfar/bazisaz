@@ -50,7 +50,16 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
     || [...s.objects, ...s.prefabs].some((o) => isHazard(o) || o.behaviors.some((b) => b.type === 'spawner' || b.type === 'wave')));
   const playableIds = new Set(playable.map((s) => s.id));
   const endings = scenes.filter((s) => !playableIds.has(s.id) && playable.some((p) => goTargets(p.rules).includes(s.id)));
-  const retry = endings.length > 0 && endings.every((s) => goTargets(s.rules).some((id) => playableIds.has(id)) || actionsOf(s.rules).some((a) => a.type === 'restartScene'));
+  // Retry per ending, from declarations only: a goToScene back to a playable scene is a declared return; restartScene
+  // in an ending restarts that ending screen, not the game. A declaration is not proof the player can reach and use
+  // it: the Lab check below is what verifies a retry.
+  const endingRetry = endings.map((s) => {
+    const back = goTargets(s.rules).some((id) => playableIds.has(id));
+    const restarts = actionsOf(s.rules).some((a) => a.type === 'restartScene');
+    const elsewhere = goTargets(s.rules).some((id) => !playableIds.has(id) && id !== s.id) || actionsOf(s.rules).some((a) => a.type === 'nextScene');
+    return { scene: s.id, retry: back ? 'declared-return' : restarts ? 'restarts-ending-only' : elsewhere ? 'unproven' : 'missing' };
+  });
+  const retry = endings.length > 0 && endingRetry.every((e) => e.retry === 'declared-return');
   const levelLinks = playable.filter((s) => goTargets(s.rules).some((id) => id !== s.id && playableIds.has(id)) || actionsOf(s.rules).some((a) => a.type === 'nextScene')).length;
 
   const per = playable.map((s: Scene) => {
@@ -72,7 +81,7 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
   }
   const feedbackActions = playable.reduce((n, s) => n + actionsOf(s.rules).filter((a) => ['feedback', 'vfx', 'burst', 'floatText', 'playSound', 'shake', 'flash'].includes(a.type)).length, 0);
   const facts = {
-    scenes: scenes.length, playableScenes: playable.map((s) => s.id), endingScenes: endings.map((s) => s.id), retryFromEveryEnding: retry,
+    scenes: scenes.length, playableScenes: playable.map((s) => s.id), endingScenes: endings.map((s) => s.id), retryFromEveryEnding: retry, endingRetry, retryVerified: false,
     linkedLevels: levelLinks, perScene: per, variables, variablesInConditions: [...conditionVars].slice(0, 32), feedbackActions,
   };
 
@@ -86,7 +95,7 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
   if (per.reduce((n, p) => n + p.hazards, 0) === 1) add({ id: 'single-threat', confidence: 'low', question: 'Is there more than one kind of threat or obstacle to read?', evidence: 'Exactly one hazard-tagged object or prefab in the playable scenes.', consider: 'Vary threats by pattern (sweep, chase, timed gate) rather than by health or speed alone.' }, [plan?.variety?.length ? 'variety' : undefined]);
   if (per.some((p) => p.instantLoss > 0)) add({ id: 'instant-loss', confidence: 'low', question: 'Does one touch end the whole run, and does the player see why?', evidence: `${per.filter((p) => p.instantLoss).map((p) => p.scene).join(', ')}: a touch rule goes straight to another scene or restarts.`, consider: 'Fine for short runs with instant retry; otherwise give lives/a hurt window, and feedback naming the cause.' }, [plan?.lose]);
   if (plan && !plan.riskReward && conditionVars.size <= 2) add({ id: 'no-risk-reward', confidence: 'low', question: 'Is there an optional risk that pays off (a bonus, time, score) for a skilled player?', evidence: `Plan has no riskReward; ${conditionVars.size} variable(s) gate any rule.`, consider: 'An optional riskier route or target with a visible reward gives experts something to master.' });
-  if (endings.length && !retry) add({ id: 'no-retry', confidence: 'medium', question: 'Can the player try again from every ending?', evidence: `Ending scene(s) ${endings.map((s) => s.id).join(', ')} without a way back to play.`, consider: 'Add a Try again button that resets variables and returns to the level.' });
+  if (endings.length && !retry) { const gaps = endingRetry.filter((e) => e.retry !== 'declared-return'); add({ id: 'no-retry', confidence: 'medium', question: 'Can the player try again from every ending?', evidence: `Ending scene(s) ${gaps.map((e) => `${e.scene} (${e.retry})`).join(', ')} without a declared way back to play; restartScene in an ending only restarts that screen.`, consider: 'Add a Try again button whose rule resets the values and goes to the level (goToScene), then retry from each ending in the Lab.' }); }
   if (plan?.progression && /level|stage|wave|night|round/i.test(plan.progression) && playable.length === 1 && changes === 0) add({ id: 'plan-progression-unbuilt', confidence: 'medium', question: 'The plan promises progression; where is it in the game?', evidence: `plan.progression: "${plan.progression.slice(0, 80)}"; one playable scene, no timed change.`, consider: 'Build it, or update the plan.' });
 
   const runtime = [

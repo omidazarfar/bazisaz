@@ -1,0 +1,64 @@
+{
+ "script": "final-repro-retry.mjs",
+ "before_7cef439": {
+  "bothReturn": {
+   "retryFromEveryEnding": true,
+   "noRetryConcern": false
+  },
+  "lostRestartsItself": {
+   "retryFromEveryEnding": true,
+   "noRetryConcern": false
+  },
+  "bothRestartThemselves": {
+   "retryFromEveryEnding": true,
+   "noRetryConcern": false
+  }
+ },
+ "after_fix": {
+  "bothReturn": {
+   "problems": 0,
+   "retryFromEveryEnding": true,
+   "endingRetry": [
+    {
+     "scene": "win",
+     "retry": "declared-return"
+    },
+    {
+     "scene": "lost",
+     "retry": "declared-return"
+    }
+   ],
+   "noRetryConcern": false
+  },
+  "lostRestartsItself": {
+   "problems": 0,
+   "retryFromEveryEnding": false,
+   "endingRetry": [
+    {
+     "scene": "win",
+     "retry": "declared-return"
+    },
+    {
+     "scene": "lost",
+     "retry": "restarts-ending-only"
+    }
+   ],
+   "noRetryConcern": true
+  },
+  "bothRestartThemselves": {
+   "problems": 0,
+   "retryFromEveryEnding": false,
+   "endingRetry": [
+    {
+     "scene": "win",
+     "retry": "restarts-ending-only"
+    },
+    {
+     "scene": "lost",
+     "retry": "restarts-ending-only"
+    }
+   ],
+   "noRetryConcern": true
+  }
+ }
+}
