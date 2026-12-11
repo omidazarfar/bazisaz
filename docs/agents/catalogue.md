@@ -45,6 +45,7 @@ The game's name, screen shape (portrait or landscape), design size, background c
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `artDirection` | `ArtDirection` |  | Compact authoring direction; advisory, not a runtime palette restriction. |  |
+| `design` | `DesignPlan` |  | M3.B compact game-design plan (format/design.ts); authoring intent only, never read by the runtime. |  |
 | `name` | `string` | yes | Name shown to the player and used as the app name on export. |  |
 | `orientation` | `'portrait' \| 'landscape'` | yes | One of: `portrait`, `landscape`. |  |
 | `width` | `number` | yes | Design size. The runtime letterboxes this to fit any screen. |  |

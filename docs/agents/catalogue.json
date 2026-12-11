@@ -104,6 +104,12 @@
      "about": "Compact authoring direction; advisory, not a runtime palette restriction."
     },
     {
+     "name": "design",
+     "type": "DesignPlan",
+     "required": false,
+     "about": "M3.B compact game-design plan (format/design.ts); authoring intent only, never read by the runtime."
+    },
+    {
      "name": "name",
      "type": "string",
      "required": true,
