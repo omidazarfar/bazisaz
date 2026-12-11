@@ -1,6 +1,6 @@
 # F executable coverage
 
-Final-source standard CI is authoritative; focused runs below are completed, not merely launched. Exact receipt in STATUS/ci-final.json after completion. Earlier full F2 CI fb34c7a:48614189841,40 success/two dispatch-only skips. All existing A–E suites retained; six F suites added to package/workflow without weakened assertions.
+Final-source standard CI is authoritative; focused runs below are completed, not merely launched. Final-source CI completed successfully:46 jobs (44 test suites plus scope/build), two expected dispatch-only skips, zero failures/cancellations. Exact receipt in STATUS/ci-final.json. Earlier full F2 CI fb34c7a:48614189841,40 success/two dispatch-only skips. All existing A–E suites retained; six F suites added to package/workflow without weakened assertions.
 
 | Area | Executable coverage / completed focused evidence |
 |---|---|
@@ -18,4 +18,4 @@ Final-source standard CI is authoritative; focused runs below are completed, not
 
 Known scope limits are in REPORT-FOR-CODEX-M2F.md/PERFORMANCE.md/pilot/RESULTS.md. Static note paths may identify a declaration rather than every nested cause; ambiguous operation index is null rather than invented. Weak overlap counters exclude compiled sub-rule/empty states. No new engine diagnostic proves a game fun/unwinnable. Final CI failures, if any, require actual disposition before recommending merge readiness.
 
-Stable source09ccb066528747d03663089683b7025af3d54d4f; completed final focused diagnostics13, authoring one-undo/negative/CLI cases and5 native/resized/tutorial-warning layout fixtures. Final source CI is48625585026, status pending until completion. Exact official export verified in pilot/verified-export.json; code/exports then frozen.
+Stable source09ccb066528747d03663089683b7025af3d54d4f; completed final focused diagnostics13, authoring one-undo/negative/CLI cases and5 native/resized/tutorial-warning layout fixtures. Final source CI48625585026 completed successfully; all44 test suites passed, including all six F suites and preserved A–E coverage. Exact official export verified in pilot/verified-export.json; code/exports then frozen.
