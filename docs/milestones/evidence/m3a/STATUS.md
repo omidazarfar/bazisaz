@@ -10,6 +10,18 @@ Branch `codex/m3a-visual-asset-intelligence`; base/authorization471380a657923541
 | A3 | Completea6a914f: focused guides/discovery, original-lantern recipe, bounded visual declaration notes; original import/CI issues corrected5aefb0a, fixture gating20fa45d. |
 | A4 | Complete technical review checkpoint: matched source/state comparison, one independent trial, exact verified exports/source-byte equivalence, resource/payload evidence, draft PR12/15 and owner checklist; full CI20fa45d passed53 jobs/two expected skips. Human acceptance and merge remain pending. |
 
+## M3.A-Final checkpoint (2026-12-11) — supersedes the next action below
+
+Human M3.A acceptance is recorded (b5e5360; Pulse Harbor visual 42/55, Galaxy S23 Ultra). The two review findings
+(66b05c5) are both **confirmed defects** and fixed in da7bd62 with tests in 50175bc (`m3-final-unit`, `m3-final`, both
+added to `npm test` and the CI matrix); main merged in at 08e00db (PROJECT-STATE only). Details, reproduction,
+limitations and compatibility: [M3A-FINAL-REVIEW.md](M3A-FINAL-REVIEW.md); raw output:
+[final-reproduction.txt](final-reproduction.txt). Published builds stay representative; no re-export, new game,
+independent agent, soak or benchmark. Final source CI and its exact job counts are recorded in M3A-FINAL-REVIEW.md.
+
+Next action: independent merge review of engine PR12 and owner merge approval. Not merged. M3.B–F and Audio A3 not
+started.
+
 ## Current next action (authoritative)
 
 **M3.0/M3.A implementation and verification are complete for review.** Final source20fa45d8d43b235f823fe9a84a8073c0768eed66; https://github.com/omidazarfar/bazisaz/actions/runs/48771963918 completed success:51 test suites +scope/build =53 successful jobs, two dispatch-only plan/bot skips, zero failures/cancellations. Full55-job receipt:ci-final.json. Earlier failed/cancelled runs stay explicit in ci-initial.json/ci-corrected-interrupted.json; no historical-flake relabelling.

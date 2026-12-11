@@ -991,6 +991,8 @@ look:
 
 ## Current state (keep this up to date)
 
+**M3.A-Final current (2026-12-11, Claude):** human M3.A acceptance recorded (b5e5360). Both review findings (66b05c5) confirmed and fixed on `codex/m3a-visual-asset-intelligence`: shared original-art project budget across check/runtime/restricted/MCP/export/provenance (da7bd62) and post-decode image size checks in import/atlas/Tiled/inspection; tests `m3-final-unit`/`m3-final` (50175bc). Engine PR12 draft, unmerged; awaiting independent merge review and owner approval. See docs/milestones/evidence/m3a/M3A-FINAL-REVIEW.md.
+
 **M3.0/M3.A current (2026-12-11):** M2 closed/F merged; initial M3 authorized at471380a. Branch codex/m3a-visual-asset-intelligence; A0 measurement/audit564c74b, A1 core20d7681, A2 interfaces3f4f130. Resume docs/milestones/evidence/m3a/STATUS.md; source/asset/metadata tests and matched mechanical comparison recorded there, A3 guidance/notes implemented; A4 one independent trial completed and matching gameplay/export evidence captured. First CI exposed a clean-directory journal fixture defect and a BMP import compatibility regression; both corrected and original art57/57 plus focused authoring passed. Authoritative final source/CI/export receipts in STATUS, never inferred from running processes. Review/human acceptance pending. Older F-draft/no-M3 statements below are historical. No later M3 increments/Audio A3/merge.
 
 **2026-12-11 F strategic supplement:** completed F source09ccb06/full CI48625585026 remains green (46 successful/two dispatch-only skips); engine PR11/playtests PR14 stay draft/unmerged. Ludra37eabcbe and OpenGamec9bea377 are permanent strategic technical/competitive references; actual source/tests and limited execution boundaries are recorded in `docs/milestones/evidence/f/STRATEGIC-UPSTREAM.md`. No runtime/authoring capability changed. Resume independent F review, not M3 implementation or repeated pilot/soak. PROJECT-STATE/adoption/roadmap updated; later documentation-head checks are separate from implementation CI.
@@ -1369,6 +1371,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+**M3.A-Final:** independent merge review of engine PR12 (findings, fixes, final CI in M3A-FINAL-REVIEW.md), then owner merge decision. Do not start M3.B–F or Audio A3 without a new authorization; M3.B (game-design intelligence) findings are recorded in the review file.
+
 **M3.A takes precedence:** complete A3 focused guidance/notes/tests and A4 one matched visual comparison, one useful clean-context trial, verified exports/full CI/draft PRs. Inspect M3A STATUS before doing anything; do not repeat valid F/M3A experiments. Only M3.0/A authorized, then stop for review/human feedback. Historical F/E steps below are superseded.
 
 **F takes precedence:** F0–F5 implementation, pilot and source CI/export sealing are complete; return draft PR11/PR14 for independent review and debt disposition, then owner approval. Strategic supplement adds Ludra/OpenGame references and M3 proposals only. Resume STATUS; no new pilot, repeated baselines/soaks, automatic merge, M3 or Audio A3 implementation.
@@ -1574,6 +1578,18 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-11 — Claude, M3.A-Final (asset budget and decoded image size)
+Asked: investigate and fix only the two M3.A review findings, then make PR12 ready for merge review. Both reproduced
+before changing code (raw output docs/milestones/evidence/m3a/final-reproduction.txt): (1) 129 original-art assets or
+17 megapixels written directly into JSON passed check, restricted provenance and export; (2) a GIF with a 16×16 header
+decodes to 5000×16 in real Chromium and readImage accepted it (atlas/Tiled had the same gap). Changed: src/format/art.ts
+(originalArtUsage, artBudgetProblems), validate.ts, assetIntelligence.ts (authorArtPack uses the shared rule;
+checkDecoded), provenance.ts (over budget: refused without re-raster), agentApi.ts (exporter refuses over budget),
+images.ts, atlas.ts, tiled.ts; tests scripts/m3-final-unit.smoke.mjs and m3-final.smoke.mjs (package.json, CI matrix);
+docs visual-assets.md, GUIDE-fa.md, M3A STATUS/COVERAGE/report, new M3A-FINAL-REVIEW.md. Merged main (PROJECT-STATE).
+Focused suites passed; art.smoke's known local timing check "entrances: a pop" failed once (see the review file for
+the rerun). All 31 published projects check clean; no re-export. Final CI: in M3A-FINAL-REVIEW.md. Not merged.
 
 ### 2026-12-11 — Codex, M3.0/M3.A A0–A2 implementation
 Recovered latest main471380a/F merges/qualitative Pulse Harbor feedback. Added small actual/null measurement manifest, visual audit, bounded asset inspection/provenance and safe original vector→PNG packs through shared AgentApi/MCP/CLI/editor. Reproduced/fixed missing imported ImageBitmap close; original-art proof consistency/unsafe input/atomicity and official tool tests recorded. New visual-only Pulse Harbor composition preserves exact rules/positions/touch/physics/pull cues; matched official replay263 inputs/2402 frames per build passed sampled mechanical/win/loss/retry equality, representative PNGs captured. A3/A4 still ongoing; no CI/export/human/merge completion claim. Resume M3A STATUS.
