@@ -72,6 +72,31 @@ try {
     assert(r.human.length > 0 && r.runtime.length > 0);
     assert(!/"(score|fun|rating|boring)"\s*:/.test(JSON.stringify(r)), 'no score-like field');
   });
+  await ok('a tap-only game with no avatar (Last Lamp shape) still has a playable scene; title and endings do not', async () => {
+    // Found by the M3.B independent agent: a tap-to-burn defence game has no player-tagged object, and the review
+    // reported no playable scene, no endings and no feedback.
+    const p = garden();
+    const s = p.scenes[0];
+    s.objects = s.objects.filter((o) => o.id !== 'moth' && o.id !== 'thorn');
+    s.objects.push({ id: 'lamp', name: 'Lamp', x: 330, y: 200, width: 60, height: 60, visible: true, visual: { kind: 'rect', color: '#ffd166' }, tags: ['lamp'], behaviors: [] });
+    s.objects.push({ id: 'gate', name: 'Gate', x: 330, y: 1200, width: 20, height: 20, visible: true, visual: { kind: 'rect', color: '#000000' }, tags: [], behaviors: [] });
+    s.prefabs.push({ id: 'shade', name: 'Shade', x: 0, y: 0, visible: true, width: 50, height: 50, visual: { kind: 'ellipse', color: '#6c5ce7' }, tags: ['shade'], behaviors: [] });
+    s.rules = [
+      { id: 'r-spawn', when: { type: 'every', seconds: 2 }, condition: null, then: [{ type: 'spawn', prefab: 'shade', at: { by: 'id', id: 'gate' }, scatter: 200 }] },
+      { id: 'r-burn', when: { type: 'tapObject', target: { by: 'tag', tag: 'shade' } }, condition: null, then: [{ type: 'destroy', target: 'first' }, { type: 'feedback', event: 'hit', target: { by: 'id', id: 'lamp' } }] },
+      { id: 'r-bite', when: { type: 'touch', a: { by: 'tag', tag: 'shade' }, b: { by: 'id', id: 'lamp' } }, condition: null, then: [{ type: 'goToScene', scene: 'lost' }] },
+      { id: 'r-dawn', when: { type: 'variable', name: 'score', op: '>=', value: 10 }, condition: null, then: [{ type: 'goToScene', scene: 'win' }] },
+    ];
+    p.scenes.unshift({ id: 'title', name: 'Title', width: 720, height: 1280, background: '#000000', music: null, gravity: 0, sky: 'none', objects: [{ id: 'play', name: 'Play', x: 260, y: 900, width: 200, height: 80, visible: true, visual: { kind: 'rect', color: '#264653' }, tags: ['button'], behaviors: [] }], prefabs: [], rules: [{ id: 'go', when: { type: 'tapObject', target: { by: 'id', id: 'play' } }, condition: null, then: [{ type: 'goToScene', scene: 'garden' }] }] });
+    p.startScene = 'title';
+    assert.equal((await engine.agent('check', p)).problems.length, 0, (await engine.agent('check', p)).problems.join('\n'));
+    const r = await engine.agent('designReview', p);
+    assert.deepEqual(r.facts.playableScenes, ['garden']);
+    assert.deepEqual(r.facts.endingScenes.sort(), ['lost', 'win']);
+    assert.equal(r.facts.retryFromEveryEnding, true);
+    assert(r.facts.feedbackActions >= 1);
+    assert.equal(r.facts.perScene[0].timedChanges, 1);
+  });
   await ok('a stated plan answers concerns (explained) without hiding the facts; a timed change removes "unchanging"', async () => {
     const r = await engine.agent('designReview', garden(), plan);
     assert.equal(r.intent.present, true); assert.equal(r.intent.problems.length, 0);
@@ -174,6 +199,31 @@ try {
     writeFileSync(resolve(dir, 'wrong.json'), JSON.stringify([{ type: 'updateObject', scene: 'garden', id: 'thorn', changes: {} }]));
     r = cli('batch', 'g.json', 'wrong.json');
     assert.equal(r.status, 1); assert(JSON.parse(r.stdout).errors[0].message.includes('The kind goes in "op", not "type"'), r.stdout);
+  });
+  await ok('CLI batch addVariable declares a number value a rule can use in the same transaction (M3.B trial gap)', () => {
+    // The independent agent could not declare "oil" from the CLI (only MCP add_value) and repurposed stock parts.
+    const ops = [
+      { op: 'addVariable', value: { name: 'oil', initial: 6 } },
+      { op: 'addRule', scene: 'garden', value: { id: 'burn', when: { type: 'tap' }, condition: { name: 'oil', op: '>', value: 0 }, then: [{ type: 'setVariable', name: 'oil', op: 'subtract', amount: 1 }] } },
+    ];
+    writeFileSync(resolve(dir, 'oil.json'), JSON.stringify(ops));
+    let r = cli('batch', 'g.json', 'oil.json', '--out', 'oil-game.json');
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    const g = JSON.parse(readFileSync(resolve(dir, 'oil-game.json'), 'utf8'));
+    assert.deepEqual(g.variables.find((v) => v.name === 'oil'), { name: 'oil', initial: 6, saved: false });
+    // Without the declaration the same rule is refused and nothing is written (atomic).
+    writeFileSync(resolve(dir, 'oil-missing.json'), JSON.stringify([ops[1]]));
+    r = cli('batch', 'g.json', 'oil-missing.json', '--out', 'oil-bad.json');
+    assert.equal(r.status, 1); assert(!existsSync(resolve(dir, 'oil-bad.json')));
+    // Duplicate, bad initial, unknown field and scene are refused with the path; ifAbsent with the same value is a no-op.
+    for (const [bad, code] of [[{ op: 'addVariable', value: { name: 'score' } }, 'batch.duplicate'], [{ op: 'addVariable', value: { name: 'x', initial: 'six' } }, 'batch.type'], [{ op: 'addVariable', value: { name: 'x', kind: 'text' } }, 'batch.field'], [{ op: 'addVariable', scene: 'garden', value: { name: 'x' } }, 'batch.field']]) {
+      writeFileSync(resolve(dir, 'bad.json'), JSON.stringify([bad]));
+      r = cli('batch', 'g.json', 'bad.json', '--dry-run');
+      assert.equal(r.status, 1, JSON.stringify(bad)); assert.equal(JSON.parse(r.stdout).errors[0].code, code, r.stdout);
+    }
+    writeFileSync(resolve(dir, 'again.json'), JSON.stringify([{ op: 'addVariable', value: { name: 'oil', initial: 6 }, ifAbsent: true }]));
+    r = cli('batch', 'oil-game.json', 'again.json', '--dry-run');
+    assert.equal(r.status, 0, r.stdout);
   });
   console.log(`m3b-design: ${passed} passed`);
 } finally {

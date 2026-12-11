@@ -14,6 +14,7 @@ Operation types:
 | updateScene | scene id, changes; identity/collections use explicit operations |
 | setSequences/setTutorials | scene id, value complete array |
 | setEffects | value complete project effects array |
+| addVariable | value `{name, initial?, saved?}`: a game-wide number value (no scene); optional ifAbsent. Text and list values: MCP `add_value` |
 
 New objects default to100×100 centred in the scene, visible, empty tags/behaviors and a blue rectangle; all defaults are written into editable JSON. Existing professional behavior defaults are reused; old existing behaviors retain their values. New rules default condition:null/then:[]. No id is guessed. ifAbsent only accepts an identical normalized existing declaration; a different definition is a conflict. Dry run validates and returns changed paths without saving or creating an undo entry.
 

@@ -30,7 +30,7 @@ export interface DesignReview {
 }
 
 const isPlayer = (o: GameObject) => o.tags.includes('player') || o.tags.includes('بازیکن');
-const HAZARD = /hazard|enemy|foe|boss|danger|thorn|spike|trap|monster|bullet|shadow|drone|sentry/i;
+const HAZARD = /hazard|enemy|foe|boss|danger|thorn|spike|trap|monster|bullet|shadow|shade|ghost|wraith|drone|sentry/i;
 const isHazard = (o: GameObject) => o.tags.some((t) => HAZARD.test(t));
 const CHANGE_ACTIONS = new Set(['setBehavior', 'shoot', 'setDarkness', 'spawn', 'setVariable', 'setValue', 'setGravity', 'setPhysics', 'moveBy', 'moveTo', 'glide', 'show', 'hide', 'destroy', 'setLook', 'setImage', 'resize', 'musicIntensity', 'shuffle']);
 const actionsOf = (rules: Rule[]): Action[] => rules.flatMap((r) => ruleActions(r));
@@ -42,7 +42,12 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
   const problems = planValue === undefined ? [] : designProblems(planValue, given === undefined ? 'meta.design' : 'plan').map(({ path, message }) => ({ path, message }));
   const plan = planValue !== undefined && problems.length === 0 ? (planValue as DesignPlan) : null;
   const scenes = project.scenes.slice(0, 64);
-  const playable = scenes.filter((s) => s.objects.some(isPlayer));
+  // Playable: an avatar, or (tap/drag games without one) something that spawns, touches or harms. A title or ending
+  // card with only buttons is not playable.
+  const playable = scenes.filter((s) => s.objects.some(isPlayer)
+    || s.rules.some((r) => r.when.type === 'touch')
+    || actionsOf(s.rules).some((a) => a.type === 'spawn')
+    || [...s.objects, ...s.prefabs].some((o) => isHazard(o) || o.behaviors.some((b) => b.type === 'spawner' || b.type === 'wave')));
   const playableIds = new Set(playable.map((s) => s.id));
   const endings = scenes.filter((s) => !playableIds.has(s.id) && playable.some((p) => goTargets(p.rules).includes(s.id)));
   const retry = endings.length > 0 && endings.every((s) => goTargets(s.rules).some((id) => playableIds.has(id)) || actionsOf(s.rules).some((a) => a.type === 'restartScene'));
