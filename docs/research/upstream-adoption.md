@@ -459,3 +459,21 @@ Authorized471380a only for measurement foundations and visual/asset intelligence
 | OpenGame custom.md progressive API/targeted-file/manual sequence; existing eight engine ownership/layout/pooling concepts | F compact guides, structured errors and batches already accepted | Extend targeted read_guide/catalogue/recipe paths and shared AgentApi/MCP/CLI/editor; one small measurement manifest with actual/null metrics and separately qualified elapsed/setup/authoring/testing. No new authoring framework/runtime. | Official tool/rollback/undo/CLI/recipe tests; actual response bytes and one clean-context trial, no inferred tokens/$/winner. Existing resource ownership/reserved regions/Planck/Pixi preserved; no performance-debt rewrite. |
 
 Status is implemented/focused-tested on M3.A branch, not merged or human-validated; exact commits/full CI/export/trial receipts: [M3A STATUS](../milestones/evidence/m3a/STATUS.md). MIT/Apache source inspiration only; no code/assets adapted, so no new dependency notices claimed. Every future copied asset/code needs its own provenance/licence/attribution review. New original consistency proof does not establish legal ownership; legacy trimmed stock name checks remain explicitly weaker. Canvas PNG serialization can vary by browser, a documented authoring proof limitation. No M3.B–F, solver/fuzz/restore, paid calls, model training, 3D or renderer replacement. Future full benchmark retains Canvas/Phaser/Ludra/OpenGame/Bazisaz; small F pilot unchanged.
+
+## M3.B — Ludra and OpenGame design/repair knowledge (2026-12-11)
+
+Pinned clones inspected at the same revisions: Ludra 37eabcbe6c08af12ff4b5e0b4fd408caa7adb8fd (MIT), OpenGame
+c9bea37786af524bf3bbe802f2b67d23816fa5c0 (Apache-2.0). No code or text was copied; ideas were re-expressed for
+Bazisaz's declarative format. Hashes are sha256 of the inspected files.
+
+| Source file | What it teaches | Bazisaz decision (M3.B) | Verification |
+|---|---|---|---|
+| Ludra plugins/ludra/skills/make-2d-platformer-games/DESIGN.md (be8e6578…) and SKILL.md (b6d42863…) | teach → test → twist, fairness (reaction windows, completable without deaths), visual hierarchy, a pre-handoff checklist, human marks separate from automated checks | docs/agents/game-design.md (introduce → practise → vary → combine → master), five compact genre skills (docs/agents/genres/), advisory `design_review` that separates facts/intent/heuristics/human questions | m3b-design.smoke (13 checks); B5 redesign |
+| Ludra template game.md files | a short per-game design document | optional bounded `meta.design` plan, saved with `design_review {plan, save}`; never executed | m3b-design.smoke |
+| OpenGame template-skill README (63b3aa32…): collector → classifier (physics regime) → extractor → abstractor → merger, meta template M0 | starting structure chosen by physics/input/objective | `suggest_structure` over docs/agents/structures.json (5 structures, deterministic, ≤2 matches, copies nothing); no LLM classifier, no extracted templates | m3b-design.smoke |
+| OpenGame debug-skill seed-protocol/protocol.json (088da922…), docs/debug_protocol.md (ba5a2ff3…) | repair records with signature {stage, errorCode, messagePattern}, root cause, fix | docs/agents/repairs.json + server/repairs.mjs: bounded records, statuses proposed/experimental/verified/deprecated/incompatible, retrieval by message/code/path/block/symptom | m3b-repairs.smoke (16 checks) |
+| OpenGame debug-loop.ts (87840396…) lines 266–267: verified when `errors.length` decreased | — | **Rejected.** Verified only if the failure reproduced, its signature no longer matches and the project has no problem left; a test shows a 2→1 partial repair is not verified | m3b-repairs.smoke |
+| OpenGame evolution of protocols from agent sessions | self-extending knowledge | bounded proposals only (`known_repairs {propose}` → REPAIR-PROPOSALS.repairs, ≤32, always "proposed"); promotion is a reviewed pull request with a fixture; no self-modification | m3b-repairs.smoke |
+
+Not adopted: arbitrary scripts or generated code, LLM-in-the-loop classification, provider-backed assets, automatic
+application of repairs, unreviewed persistent instructions.
