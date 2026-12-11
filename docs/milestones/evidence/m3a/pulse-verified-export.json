@@ -1,0 +1,28 @@
+{
+  "game": "Pulse Harbor",
+  "slug": "m3a-pulse-harbor-visual",
+  "build": {
+    "engineCommit": "a6a914f5d696e9cef2f6e341a150903160f9952a",
+    "playerSha256": "bd9368ebbc68127243c2e99796cabb73b0dd333df7e22f546702a139fd28a66d",
+    "editorSha256": "a5ddf74e0b80864340ed4a5c71733d4221e30eb8f44b2db14662b2255b0fa2fa"
+  },
+  "export": {
+    "htmlSha256": "331013662891399ab0348f91a62d36fbb3d5de42ed75e70ae232eb937a5a8beb",
+    "zipSha256": "068d37de56507f3ec8bab76050795f5390583fdb9eec5697d5777fc179fb6512",
+    "bytes": {
+      "html": 2066825,
+      "zip": 2066943
+    },
+    "projectSha256": "37413cdf492ad02449f3176589f00cc3775bce170e0f375d9761639d916efe64"
+  },
+  "verified": [
+    "loads from its own bytes",
+    "title is the game name",
+    "the clock runs",
+    "no page errors",
+    "no request leaves the page"
+  ],
+  "errors": [],
+  "outsideRequests": [],
+  "testedAt": "2026-12-11T11:04:34.624Z"
+}

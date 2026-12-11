@@ -50,6 +50,7 @@
     "Historical reported authoring elapsed includes different protocol/setup/check/packaging effort; isolated authoring/setup/verification durations unavailable. Elapsed is descriptive, n=1, not economic ranking.",
     "Model identity/settings, provider usage/cost and untranscribed metric fields unavailable in this compact backfill; original raw records retained.",
     "Device and numerical ratings were not supplied.",
-    "toolOperations15 is self-reported nested tool operations, not equivalent to other methods; one test-only repair, no gameplay repair."
+    "toolOperations15 is self-reported nested tool operations, not equivalent to other methods; one test-only repair, no gameplay repair.",
+    "Raw human feedback is one shared comparison-level comment, not three separate per-method evaluations."
   ]
 }
