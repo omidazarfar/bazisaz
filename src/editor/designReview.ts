@@ -79,10 +79,15 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
     if (r.when.type === 'variable') conditionVars.add((r.when as { name: string }).name);
     JSON.stringify(r.condition ?? null).replace(/"name":"([^"]{1,64})"/g, (_, n) => { conditionVars.add(n); return ''; });
   }
+  // Blocked taps (M3B-Final, Last Lamp): a tapObject rule with a condition refuses the tap when the condition fails.
+  // Where does the refusal answer? At the tapped object ("first", or the tapped object/group), only elsewhere (a
+  // meter or the hero across the screen), by sound only, or silently (no otherwise). Declarations only: whether the
+  // answer is seen and understood is a Lab screenshot and a human question.
+  const blockedTaps = playable.flatMap((s) => s.rules.filter((r) => r.when.type === 'tapObject' && (r.condition || r.also?.length)).map((r) => ({ scene: s.id, rule: r.id, answer: blockedAnswer(r, s) }))).slice(0, 16);
   const feedbackActions = playable.reduce((n, s) => n + actionsOf(s.rules).filter((a) => ['feedback', 'vfx', 'burst', 'floatText', 'playSound', 'shake', 'flash'].includes(a.type)).length, 0);
   const facts = {
     scenes: scenes.length, playableScenes: playable.map((s) => s.id), endingScenes: endings.map((s) => s.id), retryFromEveryEnding: retry, endingRetry, retryVerified: false,
-    linkedLevels: levelLinks, perScene: per, variables, variablesInConditions: [...conditionVars].slice(0, 32), feedbackActions,
+    linkedLevels: levelLinks, perScene: per, variables, variablesInConditions: [...conditionVars].slice(0, 32), feedbackActions, blockedTaps,
   };
 
   const concerns: DesignConcern[] = [];
@@ -98,6 +103,9 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
   if (endings.length && !retry) { const gaps = endingRetry.filter((e) => e.retry !== 'declared-return'); add({ id: 'no-retry', confidence: 'medium', question: 'Can the player try again from every ending?', evidence: `Ending scene(s) ${gaps.map((e) => `${e.scene} (${e.retry})`).join(', ')} without a declared way back to play; restartScene in an ending only restarts that screen.`, consider: 'Add a Try again button whose rule resets the values and goes to the level (goToScene), then retry from each ending in the Lab.' }); }
   if (plan?.progression && /level|stage|wave|night|round/i.test(plan.progression) && playable.length === 1 && changes === 0) add({ id: 'plan-progression-unbuilt', confidence: 'medium', question: 'The plan promises progression; where is it in the game?', evidence: `plan.progression: "${plan.progression.slice(0, 80)}"; one playable scene, no timed change.`, consider: 'Build it, or update the plan.' });
 
+  const farOrSilent = blockedTaps.filter((b) => b.answer === 'silent' || b.answer === 'elsewhere');
+  // Not answered by plan.minimal: a short game still has to say why a tap did nothing.
+  if (farOrSilent.length) concerns.push({ explained: false, id: 'blocked-tap-unexplained', confidence: 'medium', question: 'When a tap is refused (no resource, cooldown), does the thing the player touched say why?', evidence: `${farOrSilent.map((b) => `${b.rule} (${b.answer === 'silent' ? 'no otherwise' : 'otherwise answers away from the tapped object'})`).join(', ')}. Last Lamp: "No oil!" shown at the lamp while the finger was on a shade read as "taps do nothing".`, consider: 'Give the rule an otherwise whose text or effect targets "first" (the tapped object) and pulse the resource meter; read_guide {topic:"genre-arena"} § blocked actions. Check one refused tap with a Lab screenshot.' });
   const runtime = [
     'Lab: an idle run and a deliberate run should end differently (skill matters).',
     ...(plan?.decisions?.length ? ['Lab: play each option of a stated decision and compare the outcome (state fields named in the plan).'] : []),
@@ -106,6 +114,26 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
   ];
   const human = ['Overall enjoyment', 'Desire to play again', 'Whether decisions feel meaningful', 'Challenge variety and fairness', 'Sense of mastery', 'Clarity of the objective', 'Controls and feedback feel'];
   return { facts, intent: { present: planValue !== undefined, problems, plan }, concerns: concerns.slice(0, 12), runtime, human, note: 'Advisory. No fun score; concerns are questions, not errors, and a stated design reason (plan.minimal or the matching plan field) may answer them.' };
+}
+
+type BlockedAnswer = 'at-input' | 'elsewhere' | 'sound-only' | 'silent';
+const FEEDBACKISH = new Set(['floatText', 'feedback', 'vfx', 'burst', 'effect', 'flash', 'shake', 'say', 'setOpacity', 'setColor', 'show']);
+function blockedAnswer(r: Rule, s: Scene): BlockedAnswer {
+  const other = r.otherwise ?? [];
+  if (!other.length) return 'silent';
+  const tapped = (r.when as { target?: { by?: string; tag?: string; id?: string } }).target;
+  const atInput = (t: unknown): boolean => {
+    if (t === 'first' || t === undefined) return t === 'first';
+    const ref = t as { by?: string; tag?: string; id?: string };
+    if (!tapped || typeof ref !== 'object') return false;
+    if (ref.by === 'tag') return tapped.by === 'tag' && ref.tag === tapped.tag;
+    if (ref.by === 'id') return (tapped.by === 'id' && ref.id === tapped.id) || (tapped.by === 'tag' && s.objects.some((o) => o.id === ref.id && o.tags.includes(tapped.tag ?? '')));
+    return false;
+  };
+  const visible = other.filter((a) => FEEDBACKISH.has(a.type));
+  if (visible.some((a) => atInput((a as { target?: unknown }).target))) return 'at-input';
+  if (visible.length) return 'elsewhere';
+  return other.some((a) => a.type === 'playSound' || a.type === 'vibrate') ? 'sound-only' : 'silent';
 }
 
 function isClockOnly(r: Rule): boolean {

@@ -1,4 +1,36 @@
-# M3.B — soal-ha baraye owner (javab dade nashode)
+# M3.B-Final — Last Lamp: asli va Final (javab dade nashode)
+
+Do nesakhe ro joda bazi konid (har kodum chand bar, ta dawn ya ta bakhtan):
+
+- **Asli:** `m3b-last-lamp/` (hamun ke ghablan bazi kardid).
+- **Final:** `m3b-last-lamp-final/`: vaghti naft nadarid, "No oil!" hamunja ke tap kardid neshun dade mishe; brute-ha
+  mige "2 more" / "1 more!"; dokme-ye FLARE vaghti 5 naft darid roshan-e; moj-e 4 kami sabok-tar shode.
+
+Baraye har nesakhe 1 ta 5:
+
+1. Lezzat.
+2. Dalam mikhad edame bedam?
+3. Vazeh budan-e zarbe-ye movaffagh.
+4. Vazeh budan-e vaghti naft kam-e.
+5. Khanayi-e doshman-haye chand-zarbe-i (brute).
+6. Pishraft-e sakhti.
+7. Ensaf-e moj-haye akhar.
+8. Pasokh-e lams (tap).
+
+Soal-haye mostaghim:
+
+- Hanuz ehsas kardid tap ruye shabah-ha kar nemikone?
+- Vazeh bud chera ye tap kar nakard?
+- Bazi yek-dafe kheyli sakht shod?
+- Final lezzat-bakhsh-tar bud?
+- Fahmidid naft va FLARE ro chetor estefade konid?
+
+Esm-e goushi va har nazar-e dige. Hich javabi az taraf-e man hads zade nashode; bot-ha faghat neshun midan bazi kar
+mikone. Final hanuz tavasot-e hich adami bazi nashode.
+
+---
+
+# M3.B — soal-ha baraye owner (javab dade shode: A 22/60, B 37/60, C 39/60; jozeiat dar `PROJECT-STATE.md`)
 
 M3.B hanuz human-validated, independently reviewed ya merged nist. Checklist-e kamel: [M3.B HUMAN-CHECKLIST](docs/milestones/evidence/m3b/HUMAN-CHECKLIST.md).
 

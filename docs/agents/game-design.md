@@ -41,7 +41,9 @@ safety (wait for the gap or squeeze through), a scarce resource (Firefly Post: 7
 target priority, route choice, a limited ability with a recovery window, attack vs defence, short- vs long-term
 (bank now or keep a multiplier).
 Avoid: choices without consequence, the same challenge forever, difficulty that is only more health or speed,
-punishment the player could not read, forced waiting, long text interrupting play.
+punishment the player could not read, forced waiting, long text interrupting play, and an action refused without
+saying why where the player is looking (`design_review` concern `blocked-tap-unexplained`; genre-arena § blocked
+actions). Functional tests and a winning bot do not show that a person understands a refusal: check it on screen.
 
 ## 4. Progression and difficulty
 

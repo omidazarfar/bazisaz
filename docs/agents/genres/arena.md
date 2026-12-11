@@ -18,6 +18,16 @@ with sweep, `attackPhase` trigger with telegraph vfx (`vfx-boss-warning`), `live
 recipes for hits and deaths.
 **Input and visuals.** Floating stick or tap-to-move/blink; enemies readable by silhouette and colour; warnings in
 one danger colour; hit feedback on every hit (`vfx-layered-hit`).
-**Functional verification.** Lab: idle dies, random taps score far less than aimed play; a telegraphed attack can be
-dodged in its window; waves end (no stall at 9/10); retry resets.
+**Blocked actions and resource attacks (Last Lamp, M3.B-Final).** When a tap is refused, answer *at the tapped
+object*: the beam's `otherwise` with `floatText` on `"first"` ("No oil!") and a pop on the meter, not text at the
+hero across the screen. The owner reported taps on shades that "did nothing"; in the Lab every such tap was admitted
+and refused for lack of oil, with the only answer far from the finger. Multi-hit foes say how many hits remain: an own value
+(`hits: 3`) decreased by the hit rule plus a `value` trigger at 2 and 1 with `floatText` "2 more"/"1 more!" (the
+`healthBar` alone is small on a phone). Show when a costly ability is ready (dim the FLARE button below its cost).
+Budget pressure against supply: hit points arriving per second vs resource per second (regen + pickups); when a late
+wave needs about twice the supply, most taps hit an empty meter. Introduce a new threat before saturating the screen.
+A winning scripted strategy does not prove a person finds it: also run a frequent tapper, a slow/inaccurate player and
+one who never uses the special ability.
+**Functional verification.** Lab: idle dies, random taps score far less than aimed play; a refused tap's
+screenshot shows the reason at the finger; a telegraphed attack can be dodged in its window; waves end (no stall at 9/10); retry resets.
 **Human review.** Did fights feel fair? Did choosing targets matter? Was the late game different from the start?

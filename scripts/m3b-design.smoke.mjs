@@ -113,6 +113,29 @@ try {
     const r = await engine.agent('designReview', withEndings(back, back));
     assert(r.runtime.some((x) => /retry from it/.test(x)), 'retry is verified in the Lab, not by the declaration');
   });
+  await ok('blocked taps: where a refused tapObject answers (at the tapped object, elsewhere, sound only, silent)', async () => {
+    // M3.B-Final, Last Lamp: the beam's "No oil!" was drawn at the lamp while the finger was on a shade.
+    const lamp = (otherwise) => { const p = garden(); const s = p.scenes[0];
+      s.objects.push({ id: 'lamp', name: 'Lamp', x: 320, y: 100, width: 80, height: 80, visible: true, visual: { kind: 'ellipse', color: '#ffd166' }, tags: ['lamp'], values: { oil: 6 }, behaviors: [] });
+      s.objects.push({ id: 'shade1', name: 'Shade', x: 320, y: 700, width: 70, height: 70, visible: true, health: 1, visual: { kind: 'ellipse', color: '#8a4fbf' }, tags: ['shade'], behaviors: [] });
+      s.rules.push({ id: 'beam', when: { type: 'tapObject', target: { by: 'tag', tag: 'shade' } }, condition: { name: 'oil', of: { by: 'id', id: 'lamp' }, op: '>', value: 0 }, then: [{ type: 'setValue', target: { by: 'id', id: 'lamp' }, name: 'oil', op: 'subtract', amount: 1 }, { type: 'damage', target: 'first', amount: 1 }], ...(otherwise ? { otherwise } : {}) });
+      return p; };
+    const view = async (p) => { assert.equal((await engine.agent('check', p)).problems.length, 0, (await engine.agent('check', p)).problems.join('\n')); const r = await engine.agent('designReview', p); return { answer: r.facts.blockedTaps.find((b) => b.rule === 'beam')?.answer, concern: r.concerns.find((c) => c.id === 'blocked-tap-unexplained') }; };
+    let v = await view(lamp([{ type: 'floatText', target: { by: 'id', id: 'lamp' }, text: 'No oil!', color: '#ff6b6b', size: 34 }]));
+    assert.equal(v.answer, 'elsewhere'); assert(v.concern && v.concern.evidence.includes('beam (otherwise answers away'), JSON.stringify(v.concern));
+    { const p = lamp([{ type: 'floatText', target: { by: 'id', id: 'lamp' }, text: 'No oil!' }]); p.meta.design = plan; assert.equal((await engine.agent('designReview', p)).concerns.find((c) => c.id === 'blocked-tap-unexplained').explained, false, 'plan.minimal does not explain away a silent tap'); }
+    v = await view(lamp(null));
+    assert.equal(v.answer, 'silent'); assert(v.concern.evidence.includes('beam (no otherwise)'));
+    v = await view(lamp([{ type: 'floatText', target: 'first', text: 'No oil!', color: '#ff6b6b', size: 34 }, { type: 'effect', target: { by: 'id', id: 'lamp' }, kind: 'pop', seconds: 0.25 }]));
+    assert.deepEqual([v.answer, v.concern], ['at-input', undefined]);
+    v = await view(lamp([{ type: 'effect', target: { by: 'id', id: 'shade1' }, kind: 'pop', seconds: 0.25 }]));
+    assert.equal(v.answer, 'at-input', 'an object of the tapped group, named by id, is at the input');
+    v = await view(lamp([{ type: 'playSound', sound: 'click' }]));
+    assert.deepEqual([v.answer, v.concern], ['sound-only', undefined]);
+    // A tap rule without a condition is never "blocked".
+    const p = lamp(null); delete p.scenes[0].rules.at(-1).condition; p.scenes[0].rules.at(-1).condition = null;
+    assert.equal((await engine.agent('designReview', p)).facts.blockedTaps.length, 0);
+  });
   await ok('a stated plan answers concerns (explained) without hiding the facts; a timed change removes "unchanging"', async () => {
     const r = await engine.agent('designReview', garden(), plan);
     assert.equal(r.intent.present, true); assert.equal(r.intent.problems.length, 0);

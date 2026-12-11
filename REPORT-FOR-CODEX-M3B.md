@@ -6,6 +6,19 @@ exact revisions: [STATUS](docs/milestones/evidence/m3b/STATUS.md). Increment doc
 **implemented and focused-tested**; full CI green on source eeeb535 ([run 48851165813](https://github.com/omidazarfar/bazisaz/actions/runs/48851165813): 57 succeeded, 2 dispatch-only skips, 0 failed; an earlier run failed only because the catalogue was not regenerated); **not** independently reviewed, human-validated or
 merged.
 
+
+## M3.B-Final addendum (2026-12-11)
+
+Read [M3B-FINAL-REVIEW](docs/milestones/evidence/m3b/M3B-FINAL-REVIEW.md) first. Review findings: (1) repair
+compatibility now one filter for every path, `history` for labelled inspection, version-aware hints (94ac46c);
+(2) one `signatureMatch` for retrieval and verification, batch-op-key narrowed to the type-vs-op diagnostic,
+verified records scoped to validation (94ac46c); (3) retry per ending, restart of an ending is not a retry (c047364).
+Last Lamp: Lab diagnosis on the published project (no input defect; refused taps at 0 oil answered far from the
+finger; tide-4 demand about twice supply), targeted `m3b-last-lamp-final/` (playtests 9936e49), design concern
+`blocked-tap-unexplained`, arena/game-design guidance. Please review especially: `server/repairs.mjs`
+(`signatureMatch`, `findRepairs`, `repairVerified`), `src/editor/designReview.ts` (`endingRetry`, `blockedAnswer`),
+the Final batch (`evidence/final-ops.json` in playtests) and whether the surge change is proportionate.
+
 ## Why
 
 Owner: Pulse Harbor's visual edition scored graphics 4/5 but enjoyment 3/5; Petal Afterglow (M3.A trial, original art,

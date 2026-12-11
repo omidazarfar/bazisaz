@@ -653,3 +653,26 @@ Owner supplied M3.B task and explicitly requested conditional merge of Claude wo
 
 ## M3.B human evaluation — 2026-12-11
 Owner evaluated all three published games on Galaxy S23 Ultra. Criteria in order: enjoyment, desire to continue, meaningful decisions, mechanical depth, challenge variety, difficulty fairness, progression/mastery, objective clarity, controls, graphics, readability/feedback, perceived smoothness. Actual A (Petal original): [1,1,1,2,1,1,1,3,2,2,2,5], 22/60 (36.67/100). Actual B (Petal redesigned): [2,2,3,3,3,3,3,3,4,3,3,5], 37/60 (61.67/100). Actual C (Last Lamp): [3,3,4,3,3,3,3,3,3,3,3,5], 39/60 (65/100). These are descriptive equal-weight aggregates, not objective game scores. B vs A +15/60 (+25 percentage points), nine criteria improved, three unchanged, none decreased; enjoyment and desire to continue only1→2. C preferred explicitly, enjoyment/desire3/5, meaningful decisions4/5. Raw feedback: "بازی اول که اصلا خیلی ساده و الکی، بازی دوم هم خیلی جالب نبود، حتی بازی سوم هم خیلی جالب نبود، ولی باز بهتر از بقیه بود، اما یه جایی خیلی سخت شد و بعدش هرجی میزدم روی شبح ها از بین نمیرفتن و کار نمیکردن، باید چتدبار میزدم". Human relative improvement supported, absolute engagement remains weak; no general causal claim for design tools, C different brief/author, no economic advantage established. All perceived smoothness5/5, not measured FPS. Human reported Last Lamp late difficulty spike and repeated taps apparently ineffective. Reviewer inspected published m3b-last-lamp/project.json: shade tap rule rule-tc7ccz consumes1 oil and damages1 only if lamp oil>0; otherwise floatText No oil! at lamp; lamp starts6 oil, regen1 per1.1s, cap6, cask+3 every9s, flare costs5 and damages all shades3; crawler/wisp health1, brute health3 and bite2; tide3 introduces brute every5s, tide4 adds spawn every0.9s alongside existing spawns; six oil pips change opacity every0.1s, wave3 banner says3 beams for2.5s. Plausible resource depletion, multi-hit brute or late pressure/unclear feedback, not confirmed root cause of actual human incident; touch/assist regression not excluded. Recommend targeted reproduction with official Lab: selected oil/target health/tap admission/feedback/wave and realistic portrait inputs, distinguish no-oil, valid multi-hit, misses and overload; human-readable local feedback for hit/remaining health/empty oil, tune pacing if evidence supports, reusable design/diagnostic/verified gameplay repair pattern if actually verified; preserve original exports and avoid broad new games/trials. Human relative M3.B acceptance partial, not full enjoyment acceptance. Engine PR13 remains unmerged with three technical findings in b98703d. Recommend focused M3.B-Final addressing those and the reported Last Lamp issue, then owner comparison of targeted revised build if visible/gameplay changes. No runtime edits or merge in this evaluation turn; no M3.C–F or Audio A3 implementation authorized.
+
+## M3.B-Final checkpoint — 2026-12-11 (Claude)
+Scope: the three findings of b98703d, the Last Lamp complaint recorded in 445a1c5 (ratings and raw feedback above,
+unchanged), a targeted revision, reusable knowledge. Details: [M3B-FINAL-REVIEW](docs/milestones/evidence/m3b/M3B-FINAL-REVIEW.md);
+checkpoint [M3B-FINAL-STATUS](docs/milestones/evidence/m3b/M3B-FINAL-STATUS.md). (1) Repair compatibility: reproduced
+(id fallback and includeInactive returned an incompatible record; hints without version), fixed with one compatibility
+filter, `applicable`/`compatibility` on every result, `history` for labelled inspection, version-aware check_game and
+CLI hints (94ac46c). (2) Signatures: batch-op-key matched an unsupported explicit op and a code+block record without
+pattern verified anything; one `signatureMatch` now serves retrieval and verification, batch-op-key matches only the
+type-vs-op diagnostic, verified records state `verification.scope:"validation"` and claim only validation (94ac46c).
+(3) Retry: restartScene in an ending counted as retry; now per-ending `declared-return`/`restarts-ending-only`/
+`unproven`/`missing`, `retryVerified:false` (c047364). Last Lamp (Lab, published project, portrait taps): all taps on
+visible shades admitted (exact/padded/assisted), damage correct, brutes 3 taps; refused taps at 0 oil answered only by
+"No oil!" at the lamp; tide-4 demand 2.65 hp/s vs ~1.24 oil/s; frequent tapper 33/55 taps refused in tide 4, up to 20
+shades; no acting bot lost a flame (density and refused taps, not proven unfair losses). Classification: resource
+exhaustion + insufficient feedback + intended multi-hit; not input, not damage. Targeted `m3b-last-lamp-final/`
+(playtests 9936e49, official batch of 8 ops, export at engine c047364, same player hash): No oil at the tapped shade,
+brute countdown, FLARE readiness, banners, surge 0.9→1.4 s; verified in the Lab (attacks, countdown, refusal and
+recovery, victory/defeat/retry). Knowledge: design-review fact `blockedTaps` and concern `blocked-tap-unexplained`;
+arena and game-design guidance. No repair record promoted (perception-dependent; advisory). Implemented and tested;
+not independently reviewed; Final not played by a person; nothing merged. M3.C replay / M3.D solver-fuzz / M3.E
+quality-review requirements recorded, not implemented. Debts B2, D saturation, profiler, E diagnostics unchanged.
+

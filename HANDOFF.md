@@ -991,7 +991,9 @@ look:
 
 ## Current state (keep this up to date)
 
-**M3.B current (2026-12-11, Claude):** branch `claude/friendly-rubin-qnwfip` from main 90b4cd7 (M3.A merged 25f5b14). B0–B5 implemented and focused-tested; B6 done; full CI green on eeeb535 (run 48851165813). Engine draft PR #13, playtests draft PR #16. Design plan + advisory design_review, five genre skills, compose/workflow/repairs guides, suggest_structure, 3 composition recipes, verified repair knowledge (known_repairs), batch addVariable. Playtests: m3b-petal-afterglow-designed/ (redesign of the "boring" Petal) and m3b-last-lamp/ (one independent agent). Draft PRs; no human play yet; not merged. Owner checklist A/B/C in QUESTIONS-FOR-OWNER.md.
+**M3.B-Final current (2026-12-11, Claude):** review findings b98703d fixed (repair compatibility, shared signature matching + narrowed verified claims, retry per ending); Last Lamp complaint diagnosed in the Lab (refused taps at 0 oil answered far from the finger + tide-4 demand about twice supply; no input defect); targeted `m3b-last-lamp-final/` (playtests branch, not played by anyone); design-review concern `blocked-tap-unexplained`; arena/game-design guidance. Resume docs/milestones/evidence/m3b/M3B-FINAL-STATUS.md; review doc M3B-FINAL-REVIEW.md. Engine PR #13 draft, unmerged; owner comparison of original vs Final pending.
+
+**M3.B (2026-12-11, Claude):** branch `claude/friendly-rubin-qnwfip` from main 90b4cd7 (M3.A merged 25f5b14). B0–B5 implemented and focused-tested; B6 done; full CI green on eeeb535 (run 48851165813). Engine draft PR #13, playtests draft PR #16. Design plan + advisory design_review, five genre skills, compose/workflow/repairs guides, suggest_structure, 3 composition recipes, verified repair knowledge (known_repairs), batch addVariable. Playtests: m3b-petal-afterglow-designed/ (redesign of the "boring" Petal) and m3b-last-lamp/ (one independent agent). Draft PRs; no human play yet; not merged. Owner checklist A/B/C in QUESTIONS-FOR-OWNER.md.
 
 **M3.A-Final (2026-12-11, Claude; merged 25f5b14):** human M3.A acceptance recorded (b5e5360). Both review findings (66b05c5) confirmed and fixed on `codex/m3a-visual-asset-intelligence`: shared original-art project budget across check/runtime/restricted/MCP/export/provenance (da7bd62) and post-decode image size checks in import/atlas/Tiled/inspection; tests `m3-final-unit`/`m3-final` (50175bc). Engine PR12 draft, unmerged; awaiting independent merge review and owner approval. See docs/milestones/evidence/m3a/M3A-FINAL-REVIEW.md.
 
@@ -1582,6 +1584,19 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-11 (late) — Claude, M3.B-Final (knowledge hardening, Last Lamp diagnosis)
+- Asked: fix the three review findings (b98703d), diagnose the owner's Last Lamp complaint with the Lab, a targeted
+  revision only where evidence supports it, reusable knowledge; no new game/agent, no M3.C–F, no merge.
+- Engine (`claude/friendly-rubin-qnwfip`): 94ac46c repairs (compatibility everywhere, `history`, `signatureMatch`,
+  scope:validation), c047364 retry per ending, then design-review `blockedTaps` + `blocked-tap-unexplained`,
+  arena/game-design guidance, M3B-FINAL-REVIEW.md.
+- Lab (original Last Lamp, portrait taps): every tap on a visible shade admitted; damage correct; "taps did nothing" =
+  refused at 0 oil with "No oil!" at the lamp; tide 4 demand 2.65 hp/s vs ~1.24 oil/s; no acting bot lost a flame.
+- Playtests 9936e49: `m3b-last-lamp-final/` (8 batch ops: No oil at the tapped shade, brute countdown, FLARE readiness,
+  banners, surge 0.9→1.4 s), evidence and official export. Not played by a person.
+- Tests: m3b-repairs 23/23, m3b-design 17/17, learning 60/60, mcp 96/96; full CI: see M3B-FINAL-STATUS.md.
+- Next: independent review of PR #13 and the owner's original-vs-Final comparison (QUESTIONS-FOR-OWNER.md).
 
 ### 2026-12-11 — Claude, M3.B (agent game-design intelligence and verified repair knowledge)
 Asked: the M3.B brief (B0–B6). Done on `claude/friendly-rubin-qnwfip` (both repos): B0 audit (AUDIT.md) and 3 CLI
