@@ -40,6 +40,10 @@
 //                                                               questions; no score, never blocks); --save stores the plan in meta.design
 //   node scripts/game.mjs structure [--genre one-touch] [--input hold] [--movement ..] [--objective collect]
 //                                                               starting structure for a brief: genre skill, recipes, combinations
+//   node scripts/game.mjs repairs [<file.json>] [--message "<a check line>"] [--diagnostic batch.op] [--field ..] [--block ..]
+//                             [--symptom "sky null"] [--id <repair>] [--expand]
+//                                                               verified repairs of known mistakes (never applied); with a file,
+//                                                               for each problem check finds in it
 //   node scripts/game.mjs controller <file.json> <scene name|id> <object id> <precise|action|adventure|heavy|topdown>
 //                                                               how the player moves: writes a profile's values into its walker,
 //                                                               jumper and steer (acceleration, stop, turn, air control, coyote,
@@ -51,10 +55,11 @@ import { basename, resolve } from 'node:path';
 import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
 import { soundsText } from '../server/sounds.mjs';
 import { suggestStructure } from '../server/learning.mjs';
+import { findRepairs } from '../server/repairs.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
-const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list', 'save']);
+const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list', 'save', 'expand', 'inactive']);
 const flags = {};
 const args = [];
 for (let i = 0; i < rest.length; i++) {
@@ -368,6 +373,12 @@ async function cmdDesign(){
  }
  console.log(JSON.stringify(review));
 }
+async function cmdRepairs(){
+ const q={message:flags.message,code:flags.diagnostic,path:flags.field,block:flags.block,symptom:flags.symptom,id:flags.id,expand:Boolean(flags.expand),includeInactive:Boolean(flags.inactive)};
+ if(!args[0]){console.log(JSON.stringify(findRepairs(q)));return;}
+ const project=load(args[0]),checked=await agentCall('check',project);
+ console.log(JSON.stringify({problems:checked.problems.length,repairs:checked.problems.slice(0,16).map(message=>({problem:message.slice(0,240),...findRepairs({message,formatVersion:project.formatVersion})})).filter(x=>x.matches.length)}));
+}
 function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));}
 
 async function cmdBatch() {
@@ -399,7 +410,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

@@ -1,0 +1,153 @@
+{
+ "measuredAt": "2026-12-11T16:50:42.643Z",
+ "unit": "UTF-8 bytes of the tool response text",
+ "caveat": "Bytes are not tokens and not billed cost; provider token usage was not available here.",
+ "rows": [
+  {
+   "layer": 1,
+   "label": "start (quick start)",
+   "tool": "read_guide",
+   "args": {
+    "topic": "start"
+   },
+   "bytes": 3415
+  },
+  {
+   "layer": 1,
+   "label": "workflow (tool choice)",
+   "tool": "read_guide",
+   "args": {
+    "topic": "workflow"
+   },
+   "bytes": 2620
+  },
+  {
+   "layer": 2,
+   "label": "game-design guide",
+   "tool": "read_guide",
+   "args": {
+    "topic": "game-design"
+   },
+   "bytes": 5358
+  },
+  {
+   "layer": 2,
+   "label": "one genre skill",
+   "tool": "read_guide",
+   "args": {
+    "topic": "genre-one-touch"
+   },
+   "bytes": 1840
+  },
+  {
+   "layer": 2,
+   "label": "starting structure",
+   "tool": "suggest_structure",
+   "args": {
+    "genre": "one-touch",
+    "input": "hold",
+    "objective": "collect"
+   },
+   "bytes": 1068
+  },
+  {
+   "layer": 2,
+   "label": "design review of a blank game",
+   "tool": "design_review",
+   "args": {},
+   "bytes": 1101
+  },
+  {
+   "layer": 3,
+   "label": "compose",
+   "tool": "read_guide",
+   "args": {
+    "topic": "compose"
+   },
+   "bytes": 2913
+  },
+  {
+   "layer": 3,
+   "label": "one recipe",
+   "tool": "read_guide",
+   "args": {
+    "topic": "risk-reward-bonus"
+   },
+   "bytes": 4784
+  },
+  {
+   "layer": 3,
+   "label": "one catalogue block",
+   "tool": "search_catalogue",
+   "args": {
+    "block": "setBehavior"
+   },
+   "bytes": 1687
+  },
+  {
+   "layer": 4,
+   "label": "diagnostics guide",
+   "tool": "read_guide",
+   "args": {
+    "topic": "diagnostics"
+   },
+   "bytes": 3401
+  },
+  {
+   "layer": 4,
+   "label": "known_repairs by message",
+   "tool": "known_repairs",
+   "args": {
+    "message": "scene \"level-1\" (\"Level 1\"): the scene has \"sky\": null, which is not one of its choices."
+   },
+   "bytes": 816
+  },
+  {
+   "layer": 4,
+   "label": "repairs guide",
+   "tool": "read_guide",
+   "args": {
+    "topic": "repairs"
+   },
+   "bytes": 1598
+  },
+  {
+   "layer": 5,
+   "label": "full reference",
+   "tool": "read_guide",
+   "args": {
+    "topic": "reference"
+   },
+   "bytes": 8820
+  },
+  {
+   "layer": 5,
+   "label": "playtest reference",
+   "tool": "read_guide",
+   "args": {
+    "topic": "playtest"
+   },
+   "bytes": 27612
+  },
+  {
+   "layer": 5,
+   "label": "every recipe listed",
+   "tool": "read_guide",
+   "args": {
+    "topic": "recipes"
+   },
+   "bytes": 8403
+  }
+ ],
+ "typicalDesignStart": {
+  "layers": "1+2 (start, workflow, game-design, one genre skill, structure)",
+  "bytes": 14301
+ },
+ "totals": {
+  "layer1": 6035,
+  "layer2": 9367,
+  "layer3": 9384,
+  "layer4": 5815,
+  "layer5": 44835
+ }
+}

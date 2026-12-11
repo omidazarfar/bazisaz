@@ -24,6 +24,7 @@ import { authoredObject, CONTROLLER_PROFILES, controllerProfilesText, withContro
 import { GamesFolder, Refused } from './games-folder.mjs';
 import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
+import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
 
 const argv = process.argv.slice(2);
 const gamesArg = argv.includes('--games') ? argv[argv.indexOf('--games') + 1] : process.env.BAZISAZ_GAMES;
@@ -824,7 +825,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
   const result = await engine.agent('check', game.project);
   game.problems = result.problems;
   if (result.problems.length&&(structured||codes)){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,isError:true};}
-  if (result.problems.length) return refused(`It cannot run:\n${list(result.problems, 30)}`);
+  if (result.problems.length) { const known = repairHints(result.problems); return refused(`It cannot run:\n${list(result.problems, 30)}${known.length ? `\nKnown repairs: ${known.join(', ')} (known_repairs {message: <a line above>}).` : ''}`); }
   // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
   if (RESTRICTED) {
     const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
@@ -855,6 +856,24 @@ tool('design_review', 'Advisory game-design review of the open game (M3.B): fact
       review = await engine.agent('designReview', (await need()).project);
     }
     return { ...text(JSON.stringify(review)), structuredContent: review };
+  });
+
+tool('known_repairs', 'Verified repairs of mistakes agents still make (M3.B), found by a problem `message` (best: paste a check_game line), `diagnostic` code, declaration `field` path, `block`, `symptom` words or `id`. At most 5 compact results: why it may apply, preconditions, the official change (placeholders filled from the message), how to verify. Never applied for you: make the change with batch_edit (dryRun first), then check_game and the Lab. `id` + expand:true gives a whole record. `propose` stores a new record as "proposed" in REPAIR-PROPOSALS.repairs in the games folder for the owner to review (never trusted, never in the book).',
+  { properties: { message: { type: 'string', maxLength: 2000 }, diagnostic: { type: 'string', maxLength: 64, description: 'A structured check code, e.g. validation.project or batch.op.' }, field: { type: 'string', maxLength: 200, description: 'A declaration path, e.g. operations[0].op or assets[0].art.width.' }, block: { type: 'string', maxLength: 64 }, symptom: { type: 'string', maxLength: 200 }, id: { type: 'string', maxLength: 48 }, expand: { type: 'boolean' }, includeInactive: { type: 'boolean' }, propose: { type: 'object', description: 'A record: id, title, signature {pattern|codes+blocks, symptoms}, declaration, rootCause, failing, repair {tool, operations}, expected, source, preconditions, limitations. Stored as proposed.' } } },
+  async ({ propose, diagnostic, field, ...query } = {}) => {
+    if (propose !== undefined) {
+      const { record, problems } = proposalFrom(propose);
+      if (problems.length) return refused(`Not stored; the proposal needs:\n${list(problems, 12)}`);
+      const name = 'REPAIR-PROPOSALS';
+      const now = folder.exists(name, '.repairs') ? JSON.parse(folder.read(name, '.repairs')) : { about: 'Repairs proposed by agents (M3.B). Unverified: the owner reviews them; promotion needs a reproduced failing fixture that passes after the repair.', proposals: [] };
+      if (now.proposals.length >= REPAIR_LIMITS.proposals) return refused(`Not stored: ${REPAIR_LIMITS.proposals} proposals are waiting for review already.`);
+      now.proposals = [...now.proposals.filter((p) => p.record.id !== record.id), { at: new Date().toISOString().slice(0, 16), game: open?.name ?? null, record }];
+      folder.write(name, JSON.stringify(now, null, 1), '.repairs');
+      return text(`Stored "${record.id}" as proposed in REPAIR-PROPOSALS.repairs for review. It is not used by known_repairs until it is reviewed and verified.`);
+    }
+    const formatVersion = open ? (await need()).project.formatVersion : undefined;
+    const r = findRepairs({ ...query, code: diagnostic, path: field, formatVersion });
+    return { ...text(JSON.stringify(r)), structuredContent: r };
   });
 
 // ── Persistent official gameplay laboratory (shared with the CLI) ──
@@ -1008,7 +1027,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "workflow" (which tool for which job, how much to read), "repairs" (verified repair knowledge), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);

@@ -94,13 +94,15 @@ export function guide(topic) {
   // M3.B: design intelligence, loaded progressively (one genre at a time).
   if (topic === 'game-design') return read('game-design.md');
   if (topic === 'compose') return read('compose.md');
+  if (topic === 'workflow') return read('workflow.md');
+  if (topic === 'repairs') return read('repairs.md');
   if (topic.startsWith('genre-') && GENRES.includes(topic.slice(6))) return read(`genres/${topic.slice(6)}.md`);
   if (topic === 'recipes') return recipeIndex(book);
   const recipe = book.recipes.find((r) => r.id === topic);
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'level-design', 'game-design', 'compose', ...GENRES.map((g) => `genre-${g}`), 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'level-design', 'game-design', 'compose', 'workflow', 'repairs', ...GENRES.map((g) => `genre-${g}`), 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
 
 // ── M3.B: design guides, genre skills and starting structures ──
 const GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival'];

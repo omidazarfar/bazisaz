@@ -17,7 +17,7 @@ Operation types:
 
 New objects default to100×100 centred in the scene, visible, empty tags/behaviors and a blue rectangle; all defaults are written into editable JSON. Existing professional behavior defaults are reused; old existing behaviors retain their values. New rules default condition:null/then:[]. No id is guessed. ifAbsent only accepts an identical normalized existing declaration; a different definition is a conflict. Dry run validates and returns changed paths without saving or creating an undo entry.
 
-The following envelope is for MCP `batch_edit`. For CLI, operations.json must contain only the bare `[ ... ]` operation array (not `{ "operations": [...] }`); use the `--dry-run` flag separately.
+The following envelope is for MCP `batch_edit`. The CLI accepts the same file (`{ "operations": [...], "dryRun"?: true }`) or the bare `[ ... ]` array; `--dry-run` also works. Each operation names its kind in `op` (not `type`, which actions and behaviors use).
 
 ```json
 {"operations":[

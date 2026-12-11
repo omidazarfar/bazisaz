@@ -10,10 +10,10 @@ A mobile game is one JSON project: scenes contain objects/prefabs with visuals, 
 4. Use incremental tools or `batch_edit` for related objects, rules, behaviors, scene settings, sequences/tutorials/effects. Read topic batch for1–64 atomic operations, dry run and exact failure paths. A failed transaction changes nothing; repair only the named operation.
 5. `check_game`; structured grouped notes are available when requested. Errors prevent execution; heuristics suggest inspection, not proof of fun or impossibility.
 6. Start one official Playtest session. Schedule inputs, advance explicit frames, inspect `mode:"state"` with selected fields/variables/diagnostics. Waiting does not move gameplay. Capture a screenshot when inspecting appearance; close the session.
-7. Diagnose using topic diagnostics, rule stages, collision admission/execution, input gates and bounded profile/resource counters. Reproduce the actual defect before repairing.
+7. Diagnose using `known_repairs {message:<a check line>}` for known mistakes, topic diagnostics, rule stages, collision admission/execution, input gates and bounded profile/resource counters. Reproduce the actual defect before repairing.
 8. `design_review` again: answer each concern by changing the game or stating the reason in the plan; prove stated decisions in the Lab. Check again, test win/loss/retry and phone layout, inspect pictures, then use the official verified web exporter. Preserve earlier published versions.
 
-Progressive reference: topic reference is the complete authoring guide; quality, playtest, input, collision, vfx and level-design are focused guides. Engine PROJECT-STATE, research and runtime source are not prerequisites for game making. Tool-response bytes are not tokens or monetary cost.
+Which tool for which job: topic workflow. Progressive reference: topic reference is the complete authoring guide; quality, playtest, input, collision, vfx and level-design are focused guides. Engine PROJECT-STATE, research and runtime source are not prerequisites for game making. Tool-response bytes are not tokens or monetary cost.
 
 Fix only reproduced defects. `run_game` is a short sanity check; `take_pictures` inspects every changed scene. Use persistent Playtest for gestures/state. If a capability is missing, `report_missing` records the friction instead of hiding it with runtime code.
 
