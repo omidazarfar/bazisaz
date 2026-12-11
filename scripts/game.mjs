@@ -48,10 +48,13 @@ import { soundsText } from '../server/sounds.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
+const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list']);
 const flags = {};
 const args = [];
 for (let i = 0; i < rest.length; i++) {
-  if (rest[i].startsWith('--')) flags[rest[i].slice(2)] = rest[i + 1]?.startsWith('--') || rest[i + 1] === undefined ? 'yes' : rest[++i];
+  // Switches never take a value, so `check --restricted game.json` keeps game.json as the file (M3.B: Wispherd's report).
+  if (rest[i].startsWith('--') && SWITCHES.has(rest[i].slice(2))) flags[rest[i].slice(2)] = 'yes';
+  else if (rest[i].startsWith('--')) flags[rest[i].slice(2)] = rest[i + 1]?.startsWith('--') || rest[i + 1] === undefined ? 'yes' : rest[++i];
   else args.push(rest[i]);
 }
 function fail(message) {
@@ -346,10 +349,13 @@ async function cmdArt(){if(!args[0]||!args[1])usage();const r=await withEngine(e
 
 async function cmdBatch() {
  const [file,operationsFile]=args;if(!file||!operationsFile)usage();
- const made=await agentCall('batch',load(file),load(operationsFile),{dryRun:Boolean(flags['dry-run'])});
+ // The MCP envelope {operations:[...],dryRun?} is accepted too, so one file works for both (M3.B: Petal Afterglow's report).
+ let ops=load(operationsFile),dryRun=Boolean(flags['dry-run']);
+ if(ops&&!Array.isArray(ops)&&typeof ops==='object'&&Array.isArray(ops.operations)&&Object.keys(ops).every(k=>k==='operations'||k==='dryRun')){dryRun=dryRun||ops.dryRun===true;ops=ops.operations;}
+ const made=await agentCall('batch',load(file),ops,{dryRun});
  if(made.error)throw new Error(made.error);
  if(made.ok&&!made.dryRun)save(flags.out??file,made.project);
- console.log(JSON.stringify({ok:made.ok,applied:made.applied,dryRun:Boolean(made.dryRun),changed:made.changed??[],errors:made.errors??[],truncated:Boolean(made.truncated)}));
+ console.log(JSON.stringify({ok:made.ok,applied:made.applied,dryRun,changed:made.changed??[],errors:made.errors??[],truncated:Boolean(made.truncated)}));
  if(!made.ok)process.exitCode=1;
 }
 
