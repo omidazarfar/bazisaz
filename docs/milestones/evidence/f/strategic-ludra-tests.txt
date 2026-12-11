@@ -1,0 +1,85 @@
+▶ chase
+  ✔ waits until the target is in sight, then spots it and closes in (27.359719ms)
+  ✔ can't see through walls, unless it's told it can (33.502472ms)
+  ✔ follows a target that hides behind a wall, around it (37.636529ms)
+  ✔ loses a target that runs away, searches, gives up and walks home (6.287378ms)
+  ✔ in a side view it walks along the ground and stops at a ledge (16.13454ms)
+  ✔ patrols until it spots something (15.521576ms)
+  ✔ hunts by id, and the same run always plays out the same, through save and restore (35.966405ms)
+  ✔ check says when a hunter can't move, and a 3D hunter is fine (7.777049ms)
+✔ chase (184.360869ms)
+▶ validateScene
+  ✔ accepts a valid scene (11.113834ms)
+  ✔ suggests the closest component name for typos (4.166807ms)
+  ✔ reports missing required fields and components (3.07916ms)
+  ✔ requires collectibles to be sensors (2.845068ms)
+  ✔ rejects duplicate ids (1.174343ms)
+  ✔ warns when dynamic bodies have nothing to stand on (0.544653ms)
+✔ validateScene (27.314327ms)
+▶ InputScript
+  ✔ parses segments with durations and combos (2.969325ms)
+  ✔ rejects unknown actions with the list of valid ones (1.526859ms)
+✔ InputScript (4.861327ms)
+▶ World
+  ✔ dynamic bodies fall and land on static ones (13.582423ms)
+  ✔ platformers run and jump (4.231697ms)
+  ✔ is deterministic (11.351504ms)
+  ✔ collectibles are removed and scored (4.247708ms)
+  ✔ fromJSON throws with diagnostics on invalid scenes (1.886878ms)
+✔ World (36.830888ms)
+▶ assertions
+  ✔ parses subjects, operators and times (2.606324ms)
+  ✔ runTest reports pass and fail with actual values (5.235432ms)
+✔ assertions (8.246015ms)
+▶ Recorder
+  ✔ keeps exactly the inputs the world stepped on, as a script in whole frames (9.489292ms)
+  ✔ a take played again from its script ends on the same fingerprint (35.401673ms)
+  ✔ keeps a check every few seconds, and the last frame (18.82893ms)
+  ✔ R starts a new take, and the old one closes on its own world (2.13864ms)
+  ✔ a take nothing happened in is not kept, and neither is a session nobody played (0.58463ms)
+  ✔ stops at the frame the level is won, and remembers how (2.969363ms)
+  ✔ writes down deaths with cause and place (2.456417ms)
+  ✔ a mark holds the frame and place, and one after the end joins the last frame (1.952222ms)
+  ✔ a crash keeps the frame and the error, with no fingerprint of a half-done step (0.555685ms)
+  ✔ flush sends a take still being played, including the run in progress (1.438293ms)
+✔ Recorder (78.440774ms)
+▶ InputScript.at
+  ✔ finds the segment of any frame, and nothing outside the script (0.688975ms)
+✔ InputScript.at (0.906378ms)
+▶ runTest with carry
+  ✔ starts from what the scene before left (5.096822ms)
+✔ runTest with carry (5.220187ms)
+▶ a take in a later scene
+  ✔ keeps the items and flags it started with, so it replays the same (6.112113ms)
+✔ a take in a later scene (6.251308ms)
+▶ inventory
+  ✔ an item is picked up into world.items, fires pickup and adds no score (13.873946ms)
+  ✔ a lock says locked once per touch, then opens with the key and uses it up (14.91184ms)
+  ✔ goal.requires waits for the item (19.489882ms)
+  ✔ tests assert on items and flags (22.41085ms)
+  ✔ items and flags carry over from the scene before (1.025992ms)
+✔ inventory (74.847547ms)
+▶ dialogue
+  ✔ action near someone opens it; lines go on; a choice sets flags and jumps; the box closes (5.623708ms)
+  ✔ down picks the other choice; world.talking shows the line (1.273731ms)
+  ✔ the player can't move or jump while talking, nor on the press that ends it (1.087349ms)
+  ✔ out of range nothing opens, and action does nothing else (1.623815ms)
+  ✔ a list of dialogues uses the first whose when/has holds (4.298797ms)
+  ✔ choices with a condition show only when it holds (1.492579ms)
+  ✔ scripts read and write items and flags, and can't in draw hooks (2.555561ms)
+  ✔ save and restore mid-conversation give back the same future (7.588343ms)
+  ✔ touch screens get the action button, and up/down for choices (1.160952ms)
+✔ dialogue (27.616298ms)
+▶ story checks
+  ✔ dialogue lines, choices and next are checked with paths (0.753053ms)
+  ✔ items must be sensors; locks shouldn't be; needed items should come from somewhere (0.413372ms)
+  ✔ an item a dialogue gives counts as given (0.790271ms)
+✔ story checks (2.433818ms)
+ℹ tests 53
+ℹ suites 12
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2969.216371
