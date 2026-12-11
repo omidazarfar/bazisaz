@@ -1,0 +1,65 @@
+{
+ "script": "reproduction of b98703d findings 1 and 3 on server/repairs.mjs (book variant with raw-sky-null set to formatVersion 4)",
+ "before_7cef439": {
+  "idFallbackIncompatible": [
+   [
+    "raw-sky-null",
+    4
+   ]
+  ],
+  "includeInactiveBypass": [
+   [
+    "raw-sky-null",
+    4
+   ]
+  ],
+  "messageCompatibleFilter": 0,
+  "hintsIgnoreVersion": [
+   "raw-sky-null"
+  ],
+  "batchOpKeyOnUnsupportedOp": [
+   "batch-op-key"
+  ],
+  "batchOpKeyOnTypeKey": [
+   "batch-op-key"
+  ],
+  "codeOnlyVerifiesAnything": {
+   "reproduced": true,
+   "specificPasses": true,
+   "clean": true,
+   "verified": true
+  },
+  "emptyBeforeVerifies": {
+   "reproduced": false,
+   "specificPasses": true,
+   "clean": true,
+   "verified": false
+  }
+ },
+ "after_fix": {
+  "idFallbackIncompatible": [],
+  "includeInactiveBypass": [],
+  "messageCompatibleFilter": 0,
+  "hintsIgnoreVersion": [
+   "raw-sky-null"
+  ],
+  "batchOpKeyOnUnsupportedOp": [],
+  "batchOpKeyOnTypeKey": [
+   "batch-op-key"
+  ],
+  "codeOnlyVerifiesAnything": {
+   "reproduced": false,
+   "specificPasses": true,
+   "clean": true,
+   "compatibility": "unknown",
+   "verified": false
+  },
+  "emptyBeforeVerifies": {
+   "reproduced": false,
+   "specificPasses": true,
+   "clean": true,
+   "compatibility": "unknown",
+   "verified": false
+  }
+ }
+}

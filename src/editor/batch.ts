@@ -6,7 +6,7 @@ import {BLOCK_SHAPES,type BlockShape} from '../format/blockShapes';
 import {amountProblem} from '../format/amount';
 export const BATCH_LIMITS={operations:64,bytes:262144,depth:32} as const;
 export interface AuthoringDiagnostic {code:string;severity:'error';index:number|null;path:string;message:string;expected?:string;suggestion:string;scene?:string;id?:string}
-export interface BatchOperation {op:'addObject'|'updateObject'|'addPrefab'|'updatePrefab'|'addRule'|'updateRule'|'addBehavior'|'updateScene'|'setSequences'|'setTutorials'|'setEffects';scene?:string;id?:string;value?:unknown;changes?:Record<string,unknown>;ifAbsent?:boolean}
+export interface BatchOperation {op:'addObject'|'updateObject'|'addPrefab'|'updatePrefab'|'addRule'|'updateRule'|'addBehavior'|'updateScene'|'setSequences'|'setTutorials'|'setEffects'|'addVariable';scene?:string;id?:string;value?:unknown;changes?:Record<string,unknown>;ifAbsent?:boolean}
 class Invalid extends Error {constructor(readonly detail:AuthoringDiagnostic){super(detail.message);}}
 const plain=(v:unknown):v is Record<string,unknown>=>Boolean(v)&&typeof v==='object'&&!Array.isArray(v)&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
 /** Full declarations remain editable JSON. Object/rule defaults match ordinary incremental authoring. */
@@ -65,9 +65,22 @@ export function applyBatch(project:GameProject,operations:unknown,options:{dryRu
   for(index=0;index<(operations as unknown[]).length;index++){
    const op=(operations as BatchOperation[])[index],path=`operations[${index}]`;
    if(!plain(op))fail('batch.operation',path,'Operation must be an object.');
-   if(typeof op.op!=='string'||!['addObject','updateObject','addPrefab','updatePrefab','addRule','updateRule','addBehavior','updateScene','setSequences','setTutorials','setEffects'].includes(op.op))fail('batch.op',`${path}.op`,'Unknown operation type.');
-   const allowed=['op',...(op.op==='setEffects'?[]:['scene']),...(['addObject','addPrefab','addRule'].includes(op.op)?['value','ifAbsent']:op.op==='addBehavior'?['id','value']:['setEffects','setSequences','setTutorials'].includes(op.op)?['value']:op.op==='updateScene'?['changes']:['id','changes'])];for(const key of Object.keys(op))if(!allowed.includes(key))fail('batch.field',`${path}.${key}`,`Unknown operation field "${key}".`,allowed.join(', '));
+   if(typeof op.op!=='string'||!['addObject','updateObject','addPrefab','updatePrefab','addRule','updateRule','addBehavior','updateScene','setSequences','setTutorials','setEffects','addVariable'].includes(op.op))fail('batch.op',`${path}.op`,`Unknown operation type${typeof op.op==='string'?` "${op.op.slice(0,40)}"`:''}.${op.op===undefined&&typeof (op as {type?:unknown}).type==='string'?` The kind goes in "op", not "type" (found type "${String((op as {type?:unknown}).type).slice(0,40)}").`:''} Use one of: addObject, updateObject, addPrefab, updatePrefab, addRule, updateRule, addBehavior, updateScene, setSequences, setTutorials, setEffects, addVariable.`);
+   const allowed=['op',...(op.op==='setEffects'||op.op==='addVariable'?[]:['scene']),...(['addObject','addPrefab','addRule','addVariable'].includes(op.op)?['value','ifAbsent']:op.op==='addBehavior'?['id','value']:['setEffects','setSequences','setTutorials'].includes(op.op)?['value']:op.op==='updateScene'?['changes']:['id','changes'])];for(const key of Object.keys(op))if(!allowed.includes(key))fail('batch.field',`${path}.${key}`,`Unknown operation field "${key}".`,allowed.join(', '));
    if(op.ifAbsent!==undefined&&typeof op.ifAbsent!=='boolean')fail('batch.type',`${path}.ifAbsent`,'ifAbsent must be true or false.');
+   if(op.op==='addVariable'){
+    // A game-wide number value (score, oil, lives…), as MCP add_value: the CLI had no way to declare one (M3.B trial).
+    const v=op.value as Record<string,unknown>;
+    if(!plain(v)||typeof v.name!=='string'||!/^[^\s"{}]{1,64}$/u.test(v.name))fail('batch.identity',`${path}.value.name`,'A value needs a name: 1–64 characters, no spaces, quotes or braces.');
+    for(const key of Object.keys(v))if(!['name','initial','saved'].includes(key))fail('batch.field',`${path}.value.${key}`,`Unknown value field "${key}". Text and list values: MCP add_value.`,'name, initial, saved');
+    if(v.initial!==undefined&&(typeof v.initial!=='number'||!Number.isFinite(v.initial)))fail('batch.type',`${path}.value.initial`,'initial must be a finite number.');
+    if(v.saved!==undefined&&typeof v.saved!=='boolean')fail('batch.type',`${path}.value.saved`,'saved must be true or false.');
+    const value={name:v.name as string,initial:(v.initial as number|undefined)??0,saved:Boolean(v.saved)};
+    const existing=draft.variables.find(x=>x.name===value.name);
+    if(existing){if(op.ifAbsent&&existing.initial===value.initial&&Boolean(existing.saved)===value.saved)continue;fail('batch.duplicate',`${path}.value.name`,`There is already a value "${value.name}". Fix: use it, or choose another name.`);}
+    if((draft.textVariables??[]).some(x=>x.name===value.name)||(draft.lists??[]).some(x=>x.name===value.name))fail('batch.duplicate',`${path}.value.name`,`"${value.name}" is already a text or list value.`);
+    draft.variables.push(value as GameProject['variables'][number]);changed.push({index,path:`variables[${draft.variables.length-1}]`});continue;
+   }
    if(op.op==='setEffects'){if(!Array.isArray(op.value))fail('batch.type',`${path}.value`,'Effects must be a declared effects array.');draft.effects=op.value as GameProject['effects'];changed.push({index,path:'effects'});continue;}
    const si=draft.scenes.findIndex(s=>s.id===op.scene);if(si<0)fail('batch.scene',`${path}.scene`,`Scene "${op.scene}" does not exist.`,draft.scenes.map(s=>s.id).join(' | '));
    const scene=draft.scenes[si],base=`scenes[${si}]`;

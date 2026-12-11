@@ -107,3 +107,10 @@ Implemented/focused-tested on the M3.A branch: small actual/null measurement man
 Ludra/OpenGame remain direct competitive/technical references at pinned37eabcbe/c9bea377. M3.A takes safe metadata/cohesive workflow/progressive context ideas independently, rejects arbitrary SVG/scripts/provider calls and automatic palette/beauty judgement. [Source matrix, licensing, risks and tests](../research/upstream-adoption.md#m30--m3a-adoption--bounded-asset-and-visual-intelligence-2026-12-11).
 
 M3.B authoring intelligence/verified repairs; M3.C deterministic replay/human feedback; M3.D autonomous bounded playtesting; M3.E broader quality review; M3.F repeated five-method economic evaluation are **proposed only**, require later authorization. No solver/fuzz/snapshot implementation or model training now. Carry B2/D saturation/profiling/isolated E diagnostics overhead debts unchanged; Audio A3 stays deferred. M3.A ends at independent review and owner visual/gameplay comparison gate; no automatic merge.
+
+## M3.B status (2026-12-11, branch claude/friendly-rubin-qnwfip, not merged)
+
+- Verified repair knowledge (OpenGame-inspired): **implemented and focused-tested** — 6 verified records, specific-failure policy, bounded retrieval and proposals (docs/milestones/evidence/m3b/STATUS.md). Not yet independently reviewed.
+- Progressive mechanic routing: **implemented** as `suggest_structure` + read_guide genre skills/compose (deterministic, no classifier model).
+- Design guidance (Ludra-inspired): **implemented** as game-design guide, five genre skills, optional `meta.design`, advisory `design_review`. Effect on enjoyment **unproven** until human evaluation of the B5 games.
+- Solver/fuzzer, deterministic replay, snapshot/restore, automated visual review and the five-method benchmark remain M3.C–F, not started.
