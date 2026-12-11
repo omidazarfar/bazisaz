@@ -3,7 +3,7 @@
 Branch `claude/friendly-rubin-qnwfip` from main 90b4cd7 (M3.A merge 25f5b14; playtests 148df9f). Durable checkpoint and
 exact revisions: [STATUS](docs/milestones/evidence/m3b/STATUS.md). Increment doc:
 [m3b-agent-game-design-intelligence](docs/milestones/m3b-agent-game-design-intelligence.md). Status of every claim:
-**implemented and focused-tested**; full CI as recorded in STATUS; **not** independently reviewed, human-validated or
+**implemented and focused-tested**; full CI green on source eeeb535 ([run 48851165813](https://github.com/omidazarfar/bazisaz/actions/runs/48851165813): 57 succeeded, 2 dispatch-only skips, 0 failed; an earlier run failed only because the catalogue was not regenerated); **not** independently reviewed, human-validated or
 merged.
 
 ## Why

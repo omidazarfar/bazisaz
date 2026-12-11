@@ -991,7 +991,7 @@ look:
 
 ## Current state (keep this up to date)
 
-**M3.B current (2026-12-11, Claude):** branch `claude/friendly-rubin-qnwfip` from main 90b4cd7 (M3.A merged 25f5b14). B0–B5 implemented and focused-tested; B6 docs done, full CI receipt in docs/milestones/evidence/m3b/STATUS.md. Design plan + advisory design_review, five genre skills, compose/workflow/repairs guides, suggest_structure, 3 composition recipes, verified repair knowledge (known_repairs), batch addVariable. Playtests: m3b-petal-afterglow-designed/ (redesign of the "boring" Petal) and m3b-last-lamp/ (one independent agent). Draft PRs; no human play yet; not merged. Owner checklist A/B/C in QUESTIONS-FOR-OWNER.md.
+**M3.B current (2026-12-11, Claude):** branch `claude/friendly-rubin-qnwfip` from main 90b4cd7 (M3.A merged 25f5b14). B0–B5 implemented and focused-tested; B6 done; full CI green on eeeb535 (run 48851165813). Engine draft PR #13, playtests draft PR #16. Design plan + advisory design_review, five genre skills, compose/workflow/repairs guides, suggest_structure, 3 composition recipes, verified repair knowledge (known_repairs), batch addVariable. Playtests: m3b-petal-afterglow-designed/ (redesign of the "boring" Petal) and m3b-last-lamp/ (one independent agent). Draft PRs; no human play yet; not merged. Owner checklist A/B/C in QUESTIONS-FOR-OWNER.md.
 
 **M3.A-Final (2026-12-11, Claude; merged 25f5b14):** human M3.A acceptance recorded (b5e5360). Both review findings (66b05c5) confirmed and fixed on `codex/m3a-visual-asset-intelligence`: shared original-art project budget across check/runtime/restricted/MCP/export/provenance (da7bd62) and post-decode image size checks in import/atlas/Tiled/inspection; tests `m3-final-unit`/`m3-final` (50175bc). Engine PR12 draft, unmerged; awaiting independent merge review and owner approval. See docs/milestones/evidence/m3a/M3A-FINAL-REVIEW.md.
 
@@ -1590,7 +1590,7 @@ server/repairs.mjs + docs/agents/repairs.json, MCP design_review/suggest_structu
 design/structure/repairs, batch addVariable; docs/agents game-design, compose, workflow, repairs, genres/*, 3 recipes;
 tests m3b-design (15) and m3b-repairs (16) in npm test and CI. B5: Petal Afterglow designed edition (Lab: careful bot
 wins, careless/rim/idle lose; one fairness repair) and one clean-context agent ("Last Lamp", 62 CLI calls, ≈22 min),
-whose findings produced two fixes (design review for tap games; addVariable). Focused suites pass; full CI in STATUS.
+whose findings produced two fixes (design review for tap games; addVariable). Focused suites pass; full CI run 48851165813 green on eeeb535 (first run caught an un-regenerated catalogue, fixed).
 Docs: PROJECT-STATE, AGENTS, CLAUDE, AGENTS-GAMES, GUIDE-fa, QUESTIONS-FOR-OWNER, REPORT-FOR-CODEX-M3B, milestone,
 upstream/capability records. Not human-evaluated, not reviewed, not merged.
 
