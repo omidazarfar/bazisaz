@@ -12,6 +12,7 @@ export const REPAIR_STATUSES = ['proposed', 'experimental', 'verified', 'depreca
 export const REPAIR_TOOLS = ['batch_edit', 'change_scene', 'change_object', 'change_rule', 'change_settings', 'author_art_pack', 'set_effect', 'add_value'];
 export const REPAIR_LIMITS = { records: 64, recordBytes: 6144, pattern: 240, text: 400, list: 8, results: 5, proposals: 32 };
 const ACTIVE = new Set(['verified', 'experimental']);
+const lower = (v) => String(v ?? '').toLowerCase().slice(0, 400);
 const FIELDS = ['id', 'status', 'title', 'signature', 'engine', 'preconditions', 'declaration', 'rootCause', 'failing', 'repair', 'expected', 'verification', 'source', 'limitations'];
 
 export const repairBook = () => JSON.parse(readFileSync(resolve(root, 'docs/agents/repairs.json'), 'utf8'));
@@ -52,6 +53,7 @@ export function repairProblems(r) {
     if (!v || v.result !== 'passed' || !isText(v.fixture, 160) || v.policy !== 'specific-failure-passes') say('verification', 'A verified record needs fixture, result "passed" and policy "specific-failure-passes" (fewer errors is not enough).');
     if (!r.repair?.operations?.length) say('repair.operations', 'A verified record names its repair.');
     if (!r.engine?.reproducedOn) say('engine.reproducedOn', 'A verified record names the revision it was reproduced on.');
+    if (!['validation', 'behaviour'].includes(v?.scope)) say('verification.scope', 'Say what was verified: "validation" (the project validates and the specific problem is gone) or "behaviour" (a Lab/runtime assertion also passed).');
   }
   if (r.status === 'deprecated' && !r.engine?.fixedIn && !isText(v?.policy, 40)) say('engine.fixedIn', 'A deprecated record says what replaced it.');
   return out;
@@ -72,18 +74,48 @@ export function bookProblems(book = repairBook()) {
 }
 
 /**
- * The M3.B verification policy for one record: the reproduced failure matched the signature before, no problem
- * matches it after, and the project has no problem at all after (not merely fewer). `before`/`after` are problem
- * message lists (check_game) or batch error lists ({code, message}).
+ * The one matching contract, shared by retrieval and verification. A problem is a message string (check_game) or a
+ * structured error {code, message, block?} (batch, art packs). With a pattern, the message must match it and, when
+ * the problem carries a code and the record lists codes, the code must be one of them. Without a pattern (codes plus
+ * blocks only), only a structured problem whose code AND block are both listed matches: a plain message never does.
+ * A record with neither never matches anything.
  */
-export function repairVerified(record, before, after) {
-  const re = new RegExp(record.signature.pattern);
-  const text = (p) => (typeof p === 'string' ? p : `${p.code ?? ''} ${p.message ?? ''}`);
-  const reproduced = before.some((p) => re.test(text(p)) && (!record.signature.codes?.length || typeof p === 'string' || record.signature.codes.includes(p.code)));
-  return { reproduced, specificPasses: !after.some((p) => re.test(text(p))), clean: after.length === 0, verified: reproduced && after.length === 0 };
+export function signatureMatch(signature, problem) {
+  const s = signature ?? {};
+  const message = typeof problem === 'string' ? problem : String(problem?.message ?? '');
+  const code = typeof problem === 'string' ? null : problem?.code ?? null;
+  const block = typeof problem === 'string' ? null : problem?.block ?? null;
+  if (s.pattern) {
+    const m = new RegExp(s.pattern).exec(message.slice(0, 4000));
+    if (!m) return null;
+    if (code !== null && s.codes?.length && !s.codes.includes(code)) return null;
+    return { groups: m.groups ?? {} };
+  }
+  if (s.codes?.length && s.blocks?.length && code !== null && block !== null && s.codes.includes(code) && s.blocks.map(lower).includes(lower(block))) return { groups: {} };
+  return null;
 }
 
-const lower = (v) => String(v ?? '').toLowerCase().slice(0, 400);
+/** Compatibility of a record with a project format version: compatible, incompatible, or unknown (no version). */
+export function compatibility(record, formatVersion) {
+  if (!Number.isInteger(formatVersion)) return 'unknown';
+  return record?.engine?.formatVersion === formatVersion ? 'compatible' : 'incompatible';
+}
+
+/**
+ * The M3.B verification policy for one record: the intended failure was reproduced (some `before` problem matches
+ * the signature), no `after` problem matches it, and the project has no problem at all after (not merely fewer).
+ * An empty `before`, an unrelated failure, a partial repair or a record for another format version is not verified.
+ * This checks the authoring/validation evidence only; a record whose `verification.scope` is "behaviour" must also
+ * name a Lab or runtime assertion in its fixture.
+ */
+export function repairVerified(record, before, after, options = {}) {
+  const reproduced = Array.isArray(before) && before.some((p) => signatureMatch(record.signature, p));
+  const specificPasses = Array.isArray(after) && !after.some((p) => signatureMatch(record.signature, p));
+  const clean = Array.isArray(after) && after.length === 0;
+  const compat = compatibility(record, options.formatVersion);
+  return { reproduced, specificPasses, clean, compatibility: compat, verified: reproduced && specificPasses && clean && compat !== 'incompatible' };
+}
+
 /** Capture groups of a matching problem fill the repair's <placeholders>; only plain strings are substituted. */
 function filled(value, groups) {
   if (typeof value === 'string') return value.replace(/<([a-z]{1,16})>/g, (m, k) => (groups?.[k] !== undefined ? groups[k] : m));
@@ -94,26 +126,38 @@ function filled(value, groups) {
 
 /**
  * Known repairs for a problem: by message (the strongest), diagnostic code, declaration path, block, symptom words or
- * id. Deprecated/incompatible records and those for another format version are left out unless asked for. A match
- * needs the pattern, or (without a message) a code/block together with a symptom, so a vague query does not return
- * the library. At most 5 compact results; `id` with expand:true gives the whole record.
+ * id. Normal retrieval returns only applicable records: active (verified/experimental) and not for another format
+ * version. `includeInactive` adds deprecated/proposed records (labelled, never applicable) but still never another
+ * format version; `history` (explicit inspection) also shows incompatible records, labelled. Every result says its
+ * `compatibility` (compatible, or unknown when no project version was given) and whether it is `applicable`.
+ * A match needs the pattern, or (without a message) a code/block together with a symptom, so a vague query does not
+ * return the library. At most 5 compact results; `id` with expand:true gives the whole record.
  */
 export function findRepairs(query = {}, book = repairBook()) {
   const q = { message: String(query.message ?? '').slice(0, 2000), code: lower(query.code), path: String(query.path ?? '').slice(0, 200), block: lower(query.block), symptom: lower(query.symptom), id: lower(query.id) };
   const version = Number.isInteger(query.formatVersion) ? query.formatVersion : null;
-  const all = book.records.filter((r) => query.includeInactive || (ACTIVE.has(r.status) && (version === null || r.engine.formatVersion === version)));
+  const history = Boolean(query.history);
+  const statusOk = (r) => ACTIVE.has(r.status) || query.includeInactive || history;
+  const versionOk = (r) => compatibility(r, version) !== 'incompatible' || history;
+  const label = (r) => ({ compatibility: compatibility(r, version), applicable: ACTIVE.has(r.status) && compatibility(r, version) !== 'incompatible' });
   if (q.id) {
-    const r = all.find((x) => x.id === q.id) ?? (query.includeInactive ? null : book.records.find((x) => x.id === q.id));
+    const r = book.records.find((x) => x.id === q.id);
     if (!r) return { matches: [], note: `No record "${q.id}".` };
-    if (!ACTIVE.has(r.status) && !query.includeInactive) return { matches: [], note: `"${r.id}" is ${r.status}: ${r.expected}` };
-    return { matches: [query.expand ? r : compact(r, ['id'], null)] };
+    if (!statusOk(r)) return { matches: [], note: `"${r.id}" is ${r.status}, not an applicable repair: ${r.expected} (includeInactive or history to inspect it).` };
+    if (!versionOk(r)) return { matches: [], note: `"${r.id}" was verified on format version ${r.engine.formatVersion}; this project is version ${version}. Not applicable (history:true to inspect it).` };
+    return { matches: [{ ...(query.expand ? r : compact(r, ['id'], null)), ...label(r) }], ...(version === null ? { compatibilityNote: 'No project format version given: compatibility unknown.' } : {}) };
   }
   const words = q.symptom.split(/[^a-z0-9]+/).filter((w) => w.length > 2);
   const scored = [];
-  for (const r of all) {
+  for (const r of book.records) {
+    if (!statusOk(r) || !versionOk(r)) continue;
     const s = r.signature, why = [];
     let groups = null, strong = false;
-    if (q.message && s.pattern) { const m = new RegExp(s.pattern).exec(q.message); if (m) { groups = m.groups ?? {}; why.push('message matches the signature'); strong = true; } else if (q.message) continue; }
+    if (q.message) {
+      const m = signatureMatch(s, query.code ? { message: q.message, code: query.code, block: query.block ?? null } : q.message);
+      if (!m) continue;
+      groups = m.groups; why.push('message matches the signature'); strong = true;
+    }
     if (q.code && s.codes?.map(lower).includes(q.code)) why.push(`code ${q.code}`);
     else if (q.code && s.codes?.length) continue;
     if (q.path && s.path && q.path.includes(s.path)) why.push('declaration path');
@@ -122,20 +166,20 @@ export function findRepairs(query = {}, book = repairBook()) {
     if (hits.length) why.push(`symptom ${hits.join(', ')}`);
     // Without a message, two independent signals (code/block/path + a symptom, or two symptom words) are needed.
     if (!strong && !(why.length >= 2 && (hits.length || q.block)) && hits.length < 2) continue;
-    scored.push({ r, why, groups, score: (strong ? 10 : 0) + why.length });
+    scored.push({ r, why, groups, score: (strong ? 10 : 0) + why.length + (label(r).applicable ? 1 : 0) });
   }
   scored.sort((a, b) => b.score - a.score || a.r.id.localeCompare(b.r.id));
-  const matches = scored.slice(0, REPAIR_LIMITS.results).map(({ r, why, groups }) => compact(r, why, groups));
-  return { matches, ...(scored.length > matches.length ? { more: scored.length - matches.length } : {}), note: 'Suggestions only: apply with an explicit authoring call (batch_edit dryRun first), then check_game and the Lab step in `verify`.' };
+  const matches = scored.slice(0, REPAIR_LIMITS.results).map(({ r, why, groups }) => ({ ...compact(r, why, groups), ...label(r) }));
+  return { matches, ...(scored.length > matches.length ? { more: scored.length - matches.length } : {}), ...(version === null ? { compatibilityNote: 'No project format version given: compatibility unknown.' } : {}), note: 'Suggestions only: apply with an explicit authoring call (batch_edit dryRun first), then check_game and the step in `verify`. A result with applicable:false is shown for inspection only.' };
 }
 function compact(r, why, groups) {
-  return { id: r.id, status: r.status, title: r.title, why, preconditions: r.preconditions, change: { tool: r.repair.tool, operations: filled(r.repair.operations, groups) }, verify: r.expected, limits: r.limitations.slice(0, 2), formatVersion: r.engine.formatVersion };
+  return { id: r.id, status: r.status, title: r.title, why, preconditions: r.preconditions, change: { tool: r.repair.tool, operations: filled(r.repair.operations, groups) }, verify: r.expected, scope: r.verification?.scope ?? 'validation', limits: r.limitations.slice(0, 2), formatVersion: r.engine.formatVersion };
 }
 
 /** Problem lines (check_game) to the ids of known repairs, for a one-line hint; bounded. */
-export function repairHints(problems, book = repairBook()) {
+export function repairHints(problems, book = repairBook(), formatVersion = null) {
   const ids = new Set();
-  for (const p of problems.slice(0, 32)) for (const m of findRepairs({ message: typeof p === 'string' ? p : p.message }, book).matches) ids.add(m.id);
+  for (const p of problems.slice(0, 32)) for (const m of findRepairs({ message: typeof p === 'string' ? p : p.message, formatVersion }, book).matches) if (m.applicable) ids.add(m.id);
   return [...ids].slice(0, REPAIR_LIMITS.results);
 }
 

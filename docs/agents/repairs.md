@@ -9,8 +9,14 @@ from your message) and how to verify. Nothing is applied for you.
 Statuses: **verified** (reproduced, repaired with an official operation, the specific failure passes and the project
 validates; checked by `scripts/m3b-repairs.smoke.mjs` on every CI run), **experimental**, **proposed** (an agent's
 suggestion, unverified), **deprecated** (fixed in the engine; kept so old reports make sense), **incompatible**.
-Only verified and experimental records are returned unless `includeInactive:true`; records for another project
-format version are left out. A verified repair holds within its preconditions, not everywhere.
+Normal results are only **applicable** records: verified or experimental, and not for another project format version
+(the open game's or the file's version is used; with none, `compatibility:"unknown"`). `includeInactive:true` adds
+deprecated/proposed records, labelled `applicable:false`, but never another version; `history:true` (CLI `--history`)
+also shows records for another version, labelled `incompatible`, for inspection only. Every verified record says its
+`scope`: **validation** (the specific problem is gone and the project validates; how it then plays is not asserted:
+check that in the Lab) or **behaviour** (a Lab assertion also passed). A verified repair holds within its
+preconditions, not everywhere. A signature matches by its pattern; one without a pattern matches only a structured
+error whose code and block are both listed, never plain text.
 
 Proposing: `known_repairs {propose:{id, title, signature:{pattern, symptoms}, declaration, rootCause, failing, repair:
 {tool, operations}, expected, source}}` stores it as proposed in `REPAIR-PROPOSALS.repairs` in the games folder (at

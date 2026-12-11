@@ -12,7 +12,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { Engine, blankGame } from './gametools.mjs';
 import { root } from './browser.mjs';
-import { bookProblems, findRepairs, proposalFrom, repairBook, repairProblems, repairVerified, REPAIR_LIMITS } from '../server/repairs.mjs';
+import { bookProblems, compatibility, findRepairs, proposalFrom, repairBook, repairHints, repairProblems, repairVerified, signatureMatch, REPAIR_LIMITS } from '../server/repairs.mjs';
 
 let passed = 0;
 const ok = (name, fn) => Promise.resolve().then(fn).then(() => { passed++; console.log(`ok - ${name}`); });
@@ -35,8 +35,8 @@ async function verify(id, failing, repairOf) {
   const made = await engine.agent('batch', failing, operations, {});
   assert(made.ok, `${id}: ${JSON.stringify(made.errors)}`);
   const after = (await engine.agent('check', made.project)).problems;
-  const policy = repairVerified(r, before, after);
-  assert.deepEqual(policy, { reproduced: true, specificPasses: true, clean: true, verified: true }, `${id}: ${after.join('\n')}`);
+  const policy = repairVerified(r, before, after, { formatVersion: failing.formatVersion });
+  assert.deepEqual(policy, { reproduced: true, specificPasses: true, clean: true, compatibility: 'compatible', verified: true }, `${id}: ${after.join('\n')}`);
   verifiedIds.push(id);
   return made.project;
 }
@@ -98,7 +98,7 @@ try {
     const { type, ...rest } = r.failing.operation;
     const made = await engine.agent('batch', base(), [{ op: type, ...rest }], { dryRun: true });
     assert(made.ok, JSON.stringify(made.errors));
-    assert.deepEqual(repairVerified(r, failed.errors, made.errors ?? []), { reproduced: true, specificPasses: true, clean: true, verified: true });
+    assert.deepEqual(repairVerified(r, failed.errors, made.errors ?? [], { formatVersion: base().formatVersion }), { reproduced: true, specificPasses: true, clean: true, compatibility: 'compatible', verified: true });
     verifiedIds.push('batch-op-key');
   });
   await ok('art-canvas-side: author_art_pack refuses 1280 px; scaled to 1024 it is authored and keeps the object size', async () => {
@@ -113,7 +113,7 @@ try {
     assert(!made.error, made.error);
     const p = made.project; p.scenes[0].objects.push({ ...object('bg'), width: 1280, height: 720, visual: { kind: 'image', asset: 'backdrop' } });
     const after = (await engine.agent('check', p)).problems;
-    assert.deepEqual(repairVerified(r, failed.errors, after), { reproduced: true, specificPasses: true, clean: true, verified: true });
+    assert.deepEqual(repairVerified(r, failed.errors, after, { formatVersion: base().formatVersion }), { reproduced: true, specificPasses: true, clean: true, compatibility: 'compatible', verified: true });
     verifiedIds.push('art-canvas-side');
   });
   await ok('every verified record in the book was verified by this run (no unverified "verified")', () => {
@@ -154,6 +154,72 @@ try {
     const all = findRepairs({ symptom: 'required object rule visible condition target feedback batch operation type art canvas sky null width height' });
     assert(all.matches.length <= REPAIR_LIMITS.results && JSON.stringify(all).length < 8000);
   });
+  // ── M3.B-Final review finding 1: one compatibility contract for every retrieval path ──
+  const SKY = 'scene "level-1" ("Level 1"): the scene has "sky": null, which is not one of its choices.';
+  const v4 = structuredClone(book); v4.records.find((r) => r.id === 'raw-sky-null').engine.formatVersion = 4;
+  await ok('compatibility: by id an incompatible active record is not returned for this version; history labels it', () => {
+    const okId = findRepairs({ id: 'raw-sky-null', formatVersion: 3 });
+    assert.equal(okId.matches[0].compatibility, 'compatible'); assert.equal(okId.matches[0].applicable, true);
+    const bad = findRepairs({ id: 'raw-sky-null', formatVersion: 3 }, v4);
+    assert.equal(bad.matches.length, 0); assert(/format version 4.*version 3/.test(bad.note), bad.note);
+    const hist = findRepairs({ id: 'raw-sky-null', formatVersion: 3, history: true, expand: true }, v4);
+    assert.equal(hist.matches[0].compatibility, 'incompatible'); assert.equal(hist.matches[0].applicable, false);
+    const unknown = findRepairs({ id: 'raw-sky-null' }, v4);
+    assert.equal(unknown.matches[0].compatibility, 'unknown'); assert(unknown.compatibilityNote);
+  });
+  await ok('compatibility: includeInactive adds deprecated records but never bypasses the format version', () => {
+    assert.equal(findRepairs({ message: SKY, formatVersion: 3 }, v4).matches.length, 0);
+    assert.equal(findRepairs({ message: SKY, formatVersion: 3, includeInactive: true }, v4).matches.length, 0);
+    const h = findRepairs({ message: SKY, formatVersion: 3, history: true }, v4).matches[0];
+    assert.deepEqual([h.id, h.compatibility, h.applicable], ['raw-sky-null', 'incompatible', false]);
+    const dep = findRepairs({ id: 'cli-batch-envelope', formatVersion: 3 });
+    assert.equal(dep.matches.length, 0); assert(dep.note.includes('deprecated'));
+    const depShown = findRepairs({ id: 'cli-batch-envelope', formatVersion: 3, includeInactive: true }).matches[0];
+    assert.deepEqual([depShown.status, depShown.applicable], ['deprecated', false]);
+  });
+  await ok('compatibility: check_game hints use the project version and only applicable records', () => {
+    assert.deepEqual(repairHints([SKY], book, 3), ['raw-sky-null']);
+    assert.deepEqual(repairHints([SKY], v4, 3), []);
+    assert.equal(compatibility(record('raw-sky-null'), undefined), 'unknown');
+  });
+
+  // ── M3.B-Final review finding 2: signature matching and verification share one contract ──
+  await ok('batch-op-key matches only a missing "op" given as "type"; an unsupported op or another batch error does not match', async () => {
+    const typeKey = await engine.agent('batch', base(), [{ type: 'updateScene', scene: 'level-1', changes: {} }], { dryRun: true });
+    const unsupported = await engine.agent('batch', base(), [{ op: 'addThing', scene: 'level-1' }], { dryRun: true });
+    const noScene = await engine.agent('batch', base(), [{ op: 'updateScene', scene: 'nowhere', changes: {} }], { dryRun: true });
+    const ids = (e) => findRepairs({ message: e.message, code: e.code, formatVersion: 3 }).matches.map((m) => m.id);
+    assert.deepEqual(ids(typeKey.errors[0]), ['batch-op-key']);
+    assert.equal(findRepairs({ message: typeKey.errors[0].message, formatVersion: 3 }).matches[0].change.operations[0].includes('"op": "updateScene"'), true);
+    assert.deepEqual(ids(unsupported.errors[0]), [], unsupported.errors[0].message);
+    assert.deepEqual(ids(noScene.errors[0]), []);
+    assert.equal(repairVerified(record('batch-op-key'), unsupported.errors, []).verified, false, 'unrelated failure is not a reproduction');
+  });
+  await ok('a code-and-block signature without a pattern never matches plain text; code and block must both match', () => {
+    const r = { signature: { codes: ['batch.scene'], blocks: ['batch'] }, engine: { formatVersion: 3 } };
+    assert.equal(signatureMatch(r.signature, 'an unrelated failure'), null);
+    assert.equal(signatureMatch(r.signature, { code: 'batch.scene', message: 'x' }), null, 'no block given');
+    assert.equal(signatureMatch(r.signature, { code: 'batch.scene', block: 'art', message: 'x' }), null, 'wrong block');
+    assert.equal(signatureMatch(r.signature, { code: 'batch.op', block: 'batch', message: 'x' }), null, 'wrong code');
+    assert(signatureMatch(r.signature, { code: 'batch.scene', block: 'batch', message: 'x' }));
+    assert.equal(repairVerified(r, ['an unrelated failure'], []).verified, false);
+    assert.equal(repairVerified(r, [{ code: 'batch.scene', block: 'batch', message: 'x' }], [{ code: 'batch.scene', block: 'batch', message: 'x' }]).verified, false, 'still failing');
+    assert.equal(repairVerified(r, [{ code: 'batch.scene', block: 'batch', message: 'x' }], []).verified, true, 'complete repair');
+    assert.equal(signatureMatch({ symptoms: ['sky'] }, 'anything at all'), null, 'no pattern, no codes: matches nothing');
+  });
+  await ok('verification: empty before, partial repair and incompatible record are never verified; scope is recorded', () => {
+    const sky = record('raw-sky-null');
+    assert.equal(repairVerified(sky, [], []).verified, false);
+    assert.equal(repairVerified(sky, [SKY, 'other'], ['other']).verified, false);
+    assert.equal(repairVerified(sky, [SKY], [], { formatVersion: 4 }).verified, false);
+    assert.equal(repairVerified(sky, [SKY], [], { formatVersion: 3 }).verified, true);
+    for (const r of book.records.filter((x) => x.status === 'verified')) {
+      assert.equal(r.verification.scope, 'validation', r.id);
+      assert(!/is drawn|fires on its trigger|feedback plays|shows its background/.test(r.expected), `${r.id} claims behaviour it did not verify: ${r.expected}`);
+    }
+    assert(repairProblems({ ...structuredClone(sky), verification: { ...sky.verification, scope: undefined } }).join().includes('verification.scope'));
+  });
+
   await ok('proposals are always "proposed", bounded and checked for form', () => {
     const { record: r, problems } = proposalFrom({ ...structuredClone(record('raw-sky-null')), id: 'new-thing', status: 'verified' });
     assert.equal(r.status, 'proposed'); assert.equal(r.verification.result, 'unverified'); assert.deepEqual(problems, []);
@@ -194,6 +260,18 @@ try {
     const out = JSON.parse(run('b.json').stdout);
     assert.equal(out.problems, 1); assert.equal(out.repairs[0].matches[0].id, 'raw-sky-null');
     assert(!existsSync(resolve(dir, 'REPAIR-PROPOSALS.repairs')));
+    // A query with a file uses its format version, as MCP known_repairs uses the open game's.
+    const withFile = JSON.parse(run('b.json', '--message', SKY).stdout).matches[0];
+    assert.deepEqual([withFile.id, withFile.compatibility, withFile.applicable], ['raw-sky-null', 'compatible', true]);
+    const hist = JSON.parse(run('--id', 'cli-batch-envelope', '--inactive').stdout).matches[0];
+    assert.equal(hist.applicable, false);
+  });
+  await ok('MCP and CLI give the same result for the same query and game', async () => {
+    await call('open_game', { name: 'broken' });
+    const m = (await call('known_repairs', { message: SKY })).data.matches.map((x) => [x.id, x.compatibility, x.applicable]);
+    const run = (...a) => spawnSync(process.execPath, [resolve(root, 'scripts/game.mjs'), 'repairs', ...a], { cwd: dir, encoding: 'utf8', env: process.env });
+    const c = JSON.parse(run('b.json', '--message', SKY).stdout).matches.map((x) => [x.id, x.compatibility, x.applicable]);
+    assert.deepEqual(m, c);
   });
   console.log(`m3b-repairs: ${passed} passed`);
 } finally {

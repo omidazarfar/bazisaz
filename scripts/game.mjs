@@ -41,9 +41,11 @@
 //   node scripts/game.mjs structure [--genre one-touch] [--input hold] [--movement ..] [--objective collect]
 //                                                               starting structure for a brief: genre skill, recipes, combinations
 //   node scripts/game.mjs repairs [<file.json>] [--message "<a check line>"] [--diagnostic batch.op] [--field ..] [--block ..]
-//                             [--symptom "sky null"] [--id <repair>] [--expand]
+//                             [--symptom "sky null"] [--id <repair>] [--expand] [--inactive] [--history] [--format-version 3]
 //                                                               verified repairs of known mistakes (never applied); with a file,
-//                                                               for each problem check finds in it
+//                                                               for each problem check finds in it, or the query for that
+//                                                               game's format version; --history also shows records for
+//                                                               another version (labelled, not applicable)
 //   node scripts/game.mjs controller <file.json> <scene name|id> <object id> <precise|action|adventure|heavy|topdown>
 //                                                               how the player moves: writes a profile's values into its walker,
 //                                                               jumper and steer (acceleration, stop, turn, air control, coyote,
@@ -59,7 +61,7 @@ import { findRepairs } from '../server/repairs.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
-const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list', 'save', 'expand', 'inactive']);
+const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list', 'save', 'expand', 'inactive', 'history']);
 const flags = {};
 const args = [];
 for (let i = 0; i < rest.length; i++) {
@@ -374,10 +376,14 @@ async function cmdDesign(){
  console.log(JSON.stringify(review));
 }
 async function cmdRepairs(){
- const q={message:flags.message,code:flags.diagnostic,path:flags.field,block:flags.block,symptom:flags.symptom,id:flags.id,expand:Boolean(flags.expand),includeInactive:Boolean(flags.inactive)};
+ const q={message:flags.message,code:flags.diagnostic,path:flags.field,block:flags.block,symptom:flags.symptom,id:flags.id,expand:Boolean(flags.expand),includeInactive:Boolean(flags.inactive),history:Boolean(flags.history),formatVersion:flags['format-version']!==undefined?Number(flags['format-version']):undefined};
+ const asked=['message','diagnostic','field','block','symptom','id'].some(k=>flags[k]!==undefined);
  if(!args[0]){console.log(JSON.stringify(findRepairs(q)));return;}
- const project=load(args[0]),checked=await agentCall('check',project);
- console.log(JSON.stringify({problems:checked.problems.length,repairs:checked.problems.slice(0,16).map(message=>({problem:message.slice(0,240),...findRepairs({message,formatVersion:project.formatVersion})})).filter(x=>x.matches.length)}));
+ const project=load(args[0]);
+ // A query with a game file: the same retrieval, with that game's format version (as MCP known_repairs with an open game).
+ if(asked){console.log(JSON.stringify(findRepairs({...q,formatVersion:project.formatVersion})));return;}
+ const checked=await agentCall('check',project);
+ console.log(JSON.stringify({problems:checked.problems.length,repairs:checked.problems.slice(0,16).map(message=>({problem:message.slice(0,240),...findRepairs({message,formatVersion:project.formatVersion})})).filter(x=>x.matches.some(m=>m.applicable))}));
 }
 function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));}
 
