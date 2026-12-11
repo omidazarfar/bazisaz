@@ -701,6 +701,8 @@ export interface NavWorld {
   height: number;
   /** The live, shown members of a wall group, each with a number that changes when it is replaced. */
   walls(tag: string): NavWall[];
+  /** M3.C: budgets follow fixed counts only, never the milliseconds spent (replayable on any machine). */
+  deterministic?: boolean;
 }
 
 export interface NavRequest {
@@ -751,6 +753,11 @@ export class NavSystem {
 
   constructor(private readonly world: NavWorld) {}
 
+  /** Milliseconds of this step's budget spent so far; always 0 in deterministic mode, where counts alone decide. */
+  private spentMs(): number {
+    return this.world.deterministic ? 0 : performance.now() - this.stepStart;
+  }
+
   beginStep(time: number): void {
     this.step++;
     this.time = time;
@@ -795,7 +802,7 @@ export class NavSystem {
 
   /** Whether one more pass over the grid (a size class, connected parts) fits this step's budget; counts it if so. */
   private passAllowed(): boolean {
-    if (this.classesMade >= CLASS_BUILDS_PER_STEP || (this.classesMade > 0 && performance.now() - this.stepStart >= BUILD_BUDGET_MS)) {
+    if (this.classesMade >= CLASS_BUILDS_PER_STEP || (this.classesMade > 0 && this.spentMs() >= BUILD_BUDGET_MS)) {
       if (this.meter) this.meter.deferred++;
       return false;
     }
@@ -881,7 +888,7 @@ export class NavSystem {
     let f = this.fields.get(key);
     const stale = !f || f.klass !== klass || (f.goal !== goal && this.time - f.builtAt >= REPLAN);
     if (stale) {
-      const spent = performance.now() - this.stepStart;
+      const spent = this.spentMs();
       const allowed = urgent ? this.builds === 0 || (this.builds < FIELD_BUILDS_PER_STEP && spent < BUILD_BUDGET_MS) : this.builds < FIELD_BUILDS_PER_STEP - 1 && spent < BUILD_BUDGET_MS / 2;
       if (!allowed) {
         if (this.meter) this.meter.deferred++;

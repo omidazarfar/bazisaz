@@ -66,6 +66,7 @@ import { contains, cornersOf, terrainTop, test } from './geometry';
 import { Contacts } from './contacts';
 import { stepTweens, type PropTween } from './tweens';
 import { evaluate, resolveName } from './formula';
+import { GameplayRandom, freshSeed } from './random';
 import { destroyTree } from './dispose';
 import { VfxSystem, type VfxEntity, type VfxReading } from './vfx';
 import { effectNamed, type VfxPresetName, type VfxStyle } from '../format/vfx';
@@ -107,6 +108,18 @@ export interface EditView {
   screen?: string;
 }
 
+/** M3.C: see Game.gameplayState. */
+export interface GameplayState {
+  scene: string;
+  time: number | string;
+  rng: { state: number; draws: number };
+  variables: [string, number | string][];
+  text: [string, string][];
+  camera: (number | string)[];
+  /** uid, object id, x, y, vx, vy, width, height, angle, health, visible, own values. */
+  objects: unknown[][];
+}
+
 export interface GameOptions {
   /** Official playtest laboratory: no automatic ticker, including after visibility changes. */
   manualClock?: boolean;
@@ -133,6 +146,19 @@ export interface GameOptions {
    * the buttons at the bottom, menus in the middle). For the player; the editor shows the design's shape.
    */
   fill?: boolean;
+  /**
+   * M3.C: the seed of the gameplay random stream (spawns, random amounts, picks). Omitted: a fresh,
+   * unpredictable seed, as before. The same seed, project, inputs and settings play the same game.
+   */
+  seed?: number;
+  /**
+   * M3.C: work that would depend on how fast the machine is follows fixed counts instead (path-field builds
+   * are budgeted per step, not per millisecond). Set by recording and replay; costs only a little more
+   * navigation work on a frame that would have deferred it.
+   */
+  deterministic?: boolean;
+  /** M3.C: what prefers-reduced-motion says, fixed (a replay reproduces the recorded setting). */
+  reducedMotion?: boolean;
   /** Called by the "show ad" action. */
   onShowAd?: () => void;
   /** Called by the "show rewarded ad" action. Resolves true if the player watched it through. */
@@ -950,6 +976,8 @@ export class Game {
   readonly touching = new Map<string, Set<string>>();
   readonly uids = new WeakMap<Entity, number>();
   private uidCounter = 0;
+  /** M3.C: the seeded stream every gameplay chance draws from (see GameOptions.seed). */
+  readonly rng: GameplayRandom;
 
   private editDrag: EditDrag | null = null;
 
@@ -960,6 +988,35 @@ export class Game {
     this.options = options;
     this.mode = options.mode ?? { kind: 'play' };
     this.scene = this.sceneFor(this.mode);
+    this.rng = new GameplayRandom(options.seed ?? freshSeed());
+  }
+
+  /**
+   * M3.C: the authoritative gameplay state in a canonical form, for replay checkpoints. Only what the
+   * simulation owns and reads back (scene, time, values, the random stream, living objects with their
+   * place, motion, size, health and own values, the camera); never views, textures, sounds or effects.
+   * Numbers are rounded to 1/1000 so the text is stable; the order is the game's own creation order.
+   */
+  gameplayState(): GameplayState {
+    const r = (n: number) => (Number.isFinite(n) ? Math.round(n * 1000) / 1000 : String(n));
+    const sorted = <V>(m: Map<string, V>) => [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    return {
+      scene: this.scene.id,
+      time: r(this.time),
+      rng: { state: this.rng.state, draws: this.rng.draws },
+      variables: sorted(this.variables).map(([k, v]) => [k, r(v)]),
+      text: sorted(this.textVariables),
+      camera: [r(this.camera.x), r(this.camera.y)],
+      objects: this.entities.filter((e) => e.alive).map((e) => [
+        this.uids.get(e) ?? 0, e.def.id, r(e.x), r(e.y), r(e.vx), r(e.vy), r(e.width), r(e.height), r(e.angle),
+        r(e.health), e.visible ? 1 : 0, sorted(e.values).map(([k, v]) => [k, r(v)]),
+      ]),
+    };
+  }
+
+  /** A gameplay random number in [0, 1), from the seeded stream (M3.C). Effects use their own streams. */
+  random(): number {
+    return this.rng.next();
   }
 
   /** Validates the project, loads its images and starts it inside `mount`. */
@@ -3806,15 +3863,15 @@ export class Game {
           health: undefined, healthBar: false, glow: undefined, visual, rules: undefined,
           behaviors: [
             { ...p, kind: 'moving', breaks: 0, drag: 'none', rotates: true, weight: feel(p).weight * 0.6, material: p.material, passTag: '' },
-            { type: 'lifetime', seconds: 2.5 + Math.random() },
+            { type: 'lifetime', seconds: 2.5 + this.random() },
           ],
         } as GameObject;
         const dx = (c + 0.5) * w - e.width / 2, dy = (r + 0.5) * h - e.height / 2;
         const away = { x: Math.cos(e.angle) * dx - Math.sin(e.angle) * dy, y: Math.sin(e.angle) * dx + Math.cos(e.angle) * dy };
         const piece_ = this.createEntity(piece, centre.x + away.x - w / 2, centre.y + away.y - h / 2);
         const reach = Math.hypot(away.x, away.y) || 1;
-        piece_.vx = e.vx + (away.x / reach) * (120 + Math.random() * 160);
-        piece_.vy = e.vy + (away.y / reach) * (120 + Math.random() * 160) - 120;
+        piece_.vx = e.vx + (away.x / reach) * (120 + this.random() * 160);
+        piece_.vy = e.vy + (away.y / reach) * (120 + this.random() * 160) - 120;
         piece_.angle = e.angle;
         piece_.spawned = true;
         this.insertAbove(piece_, e);
@@ -4047,6 +4104,7 @@ export class Game {
   /** Motion kept small: the game asks for it, or the device's own setting does. */
   reducedMotion(): boolean {
     if (this.project.meta.reducedMotion) return true;
+    if (this.options.reducedMotion !== undefined) return this.options.reducedMotion;
     try {
       return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
     } catch {
@@ -4962,6 +5020,7 @@ export class Game {
     if ('sensor' in amount) return Math.round((amount.sensor === 'tiltX' ? this.tilt.x : this.tilt.y) * 100) / 100;
     if ('formula' in amount) {
       return evaluate(amount.formula, {
+        random: () => this.random(),
         value: (name) => { const field = pointerName(name), hit = hitName(name), overlap=overlapName(name); return this.variables.has(name) ? this.variables.get(name) : field ? this.pointerValue(field, context, name.startsWith('tap.')) : hit ? context.hit?.[hit] ?? 0 : overlap ? context.overlap?.[overlap] ?? 0 : undefined; },
         objectValue: (who, name) => {
           const e = context[who];
@@ -4983,7 +5042,7 @@ export class Game {
     const problem = amountProblem(amount);
     if (problem) throw new Error(`An amount ${problem}`);
     const [low, high] = [Math.min(...amount.random), Math.max(...amount.random)];
-    return Math.floor(low + Math.random() * (high - low + 1));
+    return Math.floor(low + this.random() * (high - low + 1));
   }
 
   // ── Functions, questions and lists (Phase 4) ─────────────────────────────
@@ -5088,7 +5147,7 @@ export class Game {
       return this.occupants(spot.tag ?? '', { x: e.x, y: e.y, width: e.width, height: e.height }, e).length > 0 === (spot.is === 'on');
     };
     const found = this.tagged(ref.tag).filter((e) => e.alive && (!where || test(e.values.get(where.name) ?? 0, where.op, where.value)) && inSpot(e));
-    return ref.pick === 'random' && found.length > 1 ? [found[Math.floor(Math.random() * found.length)]] : found;
+    return ref.pick === 'random' && found.length > 1 ? [found[Math.floor(this.random() * found.length)]] : found;
   }
 
   /** Moves an object to a new place at once, and lets its picture travel there over `seconds`. */
@@ -5432,6 +5491,7 @@ export class Game {
           this.tagged(tag)
             .filter((w) => w.alive && w.visible && !w.def.fixed)
             .map((w) => ({ key: this.uids.get(w) ?? 0, x: w.x, y: w.y, width: w.width, height: w.height })),
+        deterministic: Boolean(this.options.deterministic),
       });
       this.nav.meter = this.navMeter;
     }
@@ -6606,6 +6666,11 @@ export class Game {
    * another shape than the design makes the view itself taller or wider (up to 1.6 times), so that no
    * strips are left; `relayout` lays out the scene on view for the new size.
    */
+  /** M3.C replay: fit to the page's size now, as the resize observer would a moment later (same function). */
+  refit(): void {
+    this.fitToMount();
+  }
+
   private fitToMount(relayout = true): void {
     const { width: W, height: H } = this.project.meta;
     const box = this.mount.getBoundingClientRect();

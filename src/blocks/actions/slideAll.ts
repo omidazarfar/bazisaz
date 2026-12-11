@@ -78,7 +78,7 @@ export const slideAll = actionBlock({
     const prefab = game.scene.prefabs.find((p) => p.id === action.prefab);
     const empty = grid.flatMap((cells, row) => cells.flatMap((piece, col) => (piece ? [] : [[row, col]])));
     if (moved && prefab && empty.length > 0) {
-      const [row, col] = empty[Math.floor(Math.random() * empty.length)];
+      const [row, col] = empty[Math.floor(game.random() * empty.length)];
       const entity = game.createEntity(prefab, left + col * cell + (cell - prefab.width) / 2, top + row * cell + (cell - prefab.height) / 2);
       entity.spawned = true;
       game.entities.push(entity);

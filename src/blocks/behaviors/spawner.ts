@@ -39,15 +39,15 @@ export const spawner = behaviorBlock({
     // By the clock, or by how far the camera has travelled.
     e.spawnIn -= b.everyDistance > 0 ? game.cameraTravel : dt;
     if (e.spawnIn <= 0) {
-      e.spawnIn = b.everyDistance > 0 ? b.everyDistance : b.minInterval + Math.random() * (b.maxInterval - b.minInterval);
-      const id = b.prefabs[Math.floor(Math.random() * b.prefabs.length)];
+      e.spawnIn = b.everyDistance > 0 ? b.everyDistance : b.minInterval + game.random() * (b.maxInterval - b.minInterval);
+      const id = b.prefabs[Math.floor(game.random() * b.prefabs.length)];
       const prefab = game.scene.prefabs.find((p) => p.id === id)!;
       // A spawner fixed to the screen still creates things in the world, under where it is on the screen now.
       const from = e.def.fixed && !prefab.fixed ? game.inSpace(false, { x: e.x, y: e.y }) : { x: e.x, y: e.y };
       if (hasSpawnRules(b)) {
         // Milestone 2, B1: each try is another spot within the spread; nothing is made where none passes.
         const world = game.spawnWorld();
-        const p = placeSpawn(world, prefab.width, prefab.height, prefab.tags, prefab.id, b, () => ({ x: from.x + (Math.random() * 2 - 1) * (b.spreadX + (b.scatter ?? 0)), y: from.y - prefab.height + (Math.random() * 2 - 1) * (b.spreadY + (b.scatter ?? 0)) }));
+        const p = placeSpawn(world, prefab.width, prefab.height, prefab.tags, prefab.id, b, () => ({ x: from.x + (game.random() * 2 - 1) * (b.spreadX + (b.scatter ?? 0)), y: from.y - prefab.height + (game.random() * 2 - 1) * (b.spreadY + (b.scatter ?? 0)) }));
         if (p) {
           const made = game.createEntity(prefab, p.x, p.y);
           made.spawned = true;
@@ -57,8 +57,8 @@ export const spawner = behaviorBlock({
       }
       const entity = game.createEntity(
         prefab,
-        from.x + (Math.random() * 2 - 1) * b.spreadX,
-        from.y - prefab.height + (Math.random() * 2 - 1) * b.spreadY,
+        from.x + (game.random() * 2 - 1) * b.spreadX,
+        from.y - prefab.height + (game.random() * 2 - 1) * b.spreadY,
       );
       entity.spawned = true;
       frame.spawned.push({ entity, above: e });

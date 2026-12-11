@@ -6,6 +6,8 @@ import { startAds, type Ads } from '../runtime/ads';
 import { loadFonts } from '../runtime/fonts';
 import { Game } from '../runtime/Game';
 import { buildExample } from '../templates';
+import { dispatchReplayInput, stateHash, boundedState } from '../runtime/replay';
+import { startRecordingPlayer } from './recorder';
 
 declare global {
   interface Window {
@@ -20,6 +22,10 @@ declare global {
     /** Official laboratory only: create at frame zero without running the ticker. */
     __BAZISAZ_MANUAL_CLOCK__?: boolean;
     __game?: Game;
+    /** Laboratory and replay only (M3.C): the gameplay seed and the settings a recording was made with. */
+    __BAZISAZ_PLAY_OPTIONS__?: { seed?: number; deterministic?: boolean; reducedMotion?: boolean };
+    /** M3.C: the input dispatcher and state hash the laboratory, recorder and replay share. */
+    __bazisazReplay?: { dispatch: typeof dispatchReplayInput; stateHash: typeof stateHash; boundedState: typeof boundedState };
     /** The game being played, so tests can hand an example to the editor. */
     __project?: GameProject;
   }
@@ -38,8 +44,20 @@ async function main(): Promise<void> {
 
     // The game starts at once; ads join when (and if) they finish loading.
     let ads: Ads = { showInterstitial: () => {}, showRewarded: () => Promise.resolve(false) };
-    window.__game = await Game.create(project, mount, {
+    window.__bazisazReplay = { dispatch: dispatchReplayInput, stateHash, boundedState };
+    const play = window.__BAZISAZ_PLAY_OPTIONS__ ?? {};
+    const base = {
+      fill: window.__FILL__ !== false,
+      onShowAd: () => ads.showInterstitial(),
+      onShowRewardedAd: () => ads.showRewarded(),
+    };
+    // A recording-enabled export (M3.C) asks first, then records; an ordinary export never does.
+    if (window.__BAZISAZ_RECORDER__ === true && window.__BAZISAZ_MANUAL_CLOCK__ !== true) window.__game = await startRecordingPlayer(project, mount, { ...base, lighten: window.__LIGHTEN__ !== false });
+    else window.__game = await Game.create(project, mount, {
       manualClock: window.__BAZISAZ_MANUAL_CLOCK__ === true,
+      ...(typeof play.seed === 'number' ? { seed: play.seed } : {}),
+      ...(play.deterministic ? { deterministic: true } : {}),
+      ...(typeof play.reducedMotion === 'boolean' ? { reducedMotion: play.reducedMotion } : {}),
       // The tests turn this off: headless Chrome is slow, and they check the full look.
       lighten: window.__LIGHTEN__ !== false,
       // A phone taller or wider than the game is filled to its edges, with no strips.

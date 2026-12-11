@@ -56,7 +56,7 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true, playOptions = null, storage = null, recorder = false } = {}) {
   const original = url;
   url = await builtUrl(browser, url);
   standaloneEditor ||= original !== url && fileURLToPath(new URL(original)) === resolve(root, 'dist-editor/editor.html');
@@ -90,6 +90,11 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
   // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).
   if (freshStorage) await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* none */ } });
+  // M3.C replay: the saved values a recording started from, put back before the game reads them.
+  if (storage) await page.evaluateOnNewDocument((entries) => { try { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); } catch { /* none */ } }, storage);
+  // M3.C: gameplay seed and recorded settings, before the game is made.
+  if (playOptions) await page.evaluateOnNewDocument((o) => (window.__BAZISAZ_PLAY_OPTIONS__ = o), playOptions);
+  if (recorder) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_RECORDER__ = true));
   // Headless Chrome runs slowly; the player would drop its costly effects, which the tests check.
   if (!adaptiveGraphics) await page.evaluateOnNewDocument(() => (window.__LIGHTEN__ = false));
   // The checks work in the design's own coordinates: the screen is not filled unless a check asks for it.
