@@ -991,6 +991,8 @@ look:
 
 ## Current state (keep this up to date)
 
+**M3.0/M3.A current (2026-12-11):** M2 closed/F merged; initial M3 authorized at471380a. Branch codex/m3a-visual-asset-intelligence; A0 measurement/audit564c74b, A1 core20d7681, A2 interfaces3f4f130. Resume docs/milestones/evidence/m3a/STATUS.md; source/asset/metadata tests and matched mechanical comparison recorded there, A3 guidance/notes implemented; authoritative A4 trial/CI/export receipts in STATUS, never inferred from running processes. Review/human acceptance pending. Older F-draft/no-M3 statements below are historical. No later M3 increments/Audio A3/merge.
+
 **2026-12-11 F strategic supplement:** completed F source09ccb06/full CI48625585026 remains green (46 successful/two dispatch-only skips); engine PR11/playtests PR14 stay draft/unmerged. Ludra37eabcbe and OpenGamec9bea377 are permanent strategic technical/competitive references; actual source/tests and limited execution boundaries are recorded in `docs/milestones/evidence/f/STRATEGIC-UPSTREAM.md`. No runtime/authoring capability changed. Resume independent F review, not M3 implementation or repeated pilot/soak. PROJECT-STATE/adoption/roadmap updated; later documentation-head checks are separate from implementation CI.
 
 **Current F checkpoint (2026-12-10):** E/E-Final merged66d6d34; F branch `codex/f-diagnostics-performance-authoring`, draft engine PR11. F0–F4 implemented with focused/qualified pilot evidence. F5 exact source/CI/export receipts are authoritative in the linked STATUS/report, not inferred from a running workflow. Authoritative resume: `docs/milestones/evidence/f/STATUS.md`; implementation commits0e07100/fb34c7a/2c0ee3b (+format c3ead88). Keep B2/D performance debts, unproven profiler overhead target and unavailable provider billing explicit. No merge/Audio A3/M3. Earlier checkpoint prose below is historical; D/E accepted owner feedback is preserved in PROJECT-STATE/F audit.
@@ -1367,6 +1369,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+**M3.A takes precedence:** complete A3 focused guidance/notes/tests and A4 one matched visual comparison, one useful clean-context trial, verified exports/full CI/draft PRs. Inspect M3A STATUS before doing anything; do not repeat valid F/M3A experiments. Only M3.0/A authorized, then stop for review/human feedback. Historical F/E steps below are superseded.
+
 **F takes precedence:** F0–F5 implementation, pilot and source CI/export sealing are complete; return draft PR11/PR14 for independent review and debt disposition, then owner approval. Strategic supplement adds Ludra/OpenGame references and M3 proposals only. Resume STATUS; no new pilot, repeated baselines/soaks, automatic merge, M3 or Audio A3 implementation.
 
 
@@ -1570,6 +1574,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-11 — Codex, M3.0/M3.A A0–A2 implementation
+Recovered latest main471380a/F merges/qualitative Pulse Harbor feedback. Added small actual/null measurement manifest, visual audit, bounded asset inspection/provenance and safe original vector→PNG packs through shared AgentApi/MCP/CLI/editor. Reproduced/fixed missing imported ImageBitmap close; original-art proof consistency/unsafe input/atomicity and official tool tests recorded. New visual-only Pulse Harbor composition preserves exact rules/positions/touch/physics/pull cues; matched official replay263 inputs/2402 frames per build passed sampled mechanical/win/loss/retry equality, representative PNGs captured. A3/A4 still ongoing; no CI/export/human/merge completion claim. Resume M3A STATUS.
+
 
 ### 2026-12-11 — Codex, F strategic upstream supplement
 Pinned/inspected Ludra37eabcbe and OpenGamec9bea377 plus paperv1. Added permanent source-backed competitive/adoption records, per-candidate gaps/benefits/risks/licences/verification/M3 proposals; five-method future protocol, current pilot unchanged. Ludra53 selected upstream core tests and tiny seeded solve/fuzz replay probe passed; no OpenGame execution/full benchmark reproduction. Recorded upstream limitations (abstract search exhaustion, weaker verified-repair semantics, evaluator not located) without changing Bazisaz runtime/source. Updated PROJECT-STATE/research/roadmap and authoritative F evidence. Implementation source09ccb06 CI46 successful/two expected skips remains valid; no merge.

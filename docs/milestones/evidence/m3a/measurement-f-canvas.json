@@ -9,22 +9,23 @@
   "assetAccess": "Original geometric art only; no external art/audio",
   "timeBudgetSeconds": 720,
   "timestamps": {
-    "authoringStart": null,
-    "authoringEnd": null
+    "authoringStart": "2026-12-10T18:32:03Z",
+    "authoringEnd": "2026-12-10T18:36:34Z"
   },
   "seconds": {
     "setup": null,
-    "authoring": 271,
-    "verification": null
+    "authoring": null,
+    "verification": null,
+    "elapsed": 271
   },
   "metrics": {
-    "toolOperations": null,
+    "toolOperations": 15,
     "toolResponseBytes": null,
-    "validationFailures": null,
-    "repairIterations": null,
+    "validationFailures": 1,
+    "repairIterations": 1,
     "playtestOperations": null,
-    "stateObservations": null,
-    "screenshots": null
+    "stateObservations": 0,
+    "screenshots": 0
   },
   "verification": {
     "method": "Syntax and stubbed logic tests; parent native probe separately",
@@ -42,12 +43,13 @@
   },
   "human": {
     "device": null,
-    "rawFeedback": "Bazisaz somewhat weaker visually; mechanics/logic approximately similar; Bazisaz pull magnitude communication better. No overall score or winner.",
+    "rawFeedback": "بازی کردم، کمی از لحاظ گرافیکی بازیساز ضعیف تر بود، وگرنه بنظرم اینکه میشد مقدار کشش رو محاسبه کرد تو بازیساز بهتر بود. یکم گرافیکی ضعیف تر بود وگرنه منطق و خود بازی تقریبا شبیه هم بودن",
     "ratings": null
   },
   "limitations": [
-    "Historical descriptive elapsed; unequal verification, n=1, no economic ranking.",
+    "Historical reported authoring elapsed includes different protocol/setup/check/packaging effort; isolated authoring/setup/verification durations unavailable. Elapsed is descriptive, n=1, not economic ranking.",
     "Model identity/settings, provider usage/cost and untranscribed metric fields unavailable in this compact backfill; original raw records retained.",
-    "Device and numerical ratings were not supplied."
+    "Device and numerical ratings were not supplied.",
+    "toolOperations15 is self-reported nested tool operations, not equivalent to other methods; one test-only repair, no gameplay repair."
   ]
 }

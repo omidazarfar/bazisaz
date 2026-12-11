@@ -24,7 +24,7 @@ export interface AssetProof {
   attribution?:string;sourceRevision?:string;usage?:string;modifiedFrom?:string;
   hash:string;art:VectorArt;
 }
-export const ART_LIMITS={side:1024,pixels:1048576,shapes:96,points:64,pack:16,packPixels:4194304,bytes:131072} as const;
+export const ART_LIMITS={side:1024,pixels:1048576,shapes:96,points:64,pack:16,packPixels:4194304,projectAssets:128,projectPixels:16777216,projectBytes:16777216,bytes:131072} as const;
 export interface ArtProblem {code:string;path:string;message:string;suggestion:string}
 const hex=/^#[0-9a-f]{6}$/i;
 export function artProblems(value:unknown,kind:'art'|'direction'|'proof'|'source'='art',path:string=kind):ArtProblem[]{

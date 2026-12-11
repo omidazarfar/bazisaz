@@ -1,0 +1,1 @@
+M3 official assets: original pack, selective metadata/palette/hash/provenance, invalid/SVG/URL IDs, atomic rejection, tamper detection,20 bitmap closures and exporter passed.

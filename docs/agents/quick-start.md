@@ -6,7 +6,7 @@ A mobile game is one JSON project: scenes contain objects/prefabs with visuals, 
 
 1. Plan the player's action, goal, failure and retry. Confirm a requested visual style; available styles are classic/minimal. Use an existing genre when appropriate, or blank for a distinct mechanic.
 2. `create_game` / `open_game`, then `game_summary`. Read `get_details` only for declarations you will edit.
-3. Discover selectively: `search_catalogue {search:"swept dash"}` for intent/mechanic, `{block:"glide"}` for exact fields. `read_guide {topic:"recipes"}` lists recipes; retrieve only relevant ids. Input/collision/vfx guides explain accepted contracts.
+3. Choose a compact visual identity before assets; retrieve topic visual-assets only when needed for original safe art, asset inspection or cohesive packs. Discover selectively: `search_catalogue {search:"swept dash"}` for intent/mechanic, `{block:"glide"}` for exact fields. `read_guide {topic:"recipes"}` lists recipes; retrieve only relevant ids. Input/collision/vfx guides explain accepted contracts.
 4. Use incremental tools or `batch_edit` for related objects, rules, behaviors, scene settings, sequences/tutorials/effects. Read topic batch for1–64 atomic operations, dry run and exact failure paths. A failed transaction changes nothing; repair only the named operation.
 5. `check_game`; structured grouped notes are available when requested. Errors prevent execution; heuristics suggest inspection, not proof of fun or impossibility.
 6. Start one official Playtest session. Schedule inputs, advance explicit frames, inspect `mode:"state"` with selected fields/variables/diagnostics. Waiting does not move gameplay. Capture a screenshot when inspecting appearance; close the session.

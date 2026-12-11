@@ -129,7 +129,7 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
   const run = (work: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
-    void work().finally(() => setBusy(false));
+    void work().catch(error=>props.onNote(`واردکردن ناموفق: ${String((error as Error).message)}`)).finally(() => setBusy(false));
   };
 
   const addSprite = (sprite: Sprite) =>

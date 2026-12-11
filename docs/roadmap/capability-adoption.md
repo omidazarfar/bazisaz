@@ -97,3 +97,13 @@ Permanent additions: Ludra37eabcbe6c08af12ff4b5e0b4fd408caa7adb8fd (MIT), OpenGa
 | High: full repeated five-method cost-quality benchmark | Completed small F three-method pilot retained; add Ludra/OpenGame to direct/Phaser/Bazisaz | Matched briefs, fresh contexts/model settings/assets/budgets, provider usage, independent repeats; tooling differences/unsupported parity explicit; setup/infrastructure separate; functional success plus blind human quality, no score-to-enjoyment/$ conversion. |
 
 F only incorporates the strategic records and maps already implemented context/diagnostic/batch/recipe patterns. No solver, fuzzing, state restoration, generation or agent evolution is built now. Keep F review/owner merge gates, B2/D debts, unproven profiler overhead target and deferred Audio A3 unchanged.
+
+## Authorized M3.0 / M3.A implementation boundary (2026-12-11)
+
+M2/F merged/closed under471380a authorization; earlier F/no-M3 stage prose is historical. Only M3.0 and M3.A authorized. [Milestone3 roadmap](../milestones/milestone-3-agent-intelligence.md), [M3A exact receipts](../milestones/evidence/m3a/STATUS.md).
+
+Implemented/focused-tested on the M3.A branch: small actual/null measurement manifest, approved-ID selective media inspection/provenance, strict original vector→offline PNG packs, compact advisory direction, shared official authoring/CLI/editor, one editable animation recipe and bounded visual declaration notes. Uses existing Pixi/image/tile/animation/layout/feedback capabilities; no new renderer or gameplay primitive. Matched Pulse Harbor visual-only declarations and official input/state comparison support no material mechanical change; human visual improvement/quality remains pending actual evaluation. Independent trial/full CI/export/PR status must be read from STATUS, not inferred.
+
+Ludra/OpenGame remain direct competitive/technical references at pinned37eabcbe/c9bea377. M3.A takes safe metadata/cohesive workflow/progressive context ideas independently, rejects arbitrary SVG/scripts/provider calls and automatic palette/beauty judgement. [Source matrix, licensing, risks and tests](../research/upstream-adoption.md#m30--m3a-adoption--bounded-asset-and-visual-intelligence-2026-12-11).
+
+M3.B authoring intelligence/verified repairs; M3.C deterministic replay/human feedback; M3.D autonomous bounded playtesting; M3.E broader quality review; M3.F repeated five-method economic evaluation are **proposed only**, require later authorization. No solver/fuzz/snapshot implementation or model training now. Carry B2/D saturation/profiling/isolated E diagnostics overhead debts unchanged; Audio A3 stays deferred. M3.A ends at independent review and owner visual/gameplay comparison gate; no automatic merge.

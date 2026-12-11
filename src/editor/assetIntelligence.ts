@@ -43,6 +43,7 @@ export function headerMetadata(bytes:Uint8Array,mime:string):Record<string,unkno
  if(mime==='audio/ogg'&&bytes.length>=27&&text(0,4)==='OggS')return{format:'ogg',bytes:bytes.length,duration:null,channels:null,sampleRate:null,method:'signature only'};
  return fail('asset.header','asset.src','Unsupported/malformed media; no decode or network attempted.');
 }
+export function embeddedImage(src:string){const file=assetBytes(src);if(!file.mime.startsWith('image/'))fail('asset.type','asset.src','Expected embedded image.');return headerMetadata(file.bytes,file.mime);}
 export async function contentHash(bytes:Uint8Array):Promise<string>{const copy=new Uint8Array(bytes);return [...new Uint8Array(await crypto.subtle.digest('SHA-256',copy))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function rasterArt(art:VectorArt):string{
  const problems=artProblems(art);if(problems.length)fail(problems[0].code,problems[0].path,problems[0].message);
@@ -65,8 +66,11 @@ export async function authorArtPack(project:GameProject,request:ArtPackRequest):
   const p=artProblems(proof,'proof',path);if(p.length)fail(p[0].code,p[0].path,p[0].message);
   pixels+=a.art.width*a.art.height;if(pixels>ART_LIMITS.packPixels)fail('asset.pack-limit',path,'At most4M pixels per pack.');
  }
+ let ownedCount=request.assets.length,ownedPixels=pixels,ownedBytes=0,scannedAssets=0;
+ for(const [id,a]of Object.entries(project.assets)){if(++scannedAssets>4096)fail('asset.project-limit','assets','Too many project assets to safely author; remove unused declarations first.');if(ids.has(id)||a.type!=='image'||a.provenance?.method!=='vector-v1')continue;if(artProblems(a.provenance,'proof').length)fail('asset.project-limit',`assets.${id}.provenance`,'Repair invalid existing original-art proof first.');ownedCount++;ownedPixels+=a.provenance.art.width*a.provenance.art.height;ownedBytes+=a.src.length;}
+ if(ownedCount>ART_LIMITS.projectAssets||ownedPixels>ART_LIMITS.projectPixels||ownedBytes>ART_LIMITS.projectBytes)fail('asset.project-limit','assets','Original-art project cap:128 assets,16M pixels,16MiB embedded source characters. Reuse/replace assets.');
  const assets:Record<string,ImageAsset>={},result=[];
- for(const a of request.assets){const src=rasterArt(a.art),hash=await contentHash(assetBytes(src).bytes);const {id,...declared}=a;assets[id]={type:'image',src,provenance:{...structuredClone(declared),method:'vector-v1',hash}};result.push({id,visual:{kind:'image' as const,asset:id},width:a.art.width,height:a.art.height,hash});}
+ for(const a of request.assets){const src=rasterArt(a.art),hash=await contentHash(assetBytes(src).bytes);ownedBytes+=src.length;if(ownedBytes>ART_LIMITS.projectBytes)fail('asset.project-limit','assets','Original-art project source budget16MiB exceeded.');const {id,...declared}=a;assets[id]={type:'image',src,provenance:{...structuredClone(declared),method:'vector-v1',hash}};result.push({id,visual:{kind:'image' as const,asset:id},width:a.art.width,height:a.art.height,hash});}
  return{project:{...project,meta:{...project.meta,...(request.direction?{artDirection:structuredClone(request.direction)}:{})},assets:{...project.assets,...assets}},assets:result};
 }
 export async function verifyArt(asset:ImageAsset):Promise<boolean>{
@@ -86,11 +90,16 @@ export async function inspectAssets(project:GameProject,ids:string[],fields:stri
    if(fields.includes('metadata'))row.measured=metadata;
    if(fields.includes('hash'))row.hash=await contentHash(bytes);
    if(fields.includes('provenance')){const proof=a.type==='image'?a.provenance:undefined;row.provenance=proof?{status:await verifyArt(a as ImageAsset)?'verified-original-vector':'invalid-proof',author:proof.author,license:proof.license,attribution:proof.attribution??null,sourceRevision:proof.sourceRevision??null,method:proof.method,modifiedFrom:proof.modifiedFrom??null,contentHash:await contentHash(bytes)}:{status:'unknown',sourceInfo:a.sourceInfo&&artProblems(a.sourceInfo,'source').length===0?a.sourceInfo:null,note:'Legacy or imported asset. Use existing provenance checker for stock-library origin; no rights inferred.'};}
+   if(fields.includes('provenance')&&!(a.type==='image'&&a.provenance)&&!a.sourceInfo){
+    if(a.type==='sound'&&a.variants){if(!Array.isArray(a.variants)||a.variants.length>8)fail('asset.variants','asset.src','At most8 embedded sound variants for provenance inspection.');let total=bytes.length;for(const src of a.variants){const variant=assetBytes(src);if(!variant.mime.startsWith('audio/'))fail('asset.type','asset.src','Sound variants require embedded audio.');total+=variant.bytes.length;if(total>ASSET_LIMITS.bytes)fail('asset.bytes','asset.src','Primary plus sound variants exceed4MiB inspection budget.');}}
+    const {provenance}=await import('./provenance');const origin=(await provenance({...project,assets:{[id]:a}}))[0];
+    if(origin&&origin.origin!=='foreign'&&origin.origin!=='changed')row.provenance={status:origin.origin==='pack-trimmed'?'legacy-pack-name-check':'verified-stock-content',origin:origin.origin,note:origin.note.slice(0,256),license:origin.origin==='pack'||origin.origin==='pack-trimmed'?'CC0-1.0':null,rightsReference:'CREDITS.md / AUDIO-CREDITS.md; stock content identity and legal provenance are different checks',contentHash:await contentHash(bytes)};
+   }
    if(fields.includes('declared'))row.declared={usage:a.type==='image'?a.provenance?.usage??null:a.name.slice(0,256),uses:uses.get(id)??[],limits:'8 uses/asset,8192 scanned objects; declared animation metadata, not media-frame decoding',scanTruncated,...(a.type==='sound'?{variants:a.variants?.length??0,loop:a.loop??null}:{})};
    if(fields.includes('palette')&&a.type==='image'){
     const canvas=document.createElement('canvas');try{canvas.width=canvas.height=32;const c=canvas.getContext('2d')!;c.drawImage(bitmap!,0,0,32,32);const pixels=c.getImageData(0,0,32,32).data,map=new Map<string,number>();let alpha=false;for(let i=0;i<pixels.length;i+=4){if(pixels[i+3]<255)alpha=true;if(pixels[i+3]<128)continue;const hex='#'+[pixels[i],pixels[i+1],pixels[i+2]].map(n=>Math.round(n/17).toString(16).repeat(2)).join('');map.set(hex,(map.get(hex)??0)+1);}row.sampled={method:'32x32 downsample;quantized RGB;heuristic',colors:[...map].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,8).map(([color,samples])=>({color,samples})),transparencySeen:alpha};}finally{canvas.width=canvas.height=1;}
    }
-  }catch(e){const x=e as AssetError;row.error={code:x.code??'asset.decode',path:`assets.${id}`,message:x.message.slice(0,256),suggestion:x.suggestion??'Replace malformed media with an approved original asset.'};}finally{bitmap?.close();}
+  }catch(e){const x=e as AssetError;row.error={code:x.code??'asset.decode',path:x.path==='asset.src'?`assets.${id}.src`:`assets.${id}`,message:x.message.slice(0,256),suggestion:x.suggestion??'Replace malformed media with an approved original asset.'};}finally{bitmap?.close();}
   results.push(row);
  }
  const output={results,limits:ASSET_LIMITS};if(new TextEncoder().encode(JSON.stringify(output)).byteLength>ASSET_LIMITS.output)fail('asset.output','fields','Select fewer IDs/fields; maximum24KiB metadata.');return output;

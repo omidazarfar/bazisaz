@@ -14,8 +14,9 @@
   },
   "seconds": {
     "setup": null,
-    "authoring": 415,
-    "verification": null
+    "authoring": null,
+    "verification": null,
+    "elapsed": 415
   },
   "metrics": {
     "toolOperations": null,
@@ -23,8 +24,8 @@
     "validationFailures": null,
     "repairIterations": null,
     "playtestOperations": null,
-    "stateObservations": null,
-    "screenshots": null
+    "stateObservations": 9,
+    "screenshots": 1
   },
   "verification": {
     "method": "Official restricted check and manual-clock Playtest Lab",
@@ -42,12 +43,13 @@
   },
   "human": {
     "device": null,
-    "rawFeedback": "Bazisaz somewhat weaker visually; mechanics/logic approximately similar; Bazisaz pull magnitude communication better. No overall score or winner.",
+    "rawFeedback": "بازی کردم، کمی از لحاظ گرافیکی بازیساز ضعیف تر بود، وگرنه بنظرم اینکه میشد مقدار کشش رو محاسبه کرد تو بازیساز بهتر بود. یکم گرافیکی ضعیف تر بود وگرنه منطق و خود بازی تقریبا شبیه هم بودن",
     "ratings": null
   },
   "limitations": [
-    "Historical descriptive elapsed; unequal verification, n=1, no economic ranking.",
+    "Historical reported authoring elapsed includes different protocol/setup/check/packaging effort; isolated authoring/setup/verification durations unavailable. Elapsed is descriptive, n=1, not economic ranking.",
     "Model identity/settings, provider usage/cost and untranscribed metric fields unavailable in this compact backfill; original raw records retained.",
-    "Device and numerical ratings were not supplied."
+    "Device and numerical ratings were not supplied.",
+    "Actual official Lab record2402 frames/263 inputs and9 state/1 screenshot. Full tool-operation/failure basis remains in original author metrics; not inferred from validations."
   ]
 }

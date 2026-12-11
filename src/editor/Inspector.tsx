@@ -77,6 +77,8 @@ export function Inspector({ editor }: { editor: Editor }) {
   const [newTag, setNewTag] = useState('');
   const [choosingPicture, setChoosingPicture] = useState(false);
   const [newValue, setNewValue] = useState('');
+  const [importError,setImportError]=useState<string|null>(null);
+  const importSafely=(work:()=>Promise<void>)=>{setImportError(null);void work().catch(e=>setImportError(String((e as Error).message)));};
   const [board, setBoard] = useState({ cols: 3, rows: 3 });
   /** The picture being painted in the pixel painter, while it is open. */
   const [painting, setPainting] = useState<PixelArt | null>(null);
@@ -232,6 +234,7 @@ export function Inspector({ editor }: { editor: Editor }) {
 
   return (
     <>
+      {importError&&<p role="alert">واردکردن ناموفق: {importError}</p>}
       <header className="panel-head">
         <TextField label="نام در فهرست" value={object.name} onChange={(name) => update('name', (o) => ({ ...o, name }))} />
         {list === 'prefabs' && <p>این شیء در صحنه نیست؛ حین بازی ساخته می‌شود و هر بار همین تنظیمات را دارد.</p>}
@@ -367,7 +370,7 @@ export function Inspector({ editor }: { editor: Editor }) {
                 <output className="control-value">{fa(count)} عکس</output>
               </div>
               <div className="adders">
-                <button type="button" className="chip" onClick={() => void addFrames(set)}>{button}</button>
+                <button type="button" className="chip" onClick={() => importSafely(()=>addFrames(set))}>{button}</button>
                 {visual[set]?.length ? (
                   <button type="button" className="chip" onClick={() => setVisual(`${set}.clear`, { [set]: [] })}>پاک کردن</button>
                 ) : null}
@@ -454,7 +457,7 @@ export function Inspector({ editor }: { editor: Editor }) {
             <button type="button" className="chip" onClick={() => setChoosingPicture(true)}>
               انتخاب از عکس‌های آماده
             </button>
-            <button type="button" className="chip" onClick={() => void setImage()}>
+            <button type="button" className="chip" onClick={() => importSafely(setImage)}>
               {visual.kind === 'image' ? 'عکس از کامپیوتر' : 'گذاشتن عکس از کامپیوتر'}
             </button>
             <button type="button" className="chip" onClick={() => void startPainting()}>

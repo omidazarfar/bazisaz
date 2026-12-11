@@ -1,0 +1,3 @@
+(node:5559) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+M3 import: accepted-main missing bitmap close reproduced; corrected closure/source hash/unknown rights and pre-decode SVG/size rejection passed. No heap/phone claim.

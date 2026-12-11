@@ -2,7 +2,7 @@
 export const TRIAL_VERSION=1;
 const metrics=['toolOperations','toolResponseBytes','validationFailures','repairIterations','playtestOperations','stateObservations','screenshots'];
 export function trialManifest(brief=''){
- return {version:TRIAL_VERSION,brief,method:null,model:null,modelSettings:null,engineRevision:null,instructions:null,assetAccess:null,timeBudgetSeconds:null,timestamps:{authoringStart:null,authoringEnd:null},seconds:{setup:null,authoring:null,verification:null},metrics:Object.fromEntries(metrics.map(k=>[k,null])),verification:{method:null,effort:null,completion:'pending'},provider:{inputTokens:null,cachedInputTokens:null,outputTokens:null,reasoningTokens:null,cost:null,currency:null,evidence:null},human:{device:null,rawFeedback:null,ratings:null},limitations:[]};
+ return {version:TRIAL_VERSION,brief,method:null,model:null,modelSettings:null,engineRevision:null,instructions:null,assetAccess:null,timeBudgetSeconds:null,timestamps:{authoringStart:null,authoringEnd:null},seconds:{setup:null,authoring:null,verification:null,elapsed:null},metrics:Object.fromEntries(metrics.map(k=>[k,null])),verification:{method:null,effort:null,completion:'pending'},provider:{inputTokens:null,cachedInputTokens:null,outputTokens:null,reasoningTokens:null,cost:null,currency:null,evidence:null},human:{device:null,rawFeedback:null,ratings:null},limitations:[]};
 }
 export function checkTrialManifest(value){
  const errors=[],bad=(path,message)=>errors.push({code:'measurement.invalid',path,message,suggestion:'Use trialManifest v1; leave unavailable metrics null and record their limitations.'});
