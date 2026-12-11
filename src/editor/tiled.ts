@@ -1,4 +1,4 @@
-import {embeddedImage} from './assetIntelligence';
+import {checkDecoded,embeddedImage} from './assetIntelligence';
 import { EMPTY_TILE, type GameObject, type GameProject, type TileKind, type TilesVisual } from '../format/types';
 import { makeObject, updateScene } from './state';
 
@@ -151,6 +151,7 @@ async function cutTile(src: string, set: TiledLevel['tilesets'][number], id: num
   const img = new Image();
   img.src = src;
   await img.decode();
+  checkDecoded(img.naturalWidth, img.naturalHeight, embeddedImage(src));
   const columns = set.columns || Math.max(1, Math.floor((img.naturalWidth - 2 * set.margin + set.spacing) / (set.tilewidth + set.spacing)));
   const [col, row] = [id % columns, Math.floor(id / columns)];
   const canvas = document.createElement('canvas');

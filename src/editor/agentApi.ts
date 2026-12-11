@@ -1,3 +1,4 @@
+import { artBudgetProblems, originalArtUsage } from '../format/art';
 import {inspectAssets,authorArtPack} from './assetIntelligence';
 import {diagnoseProject} from './diagnostics';
 import {applyBatch} from './batch';
@@ -171,6 +172,9 @@ export const agentApi: AgentApi = {
   restyle: (project, style) => restyle(project, style),
   web: (project) => {
     if (!canExportWeb()) throw new Error('This editor was built without the player: run `npm run build` in the engine folder');
+    // The shared original-art budget (format/art.ts) is checked before anything is encoded: the player would refuse it anyway.
+    const over = artBudgetProblems(originalArtUsage(project?.assets));
+    if (over.length) throw new Error(over.map((e) => `${e.path}: ${e.message} Fix: ${e.suggestion}`).join('\n'));
     const bytes = zip([{ name: 'index.html', data: new TextEncoder().encode(webPage(project)) }]);
     let text = '';
     for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));

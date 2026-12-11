@@ -27,6 +27,24 @@ export interface AssetProof {
 export const ART_LIMITS={side:1024,pixels:1048576,shapes:96,points:64,pack:16,packPixels:4194304,projectAssets:128,projectPixels:16777216,projectBytes:16777216,bytes:131072} as const;
 export interface ArtProblem {code:string;path:string;message:string;suggestion:string}
 const hex=/^#[0-9a-f]{6}$/i;
+/** Project-wide original-art budget (vector-v1 image proofs only; stock, legacy-imported and unproved images are outside it).
+ *  Plain arithmetic over declarations: nothing is decoded or rasterized. Pixels are the declared proof size; source is the embedded src length. */
+export interface ArtUsage {assets:number;pixels:number;chars:number}
+const finiteSide=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>0?Math.min(v,ART_LIMITS.side+1):0;
+export function originalArtUsage(assets:Record<string,unknown>|null|undefined,skip?:ReadonlySet<string>):ArtUsage{
+ const u={assets:0,pixels:0,chars:0};if(!assets||typeof assets!=='object')return u;
+ for(const [id,raw]of Object.entries(assets)){if(skip?.has(id))continue;const a=raw as {type?:unknown;src?:unknown;provenance?:{method?:unknown;art?:{width?:unknown;height?:unknown}}}|null;
+  if(!a||typeof a!=='object'||a.type!=='image'||!a.provenance||typeof a.provenance!=='object'||a.provenance.method!=='vector-v1')continue;
+  u.assets++;const art=a.provenance.art;if(art&&typeof art==='object')u.pixels+=finiteSide(art.width)*finiteSide(art.height);if(typeof a.src==='string')u.chars+=a.src.length;}
+ return u;
+}
+export function artBudgetProblems(u:ArtUsage,path='assets'):ArtProblem[]{
+ const out:ArtProblem[]=[],fix='Reuse one original asset in several places, replace or remove unused vector-v1 assets, or author smaller art; stock and imported images do not count.';
+ if(u.assets>ART_LIMITS.projectAssets)out.push({code:'asset.project-limit',path,message:`Original-art asset count ${u.assets} exceeds the project maximum ${ART_LIMITS.projectAssets}.`,suggestion:fix});
+ if(u.pixels>ART_LIMITS.projectPixels)out.push({code:'asset.project-limit',path,message:`Original-art declared pixels ${u.pixels} exceed the project maximum ${ART_LIMITS.projectPixels}.`,suggestion:fix});
+ if(u.chars>ART_LIMITS.projectBytes)out.push({code:'asset.project-limit',path,message:`Original-art embedded source ${u.chars} characters exceeds the project maximum ${ART_LIMITS.projectBytes}.`,suggestion:fix});
+ return out;
+}
 export function artProblems(value:unknown,kind:'art'|'direction'|'proof'|'source'='art',path:string=kind):ArtProblem[]{
  const out:ArtProblem[]=[],bad=(p:string,m:string)=>out.length<32&&out.push({code:'asset.declaration',path:p,message:m,suggestion:'Use the visual-assets guide and supported finite fields; no SVG, scripts, URLs or custom properties.'});
  let nodes=0;const safe=(v:unknown,depth=0):boolean=>{if(++nodes>4096||depth>12)return false;if(typeof v==='string')return v.length<=4096;if(v&&typeof v==='object'){if(![Object.prototype,Array.prototype,null].includes(Object.getPrototypeOf(v)))return false;for(const k of Object.keys(v)){if(k.length>128||!safe((v as Record<string,unknown>)[k],depth+1))return false;}}return typeof v!=='function'&&typeof v!=='symbol'&&typeof v!=='bigint';};

@@ -1,5 +1,5 @@
 import type {GameProject,ImageAsset} from '../format/types';
-import {ART_LIMITS,artProblems,type ArtDirection,type AssetProof,type VectorArt} from '../format/art';
+import {ART_LIMITS,artBudgetProblems,artProblems,originalArtUsage,type ArtDirection,type AssetProof,type VectorArt} from '../format/art';
 export const ASSET_LIMITS={bytes:4194304,side:4096,pixels:4194304,query:16,output:24576} as const;
 export class AssetError extends Error {
  code:string;path:string;suggestion:string;
@@ -48,6 +48,15 @@ export function headerMetadata(bytes:Uint8Array,mime:string):Record<string,unkno
  if(mime==='audio/ogg'&&bytes.length>=27&&text(0,4)==='OggS')return{format:'ogg',bytes:bytes.length,duration:null,channels:null,sampleRate:null,method:'signature only'};
  return fail('asset.header','asset.src','Unsupported/malformed media; no decode or network attempted.');
 }
+/** After a real decode: the decoder's own size must be finite, positive, inside ASSET_LIMITS and (when a header was read)
+ *  agree with it, either way round (EXIF orientation may swap sides). The header check before decoding stays necessary:
+ *  this cannot undo an allocation the decoder already made, it only stops the result from being used. */
+export function checkDecoded(width:unknown,height:unknown,header?:{width?:unknown;height?:unknown}):void{
+ const w=Number(width),h=Number(height);
+ if(!Number.isFinite(w)||!Number.isFinite(h)||w<1||h<1||!Number.isInteger(w)||!Number.isInteger(h))fail('asset.decode','asset.src',`Decoder reported ${String(width)}x${String(height)}; expected finite positive whole sides. Re-save the image as PNG.`);
+ if(w>ASSET_LIMITS.side||h>ASSET_LIMITS.side||w*h>ASSET_LIMITS.pixels)fail('asset.decode','asset.src',`Decoded image ${w}x${h} exceeds the ${ASSET_LIMITS.side}px side or ${ASSET_LIMITS.pixels}-pixel limit. Resize it before importing.`);
+ if(header){const hw=Number(header.width),hh=Number(header.height);if(!(w===hw&&h===hh)&&!(w===hh&&h===hw))fail('asset.decode','asset.src',`Header says ${hw}x${hh} but the decoder produced ${w}x${h}; the file is inconsistent. Re-save it as PNG.`);}
+}
 export function embeddedImage(src:string){const file=assetBytes(src);if(!file.mime.startsWith('image/'))fail('asset.type','asset.src','Expected embedded image.');return headerMetadata(file.bytes,file.mime);}
 export async function contentHash(bytes:Uint8Array):Promise<string>{const copy=new Uint8Array(bytes);return [...new Uint8Array(await crypto.subtle.digest('SHA-256',copy))].map(x=>x.toString(16).padStart(2,'0')).join('');}
 export function rasterArt(art:VectorArt):string{
@@ -71,11 +80,13 @@ export async function authorArtPack(project:GameProject,request:ArtPackRequest):
   const p=artProblems(proof,'proof',path);if(p.length)fail(p[0].code,p[0].path,p[0].message);
   pixels+=a.art.width*a.art.height;if(pixels>ART_LIMITS.packPixels)fail('asset.pack-limit',path,'At most4M pixels per pack.');
  }
- let ownedCount=request.assets.length,ownedPixels=pixels,ownedBytes=0,scannedAssets=0;
- for(const [id,a]of Object.entries(project.assets)){if(++scannedAssets>4096)fail('asset.project-limit','assets','Too many project assets to safely author; remove unused declarations first.');if(ids.has(id)||a.type!=='image'||a.provenance?.method!=='vector-v1')continue;if(artProblems(a.provenance,'proof').length)fail('asset.project-limit',`assets.${id}.provenance`,'Repair invalid existing original-art proof first.');ownedCount++;ownedPixels+=a.provenance.art.width*a.provenance.art.height;ownedBytes+=a.src.length;}
- if(ownedCount>ART_LIMITS.projectAssets||ownedPixels>ART_LIMITS.projectPixels||ownedBytes>ART_LIMITS.projectBytes)fail('asset.project-limit','assets','Original-art project cap:128 assets,16M pixels,16MiB embedded source characters. Reuse/replace assets.');
+ let scannedAssets=0;
+ for(const [id,a]of Object.entries(project.assets)){if(++scannedAssets>4096)fail('asset.project-limit','assets','Too many project assets to safely author; remove unused declarations first.');if(ids.has(id)||a.type!=='image'||a.provenance?.method!=='vector-v1')continue;if(artProblems(a.provenance,'proof').length)fail('asset.project-limit',`assets.${id}.provenance`,'Repair invalid existing original-art proof first.');}
+ // Shared project budget (format/art.ts): the same arithmetic validateProject applies, here before any rasterizing.
+ const owned=originalArtUsage(project.assets,ids);owned.assets+=request.assets.length;owned.pixels+=pixels;
+ const over=()=>{const p=artBudgetProblems(owned);if(p.length)fail(p[0].code,p[0].path,`${p[0].message} ${p[0].suggestion}`);};over();
  const assets:Record<string,ImageAsset>={},result=[];
- for(const a of request.assets){const src=rasterArt(a.art),hash=await contentHash(assetBytes(src).bytes);ownedBytes+=src.length;if(ownedBytes>ART_LIMITS.projectBytes)fail('asset.project-limit','assets','Original-art project source budget16MiB exceeded.');const {id,...declared}=a;assets[id]={type:'image',src,provenance:{...structuredClone(declared),method:'vector-v1',hash}};result.push({id,visual:{kind:'image' as const,asset:id},width:a.art.width,height:a.art.height,hash});}
+ for(const a of request.assets){const src=rasterArt(a.art),hash=await contentHash(assetBytes(src).bytes);owned.chars+=src.length;over();const {id,...declared}=a;assets[id]={type:'image',src,provenance:{...structuredClone(declared),method:'vector-v1',hash}};result.push({id,visual:{kind:'image' as const,asset:id},width:a.art.width,height:a.art.height,hash});}
  return{project:{...project,meta:{...project.meta,...(request.direction?{artDirection:structuredClone(request.direction)}:{})},assets:{...project.assets,...assets}},assets:result};
 }
 export async function verifyArt(asset:ImageAsset):Promise<boolean>{
@@ -91,7 +102,7 @@ export async function inspectAssets(project:GameProject,ids:string[],fields:stri
   if(!Object.hasOwn(project.assets,id)){results.push({id,error:{code:'asset.missing',path:`assets.${id}`,message:'No declared asset with this ID.'}});continue;}
   const a=project.assets[id],row:Record<string,unknown>={id,type:a.type};let bitmap:ImageBitmap|undefined;
   try{const{bytes,mime}=assetBytes(a.src);if((a.type==='image')!==mime.startsWith('image/'))fail('asset.type','asset.src','Asset type and media MIME disagree.');const metadata=headerMetadata(bytes,mime);
-   if(a.type==='image'&&(fields.includes('metadata')||fields.includes('palette'))){bitmap=await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:mime}));if(bitmap.width>ASSET_LIMITS.side||bitmap.height>ASSET_LIMITS.side||bitmap.width*bitmap.height>ASSET_LIMITS.pixels)fail('asset.decode','asset.src','Decoded image exceeds limits.');metadata.decodeVerified=true;metadata.decodedWidth=bitmap.width;metadata.decodedHeight=bitmap.height;}
+   if(a.type==='image'&&(fields.includes('metadata')||fields.includes('palette'))){bitmap=await createImageBitmap(new Blob([new Uint8Array(bytes)],{type:mime}));checkDecoded(bitmap.width,bitmap.height,metadata);metadata.decodeVerified=true;metadata.decodedWidth=bitmap.width;metadata.decodedHeight=bitmap.height;}
    if(fields.includes('metadata'))row.measured=metadata;
    if(fields.includes('hash'))row.hash=await contentHash(bytes);
    if(fields.includes('provenance')){const proof=a.type==='image'?a.provenance:undefined;row.provenance=proof?{status:await verifyArt(a as ImageAsset)?'verified-original-vector':'invalid-proof',author:proof.author,license:proof.license,attribution:proof.attribution??null,sourceRevision:proof.sourceRevision??null,method:proof.method,modifiedFrom:proof.modifiedFrom??null,contentHash:await contentHash(bytes)}:{status:'unknown',sourceInfo:a.sourceInfo&&artProblems(a.sourceInfo,'source').length===0?a.sourceInfo:null,note:'Legacy or imported asset. Use existing provenance checker for stock-library origin; no rights inferred.'};}

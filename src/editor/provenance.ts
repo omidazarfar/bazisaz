@@ -1,4 +1,5 @@
 import {verifyArt} from './assetIntelligence';
+import {artBudgetProblems,originalArtUsage} from '../format/art';
 /**
  * Where a game's pictures and sounds come from (milestone "Good by default", increment E: restricted authoring).
  *
@@ -41,7 +42,10 @@ async function sameAs(url: string, src: string): Promise<boolean> {
 
 export async function provenance(project: GameProject): Promise<AssetOrigin[]> {
   const out: AssetOrigin[] = [];
+  // Over the shared original-art budget: no proof is re-rasterized; every declared proof is refused with the reason.
+  const over = artBudgetProblems(originalArtUsage(project.assets)).map((e) => e.message).join(' ');
   for (const [key, asset] of Object.entries(project.assets)) {
+    if(asset.type==='image'&&asset.provenance&&over){out.push({key,origin:'foreign',note:`Not verified: ${over}`});continue;}
     if(asset.type==='image'&&asset.provenance){const ok=await verifyArt(asset);out.push({key,origin:ok?'authored':'foreign',note:ok?`Original declarative vector artwork; ${asset.provenance.license}; ${asset.provenance.author}`:'Invalid declared original-art proof; image bytes or bounded vector declaration differ'});continue;}
     const art = key.match(/^art-(.+?)(-f\d+|-m\d+|-jump|-hurt)?$/);
     const sprite = art && SPRITES.find((s) => s.id === art[1]);
