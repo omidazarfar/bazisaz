@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';import{resolve}from'node:path';import{spawnSync}from'node:child_process';
 import{Client}from'@modelcontextprotocol/sdk/client/index.js';import{StdioClientTransport}from'@modelcontextprotocol/sdk/client/stdio.js';
 import{blankGame}from'./gametools.mjs';import{root}from'./browser.mjs';
@@ -19,6 +19,7 @@ try{
  assert(!(await call('check_game',{})).isError);
  assert(!(await call('undo')).isError);assert(!(await call('undo')).isError);assert.equal(Object.keys(JSON.parse(readFileSync(resolve(dir,'art.json'),'utf8')).assets).length,0);
  console.log('M3 MCP: progressive guide/discovery, original art, structured failure/atomicity, compact inspection, batch composition, restricted provenance and one-step undo passed.');
+ mkdirSync(resolve(root,'test-output'),{recursive:true});
  writeFileSync(resolve(root,'test-output/m3a-authoring-operations.json'),JSON.stringify({operations:ops,providerTokens:null,providerCost:null,claim:'Observed payload bytes/operations; no token, cost or productivity ranking.'},null,2));
 }finally{await client.close();await transport.close();}
 writeFileSync(resolve(dir,'pack.json'),JSON.stringify(pack));

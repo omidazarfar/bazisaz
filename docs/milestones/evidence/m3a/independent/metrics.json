@@ -1,0 +1,242 @@
+{
+  "game": "Petal Afterglow",
+  "status": "complete",
+  "budgetSoftMinutes": 12,
+  "startUTC": "2026-12-11T10:53:27+00:00",
+  "endUTC": "2026-12-11T11:02:03.851125+00:00",
+  "elapsedSeconds": 516.851125,
+  "startScope": "Timestamp captured when author work folder was created; initial official-doc read preceded it by a few seconds, exact duration unavailable.",
+  "providerTokens": null,
+  "providerCostUSD": null,
+  "modelToolCalls": null,
+  "modelToolCallsAvailability": "Platform count unavailable; shell operations and CLI transactions are separate below.",
+  "engineChanges": 0,
+  "externalAssets": 0,
+  "externalProviders": 0,
+  "dependencyInstalls": 0,
+  "originalAssets": 5,
+  "originalPack": "art-pack.json",
+  "assetProvenance": "Official verified-original-vector; LicenseRef-Project-Owner, author in each asset. No assertion of public-domain status.",
+  "batch": {
+    "discovered": true,
+    "used": true,
+    "successOperations": 38,
+    "failedTransactions": 1,
+    "dryRuns": 0
+  },
+  "visualWorkflow": {
+    "discovered": true,
+    "artPackCalls": 2,
+    "inspectionCalls": 1,
+    "selectedInspectedAssets": 4,
+    "visualIterationsAfterScreenshot": 0,
+    "declarationRepairs": 1,
+    "screenshotViews": 12,
+    "note": "Initial art rejected 1280px height; rescaled vector canvas to 1024 before screenshot inspection. All four scene images and all eight survey images inspected. Two moth poses visible in the survey."
+  },
+  "validation": {
+    "restricted": true,
+    "passes": 1,
+    "errors": 0,
+    "editorWarnings": 0,
+    "qualityNotes": [
+      "Single playable scene; intentional compact brief"
+    ]
+  },
+  "playtest": {
+    "sessionsStarted": 2,
+    "zeroObservationEOFSession": 1,
+    "completedSessions": 1,
+    "closedSessions": 1,
+    "frames": 1850,
+    "labSeconds": 30.833333333333332,
+    "observations": 9,
+    "stateObservations": 5,
+    "screenshots": 4,
+    "screenshotBytes": 148423,
+    "normalizedInputs": 10,
+    "advanceOperations": 9,
+    "runCount": 1,
+    "errors": [],
+    "terminalErrors": [],
+    "outcomes": [
+      "normal title entry",
+      "collect 1, 2, then 4 blossoms and win",
+      "win-screen retry resets variables",
+      "bramble collision loses",
+      "loss-screen retry resets variables",
+      "idle to dusk zero loses"
+    ],
+    "summary": [
+      {
+        "frame": 0,
+        "mode": "screenshot",
+        "scene": "title",
+        "variables": {
+          "score": 0,
+          "dusk": 22
+        },
+        "payloadBytes": 3477,
+        "imageBytes": 41843
+      },
+      {
+        "frame": 30,
+        "mode": "state",
+        "scene": "garden",
+        "variables": {
+          "score": 0,
+          "dusk": 22
+        },
+        "payloadBytes": 999,
+        "imageBytes": null
+      },
+      {
+        "frame": 30,
+        "mode": "screenshot",
+        "scene": "garden",
+        "variables": {
+          "score": 0,
+          "dusk": 22
+        },
+        "payloadBytes": 7258,
+        "imageBytes": 37582
+      },
+      {
+        "frame": 75,
+        "mode": "state",
+        "scene": "garden",
+        "variables": {
+          "score": 1,
+          "dusk": 22
+        },
+        "payloadBytes": 980,
+        "imageBytes": null
+      },
+      {
+        "frame": 150,
+        "mode": "state",
+        "scene": "garden",
+        "variables": {
+          "score": 2,
+          "dusk": 20
+        },
+        "payloadBytes": 974,
+        "imageBytes": null
+      },
+      {
+        "frame": 290,
+        "mode": "screenshot",
+        "scene": "win",
+        "variables": {
+          "score": 4,
+          "dusk": 18
+        },
+        "payloadBytes": 6248,
+        "imageBytes": 34742
+      },
+      {
+        "frame": 405,
+        "mode": "screenshot",
+        "scene": "lost",
+        "variables": {
+          "score": 0,
+          "dusk": 22
+        },
+        "payloadBytes": 6194,
+        "imageBytes": 34256
+      },
+      {
+        "frame": 450,
+        "mode": "state",
+        "scene": "garden",
+        "variables": {
+          "score": 0,
+          "dusk": 22
+        },
+        "payloadBytes": 921,
+        "imageBytes": null
+      },
+      {
+        "frame": 1850,
+        "mode": "state",
+        "scene": "lost",
+        "variables": {
+          "score": 0,
+          "dusk": 0
+        },
+        "payloadBytes": 1262,
+        "imageBytes": null
+      }
+    ],
+    "cancelledSessions": 1
+  },
+  "survey": {
+    "screenshots": 8,
+    "layouts": [
+      "design",
+      "tall"
+    ],
+    "allInspected": true
+  },
+  "export": {
+    "success": true,
+    "report": "op-7.stdout",
+    "folder": "export",
+    "verified": [
+      "loads from own bytes",
+      "title matches",
+      "clock runs",
+      "no page errors",
+      "no outside requests"
+    ]
+  },
+  "operations": {
+    "loggedSubprocesses": 8,
+    "loggedStdoutBytes": 7698,
+    "loggedStderrBytes": 0,
+    "responseByteScope": "Exact captured UTF-8 bytes for op.py subprocess stdout/stderr only. Not tokens. Does not count unwrapped discovery commands or interactive CLI envelopes.",
+    "labObservationPayloadBytes": 28313,
+    "labObservationHistoryBytes": 28313,
+    "ownScripts": [
+      "author.py: declarative JSON construction only",
+      "op.py: subprocess evidence capture only",
+      "finish.py: metrics/report generation only"
+    ],
+    "unwrappedOfficialCLI": [
+      "preflight",
+      "--help",
+      "new blank",
+      "library pictures --search moth",
+      "playtest (EOF)",
+      "playtest (interactive)"
+    ],
+    "interactiveLabOperations": 19
+  },
+  "failures": [
+    {
+      "kind": "author-error",
+      "reproduction": "art with assets[4].art.height=1280",
+      "result": "asset.declaration: finite number 1\u20131024",
+      "repair": "Rescale backdrop vector y coordinates and height to 1024; rendered object remains 720\u00d71280."
+    },
+    {
+      "kind": "docs-friction",
+      "reproduction": "game.mjs batch game.json batch.json with {operations:[38 operations]}",
+      "result": "batch.limit Provide1\u201364 operations",
+      "repair": "Use bare array batch-cli.json; 38 operations apply atomically. Guide wrapper is MCP-shaped; CLI JSON shape could be explicit."
+    },
+    {
+      "kind": "host-tool-friction",
+      "reproduction": "exec_command playtest without tty then write_stdin",
+      "result": "stdin closed",
+      "repair": "First session EOF cancelled normally with no observations. Started tty session and completed playthrough."
+    }
+  ],
+  "remainingLimitations": [
+    "No physical touch/human acceptance test",
+    "No enjoyment or cost-superiority claim",
+    "One short easy collection scene; difficulty not rated",
+    "Token/cost/model-call fields unavailable"
+  ],
+  "processCleanup": "All CLI processes exited; initial EOF session status cancelled at frame zero, completed session status closed at frame 1850; no engine files changed."
+}

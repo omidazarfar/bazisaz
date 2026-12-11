@@ -9,8 +9,8 @@ function fail(code:string,path:string,message:string):never{throw new AssetError
 const idOK=(id:unknown):id is string=>typeof id==='string'&&/^[\p{L}\p{N}_:. -]{1,128}$/u.test(id)&&!id.includes('..')&&!['__proto__','constructor','prototype'].includes(id);
 export function assetBytes(src:unknown):{bytes:Uint8Array;mime:string}{
  if(typeof src!=='string'||src.length>Math.ceil(ASSET_LIMITS.bytes*4/3)+128)fail('asset.bytes','asset.src','Asset exceeds4MiB or is not embedded.');
- const match=/^data:(image\/(?:png|jpeg|gif|webp)|audio\/(?:wav|wave|x-wav|mpeg|ogg));base64,([A-Za-z0-9+/]*={0,2})$/.exec(src);
- if(!match||match[2].length%4)fail('asset.source','asset.src','Only bounded embedded PNG/JPEG/GIF/WebP/WAV/MP3/Ogg bytes; SVG/external references are unsupported.');
+ const match=/^data:(image\/(?:png|jpeg|gif|webp|bmp|x-ms-bmp)|audio\/(?:wav|wave|x-wav|mpeg|ogg));base64,([A-Za-z0-9+/]*={0,2})$/.exec(src);
+ if(!match||match[2].length%4)fail('asset.source','asset.src','Only bounded embedded PNG/JPEG/GIF/WebP/BMP/WAV/MP3/Ogg bytes; SVG/external references are unsupported.');
  let decoded:string;try{decoded=atob(match[2]);}catch{return fail('asset.encoding','asset.src','Malformed base64.');}
  if(decoded.length>ASSET_LIMITS.bytes)fail('asset.bytes','asset.src','Maximum4MiB.');
  return{bytes:Uint8Array.from(decoded,c=>c.charCodeAt(0)),mime:match[1]};
@@ -26,6 +26,11 @@ export function headerMetadata(bytes:Uint8Array,mime:string):Record<string,unkno
   const kind=text(12,4);if(kind==='VP8X'){width=1+bytes[24]+bytes[25]*256+bytes[26]*65536;height=1+bytes[27]+bytes[28]*256+bytes[29]*65536;format='webp';}
   else if(kind==='VP8 '&&bytes[23]===157&&bytes[24]===1&&bytes[25]===42){width=d.getUint16(26,true)&16383;height=d.getUint16(28,true)&16383;format='webp';}
   else if(kind==='VP8L'&&bytes[20]===47){const bits=d.getUint32(21,true);width=(bits&16383)+1;height=((bits>>>14)&16383)+1;format='webp';}
+ }
+ if(['image/bmp','image/x-ms-bmp'].includes(mime)&&bytes.length>=54&&text(0,2)==='BM'){
+  const dib=d.getUint32(14,true),w=d.getInt32(18,true),h=Math.abs(d.getInt32(22,true)),bits=d.getUint16(28,true),offset=d.getUint32(10,true);
+  if(dib<40||dib>124||14+dib>bytes.length||d.getUint16(26,true)!==1||![24,32].includes(bits)||d.getUint32(30,true)!==0||w<1||w>ASSET_LIMITS.side||h<1||h>ASSET_LIMITS.side||w*h>ASSET_LIMITS.pixels||offset<14+dib||d.getUint32(2,true)>bytes.length||offset+Math.ceil(w*bits/32)*4*h>bytes.length)fail('asset.header','asset.src','Unsupported/compressed/truncated or oversized BMP.');
+  width=w;height=h;format='bmp';
  }
  if(mime.startsWith('image/')){
   if(!width||!height||!format)fail('asset.header','asset.src','Unrecognized/truncated image header or MIME mismatch.');

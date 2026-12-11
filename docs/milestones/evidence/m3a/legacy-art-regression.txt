@@ -1,0 +1,59 @@
+PASS  Aseprite JSON: four frames become four pictures  (["hero 0","hero 1","hero 2","hero 3"])
+PASS  Aseprite tags become animations (Idle → rest, Run → run) at its frame times (8 a second)  ({"fps":8,"rest":["hero-hero-0","hero-hero-1"],"run":["hero-hero-2","hero-hero-3"]})
+PASS  the run frame is cut from the right place (blue)  ({"size":[16,16],"rgba":[0,0,255,255]})
+PASS  an object made from it rests and runs  ({"kind":"image","asset":"hero-hero-0","frames":["hero-hero-1"],"fps":8,"moveFrames":["hero-hero-2","hero-hero-3"],"flip":true})
+PASS  TexturePacker JSON array: each frame a picture  (coin,spark)
+PASS  a trimmed frame goes back into its full size, in its place (16×16, the piece in the middle)  ({"keys":["coin","spark"],"spark":{"size":[16,16],"rgba":[255,255,0,255]},"sparkCorner":{"size":[16,16],"rgba":[0,0,0,0]}})
+PASS  Starling / Kenney XML: frames named walk_a, walk_b and jump become run and jump  ({"rest":["kid-kid-idle"],"run":["kid-kid-walk-a","kid-kid-walk-b"],"jump":["kid-kid-jump"]})
+PASS  …and the jump frame is the yellow one  ({"size":[16,16],"rgba":[255,255,0,255]})
+PASS  atlas import: no errors in the page
+PASS  the flagship is drawn with Kenney's pack (pictures and sounds)  (78 pictures)
+PASS  its hero rests, walks, jumps and gets hurt in Kenney's frames  ({"kind":"image","asset":"kenney-character-beige-idle-trim","fps":8,"flip":true,"moveFrames":["kenney-character-beige-walk-a-trim","kenney-character-beige-walk-b-trim"],"airFrames":["kenney-character-beige-jump-trim"],"hurtFrames":["kenney-character-beige-hit-trim"],"blend":0.08})
+PASS  its ground and stone are autotile sets of 16  (["سکه","سنگ","زمین چمنی"])
+PASS  the flagship checks clean
+PASS  autotile: the middle of a block shows picture 15 (all four neighbours)  ({"centre":"t15","topLeft":"t6","bottomRight":"t9","rowMiddle":"t10","rowLeft":"t2","lone":"t0","panel":{"nine":true,"width":500,"height":300}})
+PASS  autotile: the top-left corner shows 6 (right and below), the bottom-right 9 (above and left)  ({"centre":"t15","topLeft":"t6","bottomRight":"t9","rowMiddle":"t10","rowLeft":"t2","lone":"t0","panel":{"nine":true,"width":500,"height":300}})
+PASS  autotile: a row's middle shows 10, its left end 2, a lone cell 0  ({"centre":"t15","topLeft":"t6","bottomRight":"t9","rowMiddle":"t10","rowLeft":"t2","lone":"t0","panel":{"nine":true,"width":500,"height":300}})
+PASS  nine-slice: the panel stretches to its size as nine pieces  ({"nine":true,"width":500,"height":300})
+PASS  autotile and nine-slice: no errors in the page
+PASS  nested bones: the arm turns with the body, and the hand with the arm  ({"bodyAngle":66.006,"armAngle":66.006,"handAngle":66.006,"armOff":0,"handOff":0,"fadingAt":[0.96,0.88,0.79,0.71,0.63,0.54],"fadingLater":null})
+PASS  nested bones: each keeps its place on its parent as it turns, with no step of lag (within 0.5 px)  ({"bodyAngle":66.006,"armAngle":66.006,"handAngle":66.006,"armOff":0,"handOff":0,"fadingAt":[0.96,0.88,0.79,0.71,0.63,0.54],"fadingLater":null})
+PASS  animations fade into each other: the old picture fades out over the blend time, then goes  ([0.96,0.88,0.79,0.71,0.63,0.54])
+PASS  bones and blending: no errors in the page
+PASS  the tall phone gives the game more height to lay out  ({"w":720,"h":1559})
+PASS  anchors: "top-right" stays at the top, "bottom" moves to the bottom, "top" stays up although low on the screen  ({"view":{"w":720,"h":1559},"pause":[620,20],"bar":1459,"high":1000,"rowCentre":360,"panelCentre":360,"rowY":[690,690,690],"panelY":690,"gaps":[20,20],"early":[{"popper":0,"slider":-113},{"popper":0,"slider":-116},{"popper":0,"slider":-118},{"popper":0,"slider":-119},{"popper":0,"slider":-120},{"popper":0,"slider":-119}],"popper":1,"slider":99.99999999999994,"font":"\"Kenney Future\",\"Vazirmatn\",sans-serif"})
+PASS  layout: the row is centred in the panel, at its middle height, 20 px apart  ({"view":{"w":720,"h":1559},"pause":[620,20],"bar":1459,"high":1000,"rowCentre":360,"panelCentre":360,"rowY":[690,690,690],"panelY":690,"gaps":[20,20],"early":[{"popper":0,"slider":-113},{"popper":0,"slider":-116},{"popper":0,"slider":-118},{"popper":0,"slider":-119},{"popper":0,"slider":-120},{"popper":0,"slider":-119}],"popper":1,"slider":99.99999999999994,"font":"\"Kenney Future\",\"Vazirmatn\",sans-serif"})
+PASS  entrances: a pop waits its delay at nothing, then grows to full size  ([{"popper":0,"slider":-113},{"popper":0,"slider":-116},{"popper":0,"slider":-118},{"popper":0,"slider":-119},{"popper":0,"slider":-120},{"popper":0,"slider":-119}])
+PASS  entrances: a slide from the left starts off the screen and ends in its place  ([{"popper":0,"slider":-113},{"popper":0,"slider":-116},{"popper":0,"slider":-118},{"popper":0,"slider":-119},{"popper":0,"slider":-120},{"popper":0,"slider":-119}])
+PASS  a text can have its own font (Kenney Future)  ("Kenney Future","Vazirmatn",sans-serif)
+PASS  UI kit: no errors in the page
+PASS  a slider dragged to its right end sets its value to the most (100)  (v 100)
+PASS  …and dragged to the middle, about half (40–60)  (v 58)
+PASS  slider: no errors in the page
+PASS  Tiled: a tile layer becomes a tile map, rows as in the map, the flipped tile the same kind  (["..a","..a","bbbb"])
+PASS  Tiled: tiles are told apart by class, their tags from their properties  ({"maps":1,"things":2,"rows":["..a","..a","bbbb"],"names":["stone","ground"],"tags":["rock/hard","ground"],"groundColour":"255,0,0","stoneColour":"0,0,255","coin":[8,4,12,12],"rock":[32,32,"image"],"problems":[]})
+PASS  Tiled: each tile's picture is cut from the tileset's (red ground, blue stone)  ({"maps":1,"things":2,"rows":["..a","..a","bbbb"],"names":["stone","ground"],"tags":["rock/hard","ground"],"groundColour":"255,0,0","stoneColour":"0,0,255","coin":[8,4,12,12],"rock":[32,32,"image"],"problems":[]})
+PASS  Tiled: objects come in their class's group at their place; a tile object stands on its bottom-left corner  ({"maps":1,"things":2,"rows":["..a","..a","bbbb"],"names":["stone","ground"],"tags":["rock/hard","ground"],"groundColour":"255,0,0","stoneColour":"0,0,255","coin":[8,4,12,12],"rock":[32,32,"image"],"problems":[]})
+PASS  Tiled: the imported level checks clean
+PASS  Tiled import: no errors in the page
+PASS  joins: stone inside grass keeps all its edges (picture 0), the grass around it joins it (top middle: 14)  ({"stone":"t0","grassAboveIt":"t14"})
+PASS  joins: no errors in the page
+PASS  the flagship has five levels, a start, a levels screen, a win and a game-over screen  (صحنه‌ی ۱, Level 2, Level 3, Level 4, Level 5, Start, Levels, You win, Game over)
+PASS  each level is longer than the one before, and has three gems and a star at the end  (4000,4480,4800,5120,5920)
+PASS  level 2 brings enemies, level 3 moving planks, level 4 spikes, a key and a gate
+PASS  the levels screen has a button for each level, laid out in rows, locked until earned
+PASS  the flagship checks clean, with no warnings
+PASS  the feel presets set every level at once (gravity, jump, run, ease, look-ahead)  (3698/1387/380/0.08/160 3698/1387/380/0.08/160 3698/1387/380/0.08/160 3698/1387/380/0.08/160 3698/1387/380/0.08/160)
+PASS  flagship levels: no errors in the page
+PASS  camera {"deadZone":100}: no errors in the page
+PASS  camera: a step inside the dead zone does not move the view; a big one moves it by what is past the zone  ({"small":0,"big":160})
+PASS  camera {"lookAhead":150}: no errors in the page
+PASS  camera: running right, the view looks about 150 px ahead  ({"ahead":149.50522413660929})
+PASS  camera {}: no errors in the page
+PASS  playtest: a life lost, stuck for eight seconds and leaving are marked where the player was  ({"marks":[{"scene":"s","kind":"hurt","x":3040,"y":2100,"t":0.1},{"scene":"s","kind":"stuck","x":3040,"y":2100,"t":8},{"scene":"s","kind":"quit","x":3040,"y":2100,"t":9.1}],"hero":[3040,2100]})
+PASS  camera {}: no errors in the page
+PASS  playtest: a life lost in a fall is marked where the player fell, not where it was sent back  ({"there":3440,"mark":{"scene":"s","kind":"hurt","x":3440,"y":2100,"t":0.1},"back":3040})
+PASS  playtest: the editor draws the marks of this scene on it, and takes them away  ({"before":5,"after":6,"cleared":5})
+PASS  playtest marks in the editor: no errors in the page
+
+All checks passed. art.smoke.mjs: 57 executed, 57 passed, 0 failed, 0 skipped

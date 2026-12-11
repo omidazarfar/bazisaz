@@ -1,0 +1,1 @@
+M3 assets unit: safe art fields/bounds/finite inputs, cycle/SVG/URL rejection, decode dimensions and WAV metadata passed.

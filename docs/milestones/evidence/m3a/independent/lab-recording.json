@@ -1,0 +1,2083 @@
+{
+  "contract": "bazisaz-playtest/2",
+  "inputVersions": [
+    1,
+    2
+  ],
+  "limits": {
+    "framesPerCall": 1800,
+    "totalFrames": 36000,
+    "inputs": 4096,
+    "observations": 2048,
+    "history": 256,
+    "screenshots": 128,
+    "screenshotBytes": 33554432,
+    "payloadBytes": 65536,
+    "recordingBytes": 8388608,
+    "entities": 32,
+    "variables": 32
+  },
+  "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+  "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+  "engine": {
+    "gitHead": "3f4f130616d047dbce3dd27f83a80b37c54adc73",
+    "playerSha256": "bd9368ebbc68127243c2e99796cabb73b0dd333df7e22f546702a139fd28a66d",
+    "editorSha256": "a5ddf74e0b80864340ed4a5c71733d4221e30eb8f44b2db14662b2255b0fa2fa"
+  },
+  "initialization": {
+    "startScene": "title",
+    "storage": "isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries",
+    "layout": "design",
+    "viewport": "design aspect, 360 CSS pixels on shorter side",
+    "fill": false,
+    "adaptiveGraphics": false,
+    "profiling": true,
+    "manualClock": true,
+    "firstFrame": 0,
+    "fps": 60,
+    "frameSeconds": 0.016666666666666666,
+    "inputCoordinates": "view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime",
+    "timing": "events at N precede advancement N to N+1, array/call order breaks ties",
+    "randomness": "native runtime randomness; deterministic replay is NOT claimed"
+  },
+  "createdAt": "2026-12-11T10:58:13.432Z",
+  "status": "closed",
+  "run": 0,
+  "frame": 1850,
+  "labSeconds": 30.833333333333332,
+  "settings": {
+    "layout": "design",
+    "fps": 60,
+    "adaptiveGraphics": false,
+    "profiling": true
+  },
+  "realElapsedSeconds": 75.58188349,
+  "heldKeys": [],
+  "heldPointers": [],
+  "observations": [
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 0,
+      "labSeconds": 0,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 29.695231194000005,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 1,
+      "screenshots": 1,
+      "screenshotBytes": 41843,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "screenshot",
+      "observation": 0,
+      "scene": "title",
+      "sceneTime": 0,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 0,
+        "dusk": 22
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 1,
+          "definition": "title-paper",
+          "tags": [],
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 1280,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 2,
+          "definition": "title-moth",
+          "tags": [],
+          "x": 305,
+          "y": 280,
+          "width": 110,
+          "height": 110,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 3,
+          "definition": "title-title",
+          "tags": [],
+          "x": 360,
+          "y": 440,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 4,
+          "definition": "title-sub",
+          "tags": [],
+          "x": 360,
+          "y": 625,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 5,
+          "definition": "title-how",
+          "tags": [],
+          "x": 360,
+          "y": 700,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 6,
+          "definition": "title-button",
+          "tags": [],
+          "x": 125,
+          "y": 930,
+          "width": 470,
+          "height": 100,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 7,
+          "definition": "title-button-text",
+          "tags": [],
+          "x": 360,
+          "y": 962,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        }
+      ],
+      "entityCount": 7,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null,
+        "profile": {
+          "steps": 0,
+          "frames": 0,
+          "stepMs": 0,
+          "worst": 0,
+          "ms": {},
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "render submission": {
+                "count": 1,
+                "retained": 1,
+                "mean": 1,
+                "median": 1,
+                "p95": 1,
+                "worst": 1,
+                "windowMean": 1,
+                "windowWorst": 1
+              },
+              "observation projection": {
+                "count": 1,
+                "retained": 1,
+                "mean": 0.5,
+                "median": 0.5,
+                "p95": 0.5,
+                "worst": 0.5,
+                "windowMean": 0.5,
+                "windowWorst": 0.5
+              }
+            }
+          }
+        }
+      },
+      "audio": {
+        "available": true,
+        "context": "running",
+        "unlocked": false,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 0,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {},
+          "slots": {},
+          "mostAtOnce": 0,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 0,
+          "worst": 0
+        }
+      },
+      "absent": [],
+      "image": {
+        "sha256": "63cf4f297d9f50e0b8c1d19bc7676ed8ed2b9cfb1d50f34509b2b787069826d5",
+        "mimeType": "image/png",
+        "frame": 0,
+        "run": 0,
+        "bytes": 41843
+      },
+      "payloadBytes": 3477
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 30,
+      "labSeconds": 0.5,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 34.303504131,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 2,
+      "screenshots": 1,
+      "screenshotBytes": 41843,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "state",
+      "observation": 1,
+      "scene": "garden",
+      "sceneTime": 0.09166666666666666,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 0,
+        "dusk": 22
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 17,
+          "definition": "thorn",
+          "unavailable": [],
+          "x": 267.79166666666663,
+          "y": 580
+        },
+        {
+          "instance": 18,
+          "definition": "moth-player",
+          "unavailable": [],
+          "x": 330,
+          "y": 990
+        }
+      ],
+      "entityCount": 2,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null
+      },
+      "absent": [],
+      "payloadBytes": 999
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 30,
+      "labSeconds": 0.5,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 36.351433967000006,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 3,
+      "screenshots": 2,
+      "screenshotBytes": 79425,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "screenshot",
+      "observation": 2,
+      "scene": "garden",
+      "sceneTime": 0.09166666666666666,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 0,
+        "dusk": 22
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 18,
+          "definition": "moth-player",
+          "tags": [
+            "player"
+          ],
+          "x": 330,
+          "y": 990,
+          "width": 60,
+          "height": 60,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 8,
+          "definition": "garden-paper",
+          "tags": [],
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 1280,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 9,
+          "definition": "objective",
+          "tags": [],
+          "x": 360,
+          "y": 60,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 10,
+          "definition": "clock",
+          "tags": [],
+          "x": 360,
+          "y": 120,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 11,
+          "definition": "control",
+          "tags": [],
+          "x": 360,
+          "y": 1160,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 12,
+          "definition": "danger-label",
+          "tags": [],
+          "x": 360,
+          "y": 230,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 13,
+          "definition": "flower-0",
+          "tags": [
+            "flower"
+          ],
+          "x": 120,
+          "y": 330,
+          "width": 60,
+          "height": 60,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 14,
+          "definition": "flower-1",
+          "tags": [
+            "flower"
+          ],
+          "x": 540,
+          "y": 330,
+          "width": 60,
+          "height": 60,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 15,
+          "definition": "flower-2",
+          "tags": [
+            "flower"
+          ],
+          "x": 120,
+          "y": 850,
+          "width": 60,
+          "height": 60,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 16,
+          "definition": "flower-3",
+          "tags": [
+            "flower"
+          ],
+          "x": 540,
+          "y": 850,
+          "width": 60,
+          "height": 60,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 17,
+          "definition": "thorn",
+          "tags": [
+            "hazard"
+          ],
+          "x": 267.79166666666663,
+          "y": 580,
+          "width": 120,
+          "height": 110,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        }
+      ],
+      "entityCount": 11,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null,
+        "profile": {
+          "steps": 60,
+          "frames": 30,
+          "stepMs": 125.29999999981374,
+          "worst": 47.5,
+          "ms": {
+            "behaviors and bodies": 12.800000002607703,
+            "encounters": 7.8999999994412065,
+            "bump separation": 0.7999999988824129,
+            "real physics": 0.09999999962747097,
+            "camera and leaving the view": 1,
+            "rules": 57.200000000186265,
+            "effects and particles": 7.999999999068677,
+            "pictures and texts": 4.2000000001862645,
+            "frame: joints and health bars": 7.6000000005587935,
+            "frame: sky and weather": 0.2999999998137355,
+            "frame: darkness and lights": 0.8999999994412065
+          },
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "render submission": {
+                "count": 2,
+                "retained": 2,
+                "mean": 1,
+                "median": 1,
+                "p95": 1,
+                "worst": 1,
+                "windowMean": 1,
+                "windowWorst": 1
+              },
+              "observation projection": {
+                "count": 3,
+                "retained": 3,
+                "mean": 1.0999999999379118,
+                "median": 0.5,
+                "p95": 2.5,
+                "worst": 2.5,
+                "windowMean": 1.0999999999379118,
+                "windowWorst": 2.5
+              },
+              "behaviors and bodies": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.21333333337679505,
+                "median": 0,
+                "p95": 0.30000000074505806,
+                "worst": 6.900000000372529,
+                "windowMean": 0.21333333337679505,
+                "windowWorst": 6.900000000372529
+              },
+              "encounters": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.13166666665735344,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 4.400000000372529,
+                "windowMean": 0.13166666665735344,
+                "windowWorst": 4.400000000372529
+              },
+              "bump separation": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.013333333314706881,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 0.40000000037252903,
+                "windowMean": 0.013333333314706881,
+                "windowWorst": 0.40000000037252903
+              },
+              "real physics": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.0016666666604578495,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.09999999962747097,
+                "windowMean": 0.0016666666604578495,
+                "windowWorst": 0.09999999962747097
+              },
+              "camera and leaving the view": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.016666666666666666,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 0.10000000055879354,
+                "windowMean": 0.016666666666666666,
+                "windowWorst": 0.10000000055879354
+              },
+              "rules": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.9533333333364378,
+                "median": 0,
+                "p95": 1.6000000005587935,
+                "worst": 45.10000000055879,
+                "windowMean": 0.9533333333364378,
+                "windowWorst": 45.10000000055879
+              },
+              "effects and particles": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.1333333333178113,
+                "median": 0,
+                "p95": 0.20000000018626451,
+                "worst": 6.5,
+                "windowMean": 0.1333333333178113,
+                "windowWorst": 6.5
+              },
+              "pictures and texts": {
+                "count": 60,
+                "retained": 60,
+                "mean": 0.07000000000310441,
+                "median": 0,
+                "p95": 0.2999999998137355,
+                "worst": 1.5,
+                "windowMean": 0.07000000000310441,
+                "windowWorst": 1.5
+              },
+              "simulation step": {
+                "count": 60,
+                "retained": 60,
+                "mean": 2.0883333333302287,
+                "median": 0.19999999925494194,
+                "p95": 5.2000000001862645,
+                "worst": 47.5,
+                "windowMean": 2.0883333333302287,
+                "windowWorst": 47.5
+              },
+              "frame: joints and health bars": {
+                "count": 30,
+                "retained": 30,
+                "mean": 0.2533333333519598,
+                "median": 0,
+                "p95": 0.39999999944120646,
+                "worst": 6.2000000001862645,
+                "windowMean": 0.2533333333519598,
+                "windowWorst": 6.2000000001862645
+              },
+              "frame: sky and weather": {
+                "count": 30,
+                "retained": 30,
+                "mean": 0.009999999993791182,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 0.20000000018626451,
+                "windowMean": 0.009999999993791182,
+                "windowWorst": 0.20000000018626451
+              },
+              "frame: darkness and lights": {
+                "count": 30,
+                "retained": 30,
+                "mean": 0.029999999981373548,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 0.599999999627471,
+                "windowMean": 0.029999999981373548,
+                "windowWorst": 0.599999999627471
+              }
+            }
+          }
+        }
+      },
+      "audio": {
+        "available": true,
+        "context": "running",
+        "unlocked": true,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 60,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {},
+          "slots": {},
+          "mostAtOnce": 0,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 2.088,
+          "worst": 47.5
+        }
+      },
+      "absent": [],
+      "image": {
+        "sha256": "c26b7a7ece779c8acf00df4f73b668572979c20bba6b3ecc62704bc03d109659",
+        "mimeType": "image/png",
+        "frame": 30,
+        "run": 0,
+        "bytes": 37582
+      },
+      "payloadBytes": 7258
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 75,
+      "labSeconds": 1.25,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 45.54307109700001,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [
+        {
+          "pointerId": 1,
+          "x": 150,
+          "y": 880,
+          "space": "view"
+        }
+      ],
+      "observations": 4,
+      "screenshots": 2,
+      "screenshotBytes": 79425,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "state",
+      "observation": 3,
+      "scene": "garden",
+      "sceneTime": 0.8416666666666661,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 1,
+        "dusk": 22
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 18,
+          "definition": "moth-player",
+          "unavailable": [],
+          "x": 119.99999999999999,
+          "y": 850
+        }
+      ],
+      "entityCount": 1,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null
+      },
+      "absent": [],
+      "payloadBytes": 980
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 150,
+      "labSeconds": 2.5,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 54.886450988,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [
+        {
+          "pointerId": 1,
+          "x": 150,
+          "y": 360,
+          "space": "view"
+        }
+      ],
+      "observations": 5,
+      "screenshots": 2,
+      "screenshotBytes": 79425,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "state",
+      "observation": 4,
+      "scene": "garden",
+      "sceneTime": 2.091666666666662,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 2,
+        "dusk": 20
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 18,
+          "definition": "moth-player",
+          "unavailable": [],
+          "x": 119.99999999999999,
+          "y": 330
+        }
+      ],
+      "entityCount": 1,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null
+      },
+      "absent": [],
+      "payloadBytes": 974
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 290,
+      "labSeconds": 4.833333333333333,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 55.04518405500001,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 6,
+      "screenshots": 3,
+      "screenshotBytes": 114167,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "screenshot",
+      "observation": 5,
+      "scene": "win",
+      "sceneTime": 0.26666666666666666,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 4,
+        "dusk": 18
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 19,
+          "definition": "win-paper",
+          "tags": [],
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 1280,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 20,
+          "definition": "win-moth",
+          "tags": [],
+          "x": 305,
+          "y": 280,
+          "width": 110,
+          "height": 110,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 21,
+          "definition": "win-title",
+          "tags": [],
+          "x": 360,
+          "y": 440,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 22,
+          "definition": "win-sub",
+          "tags": [],
+          "x": 360,
+          "y": 625,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 23,
+          "definition": "win-button",
+          "tags": [],
+          "x": 125,
+          "y": 930,
+          "width": 470,
+          "height": 100,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 24,
+          "definition": "win-button-text",
+          "tags": [],
+          "x": 360,
+          "y": 962,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        }
+      ],
+      "entityCount": 6,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null,
+        "profile": {
+          "steps": 580,
+          "frames": 290,
+          "stepMs": 325.2999999951571,
+          "worst": 47.5,
+          "ms": {
+            "behaviors and bodies": 101.69999999180436,
+            "encounters": 14.200000003911555,
+            "bump separation": 3.599999999627471,
+            "real physics": 0.7999999970197678,
+            "camera and leaving the view": 9.70000000204891,
+            "rules": 115.80000000819564,
+            "effects and particles": 19.499999997206032,
+            "pictures and texts": 17.499999995343387,
+            "frame: joints and health bars": 10.000000002793968,
+            "frame: sky and weather": 0.7000000001862645,
+            "frame: darkness and lights": 6.7999999998137355
+          },
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "render submission": {
+                "count": 3,
+                "retained": 3,
+                "mean": 0.7666666666045785,
+                "median": 1,
+                "p95": 1,
+                "worst": 1,
+                "windowMean": 0.7666666666045785,
+                "windowWorst": 1
+              },
+              "observation projection": {
+                "count": 6,
+                "retained": 6,
+                "mean": 0.716666666790843,
+                "median": 0.35000000055879354,
+                "p95": 2.5,
+                "worst": 2.5,
+                "windowMean": 0.716666666790843,
+                "windowWorst": 2.5
+              },
+              "behaviors and bodies": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.17534482757207648,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 38.299999999813735,
+                "windowMean": 0.028124999993451638,
+                "windowWorst": 0.6000000005587935
+              },
+              "encounters": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.024482758627433716,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 4.400000000372529,
+                "windowMean": 0.005859374996362021,
+                "windowWorst": 0.10000000055879354
+              },
+              "bump separation": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.006206896551081847,
+                "median": 0,
+                "p95": 0,
+                "worst": 1.2000000001862645,
+                "windowMean": 0.001953125003637979,
+                "windowWorst": 0.20000000018626451
+              },
+              "real physics": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.0013793103396892547,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.09999999962747097,
+                "windowMean": 0.001562499994179234,
+                "windowWorst": 0.09999999962747097
+              },
+              "camera and leaving the view": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.016724137934567087,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 3.7999999998137355,
+                "windowMean": 0.010156250002182787,
+                "windowWorst": 0.5
+              },
+              "rules": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.19965517242792352,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 45.10000000055879,
+                "windowMean": 0.02734374999636202,
+                "windowWorst": 1.6000000005587935
+              },
+              "effects and particles": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.03362068965035523,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 6.5,
+                "windowMean": 0.011328124994179234,
+                "windowWorst": 0.20000000018626451
+              },
+              "pictures and texts": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.030172413785074806,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 2.5,
+                "windowMean": 0.013281249997817213,
+                "windowWorst": 0.8999999994412065
+              },
+              "simulation step": {
+                "count": 580,
+                "retained": 256,
+                "mean": 0.5608620689571675,
+                "median": 0.09999999962747097,
+                "p95": 0.30000000074505806,
+                "worst": 47.5,
+                "windowMean": 0.1226562499832653,
+                "windowWorst": 5.400000000372529
+              },
+              "frame: joints and health bars": {
+                "count": 290,
+                "retained": 256,
+                "mean": 0.034482758630324024,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 6.2000000001862645,
+                "windowMean": 0.00937500000873115,
+                "windowWorst": 0.20000000018626451
+              },
+              "frame: sky and weather": {
+                "count": 290,
+                "retained": 256,
+                "mean": 0.0024137931040905673,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.20000000018626451,
+                "windowMean": 0.0015625000014551915,
+                "windowWorst": 0.20000000018626451
+              },
+              "frame: darkness and lights": {
+                "count": 290,
+                "retained": 256,
+                "mean": 0.023448275861426674,
+                "median": 0,
+                "p95": 0,
+                "worst": 5.6000000005587935,
+                "windowMean": 0.022656250002910383,
+                "windowWorst": 5.6000000005587935
+              }
+            }
+          }
+        }
+      },
+      "audio": {
+        "available": true,
+        "context": "running",
+        "unlocked": true,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 520,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {},
+          "slots": {},
+          "mostAtOnce": 0,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 0.385,
+          "worst": 38.6
+        }
+      },
+      "absent": [],
+      "image": {
+        "sha256": "bf7a60ef6bded424843117ac7fefed9cb49ca440fde7f7d9da966396c5c37d64",
+        "mimeType": "image/png",
+        "frame": 290,
+        "run": 0,
+        "bytes": 34742
+      },
+      "payloadBytes": 6248
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 405,
+      "labSeconds": 6.75,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 63.983367390999994,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 7,
+      "screenshots": 4,
+      "screenshotBytes": 148423,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "screenshot",
+      "observation": 6,
+      "scene": "lost",
+      "sceneTime": 0.483333333333334,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 0,
+        "dusk": 22
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 36,
+          "definition": "lost-paper",
+          "tags": [],
+          "x": 0,
+          "y": 0,
+          "width": 720,
+          "height": 1280,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 37,
+          "definition": "lost-moth",
+          "tags": [],
+          "x": 305,
+          "y": 280,
+          "width": 110,
+          "height": 110,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 38,
+          "definition": "lost-title",
+          "tags": [],
+          "x": 360,
+          "y": 440,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 39,
+          "definition": "lost-sub",
+          "tags": [],
+          "x": 360,
+          "y": 625,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 40,
+          "definition": "lost-button",
+          "tags": [],
+          "x": 125,
+          "y": 930,
+          "width": 470,
+          "height": 100,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        },
+        {
+          "instance": 41,
+          "definition": "lost-button-text",
+          "tags": [],
+          "x": 360,
+          "y": 962,
+          "width": 0,
+          "height": 0,
+          "vx": 0,
+          "vy": 0,
+          "health": 0,
+          "grounded": false,
+          "visible": true,
+          "ground": null,
+          "against": null,
+          "values": {},
+          "valuesTruncated": false
+        }
+      ],
+      "entityCount": 6,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null,
+        "profile": {
+          "steps": 810,
+          "frames": 405,
+          "stepMs": 409.7999999942258,
+          "worst": 47.5,
+          "ms": {
+            "behaviors and bodies": 107.39999999571592,
+            "encounters": 15.200000003911555,
+            "bump separation": 4.099999999627471,
+            "real physics": 1.0999999959021807,
+            "camera and leaving the view": 21.299999999813735,
+            "rules": 159.80000000726432,
+            "effects and particles": 22.199999997392297,
+            "pictures and texts": 21.699999992735684,
+            "frame: joints and health bars": 11.50000000372529,
+            "frame: sky and weather": 0.8000000007450581,
+            "frame: darkness and lights": 7.5
+          },
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "render submission": {
+                "count": 4,
+                "retained": 4,
+                "mean": 2,
+                "median": 1,
+                "p95": 5.7000000001862645,
+                "worst": 5.7000000001862645,
+                "windowMean": 2,
+                "windowWorst": 5.7000000001862645
+              },
+              "observation projection": {
+                "count": 7,
+                "retained": 7,
+                "mean": 0.6571428572226848,
+                "median": 0.30000000074505806,
+                "p95": 2.5,
+                "worst": 2.5,
+                "windowMean": 0.6571428572226848,
+                "windowWorst": 2.5
+              },
+              "behaviors and bodies": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.1325925925873036,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 38.299999999813735,
+                "windowMean": 0.025781250013096724,
+                "windowWorst": 0.599999999627471
+              },
+              "encounters": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.018765432103594513,
+                "median": 0,
+                "p95": 0,
+                "worst": 4.400000000372529,
+                "windowMean": 0.004687499997089617,
+                "windowWorst": 0.2999999998137355
+              },
+              "bump separation": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.005061728394601816,
+                "median": 0,
+                "p95": 0,
+                "worst": 1.2000000001862645,
+                "windowMean": 0.001953125,
+                "windowWorst": 0.20000000018626451
+              },
+              "real physics": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.0013580246862989886,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.09999999962747097,
+                "windowMean": 0.0011718749956344254,
+                "windowWorst": 0.09999999962747097
+              },
+              "camera and leaving the view": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.026296296296066342,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 6.900000000372529,
+                "windowMean": 0.04687499999272404,
+                "windowWorst": 6.900000000372529
+              },
+              "rules": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.19728395062625223,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 45.10000000055879,
+                "windowMean": 0.17265624999345164,
+                "windowWorst": 29.59999999962747
+              },
+              "effects and particles": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.02740740740418802,
+                "median": 0,
+                "p95": 0.09999999962747097,
+                "worst": 6.5,
+                "windowMean": 0.011328124997817213,
+                "windowWorst": 0.599999999627471
+              },
+              "pictures and texts": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.02679012344782183,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 2.5,
+                "windowMean": 0.016796874991996447,
+                "windowWorst": 1
+              },
+              "simulation step": {
+                "count": 810,
+                "retained": 256,
+                "mean": 0.5059259259187973,
+                "median": 0.09999999962747097,
+                "p95": 0.5,
+                "worst": 47.5,
+                "windowMean": 0.33828124999126885,
+                "windowWorst": 29.699999999254942
+              },
+              "frame: joints and health bars": {
+                "count": 405,
+                "retained": 256,
+                "mean": 0.02839506173759331,
+                "median": 0,
+                "p95": 0.10000000055879354,
+                "worst": 6.2000000001862645,
+                "windowMean": 0.009765625007275958,
+                "windowWorst": 0.20000000018626451
+              },
+              "frame: sky and weather": {
+                "count": 405,
+                "retained": 256,
+                "mean": 0.001975308643814958,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.20000000018626451,
+                "windowMean": 0.0015625000050931703,
+                "windowWorst": 0.20000000018626451
+              },
+              "frame: darkness and lights": {
+                "count": 405,
+                "retained": 256,
+                "mean": 0.018518518518518517,
+                "median": 0,
+                "p95": 0,
+                "worst": 5.6000000005587935,
+                "windowMean": 0.0031249999992724042,
+                "windowWorst": 0.2999999998137355
+              }
+            }
+          }
+        }
+      },
+      "audio": {
+        "available": true,
+        "context": "running",
+        "unlocked": true,
+        "mix": true,
+        "music": null,
+        "intensity": 100,
+        "parts": [],
+        "playing": 0,
+        "voices": 0,
+        "recent": []
+      },
+      "encounter": {
+        "steps": 230,
+        "crowd": {
+          "now": 0,
+          "max": 0,
+          "byGroup": {}
+        },
+        "overlapping": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "worstOverlap": 0,
+        "pressing": {
+          "now": 0,
+          "max": 0,
+          "mean": 0
+        },
+        "spawns": {
+          "made": 0,
+          "refused": {},
+          "tries": 0
+        },
+        "attacks": {
+          "phases": {},
+          "slots": {},
+          "mostAtOnce": 0,
+          "started": 0,
+          "cancelled": 0,
+          "waited": 0,
+          "longestWait": 0,
+          "shortestWarning": null
+        },
+        "moving": 0,
+        "stepMs": {
+          "mean": 0.367,
+          "worst": 29.7
+        }
+      },
+      "absent": [],
+      "image": {
+        "sha256": "afdac0b1447ce65264c055a3cb4a359f75c91616ffbff4f459cc1a4c44083b69",
+        "mimeType": "image/png",
+        "frame": 405,
+        "run": 0,
+        "bytes": 34256
+      },
+      "payloadBytes": 6194
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 450,
+      "labSeconds": 7.5,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 73.72652092999999,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 8,
+      "screenshots": 4,
+      "screenshotBytes": 148423,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "state",
+      "observation": 7,
+      "scene": "garden",
+      "sceneTime": 0.24166666666666664,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 0,
+        "dusk": 22
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 52,
+          "definition": "moth-player",
+          "unavailable": [],
+          "x": 330,
+          "y": 990
+        }
+      ],
+      "entityCount": 1,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null
+      },
+      "absent": [],
+      "payloadBytes": 921
+    },
+    {
+      "session": "2774ed14-0ff1-4384-858d-8c652278ee2a",
+      "status": "active",
+      "run": 0,
+      "frame": 1850,
+      "labSeconds": 30.833333333333332,
+      "settings": {
+        "layout": "design",
+        "fps": 60,
+        "adaptiveGraphics": false,
+        "profiling": true
+      },
+      "realElapsedSeconds": 75.40252000599999,
+      "projectRevision": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8",
+      "heldKeys": [],
+      "heldPointers": [],
+      "observations": 9,
+      "screenshots": 4,
+      "screenshotBytes": 148423,
+      "pendingInputs": 0,
+      "errors": [],
+      "mode": "state",
+      "observation": 8,
+      "scene": "lost",
+      "sceneTime": 1.5666666666666635,
+      "gamePaused": false,
+      "debugPaused": false,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "graphicsLightened": false,
+      "variables": {
+        "score": 0,
+        "dusk": 0
+      },
+      "variablesTruncated": false,
+      "entities": [
+        {
+          "instance": 53,
+          "definition": "lost-paper",
+          "unavailable": [],
+          "x": 0
+        },
+        {
+          "instance": 54,
+          "definition": "lost-moth",
+          "unavailable": [],
+          "x": 305
+        },
+        {
+          "instance": 55,
+          "definition": "lost-title",
+          "unavailable": [],
+          "x": 360
+        },
+        {
+          "instance": 56,
+          "definition": "lost-sub",
+          "unavailable": [],
+          "x": 360
+        },
+        {
+          "instance": 57,
+          "definition": "lost-button",
+          "unavailable": [],
+          "x": 125
+        },
+        {
+          "instance": 58,
+          "definition": "lost-button-text",
+          "unavailable": [],
+          "x": 360
+        }
+      ],
+      "entityCount": 6,
+      "entitiesTruncated": false,
+      "absentInstances": [],
+      "debug": {
+        "recentRules": [],
+        "dialogue": null
+      },
+      "absent": [],
+      "payloadBytes": 1262
+    }
+  ],
+  "screenshots": 4,
+  "screenshotBytes": 148423,
+  "pendingInputs": 0,
+  "errors": [],
+  "runs": [
+    {
+      "run": 0,
+      "reason": "start",
+      "firstFrame": 0,
+      "lastFrame": 1850,
+      "errors": []
+    }
+  ],
+  "inputs": [
+    {
+      "frame": 24,
+      "type": "tap",
+      "x": 360,
+      "y": 980,
+      "sequence": 0,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 30,
+      "type": "pointerDown",
+      "pointerId": 1,
+      "space": "view",
+      "x": 150,
+      "y": 880,
+      "sequence": 1,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 75,
+      "type": "pointerMove",
+      "pointerId": 1,
+      "space": "view",
+      "x": 150,
+      "y": 360,
+      "sequence": 2,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 150,
+      "type": "pointerMove",
+      "pointerId": 1,
+      "space": "view",
+      "x": 570,
+      "y": 360,
+      "sequence": 3,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 215,
+      "type": "pointerMove",
+      "pointerId": 1,
+      "space": "view",
+      "x": 570,
+      "y": 880,
+      "sequence": 4,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 289,
+      "type": "pointerUp",
+      "pointerId": 1,
+      "space": "view",
+      "x": 570,
+      "y": 880,
+      "sequence": 5,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "frame": 320,
+      "type": "tap",
+      "x": 360,
+      "y": 980,
+      "sequence": 6,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 335,
+      "type": "pointerDown",
+      "pointerId": 1,
+      "space": "view",
+      "x": 380,
+      "y": 630,
+      "sequence": 7,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "version": 2,
+      "frame": 404,
+      "type": "pointerUp",
+      "pointerId": 1,
+      "space": "view",
+      "x": 380,
+      "y": 630,
+      "sequence": 8,
+      "run": 0,
+      "dispatched": true
+    },
+    {
+      "frame": 435,
+      "type": "tap",
+      "x": 360,
+      "y": 980,
+      "sequence": 9,
+      "run": 0,
+      "dispatched": true
+    }
+  ],
+  "observationsOmitted": 0,
+  "observationHistoryBytes": 28313,
+  "terminalErrors": [],
+  "replay": "Restart creates fresh storage and frame zero. Re-submit the recorded normalized inputs per run. Native randomness is uncontrolled; no deterministic replay guarantee."
+}
