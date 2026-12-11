@@ -10,10 +10,12 @@ complaint, a targeted revised build, reusable knowledge. No new game, agent, M3.
 | F1 repair compatibility | Done: reproduced (final-repro-repairs.json), fixed, m3b-repairs 23/23 |
 | F2 signature matching / verification | Done: shared signatureMatch, batch-op-key narrowed, scope:validation on 6 records |
 | F3 retry review | Done: reproduced (final-repro-retry.json), endingRetry per ending, m3b-design 16/16 |
-| Last Lamp diagnosis | in progress |
-| Last Lamp Final | pending |
-| Knowledge, docs, CI | pending |
+| Last Lamp diagnosis | Done: Lab cases A–F + 7 policies on the published project; classification in M3B-FINAL-REVIEW.md |
+| Last Lamp Final | Done: playtests 9936e49/ab6f207 `m3b-last-lamp-final/`, draft PR omidazarfar/bazisaz-playtests#17 |
+| Knowledge, docs | Done: design concern `blocked-tap-unexplained` (c74f67d), arena/game-design guidance, review doc, state docs |
+| Full CI | running on c74f67d (run 48890597385) |
 
 ## Next action
 
-Last Lamp: Lab cases A–F on the published project (selected state, portrait taps), then the economy.
+Record the CI result for c74f67d here and in M3B-FINAL-REVIEW.md; then stop at the independent-review checkpoint
+(no merge). Owner: original vs Final comparison in QUESTIONS-FOR-OWNER.md.
