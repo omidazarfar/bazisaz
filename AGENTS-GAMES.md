@@ -669,3 +669,13 @@ Start with `docs/agents/quick-start.md` (`read_guide` start). The complete earli
 Start with `docs/agents/quick-start.md`; retrieve `read_guide {topic:"visual-assets"}` only for original art/packs/inspection. Safe declarative vectors are rasterized offline to embedded PNG through `author_art_pack` (CLI art); `inspect_assets` (CLI assets) returns selected bounded metadata instead of binaries. Compose returned images with existing batch/image/frameBy/animation/layer/UI capabilities; keep colliders/touch areas unchanged when restyling. Restricted checks accept consistent original proofs, not arbitrary supplied images. New imports retain sourceInfo with unknown rights until actually documented; compatibility and legal ownership are distinct.
 
 Use the small original-lantern recipe for an editable composition, not a whole-game starter. Choose art direction/palette/typography/shape/UI principles before drawing, allow intentional exceptions, inspect meaningful frames and preserve cue readability. Measurement topic/manifest records actual/null metrics; it does not estimate tokens/dollars from bytes or rank enjoyment. M3.B–F and paid asset generation are not authorized here.
+
+## Designing a game that is worth playing (M3.B)
+
+A game can pass every check and still be boring. Before building, write a short plan (`meta.design`; `read_guide`
+`game-design`, then one genre skill such as `genre-one-touch`), use `suggest_structure` / CLI `structure` for a starting
+shape and `compose` for mechanic combinations, and run `design_review` / CLI `design` before and after: its concerns are
+questions, not a score. Verify in the Lab that different choices lead to different outcomes (an idle, a careless and a
+careful input script). When a check fails, `known_repairs` / CLI `repairs` returns verified repairs for known mistakes.
+Tool choice and context layers: `read_guide` `workflow`.
+

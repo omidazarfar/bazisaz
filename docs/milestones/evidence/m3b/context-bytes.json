@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-11T16:50:42.643Z",
+ "measuredAt": "2026-12-11T18:07:07.043Z",
  "unit": "UTF-8 bytes of the tool response text",
  "caveat": "Bytes are not tokens and not billed cost; provider token usage was not available here.",
  "rows": [
@@ -19,7 +19,7 @@
    "args": {
     "topic": "workflow"
    },
-   "bytes": 2620
+   "bytes": 2803
   },
   {
    "layer": 2,
@@ -141,10 +141,10 @@
  ],
  "typicalDesignStart": {
   "layers": "1+2 (start, workflow, game-design, one genre skill, structure)",
-  "bytes": 14301
+  "bytes": 14484
  },
  "totals": {
-  "layer1": 6035,
+  "layer1": 6218,
   "layer2": 9367,
   "layer3": 9384,
   "layer4": 5815,
