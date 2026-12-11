@@ -1,4 +1,5 @@
 import {artBudgetProblems, artProblems, originalArtUsage} from './art';
+import {designProblems} from './design';
 import { profileProblems, VFX_PART_KINDS, VFX_PRESET_NAMES, VFX_STYLES } from './vfx';
 import { actionBlocks, behaviorBlocks, triggerBlocks } from '../blocks/registry';
 import type { BehaviorCheckKit, CheckKit, HintKind } from '../blocks/types';
@@ -160,6 +161,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
     }
     if (!variables.has(name)) say(missingVariable(name, where));
   };
+  if(project.meta.design!==undefined)for(const e of designProblems(project.meta.design))say(`${e.path}: ${e.message} Fix: ${e.suggestion}`);
   if(project.meta.artDirection!==undefined)for(const e of artProblems(project.meta.artDirection,'direction','meta.artDirection'))say(`${e.path}: ${e.message} Fix: ${e.suggestion}`);
   for(const [id,a]of Object.entries(project.assets))if(a?.sourceInfo!==undefined)for(const e of artProblems(a.sourceInfo,'source',`assets.${id}.sourceInfo`))say(`${e.path}: ${e.message} Fix: ${e.suggestion}`);
   for(const [id,a]of Object.entries(project.assets))if(a?.type==='image'&&a.provenance!==undefined)for(const e of artProblems(a.provenance,'proof',`assets.${id}.provenance`))say(`${e.path}: ${e.message} Fix: ${e.suggestion}`);

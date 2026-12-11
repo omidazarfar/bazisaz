@@ -1,6 +1,7 @@
 import { artBudgetProblems, originalArtUsage } from '../format/art';
 import {inspectAssets,authorArtPack} from './assetIntelligence';
 import {diagnoseProject} from './diagnostics';
+import { reviewDesign } from './designReview';
 import {applyBatch} from './batch';
 import { restyle, type GameStyle } from './restyle';
 /**
@@ -36,6 +37,8 @@ export interface AgentApi {
   /** One atomic JSON transaction; shared by MCP and CLI. */
   batch: typeof applyBatch;
   diagnose: typeof diagnoseProject;
+  /** M3.B advisory design review (never a score, never a refusal). */
+  designReview: (project: GameProject, plan?: unknown) => ReturnType<typeof reviewDesign>;
   /**
    * What would stop the game from running (problems: the strict checks, which also refuse a field a block does not
    * have, a missing one it needs, a word not among its choices), and what the editor warns about. Each says where,
@@ -85,6 +88,7 @@ export const agentApi: AgentApi = {
   inspectAssets,authorArtPack,
   batch: (project,operations,options) => applyBatch(migrate(project),operations,options),
   diagnose: (project,options) => diagnoseProject(migrate(project),options),
+  designReview: (project, plan) => reviewDesign(migrate(project), plan),
   check: (given) => {
     // A project of an older format is checked as the editor would open it: made current first.
     const project = migrate(given);

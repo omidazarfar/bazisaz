@@ -91,9 +91,45 @@ export function guide(topic) {
   if (topic === 'collision') return read('collision.md');
   if (topic === 'quality') return qualityBar();
   if (topic === 'level-design') return levelDesign();
+  // M3.B: design intelligence, loaded progressively (one genre at a time).
+  if (topic === 'game-design') return read('game-design.md');
+  if (topic === 'compose') return read('compose.md');
+  if (topic.startsWith('genre-') && GENRES.includes(topic.slice(6))) return read(`genres/${topic.slice(6)}.md`);
   if (topic === 'recipes') return recipeIndex(book);
   const recipe = book.recipes.find((r) => r.id === topic);
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'level-design', 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'level-design', 'game-design', 'compose', ...GENRES.map((g) => `genre-${g}`), 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+
+// ── M3.B: design guides, genre skills and starting structures ──
+const GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival'];
+export const structureBook = () => JSON.parse(read('structures.json'));
+const words = (v) => String(v ?? '').toLowerCase().slice(0, 80);
+/**
+ * Bounded, deterministic starting-structure finder (M3.B template intelligence). Scores each structure by the brief's
+ * attributes; returns at most 2 with the skill topic, starting recipes, optional recipes and combinations. It never
+ * changes a game. Unknown attributes are reported, not guessed.
+ */
+export function suggestStructure(brief = {}) {
+  const book = structureBook();
+  const want = { genre: words(brief.genre), input: words(brief.input), movement: words(brief.movement), gravity: words(brief.gravity), camera: words(brief.camera), objective: words(brief.objective) };
+  const scored = book.structures.map((s) => {
+    let score = 0; const why = [];
+    if (want.genre && (s.id === want.genre || want.genre.includes(s.id))) { score += 5; why.push(`genre ${s.id}`); }
+    if (want.input && s.input.some((x) => want.input.includes(x))) { score += 2; why.push(`input ${want.input}`); }
+    if (want.movement && s.movement.some((x) => want.movement.includes(x))) { score += 2; why.push(`movement ${want.movement}`); }
+    if (want.gravity && (s.gravity === 'any' || want.gravity.includes(s.gravity))) { score += 1; why.push(`gravity ${s.gravity}`); }
+    if (want.camera && (s.camera === 'any' || want.camera.includes(s.camera))) { score += 1; why.push(`camera ${s.camera}`); }
+    if (want.objective && s.objectives.some((x) => want.objective.includes(x))) { score += 2; why.push(`objective ${want.objective}`); }
+    return { s, score, why };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 2);
+  const unknown = want.genre && !GENRES.some((g) => want.genre.includes(g)) ? [`No genre skill for "${want.genre}": use read_guide game-design and the nearest structure below; report_missing if a needed block is absent.`] : [];
+  return {
+    version: book.version,
+    matches: scored.map(({ s, score, why }) => ({ id: s.id, score, why, skill: s.skill, start: s.start, add: s.add, compose: s.compose })),
+    unknown,
+    next: scored.length ? `read_guide {topic:"${scored[0].s.skill}"}, then read_guide each start recipe; combinations: read_guide {topic:"compose"}. Write the plan with design_review before building.` : 'Give genre, input, movement or objective (e.g. genre:"one-touch", input:"hold").',
+    note: 'An authoring aid, not a template: nothing is copied into the game. Change every piece to fit the brief.',
+  };
+}

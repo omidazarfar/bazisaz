@@ -2993,6 +2993,127 @@
      }
     ]
    }
+  },
+  {
+   "id": "risk-reward-bonus",
+   "title": "Optional risk for a reward: a bonus inside the danger",
+   "use": "Any game where the player moves to collect: give a choice between a safe way and a faster or richer way past a readable hazard.",
+   "learnedFrom": "Petal Afterglow (M3.A; the owner: \"too simple and boring\": four fixed blossoms, one thorn, no choice changed the outcome) and Firefly Post (enjoyed: scarce flights forced a route plan). Composition, M3.B.",
+   "experience": "The player sees a gold bonus sitting where the thorn sweeps. Going for it doubles the next pick but risks a petal; the rim is safe and slower. Two players finish the same level differently.",
+   "why": "A decision is meaningful when both options have a visible consequence. Putting the reward inside the danger turns reading the hazard into a choice instead of a chore.",
+   "customize": [
+    "The reward can be time (a shortcut), a multiplier, a key or extra uses; the risk a life, time or a lost multiplier.",
+    "Make the hazard readable first (safe-new-hazard); a bonus behind an unreadable danger is a trap, not a choice.",
+    "Several bonuses in different places make route order a decision too."
+   ],
+   "mistakes": [
+    "A bonus so small nobody takes the risk, or so large the safe way is pointless.",
+    "The safe way passing through the same danger (no real alternative).",
+    "Losing the whole run on the first touch while learning the pattern."
+   ],
+   "playtest": "Run twice in the Lab: once along the rim (score 1 per flower, lives unchanged), once through the bonus (log \"mult: 1 -> 2\", score 2 for the flower). The two end states must differ.",
+   "how": [
+    "A value mult (1) multiplies the next pick; the gold bonus sets it to 2 and is gone.",
+    "Flowers add {variable: mult} to score, then set mult back to 1.",
+    "The thorn patrols across the bonus: touching it costs a life (not the run) with feedback."
+   ],
+   "calls": [
+    ["change_scene", { "scene": "level-1", "changes": { "gravity": 0, "sky": null, "background": "#1b2238" } }],
+    ["add_value", { "name": "mult", "initial": 1 }],
+    ["add_value", { "name": "lives", "initial": 3 }],
+    ["add_object", { "scene": "level-1", "object": { "id": "player", "name": "Player", "x": 80, "y": 600, "width": 80, "height": 80, "visual": { "kind": "rect", "color": "#4fc3f7", "radius": 16 }, "tags": ["بازیکن"], "behaviors": [{ "type": "body", "gravity": false, "solidTag": "", "bounce": 0, "edges": "stop", "oneWay": false }, { "type": "steer", "speed": 330, "control": "stick", "upTag": "", "downTag": "", "leftTag": "", "rightTag": "", "face": false }] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "thorn", "name": "Thorn", "x": 290, "y": 380, "width": 60, "height": 60, "visual": { "kind": "rect", "color": "#e5484d", "radius": 10 }, "tags": ["hazard"], "behaviors": [{ "type": "patrol", "axis": "y", "distance": 520, "speed": 170 }] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "gold", "name": "Gold bloom", "x": 330, "y": 610, "width": 56, "height": 56, "visual": { "kind": "ellipse", "color": "#ffd23f" }, "tags": ["bonus"] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "flower", "name": "Flower", "x": 560, "y": 610, "width": 56, "height": 56, "visual": { "kind": "ellipse", "color": "#ff8fab" }, "tags": ["flower"] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "rim-flower", "name": "Rim flower", "x": 80, "y": 1100, "width": 56, "height": 56, "visual": { "kind": "ellipse", "color": "#ff8fab" }, "tags": ["flower"] } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "touch", "a": { "by": "id", "id": "player" }, "b": { "by": "tag", "tag": "bonus" } }, "then": [{ "type": "setVariable", "name": "mult", "op": "set", "amount": 2 }, { "type": "floatText", "target": "second", "text": "x2", "color": "#ffd23f", "size": 44 }, { "type": "destroy", "target": "second" }], "group": "Risk and reward" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "touch", "a": { "by": "id", "id": "player" }, "b": { "by": "tag", "tag": "flower" } }, "then": [{ "type": "setVariable", "name": "score", "op": "add", "amount": { "variable": "mult" } }, { "type": "setVariable", "name": "mult", "op": "set", "amount": 1 }, { "type": "feedback", "event": "collect", "target": "second" }, { "type": "destroy", "target": "second" }], "group": "Risk and reward" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "touch", "a": { "by": "id", "id": "player" }, "b": { "by": "tag", "tag": "hazard" } }, "then": [{ "type": "setVariable", "name": "lives", "op": "subtract", "amount": 1 }, { "type": "feedback", "event": "damage", "target": "first" }], "group": "Risk and reward" } }]
+   ],
+   "tips": [
+    "Say the choice in the design plan (decisions: choice + consequence) so design_review can check it is built.",
+    "With several levels, move the bonus: the same risk in a new place is a new decision."
+   ],
+   "test": { "seconds": 3, "hold": ["ArrowRight"], "expect": [{ "log": "mult: 1 -> 2" }, { "value": "score", "is": 2 }] }
+  },
+  {
+   "id": "scarce-ability-recharge",
+   "title": "A scarce ability: a few uses that come back slowly",
+   "use": "Dashes, blinks, flights, bombs: an ability strong enough to matter, limited so that when to use it is a decision.",
+   "learnedFrom": "Firefly Post (the owner enjoyed it: 7 flights for 6 lanterns made every flight a plan) and BLINKSTRIKE's blink with its recovery window. Composition, M3.B.",
+   "experience": "The player sees \"Dash 2/3\", spends dashes to escape or reach something, and runs out if careless; they come back one at a time, so the player learns to keep one.",
+   "why": "An unlimited ability is pressed whenever possible and stops being a choice; a limited one with visible recovery creates a short-term vs long-term decision.",
+   "customize": [
+    "No recharge at all (Firefly Post) makes a puzzle; fast recharge makes an action game.",
+    "Recharge on an event (collecting, a kill) instead of time to tie it to the loop.",
+    "Show the count where the player looks (a bar or icons near the hero)."
+   ],
+   "mistakes": [
+    "A hidden count: the player cannot plan what they cannot see.",
+    "No answer when it is empty: say \"Recharging\" instead of doing nothing.",
+    "Recharging so fast it is never scarce."
+   ],
+   "playtest": "Tap faster than it recharges: charges reach 0, the next tap says \"Recharging\", and a later tap works again after the log shows \"charges: 0 -> 1\".",
+   "how": [
+    "A value charges (2) of at most 3; a text shows \"Dash {charges}/3\".",
+    "tap, if charges > 0: the dash (moveBy + feedback dash), subtract 1; otherwise a floatText \"Recharging\".",
+    "every 2.5 s, if charges < 3: add 1."
+   ],
+   "calls": [
+    ["change_scene", { "scene": "level-1", "changes": { "gravity": 0, "sky": null, "background": "#14213d" } }],
+    ["add_value", { "name": "charges", "initial": 2 }],
+    ["add_value", { "name": "dashes", "initial": 0 }],
+    ["add_object", { "scene": "level-1", "object": { "id": "player", "name": "Player", "x": 320, "y": 1000, "width": 80, "height": 80, "visual": { "kind": "rect", "color": "#4fc3f7", "radius": 16 }, "tags": ["بازیکن"], "behaviors": [{ "type": "body", "gravity": false, "solidTag": "", "bounce": 0, "edges": "stop", "oneWay": false }, { "type": "steer", "speed": 330, "control": "stick", "upTag": "", "downTag": "", "leftTag": "", "rightTag": "", "face": false }] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "charges-text", "name": "Charges", "x": 40, "y": 40, "width": 0, "height": 0, "visual": { "kind": "text", "text": "Dash {charges}/3", "color": "#ffffff", "size": 44, "weight": "bold", "align": "left", "outline": "#000000" }, "fixed": true, "anchor": "top-left" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "tap" }, "condition": { "name": "charges", "op": ">", "value": 0 }, "then": [{ "type": "moveBy", "target": { "by": "id", "id": "player" }, "dx": 0, "dy": -120 }, { "type": "setVariable", "name": "charges", "op": "subtract", "amount": 1 }, { "type": "setVariable", "name": "dashes", "op": "add", "amount": 1 }, { "type": "feedback", "event": "dash", "target": { "by": "id", "id": "player" } }], "otherwise": [{ "type": "floatText", "target": { "by": "id", "id": "player" }, "text": "Recharging", "color": "#90caf9", "size": 32 }], "group": "Ability" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "every", "seconds": 2.5 }, "condition": { "name": "charges", "op": "<", "value": 3 }, "then": [{ "type": "setVariable", "name": "charges", "op": "add", "amount": 1 }], "group": "Ability" } }]
+   ],
+   "tips": [
+    "Pair with risk-reward-bonus: a dash through the danger is the risky way.",
+    "Firefly Post style (no recharge): drop the every rule and give a refill as a reward."
+   ],
+   "test": { "seconds": 3, "tapEvery": 0.4, "tapAt": { "x": 360, "y": 640 }, "expect": [{ "log": "charges: 1 -> 0" }, { "log": "charges: 0 -> 1" }, { "value": "dashes", "atLeast": 3 }] }
+  },
+  {
+   "id": "escalating-threat",
+   "title": "Escalate inside a run: a new threat idea every few seconds",
+   "use": "Short-session, endless and single-scene games: the late run must differ from the first second without only adding speed.",
+   "learnedFrom": "Petal Afterglow (M3.A: one thorn sweeping the same way for the whole run, judged boring) and Night Survivors' timed events. Composition, M3.B.",
+   "experience": "Every few seconds something new happens and is announced: a chaser joins the sweeping thorn, then the sweep quickens, then a second chaser. The player adapts instead of repeating.",
+   "why": "Variety in kind (a second pattern combining with the first) keeps reading the game interesting; only numbers rising is felt as the same thing, harder.",
+   "customize": [
+    "Change the steps: a gap closes, a safe spot moves, a bonus appears, fewer resources.",
+    "Announce each step (floatText, a banner, a warning vfx) before it can hurt.",
+    "Give a calmer beat after a hard one (recovery)."
+   ],
+   "mistakes": [
+    "Steps that are only speed or health increases.",
+    "A step that hurts at once, with no warning.",
+    "Escalating forever with no end: give the run a goal or a peak."
+   ],
+   "playtest": "Run idle for 10 s in the Lab and observe: stage reaches 3, hazards go from 1 to 3, and the floatText banners appear in the log order.",
+   "how": [
+    "A value stage rises by 1 every 3 s, up to 3.",
+    "A variable rule per stage changes the situation: stage 1 spawns a chaser, stage 2 speeds the thorn's patrol (setBehavior), stage 3 spawns another chaser.",
+    "Each step says what changed."
+   ],
+   "calls": [
+    ["change_scene", { "scene": "level-1", "changes": { "gravity": 0, "sky": null, "background": "#1c1b2e" } }],
+    ["add_value", { "name": "stage", "initial": 0 }],
+    ["add_object", { "scene": "level-1", "object": { "id": "player", "name": "Player", "x": 320, "y": 1050, "width": 80, "height": 80, "visual": { "kind": "rect", "color": "#4fc3f7", "radius": 16 }, "tags": ["بازیکن"], "behaviors": [{ "type": "body", "gravity": false, "solidTag": "", "bounce": 0, "edges": "stop", "oneWay": false }, { "type": "steer", "speed": 330, "control": "stick", "upTag": "", "downTag": "", "leftTag": "", "rightTag": "", "face": false }] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "thorn", "name": "Thorn", "x": 60, "y": 600, "width": 60, "height": 60, "visual": { "kind": "rect", "color": "#e5484d", "radius": 10 }, "tags": ["hazard"], "behaviors": [{ "type": "patrol", "axis": "x", "distance": 540, "speed": 150 }] } }],
+    ["add_object", { "scene": "level-1", "object": { "id": "gate", "name": "Gate", "x": 330, "y": 80, "width": 60, "height": 60, "visual": { "kind": "ellipse", "color": "#7e57c2" }, "tags": ["gate"] } }],
+    ["add_prefab", { "scene": "level-1", "prefab": { "id": "chaser", "name": "Chaser", "x": 0, "y": 0, "width": 50, "height": 50, "visual": { "kind": "ellipse", "color": "#ff7043" }, "tags": ["hazard"], "behaviors": [{ "type": "chase", "targetTag": "بازیکن", "speed": 60, "spread": 60 }] } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "every", "seconds": 3 }, "condition": { "name": "stage", "op": "<", "value": 3 }, "then": [{ "type": "setVariable", "name": "stage", "op": "add", "amount": 1 }], "group": "Escalation" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "variable", "name": "stage", "op": "==", "value": 1 }, "then": [{ "type": "floatText", "target": { "by": "id", "id": "gate" }, "text": "A chaser!", "color": "#ff7043", "size": 40 }, { "type": "spawn", "prefab": "chaser", "at": { "by": "id", "id": "gate" } }], "group": "Escalation" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "variable", "name": "stage", "op": "==", "value": 2 }, "then": [{ "type": "floatText", "target": { "by": "id", "id": "thorn" }, "text": "Faster!", "color": "#e5484d", "size": 40 }, { "type": "setBehavior", "target": { "by": "id", "id": "thorn" }, "behavior": "patrol", "setting": "speed", "op": "multiply", "amount": 1.6 }], "group": "Escalation" } }],
+    ["add_rule", { "scene": "level-1", "rule": { "when": { "type": "variable", "name": "stage", "op": "==", "value": 3 }, "then": [{ "type": "floatText", "target": { "by": "id", "id": "gate" }, "text": "Two now!", "color": "#ff7043", "size": 40 }, { "type": "spawn", "prefab": "chaser", "at": { "by": "id", "id": "gate" } }], "group": "Escalation" } }]
+   ],
+   "tips": [
+    "For levels instead of one run, the same idea is lesson-per-level + safe-new-hazard: one new thing per level.",
+    "design_review counts timed changes and spawners as \"the situation changes\"; prove it in the Lab by comparing early and late frames."
+   ],
+   "test": { "seconds": 10, "expect": [{ "log": "stage: 2 -> 3" }, { "value": "stage", "is": 3 }, { "group": "hazard", "is": 3 }] }
   }
  ]
 }

@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "about": "M3.B template intelligence (inspired by OpenGame's Template Skill physics-first classification, Apache-2.0, c9bea37; no code copied). Small starting structures: which genre skill, starting recipes and combinations suit a brief. Nothing is copied into a game; every id is an existing recipe or guide topic, checked by scripts/m3b-design.smoke.mjs.",
+ "structures": [
+  { "id": "arena", "skill": "genre-arena", "gravity": "none", "camera": "top-down", "movement": ["steer", "tap-move", "blink"], "input": ["stick", "tap", "drag"], "objectives": ["survive", "defeat", "waves", "score"],
+    "start": ["top-down-player", "lives-and-game-over", "enemy-crowd"], "add": ["tap-to-attack", "e-mobile-selection", "e-swept-projectile", "gameplay-sequence", "boss", "level-up-choice"],
+    "compose": ["Telegraphed attack + recovery window", "Dash attack + crowd", "Waves + upgrade choice", "Scarce ability + recovery"] },
+  { "id": "platformer", "skill": "genre-platformer", "gravity": "down", "camera": "side", "movement": ["walk-jump"], "input": ["buttons", "keys", "tap"], "objectives": ["reach", "collect", "survive"],
+    "start": ["platform-player", "levels", "lives-and-game-over"], "add": ["collectible-score", "key-and-door", "safe-new-hazard", "lesson-per-level", "timer"],
+    "compose": ["Platforming + moving hazards + timing", "Bonus inside the danger", "Escalation by kind"] },
+  { "id": "one-touch", "skill": "genre-one-touch", "gravity": "any", "camera": "any", "movement": ["tap", "hold", "drag", "launch", "glide"], "input": ["tap", "hold", "drag", "swipe"], "objectives": ["score", "survive", "reach", "collect"],
+    "start": ["collectible-score", "timer", "game-over-screen"], "add": ["e-gesture-overlap", "risk-reward-bonus", "escalating-threat", "scarce-ability-recharge", "objective-line"],
+    "compose": ["Bonus inside the danger", "Escalation by kind", "Aim + geometry + reward placement", "Scarce ability + recovery"] },
+  { "id": "puzzle", "skill": "genre-puzzle", "gravity": "none", "camera": "top-down", "movement": ["grid", "tap", "drag", "swap"], "input": ["tap", "drag", "swipe"], "objectives": ["solve", "reach", "collect"],
+    "start": ["levels", "lesson-per-level", "objective-line"], "add": ["key-and-door", "stuck-hint", "functions-and-groups", "collect-and-unlock"],
+    "compose": ["Puzzle rule + escalating constraint", "Limited moves + scarce lights (Firefly Post)"] },
+  { "id": "survival", "skill": "genre-survival", "gravity": "none", "camera": "top-down", "movement": ["steer", "tap-move"], "input": ["stick", "tap", "drag"], "objectives": ["survive", "collect", "manage"],
+    "start": ["top-down-player", "collectible-score", "timer"], "add": ["scarce-ability-recharge", "escalating-threat", "enemy-crowd", "shop-and-saving", "level-up-choice"],
+    "compose": ["Collection + capacity", "Scarce ability + recovery", "Escalation by kind", "Limited moves + scarce lights (Firefly Post)"] }
+ ]
+}

@@ -35,6 +35,11 @@
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
+//   node scripts/game.mjs design <file.json> [--plan plan.json] [--save]
+//                                                               advisory design review (facts, plan, concerns, Lab checks, human
+//                                                               questions; no score, never blocks); --save stores the plan in meta.design
+//   node scripts/game.mjs structure [--genre one-touch] [--input hold] [--movement ..] [--objective collect]
+//                                                               starting structure for a brief: genre skill, recipes, combinations
 //   node scripts/game.mjs controller <file.json> <scene name|id> <object id> <precise|action|adventure|heavy|topdown>
 //                                                               how the player moves: writes a profile's values into its walker,
 //                                                               jumper and steer (acceleration, stop, turn, air control, coyote,
@@ -45,10 +50,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
 import { soundsText } from '../server/sounds.mjs';
+import { suggestStructure } from '../server/learning.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
-const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list']);
+const SWITCHES = new Set(['restricted', 'dry-run', 'adaptive-graphics', 'no-profiling', 'help', 'list', 'save']);
 const flags = {};
 const args = [];
 for (let i = 0; i < rest.length; i++) {
@@ -347,6 +353,23 @@ function cmdController() {
 async function cmdAssets(){if(!args[0]||!flags.ids)usage();const r=await withEngine(e=>e.agent('inspectAssets',load(args[0]),flags.ids.split(','),flags.fields?flags.fields.split(','):undefined));console.log(JSON.stringify(r));if(r.error)process.exitCode=1;}
 async function cmdArt(){if(!args[0]||!args[1])usage();const r=await withEngine(e=>e.agent('authorArtPack',load(args[0]),load(args[1])));if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}save(flags.out??args[0],r.project);console.log(JSON.stringify({assets:r.assets}));}
 
+async function cmdDesign(){
+ const [file]=args;if(!file)usage();
+ const project=load(file),plan=flags.plan&&flags.plan!=='yes'?load(flags.plan):undefined;
+ if(flags.save&&plan===undefined)fail('--save needs --plan plan.json.');
+ const review=await agentCall('designReview',project,plan);
+ if(review.error)throw new Error(review.error);
+ if(flags.save){
+  if(review.intent.problems.length){console.log(JSON.stringify(review));process.exitCode=1;return;}
+  project.meta.design=plan;
+  const checked=await agentCall('check',project);
+  if(checked.problems.length)fail(`Not saved; the game would not run:\n${checked.problems.join('\n')}`);
+  save(flags.out??file,project);
+ }
+ console.log(JSON.stringify(review));
+}
+function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));}
+
 async function cmdBatch() {
  const [file,operationsFile]=args;if(!file||!operationsFile)usage();
  // The MCP envelope {operations:[...],dryRun?} is accepted too, so one file works for both (M3.B: Petal Afterglow's report).
@@ -376,7 +399,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

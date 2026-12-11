@@ -23,7 +23,7 @@ import { blankGame, Engine, GENRES, sceneOf } from '../scripts/gametools.mjs';
 import { authoredObject, CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from './authoring.mjs';
 import { GamesFolder, Refused } from './games-folder.mjs';
 import { soundsText } from './sounds.mjs';
-import { guide, qualityBar, recipeBook, startHere, topics } from './learning.mjs';
+import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
 
 const argv = process.argv.slice(2);
 const gamesArg = argv.includes('--games') ? argv[argv.indexOf('--games') + 1] : process.env.BAZISAZ_GAMES;
@@ -836,6 +836,27 @@ tool('check_game', 'What would stop the open game from running (each says where,
   return text(notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said);
 }, READ);
 
+// ── M3.B: design intelligence (advisory; never a score, never a refusal of the game) ──
+const BRIEF_FIELD = { type: 'string', maxLength: 80 };
+tool('suggest_structure', 'Starting structure for a brief (M3.B): from genre/input/movement/gravity/camera/objective, at most 2 matches, each with its genre skill topic, starting recipes, optional recipes and mechanic combinations. Deterministic and small; copies nothing into a game. Read the named topics next.',
+  { properties: { genre: { ...BRIEF_FIELD, description: 'arena, platformer, one-touch, puzzle, survival, or your own word.' }, input: BRIEF_FIELD, movement: BRIEF_FIELD, gravity: BRIEF_FIELD, camera: BRIEF_FIELD, objective: BRIEF_FIELD } },
+  (brief = {}) => { const r = suggestStructure(brief); return { ...text(JSON.stringify(r)), structuredContent: r }; }, READ);
+tool('design_review', 'Advisory game-design review of the open game (M3.B): facts read from the project (playable scenes, endings, retry, hazards, timed changes), the design plan (meta.design, or `plan`) checked for form, heuristic concerns with a confidence (explained:true when the plan claims the choice), Lab checks to prove them and questions only a human can answer. No fun score; it never blocks a game. `plan` with save:true stores it in meta.design (one undo step; it never changes play). read_guide game-design explains the fields.',
+  { properties: { plan: { type: 'object', description: 'action, objective, loop (2-6 steps) required; genre, decisions [{choice, consequence}], riskReward, progression, difficulty, variety, lose, onboarding, identity, minimal… optional.' }, save: { type: 'boolean' } } },
+  async ({ plan, save = false } = {}) => {
+    const game = await need();
+    if (save && plan === undefined) return refused('save:true needs a plan.');
+    let review = await engine.agent('designReview', game.project, plan);
+    if (review.error) throw new Error(review.error);
+    if (save) {
+      if (review.intent.problems.length) return { ...refused(`Not saved; the plan has problems:\n${list(review.intent.problems.map((p) => `${p.path}: ${p.message}`), 12)}`), structuredContent: review };
+      const said = await change('design plan', (draft) => { draft.meta.design = plan; return 'Saved the design plan in meta.design'; });
+      if (said.isError) return said;
+      review = await engine.agent('designReview', (await need()).project);
+    }
+    return { ...text(JSON.stringify(review)), structuredContent: review };
+  });
+
 // ── Persistent official gameplay laboratory (shared with the CLI) ──
 const LAB_SESSION = { type: 'string', description: 'The session id returned by start_playtest. Bound to a frozen project revision.' };
 const LAB_INPUTS = {type:'array',maxItems:4096,description:'Scheduled key/tap or version2 pointer events. Pointer lifecycle shares IDs; hold uses code or x/y/frames; drag/swipe interpolate a single pointer, release up/cancel/held. Read playtest guide.',items:obj({frame:{type:'integer',minimum:0},version:{type:'integer',enum:[2]},type:{type:'string',enum:['keyDown','keyUp','hold','tap','pointerDown','pointerMove','pointerUp','pointerCancel','drag','swipe']},code:{type:'string',enum:LAB_KEYS},pointerId:{type:'integer',minimum:0},space:{type:'string',enum:['view','world','css']},frames:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'},toX:{type:'number'},toY:{type:'number'},release:{type:'string',enum:['up','cancel','held']},points:{type:'array',maxItems:128,items:obj({at:{type:'integer',minimum:1},x:{type:'number'},y:{type:'number'}},['at','x','y'])}},['frame','type'])};
@@ -987,7 +1008,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);
@@ -1063,7 +1084,7 @@ const PROMPTS = [
   {
     name: 'make-game', description: 'Make a whole game from an idea, the Bazisaz way: plan, start from the nearest genre, build, check, run, look, fix, to the quality bar.',
     arguments: [{ name: 'idea', description: 'The game, in a sentence or two.', required: true }, { name: 'name', description: 'A file name for it (default: from the idea).', required: false }, { name: 'style', description: 'The look: classic or minimal (asked of the user when left out).', required: false }],
-    text: ({ idea, name, style }) => `Make this game with the bazisaz tools: ${idea}${name ? ` (file name "${name}")` : ''}.\n\n${style === 'classic' || style === 'minimal' ? `The look: ${style}.` : 'The look is not chosen yet: before create_game, ask the user whether they want it classic (drawn, bright and glossy, with outlines) or minimal (modern and calm: dark silhouettes lit at the rim on layered dusk skies, glowing things to collect). Do not choose for them.'}\n\nFollow the guide below. First write a short plan (genre, what the player does, how to win and lose, scenes, values) and pick the nearest genre to start from. Use the recipes (read_guide "recipes") for the pieces you need. After building, run it, take pictures of every scene and look at them, and go through the quality bar (read_guide "quality") before you say it is done. Report anything Bazisaz could not do with report_missing.\n\n${startHere()}`,
+    text: ({ idea, name, style }) => `Make this game with the bazisaz tools: ${idea}${name ? ` (file name "${name}")` : ''}.\n\n${style === 'classic' || style === 'minimal' ? `The look: ${style}.` : 'The look is not chosen yet: before create_game, ask the user whether they want it classic (drawn, bright and glossy, with outlines) or minimal (modern and calm: dark silhouettes lit at the rim on layered dusk skies, glowing things to collect). Do not choose for them.'}\n\nFollow the guide below. First write a short plan (genre, what the player does, the decision that changes outcomes, how the challenge changes, how to win and lose, scenes, values; read_guide "game-design"), store it with design_review {plan, save:true}, and pick the nearest genre to start from. Use the recipes (read_guide "recipes") for the pieces you need. After building, run it, take pictures of every scene and look at them, and go through the quality bar (read_guide "quality") before you say it is done. Report anything Bazisaz could not do with report_missing.\n\n${startHere()}`,
   },
   {
     name: 'finish-game', description: 'Bring the open game (or one in the folder) up to the quality bar: screens, feel, phone controls, readability, groups.',

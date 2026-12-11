@@ -1,4 +1,5 @@
 import type {ArtDirection, AssetProof} from './art';
+import type {DesignPlan} from './design';
 import type { SweepSettings, HitField } from './spatial';
 import type { PointerField, TouchSettings } from './input';
 /**
@@ -63,6 +64,8 @@ export interface GameProject {
 export interface GameMeta {
   /** Compact authoring direction; advisory, not a runtime palette restriction. */
   artDirection?: ArtDirection;
+  /** M3.B compact game-design plan (format/design.ts); authoring intent only, never read by the runtime. */
+  design?: DesignPlan;
   /** Name shown to the player and used as the app name on export. */
   name: string;
   orientation: 'portrait' | 'landscape';
