@@ -126,4 +126,13 @@ Human validated: M3.A visuals (b5e5360); these fixes need none (no visible or me
 
 ## CI
 
-Pending: recorded here after the standard workflow completes on the final source.
+Final tested source **98230b7d679fb9a85474bf2959fd65e4ebe93167** (fix da7bd62, tests 50175bc, main merge 08e00db,
+docs 98230b7): standard workflow https://github.com/omidazarfar/bazisaz/actions/runs/48814874295 completed
+**success**: 55 successful jobs (53 test suites including the new `m3-final-unit` and `m3-final`, plus scope and
+build), 0 failed, 0 cancelled, 2 expected dispatch-only skips (`plan`, `bot`). Later commits touch only this report and
+other Markdown; verify with `git diff --name-only 98230b7 HEAD`.
+
+Local runs (container, headless Chromium): m3-assets-unit, m3-final-unit, m3-import, m3-visual-unit, m3-assets,
+m3-authoring, m3-final, m3-pulse, assets (16/16), mcp (96/96), agent (16/16) passed. `art.smoke` failed one check,
+"entrances: a pop waits its delay…" (56/57), twice locally; the unchanged base 522a339 fails the same check in the same
+container, and `art.smoke` passed in the CI run above, so it is a local timing issue, not caused by these changes.

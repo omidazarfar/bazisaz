@@ -17,7 +17,7 @@ Human M3.A acceptance is recorded (b5e5360; Pulse Harbor visual 42/55, Galaxy S2
 added to `npm test` and the CI matrix); main merged in at 08e00db (PROJECT-STATE only). Details, reproduction,
 limitations and compatibility: [M3A-FINAL-REVIEW.md](M3A-FINAL-REVIEW.md); raw output:
 [final-reproduction.txt](final-reproduction.txt). Published builds stay representative; no re-export, new game,
-independent agent, soak or benchmark. Final source CI and its exact job counts are recorded in M3A-FINAL-REVIEW.md.
+independent agent, soak or benchmark. Final source 98230b7d679fb9a85474bf2959fd65e4ebe93167 passed standard CI https://github.com/omidazarfar/bazisaz/actions/runs/48814874295 (55 successful jobs, 2 dispatch-only skips, 0 failures).
 
 Next action: independent merge review of engine PR12 and owner merge approval. Not merged. M3.B–F and Audio A3 not
 started.

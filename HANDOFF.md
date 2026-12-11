@@ -1589,7 +1589,7 @@ checkDecoded), provenance.ts (over budget: refused without re-raster), agentApi.
 images.ts, atlas.ts, tiled.ts; tests scripts/m3-final-unit.smoke.mjs and m3-final.smoke.mjs (package.json, CI matrix);
 docs visual-assets.md, GUIDE-fa.md, M3A STATUS/COVERAGE/report, new M3A-FINAL-REVIEW.md. Merged main (PROJECT-STATE).
 Focused suites passed; art.smoke's known local timing check "entrances: a pop" failed once (see the review file for
-the rerun). All 31 published projects check clean; no re-export. Final CI: in M3A-FINAL-REVIEW.md. Not merged.
+the rerun). All 31 published projects check clean; no re-export. Final CI on 98230b7: run 48814874295 success, 55 jobs, 2 dispatch-only skips. Not merged.
 
 ### 2026-12-11 — Codex, M3.0/M3.A A0–A2 implementation
 Recovered latest main471380a/F merges/qualitative Pulse Harbor feedback. Added small actual/null measurement manifest, visual audit, bounded asset inspection/provenance and safe original vector→PNG packs through shared AgentApi/MCP/CLI/editor. Reproduced/fixed missing imported ImageBitmap close; original-art proof consistency/unsafe input/atomicity and official tool tests recorded. New visual-only Pulse Harbor composition preserves exact rules/positions/touch/physics/pull cues; matched official replay263 inputs/2402 frames per build passed sampled mechanical/win/loss/retry equality, representative PNGs captured. A3/A4 still ongoing; no CI/export/human/merge completion claim. Resume M3A STATUS.
