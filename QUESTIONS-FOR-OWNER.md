@@ -1,3 +1,36 @@
+# M3.B — soal-ha baraye owner (javab dade nashode)
+
+M3.B hanuz human-validated, independently reviewed ya merged nist. Checklist-e kamel: [M3.B HUMAN-CHECKLIST](docs/milestones/evidence/m3b/HUMAN-CHECKLIST.md).
+
+Se bazi ro joda joda bazi konid (har kodum chand bar):
+
+- **A** — Petal Afterglow-e asli (M3.A), `m3a-petal-afterglow/`.
+- **B** — Petal Afterglow-e tarrahi-shode (M3.B), `m3b-petal-afterglow-designed/`: gol-gerde ro ta 3 ta hamal kon va too fanus "bank" kon; gol-e talayi bank-e ba'di ro do barabar mikone vali too masir-e khatar-e; 3 "pas" (watch) ke har kodum ye khatar-e jadid miare.
+- **C** — bazi-ye jadid-e agent-e mostaghel (fanus-ban va mojudat-e sayeh).
+
+Baraye har bazi, age dust dashtid 1 ta 5 bedid:
+
+1. Lezzat-e koli.
+2. Dalam mikhad edame bedam?
+3. Tasmim-haye mohem (entekhab-e shoma natije ro avaz mikard?).
+4. Omgh-e mechanic.
+5. Tanavo'-e challenge.
+6. Ensaf-e sakhti.
+7. Pishraft (progression).
+8. Vazeh budan-e hadaf.
+9. Ehsas-e behtar shodan / mastery.
+10. Control.
+11. Keyfiyat-e tasviri.
+12. UI va khanayi.
+13. Feedback (mifahmidid chi shod va chera?).
+14. Ravani.
+
+Hamchenin: kodum ro tarjih midid, A ya B, va chera? Behtarin lahze? Khaste-konande-tarin ya azar-dahande-tarin lahze? Chera bazi ro ghat' kardid? Esm-e goushi. Har nazar-e dige.
+
+Pishnahad-e ghabul (tasmim ba shoma va reviewer): B ba'd az bazi vaghe'an jaleb-tar az A bashe; challenge, omgh ya tanavo' ro ehsas konid; graphic va control badtar nashode bashe; C neshun bede agent-e jadid rahnama-ye tarrahi ro peyda va estefade kard. Hich nomre-i az taraf-e man hads zade nashode; bot-ha faghat neshun midan bazi kar mikone, na inke lezzat dare.
+
+---
+
 # F review checkpoint — no repeated D/E evaluation requested
 
 D/E human acceptance is complete and preserved below. F is primarily technical/authoring consolidation. Independent technical review and owner merge/Milestone2 closure approval remain pending; this file is not a request to merge now.
