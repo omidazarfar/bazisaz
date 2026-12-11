@@ -15,7 +15,7 @@ try {
 } catch {}
 check('docs/agents/recipes.md is up to date with recipes.json (else run `npm run learning`)', now === recipesMarkdown(book));
 check(`at least 15 recipes (${book.recipes.length})`, book.recipes.length >= 15);
-const SOURCES = /Sky Quest|Dungeon Escape|Star Raiders|Gem Crush|Rock Smash|Rescue Relay|Tower Climb|Brick Blitz|Rooftop Run|Sky Hopper|Night Survivors|BLINKSTRIKE|Spark Courier|genre game/;
+const SOURCES = /Pulse Harbor|Sky Quest|Dungeon Escape|Star Raiders|Gem Crush|Rock Smash|Rescue Relay|Tower Climb|Brick Blitz|Rooftop Run|Sky Hopper|Night Survivors|BLINKSTRIKE|Spark Courier|genre game/;
 const lacking = book.recipes.filter((r) => !r.id || !r.title || !r.use || !SOURCES.test(r.learnedFrom ?? '') || !r.how?.length || !r.calls?.length || !r.test?.expect?.length);
 check('every recipe says what it is for, which game it was learned from, how it works, its calls and its test', lacking.length === 0, lacking.map((r) => r.id).join(', '));
 check('recipe ids are unique', new Set(book.recipes.map((r) => r.id)).size === book.recipes.length);

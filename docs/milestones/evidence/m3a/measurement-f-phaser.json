@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "brief": "Pulse Harbor: hold/drag aim/release dash, five sparks then exit, two sentries, three health, thin wall, win/loss/retry; F common brief.",
+  "method": "phaser",
+  "model": null,
+  "modelSettings": null,
+  "engineRevision": null,
+  "instructions": "docs/milestones/evidence/f/pilot/PROTOCOL.md",
+  "assetAccess": "Original geometric art only; no external art/audio",
+  "timeBudgetSeconds": 720,
+  "timestamps": {
+    "authoringStart": "2026-12-10T18:32:15Z",
+    "authoringEnd": "2026-12-10T18:36:26Z"
+  },
+  "seconds": {
+    "setup": null,
+    "authoring": null,
+    "verification": null,
+    "elapsed": 251
+  },
+  "metrics": {
+    "toolOperations": 10,
+    "toolResponseBytes": null,
+    "validationFailures": 0,
+    "repairIterations": 0,
+    "playtestOperations": null,
+    "stateObservations": 0,
+    "screenshots": 0
+  },
+  "verification": {
+    "method": "Syntax and stubbed logic tests; parent native probe separately",
+    "effort": "See original F raw author metrics and parent evidence; unequal methods",
+    "completion": "complete"
+  },
+  "provider": {
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "reasoningTokens": null,
+    "cost": null,
+    "currency": null,
+    "evidence": null
+  },
+  "human": {
+    "device": null,
+    "rawFeedback": "بازی کردم، کمی از لحاظ گرافیکی بازیساز ضعیف تر بود، وگرنه بنظرم اینکه میشد مقدار کشش رو محاسبه کرد تو بازیساز بهتر بود. یکم گرافیکی ضعیف تر بود وگرنه منطق و خود بازی تقریبا شبیه هم بودن",
+    "ratings": null
+  },
+  "limitations": [
+    "Historical reported authoring elapsed includes different protocol/setup/check/packaging effort; isolated authoring/setup/verification durations unavailable. Elapsed is descriptive, n=1, not economic ranking.",
+    "Model identity/settings, provider usage/cost and untranscribed metric fields unavailable in this compact backfill; original raw records retained.",
+    "Device and numerical ratings were not supplied.",
+    "toolOperations10 is self-reported nested shell commands; clock/wrapper calls separate, not comparable to other methods. One setup-copy retry is separate.",
+    "Raw human feedback is one shared comparison-level comment, not three separate per-method evaluations."
+  ]
+}

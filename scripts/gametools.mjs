@@ -208,7 +208,7 @@ export class Engine {
       try {
         return await window.__editor.agent[name](...input);
       } catch (error) {
-        return { error: String(error?.message ?? error) };
+        return { error: String(error?.message ?? error), ...(typeof error?.code==='string'&&error.code.startsWith('asset.')?{errors:[{code:error.code,path:error.path,message:String(error.message),suggestion:error.suggestion}]}:{}) };
       }
     }, { name, input });
   }

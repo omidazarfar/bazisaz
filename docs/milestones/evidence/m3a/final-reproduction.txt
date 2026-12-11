@@ -1,0 +1,63 @@
+# M3A-Final raw reproduction output (headless Chromium in the CI-like container; scripts were scratch reproductions of the official tools, now superseded by scripts/m3-final*.smoke.mjs)
+
+## Finding 1, before fix (source 522a339)
+{"label":"count 128 (at limit)","assets":128,"pixels":128,"chars":18176,"checkProblems":0,"restrictedRefused":0,"export":"exported","authorOneMore":"refused: Original-art project cap:128 assets,16M pixels,16MiB embedded source characters. Reuse/replace assets."}
+{"label":"count 129 (over)","assets":129,"pixels":129,"chars":18318,"checkProblems":0,"restrictedRefused":0,"export":"exported","authorOneMore":"refused: Original-art project cap:128 assets,16M pixels,16MiB embedded source characters. Reuse/replace assets."}
+{"label":"pixels 16 x 1024^2 (at limit)","assets":16,"pixels":16777216,"chars":527136,"checkProblems":0,"restrictedRefused":0,"export":"exported","authorOneMore":"refused: Original-art project cap:128 assets,16M pixels,16MiB embedded source characters. Reuse/replace assets."}
+{"label":"pixels 17 x 1024^2 (over)","assets":17,"pixels":17825792,"chars":560082,"checkProblems":0,"restrictedRefused":0,"export":"exported","authorOneMore":"refused: Original-art project cap:128 assets,16M pixels,16MiB embedded source characters. Reuse/replace assets."}
+
+## Finding 1, after fix
+{"label":"count 128 (at limit)","assets":128,"pixels":128,"chars":18176,"checkProblems":0,"restrictedRefused":0,"export":"exported","authorOneMore":"refused: Original-art asset count 129 exceeds the project maximum 128. Reuse one original asset in several places, replace or remove unused vector-v1"}
+{"label":"count 129 (over)","assets":129,"pixels":129,"chars":18318,"checkProblems":1,"restrictedRefused":0,"export":"refused: assets: Original-art asset count 129 exceeds the project maximum 128. Fix: Reuse one original asset in several places, r","authorOneMore":"refused: Original-art asset count 130 exceeds the project maximum 128. Reuse one original asset in several places, replace or remove unused vector-v1"}
+{"label":"pixels 16 x 1024^2 (at limit)","assets":16,"pixels":16777216,"chars":527136,"checkProblems":0,"restrictedRefused":0,"export":"exported","authorOneMore":"refused: Original-art declared pixels 16777217 exceed the project maximum 16777216. Reuse one original asset in several places, replace or remove unu"}
+{"label":"pixels 17 x 1024^2 (over)","assets":17,"pixels":17825792,"chars":560082,"checkProblems":1,"restrictedRefused":0,"export":"refused: assets: Original-art declared pixels 17825792 exceed the project maximum 16777216. Fix: Reuse one original asset in seve","authorOneMore":"refused: Original-art declared pixels 17825793 exceed the project maximum 16777216. Reuse one original asset in several places, replace or remove unu"}
+
+## Finding 2: real Chromium createImageBitmap on generated GIFs (logical screen header vs frame size)
+{"bytes":178,"header":[16,16],"frame":[16,16],"decoded":[16,16]}
+{"bytes":28269,"header":[16,16],"frame":[5000,10],"decoded":[5000,16]}
+{"bytes":2490386,"header":[16,16],"frame":[2100,2100],"decoded":[2100,2100]}
+{"bytes":2544372,"header":[4000,1000],"frame":[4096,1100],"decoded":[4096,1100]}
+
+## Finding 2: editor readImage() bundled from source, before fix (source da7bd62^ = 522a339 for images.ts)
+{"header":[16,16],"frame":[16,16],"result":"accepted","width":16,"height":16,"decoded":[16,16],"opened":1,"closed":1}
+{"header":[16,16],"frame":[5000,10],"result":"accepted","width":512,"height":2,"decoded":[5000,16],"opened":1,"closed":1}
+{"header":[16,16],"frame":[2100,2100],"result":"accepted","width":512,"height":512,"decoded":[2100,2100],"opened":1,"closed":1}
+
+## Finding 2: after fix
+{"header":[16,16],"frame":[16,16],"result":"accepted","width":16,"height":16,"decoded":[16,16],"opened":1,"closed":1}
+{"header":[16,16],"frame":[5000,10],"result":"rejected: Decoded image 5000x16 exceeds the 4096px side or 4194304-pixel limit. Resize it before importing.","decoded":[5000,16],"opened":1,"closed":1}
+{"header":[16,16],"frame":[2100,2100],"result":"rejected: Decoded image 2100x2100 exceeds the 4096px side or 4194304-pixel limit. Resize it before importing.","decoded":[2100,2100],"opened":1,"closed":1}
+
+## Published Bazisaz projects in bazisaz-playtests main (148df9f4432eaed8d1ef2eaee78712d389ef2583), checked with the fixed engine
+{"f":"blinkstrike-audio-designed_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-encounters-baseline_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-encounters-minimal_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-encounters-redesigned_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-engine-a_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-vfx-baseline_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-vfx-designed-final_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-vfx-designed_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-vfx-minimal-final_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike-vfx-minimal_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"blinkstrike_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"e-blinkstrike-a_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"e-blinkstrike-b_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"e-independent_lab_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"e-independent_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"e-showcase_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"ember-blink_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"f-pilot-bazisaz_game.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"f-pilot-bazisaz_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"m3a-petal-afterglow_game.json","images":5,"legacyOrStock":0,"assets":5,"pixels":758016,"chars":70682,"problems":0,"budgetProblems":0}
+{"f":"m3a-petal-afterglow_project.json","images":5,"legacyOrStock":0,"assets":5,"pixels":758016,"chars":70682,"problems":0,"budgetProblems":0}
+{"f":"m3a-pulse-harbor-visual_project.json","images":4,"legacyOrStock":0,"assets":4,"pixels":181536,"chars":49284,"problems":0,"budgetProblems":0}
+{"f":"narrow-ways-navigation_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"needle-run-improved_project.json","images":24,"legacyOrStock":24,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"needle-run_project.json","images":13,"legacyOrStock":13,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"spark-courier-a_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"spark-courier-b_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"spark-courier-c2_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"spark-courier-c_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"vfx-showcase-final_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"vfx-showcase_project.json","images":0,"legacyOrStock":0,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}
+{"f":"wispherd_project.json","images":12,"legacyOrStock":12,"assets":0,"pixels":0,"chars":0,"problems":0,"budgetProblems":0}

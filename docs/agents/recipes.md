@@ -47,6 +47,7 @@ Learned from the 10 genre games and Night Survivors. `{"$picture": "knight"}` st
 - [Forgiving mobile selection and tap-position movement](#forgiving-mobile-selection-and-tap-position-movement) (`e-mobile-selection`)
 - [Piercing projectile with a blocking wall and explicit hit damage](#piercing-projectile-with-a-blocking-wall-and-explicit-hit-damage) (`e-swept-projectile`)
 - [Drag, hold-release and periodic overlap damage](#drag-hold-release-and-periodic-overlap-damage) (`e-gesture-overlap`)
+- [Original cohesive lantern art and a restrained animation](#original-cohesive-lantern-art-and-a-restrained-animation) (`m3-original-lantern`)
 
 ## A platform player: walk, jump, on-screen buttons
 
@@ -1360,3 +1361,29 @@ add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag"
 ```
 
 Tested: `run_game` for 1 s: ticks is at least 3.
+
+## Original cohesive lantern art and a restrained animation
+
+`m3-original-lantern` — Distinctive small player, collectible or UI icon with approved original vector art and editable same-size frames.
+
+*Learned from:* Pulse Harbor M3.A: preserve gameplay and pull cues while replacing flat stock shapes with original chart/lantern art through official tools.
+
+- Choose a compact identity/palette before creating art; primitives are rasterized offline, no scripts/SVG.
+- Create two same-sized variants atomically, inspect metadata/provenance, then compose one editable object with a batch.
+- Use existing image frames/fps; natural art size does not change object collision or touch bounds.
+
+With the tools, on a blank game (`create_game` from "blank"), in this order:
+
+```
+author_art_pack {"direction":{"identity":"Tidal lanterns","palette":["#102b3b","#68e5ed","#ffd978"],"animation":"Restrained two-frame pulse"},"assets":[{"id":"lantern-cyan","art":{"width":48,"height":48,"shapes":[{"kind":"ellipse","x":2,"y":2,"width":44,"height":44,"fill":"#102b3b","stroke":"#68e5ed","lineWidth":2},{"kind":"polygon","points":[24,8,39,24,24,40,9,24],"fill":"#68e5ed"},{"kind":"ellipse","x":19,"y":18,"width":10,"height":10,"fill":"#ffffff"}]},"author":"Project author","license":"LicenseRef-Project-Owner"},{"id":"lantern-gold","art":{"width":48,"height":48,"shapes":[{"kind":"ellipse","x":2,"y":2,"width":44,"height":44,"fill":"#102b3b","stroke":"#ffd978","lineWidth":2},{"kind":"polygon","points":[24,8,39,24,24,40,9,24],"fill":"#ffd978"},{"kind":"ellipse","x":19,"y":18,"width":10,"height":10,"fill":"#ffffff"}]},"author":"Project author","license":"LicenseRef-Project-Owner"}]}
+inspect_assets {"ids":["lantern-cyan","lantern-gold"],"fields":["metadata","provenance"]}
+batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"lantern","name":"Lantern","x":312,"y":520,"width":96,"height":96,"visual":{"kind":"image","asset":"lantern-cyan","frames":["lantern-gold"],"fps":2},"tags":["lantern"],"behaviors":[],"visible":true}}]}
+```
+
+Tips:
+
+- Replace geometry/colors to create a different identity; do not copy copyrighted characters.
+- Use metadata for size/rights, representative Lab screenshots for appearance and selected state for behavior.
+- Unknown imported rights remain unknown; original-art consistency is not legal ownership proof.
+
+Tested: `run_game` for 1 s: the group lantern has 1.

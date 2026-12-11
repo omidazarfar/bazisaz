@@ -77,6 +77,8 @@ export function Inspector({ editor }: { editor: Editor }) {
   const [newTag, setNewTag] = useState('');
   const [choosingPicture, setChoosingPicture] = useState(false);
   const [newValue, setNewValue] = useState('');
+  const [importError,setImportError]=useState<string|null>(null);
+  const importSafely=(work:()=>Promise<void>)=>{setImportError(null);void work().catch(e=>setImportError(String((e as Error).message)));};
   const [board, setBoard] = useState({ cols: 3, rows: 3 });
   /** The picture being painted in the pixel painter, while it is open. */
   const [painting, setPainting] = useState<PixelArt | null>(null);
@@ -103,7 +105,7 @@ export function Inspector({ editor }: { editor: Editor }) {
     if (!file) return;
     const image = await readImage(file, 512);
     const asset = newId('img');
-    const base = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src: image.src } } };
+    const base = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src: image.src, sourceInfo:image.sourceInfo } } };
     // Keep the object's width and take the picture's shape.
     update('image', (o) => ({ ...o, visual: { kind: 'image', asset }, height: Math.round((o.width || 120) * (image.height / image.width)), width: o.width || 120 }), base);
   };
@@ -113,8 +115,8 @@ export function Inspector({ editor }: { editor: Editor }) {
     if (visual.kind !== 'image') return;
     const files = await pickFiles('image/*');
     if (files.length === 0) return;
-    const added: Record<string, { type: 'image'; src: string }> = {};
-    for (const file of files) added[newId('img')] = { type: 'image', src: (await readImage(file, 512)).src };
+    const added: Record<string, import('../format/types').ImageAsset> = {};
+    for (const file of files){const image=await readImage(file,512);added[newId('img')] = { type:'image',src:image.src,sourceInfo:image.sourceInfo };}
     const base = { ...project, assets: { ...project.assets, ...added } };
     update(set, (o) => ({ ...o, visual: { ...visual, [set]: [...(visual[set] ?? []), ...Object.keys(added)], fps: visual.fps ?? 8 } }), base);
   };
@@ -127,11 +129,11 @@ export function Inspector({ editor }: { editor: Editor }) {
     setPainting(null);
     if (paintable && visual.kind === 'image') {
       // Painted again: every object showing this picture changes with it.
-      change({ ...project, assets: { ...project.assets, [visual.asset]: { type: 'image', src, pixel: art.size } } }, `${visual.asset}.repaint.${newId('p')}`);
+      change({ ...project, assets: { ...project.assets, [visual.asset]: { type: 'image', src, pixel: art.size,sourceInfo:{method:'editor-paint' as const,source:'Pixel editor',license:'LicenseRef-Project-Owner' as const} } } }, `${visual.asset}.repaint.${newId('p')}`);
       return;
     }
     const asset = newId('img');
-    const base = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src, pixel: art.size } } };
+    const base = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src, pixel: art.size,sourceInfo:{method:'editor-paint' as const,source:'Pixel editor',license:'LicenseRef-Project-Owner' as const} } } };
     update('paint', (o) => ({ ...o, visual: { kind: 'image', asset }, width: o.width || 128, height: o.width || 128 }), base);
   };
 
@@ -232,6 +234,7 @@ export function Inspector({ editor }: { editor: Editor }) {
 
   return (
     <>
+      {importError&&<p role="alert">واردکردن ناموفق: {importError}</p>}
       <header className="panel-head">
         <TextField label="نام در فهرست" value={object.name} onChange={(name) => update('name', (o) => ({ ...o, name }))} />
         {list === 'prefabs' && <p>این شیء در صحنه نیست؛ حین بازی ساخته می‌شود و هر بار همین تنظیمات را دارد.</p>}
@@ -367,7 +370,7 @@ export function Inspector({ editor }: { editor: Editor }) {
                 <output className="control-value">{fa(count)} عکس</output>
               </div>
               <div className="adders">
-                <button type="button" className="chip" onClick={() => void addFrames(set)}>{button}</button>
+                <button type="button" className="chip" onClick={() => importSafely(()=>addFrames(set))}>{button}</button>
                 {visual[set]?.length ? (
                   <button type="button" className="chip" onClick={() => setVisual(`${set}.clear`, { [set]: [] })}>پاک کردن</button>
                 ) : null}
@@ -454,7 +457,7 @@ export function Inspector({ editor }: { editor: Editor }) {
             <button type="button" className="chip" onClick={() => setChoosingPicture(true)}>
               انتخاب از عکس‌های آماده
             </button>
-            <button type="button" className="chip" onClick={() => void setImage()}>
+            <button type="button" className="chip" onClick={() => importSafely(setImage)}>
               {visual.kind === 'image' ? 'عکس از کامپیوتر' : 'گذاشتن عکس از کامپیوتر'}
             </button>
             <button type="button" className="chip" onClick={() => void startPainting()}>

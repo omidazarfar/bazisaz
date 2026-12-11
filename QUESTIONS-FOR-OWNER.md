@@ -151,3 +151,9 @@ Javab:
 
 
 </details>
+
+## M3.A comparison — pending actual feedback
+
+M2 is closed; D/E acceptance and qualitative F feedback remain unchanged. After the new version is available for review (exact artifacts/PRs in M3A STATUS), compare original f-pilot-bazisaz with m3a-pulse-harbor-visual. Optional Canvas/Phaser revisit; no new overall ranking assumed.
+
+Please record device and raw feedback; optional1–5 for overall visuals, identity, character/environment, UI/type, color/composition, animation/feedback, readability, pull-strength clarity, controls, smoothness and enjoyment. Does the visual change feel meaningful, reduce/clarify the previous gap, preserve useful pull cues and avoid mechanical regressions? Which presentation do you prefer, and why? Qualitative feedback is sufficient; missing numerical ratings stay unavailable. No broad repeat of already accepted D/E UX is requested. Independent technical review and explicit merge approval remain separate; no automatic merge.

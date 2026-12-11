@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "brief": "Create a compact original touch game in a midnight botanical paper-cut style. A tiny moth gathers four blossoms before dusk, with a clear hazard, win/loss and retry. Make the core action and feedback readable. Use original cohesive assets; no external art or audio.",
+  "method": "Bazisaz independent M3.A validation",
+  "model": null,
+  "modelSettings": null,
+  "engineRevision": "a6a914f5d696e9cef2f6e341a150903160f9952a",
+  "instructions": "docs/milestones/evidence/m3a/INDEPENDENT-PROTOCOL.md",
+  "assetAccess": "Original safe vector artwork only; official docs/asset discovery/tools, no source access or paid/external assets",
+  "timeBudgetSeconds": 720,
+  "timestamps": {
+    "authoringStart": "2026-12-11T10:53:27+00:00",
+    "authoringEnd": "2026-12-11T11:02:03.851125+00:00"
+  },
+  "seconds": {
+    "setup": null,
+    "authoring": null,
+    "verification": null,
+    "elapsed": 516.851125
+  },
+  "metrics": {
+    "toolOperations": 8,
+    "toolResponseBytes": 7698,
+    "validationFailures": 2,
+    "repairIterations": 2,
+    "playtestOperations": 19,
+    "stateObservations": 5,
+    "screenshots": 13
+  },
+  "verification": {
+    "method": "Official restricted check, persistent Lab normal inputs, design/tall survey and verified self-contained export",
+    "effort": "1850 frames,10 inputs,9 observations; win/hazard loss/dusk loss/retries;4 Lab+8 survey+1 export PNG. Isolated verification elapsed unavailable.",
+    "completion": "complete"
+  },
+  "provider": {
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "reasoningTokens": null,
+    "cost": null,
+    "currency": null,
+    "evidence": null
+  },
+  "human": {
+    "device": null,
+    "rawFeedback": null,
+    "ratings": null
+  },
+  "limitations": [
+    "Recorded elapsed excludes a few initial doc-read seconds and includes authoring/testing; isolated setup/authoring/verification time unavailable.",
+    "toolOperations8 and response7698B cover wrapped CLI subprocesses only; unwrapped discovery and19 interactive Lab operations are separate, not model call counts.",
+    "ValidationFailures2: art dimension and CLI wrapper rejections. An initial EOF session was a separate host issue and released without observations.",
+    "Screenshot count13 includes4 Lab,8 survey and1 export visitor;12 Lab/survey images were agent-inspected. Screenshot viewing is not another capture.",
+    "Provider/model/settings/token/billing metrics unavailable; no estimated tokens/cost or comparison to F415s/different brief.",
+    "Source-a6 export/build preserved; later editor-only BMP/journal/CI-guard correction has identical runtime/player and verified export bytes.",
+    "One independent original-game run, not independent engine technical review or human quality."
+  ]
+}

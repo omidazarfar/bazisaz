@@ -1,0 +1,986 @@
+{
+  "direction": {
+    "identity": "Midnight botanical paper cuts",
+    "palette": [
+      "#101b2b",
+      "#254350",
+      "#39616b",
+      "#f3e7c7",
+      "#e3bd7a",
+      "#d68488"
+    ],
+    "shapes": "Folded ivory moth, five-lobed blossoms, serrated rose bramble, angular leaves",
+    "ui": "Cream Georgia headings, quiet ink panels, gold progress",
+    "animation": "Subtle moth wing alternation; the bramble glides horizontally",
+    "exceptions": "Rose is exclusively the harmful bramble and loss cue"
+  },
+  "assets": [
+    {
+      "id": "moth",
+      "author": "Independent project author",
+      "license": "LicenseRef-Project-Owner",
+      "usage": "Original folded paper moth",
+      "art": {
+        "width": 64,
+        "height": 64,
+        "shapes": [
+          {
+            "kind": "polygon",
+            "points": [
+              32,
+              23,
+              9,
+              5,
+              2,
+              18,
+              8,
+              35,
+              27,
+              34
+            ],
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              32,
+              23,
+              55,
+              5,
+              62,
+              18,
+              56,
+              35,
+              37,
+              34
+            ],
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              29,
+              30,
+              8,
+              40,
+              17,
+              57,
+              31,
+              43
+            ],
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              35,
+              30,
+              56,
+              40,
+              47,
+              57,
+              33,
+              43
+            ],
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 29,
+            "y": 17,
+            "width": 6,
+            "height": 33,
+            "fill": "#101b2b"
+          },
+          {
+            "kind": "line",
+            "points": [
+              31,
+              20,
+              23,
+              10
+            ],
+            "stroke": "#f3e7c7",
+            "lineWidth": 2
+          },
+          {
+            "kind": "line",
+            "points": [
+              34,
+              20,
+              42,
+              10
+            ],
+            "stroke": "#f3e7c7",
+            "lineWidth": 2
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              17,
+              25,
+              28
+            ],
+            "stroke": "#e3bd7a",
+            "lineWidth": 2
+          },
+          {
+            "kind": "line",
+            "points": [
+              54,
+              17,
+              39,
+              28
+            ],
+            "stroke": "#e3bd7a",
+            "lineWidth": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "moth-fold",
+      "author": "Independent project author",
+      "license": "LicenseRef-Project-Owner",
+      "usage": "Original alternate folded wing pose",
+      "art": {
+        "width": 64,
+        "height": 64,
+        "shapes": [
+          {
+            "kind": "polygon",
+            "points": [
+              32.0,
+              23,
+              15.900000000000002,
+              5,
+              11.0,
+              18,
+              15.200000000000003,
+              35,
+              28.5,
+              34
+            ],
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              32.0,
+              23,
+              48.099999999999994,
+              5,
+              53.0,
+              18,
+              48.8,
+              35,
+              35.5,
+              34
+            ],
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              29.9,
+              30,
+              15.200000000000003,
+              40,
+              21.5,
+              57,
+              31.3,
+              43
+            ],
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              34.1,
+              30,
+              48.8,
+              40,
+              42.5,
+              57,
+              32.7,
+              43
+            ],
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 29,
+            "y": 17,
+            "width": 6,
+            "height": 33,
+            "fill": "#101b2b"
+          },
+          {
+            "kind": "line",
+            "points": [
+              31,
+              20,
+              23,
+              10
+            ],
+            "stroke": "#f3e7c7",
+            "lineWidth": 2
+          },
+          {
+            "kind": "line",
+            "points": [
+              34,
+              20,
+              42,
+              10
+            ],
+            "stroke": "#f3e7c7",
+            "lineWidth": 2
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              17,
+              25,
+              28
+            ],
+            "stroke": "#e3bd7a",
+            "lineWidth": 2
+          },
+          {
+            "kind": "line",
+            "points": [
+              54,
+              17,
+              39,
+              28
+            ],
+            "stroke": "#e3bd7a",
+            "lineWidth": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "blossom",
+      "author": "Independent project author",
+      "license": "LicenseRef-Project-Owner",
+      "usage": "Original five-petal night blossom",
+      "art": {
+        "width": 64,
+        "height": 64,
+        "shapes": [
+          {
+            "kind": "ellipse",
+            "x": 23,
+            "y": 2,
+            "width": 20,
+            "height": 30,
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "ellipse",
+            "x": 39,
+            "y": 18,
+            "width": 25,
+            "height": 23,
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "ellipse",
+            "x": 33,
+            "y": 38,
+            "width": 25,
+            "height": 24,
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "ellipse",
+            "x": 8,
+            "y": 38,
+            "width": 26,
+            "height": 24,
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "ellipse",
+            "x": 0,
+            "y": 18,
+            "width": 27,
+            "height": 23,
+            "fill": "#f3e7c7"
+          },
+          {
+            "kind": "ellipse",
+            "x": 23,
+            "y": 23,
+            "width": 20,
+            "height": 20,
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 29,
+            "y": 29,
+            "width": 8,
+            "height": 8,
+            "fill": "#101b2b"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bramble",
+      "author": "Independent project author",
+      "license": "LicenseRef-Project-Owner",
+      "usage": "Original serrated drifting seed head hazard",
+      "art": {
+        "width": 96,
+        "height": 88,
+        "shapes": [
+          {
+            "kind": "polygon",
+            "points": [
+              0,
+              44,
+              15,
+              34,
+              8,
+              8,
+              33,
+              27,
+              47,
+              0,
+              58,
+              27,
+              85,
+              9,
+              78,
+              34,
+              96,
+              44,
+              78,
+              55,
+              86,
+              80,
+              61,
+              64,
+              48,
+              88,
+              34,
+              64,
+              7,
+              80,
+              16,
+              55
+            ],
+            "fill": "#d68488"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              16,
+              44,
+              48,
+              23,
+              81,
+              44,
+              48,
+              66
+            ],
+            "fill": "#101b2b"
+          },
+          {
+            "kind": "line",
+            "points": [
+              27,
+              44,
+              68,
+              44
+            ],
+            "stroke": "#d68488",
+            "lineWidth": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "garden-paper",
+      "author": "Independent project author",
+      "license": "LicenseRef-Project-Owner",
+      "usage": "Original sparse border leaves and cut crescent",
+      "art": {
+        "width": 720,
+        "height": 1024,
+        "shapes": [
+          {
+            "kind": "ellipse",
+            "x": 480,
+            "y": 72.0,
+            "width": 145,
+            "height": 116.0,
+            "fill": "#254350"
+          },
+          {
+            "kind": "ellipse",
+            "x": 457,
+            "y": 56.0,
+            "width": 145,
+            "height": 116.0,
+            "fill": "#101b2b"
+          },
+          {
+            "kind": "line",
+            "points": [
+              20,
+              456.0,
+              55,
+              320.0,
+              33,
+              216.0
+            ],
+            "stroke": "#39616b",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              256.0,
+              105,
+              209.60000000000002,
+              115,
+              244.0,
+              48,
+              276.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              256.0,
+              8,
+              216.0,
+              -12,
+              248.0,
+              43,
+              275.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              312.0,
+              105,
+              265.6,
+              115,
+              300.0,
+              48,
+              332.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              312.0,
+              8,
+              272.0,
+              -12,
+              304.0,
+              43,
+              331.20000000000005
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              368.0,
+              105,
+              321.6,
+              115,
+              356.0,
+              48,
+              388.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              368.0,
+              8,
+              328.0,
+              -12,
+              360.0,
+              43,
+              387.20000000000005
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              420.0,
+              105,
+              373.6,
+              115,
+              408.0,
+              48,
+              440.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              420.0,
+              8,
+              380.0,
+              -12,
+              412.0,
+              43,
+              439.20000000000005
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "line",
+            "points": [
+              700,
+              464.0,
+              665,
+              328.0,
+              687,
+              224.0
+            ],
+            "stroke": "#39616b",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              672,
+              264.0,
+              615,
+              217.60000000000002,
+              605,
+              252.0,
+              672,
+              284.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              677,
+              264.0,
+              712,
+              224.0,
+              732,
+              256.0,
+              677,
+              283.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              672,
+              320.0,
+              615,
+              273.6,
+              605,
+              308.0,
+              672,
+              340.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              677,
+              320.0,
+              712,
+              280.0,
+              732,
+              312.0,
+              677,
+              339.20000000000005
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              672,
+              376.0,
+              615,
+              329.6,
+              605,
+              364.0,
+              672,
+              396.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              677,
+              376.0,
+              712,
+              336.0,
+              732,
+              368.0,
+              677,
+              395.20000000000005
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              672,
+              428.0,
+              615,
+              381.6,
+              605,
+              416.0,
+              672,
+              448.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              677,
+              428.0,
+              712,
+              388.0,
+              732,
+              420.0,
+              677,
+              447.20000000000005
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "line",
+            "points": [
+              15,
+              920.0,
+              50,
+              784.0,
+              28,
+              680.0
+            ],
+            "stroke": "#39616b",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              720.0,
+              100,
+              673.6,
+              110,
+              708.0,
+              43,
+              740.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              38,
+              720.0,
+              3,
+              680.0,
+              -17,
+              712.0,
+              38,
+              739.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              776.0,
+              100,
+              729.6,
+              110,
+              764.0,
+              43,
+              796.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              38,
+              776.0,
+              3,
+              736.0,
+              -17,
+              768.0,
+              38,
+              795.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              832.0,
+              100,
+              785.6,
+              110,
+              820.0,
+              43,
+              852.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              38,
+              832.0,
+              3,
+              792.0,
+              -17,
+              824.0,
+              38,
+              851.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              43,
+              884.0,
+              100,
+              837.6,
+              110,
+              872.0,
+              43,
+              904.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              38,
+              884.0,
+              3,
+              844.0,
+              -17,
+              876.0,
+              38,
+              903.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "line",
+            "points": [
+              710,
+              976.0,
+              675,
+              840.0,
+              697,
+              736.0
+            ],
+            "stroke": "#39616b",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              682,
+              776.0,
+              625,
+              729.6,
+              615,
+              764.0,
+              682,
+              796.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              687,
+              776.0,
+              722,
+              736.0,
+              742,
+              768.0,
+              687,
+              795.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              682,
+              832.0,
+              625,
+              785.6,
+              615,
+              820.0,
+              682,
+              852.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              687,
+              832.0,
+              722,
+              792.0,
+              742,
+              824.0,
+              687,
+              851.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              682,
+              888.0,
+              625,
+              841.6,
+              615,
+              876.0,
+              682,
+              908.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              687,
+              888.0,
+              722,
+              848.0,
+              742,
+              880.0,
+              687,
+              907.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              682,
+              940.0,
+              625,
+              893.6,
+              615,
+              928.0,
+              682,
+              960.0
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              687,
+              940.0,
+              722,
+              900.0,
+              742,
+              932.0,
+              687,
+              959.2
+            ],
+            "fill": "#254350"
+          },
+          {
+            "kind": "ellipse",
+            "x": 120,
+            "y": 144.0,
+            "width": 3,
+            "height": 2.4000000000000004,
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 420,
+            "y": 192.0,
+            "width": 3,
+            "height": 2.4000000000000004,
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 620,
+            "y": 384.0,
+            "width": 3,
+            "height": 2.4000000000000004,
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 290,
+            "y": 560.0,
+            "width": 3,
+            "height": 2.4000000000000004,
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 90,
+            "y": 880.0,
+            "width": 3,
+            "height": 2.4000000000000004,
+            "fill": "#e3bd7a"
+          },
+          {
+            "kind": "ellipse",
+            "x": 540,
+            "y": 888.0,
+            "width": 3,
+            "height": 2.4000000000000004,
+            "fill": "#e3bd7a"
+          }
+        ]
+      }
+    }
+  ]
+}

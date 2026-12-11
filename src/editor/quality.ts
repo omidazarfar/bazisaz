@@ -1,3 +1,4 @@
+import {visualNotes} from './visualNotes';
 /**
  * Quality notes (milestone "Good by default", increment F): what a game made this way is likely to feel like to a
  * player, kept apart from validity. A game can run and still be flat; these notes say where, how sure the check is,
@@ -113,7 +114,7 @@ export function qualityNotes(project: GameProject): QualityNote[] {
     }
   }
   notes.push(...vfxNotes(project));
-  return notes;
+  return [...notes,...visualNotes(project)];
 }
 
 /**

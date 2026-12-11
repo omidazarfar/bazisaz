@@ -1,0 +1,28 @@
+{
+  "game": "Petal Afterglow",
+  "slug": "export",
+  "build": {
+    "engineCommit": "a6a914f5d696e9cef2f6e341a150903160f9952a",
+    "playerSha256": "bd9368ebbc68127243c2e99796cabb73b0dd333df7e22f546702a139fd28a66d",
+    "editorSha256": "a5ddf74e0b80864340ed4a5c71733d4221e30eb8f44b2db14662b2255b0fa2fa"
+  },
+  "export": {
+    "htmlSha256": "75c7c141341afb680376ae7bf9c541f06f8500fb1de1dfee84181d8a5a71ace6",
+    "zipSha256": "e664947ae0eafda5069550e73cb00722e51bf0a3382e85ee93fd1081ee3cbe2d",
+    "bytes": {
+      "html": 2079862,
+      "zip": 2079980
+    },
+    "projectSha256": "bacf10bc7d572f328bffe42d7fa5f3c7219ebcdb14c7909e52d065524f721df8"
+  },
+  "verified": [
+    "loads from its own bytes",
+    "title is the game name",
+    "the clock runs",
+    "no page errors",
+    "no request leaves the page"
+  ],
+  "errors": [],
+  "outsideRequests": [],
+  "testedAt": "2026-12-11T11:00:35.617Z"
+}

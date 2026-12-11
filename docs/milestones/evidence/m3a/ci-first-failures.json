@@ -1,0 +1,22 @@
+{
+  "source": "a6a914f5d696e9cef2f6e341a150903160f9952a",
+  "run": "https://github.com/omidazarfar/bazisaz/actions/runs/48768867727",
+  "status": "failed source checkpoint; other jobs may still be running",
+  "findings": [
+    {
+      "job": "m3-authoring.smoke",
+      "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48768867727/job/149927933804",
+      "classification": "test fixture defect",
+      "observed": "ENOENT writing test-output/m3a-authoring-operations.json on clean runner",
+      "correction": "mkdirSync output directory recursively before journaling; assertions unchanged"
+    },
+    {
+      "job": "art.smoke",
+      "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48768867727/job/149927934973",
+      "classification": "confirmed import compatibility regression",
+      "observed": "Tiled import of valid data:image/bmp was rejected by new media preflight",
+      "correction": "Bounded uncompressed24/32bit BMP header/MIME support; dimensions/stride/planes/compression/container validated",
+      "focusedResult": "Existing art.smoke57/57 passed, no assertions changed"
+    }
+  ]
+}

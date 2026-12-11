@@ -31,6 +31,8 @@
 //                                                               the whole game in a style: its pictures drawn again, minimal skies...
 //   node scripts/game.mjs part <file.json> <scene name|id> <part id> [--at x,y]
 //                                                               adds a ready-made part (score, hearts, pause menu, buttons...)
+//   node scripts/game.mjs assets <file.json> --ids a,b [--fields metadata,palette,provenance]
+//   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
 //   node scripts/game.mjs controller <file.json> <scene name|id> <object id> <precise|action|adventure|heavy|topdown>
@@ -339,6 +341,9 @@ function cmdController() {
   console.log(`"${id}" now moves with the ${profile} profile: ${JSON.stringify(list[i].behaviors.filter((b) => ['walker', 'jumper', 'steer'].includes(b.type)))}`);
 }
 
+async function cmdAssets(){if(!args[0]||!flags.ids)usage();const r=await withEngine(e=>e.agent('inspectAssets',load(args[0]),flags.ids.split(','),flags.fields?flags.fields.split(','):undefined));console.log(JSON.stringify(r));if(r.error)process.exitCode=1;}
+async function cmdArt(){if(!args[0]||!args[1])usage();const r=await withEngine(e=>e.agent('authorArtPack',load(args[0]),load(args[1])));if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}save(flags.out??args[0],r.project);console.log(JSON.stringify({assets:r.assets}));}
+
 async function cmdBatch() {
  const [file,operationsFile]=args;if(!file||!operationsFile)usage();
  const made=await agentCall('batch',load(file),load(operationsFile),{dryRun:Boolean(flags['dry-run'])});
@@ -365,7 +370,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

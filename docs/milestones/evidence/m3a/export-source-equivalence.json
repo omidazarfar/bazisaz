@@ -1,0 +1,18 @@
+{
+  "finalSource": "20fa45d8d43b235f823fe9a84a8073c0768eed66",
+  "runtimeEditorSource": "5aefb0a0b3ef1f33eb9929e8925e09de68207f3e",
+  "finalGuardOnlyDiffFromRuntimeSource": [
+    "docs/milestones/evidence/m3a/STATUS.md",
+    "scripts/e/ci-scope.mjs"
+  ],
+  "originalVerificationSource": "a6a914f5d696e9cef2f6e341a150903160f9952a",
+  "finalPlayerSha256": "bd9368ebbc68127243c2e99796cabb73b0dd333df7e22f546702a139fd28a66d",
+  "finalEditorSha256": "c962a5a5af119fcd32aabb9ea64e0d9a02128c792e265f3ebe2032b502f98b22",
+  "originalVerifiedPlayerSha256": "bd9368ebbc68127243c2e99796cabb73b0dd333df7e22f546702a139fd28a66d",
+  "pulseOfficialZipByteEquality": true,
+  "pulseZipSha256": "068d37de56507f3ec8bab76050795f5390583fdb9eec5697d5777fc179fb6512",
+  "independentOriginalReceipt": "independent/verified-export.json",
+  "explanation": "Only editor BMP compatibility, test journal and CI fixture gating changed after original verification. Player bytes and both project declarations unchanged; final official API Pulse ZIP byte-identical to original verified ZIP. Exact old receipts retained, no relabelled verification run.",
+  "playtestsPR": "https://github.com/omidazarfar/bazisaz-playtests/pull/15",
+  "playtestsHead": "da2b8a98aaffe6c53b76b0a4efda90e1cd1a39d7"
+}

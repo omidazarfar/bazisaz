@@ -1,0 +1,247 @@
+{
+  "projectionBytes": 2538,
+  "assetDeclarationBytes": 43536,
+  "measurementScope": "Exact UTF-8 bytes for selected shared-API result vs full two-asset JSON; excludes MCP envelope/transport. Not tokens/cost, not a general benchmark.",
+  "finalExportBytesEqual": true,
+  "originalExportReceipt": "/workspace/work/m3a-playtests/m3a-pulse-harbor-visual/verification.json",
+  "zipSha256": "068d37de56507f3ec8bab76050795f5390583fdb9eec5697d5777fc179fb6512",
+  "views": [
+    {
+      "layout": "design",
+      "frame": 0,
+      "run": 0,
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "view": {
+        "width": 360,
+        "height": 640
+      },
+      "projectRevision": "37413cdf492ad02449f3176589f00cc3775bce170e0f375d9761639d916efe64",
+      "image": {
+        "sha256": "1be6e191b93f49703e8bb88cc52059a45dced0ac2d6cef6874f899025817615e",
+        "mimeType": "image/png",
+        "frame": 0,
+        "run": 0,
+        "bytes": 29088
+      },
+      "resources": {
+        "destroyed": false,
+        "active": {
+          "entities": 23,
+          "spawned": 0,
+          "pendingSpawns": 0,
+          "timers": 0,
+          "sequences": 0,
+          "tutorials": 0,
+          "inputGates": 0,
+          "freezes": 0,
+          "pointers": 0,
+          "collisionCallbacks": 0,
+          "overlap": {
+            "states": 0,
+            "pairs": 0,
+            "scope": "declared scene/custom rules and live owners; zero-pair and compiled sub-rule states excluded",
+            "maxPairsPerState": 1024
+          },
+          "particles": 0,
+          "audioVoices": 0
+        },
+        "pooled": {
+          "particles": 0,
+          "floatTexts": 0,
+          "vfx": {
+            "particles": 0,
+            "shapes": 0,
+            "ghosts": 0
+          }
+        },
+        "cached": {
+          "textures": 4,
+          "floatStyles": 0,
+          "navigation": null
+        },
+        "retained": {
+          "entities": 23,
+          "timers": 0,
+          "sequences": 0,
+          "tutorials": 0,
+          "inputGates": 0,
+          "freezes": 0,
+          "overlap": {
+            "states": 0,
+            "pairs": 0
+          },
+          "particles": 0,
+          "tweens": 0,
+          "pointerBindings": 0
+        },
+        "notifications": {
+          "active": 0,
+          "retained": 0,
+          "queued": 0,
+          "queueCapacity": 8,
+          "shown": 0,
+          "overflow": 0,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 0,
+          "relayouts": 0,
+          "placement": null
+        },
+        "vfx": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "trails": 0,
+          "samples": 0,
+          "effects": 0,
+          "pending": 0,
+          "essentialWarnings": 0,
+          "unrepresentedWarnings": 0
+        },
+        "renderer": {
+          "canvasDestroyed": false,
+          "countsOnly": true,
+          "stageChildren": 5,
+          "entityViews": 23
+        },
+        "memory": {
+          "navigationEstimatedKB": 0,
+          "measuredJSHeapBytes": null,
+          "heapStatus": "not collected by runtime; use a separate CDP memory experiment when justified",
+          "rendererBytes": null
+        },
+        "ownership": "Game-owned active counters stop at destroy; retained data may persist while a caller retains the Game. audioVoices is module-global, not Game-owned. Counts are not GPU memory.",
+        "lab": {
+          "pendingInputs": 0,
+          "activeObservations": 1,
+          "pendingObservations": 0,
+          "retainedObservationHistory": 0,
+          "screenshots": 0,
+          "screenshotBytes": 0
+        }
+      }
+    },
+    {
+      "layout": "phone-portrait",
+      "frame": 0,
+      "run": 0,
+      "camera": {
+        "x": 0,
+        "y": -69.5
+      },
+      "view": {
+        "width": 360,
+        "height": 779
+      },
+      "projectRevision": "37413cdf492ad02449f3176589f00cc3775bce170e0f375d9761639d916efe64",
+      "image": {
+        "sha256": "1ed12c5c416584b496d47a070020a3ccba5a76ac0325009cd5ccddab5a5d00fe",
+        "mimeType": "image/png",
+        "frame": 0,
+        "run": 0,
+        "bytes": 49204
+      },
+      "resources": {
+        "destroyed": false,
+        "active": {
+          "entities": 23,
+          "spawned": 0,
+          "pendingSpawns": 0,
+          "timers": 0,
+          "sequences": 0,
+          "tutorials": 0,
+          "inputGates": 0,
+          "freezes": 0,
+          "pointers": 0,
+          "collisionCallbacks": 0,
+          "overlap": {
+            "states": 0,
+            "pairs": 0,
+            "scope": "declared scene/custom rules and live owners; zero-pair and compiled sub-rule states excluded",
+            "maxPairsPerState": 1024
+          },
+          "particles": 0,
+          "audioVoices": 0
+        },
+        "pooled": {
+          "particles": 0,
+          "floatTexts": 0,
+          "vfx": {
+            "particles": 0,
+            "shapes": 0,
+            "ghosts": 0
+          }
+        },
+        "cached": {
+          "textures": 4,
+          "floatStyles": 0,
+          "navigation": null
+        },
+        "retained": {
+          "entities": 23,
+          "timers": 0,
+          "sequences": 0,
+          "tutorials": 0,
+          "inputGates": 0,
+          "freezes": 0,
+          "overlap": {
+            "states": 0,
+            "pairs": 0
+          },
+          "particles": 0,
+          "tweens": 0,
+          "pointerBindings": 0
+        },
+        "notifications": {
+          "active": 0,
+          "retained": 0,
+          "queued": 0,
+          "queueCapacity": 8,
+          "shown": 0,
+          "overflow": 0,
+          "expired": 0,
+          "deferred": 0,
+          "truncated": 0,
+          "relayouts": 0,
+          "placement": null
+        },
+        "vfx": {
+          "particles": 0,
+          "shapes": 0,
+          "ghosts": 0,
+          "trails": 0,
+          "samples": 0,
+          "effects": 0,
+          "pending": 0,
+          "essentialWarnings": 0,
+          "unrepresentedWarnings": 0
+        },
+        "renderer": {
+          "canvasDestroyed": false,
+          "countsOnly": true,
+          "stageChildren": 5,
+          "entityViews": 23
+        },
+        "memory": {
+          "navigationEstimatedKB": 0,
+          "measuredJSHeapBytes": null,
+          "heapStatus": "not collected by runtime; use a separate CDP memory experiment when justified",
+          "rendererBytes": null
+        },
+        "ownership": "Game-owned active counters stop at destroy; retained data may persist while a caller retains the Game. audioVoices is module-global, not Game-owned. Counts are not GPU memory.",
+        "lab": {
+          "pendingInputs": 0,
+          "activeObservations": 1,
+          "pendingObservations": 0,
+          "retainedObservationHistory": 0,
+          "screenshots": 0,
+          "screenshotBytes": 0
+        }
+      }
+    }
+  ],
+  "resourceScope": "Two official Lab contexts closed;20 palette bitmap closures and import ownership covered separately. No heap/phone/GPU measurement."
+}

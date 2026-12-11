@@ -291,6 +291,7 @@ function searchCatalogue({ search, block }) {
       `lists of words: ${Object.keys(catalogue.lists).join(', ')} (block "<list>", such as "music")`,
     ].join('\n');
   }
+  if(/assets?|art direction|palette|vector art|visual identity|cohesive/i.test(String(search))||String(search).startsWith('diagnostic:quality.visual-'))return 'Visual authoring: read_guide {topic:"visual-assets"} for direction→author_art_pack→inspect_assets→batch_edit→representative Lab frames→verified export. Existing block fields: search_catalogue {block:"image"}, {block:"text"}, {block:"rect"}. No SVG/scripts or external asset URLs.';
   const routes={'diagnostic:runtime.collision-callback-rejected':'cast glide mover','diagnostic:runtime.collision-result-truncated':'cast glide','diagnostic:runtime.overlap-capacity':'touch','diagnostic:runtime.input-gate-conflict':'tutorial gateInput sequence','diagnostic:runtime.essential-warning-unrepresented':'attack vfx','diagnostic:runtime.hud-notice-deferred':'achieve moveTo','diagnostic:quality.no-ending':'goToScene openScreen nextScene','diagnostic:quality.no-feedback':'feedback vfx','diagnostic:quality.instant-movement':'walker steer','diagnostic:runtime.onboarding-note':'tutorial sequence','diagnostic:runtime.decorative-budget':'vfx','genre:arena':'chase attack steer','genre:platform':'walker jumper','genre:puzzle':'draggable touch pointer'};
   search=routes[String(search).toLowerCase()]??search;
   const words = String(search).toLowerCase().split(/\W+/).filter((w) => w.length > 1);
@@ -772,6 +773,14 @@ tool('audio_probe', 'Measures what the engine\'s audio outputs, without speakers
     return text([`Rendered ${r.seconds}s at ${r.sampleRate} Hz. Peak ${r.peakDb} dBFS, overall ${r.rmsDb} dBFS RMS, ${r.clipped} clipped samples.`, `Loudness (dBFS RMS) by window: ${loud}`, r.pitches.length ? `Strongest frequency: ${r.pitches.map((p) => `${p.from}–${p.to}s ${p.hz} Hz`).join(', ')}` : '', `What happened: ${r.outcomes.map((o) => `${o.at}s ${o.what}${o.outcome ? ` → ${o.outcome.played ? 'played' : o.outcome.why}` : ''}`).join('; ')}`].filter(Boolean).join('\n'));
   }, READ);
 
+tool('inspect_assets', 'Bounded metadata for1–16 approved embedded project asset IDs; never returns media bytes or fetches URLs. Fields: metadata,provenance,declared,palette,hash. Measured headers, sampled palette and declared descriptions are separate. SVG is unsupported.',
+ {properties:{ids:{type:'array',items:{type:'string'},minItems:1,maxItems:16},fields:{type:'array',items:{type:'string',enum:['metadata','provenance','declared','palette','hash']},maxItems:5}},required:['ids']},
+ async({ids,fields})=>{const p=(await need()).project,r=await engine.agent('inspectAssets',p,ids,fields);return{...text(JSON.stringify(r)),structuredContent:r,...(r.error?{isError:true}:{})};},READ);
+
+tool('author_art_pack', 'Create1–16 original cohesive assets atomically using safe JSON vector primitives, offline PNG rasterization and declared provenance. No SVG, scripts, external URLs or paid services. Read visual-assets guide first; result contains IDs/visuals/sizes/hashes, not binaries. Existing assets require explicit replace:true.',
+ {properties:{assets:{type:'array',minItems:1,maxItems:16,items:{type:'object',properties:{id:{type:'string'},art:{type:'object',description:'{width,height,shapes}; rect/ellipse/polygon/line; #RRGGBB solid or {from,to,vertical?} gradient fill, optional stroke/lineWidth/opacity. Read visual-assets guide.'},author:{type:'string'},license:{type:'string',enum:['LicenseRef-Project-Owner','CC0-1.0','CC-BY-4.0']},attribution:{type:'string'},sourceRevision:{type:'string'},usage:{type:'string'},modifiedFrom:{type:'string'}},required:['id','art','author','license']}},direction:{type:'object',description:'Compact identity,2–12 palette colors, optional typography/shapes/characters/environment/ui/animation/background/exceptions.'},replace:{type:'boolean'}},required:['assets']},
+ async request=>{let assets,fault;const reply=await change('original art pack',async p=>{const r=await engine.agent('authorArtPack',p,request);if(r.error){fault=r;return{transaction:true,ok:false,applied:0,errors:r.errors??[{code:'asset.request',path:'request',message:r.error}]};}assets=r.assets;return{project:r.project,said:`Authored ${r.assets.length} original raster assets.`};});return assets&&!reply.isError?{...reply,structuredContent:{assets}}:fault?{...reply,structuredContent:fault}:reply;});
+
 tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
   { properties: { picture: { type: 'string', description: 'A picture id from library.' } }, required: ['picture'] },
   async ({ picture }) => {
@@ -819,7 +828,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
   // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
   if (RESTRICTED) {
     const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
-    if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must come from the library or Kenney's pack (use_picture). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
+    if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must have approved provenance: library, Kenney pack or verified original declarative art (author_art_pack). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
   }
   if(structured||codes){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,...(!view.valid?{isError:true}:{})};}
   const said = result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.';

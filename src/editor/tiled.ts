@@ -1,3 +1,4 @@
+import {checkDecoded,embeddedImage} from './assetIntelligence';
 import { EMPTY_TILE, type GameObject, type GameProject, type TileKind, type TilesVisual } from '../format/types';
 import { makeObject, updateScene } from './state';
 
@@ -150,6 +151,7 @@ async function cutTile(src: string, set: TiledLevel['tilesets'][number], id: num
   const img = new Image();
   img.src = src;
   await img.decode();
+  checkDecoded(img.naturalWidth, img.naturalHeight, embeddedImage(src));
   const columns = set.columns || Math.max(1, Math.floor((img.naturalWidth - 2 * set.margin + set.spacing) / (set.tilewidth + set.spacing)));
   const [col, row] = [id % columns, Math.floor(id / columns)];
   const canvas = document.createElement('canvas');
@@ -168,15 +170,17 @@ async function cutTile(src: string, set: TiledLevel['tilesets'][number], id: num
 export async function placeTiled(project: GameProject, sceneId: string, text: string, images: Map<string, string>) {
   const level = importTiled(text);
   const assets = { ...project.assets };
-  const pictureOf = new Map<number, string>();
+  const pictureOf = new Map<number, string>();let importedPixels=0;
+  for(const src of images.values())embeddedImage(src);
   const tilePicture = async (gid: number): Promise<string | undefined> => {
     if (pictureOf.has(gid)) return pictureOf.get(gid);
     const set = [...level.tilesets].reverse().find((s) => gid >= s.firstgid);
     const file = set?.image?.split(/[\/]/).pop();
     const src = file ? images.get(file) : undefined;
     if (!set || !src) return undefined;
+    importedPixels+=set.tilewidth*set.tileheight;if(pictureOf.size>=1024||!Number.isInteger(set.tilewidth)||!Number.isInteger(set.tileheight)||set.tilewidth<1||set.tileheight<1||importedPixels>4194304)throw new Error('Tiled import maximum1024 tiles/4M output pixels; finite positive dimensions required.');
     const key = `tiled-${set.name || 'tiles'}-${gid - set.firstgid}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-    assets[key] = { type: 'image', src: await cutTile(src, set, gid - set.firstgid) };
+    assets[key] = { type: 'image', src: await cutTile(src, set, gid - set.firstgid),sourceInfo:{method:'tile-import',source:(file??set.name??'Imported tiles').slice(0,128),license:'unknown'} };
     pictureOf.set(gid, key);
     return key;
   };

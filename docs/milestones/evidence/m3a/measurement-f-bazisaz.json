@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "brief": "Pulse Harbor: hold/drag aim/release dash, five sparks then exit, two sentries, three health, thin wall, win/loss/retry; F common brief.",
+  "method": "bazisaz",
+  "model": null,
+  "modelSettings": null,
+  "engineRevision": "c3ead887015f8fbe2312bbc8032974a1f977b220",
+  "instructions": "docs/milestones/evidence/f/pilot/PROTOCOL.md",
+  "assetAccess": "Original geometric art only; no external art/audio",
+  "timeBudgetSeconds": 720,
+  "timestamps": {
+    "authoringStart": null,
+    "authoringEnd": null
+  },
+  "seconds": {
+    "setup": null,
+    "authoring": null,
+    "verification": null,
+    "elapsed": 415
+  },
+  "metrics": {
+    "toolOperations": null,
+    "toolResponseBytes": null,
+    "validationFailures": null,
+    "repairIterations": null,
+    "playtestOperations": null,
+    "stateObservations": 9,
+    "screenshots": 1
+  },
+  "verification": {
+    "method": "Official restricted check and manual-clock Playtest Lab",
+    "effort": "See original F raw author metrics and parent evidence; unequal methods",
+    "completion": "complete"
+  },
+  "provider": {
+    "inputTokens": null,
+    "cachedInputTokens": null,
+    "outputTokens": null,
+    "reasoningTokens": null,
+    "cost": null,
+    "currency": null,
+    "evidence": null
+  },
+  "human": {
+    "device": null,
+    "rawFeedback": "بازی کردم، کمی از لحاظ گرافیکی بازیساز ضعیف تر بود، وگرنه بنظرم اینکه میشد مقدار کشش رو محاسبه کرد تو بازیساز بهتر بود. یکم گرافیکی ضعیف تر بود وگرنه منطق و خود بازی تقریبا شبیه هم بودن",
+    "ratings": null
+  },
+  "limitations": [
+    "Historical reported authoring elapsed includes different protocol/setup/check/packaging effort; isolated authoring/setup/verification durations unavailable. Elapsed is descriptive, n=1, not economic ranking.",
+    "Model identity/settings, provider usage/cost and untranscribed metric fields unavailable in this compact backfill; original raw records retained.",
+    "Device and numerical ratings were not supplied.",
+    "Actual official Lab record2402 frames/263 inputs and9 state/1 screenshot. Full tool-operation/failure basis remains in original author metrics; not inferred from validations.",
+    "Raw human feedback is one shared comparison-level comment, not three separate per-method evaluations."
+  ]
+}

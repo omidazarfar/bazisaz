@@ -1,3 +1,4 @@
+import {checkDecoded,embeddedImage} from './assetIntelligence';
 import type { GameProject, ImageVisual } from '../format/types';
 
 /**
@@ -108,10 +109,12 @@ function parseXml(text: string): Atlas {
 }
 
 /** Each frame of the sheet as its own picture (a PNG data URL), keyed by frame name. */
-export async function cutAtlas(sheetSrc: string, atlas: Atlas, only?: (name: string) => boolean): Promise<Map<string, string>> {
+export async function cutAtlas(sheetSrc: string, atlas: Atlas, only?: (name: string) => boolean, header?: Record<string, unknown>): Promise<Map<string, string>> {
   const sheet = new Image();
   sheet.src = sheetSrc;
   await sheet.decode();
+  // An imported sheet (header given) must decode to the size its header promised; the frames were checked against it.
+  if (header) checkDecoded(sheet.naturalWidth, sheet.naturalHeight, header);
   const out = new Map<string, string>();
   for (const f of atlas.frames) {
     if (only && !only(f.name)) continue;
@@ -192,14 +195,18 @@ const assetKey = (prefix: string, name: string) => `${prefix}-${name}`.toLowerCa
  * project, the key of each frame, and the animations found, as keys.
  */
 export async function importAtlas(project: GameProject, sheetSrc: string, atlasText: string, prefix: string, only?: (name: string) => boolean): Promise<{ project: GameProject; keys: Map<string, string>; animations: Animations }> {
-  const atlas = parseAtlas(atlasText);
-  const pictures = await cutAtlas(sheetSrc, atlas, only);
+  if(typeof prefix!=='string'||!prefix.length||prefix.length>48)throw new Error('Atlas prefix length1–48.');
+  if(typeof atlasText!=='string'||atlasText.length>1048576)throw new Error('Atlas metadata maximum1MiB.');
+  const meta=embeddedImage(sheetSrc),atlas=parseAtlas(atlasText);
+  if(atlas.frames.length>256)throw new Error('Import at most256 atlas frames.');let pixels=0;
+  for(const f of atlas.frames){if(typeof f.name!=='string'||f.name.length>64||![f.x,f.y,f.ox,f.oy].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=4096)||![f.x,f.y,f.w,f.h,f.fullW,f.fullH,f.ox,f.oy].every(Number.isFinite)||![f.w,f.h,f.fullW,f.fullH].every(n=>Number.isInteger(n)&&n>=1&&n<=4096)||f.x<0||f.y<0||f.x+(f.rotated?f.h:f.w)>Number(meta.width)||f.y+(f.rotated?f.w:f.h)>Number(meta.height))throw new Error('Invalid/outside atlas frame dimensions.');pixels+=f.fullW*f.fullH;if(pixels>4194304)throw new Error('Imported atlas output maximum4M pixels.');}
+  const pictures = await cutAtlas(sheetSrc, atlas, only, meta);
   const keys = new Map<string, string>();
   const assets = { ...project.assets };
   for (const [name, src] of pictures) {
     const key = assetKey(prefix, name);
     keys.set(name, key);
-    assets[key] = { type: 'image', src };
+    assets[key] = { type: 'image', src,sourceInfo:{method:'atlas-import',source:(prefix+' / '+name).slice(0,128),license:'unknown'} };
   }
   const found = animationsOf(atlas);
   const animations: Animations = { ...(found.fps ? { fps: found.fps } : {}) };

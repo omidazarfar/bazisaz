@@ -98,6 +98,12 @@
    "about": "The game's name, screen shape (portrait or landscape), design size, background colour and font.",
    "fields": [
     {
+     "name": "artDirection",
+     "type": "ArtDirection",
+     "required": false,
+     "about": "Compact authoring direction; advisory, not a runtime palette restriction."
+    },
+    {
      "name": "name",
      "type": "string",
      "required": true,
@@ -1122,6 +1128,17 @@
      ]
     },
     {
+     "name": "sourceInfo",
+     "type": "AssetSource",
+     "required": false
+    },
+    {
+     "name": "provenance",
+     "type": "AssetProof",
+     "required": false,
+     "about": "Original safe vector declaration, rights and generated PNG hash. Unknown legacy provenance stays unknown."
+    },
+    {
      "name": "src",
      "type": "string",
      "required": true,
@@ -1152,6 +1169,11 @@
      "values": [
       "sound"
      ]
+    },
+    {
+     "name": "sourceInfo",
+     "type": "AssetSource",
+     "required": false
     },
     {
      "name": "src",

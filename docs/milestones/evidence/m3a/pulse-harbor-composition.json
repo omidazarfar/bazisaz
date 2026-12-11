@@ -1,0 +1,67 @@
+{
+  "baselineSha256": "34bbfc84a297de5377cad641605bf52a70029f18c41c27d1bf2f0d0c975a2ffa",
+  "gameplayDeclarationSha256": "982cad11b087957d83542519fc55acf5439cca995899343048c3b605889214f7",
+  "gameplayDeclarationsEqual": true,
+  "pullCueDeclarationsEqual": true,
+  "objectCounts": [
+    {
+      "scene": "level-1",
+      "objects": 23,
+      "rules": 12
+    },
+    {
+      "scene": "won",
+      "objects": 4,
+      "rules": 1
+    },
+    {
+      "scene": "lost",
+      "objects": 4,
+      "rules": 1
+    }
+  ],
+  "operations": 20,
+  "nonVisualChanges": [],
+  "assets": [
+    {
+      "id": "harbor-chart",
+      "visual": {
+        "kind": "image",
+        "asset": "harbor-chart"
+      },
+      "width": 336,
+      "height": 458,
+      "hash": "60f28919f72717fffeac6bdaeb4062426c80f3c632eb30552b6da8b25ad4cedb"
+    },
+    {
+      "id": "pilot-idle",
+      "visual": {
+        "kind": "image",
+        "asset": "pilot-idle"
+      },
+      "width": 96,
+      "height": 96,
+      "hash": "ab07c083044ca31cadea26254ed208479b4028109e438e6b8024cc02a2e8efda"
+    },
+    {
+      "id": "pilot-active",
+      "visual": {
+        "kind": "image",
+        "asset": "pilot-active"
+      },
+      "width": 96,
+      "height": 96,
+      "hash": "cd721ccf471dd755c0450116caa424b462b15978c898236cbc0c331ae87dc3a9"
+    },
+    {
+      "id": "harbor-sentry",
+      "visual": {
+        "kind": "image",
+        "asset": "harbor-sentry"
+      },
+      "width": 96,
+      "height": 96,
+      "hash": "0b297be612d7b04226dc1ceb34caf973265072c156b7076d055eb6a628738ac5"
+    }
+  ]
+}

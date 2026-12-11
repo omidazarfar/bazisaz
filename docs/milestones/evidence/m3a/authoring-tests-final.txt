@@ -1,0 +1,2 @@
+M3 MCP: progressive guide/discovery, original art, structured failure/atomicity, compact inspection, batch composition, restricted provenance and one-step undo passed.
+M3 CLI: shared art/inspection implementation passed.

@@ -1,3 +1,5 @@
+import {authorArtPack} from './assetIntelligence';
+import {validateProject} from '../format/validate';
 import { useState } from 'react';
 import type { GameObject, Visual } from '../format/types';
 import type { Editor } from './editor';
@@ -127,7 +129,7 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
   const run = (work: () => Promise<void>) => {
     if (busy) return;
     setBusy(true);
-    void work().finally(() => setBusy(false));
+    void work().catch(error=>props.onNote(`واردکردن ناموفق: ${String((error as Error).message)}`)).finally(() => setBusy(false));
   };
 
   const addSprite = (sprite: Sprite) =>
@@ -145,9 +147,16 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
       const image = await readImage(file, 512);
       const asset = newId('img');
       const scale = Math.min(1, 240 / image.width);
-      const next = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src: image.src } } };
+      const next = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src: image.src, sourceInfo:image.sourceInfo } } };
       finish(next, makeObject(file.name.replace(/\.[^.]+$/, ''), { kind: 'image', asset }, Math.round(image.width * scale), Math.round(image.height * scale), centre()));
     });
+
+  const pickArt = () => run(async()=>{
+    const file=await pickFile('application/json');if(!file)return;
+    try{if(file.size>2097152)throw new Error('بسته باید کوچک‌تر از ۲ مگابایت باشد.');const made=await authorArtPack(project,JSON.parse(await file.text()));const errors=validateProject(made.project,{strict:true});if(errors.length)throw new Error(errors[0]);
+      if(change(made.project,`art.${newId('pack')}`))props.onNote(`بستهٔ هنری ساخته شد: ${made.assets.map(a=>a.id).join('، ')}`);onClose();
+    }catch(error){props.onNote(`بستهٔ هنری نامعتبر: ${String((error as Error).message)}`);}
+  });
 
   const pickSheet = () =>
     run(async () => {
@@ -227,7 +236,7 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
           onCancel={() => setTool(null)}
           onDone={(art, src) => {
             const asset = newId('img');
-            const next = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src, pixel: art.size } } };
+            const next = { ...project, assets: { ...project.assets, [asset]: { type: 'image' as const, src, pixel: art.size,sourceInfo:{method:'editor-paint' as const,source:'Pixel editor',license:'LicenseRef-Project-Owner' as const} } } };
             finish(next, makeObject(`نقاشی ${fa(count + 1)}`, { kind: 'image', asset }, 128, 128, centre()));
           }}
         />
@@ -245,7 +254,7 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
           onDone={(frames, fps, size) => {
             const ids = frames.map(() => newId('img'));
             const assets = { ...project.assets };
-            ids.forEach((id, i) => (assets[id] = { type: 'image', src: frames[i] }));
+            ids.forEach((id, i) => (assets[id] = { type: 'image', src: frames[i],sourceInfo:{method:'atlas-import',source:'Sprite sheet cutter',license:'unknown'} }));
             const scale = Math.min(1, 200 / Math.max(size.width, size.height));
             const visual: Visual = { kind: 'image', asset: ids[0], ...(ids.length > 1 ? { frames: ids.slice(1), fps } : {}) };
             finish({ ...project, assets }, makeObject(`انیمیشن ${fa(count + 1)}`, visual, Math.round(size.width * scale), Math.round(size.height * scale), centre()));
@@ -262,6 +271,7 @@ export function Library(props: { editor: Editor; list: ListName; onClose: () => 
       about={placed ? 'هر چیزی را که اضافه کنی، بعداً می‌توانی کامل عوضش کنی.' : 'این شیء در صحنه گذاشته نمی‌شود؛ یک رفتار «ساخت خودکار» یا یک قانون آن را وارد بازی می‌کند.'}
       onClose={onClose}
     >
+      <button type="button" data-art-pack disabled={busy} onClick={pickArt}>بستهٔ هنر برداری امن (JSON)</button>
       <div className="tabs" role="tablist">
         {tabs.map((t) => (
           <button key={t.id} type="button" role="tab" data-library-tab={t.id} aria-selected={tab === t.id} onClick={() => setTab(t.id)}>

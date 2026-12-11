@@ -1,0 +1,98 @@
+[
+  {
+    "project": "ludra",
+    "revision": "37eabcbe6c08af12ff4b5e0b4fd408caa7adb8fd",
+    "license": "MIT",
+    "files": [
+      {
+        "file": "packages/cli/src/commands/inspect.ts",
+        "sha256": "4edbbd23ab91df95bf78441955acd6124bd8db6f34871d5e05ecdabd73ff9311",
+        "bytes": 11836
+      },
+      {
+        "file": "packages/cli/src/commands/review.ts",
+        "sha256": "206edd784c8b6f892ced8b613f441e8c8eafa43a9be8f17a205d42656384e7d7",
+        "bytes": 30511
+      },
+      {
+        "file": "packages/cli/src/readability.ts",
+        "sha256": "8f3fbb3a59053f0922d276e1987a32ce94b2f208e6c16b118983b19d177f4b46",
+        "bytes": 4968
+      },
+      {
+        "file": "packages/cli/src/direction.ts",
+        "sha256": "e99e4ed54fdb82eb6a7f4eedea7e1778e91feddf0bce87e17ab119450a08fdeb",
+        "bytes": 4352
+      },
+      {
+        "file": "packages/cli/src/variety.ts",
+        "sha256": "8f67a02ac7042bc496abd9bf0a55613117fba8c17f0aa3cf2c5d3610c3e13d8c",
+        "bytes": 3267
+      },
+      {
+        "file": "packages/cli/test/inspect.test.ts",
+        "sha256": "8849ab963780c79a38d7be221a25d64f8f85ddef130a5b53faee959502eb0b85",
+        "bytes": 12501
+      },
+      {
+        "file": "packages/cli/test/readability.test.ts",
+        "sha256": "0a3904242e0e68c457783df2e6d9ce2b7f8604978e1c9d7f035ccfee806f23cd",
+        "bytes": 4813
+      },
+      {
+        "file": "packages/cli/test/direction.test.ts",
+        "sha256": "598ea518cb7ff01eee916ccb796883545b6a824b513eff1b38db87288c999804",
+        "bytes": 2906
+      },
+      {
+        "file": "packages/cli/test/variety.test.ts",
+        "sha256": "2520231d7d96862fd75ee0527a666f20a656008784cfe4b845aca721479248d0",
+        "bytes": 5054
+      },
+      {
+        "file": "plugins/ludra/skills/make-2d-platformer-games/DESIGN.md",
+        "sha256": "be8e6578cb8ad8a85f92491451a185b96115703462392ee06d1ac64057615564",
+        "bytes": 16017
+      }
+    ],
+    "execution": "Sources/tests inspected; prior F selected53 core tests preserved, no repeat or broad reproduction."
+  },
+  {
+    "project": "OpenGame",
+    "revision": "c9bea37786af524bf3bbe802f2b67d23816fa5c0",
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "file": "packages/core/src/tools/generate-assets.ts",
+        "sha256": "8c600858713849735a5f2eaa086bcb5eb540b6feefe59288e21cc3305f8095f0",
+        "bytes": 36623
+      },
+      {
+        "file": "packages/core/src/tools/generate-assets-types.ts",
+        "sha256": "cdae1f5b6084a4b6edb29cca02e9c77cb58cdfd0c8f78975029a0c90439d69ab",
+        "bytes": 3205
+      },
+      {
+        "file": "packages/core/src/services/assetModelRouter.ts",
+        "sha256": "fca35e86ead17be2935bc65ef8128cbab9e71fcb757ea702ba0ba51e7a49706e",
+        "bytes": 11110
+      },
+      {
+        "file": "packages/core/src/utils/backgroundRemoval.ts",
+        "sha256": "f06352f23e20aad842fd6d49a9c547205c7fb3af150383df5f8bf25c15ed51d7",
+        "bytes": 8659
+      },
+      {
+        "file": "agent-test/docs/asset_protocol.md",
+        "sha256": "4809cf2e16938757ce325fe7f4d79e263c8416c9cb33f0e1ae142a005f8dbc43",
+        "bytes": 28327
+      },
+      {
+        "file": "agent-test/prompts/custom.md",
+        "sha256": "58951a5c70449b70534902e5abc1d0d2f158a7c25832402b66b35e8fa4d98c01",
+        "bytes": 13935
+      }
+    ],
+    "execution": "Sources/tests inspected; prior F selected53 core tests preserved, no repeat or broad reproduction."
+  }
+]
