@@ -1,10 +1,17 @@
+import {headerMetadata,contentHash} from './assetIntelligence';
+import type {AssetSource} from '../format/types';
 /** Reads an image file and returns it as a PNG data: URL no larger than `max` pixels on its long side. */
-export async function readImage(file: File, max: number): Promise<{ src: string; width: number; height: number }> {
+export async function readImage(file: File, max: number): Promise<{ src: string; width: number; height: number; sourceInfo:AssetSource }> {
+  if(file.size>4194304)throw new Error('Image import maximum4MiB.');
+  headerMetadata(new Uint8Array(await file.arrayBuffer()),file.type);
   const bitmap = await createImageBitmap(file);
+  try{
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const width = Math.max(1, Math.round(bitmap.width * scale));
   const height = Math.max(1, Math.round(bitmap.height * scale));
-  return { src: draw(bitmap, width, height), width, height };
+  const src=draw(bitmap,width,height);const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0));
+  return { src, width, height,sourceInfo:{method:'editor-import',source:file.name.slice(0,128),license:'unknown',hash:await contentHash(bytes)} };
+  }finally{bitmap.close();}
 }
 
 /** Redraws an image at an exact square size, for the app icon sizes Android wants. */

@@ -199,7 +199,7 @@ export async function importAtlas(project: GameProject, sheetSrc: string, atlasT
   for (const [name, src] of pictures) {
     const key = assetKey(prefix, name);
     keys.set(name, key);
-    assets[key] = { type: 'image', src };
+    assets[key] = { type: 'image', src,sourceInfo:{method:'atlas-import',source:(prefix+' / '+name).slice(0,128),license:'unknown'} };
   }
   const found = animationsOf(atlas);
   const animations: Animations = { ...(found.fps ? { fps: found.fps } : {}) };

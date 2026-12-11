@@ -1,3 +1,4 @@
+import {inspectAssets,authorArtPack} from './assetIntelligence';
 import {diagnoseProject} from './diagnostics';
 import {applyBatch} from './batch';
 import { restyle, type GameStyle } from './restyle';
@@ -29,6 +30,8 @@ import { canExportWeb, webFileName, webPage, zip } from './webExport';
 
 export interface AgentApi {
   blank: () => GameProject;
+  inspectAssets: typeof inspectAssets;
+  authorArtPack: typeof authorArtPack;
   /** One atomic JSON transaction; shared by MCP and CLI. */
   batch: typeof applyBatch;
   diagnose: typeof diagnoseProject;
@@ -78,6 +81,7 @@ export interface AgentApi {
 
 export const agentApi: AgentApi = {
   blank,
+  inspectAssets,authorArtPack,
   batch: (project,operations,options) => applyBatch(migrate(project),operations,options),
   diagnose: (project,options) => diagnoseProject(migrate(project),options),
   check: (given) => {

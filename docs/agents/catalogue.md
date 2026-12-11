@@ -44,6 +44,7 @@ The game's name, screen shape (portrait or landscape), design size, background c
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
+| `artDirection` | `ArtDirection` |  | Compact authoring direction; advisory, not a runtime palette restriction. |  |
 | `name` | `string` | yes | Name shown to the player and used as the app name on export. |  |
 | `orientation` | `'portrait' \| 'landscape'` | yes | One of: `portrait`, `landscape`. |  |
 | `width` | `number` | yes | Design size. The runtime letterboxes this to fit any screen. |  |
@@ -275,6 +276,8 @@ A picture the game uses, kept under its asset id in `assets`.
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `type` | `'image'` | yes | One of: `image`. |  |
+| `sourceInfo` | `AssetSource` |  |  |  |
+| `provenance` | `AssetProof` |  | Original safe vector declaration, rights and generated PNG hash. Unknown legacy provenance stays unknown. |  |
 | `src` | `string` | yes | A URL or a data: URL. |  |
 | `pixel` | `number` |  | Drawn in the editor's pixel painter on a grid of this many cells a side; drawn with hard edges, and can be painted again. |  |
 | `original` | `string` |  | The picture as it was before the game's style changed it (a picture not from the library, such as Kenney's): kept so the classic style can have it back. |  |
@@ -286,6 +289,7 @@ A sound effect or a piece of music the user added.
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `type` | `'sound'` | yes | One of: `sound`. |  |
+| `sourceInfo` | `AssetSource` |  |  |  |
 | `src` | `string` | yes |  |  |
 | `name` | `string` | yes | The file's name, shown in the editor's pick lists. |  |
 | `variants` | `string[]` |  | Other takes of the same sound: each play picks one of src and these, never the same one twice in a row. |  |

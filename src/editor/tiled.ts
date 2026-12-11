@@ -176,7 +176,7 @@ export async function placeTiled(project: GameProject, sceneId: string, text: st
     const src = file ? images.get(file) : undefined;
     if (!set || !src) return undefined;
     const key = `tiled-${set.name || 'tiles'}-${gid - set.firstgid}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
-    assets[key] = { type: 'image', src: await cutTile(src, set, gid - set.firstgid) };
+    assets[key] = { type: 'image', src: await cutTile(src, set, gid - set.firstgid),sourceInfo:{method:'tile-import',source:(file??set.name??'Imported tiles').slice(0,128),license:'unknown'} };
     pictureOf.set(gid, key);
     return key;
   };

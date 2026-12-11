@@ -1,3 +1,4 @@
+import type {ArtDirection, AssetProof} from './art';
 import type { SweepSettings, HitField } from './spatial';
 import type { PointerField, TouchSettings } from './input';
 /**
@@ -60,6 +61,8 @@ export interface GameProject {
 
 /** The game's name, screen shape (portrait or landscape), design size, background colour and font. */
 export interface GameMeta {
+  /** Compact authoring direction; advisory, not a runtime palette restriction. */
+  artDirection?: ArtDirection;
   /** Name shown to the player and used as the app name on export. */
   name: string;
   orientation: 'portrait' | 'landscape';
@@ -154,11 +157,16 @@ export interface AdSettings {
   rewardedId: string;
 }
 
+export interface AssetSource {method:'editor-import'|'editor-paint'|'atlas-import'|'tile-import';source:string;license:'unknown'|'LicenseRef-Project-Owner'|'CC0-1.0'|'CC-BY-4.0';author?:string;attribution?:string;sourceRevision?:string;hash?:string}
+
 export type Asset = ImageAsset | SoundAsset;
 
 /** A picture the game uses, kept under its asset id in `assets`. */
 export interface ImageAsset {
   type: 'image';
+  sourceInfo?: AssetSource;
+  /** Original safe vector declaration, rights and generated PNG hash. Unknown legacy provenance stays unknown. */
+  provenance?: AssetProof;
   /** A URL or a data: URL. */
   src: string;
   /** Drawn in the editor's pixel painter on a grid of this many cells a side; drawn with hard edges, and can be painted again. */
@@ -170,6 +178,7 @@ export interface ImageAsset {
 /** A sound effect or a piece of music the user added. */
 export interface SoundAsset {
   type: 'sound';
+  sourceInfo?: AssetSource;
   src: string;
   /** The file's name, shown in the editor's pick lists. */
   name: string;

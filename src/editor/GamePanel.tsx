@@ -320,7 +320,7 @@ export function GamePanel({ editor }: { editor: Editor }) {
     for (const file of await pickFiles('audio/*')) {
       // Sounds live inside the game file; a very large one would bloat the game and its download.
       if (file.size > 6 * 1024 * 1024) setSoundError(`«${file.name}» از ۶ مگابایت بزرگ‌تر است و اضافه نشد.`);
-      else added[newId('snd')] = { type: 'sound', name: file.name, src: await readDataUrl(file) };
+      else added[newId('snd')] = { type:'sound',name:file.name,src:await readDataUrl(file),sourceInfo:{method:'editor-import',source:file.name.slice(0,128),license:'unknown'} };
     }
     if (Object.keys(added).length > 0) change({ ...project, assets: { ...project.assets, ...added } }, `sound.add.${Object.keys(added)[0]}`);
   };
