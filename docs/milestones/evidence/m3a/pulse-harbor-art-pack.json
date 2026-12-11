@@ -1,0 +1,1133 @@
+{
+  "direction": {
+    "identity": "Tidal lanterns — a quiet luminous harbor",
+    "palette": [
+      "#0b1725",
+      "#173448",
+      "#36596c",
+      "#68e5ed",
+      "#ffd978",
+      "#ff647c",
+      "#e5ffff"
+    ],
+    "background": "Low-contrast depth gradient, chart grid and sparse lights",
+    "typography": "DM Sans; bold title, quiet instructions and gold progress",
+    "shapes": "Faceted pilot, circular sentry rings, circular gold sparks",
+    "characters": "Tiny navigational lanterns; distinct threat silhouettes",
+    "environment": "Static chart texture; existing exact thin walls stay readable",
+    "ui": "Preserve pull marker and white active cue",
+    "animation": "Existing state selects bright pilot; existing pulse and streak unchanged",
+    "exceptions": "Accepted pink damage and mint exit colors remain"
+  },
+  "assets": [
+    {
+      "id": "harbor-chart",
+      "art": {
+        "width": 336,
+        "height": 458,
+        "shapes": [
+          {
+            "kind": "rect",
+            "x": 0,
+            "y": 0,
+            "width": 336,
+            "height": 458,
+            "fill": {
+              "from": "#162e40",
+              "to": "#091724",
+              "vertical": true
+            },
+            "radius": 8
+          },
+          {
+            "kind": "rect",
+            "x": 7,
+            "y": 7,
+            "width": 322,
+            "height": 444,
+            "fill": "#0b1725",
+            "radius": 6,
+            "stroke": "#36596c",
+            "lineWidth": 1
+          },
+          {
+            "kind": "ellipse",
+            "x": 48,
+            "y": 200,
+            "width": 248,
+            "height": 248,
+            "fill": "#173848",
+            "opacity": 0.15
+          },
+          {
+            "kind": "ellipse",
+            "x": 88,
+            "y": 240,
+            "width": 168,
+            "height": 168,
+            "fill": "#244858",
+            "opacity": 0.12
+          },
+          {
+            "kind": "line",
+            "points": [
+              14,
+              10,
+              14,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              42,
+              10,
+              42,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              70,
+              10,
+              70,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              98,
+              10,
+              98,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              126,
+              10,
+              126,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              154,
+              10,
+              154,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              182,
+              10,
+              182,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              210,
+              10,
+              210,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              238,
+              10,
+              238,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              266,
+              10,
+              266,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              294,
+              10,
+              294,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              322,
+              10,
+              322,
+              448
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              10,
+              326,
+              10
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              38,
+              326,
+              38
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              66,
+              326,
+              66
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              94,
+              326,
+              94
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              122,
+              326,
+              122
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              150,
+              326,
+              150
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              178,
+              326,
+              178
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              206,
+              326,
+              206
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              234,
+              326,
+              234
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              262,
+              326,
+              262
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              290,
+              326,
+              290
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              318,
+              326,
+              318
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              346,
+              326,
+              346
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              374,
+              326,
+              374
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              402,
+              326,
+              402
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              10,
+              430,
+              326,
+              430
+            ],
+            "stroke": "#315269",
+            "opacity": 0.22,
+            "lineWidth": 1
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 26,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 26,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 26,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 26,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 26,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 26,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 82,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 82,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 82,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 82,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 82,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 82,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 138,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 138,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 138,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 138,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 138,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 138,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 194,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 194,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 194,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 194,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 194,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 194,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 250,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 250,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 250,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 250,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 250,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 250,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 306,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 306,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 306,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 306,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 306,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 306,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 362,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 362,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 362,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 362,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 362,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 362,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 28,
+            "y": 418,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 84,
+            "y": 418,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 140,
+            "y": 418,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 196,
+            "y": 418,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 252,
+            "y": 418,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          },
+          {
+            "kind": "ellipse",
+            "x": 308,
+            "y": 418,
+            "width": 2,
+            "height": 2,
+            "fill": "#68e5ed",
+            "opacity": 0.18
+          }
+        ]
+      },
+      "usage": "Static arena chart",
+      "author": "Bazisaz project author",
+      "license": "LicenseRef-Project-Owner",
+      "sourceRevision": "M3A original vector composition; no external art"
+    },
+    {
+      "id": "pilot-idle",
+      "art": {
+        "width": 96,
+        "height": 96,
+        "shapes": [
+          {
+            "kind": "ellipse",
+            "x": 2,
+            "y": 2,
+            "width": 92,
+            "height": 92,
+            "fill": "#68e5ed",
+            "opacity": 0.12
+          },
+          {
+            "kind": "ellipse",
+            "x": 8,
+            "y": 8,
+            "width": 80,
+            "height": 80,
+            "fill": "#0b1725",
+            "stroke": "#68e5ed",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              6,
+              79,
+              34,
+              72,
+              72,
+              48,
+              88,
+              24,
+              72,
+              17,
+              34
+            ],
+            "fill": {
+              "from": "#c3ffff",
+              "to": "#2897b5",
+              "vertical": true
+            },
+            "stroke": "#68e5ed",
+            "lineWidth": 2
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              16,
+              63,
+              38,
+              48,
+              50,
+              33,
+              38
+            ],
+            "fill": "#0b1725"
+          },
+          {
+            "kind": "ellipse",
+            "x": 39,
+            "y": 31,
+            "width": 18,
+            "height": 18,
+            "fill": "#68e5ed"
+          },
+          {
+            "kind": "rect",
+            "x": 35,
+            "y": 59,
+            "width": 26,
+            "height": 4,
+            "fill": "#ffffff",
+            "radius": 2,
+            "opacity": 0.8
+          },
+          {
+            "kind": "rect",
+            "x": 42,
+            "y": 70,
+            "width": 12,
+            "height": 4,
+            "fill": "#ffd978",
+            "radius": 2
+          }
+        ]
+      },
+      "usage": "Player normal state",
+      "author": "Bazisaz project author",
+      "license": "LicenseRef-Project-Owner",
+      "sourceRevision": "M3A original vector composition; no external art"
+    },
+    {
+      "id": "pilot-active",
+      "art": {
+        "width": 96,
+        "height": 96,
+        "shapes": [
+          {
+            "kind": "ellipse",
+            "x": 2,
+            "y": 2,
+            "width": 92,
+            "height": 92,
+            "fill": "#ffffff",
+            "opacity": 0.12
+          },
+          {
+            "kind": "ellipse",
+            "x": 8,
+            "y": 8,
+            "width": 80,
+            "height": 80,
+            "fill": "#0b1725",
+            "stroke": "#ffffff",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              6,
+              79,
+              34,
+              72,
+              72,
+              48,
+              88,
+              24,
+              72,
+              17,
+              34
+            ],
+            "fill": {
+              "from": "#ffffff",
+              "to": "#ddffff",
+              "vertical": true
+            },
+            "stroke": "#ffffff",
+            "lineWidth": 2
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              16,
+              63,
+              38,
+              48,
+              50,
+              33,
+              38
+            ],
+            "fill": "#0b1725"
+          },
+          {
+            "kind": "ellipse",
+            "x": 39,
+            "y": 31,
+            "width": 18,
+            "height": 18,
+            "fill": "#ffffff"
+          },
+          {
+            "kind": "rect",
+            "x": 35,
+            "y": 59,
+            "width": 26,
+            "height": 4,
+            "fill": "#ffffff",
+            "radius": 2,
+            "opacity": 0.8
+          },
+          {
+            "kind": "rect",
+            "x": 42,
+            "y": 70,
+            "width": 12,
+            "height": 4,
+            "fill": "#ffffff",
+            "radius": 2
+          }
+        ]
+      },
+      "usage": "Player white aiming state",
+      "author": "Bazisaz project author",
+      "license": "LicenseRef-Project-Owner",
+      "sourceRevision": "M3A original vector composition; no external art"
+    },
+    {
+      "id": "harbor-sentry",
+      "art": {
+        "width": 96,
+        "height": 96,
+        "shapes": [
+          {
+            "kind": "ellipse",
+            "x": 1,
+            "y": 1,
+            "width": 94,
+            "height": 94,
+            "fill": "#ff647c",
+            "opacity": 0.12
+          },
+          {
+            "kind": "ellipse",
+            "x": 9,
+            "y": 9,
+            "width": 78,
+            "height": 78,
+            "fill": "#0b1725",
+            "stroke": "#ff647c",
+            "lineWidth": 3
+          },
+          {
+            "kind": "polygon",
+            "points": [
+              48,
+              13,
+              80,
+              48,
+              48,
+              82,
+              16,
+              48
+            ],
+            "fill": {
+              "from": "#ff91aa",
+              "to": "#92264e",
+              "vertical": true
+            },
+            "stroke": "#ff647c",
+            "lineWidth": 2
+          },
+          {
+            "kind": "ellipse",
+            "x": 33,
+            "y": 33,
+            "width": 30,
+            "height": 30,
+            "fill": "#0b1725"
+          },
+          {
+            "kind": "ellipse",
+            "x": 40,
+            "y": 40,
+            "width": 16,
+            "height": 16,
+            "fill": "#ffe8ef"
+          },
+          {
+            "kind": "line",
+            "points": [
+              12,
+              48,
+              25,
+              48
+            ],
+            "stroke": "#ff647c",
+            "opacity": 0.9,
+            "lineWidth": 1
+          },
+          {
+            "kind": "line",
+            "points": [
+              71,
+              48,
+              84,
+              48
+            ],
+            "stroke": "#ff647c",
+            "opacity": 0.9,
+            "lineWidth": 1
+          }
+        ]
+      },
+      "usage": "Sentry hazard",
+      "author": "Bazisaz project author",
+      "license": "LicenseRef-Project-Owner",
+      "sourceRevision": "M3A original vector composition; no external art"
+    }
+  ]
+}

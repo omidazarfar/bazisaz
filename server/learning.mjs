@@ -81,6 +81,8 @@ export function guide(topic) {
   const book = recipeBook();
   if (!topic || topic === 'start') return startHere();
   if (topic === 'reference') return read('start-here.md');
+  if (topic === 'visual-assets') return read('visual-assets.md');
+  if (topic === 'measurement') return read('measurement.md');
   if (topic === 'batch') return read('batch.md');
   if (topic === 'diagnostics') return read('diagnostics.md');
   if (topic === 'playtest') return read('playtest.md');
@@ -94,4 +96,4 @@ export function guide(topic) {
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'reference', 'batch', 'diagnostics', 'quality', 'level-design', 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'level-design', 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];

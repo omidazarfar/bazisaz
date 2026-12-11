@@ -1,0 +1,1283 @@
+{
+  "formatVersion": 3,
+  "lists": [],
+  "meta": {
+    "name": "Pulse Harbor",
+    "orientation": "portrait",
+    "width": 360,
+    "height": 640,
+    "background": "#090f1a",
+    "fontFamily": "DM Sans",
+    "transition": "fade",
+    "feedback": null,
+    "audio": {
+      "music": 60,
+      "effects": 100,
+      "ui": 80,
+      "duck": true,
+      "vary": 8,
+      "crossfade": 0.8
+    },
+    "vfx": "minimal"
+  },
+  "app": {
+    "appId": "com.example.game",
+    "versionCode": 1,
+    "versionName": "1.0",
+    "icon": null
+  },
+  "ads": {
+    "enabled": false,
+    "testMode": true,
+    "banner": false,
+    "appId": "",
+    "bannerId": "",
+    "interstitialId": "",
+    "rewardedId": ""
+  },
+  "sound": false,
+  "assets": {},
+  "variables": [
+    {
+      "name": "sparks",
+      "initial": 0,
+      "saved": false
+    },
+    {
+      "name": "hp",
+      "initial": 3,
+      "saved": false
+    },
+    {
+      "name": "aiming",
+      "initial": 0,
+      "saved": false
+    },
+    {
+      "name": "ready",
+      "initial": 0,
+      "saved": false
+    }
+  ],
+  "scenes": [
+    {
+      "id": "level-1",
+      "name": "Harbor",
+      "width": 360,
+      "height": 640,
+      "background": "#090f1a",
+      "music": null,
+      "gravity": 0,
+      "sky": "none",
+      "objects": [
+        {
+          "id": "title",
+          "name": "title",
+          "x": 22,
+          "y": 24,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "PULSE HARBOR",
+            "color": "#f1f8ff",
+            "size": 23,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": [],
+          "fixed": true,
+          "anchor": "top-left"
+        },
+        {
+          "id": "hud",
+          "name": "hud",
+          "x": 22,
+          "y": 61,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "SPARKS {sparks}/5      HEALTH {hp}/3",
+            "color": "#ffd978",
+            "size": 14,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": [],
+          "fixed": true,
+          "anchor": "top-left"
+        },
+        {
+          "id": "floor",
+          "name": "floor",
+          "x": 12,
+          "y": 108,
+          "width": 336,
+          "height": 458,
+          "visual": {
+            "kind": "rect",
+            "color": "#101d2b",
+            "radius": 3
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "left",
+          "name": "left",
+          "x": 8,
+          "y": 104,
+          "width": 4,
+          "height": 466,
+          "visual": {
+            "kind": "rect",
+            "color": "#547087",
+            "radius": 3
+          },
+          "tags": [
+            "wall"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "right",
+          "name": "right",
+          "x": 348,
+          "y": 104,
+          "width": 4,
+          "height": 466,
+          "visual": {
+            "kind": "rect",
+            "color": "#547087",
+            "radius": 3
+          },
+          "tags": [
+            "wall"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "top",
+          "name": "top",
+          "x": 8,
+          "y": 104,
+          "width": 344,
+          "height": 4,
+          "visual": {
+            "kind": "rect",
+            "color": "#547087",
+            "radius": 3
+          },
+          "tags": [
+            "wall"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "bottom",
+          "name": "bottom",
+          "x": 8,
+          "y": 570,
+          "width": 344,
+          "height": 4,
+          "visual": {
+            "kind": "rect",
+            "color": "#547087",
+            "radius": 3
+          },
+          "tags": [
+            "wall"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "breakwater",
+          "name": "breakwater",
+          "x": 12,
+          "y": 385,
+          "width": 224,
+          "height": 5,
+          "visual": {
+            "kind": "rect",
+            "color": "#547087",
+            "radius": 3
+          },
+          "tags": [
+            "wall"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "pier",
+          "name": "pier",
+          "x": 178,
+          "y": 205,
+          "width": 5,
+          "height": 125,
+          "visual": {
+            "kind": "rect",
+            "color": "#547087",
+            "radius": 3
+          },
+          "tags": [
+            "wall"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "exit",
+          "name": "exit",
+          "x": 282,
+          "y": 131,
+          "width": 42,
+          "height": 42,
+          "visual": {
+            "kind": "rect",
+            "color": "#263b45",
+            "radius": 3
+          },
+          "tags": [
+            "exit"
+          ],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "exit-label",
+          "name": "exit-label",
+          "x": 264,
+          "y": 182,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "EXIT LOCKED",
+            "color": "#829bab",
+            "size": 11,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "spark-1",
+          "name": "spark-1",
+          "x": 57,
+          "y": 492,
+          "width": 12,
+          "height": 12,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#ffd978"
+          },
+          "tags": [
+            "spark"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "pulse",
+              "amount": 0.15,
+              "seconds": 1.2
+            }
+          ]
+        },
+        {
+          "id": "spark-2",
+          "name": "spark-2",
+          "x": 297,
+          "y": 492,
+          "width": 12,
+          "height": 12,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#ffd978"
+          },
+          "tags": [
+            "spark"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "pulse",
+              "amount": 0.15,
+              "seconds": 1.2
+            }
+          ]
+        },
+        {
+          "id": "spark-3",
+          "name": "spark-3",
+          "x": 297,
+          "y": 319,
+          "width": 12,
+          "height": 12,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#ffd978"
+          },
+          "tags": [
+            "spark"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "pulse",
+              "amount": 0.15,
+              "seconds": 1.2
+            }
+          ]
+        },
+        {
+          "id": "spark-4",
+          "name": "spark-4",
+          "x": 70,
+          "y": 306,
+          "width": 12,
+          "height": 12,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#ffd978"
+          },
+          "tags": [
+            "spark"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "pulse",
+              "amount": 0.15,
+              "seconds": 1.2
+            }
+          ]
+        },
+        {
+          "id": "spark-5",
+          "name": "spark-5",
+          "x": 65,
+          "y": 153,
+          "width": 12,
+          "height": 12,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#ffd978"
+          },
+          "tags": [
+            "spark"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "pulse",
+              "amount": 0.15,
+              "seconds": 1.2
+            }
+          ]
+        },
+        {
+          "id": "sentry-1",
+          "name": "sentry-1",
+          "x": 42,
+          "y": 437,
+          "width": 22,
+          "height": 22,
+          "visual": {
+            "kind": "rect",
+            "color": "#ff647c",
+            "radius": 3
+          },
+          "tags": [
+            "sentry"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "patrol",
+              "axis": "x",
+              "distance": 238,
+              "speed": 60
+            }
+          ]
+        },
+        {
+          "id": "sentry-2",
+          "name": "sentry-2",
+          "x": 232,
+          "y": 220,
+          "width": 22,
+          "height": 22,
+          "visual": {
+            "kind": "rect",
+            "color": "#ff647c",
+            "radius": 3
+          },
+          "tags": [
+            "sentry"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "patrol",
+              "axis": "y",
+              "distance": 116,
+              "speed": 54
+            }
+          ]
+        },
+        {
+          "id": "aim",
+          "name": "aim",
+          "x": 0,
+          "y": 0,
+          "width": 14,
+          "height": 14,
+          "visual": {
+            "kind": "ellipse",
+            "color": "#ffffff"
+          },
+          "tags": [],
+          "visible": false,
+          "behaviors": [],
+          "opacity": 0.65
+        },
+        {
+          "id": "player",
+          "name": "player",
+          "x": 168,
+          "y": 520,
+          "width": 22,
+          "height": 22,
+          "visual": {
+            "kind": "rect",
+            "color": "#68e5ed",
+            "radius": 3
+          },
+          "tags": [
+            "player"
+          ],
+          "visible": true,
+          "behaviors": [
+            {
+              "type": "pulse",
+              "amount": 0.2,
+              "seconds": 0.5,
+              "onlyIn": [
+                1
+              ]
+            },
+            {
+              "type": "streak",
+              "color": "#68e5ed",
+              "width": 6,
+              "seconds": 0.15,
+              "when": "moving"
+            }
+          ],
+          "touch": {
+            "minSize": 44,
+            "padding": 8
+          },
+          "values": {
+            "state": 0
+          }
+        },
+        {
+          "id": "hint",
+          "name": "hint",
+          "x": 22,
+          "y": 590,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "Drag from cyan pilot to aim. Release to dash.",
+            "color": "#c7d7e6",
+            "size": 13,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": [],
+          "fixed": true,
+          "anchor": "bottom-left"
+        },
+        {
+          "id": "hint2",
+          "name": "hint2",
+          "x": 22,
+          "y": 614,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "5 sparks open exit. Pink sentries cost health.",
+            "color": "#839daf",
+            "size": 12,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": [],
+          "fixed": true,
+          "anchor": "bottom-left"
+        },
+        {
+          "id": "aim-label",
+          "name": "aim-label",
+          "x": 70,
+          "y": 548,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "AIMING / RELEASE TO DASH",
+            "color": "#ffffff",
+            "size": 12,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": false,
+          "behaviors": []
+        }
+      ],
+      "prefabs": [],
+      "rules": [
+        {
+          "id": "aim-down",
+          "when": {
+            "type": "pointer",
+            "phase": "down",
+            "target": {
+              "by": "id",
+              "id": "player"
+            }
+          },
+          "condition": {
+            "name": "hp",
+            "op": ">",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "moveTo",
+              "target": {
+                "by": "id",
+                "id": "aim"
+              },
+              "x": {
+                "formula": "clamp(first.x+(pointer.x-first.x-11)*min(1,92/max(1,sqrt((pointer.x-first.x-11)*(pointer.x-first.x-11)+(pointer.y-first.y-11)*(pointer.y-first.y-11)))),12,326)+4"
+              },
+              "y": {
+                "formula": "clamp(first.y+(pointer.y-first.y-11)*min(1,92/max(1,sqrt((pointer.x-first.x-11)*(pointer.x-first.x-11)+(pointer.y-first.y-11)*(pointer.y-first.y-11)))),108,548)+4"
+              }
+            },
+            {
+              "type": "show",
+              "target": {
+                "by": "id",
+                "id": "aim"
+              }
+            },
+            {
+              "type": "show",
+              "target": {
+                "by": "id",
+                "id": "aim-label"
+              }
+            },
+            {
+              "type": "setColor",
+              "target": "first",
+              "color": "#ffffff"
+            },
+            {
+              "type": "setValue",
+              "target": "first",
+              "name": "state",
+              "op": "set",
+              "amount": 1
+            },
+            {
+              "type": "setVariable",
+              "name": "aiming",
+              "op": "set",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "aim-move",
+          "when": {
+            "type": "pointer",
+            "phase": "move",
+            "target": {
+              "by": "id",
+              "id": "player"
+            }
+          },
+          "condition": {
+            "name": "hp",
+            "op": ">",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "moveTo",
+              "target": {
+                "by": "id",
+                "id": "aim"
+              },
+              "x": {
+                "formula": "clamp(first.x+(pointer.x-first.x-11)*min(1,92/max(1,sqrt((pointer.x-first.x-11)*(pointer.x-first.x-11)+(pointer.y-first.y-11)*(pointer.y-first.y-11)))),12,326)+4"
+              },
+              "y": {
+                "formula": "clamp(first.y+(pointer.y-first.y-11)*min(1,92/max(1,sqrt((pointer.x-first.x-11)*(pointer.x-first.x-11)+(pointer.y-first.y-11)*(pointer.y-first.y-11)))),108,548)+4"
+              }
+            },
+            {
+              "type": "show",
+              "target": {
+                "by": "id",
+                "id": "aim"
+              }
+            },
+            {
+              "type": "show",
+              "target": {
+                "by": "id",
+                "id": "aim-label"
+              }
+            },
+            {
+              "type": "setColor",
+              "target": "first",
+              "color": "#ffffff"
+            },
+            {
+              "type": "setValue",
+              "target": "first",
+              "name": "state",
+              "op": "set",
+              "amount": 1
+            },
+            {
+              "type": "setVariable",
+              "name": "aiming",
+              "op": "set",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "release",
+          "when": {
+            "type": "pointer",
+            "phase": "up",
+            "target": {
+              "by": "id",
+              "id": "player"
+            }
+          },
+          "condition": {
+            "name": "hp",
+            "op": ">",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "hide",
+              "target": {
+                "by": "id",
+                "id": "aim"
+              }
+            },
+            {
+              "type": "hide",
+              "target": {
+                "by": "id",
+                "id": "aim-label"
+              }
+            },
+            {
+              "type": "setColor",
+              "target": "first",
+              "color": "#68e5ed"
+            },
+            {
+              "type": "setValue",
+              "target": "first",
+              "name": "state",
+              "op": "set",
+              "amount": 0
+            },
+            {
+              "type": "setVariable",
+              "name": "aiming",
+              "op": "set",
+              "amount": 0
+            },
+            {
+              "type": "glide",
+              "target": "first",
+              "x": {
+                "formula": "clamp(first.x+(pointer.x-first.x-11)*min(1,92/max(1,sqrt((pointer.x-first.x-11)*(pointer.x-first.x-11)+(pointer.y-first.y-11)*(pointer.y-first.y-11)))),12,326)"
+              },
+              "y": {
+                "formula": "clamp(first.y+(pointer.y-first.y-11)*min(1,92/max(1,sqrt((pointer.x-first.x-11)*(pointer.x-first.x-11)+(pointer.y-first.y-11)*(pointer.y-first.y-11)))),108,548)"
+              },
+              "seconds": 0.18,
+              "ease": "out",
+              "sweep": {
+                "blockTag": "wall",
+                "hitTag": "spark",
+                "pierce": true,
+                "onHit": "collect",
+                "onBlock": "blocked",
+                "skin": 0.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "cancel",
+          "when": {
+            "type": "pointer",
+            "phase": "cancel",
+            "target": {
+              "by": "id",
+              "id": "player"
+            }
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "hide",
+              "target": {
+                "by": "id",
+                "id": "aim"
+              }
+            },
+            {
+              "type": "hide",
+              "target": {
+                "by": "id",
+                "id": "aim-label"
+              }
+            },
+            {
+              "type": "setColor",
+              "target": "first",
+              "color": "#68e5ed"
+            },
+            {
+              "type": "setValue",
+              "target": "first",
+              "name": "state",
+              "op": "set",
+              "amount": 0
+            },
+            {
+              "type": "setVariable",
+              "name": "aiming",
+              "op": "set",
+              "amount": 0
+            }
+          ]
+        },
+        {
+          "id": "sweep-collect",
+          "when": {
+            "type": "called",
+            "name": "collect"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "vfx",
+              "effect": "spark",
+              "at": "second",
+              "color": "#ffd978"
+            },
+            {
+              "type": "floatText",
+              "target": "second",
+              "text": "+1",
+              "color": "#ffd978",
+              "size": 18
+            },
+            {
+              "type": "destroy",
+              "target": "second"
+            },
+            {
+              "type": "setVariable",
+              "name": "sparks",
+              "op": "add",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "touch-collect",
+          "when": {
+            "type": "touch",
+            "a": {
+              "by": "tag",
+              "tag": "player"
+            },
+            "b": {
+              "by": "tag",
+              "tag": "spark"
+            }
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "vfx",
+              "effect": "spark",
+              "at": "second",
+              "color": "#ffd978"
+            },
+            {
+              "type": "floatText",
+              "target": "second",
+              "text": "+1",
+              "color": "#ffd978",
+              "size": 18
+            },
+            {
+              "type": "destroy",
+              "target": "second"
+            },
+            {
+              "type": "setVariable",
+              "name": "sparks",
+              "op": "add",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "id": "wall-stop",
+          "when": {
+            "type": "called",
+            "name": "blocked"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "vfx",
+              "effect": "block",
+              "at": "first",
+              "color": "#91aabd"
+            }
+          ]
+        },
+        {
+          "id": "open-exit",
+          "when": {
+            "type": "variable",
+            "name": "sparks",
+            "op": ">=",
+            "value": 5
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "setVariable",
+              "name": "ready",
+              "op": "set",
+              "amount": 1
+            },
+            {
+              "type": "setColor",
+              "target": {
+                "by": "id",
+                "id": "exit"
+              },
+              "color": "#71e7b5"
+            },
+            {
+              "type": "setText",
+              "target": {
+                "by": "id",
+                "id": "exit-label"
+              },
+              "text": "EXIT OPEN"
+            },
+            {
+              "type": "floatText",
+              "target": {
+                "by": "id",
+                "id": "exit"
+              },
+              "text": "OPEN",
+              "color": "#71e7b5",
+              "size": 18
+            }
+          ]
+        },
+        {
+          "id": "hurt",
+          "when": {
+            "type": "touch",
+            "a": {
+              "by": "tag",
+              "tag": "player"
+            },
+            "b": {
+              "by": "tag",
+              "tag": "sentry"
+            },
+            "phase": "stay",
+            "every": 1
+          },
+          "condition": {
+            "name": "hp",
+            "op": ">",
+            "value": 0
+          },
+          "then": [
+            {
+              "type": "setVariable",
+              "name": "hp",
+              "op": "subtract",
+              "amount": 1
+            },
+            {
+              "type": "vfx",
+              "effect": "damage",
+              "at": "first",
+              "color": "#ff647c"
+            },
+            {
+              "type": "floatText",
+              "target": "first",
+              "text": "-1 HEALTH",
+              "color": "#ff647c",
+              "size": 16
+            }
+          ]
+        },
+        {
+          "id": "lose",
+          "when": {
+            "type": "variable",
+            "name": "hp",
+            "op": "<=",
+            "value": 0
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "goToScene",
+              "scene": "lost"
+            }
+          ]
+        },
+        {
+          "id": "win",
+          "when": {
+            "type": "touch",
+            "a": {
+              "by": "tag",
+              "tag": "player"
+            },
+            "b": {
+              "by": "tag",
+              "tag": "exit"
+            },
+            "phase": "stay",
+            "every": 0.1
+          },
+          "condition": {
+            "name": "ready",
+            "op": "==",
+            "value": 1
+          },
+          "then": [
+            {
+              "type": "goToScene",
+              "scene": "won"
+            }
+          ]
+        },
+        {
+          "id": "reset",
+          "when": {
+            "type": "start"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "setVariable",
+              "name": "sparks",
+              "op": "set",
+              "amount": 0
+            },
+            {
+              "type": "setVariable",
+              "name": "hp",
+              "op": "set",
+              "amount": 3
+            },
+            {
+              "type": "setVariable",
+              "name": "ready",
+              "op": "set",
+              "amount": 0
+            },
+            {
+              "type": "setVariable",
+              "name": "aiming",
+              "op": "set",
+              "amount": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "won",
+      "name": "HARBOR RESTORED",
+      "width": 360,
+      "height": 640,
+      "background": "#090f1a",
+      "music": null,
+      "gravity": 0,
+      "sky": "none",
+      "prefabs": [],
+      "objects": [
+        {
+          "id": "won-title",
+          "name": "won-title",
+          "x": 30,
+          "y": 214,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "HARBOR RESTORED",
+            "color": "#71e7b5",
+            "size": 26,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "won-desc",
+          "name": "won-desc",
+          "x": 30,
+          "y": 260,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "Five sparks. One safe arrival.",
+            "color": "#d1dfed",
+            "size": 16,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "won-retry",
+          "name": "won-retry",
+          "x": 30,
+          "y": 324,
+          "width": 300,
+          "height": 58,
+          "visual": {
+            "kind": "rect",
+            "color": "#214754",
+            "radius": 3
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": [],
+          "touch": {
+            "minSize": 44
+          }
+        },
+        {
+          "id": "won-retry-text",
+          "name": "won-retry-text",
+          "x": 126,
+          "y": 342,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "RETRY",
+            "color": "#ffffff",
+            "size": 20,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        }
+      ],
+      "rules": [
+        {
+          "id": "won-retry-rule",
+          "when": {
+            "type": "tapObject",
+            "target": {
+              "by": "id",
+              "id": "won-retry"
+            },
+            "key": "KeyR"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "resetVariables"
+            },
+            {
+              "type": "goToScene",
+              "scene": "level-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lost",
+      "name": "SIGNAL LOST",
+      "width": 360,
+      "height": 640,
+      "background": "#090f1a",
+      "music": null,
+      "gravity": 0,
+      "sky": "none",
+      "prefabs": [],
+      "objects": [
+        {
+          "id": "lost-title",
+          "name": "lost-title",
+          "x": 30,
+          "y": 214,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "SIGNAL LOST",
+            "color": "#ff647c",
+            "size": 26,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "lost-desc",
+          "name": "lost-desc",
+          "x": 30,
+          "y": 260,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "Three hits. Try a different route.",
+            "color": "#d1dfed",
+            "size": 16,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        },
+        {
+          "id": "lost-retry",
+          "name": "lost-retry",
+          "x": 30,
+          "y": 324,
+          "width": 300,
+          "height": 58,
+          "visual": {
+            "kind": "rect",
+            "color": "#214754",
+            "radius": 3
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": [],
+          "touch": {
+            "minSize": 44
+          }
+        },
+        {
+          "id": "lost-retry-text",
+          "name": "lost-retry-text",
+          "x": 126,
+          "y": 342,
+          "width": 1,
+          "height": 1,
+          "visual": {
+            "kind": "text",
+            "text": "RETRY",
+            "color": "#ffffff",
+            "size": 20,
+            "weight": "normal",
+            "align": "left"
+          },
+          "tags": [],
+          "visible": true,
+          "behaviors": []
+        }
+      ],
+      "rules": [
+        {
+          "id": "lost-retry-rule",
+          "when": {
+            "type": "tapObject",
+            "target": {
+              "by": "id",
+              "id": "lost-retry"
+            },
+            "key": "KeyR"
+          },
+          "condition": null,
+          "then": [
+            {
+              "type": "resetVariables"
+            },
+            {
+              "type": "goToScene",
+              "scene": "level-1"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "startScene": "level-1"
+}
