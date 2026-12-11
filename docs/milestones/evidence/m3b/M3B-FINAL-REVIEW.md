@@ -2,12 +2,12 @@
 
 Branch `claude/friendly-rubin-qnwfip` (engine PR #13). Reviewed head before this work: 7cef439; last full CI before
 it: eeeb535 (run 48851165813). Review findings: main b98703d. Human ratings: main 445a1c5 (preserved unchanged in
-`PROJECT-STATE.md`). Final CI for this checkpoint: see the end of this file.
+`PROJECT-STATE.md`). Final CI: run 48890776293 succeeded on 2658533 (see the end of this file).
 
 | State | What |
 |---|---|
 | Implemented | F1–F3 corrections; `blocked-tap-unexplained` design fact/concern; Last Lamp Final (official batch) |
-| Tested | m3b-repairs 23/23, m3b-design 17/17, learning 60/60, mcp (see CI); Lab runs below |
+| Tested | m3b-repairs 23/23, m3b-design 17/17, learning 60/60 and mcp 96/96 locally; full CI 57/57 jobs passed; Lab runs below |
 | Independently reviewed | Not yet (this checkpoint is for that review) |
 | Human validated | M3.B ratings A/B/C only (partial acceptance). Last Lamp Final: **not played by anyone** |
 | Merged | Nothing in this checkpoint |
@@ -199,4 +199,7 @@ own bytes, clock runs, no page errors, no outside request), portrait screenshots
 
 ## CI
 
-Recorded in `M3B-FINAL-STATUS.md` once the final source run finishes.
+Standard CI run https://github.com/omidazarfar/bazisaz/actions/runs/48890776293 on 2658533 succeeded: 57 jobs passed, 2 dispatch-only
+skips (`plan`, `bot`), 0 failed. 2658533 has the same source as c74f67d; only `M3B-FINAL-STATUS.md` differs. The earlier run
+48890597385 on c74f67d was cancelled when 2658533 was pushed (42 passed, 15 cancelled, 0 failed), so it is not counted.
+No fixture corrections were needed. Later commits change only Markdown files, which keeps the source the same.

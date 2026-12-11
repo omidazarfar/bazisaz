@@ -1595,7 +1595,7 @@ say so in the log.
   refused at 0 oil with "No oil!" at the lamp; tide 4 demand 2.65 hp/s vs ~1.24 oil/s; no acting bot lost a flame.
 - Playtests 9936e49: `m3b-last-lamp-final/` (8 batch ops: No oil at the tapped shade, brute countdown, FLARE readiness,
   banners, surge 0.9→1.4 s), evidence and official export. Not played by a person.
-- Tests: m3b-repairs 23/23, m3b-design 17/17, learning 60/60, mcp 96/96; full CI: see M3B-FINAL-STATUS.md.
+- Tests: m3b-repairs 23/23, m3b-design 17/17, learning 60/60, mcp 96/96; full CI run 48890776293 succeeded on 2658533 (same source as c74f67d): 57 passed, 2 expected skips.
 - Next: independent review of PR #13 and the owner's original-vs-Final comparison (QUESTIONS-FOR-OWNER.md).
 
 ### 2026-12-11 — Claude, M3.B (agent game-design intelligence and verified repair knowledge)

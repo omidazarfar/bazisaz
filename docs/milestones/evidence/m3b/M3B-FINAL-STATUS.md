@@ -9,13 +9,19 @@ complaint, a targeted revised build, reusable knowledge. No new game, agent, M3.
 |---|---|
 | F1 repair compatibility | Done: reproduced (final-repro-repairs.json), fixed, m3b-repairs 23/23 |
 | F2 signature matching / verification | Done: shared signatureMatch, batch-op-key narrowed, scope:validation on 6 records |
-| F3 retry review | Done: reproduced (final-repro-retry.json), endingRetry per ending, m3b-design 16/16 |
+| F3 retry review | Done: reproduced (final-repro-retry.json), endingRetry per ending, m3b-design 17/17 |
 | Last Lamp diagnosis | Done: Lab cases A–F + 7 policies on the published project; classification in M3B-FINAL-REVIEW.md |
 | Last Lamp Final | Done: playtests 9936e49/ab6f207 `m3b-last-lamp-final/`, draft PR omidazarfar/bazisaz-playtests#17 |
 | Knowledge, docs | Done: design concern `blocked-tap-unexplained` (c74f67d), arena/game-design guidance, review doc, state docs |
-| Full CI | running on c74f67d (run 48890597385) |
+| Full CI | Done: run 48890776293 on 2658533, 57 passed / 2 expected skips / 0 failed |
+
+## CI
+
+Standard CI run https://github.com/omidazarfar/bazisaz/actions/runs/48890776293 on 2658533 succeeded: 57 jobs passed, 2 dispatch-only
+skips (`plan`, `bot`), 0 failed. 2658533 has the same source as c74f67d; only `M3B-FINAL-STATUS.md` differs. The earlier run
+48890597385 on c74f67d was cancelled when 2658533 was pushed (42 passed, 15 cancelled, 0 failed), so it is not counted.
+No fixture corrections were needed. Later commits change only Markdown files, which keeps the source the same.
 
 ## Next action
 
-Record the CI result for c74f67d here and in M3B-FINAL-REVIEW.md; then stop at the independent-review checkpoint
-(no merge). Owner: original vs Final comparison in QUESTIONS-FOR-OWNER.md.
+Stopped at the M3.B-Final independent-review checkpoint. Do not merge. Next: an independent review of engine PR #13 and playtests PR #17, and the owner's comparison of the original Last Lamp with the Final (QUESTIONS-FOR-OWNER.md).
