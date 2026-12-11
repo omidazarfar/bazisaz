@@ -1,0 +1,66 @@
+[
+  {
+    "repo": "phaserjs/phaser",
+    "revision": "b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7",
+    "path": "src/core/TimeStep.js",
+    "url": "https://raw.githubusercontent.com/phaserjs/phaser/b7a2fd61891e8ee284ef0dea3692a18b68ebe7e7/src/core/TimeStep.js",
+    "bytes": 28929,
+    "sha256": "231051df2d28ab59007ba1f9a57759ca23f1875ec4bc8861aab4967ff5847b24"
+  },
+  {
+    "repo": "godotengine/godot",
+    "revision": "5ba7e0ac415f3c73859c42241a0c4c174f7d29a1",
+    "path": "main/performance.cpp",
+    "url": "https://raw.githubusercontent.com/godotengine/godot/5ba7e0ac415f3c73859c42241a0c4c174f7d29a1/main/performance.cpp",
+    "bytes": 26713,
+    "sha256": "59cb19b7753869ff7913f13515399fdbe31bed558e8262c39bb2e7c4d385c5d9"
+  },
+  {
+    "repo": "erincatto/box2d",
+    "revision": "4f5245d96d23c235d2a185cbeee1b0d3f4182322",
+    "path": "include/box2d/types.h",
+    "url": "https://raw.githubusercontent.com/erincatto/box2d/4f5245d96d23c235d2a185cbeee1b0d3f4182322/include/box2d/types.h",
+    "bytes": 58706,
+    "sha256": "5f53f43b29e5a3e6a283debc77f118749f4195fe21795131e65abc2497a8cf87"
+  },
+  {
+    "repo": "prime31/Nez",
+    "revision": "f7018c6c1c185bc623d0bce7a0e3cd79fd5211ad",
+    "path": "Nez.Portable/Utils/Collections/Pool.cs",
+    "url": "https://raw.githubusercontent.com/prime31/Nez/f7018c6c1c185bc623d0bce7a0e3cd79fd5211ad/Nez.Portable/Utils/Collections/Pool.cs",
+    "bytes": 1829,
+    "sha256": "6714c58a3c40b0ba5288214e3aa709803f030f3bce45d34f2b8c511c3ab1a831"
+  },
+  {
+    "repo": "HaxeFlixel/flixel",
+    "revision": "8438eb10d12cee4bd631f7416b6afa94e1278776",
+    "path": "flixel/util/FlxPool.hx",
+    "url": "https://raw.githubusercontent.com/HaxeFlixel/flixel/8438eb10d12cee4bd631f7416b6afa94e1278776/flixel/util/FlxPool.hx",
+    "bytes": 4920,
+    "sha256": "43914544825f5559e7c07502d5bf9663cfb975a847aa04842524a8ab0da07770"
+  },
+  {
+    "repo": "bevyengine/bevy",
+    "revision": "f3460677832bae83212e5c674f25d1993695838a",
+    "path": "crates/bevy_diagnostic/src/diagnostic.rs",
+    "url": "https://raw.githubusercontent.com/bevyengine/bevy/f3460677832bae83212e5c674f25d1993695838a/crates/bevy_diagnostic/src/diagnostic.rs",
+    "bytes": 15176,
+    "sha256": "733c3d6d5025b1c44306f66cf0d0bd25eefe23ce9ff2bfb9010ce3f8ee1d8198"
+  },
+  {
+    "repo": "defold/defold",
+    "revision": "712ea9bacb6605aa162b19168f8f6c249f80a28e",
+    "path": "engine/profiler/src/profiler.cpp",
+    "url": "https://raw.githubusercontent.com/defold/defold/712ea9bacb6605aa162b19168f8f6c249f80a28e/engine/profiler/src/profiler.cpp",
+    "bytes": 36088,
+    "sha256": "b3fe516263831c784f3f42cf777333e2789192e9ee483ba59445d59194224b0c"
+  },
+  {
+    "repo": "effekseer/Effekseer",
+    "revision": "b5700082b49bc5f919610880dafddc90211a9a4e",
+    "path": "Dev/Cpp/EffekseerRendererCommon/EffekseerRendererCommon/EffekseerRenderer.Renderer.h",
+    "url": "https://raw.githubusercontent.com/effekseer/Effekseer/b5700082b49bc5f919610880dafddc90211a9a4e/Dev/Cpp/EffekseerRendererCommon/EffekseerRendererCommon/EffekseerRenderer.Renderer.h",
+    "bytes": 14186,
+    "sha256": "5f67d37ccb0a318e7e0a121f2e5d2bfa7764f9d880e2b62f54dcda1cd7f45205"
+  }
+]

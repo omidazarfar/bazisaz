@@ -44,6 +44,7 @@ try {
   check('startup is exactly frame zero and scene time zero', a.observation.frame === 0 && a.observation.sceneTime === 0);
   await new Promise((r) => setTimeout(r, 150));
   let b = await obs();
+  if(sha256(b.png)!==a.observation.image.sha256){writeFileSync(resolve(out,'frame-zero-first.png'),a.png);writeFileSync(resolve(out,'frame-zero-second.png'),b.png);console.log('Frame-zero mismatch',JSON.stringify({firstTime:a.observation.sceneTime,secondTime:b.observation.sceneTime,firstFrame:a.observation.frame,secondFrame:b.observation.frame,hashes:[a.observation.image.sha256,b.observation.image.sha256]}));}
   check('no automatic progress between calls; rendered observation is the same frame', b.observation.sceneTime === 0 && b.observation.image.frame === 0 && sha256(b.png) === a.observation.image.sha256);
   await adv({ frames: 30 });
   b = await obs();

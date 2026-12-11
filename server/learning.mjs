@@ -8,7 +8,7 @@ import { root } from '../scripts/browser.mjs';
 
 const read = (name) => readFileSync(resolve(root, 'docs/agents', name), 'utf8').replace(/\r\n/g, '\n');
 
-export const startHere = () => read('start-here.md');
+export const startHere = () => read('quick-start.md');
 export const qualityBar = () => read('quality-bar.md');
 export const levelDesign = () => read('level-design.md');
 export const recipeBook = () => JSON.parse(read('recipes.json'));
@@ -80,6 +80,9 @@ export function recipeIndex(book = recipeBook()) {
 export function guide(topic) {
   const book = recipeBook();
   if (!topic || topic === 'start') return startHere();
+  if (topic === 'reference') return read('start-here.md');
+  if (topic === 'batch') return read('batch.md');
+  if (topic === 'diagnostics') return read('diagnostics.md');
   if (topic === 'playtest') return read('playtest.md');
   if (topic === 'vfx') return read('vfx.md');
   if (topic === 'input') return read('input.md');
@@ -91,4 +94,4 @@ export function guide(topic) {
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'quality', 'level-design', 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'reference', 'batch', 'diagnostics', 'quality', 'level-design', 'playtest', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];

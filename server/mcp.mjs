@@ -56,6 +56,7 @@ async function editorCall(body) {
 
 /** The words of an undo step in the editor (after «هوش مصنوعی: »), by the tools' own names for their changes. */
 const PERSIAN = {
+  batch:'ویرایش گروهی',
   'add scene': 'صحنه اضافه شد', 'change scene': 'صحنه عوض شد', 'remove scene': 'صحنه حذف شد',
   'add object': 'شیء اضافه شد', 'change object': 'شیء عوض شد', 'remove object': 'شیء حذف شد',
   'add prefab': 'چیزی که حین بازی ساخته می‌شود اضافه شد', 'change prefab': 'چیزی که حین بازی ساخته می‌شود عوض شد', 'remove prefab': 'چیزی که حین بازی ساخته می‌شود حذف شد',
@@ -135,6 +136,7 @@ async function change(label, mutate) {
   game.reloaded = false;
   const draft = structuredClone(game.project);
   const made = await mutate(draft);
+  if(made?.transaction&&(!made.ok||made.dryRun))return transactionReply(made);
   const project = made?.project ?? draft;
   const said = typeof made === 'string' ? made : made?.said ?? label;
   const before = await problemsOf(game);
@@ -153,7 +155,7 @@ async function change(label, mutate) {
   const lines = [`${said}${game.editor ? ', in the editor (one undo step there)' : ''}.${reloaded ? ` (${outside})` : ''}`];
   lines.push(result.problems.length ? `It still has problems from before:\n${list(result.problems)}` : 'The game runs.');
   if (result.warnings.length) lines.push(`The editor warns:\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 5)}`);
-  return text(lines.join('\n'));
+  return made?.transaction?transactionReply(made):text(lines.join('\n'));
 }
 
 // ── Finding things in the open game ───────────────────────────────────────────────────────────────────────
@@ -289,6 +291,8 @@ function searchCatalogue({ search, block }) {
       `lists of words: ${Object.keys(catalogue.lists).join(', ')} (block "<list>", such as "music")`,
     ].join('\n');
   }
+  const routes={'diagnostic:runtime.collision-callback-rejected':'cast glide mover','diagnostic:runtime.collision-result-truncated':'cast glide','diagnostic:runtime.overlap-capacity':'touch','diagnostic:runtime.input-gate-conflict':'tutorial gateInput sequence','diagnostic:runtime.essential-warning-unrepresented':'attack vfx','diagnostic:runtime.hud-notice-deferred':'achieve moveTo','diagnostic:quality.no-ending':'goToScene openScreen nextScene','diagnostic:quality.no-feedback':'feedback vfx','diagnostic:quality.instant-movement':'walker steer','diagnostic:runtime.onboarding-note':'tutorial sequence','diagnostic:runtime.decorative-budget':'vfx','genre:arena':'chase attack steer','genre:platform':'walker jumper','genre:puzzle':'draggable touch pointer'};
+  search=routes[String(search).toLowerCase()]??search;
   const words = String(search).toLowerCase().split(/\W+/).filter((w) => w.length > 1);
   const scored = [];
   for (const [kind, items, key] of KINDS.slice(0, 5)) {
@@ -353,6 +357,7 @@ const valueShape = obj({
 // ── The tools ─────────────────────────────────────────────────────────────────────────────────────────────
 const text = (t) => ({ content: [{ type: 'text', text: t }] });
 const refused = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
+const transactionReply = made => {const receipt={ok:made.ok,applied:made.applied,dryRun:Boolean(made.dryRun),changed:made.changed??[],errors:made.errors??[],truncated:Boolean(made.truncated)};const message=made.ok?`${made.dryRun?'Validated dry run':'Applied'} ${made.applied} operations; ${receipt.changed.length} declarations/settings changed.`:`Refused operation ${receipt.errors[0]?.index??'unknown'} at ${receipt.errors[0]?.path??'project'}: ${receipt.errors[0]?.message??'invalid transaction'}`;return{...text(message),structuredContent:receipt,...(!made.ok?{isError:true}:{})};};
 const READ = { readOnlyHint: true };
 /** Restricted authoring (default for agents): pictures and sounds only from the library or Kenney's pack. BAZISAZ_RESTRICTED=0 turns it off. */
 const RESTRICTED = process.env.BAZISAZ_RESTRICTED !== '0';
@@ -526,6 +531,10 @@ tool('remove_scene', 'Removes a scene. Refused while a rule goes to it or the ga
     p.scenes.splice(p.scenes.indexOf(s), 1);
     return `Removed scene "${s.id}"`;
   }), { destructiveHint: true });
+
+tool('batch_edit', 'Apply1–64 ordered declarative edits atomically, at most256KiB. Uses the same schema and shared engine implementation as CLI batch. Explicit stable ids; final references may point to declarations added later in the batch. Shallow changes replace complete nested fields. Failure returns code/index/field path and writes nothing; success is one undo step. dryRun validates without writing. Read guide batch for operation examples.',
+ {properties:{operations:{type:'array',minItems:1,maxItems:64,items:{type:'object',properties:{op:{type:'string',enum:['addObject','updateObject','addPrefab','updatePrefab','addRule','updateRule','addBehavior','updateScene','setSequences','setTutorials','setEffects']},scene:{type:'string'},id:{type:'string'},value:{},changes:{type:'object'},ifAbsent:{type:'boolean'}},required:['op'],additionalProperties:false}},dryRun:{type:'boolean'}},required:['operations']},
+ ({operations,dryRun=false})=>change('batch',async draft=>{const made=await engine.agent('batch',draft,operations,{dryRun});if(made.error)throw new Error(made.error);return{...made,transaction:true,said:'Applied declarative batch'};}));
 
 forItems('object', 'objects', 'an object (something in the scene: a player, an enemy, ground, a button, a text…)');
 forItems('prefab', 'prefabs', 'a prefab (a template that spawn and spawners copy during play: a bullet, a coin, an enemy wave)');
@@ -801,16 +810,18 @@ tool('add_part', 'Adds a ready-made part to a scene (objects, rules and values t
     ].join('\n') };
   }));
 
-tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), what the editor warns about, and quality notes (how it will likely feel: stiff movement, silent moments, a door opened by a far button; each with a confidence). In restricted mode it also refuses pictures not from the library.', { properties: {} }, async () => {
+tool('check_game', 'What would stop the open game from running (each says where, what and how to fix), what the editor warns about, and quality notes (how it will likely feel: stiff movement, silent moments, a door opened by a far button; each with a confidence). In restricted mode it also refuses pictures not from the library. structured:true returns bounded grouped codes, field paths and repairs; codes selects detail groups.', { properties: {structured:{type:'boolean'},codes:{type:'array',maxItems:16,items:{type:'string'}},limit:{type:'integer',minimum:1,maximum:32}} }, async ({structured=false,codes,limit}={}) => {
   const game = await need();
   const result = await engine.agent('check', game.project);
   game.problems = result.problems;
+  if (result.problems.length&&(structured||codes)){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,isError:true};}
   if (result.problems.length) return refused(`It cannot run:\n${list(result.problems, 30)}`);
   // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
   if (RESTRICTED) {
     const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
     if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must come from the library or Kenney's pack (use_picture). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
   }
+  if(structured||codes){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,...(!view.valid?{isError:true}:{})};}
   const said = result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.';
   const notes = result.quality ?? [];
   return text(notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said);
@@ -827,7 +838,7 @@ async function keepRecording(session) {
   return { record, path };
 }
 tool('start_playtest', 'Starts one persistent game session from the open game\'s normal start, fresh storage and frame zero. No automatic frames pass between calls. Project edits do not change this snapshot. Native randomness is not deterministic. Close the prior session first. Options: layout "phone-landscape"/"phone-portrait" shows the game filled on a phone screen as an export does (taps are then in the view pixels observe reports); fps 30/20/15 imitates a slower device (below 30 the game slows down, as on a real one); adaptiveGraphics true lets a slow run drop costly effects as the exported player does.',
-  { properties: { layout: { type: 'string', enum: LAB_LAYOUTS, description: 'design (default): the game\'s own shape. phone-landscape / phone-portrait: 844x390 / 390x844, filled to the edges.' }, fps: { type: 'integer', enum: [60, 30, 20, 15], description: 'Frames a second the lab imitates (default 60).' }, adaptiveGraphics: { type: 'boolean', description: 'Let the player lighten its effects after 3 s below 28 fps, as exports do (default false).' } } }, async (args = {}) => {
+  { properties: { layout: { type: 'string', enum: LAB_LAYOUTS, description: 'design (default): the game\'s own shape. phone-landscape / phone-portrait: 844x390 / 390x844, filled to the edges.' }, fps: { type: 'integer', enum: [60, 30, 20, 15], description: 'Frames a second the lab imitates (default 60).' }, profiling:{type:'boolean',description:'Optional CPU profiling and encounter sampling in this lab run (default true); false avoids their sampling overhead.'}, adaptiveGraphics: { type: 'boolean', description: 'Let the player lighten its effects after 3 s below 28 fps, as exports do (default false).' } } }, async (args = {}) => {
   const project = (await need()).project;
   const result = await engine.startPlaytest(project, args);
   try {
@@ -843,7 +854,7 @@ tool('advance_playtest', 'Continues the SAME playtest using ordered normal input
     return labText({ ...result, recordingPath: path });
   });
 tool('observe_playtest', 'Observes the current manual-clock frame: mode state (no PNG), screenshot (default) or summary. Select entityIds/instances/tags, fields (health, attack, values.cooldown etc), game variables and diagnostics. Missing object values return null/unavailable; destroyed instances are absent. State and image limits are separate. No gameplay time passes.',
-  { properties: { session: LAB_SESSION, mode:{type:'string',enum:['state','screenshot','summary']}, instances:{type:'array',maxItems:32,items:{type:'integer',minimum:1}},ruleIds:{type:'array',maxItems:32,items:{type:'string'}},tags:{type:'array',maxItems:16,items:{type:'string'}},fields:{type:'array',maxItems:32,items:{type:'string'}},diagnostics:{type:'array',maxItems:8,items:{type:'string',enum:['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx']}},entityIds: { type: 'array', maxItems: 32, items: { type: 'string' } }, variables: { type: 'array', maxItems: 32, items: { type: 'string' } }, limit: { type: 'integer', minimum: 1, maximum: 32 } }, required: ['session'] }, async (args) => {
+  { properties: { session: LAB_SESSION, mode:{type:'string',enum:['state','screenshot','summary']}, instances:{type:'array',maxItems:32,items:{type:'integer',minimum:1}},ruleIds:{type:'array',maxItems:32,items:{type:'string'}},tags:{type:'array',maxItems:16,items:{type:'string'}},fields:{type:'array',maxItems:32,items:{type:'string'}},diagnostics:{type:'array',maxItems:12,items:{type:'string',enum:['input','collision','rules','gameplay','feedback','onboarding','navigation','vfx','profile','resources','quality']}},entityIds: { type: 'array', maxItems: 32, items: { type: 'string' } }, variables: { type: 'array', maxItems: 32, items: { type: 'string' } }, limit: { type: 'integer', minimum: 1, maximum: 32 } }, required: ['session'] }, async (args) => {
     const { observation, png } = await engine.playtest('observe', args);
     const screenshotPath = png?folder.write(`${labStem(args.session)}-${observation.run}-${observation.frame}-${observation.observation}`, png, '.png'):undefined;
     const { path } = await keepRecording(args.session);

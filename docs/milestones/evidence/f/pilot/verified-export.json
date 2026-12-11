@@ -1,0 +1,28 @@
+{
+  "game": "Pulse Harbor",
+  "slug": "f-pilot-bazisaz",
+  "build": {
+    "engineCommit": "09ccb066528747d03663089683b7025af3d54d4f",
+    "playerSha256": "23888f422814980cea9685a981cf11850510f1692c9a5f09e7623284bdef6106",
+    "editorSha256": "23910f77a64fca0143804dcb5527eb7a8bf4a6d5df08a612874627856e909a60"
+  },
+  "export": {
+    "htmlSha256": "819a43581d042a29ffe03fbe1dc8e5682f2774e28a1b0f37aee719d03bf2cb64",
+    "zipSha256": "cb39825c82e66dc9ffe97bf2cf59adceda7342eaa76b077eb6efd40137454ac3",
+    "bytes": {
+      "html": 2000014,
+      "zip": 2000132
+    },
+    "projectSha256": "4fcba1973687e741ddc8c7c9eb9ae3753661d6f2e33055c2d1494e4809f4383e"
+  },
+  "verified": [
+    "loads from its own bytes",
+    "title is the game name",
+    "the clock runs",
+    "no page errors",
+    "no request leaves the page"
+  ],
+  "errors": [],
+  "outsideRequests": [],
+  "testedAt": "2026-12-10T19:14:09.204Z"
+}

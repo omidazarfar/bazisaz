@@ -28,3 +28,7 @@
 ## Increment E recovery and authoring boundary
 
 E runtime contracts: `docs/agents/input.md`, `docs/agents/collision.md`, `docs/agents/playtest.md`; implementation/reproduction/CI/export checkpoints: `docs/milestones/evidence/e/STATUS.md`. Resume there; do not restart E or repeat valid expensive experiments. Game authors need the concise guides/catalogue/recipes, not runtime source or milestone history. E evidence/report-only updates reuse the tested implementation revision; verify the exact source SHA and standard CI before claiming integration success. E human ratings and independent implementation review are separate gates. D is accepted/merged; preserve exact historical feedback and B2/D performance debts. No F, Audio A3, Planck replacement or merge without owner approval.
+
+## Current Increment F boundary
+
+Owner authorized F after E/E-Final merge66d6d34. Resume `docs/milestones/evidence/f/STATUS.md` on `codex/f-diagnostics-performance-authoring` (draft PR11); older E-only stop/no-F notes are historical. F0–F5 checkpoints, focused tests and finite resources remain mandatory. Game authors start with `docs/agents/quick-start.md`, then focused guides/catalogue/recipes; they do not need engine history/source. One clean-context run per method is authorized only for the F4 exploratory benchmark, not general implementation delegation. No merge, Audio A3, M3 implementation or economic winner claim. Preserve accepted D/E feedback and B2/D debt. Exact final CI/independent review/owner approval remain distinct gates.

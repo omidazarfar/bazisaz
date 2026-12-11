@@ -1,3 +1,4 @@
+import { POSITION_SPACE_FIELD } from './moveTo';
 import { motionRun } from '../../runtime/swept';
 import { sweepProblem } from '../../format/spatial';
 import { amountText } from '../say';
@@ -22,7 +23,7 @@ export const glide = actionBlock({
     short: 'شیء را آرام و روان به جای مشخصی می‌برد.',
     make: (ctx) => ({ type: 'glide', target: firstRef(ctx), x: 0, y: 0, seconds: 0.5 }),
     fields: [
-      TARGET,
+      TARGET, POSITION_SPACE_FIELD,
       {key:'sweep',label:'برخورد پیوسته (اختیاری)',kind:'sweep',advanced:true},
       { key: 'x', label: 'فاصله از چپ', kind: 'number', amount: true },
       { key: 'y', label: 'فاصله از بالا', kind: 'number', amount: true },
@@ -39,7 +40,7 @@ export const glide = actionBlock({
     for (const e of game.targets(action.target, context)) {
       // Opting in starts a fresh owned path. An old action may supersede an earlier swept path too.
       game.tweens = game.tweens.filter(t => t.entity !== e || t.kind !== 'glide' || (!action.sweep && !t.sweep));
-      game.tweens.push({ sweep: action.sweep, motion: action.sweep ? motionRun(context) : undefined, entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
+      game.tweens.push({ space: action.space, sweep: action.sweep, motion: action.sweep ? motionRun(context) : undefined, entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
     }
   },
 });

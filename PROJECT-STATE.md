@@ -1,10 +1,28 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-08
+Last updated: 2026-12-11
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
+
+## Increment F — current implementation checkpoint, 2026-12-10
+
+F is authorized from main7a55273 after E/E-Final merged as PR10 at66d6d34c0ff702572c8df6966366f0c7291c4be8. Current branch `codex/f-diagnostics-performance-authoring`, draft [engine PR11](https://github.com/omidazarfar/bazisaz/pull/11). Recover from [F STATUS](docs/milestones/evidence/f/STATUS.md); do not restart E/F or repeat valid expensive experiments. F0 audit/baseline commits e484911/ff20aef/df26ee2; F1 responsive layout0e07100; F2 profiling/resources fb34c7a; F3 atomic authoring/compact discovery2c0ee3b (format-only c3ead88). Exact F5 integration SHA/CI/export receipts and review recommendation are authoritative in STATUS/REPORT-FOR-CODEX-M2F.md and are recorded only after completion; do not infer a pass from an active workflow. E and all historical exports remain intact.
+
+K3 explicit design-space HUD move/glide and runtime resize persistence, K4 bounded reservation-aware notifications, optional bounded CPU distributions/resource diagnostics, compact selective observations, atomic MCP/CLI/live-editor authoring and structured errors are implemented with focused tests. B2 navigation0.5ms/manual-frame target is not achieved on the measured F workload; D saturation debt remains; disabled-profiler<2% target is unproven under noisy short measurements. Do not trade safety/warnings for performance or claim phone FPS. F4 completed one exploratory fresh-context run/method (Canvas/Phaser/Bazisaz); exact provider tokens/billed costs unavailable and human quality pending. No economic winner is inferred.
+
+Owner acceptance preserved: Needle Run3/100; improved13.5/100; original BLINKSTRIKE48/100; audio-designed descriptive audio mean3.2/10. C2 six criteria4/5, D-Final seven4/5, E nine4/5 (mean4.0/5). D/E device Galaxy S23 Ultra. Owner enjoyed Designed Final and Ember Blink, plus Firefly Post/idea; no significant E A/B control difference and no comparative winner. These questionnaires are not a controlled historical trend. E Playtests PR12 merged f7e0e52. D/E human acceptance is complete; F/Milestone2 closure still require independent review and owner approval. Audio A3/M3 implementation and automatic merge remain out of scope.
+
+### F strategic supplement — source unchanged, 2026-12-11
+
+F0–F5 implementation is at review checkpoint: source09ccb066528747d03663089683b7025af3d54d4f, [full CI48625585026](https://github.com/omidazarfar/bazisaz/actions/runs/48625585026) completed46 successful jobs/two dispatch-only skips; sealed report head30bd698. Draft engine PR11/playtests PR14 remain open/unmerged. Independent review/debt disposition and owner merge/M2 closure approval remain pending.
+
+Owner added **Ludra**37eabcbe6c08af12ff4b5e0b4fd408caa7adb8fd (MIT) and **OpenGame**c9bea37786af524bf3bbe802f2b67d23816fa5c0 (Apache-2.0; paper2604.18394v1) to permanent upstream adoption and competitive evaluation alongside eight existing references; Recast remains supplementary. Actual implementation/tests inspected; Ludra53 selected tests plus a tiny seeded bounded probe passed, OpenGame execution/paper benchmark reproduction not claimed. [Candidate-by-candidate evidence/disposition](docs/milestones/evidence/f/STRATEGIC-UPSTREAM.md), [adoption record](docs/research/upstream-adoption.md), [proposed roadmap](docs/roadmap/capability-adoption.md).
+
+Direct F relevance: structured actionable review, compact progressive context and official atomic repair/recipe workflows already implemented; no new runtime change. High-priority **proposed M3**: deterministic snapshot/replay contract, bounded solve/fuzz/suspected-softlock triage/timing analysis, human recording→regression, verified repair knowledge and provenance-aware asset investigation. Search exhaustion never proves impossibility; fewer errors does not verify a repair; paper scores do not establish enjoyment or savings. Future full benchmark includes direct coding, Phaser, Bazisaz, Ludra and OpenGame; current F pilot remains unchanged. No copied code/assets, second runtime, arbitrary gameplay scripts, 3D, new dependency, M3/Audio A3 implementation or automatic merge.
+
+### Historical E checkpoint (superseded by merged acceptance above)
 
 ## Increment E — implementation and review checkpoint, 2026-12-08
 

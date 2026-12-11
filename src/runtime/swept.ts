@@ -47,6 +47,7 @@ export class SweptMotion {
     this.calls = [];
     this.recent.length = 0;
   }
+  pendingCallbacks():number {return this.calls.length;}
   owner(e: Entity, key: string, serial = 0): MotionRun {
     let owners = this.actors.get(e);
     if (!owners) {

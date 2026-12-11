@@ -1925,8 +1925,8 @@ export type Action =
   | { type: 'show'; target: Target }
   /** Hides objects; a hidden object touches nothing until it is shown. */
   | { type: 'hide'; target: Target }
-  /** Puts an object at a point at once: the x and y of its top-left corner (of its anchor, for text), as the object's own x and y are given. */
-  | { type: 'moveTo'; target: Target; x: Amount; y: Amount }
+  /** Puts an object at a point at once: top-left (text anchor) coordinates. Default runtime space uses world units or current HUD/view units for fixed objects; space:"design" maps a fixed endpoint through its responsive anchor/third-shift. Runtime repositioning persists on resize; scene restart restores declarations. */
+  | { type: 'moveTo'; target: Target; x: Amount; y: Amount; space?: 'runtime' | 'design' }
   /** Moves an object by a distance from where it is now. */
   | { type: 'moveBy'; target: Target; dx: Amount; dy: Amount }
   /** Moves an object to a random place on the screen. */
@@ -1998,8 +1998,8 @@ export type Action =
   | { type: 'effect'; target: Target; kind: 'pop' | 'grow' | 'shrink' | 'fadeIn' | 'fadeOut' | 'dissolve'; seconds: number }
   /** The camera glides to an object and stays on it for a while, then goes back to what it follows: for a moment that matters, or a little film between levels. */
   | { type: 'focus'; target: Target; seconds: number }
-  /** Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent). */
-  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: number; ease?: Ease; sweep?: SweepSettings }
+  /** Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent). Coordinates default to runtime (world for world objects, current HUD/view for fixed). `space:"design"` maps fixed endpoints through responsive anchors/third-shift and preserves that layout after resize. */
+  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: number; ease?: Ease; sweep?: SweepSettings; space?: 'runtime' | 'design' }
   /** Changes the colour treatment of the whole picture for the rest of the scene. */
   | { type: 'setLook'; look: Look }
   /** Makes the scene darker or lighter over `seconds`, for nightfall or a light switch. */

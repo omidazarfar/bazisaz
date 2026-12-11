@@ -53,8 +53,8 @@ function writeProperty(game: Game, e: Entity | null, property: TweenProperty, na
   if (property === 'variable') return game.setValueOf(name, v);
   if (!e) return;
   switch (property) {
-    case 'x': return game.place(e, v, e.y);
-    case 'y': return game.place(e, e.x, v);
+    case 'x': return game.placeAxis(e, 'x', v);
+    case 'y': return game.placeAxis(e, 'y', v);
     // A size changes around the middle, so the object does not seem to slide.
     case 'width': {
       const w = Math.max(1, v);

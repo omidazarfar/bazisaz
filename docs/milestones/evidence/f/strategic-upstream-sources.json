@@ -1,0 +1,313 @@
+{
+  "reviewed": "2026-12-11",
+  "scope": "F strategic documentation supplement only; no copied code/assets or M3 implementation",
+  "projects": [
+    {
+      "project": "ludra",
+      "revision": "37eabcbe6c08af12ff4b5e0b4fd408caa7adb8fd",
+      "license": "MIT",
+      "files": [
+        {
+          "file": "LICENSE",
+          "bytes": 1075,
+          "sha256": "e786954dd711607a004553da24a1684e6d186384a0d92f02066358f910b467f4"
+        },
+        {
+          "file": "packages/core/src/solve.ts",
+          "bytes": 30817,
+          "sha256": "29269b1574d69c09ff4cf0241bc58fc1f90eeec5899ba7e4fd8c307aa1b85b87"
+        },
+        {
+          "file": "packages/core/src/fuzz.ts",
+          "bytes": 10349,
+          "sha256": "c118b5484c55387ea9ad9f14bf3da836e4cc544aace6547a842dcc9f028811a1"
+        },
+        {
+          "file": "packages/core/src/assertions.ts",
+          "bytes": 11357,
+          "sha256": "5d1991ab7da27bfed8c19ce6412993508981ce2e7e005bb830bf2eff8939e484"
+        },
+        {
+          "file": "packages/core/src/world.ts",
+          "bytes": 81913,
+          "sha256": "f741b1b9bdc93621fb2381737f7324080c46ae431fcf5ebf33aaea19dada7de0"
+        },
+        {
+          "file": "packages/core/src/physics.ts",
+          "bytes": 7484,
+          "sha256": "e933f9562b343fff60e66b8662d8c06ac10058ea6fa2b52f2c9a47b276c7c801"
+        },
+        {
+          "file": "packages/core/src/recording.ts",
+          "bytes": 10165,
+          "sha256": "8976cf8a1cf97c472f0baca82f96c00c14c90a13be97f2328f1f1002466f7344"
+        },
+        {
+          "file": "packages/cli/src/recordings.ts",
+          "bytes": 6299,
+          "sha256": "1f7285849a915f63ae3d40dd66bce93c2be756bc841eed4d23cb9a3758923bb8"
+        },
+        {
+          "file": "packages/cli/src/commands/review.ts",
+          "bytes": 30511,
+          "sha256": "206edd784c8b6f892ced8b613f441e8c8eafa43a9be8f17a205d42656384e7d7"
+        },
+        {
+          "file": "packages/cli/src/commands/feedback.ts",
+          "bytes": 7554,
+          "sha256": "a8090d0702a36025eed1fc633e27ba109b74f470d678a4adc9edbce85f1d2aa5"
+        },
+        {
+          "file": "packages/cli/src/commands/replay.ts",
+          "bytes": 14340,
+          "sha256": "3be36a6f59b54eb97cb77f658bd30d6985e6bbac39dec14ab5911ed14b1e0772"
+        },
+        {
+          "file": "packages/cli/src/commands/inspect.ts",
+          "bytes": 11836,
+          "sha256": "4edbbd23ab91df95bf78441955acd6124bd8db6f34871d5e05ecdabd73ff9311"
+        },
+        {
+          "file": "packages/cli/src/readability.ts",
+          "bytes": 4968,
+          "sha256": "8f3fbb3a59053f0922d276e1987a32ce94b2f208e6c16b118983b19d177f4b46"
+        },
+        {
+          "file": "packages/core/test/engine.test.ts",
+          "bytes": 5707,
+          "sha256": "b8a533e1e2c02a53f9eacee8d2e640dadbade99d30cd0d4d5323eee52cc661de"
+        },
+        {
+          "file": "packages/core/test/chase.test.ts",
+          "bytes": 6231,
+          "sha256": "86f5cfad0eee6bc64ded995f247b956e907b3be3be54018c83963a8311b50f1c"
+        },
+        {
+          "file": "packages/core/test/recording.test.ts",
+          "bytes": 9116,
+          "sha256": "ec49f6b8bc0f964962a82e6f59ca93b52a6064eaa814f08d0f458ea6288ba125"
+        },
+        {
+          "file": "packages/core/test/story.test.ts",
+          "bytes": 13714,
+          "sha256": "34853a71e3adccfb6a4f090c8ac9ba18a381bde98e57b6fc04fd45a4af1843ee"
+        },
+        {
+          "file": "packages/core/test/solve-long.test.ts",
+          "bytes": 1325,
+          "sha256": "8ce4c17c1c6c562e9397d6f41de5ebdbc3987b3334f2c6aad215a1f44e512f94"
+        },
+        {
+          "file": "packages/cli/test/solve-search.test.ts",
+          "bytes": 3381,
+          "sha256": "d4f50d4ab82a0a53db487abc1f8d52121ac541e501c4792a3b4e6d8915842f1d"
+        },
+        {
+          "file": "packages/cli/test/fuzz-search.test.ts",
+          "bytes": 3774,
+          "sha256": "28f3c12e866257def856ca1341b3c35e7e3efbfe731676a599256c847f0a6118"
+        },
+        {
+          "file": "packages/cli/test/replay.test.ts",
+          "bytes": 16560,
+          "sha256": "0994e623aa9fb5fa9c1f753c1e56854d7236553efcfb8597090b899563f45bd8"
+        },
+        {
+          "file": "packages/cli/test/dev-recording.test.ts",
+          "bytes": 12369,
+          "sha256": "ab528a34aa36d024ea815d50617ce14c8ed0bf28319ae303841f3e367f3c49bf"
+        },
+        {
+          "file": "packages/cli/test/readability.test.ts",
+          "bytes": 4813,
+          "sha256": "0a3904242e0e68c457783df2e6d9ce2b7f8604978e1c9d7f035ccfee806f23cd"
+        },
+        {
+          "file": "packages/cli/test/review-fair.test.ts",
+          "bytes": 2683,
+          "sha256": "05cf81596d88f3dffe3faf060afc76ad7a2209d363b69d776501daf039935efb"
+        },
+        {
+          "file": "packages/cli/test/inspect.test.ts",
+          "bytes": 12501,
+          "sha256": "8849ab963780c79a38d7be221a25d64f8f85ddef130a5b53faee959502eb0b85"
+        },
+        {
+          "file": "plugins/ludra/skills/make-2d-platformer-games/SKILL.md",
+          "bytes": 45936,
+          "sha256": "b6d428632d4d2e1ed11166a77b2b69dc1da4229f0a7f6874187a035bee63eaee"
+        },
+        {
+          "file": "plugins/ludra/skills/make-2d-platformer-games/DESIGN.md",
+          "bytes": 16017,
+          "sha256": "be8e6578cb8ad8a85f92491451a185b96115703462392ee06d1ac64057615564"
+        }
+      ],
+      "execution": "selected 53 core tests and tiny bounded core probe only"
+    },
+    {
+      "project": "OpenGame",
+      "revision": "c9bea37786af524bf3bbe802f2b67d23816fa5c0",
+      "license": "Apache-2.0",
+      "files": [
+        {
+          "file": "LICENSE",
+          "bytes": 11400,
+          "sha256": "c6ce1b0645f8183e274ba7f642b23b81a99c1f9090ba535adb72a900d2385f71"
+        },
+        {
+          "file": "agent-test/prompts/custom.md",
+          "bytes": 13935,
+          "sha256": "58951a5c70449b70534902e5abc1d0d2f158a7c25832402b66b35e8fa4d98c01"
+        },
+        {
+          "file": "agent-test/scripts/test.ts",
+          "bytes": 11673,
+          "sha256": "0ef6424cb706026555397d55bd9d1fd6ac48eb817a8e1e4182744db910427261"
+        },
+        {
+          "file": "agent-test/docs/asset_protocol.md",
+          "bytes": 28327,
+          "sha256": "4809cf2e16938757ce325fe7f4d79e263c8416c9cb33f0e1ae142a005f8dbc43"
+        },
+        {
+          "file": "packages/core/src/tools/game-type-classifier.ts",
+          "bytes": 14319,
+          "sha256": "f995a9566ed2ffe853a1deec1b99eef8c63eff5f1a47ecbb3af07f1cfc3a3782"
+        },
+        {
+          "file": "packages/core/src/tools/skill.ts",
+          "bytes": 8232,
+          "sha256": "62483a7dc093d8d5bb82b36d88ae8e412a42a4e55993b81642614327355a517c"
+        },
+        {
+          "file": "packages/core/src/tools/skill.test.ts",
+          "bytes": 13532,
+          "sha256": "571edc68c3431fe644890885e28037847f100796a4a6ea0c8767700029480bf8"
+        },
+        {
+          "file": "packages/core/src/skills/skill-manager.ts",
+          "bytes": 12776,
+          "sha256": "62131528d68c135dea8d51ffae99e43cde3b7a145c21fcda3b16c75efeaee2c0"
+        },
+        {
+          "file": "packages/core/src/skills/skill-manager.test.ts",
+          "bytes": 14131,
+          "sha256": "d270eaf6953fa5d62945b629921fa30a3147397934d2e0d830ac5e31ab320206"
+        },
+        {
+          "file": "packages/core/src/tools/generate-assets.ts",
+          "bytes": 36623,
+          "sha256": "8c600858713849735a5f2eaa086bcb5eb540b6feefe59288e21cc3305f8095f0"
+        },
+        {
+          "file": "agent-test/template-skill/package.json",
+          "bytes": 544,
+          "sha256": "03c6f61e2f1cb4ea5b9277fca6b241fc753535cd6c50e1952fc7f267422ceabe"
+        },
+        {
+          "file": "agent-test/debug-skill/package.json",
+          "bytes": 635,
+          "sha256": "81650adac0413eb57e0f36e5b5ccbdde3425c036cdba9bcfc7c153e4d123d2c1"
+        },
+        {
+          "file": "agent-test/debug-skill/seed-protocol/protocol.json",
+          "bytes": 13208,
+          "sha256": "088da9229d7faf973eea1b96ae15f51912d9b918a65b3e1dd52d9dee8a773f66"
+        },
+        {
+          "file": "agent-test/template-skill/src/evolve.ts",
+          "bytes": 5338,
+          "sha256": "df03961230cc9515002aaa1dc671463d9cb7bb8ea3cb061e134161054dc0be80"
+        },
+        {
+          "file": "agent-test/template-skill/src/collector.ts",
+          "bytes": 4149,
+          "sha256": "8c522514bd8fde1054e9cb61c3aa66fc2c14132dd693948927e313c719bea459"
+        },
+        {
+          "file": "agent-test/template-skill/src/classifier.ts",
+          "bytes": 12906,
+          "sha256": "4a4fcb36752d837977a61ea6551696c6b6174c197a83f255847a833e2feb4d54"
+        },
+        {
+          "file": "agent-test/template-skill/src/extractor.ts",
+          "bytes": 9455,
+          "sha256": "6031dd3a82b581b72144e17cf8e9ec425ad401eb3cde532ba98b35778666def6"
+        },
+        {
+          "file": "agent-test/template-skill/src/abstractor.ts",
+          "bytes": 9521,
+          "sha256": "f034dbd534b388f8d6fbdf66b7f8325a3b40441f0f57236d895bda44614075cf"
+        },
+        {
+          "file": "agent-test/template-skill/src/merger.ts",
+          "bytes": 7496,
+          "sha256": "ef8e5d8b3e0b2c3ba7b3bf109df2affcedfda909bf7d13089fdd43c85febd014"
+        },
+        {
+          "file": "agent-test/template-skill/src/library-manager.ts",
+          "bytes": 5927,
+          "sha256": "76fe14d283295bbfc7c0fab03b3f1bfa73fd73c9af6e9053836dca98b936f987"
+        },
+        {
+          "file": "agent-test/debug-skill/src/debug-loop.ts",
+          "bytes": 9931,
+          "sha256": "878403969c1f077c8b8ba375bcda8a05fa26373b7293eb70e965005b102c4f10"
+        },
+        {
+          "file": "agent-test/debug-skill/src/validator.ts",
+          "bytes": 13457,
+          "sha256": "6db8c1cd2dd6bb5deb5c62e605e905ea3c57ded33613bf9db09e321fa6ba0d09"
+        },
+        {
+          "file": "agent-test/debug-skill/src/runner.ts",
+          "bytes": 5912,
+          "sha256": "94b7d84fd76fde60517ef28e32524a56caac5a0649e8ad2af98dbc21d38e25b8"
+        },
+        {
+          "file": "agent-test/debug-skill/src/diagnoser.ts",
+          "bytes": 9535,
+          "sha256": "154de156072fd305fc256ed375dafbb392f9468aaad35f85feb998ab5ca50ca7"
+        },
+        {
+          "file": "agent-test/debug-skill/src/repairer.ts",
+          "bytes": 12153,
+          "sha256": "b0a882008b9af8dae9a2c1a63b47b8e672eff9897e16140775712b2124cb9c9b"
+        },
+        {
+          "file": "agent-test/debug-skill/src/recorder.ts",
+          "bytes": 4335,
+          "sha256": "a2cd8f93e29b767f2604fa08e7d529e9519969d138854d72ffaeb72bbe5fa9a5"
+        },
+        {
+          "file": "agent-test/debug-skill/src/protocol-manager.ts",
+          "bytes": 7306,
+          "sha256": "3bb944ec24a972441da10fe7ca39068f15e51829fcc7440dee923d73f2d9831f"
+        },
+        {
+          "file": "agent-test/debug-skill/src/generalizer.ts",
+          "bytes": 9471,
+          "sha256": "381541c13fc2f66dc9a97cf5249fbb5af316e47dd0fc9a06b1bd171f64487708"
+        },
+        {
+          "file": "agent-test/debug-skill/src/evolve.ts",
+          "bytes": 5580,
+          "sha256": "f11083cbfef1439d7aef944c15aa1434494583ba135930807a3e6416c575736a"
+        }
+      ],
+      "execution": "source/tests inspected only; not executed"
+    }
+  ],
+  "paper": {
+    "url": "https://arxiv.org/html/2604.18394v1",
+    "version": "v1",
+    "htmlSha256": "d56e8b0cb3c1320b2c46125226d491ddd96dfdf7f255bdae8e0a5180931598a0",
+    "independentlyReproduced": false
+  },
+  "sourceCI": {
+    "sha": "09ccb066528747d03663089683b7025af3d54d4f",
+    "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48625585026",
+    "conclusion": "success"
+  }
+}

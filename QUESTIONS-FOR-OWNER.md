@@ -1,3 +1,11 @@
+# F review checkpoint — no repeated D/E evaluation requested
+
+D/E human acceptance is complete and preserved below. F is primarily technical/authoring consolidation. Independent technical review and owner merge/Milestone2 closure approval remain pending; this file is not a request to merge now.
+
+Optional only for new Pulse Harbor pilot artifacts: device, control quality, readability, game feel, perceived smoothness, enjoyment (1–5 if useful), preference/why and significant defects. No ratings are inferred; functional checks and artifact sizes do not establish enjoyment or economic advantage. Existing BLINKSTRIKE/Ember Blink/Firefly Post acceptance is not being reopened. Review the explicit remaining B2/D budgets, profiler measurement uncertainty and unavailable usage-cost metrics before deciding closure disposition. Audio A3/M3 remain deferred.
+
+## Historical accepted questionnaires and feedback
+
 # E human evaluation — completed
 
 Har9 criterion rooye Galaxy S23 Ultra **4/5** gereft; descriptive mean4.0/5. Tafavot-e cheshmgiri bein A/B ehsas nashod; gameplay doost dashtani bood va Firefly Post/idea-ash feedback-e mosbat gereft. Winner ya rating-e ezafi infer nemikonim. Human gate tamam ast; soal-haye zire form-e tarikhchi-e javab-dade-shode‌اند, na darkhast-e test-e dobare.

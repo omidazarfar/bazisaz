@@ -1,0 +1,5770 @@
+{
+  "incomplete": false,
+  "method": "Paired sequential CPU-only simulation;120 warm+3x256 measured1/120 manual steps, no timed draw submission. Native timer granularity and scheduling outliers limit sub-2% conclusions. Full/compact character counts are internal JSON sizes, not tokens or monetary cost.",
+  "beforeSource": "0e07100 (F1)",
+  "hashes": {
+    "before": "f70e8131326c6cf73e4e1241777b23dec283cc41428eb49b35f9dc3f472dea58",
+    "after": "61e14eff93caf04ea18a8ae5d1bcccb6d6f224abcd3f77f5629d441edde776a3"
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+    "node": "v24.22.3",
+    "browser": "headless Chromium/software GL"
+  },
+  "rows": [
+    {
+      "objects": 10,
+      "version": "before",
+      "fixtureSha256": "9986f3bfd9078d6ca66983c2ac6259aa1ae4b834413e63720e33209142d8111b",
+      "runs": [
+        {
+          "mean": 0.2527343749998181,
+          "median": 0.09999999997671694,
+          "p95": 0.30000000004656613,
+          "worst": 36.20000000001164,
+          "count": 256
+        },
+        {
+          "mean": 0.2660156249996817,
+          "median": 0.09999999997671694,
+          "p95": 0.29999999998835847,
+          "worst": 32.29999999998836,
+          "count": 256
+        },
+        {
+          "mean": 0.053125000000136424,
+          "median": 0,
+          "p95": 0.19999999995343387,
+          "worst": 2,
+          "count": 256
+        }
+      ],
+      "summary": {
+        "mean": 0.19062499999987872,
+        "median": 0.09999999997671694,
+        "p95": 0.20000000001164153,
+        "worst": 36.20000000001164,
+        "count": 768
+      },
+      "final": [
+        {
+          "id": "object0",
+          "x": 390.00000000000375,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object1",
+          "x": 524,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object2",
+          "x": 658.0000000000031,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object3",
+          "x": 61.999999999994536,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object4",
+          "x": 196,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object5",
+          "x": 689.9999999999925,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object6",
+          "x": 94,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object7",
+          "x": 228.00000000001236,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object8",
+          "x": 361.99999999999005,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object9",
+          "x": 496,
+          "y": 50,
+          "health": 0
+        }
+      ],
+      "enabled": null,
+      "projections": null
+    },
+    {
+      "objects": 10,
+      "version": "after",
+      "fixtureSha256": "9986f3bfd9078d6ca66983c2ac6259aa1ae4b834413e63720e33209142d8111b",
+      "runs": [
+        {
+          "mean": 0.0593749999998181,
+          "median": 0,
+          "p95": 0.20000000001164153,
+          "worst": 1.1999999999534339,
+          "count": 256
+        },
+        {
+          "mean": 0.07109375000004547,
+          "median": 0,
+          "p95": 0.20000000001164153,
+          "worst": 1.3999999999650754,
+          "count": 256
+        },
+        {
+          "mean": 0.024999999999636202,
+          "median": 0,
+          "p95": 0.1000000000349246,
+          "worst": 0.29999999998835847,
+          "count": 256
+        }
+      ],
+      "summary": {
+        "mean": 0.05182291666649993,
+        "median": 0,
+        "p95": 0.19999999995343387,
+        "worst": 1.3999999999650754,
+        "count": 768
+      },
+      "final": [
+        {
+          "id": "object0",
+          "x": 390.00000000000375,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object1",
+          "x": 524,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object2",
+          "x": 658.0000000000031,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object3",
+          "x": 61.999999999994536,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object4",
+          "x": 196,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object5",
+          "x": 689.9999999999925,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object6",
+          "x": 94,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object7",
+          "x": 228.00000000001236,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object8",
+          "x": 361.99999999999005,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object9",
+          "x": 496,
+          "y": 50,
+          "health": 0
+        }
+      ],
+      "enabled": {
+        "runs": [
+          {
+            "mean": 0.05078125,
+            "median": 0,
+            "p95": 0.19999999995343387,
+            "worst": 0.5,
+            "count": 256
+          },
+          {
+            "mean": 0.04531249999990905,
+            "median": 0,
+            "p95": 0.20000000001164153,
+            "worst": 0.30000000004656613,
+            "count": 256
+          },
+          {
+            "mean": 0.035937500000045475,
+            "median": 0,
+            "p95": 0.1000000000349246,
+            "worst": 0.40000000002328306,
+            "count": 256
+          }
+        ],
+        "summary": {
+          "mean": 0.04401041666665151,
+          "median": 0,
+          "p95": 0.1000000000349246,
+          "worst": 0.5,
+          "count": 768
+        },
+        "profile": {
+          "steps": 888,
+          "frames": 888,
+          "stepMs": 34.800000000046566,
+          "worst": 2.699999999953434,
+          "ms": {
+            "behaviors and bodies": 12.100000000267755,
+            "encounters": 2.700000000128057,
+            "bump separation": 2.1000000000931323,
+            "real physics": 0.7999999999301508,
+            "camera and leaving the view": 2.9999999999417923,
+            "rules": 2.1000000000349246,
+            "effects and particles": 6.099999999802094,
+            "pictures and texts": 2.7999999999883585,
+            "frame: joints and health bars": 3.200000000128057,
+            "frame: sky and weather": 0.6000000001513399,
+            "frame: darkness and lights": 1.1999999998952262
+          },
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "behaviors and bodies": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.013626126126427652,
+                "median": 0,
+                "p95": 0.1000000000349246,
+                "worst": 0.29999999998835847,
+                "windowMean": 0.006640625001409717,
+                "windowWorst": 0.20000000001164153
+              },
+              "encounters": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0030405405406847487,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.29999999998835847,
+                "windowMean": 0.0027343750000454747,
+                "windowWorst": 0.29999999998835847
+              },
+              "bump separation": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0023648648649697433,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.30000000004656613,
+                "windowMean": 0.002734374999818101,
+                "windowWorst": 0.29999999998835847
+              },
+              "real physics": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0009009009008222419,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0,
+                "windowWorst": 0
+              },
+              "camera and leaving the view": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.003378378378312829,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0023437499999090505,
+                "windowWorst": 0.1000000000349246
+              },
+              "rules": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.002364864864904194,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.6000000000349246,
+                "windowMean": 0.0015624999998635758,
+                "windowWorst": 0.19999999995343387
+              },
+              "effects and particles": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.006869369369146503,
+                "median": 0,
+                "p95": 0,
+                "worst": 2.599999999976717,
+                "windowMean": 0.002343749999681677,
+                "windowWorst": 0.1000000000349246
+              },
+              "pictures and texts": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0031531531531400433,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.20000000001164153,
+                "windowMean": 0.002343750000363798,
+                "windowWorst": 0.1000000000349246
+              },
+              "simulation step": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.03918918918924163,
+                "median": 0,
+                "p95": 0.1000000000349246,
+                "worst": 2.699999999953434,
+                "windowMean": 0.022656250001091394,
+                "windowWorst": 0.3999999999650754
+              },
+              "frame: joints and health bars": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0036036036037478117,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.29999999998835847,
+                "windowMean": 0.002734374999818101,
+                "windowWorst": 0.1000000000349246
+              },
+              "frame: sky and weather": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0006756756758461035,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.001171875000181899,
+                "windowWorst": 0.1000000000349246
+              },
+              "frame: darkness and lights": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.001351351351233363,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0007812499998181011,
+                "windowWorst": 0.09999999997671694
+              }
+            }
+          }
+        },
+        "sameState": true
+      },
+      "projections": {
+        "fullStateMs": {
+          "mean": 0.03599999999976717,
+          "median": 0,
+          "p95": 0.1000000000349246,
+          "worst": 0.7999999999883585,
+          "count": 100
+        },
+        "compactStateMs": {
+          "mean": 0.002000000000116415,
+          "median": 0,
+          "p95": 0,
+          "worst": 0.1000000000349246,
+          "count": 100
+        },
+        "fullJSONCharacters": 4172,
+        "compactJSONCharacters": 107,
+        "scope": "Internal projection+JSON serialization only, not Lab round-trip or output token counts"
+      }
+    },
+    {
+      "objects": 100,
+      "version": "after",
+      "fixtureSha256": "6b3fdfa84a8acc3cb95cab7ff85255a11d11964e378bbe8ff4b876575f8542a6",
+      "runs": [
+        {
+          "mean": 0.19179687500013642,
+          "median": 0.19999999995343387,
+          "p95": 0.5,
+          "worst": 0.9000000000232831,
+          "count": 256
+        },
+        {
+          "mean": 0.162109375,
+          "median": 0.1000000000349246,
+          "p95": 0.3999999999650754,
+          "worst": 6.7000000000116415,
+          "count": 256
+        },
+        {
+          "mean": 0.12343749999990905,
+          "median": 0.1000000000349246,
+          "p95": 0.29999999998835847,
+          "worst": 0.5,
+          "count": 256
+        }
+      ],
+      "summary": {
+        "mean": 0.1591145833333485,
+        "median": 0.1000000000349246,
+        "p95": 0.3999999999650754,
+        "worst": 6.7000000000116415,
+        "count": 768
+      },
+      "final": [
+        {
+          "id": "object0",
+          "x": 390.00000000000375,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object1",
+          "x": 524,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object2",
+          "x": 658.0000000000031,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object3",
+          "x": 61.999999999994536,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object4",
+          "x": 196,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object5",
+          "x": 689.9999999999925,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object6",
+          "x": 94,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object7",
+          "x": 228.00000000001236,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object8",
+          "x": 361.99999999999005,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object9",
+          "x": 496,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object10",
+          "x": 390.00000000000375,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object11",
+          "x": 524,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object12",
+          "x": 658.0000000000031,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object13",
+          "x": 61.999999999994536,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object14",
+          "x": 196,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object15",
+          "x": 689.9999999999925,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object16",
+          "x": 94,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object17",
+          "x": 228.00000000001236,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object18",
+          "x": 361.99999999999005,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object19",
+          "x": 496,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object20",
+          "x": 390.00000000000375,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object21",
+          "x": 524,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object22",
+          "x": 658.0000000000031,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object23",
+          "x": 61.999999999994536,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object24",
+          "x": 196,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object25",
+          "x": 689.9999999999925,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object26",
+          "x": 94,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object27",
+          "x": 228.00000000001236,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object28",
+          "x": 361.99999999999005,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object29",
+          "x": 496,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object30",
+          "x": 390.00000000000375,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object31",
+          "x": 524,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object32",
+          "x": 658.0000000000031,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object33",
+          "x": 61.999999999994536,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object34",
+          "x": 196,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object35",
+          "x": 689.9999999999925,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object36",
+          "x": 94,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object37",
+          "x": 228.00000000001236,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object38",
+          "x": 361.99999999999005,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object39",
+          "x": 496,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object40",
+          "x": 390.00000000000375,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object41",
+          "x": 524,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object42",
+          "x": 658.0000000000031,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object43",
+          "x": 61.999999999994536,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object44",
+          "x": 196,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object45",
+          "x": 689.9999999999925,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object46",
+          "x": 94,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object47",
+          "x": 228.00000000001236,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object48",
+          "x": 361.99999999999005,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object49",
+          "x": 496,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object50",
+          "x": 390.00000000000375,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object51",
+          "x": 524,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object52",
+          "x": 658.0000000000031,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object53",
+          "x": 61.999999999994536,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object54",
+          "x": 196,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object55",
+          "x": 689.9999999999925,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object56",
+          "x": 94,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object57",
+          "x": 228.00000000001236,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object58",
+          "x": 361.99999999999005,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object59",
+          "x": 496,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object60",
+          "x": 390.00000000000375,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object61",
+          "x": 524,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object62",
+          "x": 658.0000000000031,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object63",
+          "x": 61.999999999994536,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object64",
+          "x": 196,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object65",
+          "x": 689.9999999999925,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object66",
+          "x": 94,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object67",
+          "x": 228.00000000001236,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object68",
+          "x": 361.99999999999005,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object69",
+          "x": 496,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object70",
+          "x": 390.00000000000375,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object71",
+          "x": 524,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object72",
+          "x": 658.0000000000031,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object73",
+          "x": 61.999999999994536,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object74",
+          "x": 196,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object75",
+          "x": 689.9999999999925,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object76",
+          "x": 94,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object77",
+          "x": 228.00000000001236,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object78",
+          "x": 361.99999999999005,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object79",
+          "x": 496,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object80",
+          "x": 390.00000000000375,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object81",
+          "x": 524,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object82",
+          "x": 658.0000000000031,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object83",
+          "x": 61.999999999994536,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object84",
+          "x": 196,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object85",
+          "x": 689.9999999999925,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object86",
+          "x": 94,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object87",
+          "x": 228.00000000001236,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object88",
+          "x": 361.99999999999005,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object89",
+          "x": 496,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object90",
+          "x": 390.00000000000375,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object91",
+          "x": 524,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object92",
+          "x": 658.0000000000031,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object93",
+          "x": 61.999999999994536,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object94",
+          "x": 196,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object95",
+          "x": 689.9999999999925,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object96",
+          "x": 94,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object97",
+          "x": 228.00000000001236,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object98",
+          "x": 361.99999999999005,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object99",
+          "x": 496,
+          "y": 338,
+          "health": 0
+        }
+      ],
+      "enabled": {
+        "runs": [
+          {
+            "mean": 0.17109374999995453,
+            "median": 0.19999999995343387,
+            "p95": 0.30000000004656613,
+            "worst": 0.7000000000116415,
+            "count": 256
+          },
+          {
+            "mean": 0.18671874999972715,
+            "median": 0.20000000001164153,
+            "p95": 0.40000000002328306,
+            "worst": 1,
+            "count": 256
+          },
+          {
+            "mean": 0.13359375000004547,
+            "median": 0.1000000000349246,
+            "p95": 0.30000000004656613,
+            "worst": 1,
+            "count": 256
+          }
+        ],
+        "summary": {
+          "mean": 0.1638020833332424,
+          "median": 0.1000000000349246,
+          "p95": 0.3999999999650754,
+          "worst": 1,
+          "count": 768
+        },
+        "profile": {
+          "steps": 888,
+          "frames": 888,
+          "stepMs": 125.60000000003492,
+          "worst": 1,
+          "ms": {
+            "behaviors and bodies": 69.50000000093132,
+            "encounters": 5.000000000291038,
+            "bump separation": 3.3999999997904524,
+            "real physics": 0.5000000000582077,
+            "camera and leaving the view": 11.599999999627471,
+            "rules": 4.999999999708962,
+            "effects and particles": 5.500000000058208,
+            "pictures and texts": 20.299999999348074,
+            "frame: joints and health bars": 3.5999999999185093,
+            "frame: sky and weather": 0.8000000001047738,
+            "frame: darkness and lights": 1.2000000001280569
+          },
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "behaviors and bodies": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.07826576576681456,
+                "median": 0.09999999997671694,
+                "p95": 0.20000000001164153,
+                "worst": 0.9000000000232831,
+                "windowMean": 0.06640625000181899,
+                "windowWorst": 0.6000000000349246
+              },
+              "encounters": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.005630630630958377,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.003515625000318323,
+                "windowWorst": 0.1000000000349246
+              },
+              "bump separation": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0038288288285928517,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.19999999995343387,
+                "windowMean": 0.0027343749993633537,
+                "windowWorst": 0.09999999997671694
+              },
+              "real physics": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0005630630631286122,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0003906250001364242,
+                "windowWorst": 0.1000000000349246
+              },
+              "camera and leaving the view": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.013063063062643548,
+                "median": 0,
+                "p95": 0.09999999997671694,
+                "worst": 1,
+                "windowMean": 0.014843749999954525,
+                "windowWorst": 1
+              },
+              "rules": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.005630630630302885,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.5,
+                "windowMean": 0.00390625,
+                "windowWorst": 0.1000000000349246
+              },
+              "effects and particles": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.006193693693759243,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.20000000001164153,
+                "windowMean": 0.004296875000136424,
+                "windowWorst": 0.20000000001164153
+              },
+              "pictures and texts": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.02286036035962621,
+                "median": 0,
+                "p95": 0.09999999997671694,
+                "worst": 0.30000000004656613,
+                "windowMean": 0.01757812499818101,
+                "windowWorst": 0.19999999995343387
+              },
+              "simulation step": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.14144144144148077,
+                "median": 0.09999999997671694,
+                "p95": 0.29999999998835847,
+                "worst": 1,
+                "windowMean": 0.11718749999954525,
+                "windowWorst": 1
+              },
+              "frame: joints and health bars": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.004054054053962285,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0023437499999090505,
+                "windowWorst": 0.1000000000349246
+              },
+              "frame: sky and weather": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0009009009010188894,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0007812500002728484,
+                "windowWorst": 0.1000000000349246
+              },
+              "frame: darkness and lights": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0013513513514955594,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.30000000004656613,
+                "windowMean": 0.0007812499998181011,
+                "windowWorst": 0.09999999997671694
+              }
+            }
+          }
+        },
+        "sameState": true
+      },
+      "projections": {
+        "fullStateMs": {
+          "mean": 0.21,
+          "median": 0.20000000001164153,
+          "p95": 0.5,
+          "worst": 0.9000000000232831,
+          "count": 100
+        },
+        "compactStateMs": {
+          "mean": 0,
+          "median": 0,
+          "p95": 0,
+          "worst": 0,
+          "count": 100
+        },
+        "fullJSONCharacters": 30505,
+        "compactJSONCharacters": 107,
+        "scope": "Internal projection+JSON serialization only, not Lab round-trip or output token counts"
+      }
+    },
+    {
+      "objects": 100,
+      "version": "before",
+      "fixtureSha256": "6b3fdfa84a8acc3cb95cab7ff85255a11d11964e378bbe8ff4b876575f8542a6",
+      "runs": [
+        {
+          "mean": 0.15976562500009095,
+          "median": 0.09999999997671694,
+          "p95": 0.3999999999650754,
+          "worst": 5.2000000000116415,
+          "count": 256
+        },
+        {
+          "mean": 0.10273437499972715,
+          "median": 0.09999999997671694,
+          "p95": 0.20000000001164153,
+          "worst": 1.900000000023283,
+          "count": 256
+        },
+        {
+          "mean": 0.17617187499990905,
+          "median": 0.1000000000349246,
+          "p95": 0.5,
+          "worst": 3.8999999999650754,
+          "count": 256
+        }
+      ],
+      "summary": {
+        "mean": 0.1462239583332424,
+        "median": 0.09999999997671694,
+        "p95": 0.40000000002328306,
+        "worst": 5.2000000000116415,
+        "count": 768
+      },
+      "final": [
+        {
+          "id": "object0",
+          "x": 390.00000000000375,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object1",
+          "x": 524,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object2",
+          "x": 658.0000000000031,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object3",
+          "x": 61.999999999994536,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object4",
+          "x": 196,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object5",
+          "x": 689.9999999999925,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object6",
+          "x": 94,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object7",
+          "x": 228.00000000001236,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object8",
+          "x": 361.99999999999005,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object9",
+          "x": 496,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object10",
+          "x": 390.00000000000375,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object11",
+          "x": 524,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object12",
+          "x": 658.0000000000031,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object13",
+          "x": 61.999999999994536,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object14",
+          "x": 196,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object15",
+          "x": 689.9999999999925,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object16",
+          "x": 94,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object17",
+          "x": 228.00000000001236,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object18",
+          "x": 361.99999999999005,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object19",
+          "x": 496,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object20",
+          "x": 390.00000000000375,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object21",
+          "x": 524,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object22",
+          "x": 658.0000000000031,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object23",
+          "x": 61.999999999994536,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object24",
+          "x": 196,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object25",
+          "x": 689.9999999999925,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object26",
+          "x": 94,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object27",
+          "x": 228.00000000001236,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object28",
+          "x": 361.99999999999005,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object29",
+          "x": 496,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object30",
+          "x": 390.00000000000375,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object31",
+          "x": 524,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object32",
+          "x": 658.0000000000031,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object33",
+          "x": 61.999999999994536,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object34",
+          "x": 196,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object35",
+          "x": 689.9999999999925,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object36",
+          "x": 94,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object37",
+          "x": 228.00000000001236,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object38",
+          "x": 361.99999999999005,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object39",
+          "x": 496,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object40",
+          "x": 390.00000000000375,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object41",
+          "x": 524,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object42",
+          "x": 658.0000000000031,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object43",
+          "x": 61.999999999994536,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object44",
+          "x": 196,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object45",
+          "x": 689.9999999999925,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object46",
+          "x": 94,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object47",
+          "x": 228.00000000001236,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object48",
+          "x": 361.99999999999005,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object49",
+          "x": 496,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object50",
+          "x": 390.00000000000375,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object51",
+          "x": 524,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object52",
+          "x": 658.0000000000031,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object53",
+          "x": 61.999999999994536,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object54",
+          "x": 196,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object55",
+          "x": 689.9999999999925,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object56",
+          "x": 94,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object57",
+          "x": 228.00000000001236,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object58",
+          "x": 361.99999999999005,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object59",
+          "x": 496,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object60",
+          "x": 390.00000000000375,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object61",
+          "x": 524,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object62",
+          "x": 658.0000000000031,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object63",
+          "x": 61.999999999994536,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object64",
+          "x": 196,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object65",
+          "x": 689.9999999999925,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object66",
+          "x": 94,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object67",
+          "x": 228.00000000001236,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object68",
+          "x": 361.99999999999005,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object69",
+          "x": 496,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object70",
+          "x": 390.00000000000375,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object71",
+          "x": 524,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object72",
+          "x": 658.0000000000031,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object73",
+          "x": 61.999999999994536,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object74",
+          "x": 196,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object75",
+          "x": 689.9999999999925,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object76",
+          "x": 94,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object77",
+          "x": 228.00000000001236,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object78",
+          "x": 361.99999999999005,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object79",
+          "x": 496,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object80",
+          "x": 390.00000000000375,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object81",
+          "x": 524,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object82",
+          "x": 658.0000000000031,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object83",
+          "x": 61.999999999994536,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object84",
+          "x": 196,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object85",
+          "x": 689.9999999999925,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object86",
+          "x": 94,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object87",
+          "x": 228.00000000001236,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object88",
+          "x": 361.99999999999005,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object89",
+          "x": 496,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object90",
+          "x": 390.00000000000375,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object91",
+          "x": 524,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object92",
+          "x": 658.0000000000031,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object93",
+          "x": 61.999999999994536,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object94",
+          "x": 196,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object95",
+          "x": 689.9999999999925,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object96",
+          "x": 94,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object97",
+          "x": 228.00000000001236,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object98",
+          "x": 361.99999999999005,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object99",
+          "x": 496,
+          "y": 338,
+          "health": 0
+        }
+      ],
+      "enabled": null,
+      "projections": null
+    },
+    {
+      "objects": 300,
+      "version": "before",
+      "fixtureSha256": "3fb3c57c4f71fb8882ac151ec2498a5e3c296c9b2b2d1d6644fdeeaabee1ca5a",
+      "runs": [
+        {
+          "mean": 0.3898437500001819,
+          "median": 0.3999999999650754,
+          "p95": 0.7999999999883585,
+          "worst": 1.2000000000116415,
+          "count": 256
+        },
+        {
+          "mean": 0.3632812500002274,
+          "median": 0.29999999998835847,
+          "p95": 0.9000000000232831,
+          "worst": 4.900000000023283,
+          "count": 256
+        },
+        {
+          "mean": 0.47031250000009095,
+          "median": 0.3999999999650754,
+          "p95": 0.9000000000232831,
+          "worst": 4.7000000000116415,
+          "count": 256
+        }
+      ],
+      "summary": {
+        "mean": 0.4078125000001667,
+        "median": 0.3999999999650754,
+        "p95": 0.8000000000465661,
+        "worst": 4.900000000023283,
+        "count": 768
+      },
+      "final": [
+        {
+          "id": "object0",
+          "x": 390.00000000000375,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object1",
+          "x": 524,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object2",
+          "x": 658.0000000000031,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object3",
+          "x": 61.999999999994536,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object4",
+          "x": 196,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object5",
+          "x": 689.9999999999925,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object6",
+          "x": 94,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object7",
+          "x": 228.00000000001236,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object8",
+          "x": 361.99999999999005,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object9",
+          "x": 496,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object10",
+          "x": 390.00000000000375,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object11",
+          "x": 524,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object12",
+          "x": 658.0000000000031,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object13",
+          "x": 61.999999999994536,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object14",
+          "x": 196,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object15",
+          "x": 689.9999999999925,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object16",
+          "x": 94,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object17",
+          "x": 228.00000000001236,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object18",
+          "x": 361.99999999999005,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object19",
+          "x": 496,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object20",
+          "x": 390.00000000000375,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object21",
+          "x": 524,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object22",
+          "x": 658.0000000000031,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object23",
+          "x": 61.999999999994536,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object24",
+          "x": 196,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object25",
+          "x": 689.9999999999925,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object26",
+          "x": 94,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object27",
+          "x": 228.00000000001236,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object28",
+          "x": 361.99999999999005,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object29",
+          "x": 496,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object30",
+          "x": 390.00000000000375,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object31",
+          "x": 524,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object32",
+          "x": 658.0000000000031,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object33",
+          "x": 61.999999999994536,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object34",
+          "x": 196,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object35",
+          "x": 689.9999999999925,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object36",
+          "x": 94,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object37",
+          "x": 228.00000000001236,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object38",
+          "x": 361.99999999999005,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object39",
+          "x": 496,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object40",
+          "x": 390.00000000000375,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object41",
+          "x": 524,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object42",
+          "x": 658.0000000000031,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object43",
+          "x": 61.999999999994536,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object44",
+          "x": 196,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object45",
+          "x": 689.9999999999925,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object46",
+          "x": 94,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object47",
+          "x": 228.00000000001236,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object48",
+          "x": 361.99999999999005,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object49",
+          "x": 496,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object50",
+          "x": 390.00000000000375,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object51",
+          "x": 524,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object52",
+          "x": 658.0000000000031,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object53",
+          "x": 61.999999999994536,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object54",
+          "x": 196,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object55",
+          "x": 689.9999999999925,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object56",
+          "x": 94,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object57",
+          "x": 228.00000000001236,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object58",
+          "x": 361.99999999999005,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object59",
+          "x": 496,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object60",
+          "x": 390.00000000000375,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object61",
+          "x": 524,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object62",
+          "x": 658.0000000000031,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object63",
+          "x": 61.999999999994536,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object64",
+          "x": 196,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object65",
+          "x": 689.9999999999925,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object66",
+          "x": 94,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object67",
+          "x": 228.00000000001236,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object68",
+          "x": 361.99999999999005,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object69",
+          "x": 496,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object70",
+          "x": 390.00000000000375,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object71",
+          "x": 524,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object72",
+          "x": 658.0000000000031,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object73",
+          "x": 61.999999999994536,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object74",
+          "x": 196,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object75",
+          "x": 689.9999999999925,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object76",
+          "x": 94,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object77",
+          "x": 228.00000000001236,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object78",
+          "x": 361.99999999999005,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object79",
+          "x": 496,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object80",
+          "x": 390.00000000000375,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object81",
+          "x": 524,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object82",
+          "x": 658.0000000000031,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object83",
+          "x": 61.999999999994536,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object84",
+          "x": 196,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object85",
+          "x": 689.9999999999925,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object86",
+          "x": 94,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object87",
+          "x": 228.00000000001236,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object88",
+          "x": 361.99999999999005,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object89",
+          "x": 496,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object90",
+          "x": 390.00000000000375,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object91",
+          "x": 524,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object92",
+          "x": 658.0000000000031,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object93",
+          "x": 61.999999999994536,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object94",
+          "x": 196,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object95",
+          "x": 689.9999999999925,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object96",
+          "x": 94,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object97",
+          "x": 228.00000000001236,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object98",
+          "x": 361.99999999999005,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object99",
+          "x": 496,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object100",
+          "x": 390.00000000000375,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object101",
+          "x": 524,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object102",
+          "x": 658.0000000000031,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object103",
+          "x": 61.999999999994536,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object104",
+          "x": 196,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object105",
+          "x": 689.9999999999925,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object106",
+          "x": 94,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object107",
+          "x": 228.00000000001236,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object108",
+          "x": 361.99999999999005,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object109",
+          "x": 496,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object110",
+          "x": 390.00000000000375,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object111",
+          "x": 524,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object112",
+          "x": 658.0000000000031,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object113",
+          "x": 61.999999999994536,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object114",
+          "x": 196,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object115",
+          "x": 689.9999999999925,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object116",
+          "x": 94,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object117",
+          "x": 228.00000000001236,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object118",
+          "x": 361.99999999999005,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object119",
+          "x": 496,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object120",
+          "x": 390.00000000000375,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object121",
+          "x": 524,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object122",
+          "x": 658.0000000000031,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object123",
+          "x": 61.999999999994536,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object124",
+          "x": 196,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object125",
+          "x": 689.9999999999925,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object126",
+          "x": 94,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object127",
+          "x": 228.00000000001236,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object128",
+          "x": 361.99999999999005,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object129",
+          "x": 496,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object130",
+          "x": 390.00000000000375,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object131",
+          "x": 524,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object132",
+          "x": 658.0000000000031,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object133",
+          "x": 61.999999999994536,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object134",
+          "x": 196,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object135",
+          "x": 689.9999999999925,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object136",
+          "x": 94,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object137",
+          "x": 228.00000000001236,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object138",
+          "x": 361.99999999999005,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object139",
+          "x": 496,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object140",
+          "x": 390.00000000000375,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object141",
+          "x": 524,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object142",
+          "x": 658.0000000000031,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object143",
+          "x": 61.999999999994536,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object144",
+          "x": 196,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object145",
+          "x": 689.9999999999925,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object146",
+          "x": 94,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object147",
+          "x": 228.00000000001236,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object148",
+          "x": 361.99999999999005,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object149",
+          "x": 496,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object150",
+          "x": 390.00000000000375,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object151",
+          "x": 524,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object152",
+          "x": 658.0000000000031,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object153",
+          "x": 61.999999999994536,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object154",
+          "x": 196,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object155",
+          "x": 689.9999999999925,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object156",
+          "x": 94,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object157",
+          "x": 228.00000000001236,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object158",
+          "x": 361.99999999999005,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object159",
+          "x": 496,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object160",
+          "x": 390.00000000000375,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object161",
+          "x": 524,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object162",
+          "x": 658.0000000000031,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object163",
+          "x": 61.999999999994536,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object164",
+          "x": 196,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object165",
+          "x": 689.9999999999925,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object166",
+          "x": 94,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object167",
+          "x": 228.00000000001236,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object168",
+          "x": 361.99999999999005,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object169",
+          "x": 496,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object170",
+          "x": 390.00000000000375,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object171",
+          "x": 524,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object172",
+          "x": 658.0000000000031,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object173",
+          "x": 61.999999999994536,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object174",
+          "x": 196,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object175",
+          "x": 689.9999999999925,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object176",
+          "x": 94,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object177",
+          "x": 228.00000000001236,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object178",
+          "x": 361.99999999999005,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object179",
+          "x": 496,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object180",
+          "x": 390.00000000000375,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object181",
+          "x": 524,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object182",
+          "x": 658.0000000000031,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object183",
+          "x": 61.999999999994536,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object184",
+          "x": 196,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object185",
+          "x": 689.9999999999925,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object186",
+          "x": 94,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object187",
+          "x": 228.00000000001236,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object188",
+          "x": 361.99999999999005,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object189",
+          "x": 496,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object190",
+          "x": 390.00000000000375,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object191",
+          "x": 524,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object192",
+          "x": 658.0000000000031,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object193",
+          "x": 61.999999999994536,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object194",
+          "x": 196,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object195",
+          "x": 689.9999999999925,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object196",
+          "x": 94,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object197",
+          "x": 228.00000000001236,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object198",
+          "x": 361.99999999999005,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object199",
+          "x": 496,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object200",
+          "x": 390.00000000000375,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object201",
+          "x": 524,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object202",
+          "x": 658.0000000000031,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object203",
+          "x": 61.999999999994536,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object204",
+          "x": 196,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object205",
+          "x": 689.9999999999925,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object206",
+          "x": 94,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object207",
+          "x": 228.00000000001236,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object208",
+          "x": 361.99999999999005,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object209",
+          "x": 496,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object210",
+          "x": 390.00000000000375,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object211",
+          "x": 524,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object212",
+          "x": 658.0000000000031,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object213",
+          "x": 61.999999999994536,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object214",
+          "x": 196,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object215",
+          "x": 689.9999999999925,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object216",
+          "x": 94,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object217",
+          "x": 228.00000000001236,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object218",
+          "x": 361.99999999999005,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object219",
+          "x": 496,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object220",
+          "x": 390.00000000000375,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object221",
+          "x": 524,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object222",
+          "x": 658.0000000000031,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object223",
+          "x": 61.999999999994536,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object224",
+          "x": 196,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object225",
+          "x": 689.9999999999925,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object226",
+          "x": 94,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object227",
+          "x": 228.00000000001236,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object228",
+          "x": 361.99999999999005,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object229",
+          "x": 496,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object230",
+          "x": 390.00000000000375,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object231",
+          "x": 524,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object232",
+          "x": 658.0000000000031,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object233",
+          "x": 61.999999999994536,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object234",
+          "x": 196,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object235",
+          "x": 689.9999999999925,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object236",
+          "x": 94,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object237",
+          "x": 228.00000000001236,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object238",
+          "x": 361.99999999999005,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object239",
+          "x": 496,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object240",
+          "x": 390.00000000000375,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object241",
+          "x": 524,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object242",
+          "x": 658.0000000000031,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object243",
+          "x": 61.999999999994536,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object244",
+          "x": 196,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object245",
+          "x": 689.9999999999925,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object246",
+          "x": 94,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object247",
+          "x": 228.00000000001236,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object248",
+          "x": 361.99999999999005,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object249",
+          "x": 496,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object250",
+          "x": 390.00000000000375,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object251",
+          "x": 524,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object252",
+          "x": 658.0000000000031,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object253",
+          "x": 61.999999999994536,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object254",
+          "x": 196,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object255",
+          "x": 689.9999999999925,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object256",
+          "x": 94,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object257",
+          "x": 228.00000000001236,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object258",
+          "x": 361.99999999999005,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object259",
+          "x": 496,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object260",
+          "x": 390.00000000000375,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object261",
+          "x": 524,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object262",
+          "x": 658.0000000000031,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object263",
+          "x": 61.999999999994536,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object264",
+          "x": 196,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object265",
+          "x": 689.9999999999925,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object266",
+          "x": 94,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object267",
+          "x": 228.00000000001236,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object268",
+          "x": 361.99999999999005,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object269",
+          "x": 496,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object270",
+          "x": 390.00000000000375,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object271",
+          "x": 524,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object272",
+          "x": 658.0000000000031,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object273",
+          "x": 61.999999999994536,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object274",
+          "x": 196,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object275",
+          "x": 689.9999999999925,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object276",
+          "x": 94,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object277",
+          "x": 228.00000000001236,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object278",
+          "x": 361.99999999999005,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object279",
+          "x": 496,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object280",
+          "x": 390.00000000000375,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object281",
+          "x": 524,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object282",
+          "x": 658.0000000000031,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object283",
+          "x": 61.999999999994536,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object284",
+          "x": 196,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object285",
+          "x": 689.9999999999925,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object286",
+          "x": 94,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object287",
+          "x": 228.00000000001236,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object288",
+          "x": 361.99999999999005,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object289",
+          "x": 496,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object290",
+          "x": 390.00000000000375,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object291",
+          "x": 524,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object292",
+          "x": 658.0000000000031,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object293",
+          "x": 61.999999999994536,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object294",
+          "x": 196,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object295",
+          "x": 689.9999999999925,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object296",
+          "x": 94,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object297",
+          "x": 228.00000000001236,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object298",
+          "x": 361.99999999999005,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object299",
+          "x": 496,
+          "y": 978,
+          "health": 0
+        }
+      ],
+      "enabled": null,
+      "projections": null
+    },
+    {
+      "objects": 300,
+      "version": "after",
+      "fixtureSha256": "3fb3c57c4f71fb8882ac151ec2498a5e3c296c9b2b2d1d6644fdeeaabee1ca5a",
+      "runs": [
+        {
+          "mean": 0.2605468749998181,
+          "median": 0.20000000001164153,
+          "p95": 0.5,
+          "worst": 7.699999999953434,
+          "count": 256
+        },
+        {
+          "mean": 0.23867187500013642,
+          "median": 0.20000000001164153,
+          "p95": 0.5,
+          "worst": 1.2000000000116415,
+          "count": 256
+        },
+        {
+          "mean": 0.2800781250000455,
+          "median": 0.20000000001164153,
+          "p95": 0.5999999999767169,
+          "worst": 2.599999999976717,
+          "count": 256
+        }
+      ],
+      "summary": {
+        "mean": 0.259765625,
+        "median": 0.20000000001164153,
+        "p95": 0.5999999999767169,
+        "worst": 7.699999999953434,
+        "count": 768
+      },
+      "final": [
+        {
+          "id": "object0",
+          "x": 390.00000000000375,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object1",
+          "x": 524,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object2",
+          "x": 658.0000000000031,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object3",
+          "x": 61.999999999994536,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object4",
+          "x": 196,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object5",
+          "x": 689.9999999999925,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object6",
+          "x": 94,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object7",
+          "x": 228.00000000001236,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object8",
+          "x": 361.99999999999005,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object9",
+          "x": 496,
+          "y": 50,
+          "health": 0
+        },
+        {
+          "id": "object10",
+          "x": 390.00000000000375,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object11",
+          "x": 524,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object12",
+          "x": 658.0000000000031,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object13",
+          "x": 61.999999999994536,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object14",
+          "x": 196,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object15",
+          "x": 689.9999999999925,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object16",
+          "x": 94,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object17",
+          "x": 228.00000000001236,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object18",
+          "x": 361.99999999999005,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object19",
+          "x": 496,
+          "y": 82,
+          "health": 0
+        },
+        {
+          "id": "object20",
+          "x": 390.00000000000375,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object21",
+          "x": 524,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object22",
+          "x": 658.0000000000031,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object23",
+          "x": 61.999999999994536,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object24",
+          "x": 196,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object25",
+          "x": 689.9999999999925,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object26",
+          "x": 94,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object27",
+          "x": 228.00000000001236,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object28",
+          "x": 361.99999999999005,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object29",
+          "x": 496,
+          "y": 114,
+          "health": 0
+        },
+        {
+          "id": "object30",
+          "x": 390.00000000000375,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object31",
+          "x": 524,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object32",
+          "x": 658.0000000000031,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object33",
+          "x": 61.999999999994536,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object34",
+          "x": 196,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object35",
+          "x": 689.9999999999925,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object36",
+          "x": 94,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object37",
+          "x": 228.00000000001236,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object38",
+          "x": 361.99999999999005,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object39",
+          "x": 496,
+          "y": 146,
+          "health": 0
+        },
+        {
+          "id": "object40",
+          "x": 390.00000000000375,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object41",
+          "x": 524,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object42",
+          "x": 658.0000000000031,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object43",
+          "x": 61.999999999994536,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object44",
+          "x": 196,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object45",
+          "x": 689.9999999999925,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object46",
+          "x": 94,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object47",
+          "x": 228.00000000001236,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object48",
+          "x": 361.99999999999005,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object49",
+          "x": 496,
+          "y": 178,
+          "health": 0
+        },
+        {
+          "id": "object50",
+          "x": 390.00000000000375,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object51",
+          "x": 524,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object52",
+          "x": 658.0000000000031,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object53",
+          "x": 61.999999999994536,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object54",
+          "x": 196,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object55",
+          "x": 689.9999999999925,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object56",
+          "x": 94,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object57",
+          "x": 228.00000000001236,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object58",
+          "x": 361.99999999999005,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object59",
+          "x": 496,
+          "y": 210,
+          "health": 0
+        },
+        {
+          "id": "object60",
+          "x": 390.00000000000375,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object61",
+          "x": 524,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object62",
+          "x": 658.0000000000031,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object63",
+          "x": 61.999999999994536,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object64",
+          "x": 196,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object65",
+          "x": 689.9999999999925,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object66",
+          "x": 94,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object67",
+          "x": 228.00000000001236,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object68",
+          "x": 361.99999999999005,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object69",
+          "x": 496,
+          "y": 242,
+          "health": 0
+        },
+        {
+          "id": "object70",
+          "x": 390.00000000000375,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object71",
+          "x": 524,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object72",
+          "x": 658.0000000000031,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object73",
+          "x": 61.999999999994536,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object74",
+          "x": 196,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object75",
+          "x": 689.9999999999925,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object76",
+          "x": 94,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object77",
+          "x": 228.00000000001236,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object78",
+          "x": 361.99999999999005,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object79",
+          "x": 496,
+          "y": 274,
+          "health": 0
+        },
+        {
+          "id": "object80",
+          "x": 390.00000000000375,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object81",
+          "x": 524,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object82",
+          "x": 658.0000000000031,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object83",
+          "x": 61.999999999994536,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object84",
+          "x": 196,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object85",
+          "x": 689.9999999999925,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object86",
+          "x": 94,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object87",
+          "x": 228.00000000001236,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object88",
+          "x": 361.99999999999005,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object89",
+          "x": 496,
+          "y": 306,
+          "health": 0
+        },
+        {
+          "id": "object90",
+          "x": 390.00000000000375,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object91",
+          "x": 524,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object92",
+          "x": 658.0000000000031,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object93",
+          "x": 61.999999999994536,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object94",
+          "x": 196,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object95",
+          "x": 689.9999999999925,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object96",
+          "x": 94,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object97",
+          "x": 228.00000000001236,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object98",
+          "x": 361.99999999999005,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object99",
+          "x": 496,
+          "y": 338,
+          "health": 0
+        },
+        {
+          "id": "object100",
+          "x": 390.00000000000375,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object101",
+          "x": 524,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object102",
+          "x": 658.0000000000031,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object103",
+          "x": 61.999999999994536,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object104",
+          "x": 196,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object105",
+          "x": 689.9999999999925,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object106",
+          "x": 94,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object107",
+          "x": 228.00000000001236,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object108",
+          "x": 361.99999999999005,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object109",
+          "x": 496,
+          "y": 370,
+          "health": 0
+        },
+        {
+          "id": "object110",
+          "x": 390.00000000000375,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object111",
+          "x": 524,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object112",
+          "x": 658.0000000000031,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object113",
+          "x": 61.999999999994536,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object114",
+          "x": 196,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object115",
+          "x": 689.9999999999925,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object116",
+          "x": 94,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object117",
+          "x": 228.00000000001236,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object118",
+          "x": 361.99999999999005,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object119",
+          "x": 496,
+          "y": 402,
+          "health": 0
+        },
+        {
+          "id": "object120",
+          "x": 390.00000000000375,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object121",
+          "x": 524,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object122",
+          "x": 658.0000000000031,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object123",
+          "x": 61.999999999994536,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object124",
+          "x": 196,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object125",
+          "x": 689.9999999999925,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object126",
+          "x": 94,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object127",
+          "x": 228.00000000001236,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object128",
+          "x": 361.99999999999005,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object129",
+          "x": 496,
+          "y": 434,
+          "health": 0
+        },
+        {
+          "id": "object130",
+          "x": 390.00000000000375,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object131",
+          "x": 524,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object132",
+          "x": 658.0000000000031,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object133",
+          "x": 61.999999999994536,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object134",
+          "x": 196,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object135",
+          "x": 689.9999999999925,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object136",
+          "x": 94,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object137",
+          "x": 228.00000000001236,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object138",
+          "x": 361.99999999999005,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object139",
+          "x": 496,
+          "y": 466,
+          "health": 0
+        },
+        {
+          "id": "object140",
+          "x": 390.00000000000375,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object141",
+          "x": 524,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object142",
+          "x": 658.0000000000031,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object143",
+          "x": 61.999999999994536,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object144",
+          "x": 196,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object145",
+          "x": 689.9999999999925,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object146",
+          "x": 94,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object147",
+          "x": 228.00000000001236,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object148",
+          "x": 361.99999999999005,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object149",
+          "x": 496,
+          "y": 498,
+          "health": 0
+        },
+        {
+          "id": "object150",
+          "x": 390.00000000000375,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object151",
+          "x": 524,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object152",
+          "x": 658.0000000000031,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object153",
+          "x": 61.999999999994536,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object154",
+          "x": 196,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object155",
+          "x": 689.9999999999925,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object156",
+          "x": 94,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object157",
+          "x": 228.00000000001236,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object158",
+          "x": 361.99999999999005,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object159",
+          "x": 496,
+          "y": 530,
+          "health": 0
+        },
+        {
+          "id": "object160",
+          "x": 390.00000000000375,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object161",
+          "x": 524,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object162",
+          "x": 658.0000000000031,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object163",
+          "x": 61.999999999994536,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object164",
+          "x": 196,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object165",
+          "x": 689.9999999999925,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object166",
+          "x": 94,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object167",
+          "x": 228.00000000001236,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object168",
+          "x": 361.99999999999005,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object169",
+          "x": 496,
+          "y": 562,
+          "health": 0
+        },
+        {
+          "id": "object170",
+          "x": 390.00000000000375,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object171",
+          "x": 524,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object172",
+          "x": 658.0000000000031,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object173",
+          "x": 61.999999999994536,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object174",
+          "x": 196,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object175",
+          "x": 689.9999999999925,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object176",
+          "x": 94,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object177",
+          "x": 228.00000000001236,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object178",
+          "x": 361.99999999999005,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object179",
+          "x": 496,
+          "y": 594,
+          "health": 0
+        },
+        {
+          "id": "object180",
+          "x": 390.00000000000375,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object181",
+          "x": 524,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object182",
+          "x": 658.0000000000031,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object183",
+          "x": 61.999999999994536,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object184",
+          "x": 196,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object185",
+          "x": 689.9999999999925,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object186",
+          "x": 94,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object187",
+          "x": 228.00000000001236,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object188",
+          "x": 361.99999999999005,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object189",
+          "x": 496,
+          "y": 626,
+          "health": 0
+        },
+        {
+          "id": "object190",
+          "x": 390.00000000000375,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object191",
+          "x": 524,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object192",
+          "x": 658.0000000000031,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object193",
+          "x": 61.999999999994536,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object194",
+          "x": 196,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object195",
+          "x": 689.9999999999925,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object196",
+          "x": 94,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object197",
+          "x": 228.00000000001236,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object198",
+          "x": 361.99999999999005,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object199",
+          "x": 496,
+          "y": 658,
+          "health": 0
+        },
+        {
+          "id": "object200",
+          "x": 390.00000000000375,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object201",
+          "x": 524,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object202",
+          "x": 658.0000000000031,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object203",
+          "x": 61.999999999994536,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object204",
+          "x": 196,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object205",
+          "x": 689.9999999999925,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object206",
+          "x": 94,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object207",
+          "x": 228.00000000001236,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object208",
+          "x": 361.99999999999005,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object209",
+          "x": 496,
+          "y": 690,
+          "health": 0
+        },
+        {
+          "id": "object210",
+          "x": 390.00000000000375,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object211",
+          "x": 524,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object212",
+          "x": 658.0000000000031,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object213",
+          "x": 61.999999999994536,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object214",
+          "x": 196,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object215",
+          "x": 689.9999999999925,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object216",
+          "x": 94,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object217",
+          "x": 228.00000000001236,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object218",
+          "x": 361.99999999999005,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object219",
+          "x": 496,
+          "y": 722,
+          "health": 0
+        },
+        {
+          "id": "object220",
+          "x": 390.00000000000375,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object221",
+          "x": 524,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object222",
+          "x": 658.0000000000031,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object223",
+          "x": 61.999999999994536,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object224",
+          "x": 196,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object225",
+          "x": 689.9999999999925,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object226",
+          "x": 94,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object227",
+          "x": 228.00000000001236,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object228",
+          "x": 361.99999999999005,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object229",
+          "x": 496,
+          "y": 754,
+          "health": 0
+        },
+        {
+          "id": "object230",
+          "x": 390.00000000000375,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object231",
+          "x": 524,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object232",
+          "x": 658.0000000000031,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object233",
+          "x": 61.999999999994536,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object234",
+          "x": 196,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object235",
+          "x": 689.9999999999925,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object236",
+          "x": 94,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object237",
+          "x": 228.00000000001236,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object238",
+          "x": 361.99999999999005,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object239",
+          "x": 496,
+          "y": 786,
+          "health": 0
+        },
+        {
+          "id": "object240",
+          "x": 390.00000000000375,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object241",
+          "x": 524,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object242",
+          "x": 658.0000000000031,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object243",
+          "x": 61.999999999994536,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object244",
+          "x": 196,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object245",
+          "x": 689.9999999999925,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object246",
+          "x": 94,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object247",
+          "x": 228.00000000001236,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object248",
+          "x": 361.99999999999005,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object249",
+          "x": 496,
+          "y": 818,
+          "health": 0
+        },
+        {
+          "id": "object250",
+          "x": 390.00000000000375,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object251",
+          "x": 524,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object252",
+          "x": 658.0000000000031,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object253",
+          "x": 61.999999999994536,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object254",
+          "x": 196,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object255",
+          "x": 689.9999999999925,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object256",
+          "x": 94,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object257",
+          "x": 228.00000000001236,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object258",
+          "x": 361.99999999999005,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object259",
+          "x": 496,
+          "y": 850,
+          "health": 0
+        },
+        {
+          "id": "object260",
+          "x": 390.00000000000375,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object261",
+          "x": 524,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object262",
+          "x": 658.0000000000031,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object263",
+          "x": 61.999999999994536,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object264",
+          "x": 196,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object265",
+          "x": 689.9999999999925,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object266",
+          "x": 94,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object267",
+          "x": 228.00000000001236,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object268",
+          "x": 361.99999999999005,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object269",
+          "x": 496,
+          "y": 882,
+          "health": 0
+        },
+        {
+          "id": "object270",
+          "x": 390.00000000000375,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object271",
+          "x": 524,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object272",
+          "x": 658.0000000000031,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object273",
+          "x": 61.999999999994536,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object274",
+          "x": 196,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object275",
+          "x": 689.9999999999925,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object276",
+          "x": 94,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object277",
+          "x": 228.00000000001236,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object278",
+          "x": 361.99999999999005,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object279",
+          "x": 496,
+          "y": 914,
+          "health": 0
+        },
+        {
+          "id": "object280",
+          "x": 390.00000000000375,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object281",
+          "x": 524,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object282",
+          "x": 658.0000000000031,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object283",
+          "x": 61.999999999994536,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object284",
+          "x": 196,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object285",
+          "x": 689.9999999999925,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object286",
+          "x": 94,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object287",
+          "x": 228.00000000001236,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object288",
+          "x": 361.99999999999005,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object289",
+          "x": 496,
+          "y": 946,
+          "health": 0
+        },
+        {
+          "id": "object290",
+          "x": 390.00000000000375,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object291",
+          "x": 524,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object292",
+          "x": 658.0000000000031,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object293",
+          "x": 61.999999999994536,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object294",
+          "x": 196,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object295",
+          "x": 689.9999999999925,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object296",
+          "x": 94,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object297",
+          "x": 228.00000000001236,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object298",
+          "x": 361.99999999999005,
+          "y": 978,
+          "health": 0
+        },
+        {
+          "id": "object299",
+          "x": 496,
+          "y": 978,
+          "health": 0
+        }
+      ],
+      "enabled": {
+        "runs": [
+          {
+            "mean": 0.27382812499990905,
+            "median": 0.20000000001164153,
+            "p95": 0.5,
+            "worst": 2.5,
+            "count": 256
+          },
+          {
+            "mean": 0.39335937500027285,
+            "median": 0.20000000001164153,
+            "p95": 1.099999999976717,
+            "worst": 5.2000000000116415,
+            "count": 256
+          },
+          {
+            "mean": 0.30390624999972715,
+            "median": 0.20000000001164153,
+            "p95": 0.7000000000116415,
+            "worst": 5,
+            "count": 256
+          }
+        ],
+        "summary": {
+          "mean": 0.32369791666663633,
+          "median": 0.20000000001164153,
+          "p95": 0.7999999999883585,
+          "worst": 5.2000000000116415,
+          "count": 768
+        },
+        "profile": {
+          "steps": 888,
+          "frames": 888,
+          "stepMs": 266.20000000001164,
+          "worst": 5.099999999976717,
+          "ms": {
+            "behaviors and bodies": 155.1999999997206,
+            "encounters": 7.800000000104774,
+            "bump separation": 6.20000000030268,
+            "real physics": 0.5,
+            "camera and leaving the view": 23,
+            "rules": 10.400000000256114,
+            "effects and particles": 19.20000000006985,
+            "pictures and texts": 37.39999999979045,
+            "frame: joints and health bars": 6.100000000384171,
+            "frame: sky and weather": 1.2999999999883585,
+            "frame: darkness and lights": 1.3000000000465661
+          },
+          "distributions": {
+            "unit": "CPU milliseconds",
+            "limits": {
+              "categories": 32,
+              "samples": 256
+            },
+            "quantiles": "latest retained samples; mean/worst/count are lifetime since start",
+            "rejected": 0,
+            "categories": {
+              "behaviors and bodies": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.17477477477446013,
+                "median": 0.1000000000349246,
+                "p95": 0.30000000004656613,
+                "worst": 5,
+                "windowMean": 0.14453124999931788,
+                "windowWorst": 1
+              },
+              "encounters": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.008783783783901771,
+                "median": 0,
+                "p95": 0.09999999997671694,
+                "worst": 0.20000000001164153,
+                "windowMean": 0.00937500000009095,
+                "windowWorst": 0.1000000000349246
+              },
+              "bump separation": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.006981981982322838,
+                "median": 0,
+                "p95": 0.09999999997671694,
+                "worst": 0.5,
+                "windowMean": 0.0066406250009549694,
+                "windowWorst": 0.1000000000349246
+              },
+              "real physics": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0005630630630630631,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0007812499998181011,
+                "windowWorst": 0.09999999997671694
+              },
+              "camera and leaving the view": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0259009009009009,
+                "median": 0,
+                "p95": 0.1000000000349246,
+                "worst": 0.7000000000116415,
+                "windowMean": 0.015625000000454747,
+                "windowWorst": 0.1000000000349246
+              },
+              "rules": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.011711711712000129,
+                "median": 0,
+                "p95": 0.09999999997671694,
+                "worst": 0.5,
+                "windowMean": 0.008203124999681677,
+                "windowWorst": 0.20000000001164153
+              },
+              "effects and particles": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.021621621621700282,
+                "median": 0,
+                "p95": 0.1000000000349246,
+                "worst": 4.900000000023283,
+                "windowMean": 0.03945312499990905,
+                "windowWorst": 4.900000000023283
+              },
+              "pictures and texts": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.04211711711688114,
+                "median": 0,
+                "p95": 0.1000000000349246,
+                "worst": 0.40000000002328306,
+                "windowMean": 0.046484375001000444,
+                "windowWorst": 0.40000000002328306
+              },
+              "simulation step": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.29977477477478787,
+                "median": 0.20000000001164153,
+                "p95": 0.5999999999767169,
+                "worst": 5.099999999976717,
+                "windowMean": 0.27617187500095497,
+                "windowWorst": 5
+              },
+              "frame: joints and health bars": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.006869369369801994,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.5,
+                "windowMean": 0.0062499999999090505,
+                "windowWorst": 0.5
+              },
+              "frame: sky and weather": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0014639639639508542,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.20000000001164153,
+                "windowMean": 0.002343750000136424,
+                "windowWorst": 0.20000000001164153
+              },
+              "frame: darkness and lights": {
+                "count": 888,
+                "retained": 256,
+                "mean": 0.0014639639640164034,
+                "median": 0,
+                "p95": 0,
+                "worst": 0.1000000000349246,
+                "windowMean": 0.0011718749999545253,
+                "windowWorst": 0.1000000000349246
+              }
+            }
+          }
+        },
+        "sameState": true
+      },
+      "projections": {
+        "fullStateMs": {
+          "mean": 0.4899999999994179,
+          "median": 0.29999999998835847,
+          "p95": 1,
+          "worst": 11,
+          "count": 100
+        },
+        "compactStateMs": {
+          "mean": 0.0019999999995343387,
+          "median": 0,
+          "p95": 0,
+          "worst": 0.09999999997671694,
+          "count": 100
+        },
+        "fullJSONCharacters": 89245,
+        "compactJSONCharacters": 107,
+        "scope": "Internal projection+JSON serialization only, not Lab round-trip or output token counts"
+      }
+    }
+  ]
+}

@@ -1284,6 +1284,7 @@ Tested: `run_game` for 3 s: kills is at least 20.
 
 *Learned from:* Ember Blink tap-position workaround and the BLINKSTRIKE independent evaluation; E.
 
+- F: related declarations use one ordered atomic batch; edit the readable operations independently, use dryRun, and repair the named operation on failure. Gameplay semantics are unchanged.
 - touch enlarges CSS-pixel interaction only, never collision or art. Exact overlapping taps keep their existing visual order.
 - assist is an opt-in bounded miss radius in CSS pixels. Priority then nearest edge distance then stable visual order chooses among misses; HUD controls consume world assistance.
 - Use pointer amounts for tap world coordinates. glide destinations are top-left; subtract half the moving object dimensions for centered movement. No arbitrary JavaScript.
@@ -1293,13 +1294,14 @@ Tested: `run_game` for 3 s: kills is at least 20.
 With the tools, on a blank game (`create_game` from "blank"), in this order:
 
 ```
-change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null}}
+batch_edit {"operations":[{"op":"updateScene","scene":"level-1","changes":{"gravity":0,"sky":null}}]}
 add_value {"name":"selected","initial":0}
-add_object {"scene":"level-1","object":{"id":"enemy","name":"enemy","x":300,"y":300,"width":20,"height":20,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"touch":{"padding":8,"minSize":44}}}
-add_object {"scene":"level-1","object":{"id":"player","name":"player","x":100,"y":700,"width":40,"height":40,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["player"]}}
-add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"},"assist":28},"then":[{"type":"setVariable","name":"selected","op":"add","amount":1}]}}
-add_rule {"scene":"level-1","rule":{"when":{"type":"tap"},"then":[{"type":"glide","target":{"by":"id","id":"player"},"x":{"formula":"tap.x-20"},"y":{"formula":"tap.y-20"},"seconds":0.12}]}}
+batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"enemy","name":"enemy","x":300,"y":300,"width":20,"height":20,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"touch":{"padding":8,"minSize":44}}},{"op":"addObject","scene":"level-1","value":{"id":"player","name":"player","x":100,"y":700,"width":40,"height":40,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["player"]}},{"op":"addRule","scene":"level-1","value":{"id":"e-mobile-selection-rule-4","when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"},"assist":28},"then":[{"type":"setVariable","name":"selected","op":"add","amount":1}]}},{"op":"addRule","scene":"level-1","value":{"id":"e-mobile-selection-rule-5","when":{"type":"tap"},"then":[{"type":"glide","target":{"by":"id","id":"player"},"x":{"formula":"tap.x-20"},"y":{"formula":"tap.y-20"},"seconds":0.12}]}}]}
 ```
+
+Tips:
+
+- For diagnosis start one official Lab session, observe mode state with selected health/values and diagnostics input/collision/rules; add profile/resources only when investigating cost. Close the session.
 
 Tested: `run_game` for 1 s, tapping every 0.5 s at (310, 310): selected is at least 1.
 
@@ -1309,6 +1311,7 @@ Tested: `run_game` for 1 s, tapping every 0.5 s at (310, 310): selected is at le
 
 *Learned from:* BLINKSTRIKE spatial-query findings, reproduced by E thin-wall and piercing acceptance fixtures.
 
+- F: related declarations use one ordered atomic batch; edit the readable operations independently, use dryRun, and repair the named operation on failure. Gameplay semantics are unchanged.
 - mover.sweep reports enemies crossed by an AABB, once per target per projectile, even at high velocity.
 - The called hit rule damages second explicitly. A wall always stops movement and excludes targets behind it.
 - Use the same sweep on glide for a dash, attack for a lunge; independent attack turns reset hit-once ownership. cast queries a sword/beam path without moving. See collision guide for shape/moving-target limits.
@@ -1320,13 +1323,14 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 
 ```
 change_settings {"meta":{"feedback":null}}
-change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null}}
+batch_edit {"operations":[{"op":"updateScene","scene":"level-1","changes":{"gravity":0,"sky":null}}]}
 add_value {"name":"hits","initial":0}
-add_object {"scene":"level-1","object":{"id":"projectile","name":"projectile","x":20,"y":500,"width":12,"height":12,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"mover","vx":2000,"vy":0,"speedVariable":"","atEdge":"nothing","sweep":{"blockTag":"wall","hitTag":"enemy","pierce":true,"onHit":"strike"}}]}}
-add_object {"scene":"level-1","object":{"id":"enemy","name":"enemy","x":100,"y":495,"width":20,"height":30,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"health":3}}
-add_object {"scene":"level-1","object":{"id":"wall","name":"wall","x":200,"y":450,"width":20,"height":120,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["wall"]}}
-add_rule {"scene":"level-1","rule":{"when":{"type":"called","name":"strike"},"then":[{"type":"setVariable","name":"hits","op":"add","amount":1},{"type":"damage","target":"second","amount":1}]}}
+batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"projectile","name":"projectile","x":20,"y":500,"width":12,"height":12,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"mover","vx":2000,"vy":0,"speedVariable":"","atEdge":"nothing","sweep":{"blockTag":"wall","hitTag":"enemy","pierce":true,"onHit":"strike"}}]}},{"op":"addObject","scene":"level-1","value":{"id":"enemy","name":"enemy","x":100,"y":495,"width":20,"height":30,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"health":3}},{"op":"addObject","scene":"level-1","value":{"id":"wall","name":"wall","x":200,"y":450,"width":20,"height":120,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["wall"]}},{"op":"addRule","scene":"level-1","value":{"id":"e-swept-projectile-rule-6","when":{"type":"called","name":"strike"},"then":[{"type":"setVariable","name":"hits","op":"add","amount":1},{"type":"damage","target":"second","amount":1}]}}]}
 ```
+
+Tips:
+
+- For diagnosis start one official Lab session, observe mode state with selected health/values and diagnostics input/collision/rules; add profile/resources only when investigating cost. Close the session.
 
 Tested: `run_game` for 1 s: hits is 1.
 

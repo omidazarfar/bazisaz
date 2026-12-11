@@ -1,0 +1,206 @@
+{
+  "revision": "7a55273ec8cf497ddc4de34a1f9226bfe61a871a",
+  "baseline": true,
+  "rows": [
+    {
+      "name": "design",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "initial": {
+        "x": 500,
+        "y": 1000
+      },
+      "expected": {
+        "x": 600,
+        "y": 1100
+      },
+      "moved": {
+        "x": 600,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 78,
+        "y": 10,
+        "width": 564,
+        "height": 88
+      },
+      "hud": {
+        "x": 180,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": true,
+      "queued": 39,
+      "resized": {
+        "view": {
+          "width": 720,
+          "height": 1280
+        },
+        "x": 600,
+        "y": 1100
+      }
+    },
+    {
+      "name": "tall",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": {
+        "width": 720,
+        "height": 1558
+      },
+      "initial": {
+        "x": 500,
+        "y": 1278
+      },
+      "expected": {
+        "x": 600,
+        "y": 1378
+      },
+      "moved": {
+        "x": 600,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 78,
+        "y": 10,
+        "width": 564,
+        "height": 88
+      },
+      "hud": {
+        "x": 180,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": true,
+      "queued": 39,
+      "resized": {
+        "view": {
+          "width": 720,
+          "height": 1547
+        },
+        "x": 500,
+        "y": 1267
+      }
+    },
+    {
+      "name": "wide",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": {
+        "width": 1152,
+        "height": 1280
+      },
+      "initial": {
+        "x": 932,
+        "y": 1000
+      },
+      "expected": {
+        "x": 1032,
+        "y": 1100
+      },
+      "moved": {
+        "x": 600,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 78,
+        "y": 10,
+        "width": 996,
+        "height": 88
+      },
+      "hud": {
+        "x": 396,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": true,
+      "queued": 39,
+      "resized": {
+        "view": {
+          "width": 1152,
+          "height": 1280
+        },
+        "x": 600,
+        "y": 1100
+      }
+    },
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "view": {
+        "width": 1152,
+        "height": 1280
+      },
+      "initial": {
+        "x": 932,
+        "y": 1000
+      },
+      "expected": {
+        "x": 1032,
+        "y": 1100
+      },
+      "moved": {
+        "x": 600,
+        "y": 1100
+      },
+      "world": {
+        "x": 600,
+        "y": 1100
+      },
+      "hitAtActual": "button",
+      "toast": {
+        "x": 78,
+        "y": 10,
+        "width": 996,
+        "height": 88
+      },
+      "hud": {
+        "x": 396,
+        "y": 12,
+        "width": 360,
+        "height": 60
+      },
+      "obstructsHud": true,
+      "queued": 39,
+      "resized": {
+        "view": {
+          "width": 1152,
+          "height": 1280
+        },
+        "x": 600,
+        "y": 1100
+      }
+    }
+  ]
+}

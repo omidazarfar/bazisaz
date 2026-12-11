@@ -1,0 +1,77 @@
+{
+  "method": "PHASER3.90.0",
+  "game": "Pulse Harbor",
+  "run_kind": "exploratory n=1; single independent authoring run",
+  "authoring_start_utc": "2026-12-10 18:32:15 UTC",
+  "artifact_code_and_readme_complete_utc": "2026-12-10 18:36:02 UTC",
+  "authoring_end_utc": "2026-12-10 18:36:26 UTC",
+  "authoring_budget_seconds": 720,
+  "wall_time_seconds": 251,
+  "wall_time_basis": "Clock tool observations; includes protocol read, local setup copy, authoring, checks and metrics packaging. Parent framework acquisition and browser verification excluded.",
+  "first_playable_utc": null,
+  "time_to_first_playable_seconds": null,
+  "first_playable_note": "Not observed: no browser or rendered testing permitted during authoring.",
+  "first_static_syntax_pass_utc": "2026-12-10 18:34:07 UTC",
+  "setup": {
+    "library": "Phaser",
+    "version": "3.90.0",
+    "source": "parent-provided local min.js and license",
+    "library_bytes": 1196122,
+    "author_network_requests": 0,
+    "setup_copy_failure_count": 1,
+    "setup_copy_note": "Initial license copy raced parent setup; file appeared on next directory check and copied successfully. No explicit blocking wait; unrelated to gameplay validation."
+  },
+  "operations": {
+    "basis": "self-reported, through final metrics write",
+    "functions_exec_wrapper_calls": 9,
+    "collaboration_send_message_calls": 1,
+    "nested_exec_command_calls": 10,
+    "nested_clock_calls": 7,
+    "validation_failures": 0,
+    "code_repair_attempts_after_failed_validation": 0,
+    "setup_dependency_copy_retries": 1,
+    "browser_launches": 0
+  },
+  "validation": {
+    "syntax": "node --check game.js passed",
+    "logic": "node verify-logic.cjs passed; isolated mock Phaser class, not real framework/browser",
+    "logic_assertions": [
+      "initial health/spark/sentry counts",
+      "release commits aim",
+      "swept dash stops at seven-pixel wall",
+      "five-spark collection",
+      "open exit win",
+      "three timed damage events and loss",
+      "retry resets state"
+    ],
+    "rendered_browser": "not executed; pending separate parent verification",
+    "native_touch": "not executed",
+    "screenshot": "not captured"
+  },
+  "usage": {
+    "input_tokens": null,
+    "cached_tokens": null,
+    "output_tokens": null,
+    "reasoning_tokens": null,
+    "billed_cost": null,
+    "note": "Exact provider usage/cost metrics unavailable; no estimated monetary conversion."
+  },
+  "completion": "Playable candidate authored, syntax and isolated logic pass; rendered success not claimed.",
+  "limitations": [
+    "Pointer/touch gameplay only; keyboard retry",
+    "Fixed 360x640 portrait layout fitted to viewport",
+    "No audio or persistence",
+    "Rendering, native input and human quality unverified"
+  ],
+  "human_quality_ratings": null,
+  "artifact_sizes_bytes": {
+    "PHASER-LICENSE.txt": 1120,
+    "README.md": 3209,
+    "game.js": 11133,
+    "index.html": 954,
+    "phaser-3.90.0.min.js": 1196122,
+    "pilot-metrics.json": 3056,
+    "verify-logic.cjs": 2100
+  },
+  "artifact_total_bytes": 1217694
+}

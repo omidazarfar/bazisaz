@@ -88,7 +88,7 @@ export class Engine {
         : portrait ? { width: 360, height: Math.round(360 * project.meta.height / project.meta.width) } : { width: Math.round(360 * project.meta.width / project.meta.height), height: 360 };
     const context = await browser.createBrowserContext();
     try {
-      const played = await openPage(context, this.#pages.player, { project, viewport, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, freshStorage: true, manual: true, networkDiagnostics: true });
+      const played = await openPage(context, this.#pages.player, { project, viewport, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, freshStorage: true, manual: true, watermark: false, networkDiagnostics: true });
       await played.page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 });
       const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
       if (error) throw new Error(error);

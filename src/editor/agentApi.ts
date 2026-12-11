@@ -1,3 +1,5 @@
+import {diagnoseProject} from './diagnostics';
+import {applyBatch} from './batch';
 import { restyle, type GameStyle } from './restyle';
 /**
  * What an agent (through scripts/game.mjs) can ask of the editor without clicking: an empty game, the checks,
@@ -27,6 +29,9 @@ import { canExportWeb, webFileName, webPage, zip } from './webExport';
 
 export interface AgentApi {
   blank: () => GameProject;
+  /** One atomic JSON transaction; shared by MCP and CLI. */
+  batch: typeof applyBatch;
+  diagnose: typeof diagnoseProject;
   /**
    * What would stop the game from running (problems: the strict checks, which also refuse a field a block does not
    * have, a missing one it needs, a word not among its choices), and what the editor warns about. Each says where,
@@ -73,6 +78,8 @@ export interface AgentApi {
 
 export const agentApi: AgentApi = {
   blank,
+  batch: (project,operations,options) => applyBatch(migrate(project),operations,options),
+  diagnose: (project,options) => diagnoseProject(migrate(project),options),
   check: (given) => {
     // A project of an older format is checked as the editor would open it: made current first.
     const project = migrate(given);

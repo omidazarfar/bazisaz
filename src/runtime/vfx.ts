@@ -1399,6 +1399,11 @@ export class VfxSystem {
 
   // ── The lab ──────────────────────────────────────────────────────────────────────────────────────────────────
 
+  /** Essential warning extents for bounded UI placement; counts are not GPU-memory bytes. */
+  reservedBoxes(): {x:number;y:number;width:number;height:number}[] {
+    return this.warnings.filter(w=>w.g.visible && w.g.parent).map(w=>{const b=w.g.getBounds();return{x:b.x,y:b.y,width:b.width,height:b.height};});
+  }
+
   read(): VfxReading {
     const byName: Record<string, number> = {};
     const owners: Record<string, number> = {};

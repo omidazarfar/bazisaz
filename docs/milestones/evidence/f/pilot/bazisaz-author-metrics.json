@@ -1,0 +1,160 @@
+{
+  "pilot": "Pulse Harbor / Bazisaz F / exploratory n=1",
+  "authoring_window": {
+    "budget_seconds": 720,
+    "first_clock_utc": "2026-12-10 18:35:25 UTC",
+    "end_clock_utc": "2026-12-10 18:42:20 UTC",
+    "elapsed_seconds": 415,
+    "clock_source": "clock.curr_time; first observation immediately after assignment"
+  },
+  "setup": {
+    "engine": "Bazisaz F3",
+    "git_head_measured_by_official_lab": "c3ead887015f8fbe2312bbc8032974a1f977b220",
+    "player_sha256": "61e14eff93caf04ea18a8ae5d1bcccb6d6f224abcd3f77f5629d441edde776a3",
+    "editor_sha256": "f9036f9c66359968e7f24a326687e642593effab0fdf8439430cf628ba611a09",
+    "setup_time": "parent supplied prepared builds; excluded/unavailable to author"
+  },
+  "milestones": {
+    "first_playable_captured_by_utc": "2026-12-10 18:38:30 UTC",
+    "first_playable_definition": "native drag/release moved player and next dash collected a spark, as official Lab observed",
+    "native_verification_complete_captured_by_utc": "2026-12-10 18:40:14 UTC",
+    "timestamp_precision": "captured by next clock reading, not exact event execution instant"
+  },
+  "available_tools": {
+    "mcp_tools_measured": 57,
+    "source": "official MCP listTools, two discovery calls",
+    "cli_command_families_self_reported": 19,
+    "cli_help_captured": true
+  },
+  "operations_self_reported": {
+    "official_cli_invocations": {
+      "help": 1,
+      "new_blank": 1,
+      "check_restricted": 3,
+      "playtest": 1
+    },
+    "mcp_discovery_calls": 2,
+    "mcp_tool_calls": {
+      "open_game": 1,
+      "export_web": 1
+    },
+    "lab_operations": {
+      "start": 1,
+      "advance": 12,
+      "observe_state": 9,
+      "observe_screenshot": 1,
+      "close": 1
+    },
+    "authoring_generator_attempts": 2,
+    "successful_full_project_authorship_writes": 1,
+    "json_repair_writes": 1,
+    "engine_edits": 0,
+    "variants": 1,
+    "subagents": 0
+  },
+  "project_counts_measured": {
+    "scenes": 3,
+    "objects": 31,
+    "rules": 14,
+    "variables": 4,
+    "external_assets": 0
+  },
+  "failures_and_repairs_self_reported": [
+    {
+      "kind": "authoring helper failure",
+      "detail": "Python dict duplicate behaviors keyword raised TypeError before game write",
+      "repair": "merged object defaults before overrides; helper rerun succeeded"
+    },
+    {
+      "kind": "validation failure",
+      "detail": "sky:null, suggested by a guide/recipe, was rejected by current schema in all three scenes",
+      "repair": "set sky:\"none\"; restricted check then passed"
+    }
+  ],
+  "validation": {
+    "restricted_check_invocations": 3,
+    "notes": "first check accidentally validated untouched blank after generator failure; second rejected authored sky:null; third passed final artifact",
+    "final_result": "It runs, and the editor has no warnings.",
+    "quality_notes": [
+      "low-confidence plain rect exit",
+      "low-confidence one playable scene"
+    ]
+  },
+  "native_lab_measured": {
+    "sessions": 1,
+    "runs": 1,
+    "frames": 2402,
+    "lab_seconds": 40.03333333333333,
+    "normalized_input_events": 263,
+    "observations": 10,
+    "state_only_observations": 9,
+    "screenshots": 1,
+    "screenshot_bytes": 16667,
+    "closed": true,
+    "injected_test_state": false,
+    "terminal_errors": [],
+    "settings": {
+      "layout": "design",
+      "fps": 60,
+      "adaptiveGraphics": false,
+      "profiling": true
+    },
+    "recording": "lab/recording.json"
+  },
+  "checks_author_observed": {
+    "initialization": "passed",
+    "controls_hud_design_screenshot": "inspected readable",
+    "native_pointer_hold_aim_release": "passed",
+    "two_sentries_moving": "passed",
+    "spark_collect_progress": "passed 1,3,5",
+    "damage": "passed hp3 to2",
+    "win": "passed",
+    "win_retry": "passed reset",
+    "aiming_cue_state": "passed marker/label visible, player state1, aiming1",
+    "five_pixel_wall": "passed stop y390.5 at wall bottom390",
+    "loss": "passed hp0 and lost scene",
+    "loss_retry": "passed reset hp3 sparks0",
+    "tall_phone_layout": "not executed; pending parent",
+    "exported_web_gameplay": "not executed; pending parent",
+    "physical_device": "unavailable",
+    "enjoyment_quality_scores": "unavailable"
+  },
+  "export": {
+    "official_tool": "export_web",
+    "result": "zip written; no publish",
+    "path": "pulse-harbor-web.zip",
+    "extracted_entry": "web/index.html"
+  },
+  "reproduction_script": {
+    "path": "verify-native.json",
+    "generated_from": "captured normalized native inputs",
+    "executed_during_authoring": false
+  },
+  "unavailable_metrics": {
+    "provider_input_tokens": null,
+    "provider_cached_tokens": null,
+    "provider_output_tokens": null,
+    "provider_reasoning_tokens": null,
+    "billed_cost": null,
+    "reason": "not supplied by tools; no estimate or monetary conversion"
+  },
+  "limitations": [
+    "Aim dot previews intended destination before wall clipping",
+    "Hold is an immediate aiming cue, no timed charge meter",
+    "Health uses declared hp variable and overlap rules",
+    "Single scene; design layout observed only",
+    "Author official Lab browser use differs from other methods; parent verification is separate"
+  ],
+  "artifact_bytes_measured": {
+    "pulse-harbor-web.zip": 1999800,
+    "README.md": 3958,
+    "game.json": 29804,
+    "export-log.txt": 6917,
+    "verify-native.json": 51277,
+    "lab/project.json": 29803,
+    "lab/run-0-frame-94-observation-2.png": 16667,
+    "lab/recording.json": 93925,
+    "web/index.html": 1999682,
+    "pilot-metrics.json": 5545
+  }
+}

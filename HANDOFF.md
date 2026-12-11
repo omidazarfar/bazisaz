@@ -991,6 +991,11 @@ look:
 
 ## Current state (keep this up to date)
 
+**2026-12-11 F strategic supplement:** completed F source09ccb06/full CI48625585026 remains green (46 successful/two dispatch-only skips); engine PR11/playtests PR14 stay draft/unmerged. Ludra37eabcbe and OpenGamec9bea377 are permanent strategic technical/competitive references; actual source/tests and limited execution boundaries are recorded in `docs/milestones/evidence/f/STRATEGIC-UPSTREAM.md`. No runtime/authoring capability changed. Resume independent F review, not M3 implementation or repeated pilot/soak. PROJECT-STATE/adoption/roadmap updated; later documentation-head checks are separate from implementation CI.
+
+**Current F checkpoint (2026-12-10):** E/E-Final merged66d6d34; F branch `codex/f-diagnostics-performance-authoring`, draft engine PR11. F0–F4 implemented with focused/qualified pilot evidence. F5 exact source/CI/export receipts are authoritative in the linked STATUS/report, not inferred from a running workflow. Authoritative resume: `docs/milestones/evidence/f/STATUS.md`; implementation commits0e07100/fb34c7a/2c0ee3b (+format c3ead88). Keep B2/D performance debts, unproven profiler overhead target and unavailable provider billing explicit. No merge/Audio A3/M3. Earlier checkpoint prose below is historical; D/E accepted owner feedback is preserved in PROJECT-STATE/F audit.
+
+
 ## Increment E-Final — focused technical checkpoint, 2026-12-09
 
 E human acceptance is complete: all9 criteria4/5 on Galaxy S23 Ultra (mean4.0/5), overall gameplay enjoyed, no significant A/B difference and explicit positive Firefly Post/idea feedback. No winner or extra rating inferred; no assistance-strength or balance redesign. Main review d391823/human bd34ada preserved by merge80b144a. Playtests PR12 merged f7e0e52; all published E/historical folders remain intact.
@@ -1362,6 +1367,9 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+**F takes precedence:** F0–F5 implementation, pilot and source CI/export sealing are complete; return draft PR11/PR14 for independent review and debt disposition, then owner approval. Strategic supplement adds Ludra/OpenGame references and M3 proposals only. Resume STATUS; no new pilot, repeated baselines/soaks, automatic merge, M3 or Audio A3 implementation.
+
+
 Follow E-Final STATUS for the exact final standard CI and focused reviewer disposition. Human acceptance and playtests publication are complete. No new export, owner questionnaire, game/trial, benchmark/soak or upstream research is needed. Stop at engine PR10 merge-readiness review; no merge/F/A3/M3. Historical requests below are history, not current work.
 
 Implementation, targeted saturation evidence, shared-child regression, final build and all four official re-exports are complete. Verify exact final evidence/test-head CI in PR9, then stop at independent review and owner re-evaluation; no merge or E/F/A3. Follow FINAL-REVIEW.md and the seven current owner questions. The older milestone recommendations below are retained as history, not current merge authorization.
@@ -1562,6 +1570,14 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-11 — Codex, F strategic upstream supplement
+Pinned/inspected Ludra37eabcbe and OpenGamec9bea377 plus paperv1. Added permanent source-backed competitive/adoption records, per-candidate gaps/benefits/risks/licences/verification/M3 proposals; five-method future protocol, current pilot unchanged. Ludra53 selected upstream core tests and tiny seeded solve/fuzz replay probe passed; no OpenGame execution/full benchmark reproduction. Recorded upstream limitations (abstract search exhaustion, weaker verified-repair semantics, evaluator not located) without changing Bazisaz runtime/source. Updated PROJECT-STATE/research/roadmap and authoritative F evidence. Implementation source09ccb06 CI46 successful/two expected skips remains valid; no merge.
+
+
+### 2026-12-10 — Codex, F0–F3 checkpoint and F4/F5 continuation
+Recovered accepted main/E merge, original BLINKSTRIKE K3/K4/K5 and B2/D evidence. Reproduced/fixed responsive coordinate persistence and HUD-obscuring unbounded notices. Added finite optional CPU/resource/quality views, compact Lab projection and stopped real-time watermark from changing manual-frame screenshots (exports unchanged). Added atomic batches through existing AgentApi/MCP/CLI/live editor, exact high-value error paths, progressive guide/discovery and two converted recipes. Focused layout/C/D/E/Lab/authoring/recipe/MCP tests recorded in F STATUS. Matched performance preserves unresolved budgets and uncertainty; no token/cost or phone-performance claims. Draft engine PR11; F4 one-run candidates complete, final F5 receipts/review recommendation are maintained in STATUS/report. No published build overwritten, no merge.
+
 
 ### 2026-12-09 — Codex, E-Final focused hardening
 

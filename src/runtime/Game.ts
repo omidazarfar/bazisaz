@@ -1,3 +1,5 @@
+import {ProfileSamples} from './profiling';
+import {placeNotice,type Box as CalloutBox} from './callout';
 import {RuleIntelligence,GameplayIntelligence} from './intelligence';
 import { OverlapTracker } from './overlap';
 import { SpatialQueries } from './spatial';
@@ -341,6 +343,7 @@ interface Tween {
   ease?: Ease;
   sweep?: SweepSettings;
   motion?: MotionRun;
+  space?: 'runtime' | 'design';
 }
 
 /** How far along a smooth move is, for a share `t` of its time, by the chosen kind of easing. */
@@ -459,6 +462,7 @@ export interface Profile {
   worst: number;
   /** Milliseconds per part, summed over the steps (or frames, for "frame: …"). */
   ms: Record<string, number>;
+  distributions?: ReturnType<ProfileSamples['read']>;
 }
 
 /** A place in a level where a player lost a life, got stuck or left (flagship Phase G). */
@@ -614,7 +618,7 @@ export class Game {
   /** The screen in game pixels: the design's size, or taller or wider when filling a phone's screen. */
   view = { width: 0, height: 0 };
   /** Where each screen-fixed object was designed to be, before keeping it to its edge of a larger screen. */
-  private readonly hudBase = new WeakMap<Entity, { x: number; y: number; width: number; height: number }>();
+  private readonly hudBase = new WeakMap<Entity, Box & { spaceX?: 'runtime' | 'design'; spaceY?: 'runtime' | 'design' }>();
   /** Objects in the world, shifted as the camera moves. */
   private readonly world = new Container();
   /** Objects fixed to the screen, drawn over the world. */
@@ -733,6 +737,8 @@ export class Game {
   private markView: Graphics | null = null;
   /** What is being measured, when the performance budget asks (Phase 5). */
   private profile: Profile | null = null;
+  private profileSamples: ProfileSamples | null = null;
+  private destroyed = false;
   /** The encounter measurements (milestone 2, B), on only when the playtest lab or a test asks for them. */
   private encounterLog: EncounterLog | null = null;
   /** How deep functions and questions are calling each other now; a call past 32 deep is not made. */
@@ -775,8 +781,9 @@ export class Game {
   /** A character speaking: the words, who says them, when they began, and what to do once the player has read them. */
   private dialogue: { speaker: string; text: string; color: string; since: number; rest: Action[]; context: Context; view: Container } | null = null;
   /** Achievement banners waiting to be shown, and the one showing. */
-  private toasts: string[] = [];
-  private toast: { view: Container; left: number } | null = null;
+  private toasts: {text:string;expires:number}[] = [];
+  readonly notificationStats = {shown:0,overflow:0,expired:0,deferred:0,truncated:0,relayouts:0};
+  private toast: { view: Container; left: number; expires: number; box: CalloutBox | null; label:string; width:number } | null = null;
   /** The outline of each light that walls block, as last drawn. */
   private lit: { id: string; points: number[]; beyond: number[][] }[] = [];
   tweens: Tween[] = [];
@@ -1065,6 +1072,7 @@ export class Game {
       profile.steps += 1;
       profile.stepMs += took;
       profile.worst = Math.max(profile.worst, took);
+      this.profileSamples?.add('simulation step', took);
     }
     let t = profile ? performance.now() : 0;
     if (this.physics) this.drawPhysics();
@@ -1078,6 +1086,7 @@ export class Game {
     this.drawShade();
     if (profile) t = this.lap('frame: darkness and lights', t);
     this.tutorials.draw(Math.min(elapsed, MAX_FRAME));
+    if(this.paused || this.frozen){if(this.toast)this.toast.view.visible=false;}else this.stepToast(total);
     this.drawDebug();
     if (profile) profile.frames += 1;
   }
@@ -1088,9 +1097,16 @@ export class Game {
    */
   startProfile(): void {
     this.profile = { steps: 0, frames: 0, stepMs: 0, worst: 0, ms: {} };
+    this.profileSamples = new ProfileSamples();
     this.navMeter = new NavMeter();
     if (this.nav) this.nav.meter = this.navMeter;
   }
+
+  /** Stops optional timing and releases its finite sample history. Encounter logging is a separate opt-in. */
+  stopProfile(): void {this.profile=null;this.profileSamples=null;this.navMeter=null;if(this.nav)this.nav.meter=null;}
+
+  /** A CPU-only operation timed outside update, e.g. explicit lab render/serialization. */
+  recordProfile(name: 'render submission' | 'observation projection', ms:number):void {this.profileSamples?.add(name,ms);}
 
   /** Starts the encounter measurements (src/runtime/encounter.ts): crowd, overlap, pressure, spawns, attacks. */
   startEncounterLog(): void {
@@ -1114,12 +1130,13 @@ export class Game {
 
   /** What was measured since startProfile: milliseconds per part (summed), and per step on average and at worst. */
   readProfile(): Profile | null {
-    return this.profile && { ...this.profile, ms: { ...this.profile.ms } };
+    return this.profile && { ...this.profile, ms: { ...this.profile.ms }, distributions:this.profileSamples?.read() };
   }
 
   private lap(part: string, since: number): number {
     const now = performance.now();
     this.profile!.ms[part] = (this.profile!.ms[part] ?? 0) + (now - since);
+    this.profileSamples?.add(part,now-since);
     return now;
   }
 
@@ -1429,6 +1446,9 @@ export class Game {
 
   /** Stops the game and removes it from the page. */
   destroy(): void {
+    this.destroyed=true;
+    this.stopProfile();
+    this.clearToasts();
     this.contacts.clear();
     this.swept.clear();
     this.overlaps.clear();
@@ -1459,6 +1479,7 @@ export class Game {
   async setProject(project: GameProject): Promise<void> {
     assertPlayable(project);
     await this.loadImages(project);
+    this.clearToasts();
 
     const sizeChanged =
       project.meta.width !== this.project.meta.width || project.meta.height !== this.project.meta.height;
@@ -1587,6 +1608,46 @@ export class Game {
   private hudOrigin(): Point {
     const { width, height } = this.view;
     return { x: (width - width * this.hudZ) / 2, y: (height - height * this.hudZ) / 2 };
+  }
+
+  /** Runtime facts/heuristics only; no claim that a game is unwinnable or unfun. */
+  readQualityDiagnostics() {
+    const rows:{code:string;severity:'warning'|'note';scene:string;path:string;observed:string|number;expected:string;suggestion:string}[]=[];
+    const add=(code:string,path:string,observed:string|number,expected:string,suggestion:string,severity:'warning'|'note'='warning')=>rows.push({code,severity,scene:this.scene.id,path,observed,expected,suggestion});
+    if(this.swept.stats.rejectedCallbacks)add('runtime.collision-callback-rejected','collision.callbacks',this.swept.stats.rejectedCallbacks,'requested callbacks admitted within finite limits','Inspect collision.recent reasons; reduce simultaneous casts or fix called-rule names. Rejected callbacks do not reserve hit-once state.');
+    if(this.swept.stats.truncated)add('runtime.collision-result-truncated','collision.results',this.swept.stats.truncated,'bounded query results cover the intended attack','Narrow hitTag/mask or split the intended region; keep max64 results.');
+    if(this.overlaps.stats.overflow)add('runtime.overlap-capacity','collision.overlap',this.overlaps.stats.overflow,'at most1024 pairs per state','Narrow overlap groups or use a less crowded hit region.');
+    const v=this.vfx.read();
+    if(v.warnings.unrepresented)add('runtime.essential-warning-unrepresented','vfx.warnings',v.warnings.unrepresented,'every gameplay-critical warning represented','Reduce simultaneous attacking sources or make critical warning geometry simpler; preserve warning reserve.');
+    if(v.dropped.effects)add('runtime.decorative-budget','vfx.effects',v.dropped.effects,'decorative admission within finite effect budget','Inspect requested/admitted counts and visual clutter before reducing decorative bursts. This is not a quality score.','note');
+    const conflicts=this.inputConflicts();if(conflicts.length)add('runtime.input-gate-conflict','onboarding.inputGates',conflicts.slice(0,3).join('; ').slice(0,360),'tutorial/sequence gate intersection leaves intended controls available','Inspect onboarding.inputBlocked and owner-specific allow references.');
+    if(this.notificationStats.deferred)add('runtime.hud-notice-deferred','notifications.placement',this.notificationStats.deferred,'notification fits without obscuring essential UI','Inspect reserved HUD/tutorial/warning geometry or issue fewer notifications. Deferral is intentional.','note');
+    const onboarding=this.readOnboarding();if(onboarding?.notes.length)add('runtime.onboarding-note','onboarding.notes',onboarding.notes.slice(-3).join('; ').slice(0,360),'bounded sequence/tutorial lifecycle completes as declared','Inspect selected onboarding notes and ended reason before editing the lesson.','note');
+    return {kind:'runtime facts and heuristic notes',limit:12,details:rows.slice(0,12),groups:Object.fromEntries(rows.map(r=>[r.code,1])),truncated:rows.length>12};
+  }
+
+  /** Small JSON projection for the official lab; getState remains compatible for editor callers. */
+  observationState() {
+    return {scene:this.scene.id,time:this.time,paused:this.paused,camera:{...this.camera},variables:Object.fromEntries([...this.variables,...this.textVariables]),dialogue:this.dialogue?{speaker:this.dialogue.speaker,text:this.dialogue.text,shown:this.dialogueShown()}:null};
+  }
+
+  /** Snapshot counters only: no retained internal objects, no profiler/nav-meter reset. */
+  readResources() {
+    const live=this.entities.filter(e=>e.alive),vfx=this.vfx.read(),nav=this.nav?.resources()??null;
+    const overlap=this.overlaps.resources([...this.scene.rules,...(this.project.customBehaviors??[]).flatMap(b=>b.rules)],live);
+    const running=(n:number)=>this.destroyed?0:n;
+    return {
+      destroyed:this.destroyed,
+      active:{entities:running(live.length),spawned:running(live.filter(e=>e.spawned).length),pendingSpawns:running(this.pendingSpawns.length),timers:running(this.waiting.length),sequences:running(this.sequences.running),tutorials:running(this.tutorials.isActive?1:0),inputGates:running(this.gates.size),freezes:running(this.freezes.size),pointers:running(this.pointers.size),collisionCallbacks:running(this.swept.pendingCallbacks()),overlap:this.destroyed?{...overlap,states:0,pairs:0}:overlap,particles:running(this.particles.length),audioVoices:audioState().voices},
+      pooled:{particles:this.particlePool.length,floatTexts:this.floatPool.length,vfx:{...vfx.pools}},
+      cached:{textures:this.textures.size,floatStyles:this.floatStyles.size,navigation:nav},
+      retained:{entities:this.entities.length,timers:this.waiting.length,sequences:this.sequences.running,tutorials:this.tutorials.isActive?1:0,inputGates:this.gates.size,freezes:this.freezes.size,overlap:{states:overlap.states,pairs:overlap.pairs},particles:this.particles.length,tweens:this.tweens.length+this.propTweens.length,pointerBindings:[...this.pointerBindings.values()].reduce((n,m)=>n+m.size,0)},
+      notifications:this.readNotifications(),
+      vfx:{particles:vfx.particles,shapes:vfx.shapes,ghosts:vfx.ghosts,trails:vfx.trails,samples:vfx.samples,effects:vfx.effects,pending:vfx.pending,essentialWarnings:vfx.warnings.active,unrepresentedWarnings:vfx.warnings.unrepresented},
+      renderer:{canvasDestroyed:this.destroyed,countsOnly:true,stageChildren:this.destroyed?0:this.app.stage.children.length,entityViews:live.filter(e=>!e.view.destroyed).length},
+      memory:{navigationEstimatedKB:nav?.memoryKB??0,measuredJSHeapBytes:null,heapStatus:'not collected by runtime; use a separate CDP memory experiment when justified',rendererBytes:null},
+      ownership:'Game-owned active counters stop at destroy; retained data may persist while a caller retains the Game. audioVoices is module-global, not Game-owned. Counts are not GPU memory.'
+    };
   }
 
   getState(): GameState {
@@ -4359,9 +4420,12 @@ export class Game {
         case 'glide': {
           // Slow at both ends and quick in the middle, unless another easing was chosen.
           const along = eased(t.ease, part);
-          const x = t.from.x + (t.to.x - t.from.x) * along, y = t.from.y + (t.to.y - t.from.y) * along;
-          if (t.sweep && t.motion) { if (this.swept.move(e, x, y, t.sweep, t.motion).stopped) t.elapsed = t.seconds; this.place(e,e.x,e.y); }
+          const to = t.space === 'design' ? this.designPoint(e, t.to.x, t.to.y) : t.to;
+          const x = t.from.x + (to.x - t.from.x) * along, y = t.from.y + (to.y - t.from.y) * along;
+          let blocked = false;
+          if (t.sweep && t.motion) { blocked = this.swept.move(e, x, y, t.sweep, t.motion).stopped; if (blocked) t.elapsed = t.seconds; this.place(e,e.x,e.y); }
           else this.place(e, x, y);
+          if (done && !blocked && t.space === 'design') this.place(e, t.to.x, t.to.y, 'design');
           break;
         }
         case 'press':
@@ -4549,41 +4613,61 @@ export class Game {
     try {
       localStorage.setItem(this.savedKey('#achievements'), JSON.stringify([...got, name]));
     } catch { /* Storage unavailable: shown, not kept. */ }
-    this.toasts.push(name);
+    if(this.toasts.length>=8){this.notificationStats.overflow++;return;}
+    const text=Array.from(name).slice(0,160).join('');if(text!==name)this.notificationStats.truncated++;
+    this.toasts.push({text,expires:this.age+10});
+  }
+
+  private clearToasts(): void {
+    if(this.toast){destroyTree(this.toast.view);this.toast=null;}this.toasts=[];
+  }
+
+  readNotifications() {
+    return {active:this.toast?.view.visible?1:0,retained:this.toast?1:0,queued:this.toasts.length,queueCapacity:8,...this.notificationStats,placement:this.toast?.box?{...this.toast.box}:null};
+  }
+
+  private makeToastView(label:string,width:number):Container {
+    const view=new Container(),font=[this.project.meta.fontFamily,FALLBACK_FONT,'sans-serif'];
+    view.addChild(new Graphics().roundRect(0,0,width,104,18).fill({color:'#2a1f05',alpha:.95}).stroke({width:2,color:'#ffd23f'}));
+    const text=new Text({text:label,style:{fontFamily:font,fontSize:28,lineHeight:32,fontWeight:'bold',fill:'#ffe066',wordWrap:true,breakWords:true,wordWrapWidth:Math.max(1,width-84),padding:4}});
+    if(text.height>64){
+      const letters=Array.from(label);let low=0,high=letters.length,best='…';
+      for(let n=0;low<=high&&n<8;n++){const middle=Math.floor((low+high)/2);text.text=letters.slice(0,middle).join('')+'…';if(text.height<=64){best=text.text;low=middle+1;}else high=middle-1;}
+      text.text=best;
+    }
+    if(text.text!==label)this.notificationStats.truncated++;
+    text.position.set(72,36);view.addChild(text);
+    const heading=new Text({text:'Achievement',style:{fontFamily:font,fontSize:18,fontWeight:'bold',fill:'#ffd23f',padding:4}});heading.position.set(72,8);heading.visible=width>=220;view.addChild(heading);
+    const cup=new Text({text:'🏆',style:{fontSize:36,padding:4}});cup.position.set(18,24);view.addChild(cup);
+    return view;
   }
 
   private stepToast(dt: number): void {
-    if (!this.toast && this.toasts.length) {
-      const { width: W } = this.view;
-      const font = [this.project.meta.fontFamily, FALLBACK_FONT, 'sans-serif'];
-      const view = new Container();
-      // Slim, along the very top edge: above a menu's title (which starts lower), over the score only briefly.
-      view.addChild(new Graphics().roundRect(0, 0, W - 160, 84, 22).fill({ color: '#2a1f05', alpha: 0.95 }).stroke({ width: 4, color: '#ffd23f' }));
-      const text = new Text({ text: this.toasts.shift()!, style: { fontFamily: font, fontSize: 30, fontWeight: 'bold', fill: '#ffe066', padding: 8 } });
-      text.position.set(96, 36);
-      const heading = new Text({ text: 'Achievement unlocked', style: { fontFamily: font, fontSize: 20, fill: '#ffd23f', padding: 8 } });
-      heading.position.set(96, 8);
-      view.addChild(text, heading);
-      const cup = new Text({ text: '🏆', style: { fontSize: 46, padding: 8 } });
-      cup.position.set(22, 12);
-      view.addChild(cup);
-      // Never wider than the box: a long name gets smaller letters.
-      if (text.width > W - 160 - 110) text.scale.set((W - 160 - 110) / text.width);
-      view.position.set(80, -110);
-      this.app.stage.addChild(view);
-      this.toast = { view, left: 2.6 };
-      this.momentSound('achievement', 'powerup', 60, { channel: 'ui' });
+    if(!this.toast && !this.toasts.length)return;
+    while(this.toasts[0] && this.toasts[0].expires<=this.age){this.toasts.shift();this.notificationStats.expired++;}
+    const W=this.view.width,H=this.view.height,width=Math.min(560,Math.max(1,W-24)),height=104;
+    if(this.toast && this.toast.width!==width){
+      const view=this.makeToastView(this.toast.label,width);destroyTree(this.toast.view);this.app.stage.addChild(view);
+      this.toast.view=view;this.toast.width=width;this.toast.box=null;this.notificationStats.relayouts++;
     }
-    if (!this.toast) return;
-    this.toast.left -= dt;
-    const shown = 2.6 - this.toast.left;
-    // Slides down, waits, slides back up.
-    const y = shown < 0.3 ? -110 + (shown / 0.3) * 122 : this.toast.left < 0.3 ? 12 - ((0.3 - this.toast.left) / 0.3) * 122 : 12;
-    this.toast.view.y = y;
-    if (this.toast.left <= 0) {
-      destroyTree(this.toast.view);
-      this.toast = null;
+    const tutorial=this.tutorials.read();
+    const avoid=[...this.controlBoxes().map(box=>({box,label:'control',weight:3})),...this.hudBoxes().map(box=>({box,label:'HUD',weight:2})),...this.vfx.reservedBoxes().map(box=>({box,label:'essential warning',weight:3}))];
+    if(tutorial?.placement?.box)avoid.push({box:tutorial.placement.box,label:'tutorial',weight:3});
+    for(const box of [tutorial?.skipButton,tutorial?.continueButton])if(box)avoid.push({box,label:'tutorial control',weight:3});
+    const box=placeNotice({width,height},{x:12,y:12,width:W-24,height:H-24},avoid,this.toast?.box);
+    if(!this.toast){
+      if(!this.toasts.length)return;
+      if(!box){this.notificationStats.deferred++;return;}
+      const item=this.toasts.shift()!,view=this.makeToastView(item.text,width);
+      this.app.stage.addChild(view);this.toast={view,left:2.6,expires:item.expires,box,label:item.text,width};this.notificationStats.shown++;
+      this.momentSound('achievement','powerup',60,{channel:'ui'});
     }
+    const toast=this.toast;
+    if(toast.expires<=this.age || toast.left<=0){if(toast.expires<=this.age)this.notificationStats.expired++;destroyTree(toast.view);this.toast=null;return;}
+    toast.view.visible=Boolean(box);
+    if(!box){this.notificationStats.deferred++;return;}
+    toast.box=box;toast.view.position.set(box.x,box.y);toast.left-=dt;
+    toast.view.alpha=this.reducedMotion()?1:Math.min(1,(2.6-toast.left)/.15,toast.left/.15);
   }
 
   private topScores(): number[] {
@@ -4791,7 +4875,6 @@ export class Game {
       scale = 1 + (this.punch.amount - 1) * k;
       if (this.punch.left <= 0) this.punch = null;
     }
-    this.stepToast(dt);
     this.scenery.pivot.set(width / 2, height / 2);
     this.scenery.position.set(width / 2 + this.shakeOffset.x, height / 2 + this.shakeOffset.y);
     this.scenery.scale.set(scale);
@@ -4831,13 +4914,36 @@ export class Game {
     if (part >= 1) this.zoomGlide = null;
   }
 
-  place(e: Entity, x: number, y: number): void {
+  /** Runtime coordinates remain the compatible default; fixed design points explicitly opt into layout. */
+  place(e: Entity, x: number, y: number, space: 'runtime' | 'design' = 'runtime'): void {
+    if (e.def.fixed && this.mode.kind === 'play') {
+      const base = this.hudBase.get(e) ?? { x: e.x, y: e.y, width: e.width, height: e.height };
+      Object.assign(base, { x, y, spaceX: space, spaceY: space });
+      this.hudBase.set(e, base);
+      if (space === 'design') { const offset = this.hudOffset(e, base); x += offset.x; y += offset.y; }
+    }
     e.x = e.homeX = x;
     e.y = e.homeY = y;
     e.age = 0;
     e.sway = 0;
     e.animApplied = null;
     this.contacts.moved(e);
+  }
+
+  /** A position tween changes only its own axis; the untouched axis keeps its responsive anchor. */
+  placeAxis(e: Entity, axis: 'x' | 'y', value: number): void {
+    const base = this.hudBase.get(e), other = axis === 'x' ? 'y' : 'x';
+    const saved = base && { value: base[other], space: other === 'x' ? base.spaceX : base.spaceY };
+    this.place(e, axis === 'x' ? value : e.x, axis === 'y' ? value : e.y);
+    if (base && saved) { base[other] = saved.value; if (other === 'x') base.spaceX = saved.space; else base.spaceY = saved.space; }
+  }
+
+  /** Resolve a design-space HUD endpoint without mutating it (glides may recompute after a resize). */
+  designPoint(e: Entity, x: number, y: number): Point {
+    if (!e.def.fixed) return { x, y };
+    const original = this.hudBase.get(e) ?? e;
+    const offset = this.hudOffset(e, { x, y, width: original.width, height: original.height });
+    return { x: x + offset.x, y: y + offset.y };
   }
 
   /** A value's name with any numbered part worked out (gap 7): `lvl[pick]` is `lvl.3` when pick is 3. */
@@ -6543,40 +6649,39 @@ export class Game {
    * inside another (a word on a button, a button on a menu) goes with it. A cover the size of the whole
    * screen grows to the new size.
    */
+  private hudOffset(e: Entity, base: Box): Point {
+    const { width: W, height: H } = this.project.meta;
+    const cover = (b: Box) => b.width >= W * 0.9 && b.height >= H * 0.9;
+    if (cover(base)) return { x: 0, y: 0 };
+    const centre = { x: base.x + base.width / 2, y: base.y + base.height / 2 };
+    let outer: Entity | undefined, holder = base, largest = base.width * base.height;
+    for (const o of this.entities) {
+      if (o === e || !o.def.fixed) continue;
+      const stored = this.hudBase.get(o); if (!stored) continue;
+      // A runtime move is not a new declarative parent for other fixed objects.
+      const b = { x: stored.spaceX === 'runtime' ? o.def.x : stored.x, y: stored.spaceY === 'runtime' ? o.def.y : stored.y, width: stored.width, height: stored.height };
+      const area = b.width * b.height;
+      if (!cover(b) && area > largest && contains(b, centre)) { outer = o; holder = b; largest = area; }
+    }
+    const anchor = (outer ?? e).def.anchor ?? e.def.anchor;
+    const share = (at: number, size: number) => at < size / 3 ? 0 : at > size * 2 / 3 ? 1 : .5;
+    const [sx, sy] = anchor ? ANCHORS[anchor] : [share(holder.x + holder.width / 2, W), share(holder.y + holder.height / 2, H)];
+    return { x: (this.view.width - W) * sx, y: (this.view.height - H) * sy };
+  }
+
   private placeOnScreen(entities: Entity[]): void {
     if (this.mode.kind !== 'play') return;
     const { width: W, height: H } = this.project.meta;
-    const [moreW, moreH] = [this.view.width - W, this.view.height - H];
-    const fixed = entities.filter((e) => e.def.fixed);
+    const fixed = entities.filter(e => e.def.fixed);
     for (const e of fixed) if (!this.hudBase.has(e)) this.hudBase.set(e, { x: e.x, y: e.y, width: e.width, height: e.height });
-    const share = (centre: number, size: number) => (centre < size / 3 ? 0 : centre > (size * 2) / 3 ? 1 : 0.5);
-    const cover = (b: { width: number; height: number }) => b.width >= W * 0.9 && b.height >= H * 0.9;
     for (const e of fixed) {
-      const base = this.hudBase.get(e)!;
-      if (cover(base)) {
-        Object.assign(e, { x: base.x, y: base.y, width: base.width + moreW, height: base.height + moreH });
-        continue;
+      const base = this.hudBase.get(e)!, layout = {...base,x:base.spaceX==='runtime'?e.def.x:base.x,y:base.spaceY==='runtime'?e.def.y:base.y}, offset = this.hudOffset(e, layout);
+      e.x = base.x + (base.spaceX === 'runtime' ? 0 : offset.x);
+      e.y = base.y + (base.spaceY === 'runtime' ? 0 : offset.y);
+      if (base.width >= W * .9 && base.height >= H * .9) {
+        e.width = base.width + this.view.width - W;
+        e.height = base.height + this.view.height - H;
       }
-      const centre = { x: base.x + base.width / 2, y: base.y + base.height / 2 };
-      // The outermost other fixed thing it sits inside decides where it goes (never a whole-screen cover), so a
-      // word on a button on a menu moves with the menu, as the button does: going by the button, a word on a
-      // button low on the menu went to the bottom while its button stayed with the menu.
-      const outer = fixed
-        .map((o) => ({ o, b: this.hudBase.get(o)! }))
-        .filter(({ o, b }) => o !== e && !cover(b) && b.width * b.height > base.width * base.height && contains(b, centre))
-        .sort((a, b) => b.b.width * b.b.height - a.b.width * a.b.height)[0];
-      const holder = outer?.b ?? base;
-      // An anchor, its own or its holder's, says outright which edge it keeps to (flagship Phase D).
-      const anchor = (outer?.o ?? e).def.anchor ?? e.def.anchor;
-      if (anchor) {
-        const [sx, sy] = ANCHORS[anchor];
-        e.x = base.x + moreW * sx;
-        e.y = base.y + moreH * sy;
-        continue;
-      }
-      const at = { x: holder.x + holder.width / 2, y: holder.y + holder.height / 2 };
-      e.x = base.x + moreW * share(at.x, W);
-      e.y = base.y + moreH * share(at.y, H);
     }
   }
 
