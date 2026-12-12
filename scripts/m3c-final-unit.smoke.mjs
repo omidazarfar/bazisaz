@@ -266,7 +266,7 @@ await check('F2 a corrected build is an experimental verification: assertions de
   const changed = { ...PROJECT, meta: { name: 'Mock fixed' } };
   const fx = proposeRegression(base, { markId: 'm2', assertions: [{ path: 'variables.score', op: '>=', value: 1 }] });
   const run = await runRegression({ fixture: fx, recording: base, project: changed, playerHash: BUILD.playerHash, openPlayer, mode: 'experimental' });
-  assert.equal(run.kind, 'modified-build');
+  assert.equal(run.kind, 'modified-project');
   assert.equal(run.status, 'passed');
   assert.equal(run.reproduced, null);
 });
@@ -337,6 +337,158 @@ await check('F5 validation work and errors are bounded (wide objects, huge array
   const nodes = clone(base); nodes.unsupported = []; nodes.marks[1].state.variables = Array.from({ length: 300000 }, (_, i) => [`v${i}`, i]);
   assert.equal(validateRecording(nodes).ok, false);
   assert.ok(performance.now() - t0 < 3000, `validation took ${Math.round(performance.now() - t0)} ms`);
+});
+
+// ---------- Final independent review corrections (A–D) ----------
+// A: the recorded final hash is compared whenever replay actually reaches the recorded end, not only on a full request.
+const odd = record([...tap(10, 5), ...tap(70, 80), ...tap(200, 5)], 250, { marks: [{ id: 'mz', frame: 250, type: 'stuck' }] });
+const short = record([...tap(5, 5)], 40);
+const cutShort = record([...tap(5, 5)], 250, { end: 'limit-events' });
+await check('A1 a full replay compares the final hash (and says the end was reached)', async () => {
+  const r = await replay(odd);
+  assert.equal(r.status, 'matched'); assert.equal(r.claim, 'full-exact');
+  assert.equal(r.coverage.reachedEnd, true); assert.equal(r.coverage.finalHash.compared, true); assert.equal(r.coverage.finalHash.match, true);
+});
+await check('A2 stopAt exactly at the final (checkpoint) frame compares the final hash; still a prefix, not a full attempt', async () => {
+  const r = await replay(base, { stopAt: 300 });
+  assert.equal(r.coverage.fullAttempted, false); assert.equal(r.coverage.reachedEnd, true);
+  assert.equal(r.coverage.finalHash.compared, true); assert.equal(r.coverage.finalHash.match, true);
+  assert.equal(r.status, 'prefix-matched'); assert.equal(r.scope, 'prefix'); assert.equal(r.claim, 'verified-prefix');
+});
+await check('A3 stopAt at a final frame between checkpoints compares the final hash', async () => {
+  const r = await replay(odd, { stopAt: 250 });
+  assert.equal(r.coverage.finalHash.compared, true); assert.equal(r.coverage.finalHash.match, true); assert.equal(r.status, 'prefix-matched');
+});
+await check('A4 a final-frame regression without a mark is confirmed by the final hash', async () => {
+  const fx = proposeRegression(odd, { frame: 250, assertions: [{ path: 'variables.score', op: '==', value: 2 }] });
+  const plain = { ...fx, source: { ...fx.source } };
+  const run = await runRegression({ fixture: plain, recording: { ...odd, marks: [] }, project: PROJECT, playerHash: BUILD.playerHash, openPlayer, mode: 'exact' });
+  assert.equal(run.status, 'passed', JSON.stringify(run)); assert.equal(run.reproduced, true);
+});
+await check('A5 a recording shorter than one checkpoint interval is confirmed at its end by the final hash', async () => {
+  assert.equal(short.checks.hashes.length, 0);
+  const r = await replay(short, { stopAt: 40 });
+  assert.equal(r.coverage.finalHash.compared, true); assert.equal(r.status, 'prefix-matched');
+  const fx = proposeRegression(short, { frame: 40, assertions: [{ path: 'variables.score', op: '==', value: 1 }] });
+  const run = await runRegression({ fixture: fx, recording: short, project: PROJECT, playerHash: BUILD.playerHash, openPlayer, mode: 'exact' });
+  assert.equal(run.status, 'passed', JSON.stringify(run)); assert.equal(run.reproduced, true);
+});
+await check('A6 a final-hash mismatch at an explicit end boundary is a divergence, never a match', async () => {
+  const bad = clone(odd); bad.end.finalHash = 'ffffffffffffff';
+  const r = await replay(bad, { stopAt: 250 });
+  assert.equal(r.coverage.finalHash.compared, true); assert.equal(r.coverage.finalHash.match, false);
+  assert.equal(r.status, 'diverged');
+  const fx = proposeRegression(bad, { frame: 250, assertions: [{ path: 'variables.score', op: '==', value: 2 }] });
+  const run = await runRegression({ fixture: fx, recording: bad, project: PROJECT, playerHash: BUILD.playerHash, openPlayer, mode: 'exact' });
+  assert.equal(run.status, 'untrusted'); assert.equal(run.reproduced, false);
+});
+await check('A7 a mark at the final frame checks both the mark hash and the final hash', async () => {
+  const r = await replay(odd, { mark: 'mz' });
+  assert.equal(r.mark.match, true); assert.equal(r.coverage.finalHash.compared, true); assert.equal(r.coverage.finalHash.match, true);
+  assert.equal(r.claim, 'mark-reproduced');
+});
+await check('A8 stopping one frame before the end does not claim the final hash', async () => {
+  const r = await replay(odd, { stopAt: 249 });
+  assert.equal(r.coverage.reachedEnd, false); assert.equal(r.coverage.finalHash.compared, false);
+});
+await check('A9 a work-limited replay that does not reach the end compares no final hash and claims nothing full', async () => {
+  const r = await replay(odd, { maxFrames: 100 });
+  assert.equal(r.coverage.reachedEnd, false); assert.equal(r.coverage.finalHash.compared, false);
+  assert.notEqual(r.status, 'matched'); assert.notEqual(r.claim, 'full-exact');
+});
+await check('A10 a legitimately incomplete recording: its committed end is verified by its final hash', async () => {
+  assert.equal(validateRecording(cutShort).ok, true, JSON.stringify(validateRecording(cutShort).errors));
+  const at = await replay(cutShort, { stopAt: 250 });
+  assert.equal(at.coverage.finalHash.compared, true); assert.equal(at.coverage.finalHash.match, true);
+  const full = await replay(cutShort);
+  assert.equal(full.status, 'incomplete'); assert.equal(full.claim, 'verified-prefix'); assert.equal(full.coverage.finalHash.match, true);
+});
+
+// B: an experimental (corrected-build) regression passes only on a valid execution that reached its frame.
+const changedProject = { ...PROJECT, meta: { name: 'Mock changed' } };
+const fxB = proposeRegression(base, { markId: 'm2', assertions: [{ path: 'variables.score', op: '>=', value: 1 }] });
+const runB = (more = {}, open = openPlayer) => runRegression({ fixture: fxB, recording: base, project: changedProject, playerHash: BUILD.playerHash, openPlayer: open, mode: 'experimental', ...more });
+await check('B1 a successful experimental correction: valid execution, assertions passed, no reproduction claimed', async () => {
+  const run = await runB();
+  assert.equal(run.status, 'passed', JSON.stringify(run)); assert.equal(run.reproduced, null); assert.equal(run.execution.valid, true);
+});
+await check('B2 assertions pass but the page raised an error: not passed; the assertion outcome is kept as evidence', async () => {
+  const run = await runB({}, (o) => openPlayer(o, { pageErrors: ['TypeError: boom'] }));
+  assert.equal(run.status, 'error', JSON.stringify(run)); assert.equal(run.assertions, 'passed'); assert.equal(run.execution.valid, false); assert.equal(run.reproduced, null);
+});
+await check('B3 assertions pass but not every input was dispatched: not passed', async () => {
+  const lossy = (o) => { const p = openPlayer(o); const ev = p.page.evaluate; p.page.evaluate = async (fn, arg) => { const out = await ev(fn, arg); if (out && typeof out === 'object' && 'dispatched' in out && out.dispatched > 0) out.dispatched--; return out; }; return p; };
+  const run = await runB({}, lossy);
+  assert.notEqual(run.status, 'passed', JSON.stringify(run)); assert.equal(run.reproduced, null);
+});
+await check('B4 the requested frame is not reached: not passed', async () => {
+  const run = await runB({ maxFrames: 100 });
+  assert.equal(run.status, 'not-reached', JSON.stringify(run)); assert.equal(run.reproduced, null);
+  const crash = await runB({}, (o) => openPlayer(o, { fail: 100 }));
+  assert.equal(crash.status, 'error');
+});
+await check('B5 failing assertions on a valid experimental execution fail', async () => {
+  const run = await runRegression({ fixture: { ...fxB, assertions: [{ path: 'variables.score', op: '>', value: 99 }] }, recording: base, project: changedProject, playerHash: BUILD.playerHash, openPlayer, mode: 'experimental' });
+  assert.equal(run.status, 'failed'); assert.equal(run.execution.valid, true);
+});
+await check('B6 an unknown assertion result stays unknown', async () => {
+  const fx = proposeRegression(crowd, { markId: 'm1', assertions: [{ path: 'object.mob.x', op: '==', value: 0 }] }); // 119 mobs: ambiguous
+  const run = await runRegression({ fixture: fx, recording: crowd, project: changedProject, playerHash: BUILD.playerHash, openPlayer, mode: 'experimental' });
+  assert.equal(run.status, 'unknown', JSON.stringify(run.results)); assert.equal(run.execution.valid, true);
+});
+await check('B7 intentional divergence from the recorded state with a valid execution: the assertions decide', async () => {
+  const other = clone(base); other.checks.hashes = other.checks.hashes.map(() => 'eeeeeeeeeeeeee');
+  const fx = proposeRegression(other, { markId: 'm2', assertions: [{ path: 'variables.score', op: '>=', value: 1 }] });
+  const run = await runRegression({ fixture: fx, recording: other, project: changedProject, playerHash: BUILD.playerHash, openPlayer, mode: 'experimental' });
+  assert.equal(run.status, 'passed', JSON.stringify(run)); assert.equal(run.reproduced, null);
+});
+
+// C: project and player build are told apart.
+const runC = (project, playerHash, mode) => runRegression({ fixture: proposeRegression(base, { markId: 'm2', assertions: [{ path: 'scene', op: '==', value: 's' }] }), recording: base, project, playerHash, openPlayer, mode });
+await check('C1 same project and build: original; exact reproduction', async () => {
+  const run = await runC(PROJECT, BUILD.playerHash, 'exact');
+  assert.equal(run.kind, 'original'); assert.deepEqual(run.identity, { project: 'same', player: 'same' }); assert.equal(run.reproduced, true); assert.equal(run.reproduction, 'exact');
+});
+await check('C2 changed project only (experimental)', async () => {
+  const run = await runC(changedProject, BUILD.playerHash, 'experimental');
+  assert.equal(run.kind, 'modified-project'); assert.deepEqual(run.identity, { project: 'changed', player: 'same' });
+});
+await check('C3 changed player build only: compatible replay is a compatible reproduction, not the original build', async () => {
+  const run = await runC(PROJECT, 'bbbbbbbbbbbbbb', 'compatible');
+  assert.equal(run.kind, 'modified-player'); assert.deepEqual(run.identity, { project: 'same', player: 'changed' });
+  assert.equal(run.reproduced, true); assert.equal(run.reproduction, 'compatible');
+  const exact = await runC(PROJECT, 'bbbbbbbbbbbbbb', 'exact');
+  assert.equal(exact.status, 'incompatible'); assert.equal(exact.kind, 'modified-player');
+});
+await check('C4 both changed', async () => {
+  const run = await runC(changedProject, 'bbbbbbbbbbbbbb', 'experimental');
+  assert.equal(run.kind, 'modified-project-and-player');
+});
+await check('C5 missing build identity is unknown, never the original', async () => {
+  const run = await runC(PROJECT, null, 'compatible');
+  assert.equal(run.identity.player, 'unknown'); assert.notEqual(run.kind, 'original');
+});
+await check('C6 experimental against a changed engine with unchanged game declarations', async () => {
+  const run = await runC(PROJECT, 'bbbbbbbbbbbbbb', 'experimental');
+  assert.equal(run.kind, 'modified-player'); assert.equal(run.reproduced, null);
+});
+
+// D: assertions over a stored (display) state whose texts were cut.
+const textState = (cutChars, ...text) => ({ scene: 's', time: 0, variables: [], text, objects: [], ...(cutChars ? { truncated: { chars: cutChars } } : {}) });
+const cut200 = `${'a'.repeat(200)}…`;
+await check('D complete texts are known; a text cut to its bound is unknown for == and !=; a cut collection is unknown', async () => {
+  const short = evaluateAssertions(textState(0, ['t', 'hi']), [{ path: 'text.t', op: '==', value: 'hi' }])[0];
+  assert.equal(short.outcome, 'passed');
+  const edge = evaluateAssertions(textState(1, ['t', 'b'.repeat(200)], ['u', cut200]), [{ path: 'text.t', op: '==', value: 'b'.repeat(200) }])[0];
+  assert.equal(edge.outcome, 'passed', 'a complete text exactly at the bound');
+  const [eq, ne] = evaluateAssertions(textState(1, ['u', cut200]), [{ path: 'text.u', op: '==', value: cut200 }, { path: 'text.u', op: '!=', value: 'x' }]);
+  assert.equal(eq.outcome, 'unknown'); assert.equal(ne.outcome, 'unknown');
+  const valueCut = evaluateAssertions({ scene: 's', variables: [], text: [], objects: [[1, 'hero', 0, 0, 0, 0, 1, 1, 0, 1, 1, [['tag', cut200]]]], truncated: { chars: 1 } }, [{ path: 'object.hero.values.tag', op: '!=', value: 'x' }])[0];
+  assert.equal(valueCut.outcome, 'unknown', 'a cut object value');
+  const missing = evaluateAssertions({ ...textState(0), truncated: { text: 3 } }, [{ path: 'text.gone', op: 'absent' }])[0];
+  assert.equal(missing.outcome, 'unknown');
+  const live = evaluateAssertions(textState(0, ['u', 'c'.repeat(500)]), [{ path: 'text.u', op: '==', value: 'c'.repeat(500) }])[0];
+  assert.equal(live.outcome, 'passed', 'the full (uncut) state is unaffected');
 });
 
 if (report) console.log(JSON.stringify({ passed, failed: failures.length, failures }, null, 1));

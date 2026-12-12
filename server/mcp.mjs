@@ -938,7 +938,7 @@ tool('propose_regression', 'Turns a reproduced moment of a recording into a regr
     try { fixture = proposeRegression(rec, { markId: mark, frame, assertions, expected, failing }); } catch (e) { throw new Refused(e.message); }
     const project = (await need()).project;
     const run = await engine.replay((openPlayer, playerHash) => runRegression({ fixture, recording: rec, project, playerHash, openPlayer, mode }));
-    const path = folder.write(name, JSON.stringify({ ...fixture, recordingFile: `${String(recording).replace(/\.recording\.json$/i, '')}${REC_EXT}`, lastRun: { status: run.status, kind: run.kind ?? null, reproduced: run.reproduced ?? null, mode, results: run.results ?? null } }, null, 2), '.regression.json');
+    const path = folder.write(name, JSON.stringify({ ...fixture, recordingFile: `${String(recording).replace(/\.recording\.json$/i, '')}${REC_EXT}`, lastRun: { status: run.status, kind: run.kind ?? null, identity: run.identity ?? null, reproduced: run.reproduced ?? null, reproduction: run.reproduction ?? null, execution: run.execution ?? null, mode, results: run.results ?? null } }, null, 2), '.regression.json');
     return text(JSON.stringify({ path, status: fixture.status, run }, null, 1));
   });
 

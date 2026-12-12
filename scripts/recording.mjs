@@ -375,14 +375,16 @@ export async function replayRecording({ recording, project, playerHash = null, o
     const pageErrors = pageErrorsOf(played);
     if (!gameplayError && pageErrors.length) gameplayError = { frames: null, message: pageErrors.slice(-3).join(' | ').slice(0, 300) };
     const expectedChecks = Math.min(Math.floor(reached / every), rec.checks.hashes.length);
-    const full = fullAttempted && reached === totalFrames && Boolean(rec.end);
+    // The recorded end was reached (whatever was requested): its final hash applies to this boundary.
+    const reachedEnd = Boolean(rec.end) && reached === rec.end.frame;
+    const full = fullAttempted && reachedEnd;
     const coverage = {
-      requestedFrame: requested, reachedFrame: reached, totalFrames, reachedRequested: reached === requested, fullAttempted,
+      requestedFrame: requested, reachedFrame: reached, totalFrames, reachedRequested: reached === requested, fullAttempted, reachedEnd,
       checkpoints: { expected: expectedChecks, compared, matched, notCovered: Math.floor(reached / every) - expectedChecks },
       finalHash: { compared: false },
       inputs: { dispatched: index, expected: rec.inputs.filter((e) => e.frame < reached).length },
     };
-    if (full && final) coverage.finalHash = { compared: true, recorded: rec.end.finalHash, actual: final.hash, match: rec.end.finalHash === final.hash };
+    if (reachedEnd && final) coverage.finalHash = { compared: true, recorded: rec.end.finalHash, actual: final.hash, match: rec.end.finalHash === final.hash };
     const markChecks = final ? rec.marks.filter((m) => m.frame === reached && (!markRecord || m.id === markRecord.id)).map((m) => ({ id: m.id, frame: m.frame, recordedHash: m.hash, actualHash: final.hash, match: m.hash === final.hash })) : [];
     const result = { ...base, frames: reached, wallSeconds: Math.round(performance.now() - started) / 1000, checkpoints: { compared, matched }, coverage };
     if (coverage.finalHash.compared) result.finalHash = { recorded: coverage.finalHash.recorded, actual: coverage.finalHash.actual, match: coverage.finalHash.match };
@@ -504,13 +506,15 @@ export function evaluateAssertions(state, assertions) {
   const objects = Array.isArray(state && state.objects) ? state.objects : [];
   const omitted = Number(state && state.objectsOmitted) > 0;
   const cut = (state && state.truncated) || {};
+  // A stored text cut to its bound ends in "…" past 200 characters (STORED_STATE.chars): its full value is unknown.
+  const cutText = (v) => Boolean(cut.chars) && typeof v === 'string' && v.length > 200;
   const FIELD = { x: 2, y: 3, vx: 4, vy: 5, health: 9 };
   const read = (path) => {
     if (path === 'scene' || path === 'time') return { known: true, present: state[path] !== undefined, value: state[path] };
     const dot = path.indexOf('.'), head = path.slice(0, dot), rest = path.slice(dot + 1);
     if (head === 'variables' || head === 'text') {
       const hit = (state[head] || []).find((e) => e[0] === rest);
-      if (hit) return cut.chars && typeof hit[1] === 'string' && hit[1].length > 200 ? { known: false, why: 'the text was cut' } : { known: true, present: true, value: hit[1] };
+      if (hit) return cutText(hit[1]) ? { known: false, why: 'the text was cut' } : { known: true, present: true, value: hit[1] };
       return cut[head] ? { known: false, why: `${head} were cut from this stored state` } : { known: true, present: false };
     }
     if (head === 'count') return omitted ? { known: false, why: `${state.objectsOmitted} objects were cut from this stored state` } : { known: true, present: true, value: objects.filter((o) => o[1] === rest).length };
@@ -522,6 +526,7 @@ export function evaluateAssertions(state, assertions) {
     if (field === 'visible') value = o[10] === 1 || o[10] === true;
     else if (field.indexOf('values.') === 0) {
       const hit = (o[11] || []).find((e) => e[0] === field.slice(7));
+      if (hit && cutText(hit[1])) return { known: false, why: 'the value was cut' };
       if (hit) value = hit[1];
       else if (cut.values) return { known: false, why: 'object values were cut from this stored state' };
       else present = false;
@@ -580,7 +585,7 @@ export function fixtureSourceProblem(fixture, rec) {
  * assertions say. Corrected-build verification (mode experimental): the project may differ on purpose; the
  * assertions decide and nothing claims a reproduction ("reproduced": null). Assertions run on the full live state.
  */
-export async function runRegression({ fixture, recording, project, playerHash, openPlayer, mode = 'exact' }) {
+export async function runRegression({ fixture, recording, project, playerHash, openPlayer, mode = 'exact', maxFrames = RECORDING_LIMITS.replayFrames }) {
   if (!isObj(fixture) || fixture.format !== REGRESSION_FORMAT) throw new Error(`fixture must be ${REGRESSION_FORMAT}.`);
   const assertions = checkAssertions(fixture.assertions);
   const checked = validateRecording(recording);
@@ -591,16 +596,36 @@ export async function runRegression({ fixture, recording, project, playerHash, o
   const at = fixture.reproduction.untilFrame;
   const m = fixture.source.mark ? rec.marks.find((x) => x.id === fixture.source.mark) : null;
   const useMark = m && m.frame === at ? m.id : null;
-  const replay = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode, ...(useMark ? { mark: useMark } : { stopAt: at }), collect: at > 0 ? [at] : null, assertions });
+  const replay = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode, ...(useMark ? { mark: useMark } : { stopAt: at }), collect: at > 0 ? [at] : null, assertions, maxFrames });
   const baseline = { status: replay.status, claim: replay.claim ?? null, scope: replay.scope ?? null, coverage: replay.coverage ?? null, mark: replay.mark ?? null, reason: replay.reason ?? null, identity: replay.identity };
-  const kind = mode === 'experimental' && !replay.identity?.project?.match ? 'modified-build' : 'original-build';
-  if (!replay.assertionResults) return { status: ['incompatible', 'unsupported', 'invalid', 'error'].includes(replay.status) ? replay.status : 'not-reached', kind, frame: at, reproduced: false, baseline };
-  const results = replay.assertionResults;
-  const outcome = combined(results);
-  if (mode === 'experimental') return { status: outcome, kind, frame: at, assertions: outcome, results, reproduced: null, baseline, note: 'an experimental verification against this project: the assertions decide; it reproduces nothing' };
+  // Project and player build are told apart: a corrected engine with the same game is not "the original build".
+  const identity = {
+    project: replay.identity?.project?.match === false ? 'changed' : 'same',
+    player: replay.identity?.build?.match === true ? 'same' : replay.identity?.build?.match === false ? 'changed' : 'unknown',
+  };
+  const kind = identity.project === 'same'
+    ? (identity.player === 'same' ? 'original' : identity.player === 'changed' ? 'modified-player' : 'unknown-player')
+    : (identity.player === 'same' ? 'modified-project' : identity.player === 'changed' ? 'modified-project-and-player' : 'modified-project-unknown-player');
+  const head = { kind, identity, frame: at };
+  const notRun = mode === 'experimental' ? null : false;
+  // Was the execution itself valid? Started, no gameplay/page error, not invalid, reached the frame, every input before it dispatched, assertions evaluated.
+  const cov = replay.coverage;
+  const problems = [];
+  if (['incompatible', 'unsupported', 'invalid', 'error'].includes(replay.status)) problems.push(replay.reason ?? replay.status);
+  if (cov && !cov.reachedRequested) problems.push(`stopped at frame ${cov.reachedFrame}, before frame ${at}`);
+  if (cov && cov.inputs.dispatched !== cov.inputs.expected) problems.push('not every input before the frame was dispatched');
+  if (!replay.assertionResults) problems.push('the assertions were not evaluated');
+  const execution = { valid: problems.length === 0, problems };
+  const results = replay.assertionResults ?? null;
+  const outcome = results ? combined(results) : null;
+  if (!execution.valid) {
+    const status = ['incompatible', 'unsupported', 'invalid', 'error'].includes(replay.status) ? replay.status : 'not-reached';
+    return { status, ...head, execution, ...(results ? { assertions: outcome, results, note: 'the assertions ran, but the execution is not valid: their outcome is evidence only' } : {}), reproduced: notRun, baseline };
+  }
+  if (mode === 'experimental') return { status: outcome, ...head, execution, assertions: outcome, results, reproduced: null, baseline, note: 'an experimental verification against this project and player: the assertions decide; it reproduces nothing' };
   const confirmed = (replay.status === 'prefix-matched' || replay.status === 'matched' || (replay.status === 'incomplete' && replay.claim === 'verified-prefix'))
-    && replay.coverage.reachedRequested
-    && (replay.mark?.match === true || (at > 0 && at % rec.checks.every === 0 && replay.coverage.checkpoints.compared === at / rec.checks.every) || replay.coverage.finalHash.match === true);
-  if (!confirmed) return { status: 'untrusted', kind, frame: at, assertions: outcome, results, reproduced: false, baseline, reason: replay.status === 'diverged' ? 'the replay diverged from the recording before this frame: the assertions say nothing about the original session' : replay.status === 'unverified' || replay.claim === null ? `the replay is not confirmed: ${replay.reason ?? replay.status}` : `no recorded hash confirms the state at frame ${at} (use a mark, a frame that is a multiple of ${rec.checks.every}, or the end)` };
-  return { status: outcome, kind, frame: at, assertions: outcome, results, reproduced: true, baseline };
+    && (replay.mark?.match === true || (at > 0 && at % rec.checks.every === 0 && cov.checkpoints.compared === at / rec.checks.every) || cov.finalHash.match === true);
+  if (!confirmed) return { status: 'untrusted', ...head, execution, assertions: outcome, results, reproduced: false, baseline, reason: replay.status === 'diverged' ? 'the replay diverged from the recording at or before this frame: the assertions say nothing about the original session' : replay.status === 'unverified' || replay.claim === null ? `the replay is not confirmed: ${replay.reason ?? replay.status}` : `no recorded hash confirms the state at frame ${at} (use a mark, a frame that is a multiple of ${rec.checks.every}, or the end)` };
+  // Exact: same project and player build. Compatible: the projected gameplay state matched under another (or unknown-to-match) build.
+  return { status: outcome, ...head, execution, assertions: outcome, results, reproduced: true, reproduction: mode === 'exact' && identity.player === 'same' ? 'exact' : 'compatible', baseline };
 }

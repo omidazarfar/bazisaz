@@ -420,7 +420,7 @@ async function cmdReplay() {
       try { assertions = JSON.parse(flags.assert ?? '[]'); } catch { fail('--assert must be a JSON array of {path, op, value}.'); }
       const fixture = proposeRegression(rec, { markId: flags.mark, frame: flags.frame === undefined ? undefined : Number(flags.frame), assertions, expected: flags.expected, failing: flags.failing });
       const run = await runRegression({ fixture, recording: rec, project, playerHash, openPlayer, mode });
-      writeFileSync(resolve(process.cwd(), flags.propose), JSON.stringify({ ...fixture, recordingFile: recFile, lastRun: { status: run.status, kind: run.kind ?? null, reproduced: run.reproduced ?? null, mode, results: run.results ?? null } }, null, 2));
+      writeFileSync(resolve(process.cwd(), flags.propose), JSON.stringify({ ...fixture, recordingFile: recFile, lastRun: { status: run.status, kind: run.kind ?? null, identity: run.identity ?? null, reproduced: run.reproduced ?? null, reproduction: run.reproduction ?? null, execution: run.execution ?? null, mode, results: run.results ?? null } }, null, 2));
       console.log(JSON.stringify({ written: flags.propose, status: fixture.status, run }));
       return;
     }

@@ -38,10 +38,12 @@ With a recording you replay their exact session. You do not have to reconstruct 
    - Assertions are evaluated on the **full live game state** in the page, not on the cut stored state.
    - Each gives `passed`, `failed` or `unknown`. `unknown`: several living objects share the id (use `count.<id>` or an id only one object has).
    - A missing value is not `0`, `false` or "not equal": a comparison on it fails with `missing: true`. Types are never coerced (`0` is not `"0"`).
-   - In `exact`/`compatible` mode the run is a **reproduction** (`reproduced: true`) only when a recorded hash confirms the frame: the mark's, a checkpoint's (a multiple of 60) or the end's. Otherwise the status is `untrusted`, whatever the assertions say (for example, when the replay diverged before the frame).
+   - In `exact`/`compatible` mode the run is a **reproduction** (`reproduced: true`) only when a recorded hash confirms the frame: the mark's, a checkpoint's (a multiple of 60) or the end's (the final hash is compared whenever replay reaches the recorded end, also for a regression at the last frame). Otherwise the status is `untrusted`, whatever the assertions say (for example, when the replay diverged before the frame). `reproduction` says how: `exact` (same project and player build) or `compatible` (the projected gameplay state matched under another or unknown build).
+   - Every run reports `execution: {valid, problems}`. It is valid only when the player started, no gameplay or page error happened, the frame was reached, every input before it was dispatched and the assertions were evaluated. Otherwise the status is `error`, `invalid`, `incompatible`, `unsupported` or `not-reached`, never `passed`; assertion outcomes that did run are kept as evidence only.
+   - `identity: {project, player}` (`same` / `changed`, player also `unknown`) and `kind`: `original`, `modified-project`, `modified-player`, `modified-project-and-player`, `unknown-player`, `modified-project-unknown-player`. A corrected engine with an unchanged game is `modified-player`, never `original`.
    - The fixture names its recording, mark, project hash, build and seed; run against another recording it is `invalid`.
 8. **After your fix, check the changed game.** Run `propose_regression` (or the CLI) with `mode: "experimental"`.
-   This is an **experimental verification**, not a reproduction (`kind: "modified-build"`, `reproduced: null`): a changed game is expected to play differently, so only the assertions decide.
+   This is an **experimental verification**, not a reproduction (`kind` names what changed, `reproduced: null`): a changed game is expected to play differently, so the assertions decide, but only on a valid execution (`execution.valid`).
 
 ## Determinism contract (what "matched" means)
 
@@ -64,7 +66,7 @@ The following are **not** claimed: identical pixels, identical particles, identi
 ## Statuses and what was compared
 
 `matched` is only ever a **full** replay. Every replay result carries `scope` (`full`, `prefix`, `mark`), `claim` and `coverage`:
-`coverage` gives the requested and reached frame, the recording's total frames, checkpoints expected/compared/matched, whether the final hash was compared, and the inputs dispatched.
+`coverage` gives the requested and reached frame, the recording's total frames, `fullAttempted` (a full replay was asked for), `reachedEnd` (the recorded end was reached), checkpoints expected/compared/matched, whether the final hash was compared, and the inputs dispatched. The final hash is compared whenever the recorded end is reached, also by `stopAt` or a mark at the last frame; such a run stays a prefix or mark result, never `full`.
 
 | Status | Meaning |
 |---|---|
@@ -93,7 +95,7 @@ contact state. Equal checkpoints mean the hashed fields were equal at those fram
 behaviour, and the hash is not a solver state identity.
 
 **Stored states** (a mark's or keyframe's `state`) are for reading and diffs and are cut to bounds: 96 objects, 256 variables, 64 texts, 64 values per object, 200 characters per text.
-What was cut is counted in `objectsOmitted` and `truncated`. The hash is always of the full state, so a stored state cannot authenticate it.
+What was cut is counted in `objectsOmitted` and `truncated`. The hash is always of the full state, so a stored state cannot authenticate it. Assertions evaluated on a stored state (not the in-page regression path) answer `unknown` for anything the cut may hide: a text or value cut to its bound (200 characters plus "…"), a missing name in a cut list, a missing or counted object when objects were omitted.
 
 ## Recording file (`bazisaz-recording/1`)
 
