@@ -1,0 +1,40 @@
+{
+  "recording": {
+    "frames": 492,
+    "inputs": 48,
+    "marks": 1,
+    "checks": 8,
+    "bytes": 4709,
+    "taps": 15,
+    "drags": 2
+  },
+  "replays": [
+    {
+      "status": "matched",
+      "frames": 492,
+      "wallSeconds": 0.008,
+      "checkpoints": {
+        "compared": 8,
+        "matched": 8
+      }
+    },
+    {
+      "status": "matched",
+      "frames": 492,
+      "wallSeconds": 0.008,
+      "checkpoints": {
+        "compared": 8,
+        "matched": 8
+      }
+    },
+    {
+      "status": "matched",
+      "frames": 492,
+      "wallSeconds": 0.008,
+      "checkpoints": {
+        "compared": 8,
+        "matched": 8
+      }
+    }
+  ]
+}

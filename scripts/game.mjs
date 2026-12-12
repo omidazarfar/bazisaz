@@ -35,6 +35,11 @@
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
+//   node scripts/game.mjs replay <file.json> <recording.json> [--mode exact|compatible|experimental] [--mark m1 [--window 180]]
+//                                                               M3.C: play a human recording again; with --mark, the state there
+//        [--propose out.regression.json --assert '[{"path":"variables.oil","op":">","value":0}]' --expected .. --failing ..]
+//   node scripts/game.mjs export-web <file.json> --out <game.zip> [--recording]
+//                                                               web export; --recording: opt-in recording TEST build (asks first)
 //   node scripts/game.mjs design <file.json> [--plan plan.json] [--save]
 //                                                               advisory design review (facts, plan, concerns, Lab checks, human
 //                                                               questions; no score, never blocks); --save stores the plan in meta.design
@@ -52,12 +57,13 @@
 //                                                               jump buffer, jump cut); `controller --list` explains each
 //
 // Needs `npm install` and `npm run build` first (it plays the built player and editor in headless Chrome).
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
 import { soundsText } from '../server/sounds.mjs';
 import { suggestStructure } from '../server/learning.mjs';
 import { findRepairs } from '../server/repairs.mjs';
+import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runRegression, validateRecording } from './recording.mjs';
 import { blankGame, Engine, GENRES, isBuilt, NOT_BUILT, sceneOf } from './gametools.mjs';
 
 const [command, ...rest] = process.argv.slice(2);
@@ -399,6 +405,46 @@ async function cmdBatch() {
  if(!made.ok)process.exitCode=1;
 }
 
+async function cmdReplay() {
+  const [file, recFile] = args;
+  if (!file || !recFile) usage();
+  const recPath = resolve(process.cwd(), recFile);
+  if (!existsSync(recPath)) fail(`No file at ${recPath}`);
+  if (statSync(recPath).size > RECORDING_LIMITS.importBytes) fail(`${recFile} is larger than ${RECORDING_LIMITS.importBytes} bytes.`);
+  const checked = validateRecording(readFileSync(recPath, 'utf8'));
+  if (!checked.ok) { console.log(JSON.stringify({ status: 'invalid', errors: checked.errors })); process.exitCode = 1; return; }
+  const rec = checked.recording, project = load(file), mode = flags.mode ?? 'exact';
+  await withEngine((engine) => engine.replay(async (openPlayer, playerHash) => {
+    if (flags.propose) {
+      let assertions;
+      try { assertions = JSON.parse(flags.assert ?? '[]'); } catch { fail('--assert must be a JSON array of {path, op, value}.'); }
+      const fixture = proposeRegression(rec, { markId: flags.mark, frame: flags.frame === undefined ? undefined : Number(flags.frame), assertions, expected: flags.expected, failing: flags.failing });
+      const run = await runRegression({ fixture, recording: rec, project, playerHash, openPlayer, mode });
+      writeFileSync(resolve(process.cwd(), flags.propose), JSON.stringify({ ...fixture, recordingFile: recFile, lastRun: { status: run.status, mode, results: run.results ?? null } }, null, 2));
+      console.log(JSON.stringify({ written: flags.propose, status: fixture.status, run }));
+      return;
+    }
+    if (flags.mark) {
+      const ctx = markContext(rec, flags.mark, flags.window ? Number(flags.window) : 180);
+      const r = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode, stopAt: ctx.mark.frame, collect: [ctx.mark.frame] });
+      const state = r.actualStates?.[ctx.mark.frame] ?? null;
+      console.log(JSON.stringify({ ...ctx, replay: { status: r.status, reason: r.reason, divergence: r.divergence ?? null }, replayedState: state, sameAsRecorded: state ? JSON.stringify(state) === JSON.stringify(ctx.recordedState) : null }));
+      return;
+    }
+    const { actualStates, ...r } = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode });
+    console.log(JSON.stringify(r));
+    if (!['matched'].includes(r.status)) process.exitCode = 1;
+  }));
+}
+
+async function cmdExportWeb() {
+  if (!args[0] || !flags.out || flags.out === 'yes') usage();
+  const made = await agentCall('web', load(args[0]), { recording: Boolean(flags.recording) });
+  if (made.error) fail(made.error);
+  writeFileSync(resolve(process.cwd(), flags.out), Buffer.from(made.base64, 'base64'));
+  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording) }));
+}
+
 async function cmdPlaytest() {
   if (!args[0] || !flags.out || flags.out === 'yes') usage();
   built();
@@ -416,7 +462,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

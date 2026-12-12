@@ -1,0 +1,225 @@
+// M3.C: recording and deterministic replay, end to end. A real (trusted, CDP touch) session is recorded by the
+// recording player, then replayed three times from frame 0 with checkpoint comparison; negative cases must be
+// caught (changed input, seed, project, build; truncated, malformed and hostile files). Chromium only.
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { launch, openPage, root } from './browser.mjs';
+import { encounterFixture } from './m3c-fixtures.mjs';
+import { loadEngine } from './catalogue/build.mjs';
+import { validateRecording, replayRecording, playerIdentity, projectIdentity, markContext, proposeRegression, runRegression, evaluateAssertions, RECORDING_LIMITS } from './recording.mjs';
+
+const only = process.env.ONLY?.split(',');
+let passed = 0;
+const check = async (name, fn) => {
+  if (only && !only.some((o) => name.includes(o))) return;
+  await fn();
+  passed++;
+  console.log('PASS', name);
+};
+const browser = await launch();
+const playerHtml = readFileSync(resolve(root, 'dist/index.html'), 'utf8');
+const playerHash = playerIdentity(playerHtml);
+const url = pathToFileURL(resolve(root, 'dist/index.html')).href;
+const openPlayer = async ({ project: proj, viewport, fill, storage, playOptions }) => {
+  const ctx = await browser.createBrowserContext();
+  try {
+    const played = await openPage(ctx, url, { project: proj, viewport: { ...viewport, deviceScaleFactor: 1 }, fill, storage, playOptions, manual: true, freshStorage: true, watermark: false });
+    await played.page.waitForFunction(() => window.__game, { timeout: 120000 });
+    return { ...played, dispose: () => ctx.close() };
+  } catch (e) { await ctx.close().catch(() => {}); throw e; }
+};
+const out = resolve(root, 'test-results/m3c');
+mkdirSync(out, { recursive: true });
+
+/** Records a real session: trusted touches through Chrome's input pipeline, marks through the recorder's panel. */
+async function recordSession(proj, { seconds = 6, storage = null } = {}) {
+  const ctx = await browser.createBrowserContext();
+  const { page } = await openPage(ctx, url, { project: proj, viewport: { width: 390, height: 844, deviceScaleFactor: 1, hasTouch: true }, fill: true, recorder: true, freshStorage: true, storage, watermark: false });
+  await page.evaluateOnNewDocument(() => {});
+  await page.evaluate((h) => (window.__BAZISAZ_BUILD__ = { playerHash: h, engine: 'smoke' }), playerHash);
+  const button = async (text) => {
+    const h = await page.waitForFunction((t) => [...document.querySelectorAll('button')].find((b) => b.textContent === t), { timeout: 60000 }, text);
+    await h.asElement().click();
+  };
+  await button('Start recording');
+  await page.waitForFunction(() => window.__bazisazRecording && window.__game, { timeout: 120000 });
+  const screenOf = (wantTag) => page.evaluate((wantTag) => {
+    const g = window.__game, r = g.app.canvas.getBoundingClientRect();
+    const e = g.entities.find((x) => x.alive && (wantTag ? x.def.tags.includes(wantTag) : x.def.id === 'hero'));
+    if (!e) return null;
+    const p = g.worldToScreen({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
+    return { x: r.left + p.x * r.width / g.view.width, y: r.top + p.y * r.height / g.view.height };
+  }, wantTag);
+  const until = Date.now() + seconds * 1000;
+  let drags = 0, taps = 0, marked = false;
+  while (Date.now() < until) {
+    const mob = await screenOf('mob');
+    if (mob) { await page.touchscreen.tap(mob.x, mob.y); taps++; }
+    if (drags < 2) {
+      const hero = await screenOf(null);
+      if (hero) {
+        await page.touchscreen.touchStart(hero.x, hero.y);
+        for (let i = 1; i <= 6; i++) await page.touchscreen.touchMove(hero.x + i * 8 * (drags ? -1 : 1), hero.y - i * 4);
+        await page.touchscreen.touchEnd();
+        drags++;
+      }
+    }
+    if (!marked && Date.now() > until - seconds * 500) {
+      await (await page.$('[data-bazisaz-recorder] button')).click();
+      await button('Tap didn\'t work');
+      marked = true;
+    }
+    await new Promise((r) => setTimeout(r, 120));
+  }
+  await (await page.$('[data-bazisaz-recorder] button')).click();
+  await button('Stop recording');
+  const rec = await page.evaluate(() => JSON.parse(JSON.stringify(window.__bazisazRecording)));
+  const kept = await page.evaluate((k) => localStorage.getItem(k), `bazisaz-recording:${proj.app.appId}`);
+  await ctx.close();
+  return { rec, taps, drags, kept };
+}
+
+const fixture = encounterFixture();
+{ const engine = await loadEngine(); assert.deepEqual(engine.validate.validateProject(fixture, { strict: true }), []); await engine.close(); }
+const session = await recordSession(fixture, { seconds: 8 });
+const rec = session.rec;
+writeFileSync(resolve(out, 'fixture-recording.json'), JSON.stringify(rec));
+
+await check('the recording player records a real session (trusted touches, marks, checkpoints) and keeps it on the phone', async () => {
+  const v = validateRecording(JSON.stringify(rec));
+  assert.equal(v.ok, true, JSON.stringify(v.errors));
+  assert.ok(rec.end && rec.end.reason === 'stopped' && rec.end.complete, JSON.stringify(rec.end));
+  assert.ok(rec.end.frame >= 120, `frames ${rec.end.frame}`);
+  assert.ok(rec.inputs.filter((e) => e.type === 'pointerDown').length >= 3, 'touches recorded');
+  assert.ok(rec.inputs.some((e) => e.type === 'pointerMove'), 'drag moves recorded');
+  assert.equal(rec.marks.length, 1);
+  assert.equal(rec.marks[0].type, 'input-problem');
+  assert.ok(rec.checks.hashes.length === Math.floor(rec.end.frame / 60), `${rec.checks.hashes.length} checks for ${rec.end.frame} frames`);
+  assert.equal(rec.project.hash.value, projectIdentity(fixture).value, 'project identity');
+  assert.equal(rec.build.playerHash, playerHash);
+  assert.ok(session.kept && JSON.parse(session.kept).id === rec.id, 'kept in local storage');
+  // The recorder's own panel taps are not game input: every recorded pointer is a game finger in view pixels.
+  assert.ok(rec.inputs.every((e) => e.type !== 'pointerDown' || (e.x >= 0 && e.x <= rec.viewport.view.width && e.y >= 0 && e.y <= rec.viewport.view.height)));
+});
+
+const results = [];
+await check('three independent replays of the recorded session match every checkpoint and the final state', async () => {
+  for (let i = 0; i < 3; i++) {
+    const r = await replayRecording({ recording: rec, project: fixture, playerHash, openPlayer });
+    results.push(r);
+    assert.equal(r.status, 'matched', JSON.stringify({ status: r.status, reason: r.reason, divergence: r.divergence, finalHash: r.finalHash }));
+    assert.equal(r.checkpoints.compared, rec.checks.hashes.length);
+    assert.equal(r.checkpoints.matched, r.checkpoints.compared);
+    assert.equal(r.finalHash.match, true);
+  }
+});
+
+await check('a changed input is detected as divergence at a checkpoint, not hidden by the ending', async () => {
+  const bad = structuredClone(rec);
+  const i = bad.inputs.findIndex((e) => e.type === 'pointerDown');
+  // Move the first touch far away from what it hit, and its release with it.
+  bad.inputs[i].x = 5; bad.inputs[i].y = 5;
+  const up = bad.inputs.findIndex((e, j) => j > i && e.pointerId === bad.inputs[i].pointerId && e.type !== 'pointerDown');
+  if (up >= 0) { bad.inputs[up].x = 5; bad.inputs[up].y = 5; }
+  const r = await replayRecording({ recording: bad, project: fixture, playerHash, openPlayer });
+  assert.equal(r.status, 'diverged', JSON.stringify(r.status));
+  assert.ok(r.divergence.checkpointFrame > r.divergence.lastMatchingFrame);
+  assert.ok(r.divergence.inputsAround.length >= 0);
+});
+
+await check('a different seed diverges (the seed is what makes random spawns replayable)', async () => {
+  const bad = structuredClone(rec);
+  bad.settings.seed = (bad.settings.seed + 1) >>> 0;
+  const r = await replayRecording({ recording: bad, project: fixture, playerHash, openPlayer });
+  assert.equal(r.status, 'diverged');
+  assert.equal(r.divergence.checkpointFrame, 60, 'spawn times differ within the first second');
+});
+
+await check('a changed project is incompatible in exact mode and is not called divergence in experimental mode', async () => {
+  const changed = structuredClone(fixture);
+  changed.scenes[0].prefabs[0].behaviors[0].speed = 200;
+  const exact = await replayRecording({ recording: rec, project: changed, playerHash, openPlayer });
+  assert.equal(exact.status, 'incompatible');
+  assert.equal(exact.identity.project.match, false);
+  const exp = await replayRecording({ recording: rec, project: changed, playerHash, openPlayer, mode: 'experimental' });
+  assert.equal(exp.status, 'unverified');
+  assert.ok(exp.divergence, 'differences reported');
+});
+
+await check('another player build is incompatible in exact mode, replayable as "compatible"', async () => {
+  const exact = await replayRecording({ recording: rec, project: fixture, playerHash: '00000000000000', openPlayer });
+  assert.equal(exact.status, 'incompatible');
+  const compat = await replayRecording({ recording: rec, project: fixture, playerHash: '00000000000000', openPlayer, mode: 'compatible' });
+  assert.equal(compat.status, 'matched');
+  const unknown = await replayRecording({ recording: { ...rec, build: null }, project: fixture, playerHash, openPlayer });
+  assert.equal(unknown.status, 'unverified', 'no build identity: matched gameplay is not called exact');
+});
+
+await check('a truncated recording (missing end / missing inputs) is incomplete or diverged, never matched', async () => {
+  const open = { ...structuredClone(rec), end: null };
+  const r1 = await replayRecording({ recording: open, project: fixture, playerHash, openPlayer });
+  assert.equal(r1.status, 'incomplete');
+  const cut = structuredClone(rec);
+  const half = Math.floor(cut.inputs.length / 2);
+  cut.inputs = cut.inputs.slice(0, half);
+  // A cut that leaves a finger down is rejected outright; otherwise the replay must diverge.
+  const v = validateRecording(cut);
+  if (v.ok) {
+    const r2 = await replayRecording({ recording: cut, project: fixture, playerHash, openPlayer });
+    assert.notEqual(r2.status, 'matched');
+  }
+});
+
+await check('a mark is inspected at its frame: replayed state equals the recorded state there', async () => {
+  const m = rec.marks[0];
+  const ctx = markContext(rec, m.id, 180);
+  assert.equal(ctx.mark.type, 'input-problem');
+  assert.ok(ctx.inputsBefore.every((e) => e.frame <= m.frame));
+  const r = await replayRecording({ recording: rec, project: fixture, playerHash, openPlayer, stopAt: m.frame, collect: [m.frame] });
+  const state = r.actualStates[m.frame];
+  assert.ok(state, 'state at the mark');
+  assert.deepEqual(state, m.state);
+});
+
+await check('a regression proposal replays to its frame and evaluates only declarative assertions', async () => {
+  const m = rec.marks[0];
+  const score = m.state.variables.find(([k]) => k === 'score')[1];
+  const fx = proposeRegression(rec, { markId: m.id, assertions: [{ path: 'variables.score', op: '==', value: score }, { path: 'count.hero', op: '==', value: 1 }], expected: 'score as recorded', failing: 'n/a (fixture)' });
+  assert.equal(fx.status, 'proposed');
+  const run = await runRegression({ fixture: fx, recording: rec, project: fixture, playerHash, openPlayer, mode: 'exact' });
+  assert.equal(run.status, 'passed', JSON.stringify(run));
+  const wrong = { ...fx, assertions: [{ path: 'variables.score', op: '==', value: score + 1000 }] };
+  const failed = await runRegression({ fixture: wrong, recording: rec, project: fixture, playerHash, openPlayer, mode: 'exact' });
+  assert.equal(failed.status, 'failed');
+  assert.throws(() => proposeRegression(rec, { markId: m.id, assertions: [{ path: 'constructor.prototype', op: '==', value: 1 }] }), /path must be/);
+  assert.throws(() => proposeRegression(rec, { markId: m.id, assertions: [{ path: 'variables.score', op: 'eval', value: 'process.exit()' }] }), /op must be/);
+  assert.equal(evaluateAssertions({ objects: [] }, [{ path: 'object.hero.x', op: 'absent' }])[0].passed, true);
+});
+
+await check('hostile and malformed files are rejected safely', async () => {
+  const cases = {
+    notJson: '{"format":',
+    proto: JSON.stringify({ ...rec, __proto__: null }).replace('"format"', '"__proto__":{"polluted":1},"format"'),
+    deep: JSON.stringify({ ...rec, keyframes: [{ frame: 60, hash: rec.checks.hashes[0], state: JSON.parse('['.repeat(20) + ']'.repeat(20)) }] }),
+    huge: 'x'.repeat(RECORDING_LIMITS.importBytes + 1),
+    badPointer: JSON.stringify({ ...rec, inputs: [{ frame: 0, type: 'pointerDown', pointerId: 99, x: 1, y: 1 }] }),
+    nan: JSON.stringify(rec).replace(`"seed":${rec.settings.seed}`, '"seed":1e999'),
+    order: JSON.stringify({ ...rec, inputs: [{ frame: 5, type: 'keyDown', code: 'Space' }, { frame: 2, type: 'keyUp', code: 'Space' }] }),
+    script: JSON.stringify({ ...rec, inputs: [{ frame: 0, type: 'eval', code: 'alert(1)' }] }),
+    longNote: JSON.stringify({ ...rec, marks: [{ ...rec.marks[0], note: 'n'.repeat(500) }] }),
+    foreignStorage: JSON.stringify({ ...rec, storage: { policy: 'snapshot', complete: true, entries: { 'other-site-token': 'x' } } }),
+    unknownField: JSON.stringify({ ...rec, url: 'https://example.com' }),
+  };
+  for (const [name, text] of Object.entries(cases)) {
+    const v = validateRecording(text);
+    assert.equal(v.ok, false, `${name} accepted`);
+    assert.ok(v.errors.length >= 1);
+  }
+  assert.equal({}.polluted, undefined, 'no prototype pollution');
+});
+
+console.log(`M3C replay: ${passed} checks passed`);
+writeFileSync(resolve(out, 'replay-results.json'), JSON.stringify({ recording: { frames: rec.end.frame, inputs: rec.inputs.length, marks: rec.marks.length, checks: rec.checks.hashes.length, bytes: JSON.stringify(rec).length, taps: session.taps, drags: session.drags }, replays: results.map((r) => ({ status: r.status, frames: r.frames, wallSeconds: r.wallSeconds, checkpoints: r.checkpoints })) }, null, 2));
+await browser.close();

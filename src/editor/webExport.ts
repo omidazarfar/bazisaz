@@ -1,4 +1,5 @@
 import type { GameProject } from '../format/types';
+import { textHash } from '../runtime/replay';
 
 /**
  * Export for the web (item 7 of the 2026-11-27 roadmap): the game as a .zip holding one index.html that plays it, for
@@ -14,11 +15,14 @@ const PLAYER = Object.values(import.meta.glob('/dist/index.html', { query: '?raw
 export const canExportWeb = (): boolean => typeof PLAYER === 'string' && PLAYER.includes('<script');
 
 /** The player page with the game in it, as a script before the player's own ("<" escaped, so no text can end it). */
-export function webPage(project: GameProject): string {
+export function webPage(project: GameProject, { recording = false }: { recording?: boolean } = {}): string {
   if (!PLAYER) throw new Error('player page not built');
   const json = JSON.stringify(project).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const at = PLAYER.indexOf('<script');
-  return `${PLAYER.slice(0, at)}<script>window.__GAME_PROJECT__=${json}</script>\n${PLAYER.slice(at)}`;
+  // M3.C: a recording-enabled test build asks the player before recording; it carries the player page's own hash
+  // so a replay can tell whether it runs on the same build. An ordinary export has neither.
+  const extra = recording ? `;window.__BAZISAZ_RECORDER__=true;window.__BAZISAZ_BUILD__={playerHash:${JSON.stringify(textHash(PLAYER))}}` : '';
+  return `${PLAYER.slice(0, at)}<script>window.__GAME_PROJECT__=${json}${extra}</script>\n${PLAYER.slice(at)}`;
 }
 
 /** A name for the file from the game's name: Latin letters, digits and dashes, or the app id's last part. */

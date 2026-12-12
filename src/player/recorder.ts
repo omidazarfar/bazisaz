@@ -264,7 +264,8 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
     pending.push({ frame, type: ev.type === 'keydown' ? 'keyDown' : 'keyUp', code: ev.code });
   };
   const onBlur = (ev: Event) => {
-    if (!ev.isTrusted) return;
+    // Only the page losing focus; a button or field losing focus also passes window in the capture phase.
+    if (!ev.isTrusted || ev.target !== window) return;
     ev.stopImmediatePropagation();
     pending.push({ frame, type: 'blur' });
     slots.clear();

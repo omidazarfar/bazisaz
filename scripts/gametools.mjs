@@ -9,6 +9,7 @@ import { launch, openPage, root, sleep } from './browser.mjs';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
+import { playerIdentity } from './recording.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
 export const PLAYER = resolve(root, 'dist/index.html');
@@ -107,6 +108,33 @@ export class Engine {
     const checked = await this.agent('check', project);
     if (checked.error || checked.problems?.length) throw new Error(checked.error ?? checked.problems.join('\n'));
     return this.#lab.start(project, options);
+  }
+
+  #replaying = false;
+  /**
+   * M3.C: a fresh player for replaying one recording (own browser context, fresh storage plus the recorded saved
+   * values, the recorded seed and screen). One replay at a time; `run(openPlayer, playerHash)` does the work.
+   */
+  async replay(run) {
+    if (this.#replaying) throw new Error('One replay at a time: wait for the current one.');
+    this.#replaying = true;
+    try {
+      const browser = await this.#start();
+      const playerHash = playerIdentity(await readFile(PLAYER, 'utf8'));
+      const openPlayer = async ({ project, viewport, fill, storage, playOptions }) => {
+        const context = await browser.createBrowserContext();
+        try {
+          const played = await openPage(context, this.#pages.player, { project, viewport: { ...viewport, deviceScaleFactor: 1 }, fill, storage, playOptions, freshStorage: true, manual: true, watermark: false, networkDiagnostics: true });
+          await played.page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 });
+          const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
+          if (error) throw new Error(error);
+          return { ...played, dispose: () => context.close() };
+        } catch (error) { await context.close().catch(() => {}); throw error; }
+      };
+      return await run(openPlayer, playerHash);
+    } finally {
+      this.#replaying = false;
+    }
   }
 
   async playtest(operation, args) {
