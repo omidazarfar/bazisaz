@@ -91,3 +91,27 @@ failed disposal changes the candidate to error before witness verification, veri
 later policy episodes, and the official Engine escalates to its owned browser teardown. Focused22contract,
 15negative decisions (candidate and verification failure paths),9official interface checks pass. No runtime/game
 change or replay experiment repeated. This is the last source correction; finalize its standardCI and report.
+
+## FINAL implementation source (supersedes earlier pending rows)
+**3f3d48ef779134242558e94a9a47e16a9c65d3d4**. Standard fullCI **48991883045**:
+https://github.com/omidazarfar/bazisaz/actions/runs/48991883045 . Draft engine PR15, not merged. Source frozen;
+22contract/15negative/9MCP-CLI focused checks passed;21real-player checks passed locally and in earlier CI.
+Only observe this final CI, capture conclusions, seal evidence/report and update PR. No more feature/research/game
+experiments. Human replay remains blocked by original file absence. If interrupted, resume this exact run rather
+than restarting any checkpoint or repeating valid experiments.
+
+## Final integration failure investigated — M3.C negative fixture
+Run48991883045/source3f3d48e failed m3c-replay at line130: changed input returned matched instead of asserted
+diverged. This is **not** the previously monitored transition/again failure. CI uploaded no recording because
+its fixture wrote test-results while the uploader retains test-output; exact first-event timing in that CI run
+is unavailable. Do not label it a historical flake or claim a recorder production defect.
+Confirmed fixture design issue: mutating an arbitrary first touch has no guaranteed gameplay consequence.
+Actual-engine minimal reproduction changes an ignored frame0 tap and correctly remains matched (receipt
+ignored-input-repro.json). Original targeted local test passed, not an exact reproduction of the lost CI timing.
+Corrected synthetic recorder fixture: wait24committed frames, perform one held/consumed native drag, assert actual
+hero displacement>10px, retain it through a checkpoint, then mutate that entire balanced lifecycle. The expected
+diverged assertion is unchanged; added preflight assertions and bounded committed-frame waits strengthen it.
+Synthetic diagnostics now copied to test-output for CI; no owner recording or runtime code changed. Targeted case
+passed, full m3c-replay15/15passed (including native transition and3× replays); logs/first-gesture receipt retained.
+Tracked historical test-results artifacts were restored after the run. All M3.D source features remain as3f3d48e;
+next source commit includes this fixture correction and needs standard fullCI. Do not blindly retry old workflow.

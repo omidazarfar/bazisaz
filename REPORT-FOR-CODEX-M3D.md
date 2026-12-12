@@ -100,3 +100,11 @@ The final source/CI receipt in STATUS supersedes the earlier9653279 pending inte
 Strengthened negative test reproduced a verification admitted after failed candidate disposal. Corrected immediate
 admission stop, verification-failure stop and owned-browser teardown escalation. Final focused22contract/15negative/
 9interfaces pass; full actual-player21 checks remain covered by final standardCI. No normal gameplay path changed.
+
+## CI negative-fixture investigation
+
+Source3f3d48e CI exposed a distinct M3.C changed-input negative, not the old transition uncertainty. An arbitrary
+first input can be inert; actual ignored-input reproduction correctly remains matched. The lost CI trace prevents
+claiming its exact timing cause. Test now requires observed held-drag displacement through a checkpoint before
+mutation, retains every divergence assertion, and emits synthetic CI diagnostics. Full M3.C15/15passes locally;
+no recorder/runtime/game changes. Final CI receipt below/in STATUS supersedes the failed integration run.

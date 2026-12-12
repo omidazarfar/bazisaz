@@ -1,0 +1,16 @@
+PASS the recording player records a real session (trusted touches, marks, checkpoints) and keeps it on the phone
+PASS three independent replays of the recorded session match every checkpoint and the final state
+PASS a changed input is detected as divergence at a checkpoint, not hidden by the ending
+PASS a different seed diverges (the seed is what makes random spawns replayable)
+PASS a changed project is incompatible in exact mode and is not called divergence in experimental mode
+PASS another player build is incompatible in exact mode, replayable as "compatible"
+PASS a truncated recording (missing end / missing inputs) is incomplete or diverged, never matched
+PASS a mark is inspected at its frame: replayed state equals the recorded state there
+PASS a regression proposal replays to its frame and evaluates only declarative assertions
+PASS input/transition session: two fingers, a cancelled touch, a screen resize, victory, retry and a saved value are recorded
+PASS input/transition session replays three times with every checkpoint matched
+PASS replaying without the recorded saved value is caught (initial storage is part of identity)
+PASS a recording whose screen cannot be reproduced is incompatible, not replayed into wrong taps
+PASS hostile and malformed files are rejected safely
+PASS mcp/replay, inspect, propose, export
+M3C replay: 15 checks passed
