@@ -2433,3 +2433,6 @@ Added contact slash taper/entrance, actual-phase direction/progress warnings, cu
 ### 2026-12-08 — Codex D-Final official export group
 
 New draft playtests PR11 at44e3b885: four official verified exports from runtime a47f65e, historical builds untouched, original Ember bytes preserved. Engine CI47921488526 passed build+31 test suites including C270; local npm test interrupted after slow screenshot-heavy authoring progress, not a local pass. Added27th focused coverage and browser61 for nested/independent/outlive run ownership. Independent authoring trial pending. Measurement group now investigates true retainers: initial preflight found its own undisposed readiness handle retained Game; corrected probe is being verified. Long soak still NOT completed. Continue memory, isolated perf and finalCI; do not stop at this checkpoint.
+
+## M3.D-Final ongoing
+Resume `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` on branch `codex/m3d-bounded-exploration`. Human recording is privately available but exact replay is incompatible on current viewport; do not publish or alter it. Four reviewer concerns have deterministic reproductions and targeted fixes under verification. Final CI and independent review remain required. Do not start M3.E/F or Audio A3 or merge.

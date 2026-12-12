@@ -55,7 +55,7 @@ No executable strings, formulas or imported scripts are accepted in exploration 
   combinations are reported invalid. Successful variants are separately replayed. Failed variants are observed,
   not independent failure reproductions. Sparse samples do not establish an exact universal window.
 - `recover`: `prefix:[ids]`, `recovery:[[ids],...]`. Replays each prefix+recovery from the initial state.
-  An incomplete prefix is only a **suspected** softlock; a successful independently replayed recovery changes
+  An incomplete prefix is **recovery exploration**, not a softlock diagnosis; a successful independently replayed recovery changes
   it to `recovered`. No finite failed recovery set proves universal softlock. Include waits/regen/retry and
   previously successful strategies where relevant. V1 never certifies a confirmed universal softlock.
 
@@ -68,10 +68,10 @@ Compact summary: `status`, objective, seed/build/project identity, actual/charge
 verification coverage, reproduced finding count, selected policy/variant results and limitations.
 `solved` requires independent exact M3.C replay with all input/checkpoint/final comparisons and terminal
 assertions passed. Other statuses: `exhausted`, `unsupported`, `invalid`, `error`, `interrupted`, `unverified`;
-analysis can also return `completed`, `suspected-softlock`, `recovered`. **Exhausted means only no witness
+analysis can also return `completed`, `recovery-exploration`, `recovered`. An incomplete prefix is not evidence of a softlock; bounded recovery without a verified win remains exploration. **Exhausted means only no witness
 found within the tested budget/retained beam.** No enjoyment, fairness or economic superiority claim.
 
-`inspect_exploration {section}` retrieves summary/config/runs/witness/failure/minimized/regression/softlock/findings.
+`inspect_exploration {section}` retrieves summary/config/runs/witness/failure/suspectedFailure/minimized/regression/softlock/findings. `failure` is independently reproduced; `suspectedFailure` retains the first unverified incident. A regression and minimization require a reproduced original and the same invariant violation.
 Only the latest result is retained in memory. Details over24KiB are refused with explicit truncation diagnostics;
 this is never assertion evidence. For witness/failure/minimized/regression, `name` exports a flat named file in
 the existing games sandbox. Exported recordings work with M3.C replay tools; proposals stay `proposed` until
@@ -106,3 +106,6 @@ any material divergence during independent replay prevents a verified witness. N
 Scalar text previews are capped at200characters plus ellipsis, with `truncated`/`originalChars` (assertion actuals:
 `actualTruncated`). Assertion outcomes are computed on the full live value before preview compaction; the preview
 itself is never a full-state assertion source. Imported collections are capped at4096entries before traversal.
+
+
+M3.D-Final: fatal execution or context cleanup errors stop further context admissions; previous evidence remains available and an owned browser teardown is attempted. `activeContexts` counts opened contexts without confirmed disposal, including uncertain failed disposals. Timing variants must target an existing action. An unchanged effective input schedule **and elapsed duration** is `no-op`, not a successful modified variant; changed wait duration is meaningful even without events. Results provide the requested variant, change flag and frame delta. Sparse samples do not establish an exact tolerance.

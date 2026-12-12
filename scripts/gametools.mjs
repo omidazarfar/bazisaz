@@ -131,7 +131,7 @@ export class Engine {
           const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
           if (error) throw new Error(error);
           return { ...played, dispose: () => context.close() };
-        } catch (error) { await context.close().catch(() => {}); throw error; }
+        } catch (error) { try { await context.close(); } catch { error.contextCleanupFailed = true; } throw error; }
       };
       return await run(openPlayer, playerHash);
     } finally {
@@ -155,7 +155,10 @@ export class Engine {
       if (this.#editor) { await this.#editor.page.close(); this.#editor = null; }
       const result = await this.replay((openPlayer, playerHash) => exploreGame({project,config,openPlayer,playerHash,signal:controller.signal,...options}));
       // A failed context disposal forbids more candidates and escalates to the owned browser teardown.
-      if(result.summary.work?.cleanupErrors) await this.close();
+      if(result.summary.work?.cleanupErrors) {
+        try { await this.close(); result.summary.work.browserCleanup = 'completed'; }
+        catch (error) { result.summary.work.browserCleanup = 'failed'; result.summary.work.browserCleanupReason = String(error.message ?? error).slice(0,200); }
+      }
       this.#lastExploration = result;
       return result.summary;
     } finally { this.#explorationAbort = null; }
@@ -164,7 +167,7 @@ export class Engine {
     if (section === 'cancel') { this.#explorationAbort?.abort(); return {cancelRequested:Boolean(this.#explorationAbort)}; }
     if (!this.#lastExploration) throw new Error('No retained exploration. Run explore_game first; only the latest bounded result is kept.');
     if (section === 'summary') return this.#lastExploration.summary;
-    if (!['config','runs','witness','failure','minimized','regression','softlock','findings','episodes'].includes(section)) throw new Error('Unknown exploration section.');
+    if (!['config','runs','witness','failure','suspectedFailure','minimized','regression','softlock','findings','episodes'].includes(section)) throw new Error('Unknown exploration section.');
     return this.#lastExploration.artifacts[section] ?? null;
   }
 

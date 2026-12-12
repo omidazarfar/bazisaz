@@ -417,7 +417,7 @@ async function cmdExplore() {
       const summary=await engine.explore(load(file),config);
       if(flags.out) {
         const payload={summary};
-        for(const section of ['config','runs','witness','failure','minimized','regression','softlock','findings','episodes']) payload[section]=engine.inspectExploration(section);
+        for(const section of ['config','runs','witness','failure','suspectedFailure','minimized','regression','softlock','findings','episodes']) payload[section]=engine.inspectExploration(section);
         writeFileSync(resolve(flags.out),JSON.stringify(payload,null,2));
       }
       console.log(JSON.stringify(summary));

@@ -183,3 +183,6 @@ no playtests PR needed. Earlier partial/failing CI evidence remains intact; no a
 validate unchanged identities and compare all11checkpoints/final/input coverage. Zero human checkpoints compared
 so far. Do not reconstruct the recording, merge automatically, start M3.E/F or deferred Audio A3, or rerun valid
 measurements. M3.E recommendation only: use bounded verified witnesses as evidence, not universal quality claims.
+
+## M3.D-Final continuation
+Original human recording supplied privately; exact replay returned incompatible at view-size check before input/checkpoint execution. Four independent review concerns reproduced and targeted corrections under focused verification. See [M3D-FINAL-STATUS.md](M3D-FINAL-STATUS.md) for latest exact status; previous M3.D final-CI receipt does not certify changed implementation. No automatic merge.

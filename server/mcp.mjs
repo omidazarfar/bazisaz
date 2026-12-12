@@ -912,7 +912,7 @@ tool('explore_game', 'Bounded deterministic solve/fuzz/timing/compare/recover on
     return text(JSON.stringify(await engine.explore(project,config)));
   }, READ);
 tool('inspect_exploration', 'Select latest exploration evidence; no whole candidate dump by default. section cancel cooperatively cancels active exploration. Optional name exports a witness/failure recording or proposed regression within games folder; never promotes repair knowledge.',
-  {properties:{section:{type:'string',enum:['summary','config','runs','witness','failure','minimized','regression','softlock','findings','episodes','cancel']},name:{type:'string',description:'Optional flat file name for witness/failure/minimized recording or regression export.'}},required:['section']}, async ({section,name}) => {
+  {properties:{section:{type:'string',enum:['summary','config','runs','witness','failure','suspectedFailure','minimized','regression','softlock','findings','episodes','cancel']},name:{type:'string',description:'Optional flat file name for witness/failure/minimized recording or regression export.'}},required:['section']}, async ({section,name}) => {
     const value=engine.inspectExploration(section);
     if(name!==undefined){
       if(!['witness','failure','minimized','regression'].includes(section)||!value)throw new Refused('Only retained witness/failure/minimized recordings or a proposed regression can be exported.');

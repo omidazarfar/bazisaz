@@ -87,8 +87,8 @@ async function execute({project,request,plan,openPlayer,playerHash,work,stop,ver
     return {status,frame,index,last,samples,recording,held:out.held,resources:out.resources,error:errors.slice(0,3),wallMilliseconds:performance.now()-start};
    }
   }
- }catch(e){return {status:'error',frame,reason:String(e.message??e).slice(0,300)};}
- finally{if(played){try{await played.dispose();work.contextsClosed++;}catch{work.cleanupErrors++;}finally{work.activeContexts--;}}}
+ }catch(e){if(e?.contextCleanupFailed){work.cleanupErrors++;work.contextsOpened++;work.activeContexts++;work.peakContexts=Math.max(work.peakContexts,work.activeContexts);}return {status:'error',frame,reason:String(e.message??e).slice(0,300)};}
+ finally{if(played){try{await played.dispose();work.contextsClosed++;}catch{work.cleanupErrors++;}finally{work.activeContexts=work.contextsOpened-work.contextsClosed;}}}
 }
 
 /** Single bounded request; detailed artifacts returned separately from the compact summary. */
@@ -103,18 +103,20 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
  if(unsupported.length)return {summary:{...base,status:'unsupported',reason:`unsupported external input semantics: ${[...new Set(unsupported)].join(', ')}`},artifacts:{}};
  const work={frames:0,chargedFrames:0,executions:0,expanded:0,prefixFrames:0,verificationFrames:0,cleanupErrors:0,contextAttempts:0,contextsOpened:0,contextsClosed:0,activeContexts:0,peakContexts:0,peakRetained:0,rejectedPaths:0,verificationRuns:0};
  const stop=()=>signal?.aborted?'cancelled':performance.now()-started>=request.budget.wallSeconds*1000?'wall-clock-budget':null;
- const artifacts={config:structuredClone(config),episodes:[]},runs=[],findings=[],pathRejections=[];let best=null,witness=null,termination=null,status='exhausted';
- const run=async(plan,opts={})=>{if(work.executions>=request.budget.candidates){termination='execution-budget';runs.push({status:'budget',reason:termination,actions:plan.ids,frame:0});return {status:'budget',reason:termination};}const r=await execute({project,request,plan,openPlayer,playerHash,work,stop,...opts});if(work.cleanupErrors){r.status='error';r.reason='player-context-cleanup-failed';}runs.push({id:r.recording?.id??null,actions:plan.ids,frame:r.frame??0,status:r.status,score:r.last?.score??null,probes:r.last?.probes??[],samples:r.samples??[],wallMilliseconds:r.wallMilliseconds??null,telemetry:r.last?.telemetry??null,reason:r.reason??null});if(r.last&&(!best||r.last.score>best.score))best={score:r.last.score,actions:plan.ids,frame:r.frame};if(r.status==='unsupported'||r.status==='error')termination=r.reason??r.error?.[0]??r.status;if(r.status==='budget'||r.status==='interrupted')termination=r.reason;onProgress?.({executions:work.executions,frames:work.frames,best});return r;};
+ const artifacts={config:structuredClone(config),episodes:[]},runs=[],findings=[],pathRejections=[];let best=null,witness=null,termination=null,status='exhausted',fatal=null;
+ const admission=()=>fatal??(work.cleanupErrors?'player-context-cleanup-failed':null);
+ const run=async(plan,opts={})=>{if(admission())return {status:'error',reason:admission()};if(work.executions>=request.budget.candidates){termination='execution-budget';runs.push({status:'budget',reason:termination,actions:plan.ids,frame:0});return {status:'budget',reason:termination};}const r=await execute({project,request,plan,openPlayer,playerHash,work,stop,...opts});if(work.cleanupErrors){r.status='error';r.reason='player-context-cleanup-failed';}if(r.status==='error')fatal=r.reason??'unrecoverable-execution-error';runs.push({id:r.recording?.id??null,actions:plan.ids,frame:r.frame??0,status:r.status,score:r.last?.score??null,probes:r.last?.probes??[],samples:r.samples??[],wallMilliseconds:r.wallMilliseconds??null,telemetry:r.last?.telemetry??null,reason:r.reason??null});if(r.last&&(!best||r.last.score>best.score))best={score:r.last.score,actions:plan.ids,frame:r.frame};if(r.status==='unsupported'||r.status==='error')termination=r.reason??r.error?.[0]??r.status;if(r.status==='budget'||r.status==='interrupted')termination=r.reason;onProgress?.({executions:work.executions,frames:work.frames,best});return r;};
  const verify=async(r,assertions=request.objective.all)=>{
+  if(admission())return {verified:false,status:'error',reason:admission()};
   if(!r.recording)return {verified:false,status:'unverified',reason:'no valid recording'};
   const frames=r.recording.end.frame;
   if(stop()||work.chargedFrames+frames>request.budget.frames||work.executions>=request.budget.candidates)return {verified:false,status:'unverified',reason:stop()??'verification budget unavailable'};
   work.chargedFrames+=frames;work.executions++;work.verificationRuns++;work.contextAttempts++;
   let replay;
-  const countedOpen=async options=>{const p=await openPlayer(options);work.contextsOpened++;work.activeContexts++;work.peakContexts=Math.max(work.peakContexts,work.activeContexts);return {...p,dispose:async()=>{try{await p.dispose();work.contextsClosed++;}catch{work.cleanupErrors++;}finally{work.activeContexts--;}}};};
+  const countedOpen=async options=>{let p;try{p=await openPlayer(options);}catch(e){if(e?.contextCleanupFailed){work.cleanupErrors++;work.contextsOpened++;work.activeContexts++;work.peakContexts=Math.max(work.peakContexts,work.activeContexts);}throw e;}work.contextsOpened++;work.activeContexts++;work.peakContexts=Math.max(work.peakContexts,work.activeContexts);return {...p,dispose:async()=>{try{await p.dispose();work.contextsClosed++;}catch{work.cleanupErrors++;}finally{work.activeContexts=work.contextsOpened-work.contextsClosed;}}};};
   replay=await replayRecording({recording:r.recording,project,playerHash,openPlayer:countedOpen,assertions});
   const used=replay.frames??0;work.frames+=used;work.verificationFrames+=used;
-  if(work.cleanupErrors)termination='player-context-cleanup-failed';
+  if(work.cleanupErrors){fatal='player-context-cleanup-failed';termination=fatal;}else if(replay.status==='error'){fatal=replay.reason??'unrecoverable-replay-error';termination=fatal;}
   const verified=work.cleanupErrors===0&&!stop()&&replay.status==='matched'&&replay.coverage?.inputs.dispatched===r.recording.inputs.length&&replay.assertionResults?.every(a=>a.passed)===true;
   return {verified,status:replay.status,coverage:replay.coverage??null,identity:replay.identity??null,assertions:replay.assertionResults?.map(r=>typeof r.actual==='string'&&r.actual.length>200?{...r,actual:r.actual.slice(0,200)+'…',actualTruncated:true}:r)??null,divergence:replay.divergence??null,reason:stop()??replay.reason??null};
  };
@@ -130,7 +132,7 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
   const opposite=assertions.map(a=>({...a,op:({'==':'!=','!=':'==','<':'>=','<=':'>','>':'<=','>=':'<',exists:'absent',absent:'exists'})[a.op]}));
   // A single failing invariant is enough; verify its negation at the exact witnessed frame.
   const v=await verify(r,[opposite[0]]);const finding={classification:v.verified?'reproduced-assertion-violation':'suspected',frame:r.frame,assertion:assertions[0],verification:v,recording:r.recording.id};
-  findings.push(finding);if(!artifacts.failure){artifacts.failure={recording:r.recording,actions:plan.ids,finding};if(v.verified){artifacts.regression=proposeRegression(r.recording,{frame:r.frame,assertions:[assertions[0]],expected:'Declared invariant must hold.',failing:'Independently replayed invariant violation.',title:'Exploration invariant violation'});artifacts.regression.exploration={run:base.run,classification:finding.classification,originalWitness:r.recording.id,review:'required; no repair knowledge promoted'};}}
+  findings.push(finding);if(!v.verified&&!artifacts.suspectedFailure)artifacts.suspectedFailure={recording:r.recording,actions:plan.ids,finding};if(v.verified&&!artifacts.failure){artifacts.failure={recording:r.recording,actions:plan.ids,finding};artifacts.regression=proposeRegression(r.recording,{frame:r.frame,assertions:[assertions[0]],expected:'Declared invariant must hold.',failing:'Independently replayed invariant violation.',title:'Exploration invariant violation'});artifacts.regression.exploration={run:base.run,classification:finding.classification,originalWitness:r.recording.id,review:'required; no repair knowledge promoted'};}
  };
  const compile=(ids,options)=>{try{return compileStrategy(request,ids,options);}catch(e){work.rejectedPaths++;if(pathRejections.length<8)pathRejections.push({code:e.code??'exploration.invalid-path',path:e.path??'$.actions',message:String(e.message).slice(0,200)});return null;}};
  try{
@@ -156,13 +158,13 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
  }else if(request.operation==='timing'){
   const plan=compile(request.strategy);if(!plan)termination='invalid baseline strategy';else{
    const r=await run(plan);if(r.status!=='success')termination='baseline did not achieve objective';else{await accept(r,plan);if(status==='solved'){
-    status='completed';for(const variant of request.variants){const p=compile(request.strategy,{variant});if(!p){runs.push({variant,status:'invalid',reason:'perturbation violates input lifecycle/bounds'});continue;}const r=await run(p),v=r.status==='success'?await verify(r):null;runs.at(-1).variant=variant;runs.at(-1).verification=v;if(termination&&['budget','interrupted','error','unsupported'].includes(r.status))break;}
+    status='completed';for(const variant of request.variants){const p=compile(request.strategy,{variant});if(!p){runs.push({variant,status:'invalid',reason:'perturbation violates input lifecycle/bounds'});continue;}const changed=p.frames!==plan.frames||JSON.stringify(p.inputs)!==JSON.stringify(plan.inputs);if(!changed){runs.push({variant,status:'no-op',changed:false,reason:'effective input schedule and elapsed frames unchanged'});continue;}const r=await run(p),v=r.status==='success'?await verify(r):null;runs.at(-1).variant=variant;runs.at(-1).changed=true;runs.at(-1).frameDelta=p.frames-plan.frames;runs.at(-1).verification=v;if(termination&&['budget','interrupted','error','unsupported'].includes(r.status))break;}
    }}
   }
  }else if(request.operation==='recover'){
   const plan=compile(request.prefix);if(!plan)termination='invalid prefix';else{
    const before=await run(plan);if(before.status==='success'){await accept(before,plan);status=status==='solved'?'recovered':status;}else if(before.status==='completed'){
-    status='suspected-softlock';artifacts.softlock={classification:'suspected-softlock',prefix:request.prefix,recoveryAttempts:[],note:'No-progress is a hypothesis; finite recovery cannot prove universal softlock.'};
+    status='recovery-exploration';artifacts.softlock={classification:'recovery-exploration',prefix:request.prefix,recoveryAttempts:[],note:'Incomplete objective alone does not establish a suspected softlock; finite recovery cannot prove impossibility.'};
     for(const recovery of request.recovery){const p=compile([...request.prefix,...recovery]);if(!p)continue;const r=await run(p),v=r.status==='success'?await verify(r):null;artifacts.softlock.recoveryAttempts.push({actions:recovery,status:r.status,verification:v});if(v?.verified){status='recovered';artifacts.softlock.classification='recovered';artifacts.witness={recording:r.recording,actions:p.ids,verification:v};witness=r.recording.id;break;}if(termination)break;}
    }
   }
@@ -203,8 +205,8 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
   }if(termination)break;}
  }
  // Bounded deletion minimization: preserve original; re-execute and independently replay every accepted shrink.
- if(artifacts.failure&&request.minimize){let ids=[...artifacts.failure.actions];for(let i=0,attempt=0;i<ids.length&&attempt<request.minimize&&!stop();attempt++,i++){
-  const smaller=ids.filter((_,j)=>j!==i),plan=compile(smaller);if(!plan)continue;const r=await run(plan);if(r.status!=='finding')continue;const a=artifacts.failure.finding.assertion,op=({'==':'!=','!=':'==','<':'>=','<=':'>','>':'<=','>=':'<',exists:'absent',absent:'exists'})[a.op];const v=await verify(r,[{...a,op}]);if(v.verified){ids=smaller;artifacts.minimized={recording:r.recording,actions:ids,verification:v};i=-1;}
+ if(artifacts.failure?.finding?.verification?.verified&&request.minimize&&!admission()&&!stop()&&(!termination||termination==='witness')){let ids=[...artifacts.failure.actions];for(let i=0,attempt=0;i<ids.length&&attempt<request.minimize&&!stop()&&!admission();attempt++,i++){
+  const smaller=ids.filter((_,j)=>j!==i),plan=compile(smaller);if(!plan)continue;const r=await run(plan);if(r.status!=='finding')continue;const a=artifacts.failure.finding.assertion;if(!r.last?.violation?.some(x=>x.path===a.path&&x.op===a.op&&JSON.stringify(x.value)===JSON.stringify(a.value)))continue;const op=({'==':'!=','!=':'==','<':'>=','<=':'>','>':'<=','>=':'<',exists:'absent',absent:'exists'})[a.op];const v=await verify(r,[{...a,op}]);if(v.verified){ids=smaller;artifacts.minimized={recording:r.recording,actions:ids,verification:v};i=-1;}
  }}
  }catch(e){status='error';termination=String(e.message??e).slice(0,300);}
  if(stop()&&!['solved','recovered','unverified','error'].includes(status)){status='interrupted';termination=stop();}
@@ -212,11 +214,11 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
  else if(termination&&runs.at(-1)?.status==='unsupported')status='unsupported';
  else if(termination&&runs.at(-1)?.status==='error')status='error';
  if(work.executions===0&&work.rejectedPaths>0){status='invalid';termination='no-valid-executable-strategy';}
- if(work.cleanupErrors){status='error';termination='player-context-cleanup-failed';}
+ if(fatal||work.cleanupErrors){status='error';termination=fatal??'player-context-cleanup-failed';}
  const qualityNotes=runs.filter(r=>r.status==='completed'&&r.frame>=120&&r.samples?.length>1&&request.progress.length>0&&r.samples.every(s=>s.score===r.samples[0].score)).slice(0,8).map(r=>({code:'exploration.no-progress',classification:'suspected-no-progress',actions:r.actions,frame:r.frame,observedScore:r.samples[0].score,next:'Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof.'}));
  const policyResults=request.policies.map(p=>{const rr=runs.filter(r=>r.policy===p.id);return {policy:p.id,kind:p.kind,runs:rr.length,verifiedSuccesses:rr.filter(r=>r.verification?.verified).length,observedSuccesses:rr.filter(r=>r.status==='success').length,findings:rr.filter(r=>r.status==='finding').length,finalProbes:rr.slice(0,4).map(r=>r.probes)};});
  artifacts.runs=runs.slice(0,EXPLORATION_LIMITS.candidates);artifacts.findings=findings.slice(0,8);
- const summary={...base,status,termination:termination??(status==='exhausted'?'depth-or-beam-exhausted':'requested-runs-completed'),work:{...work,wallSeconds:(performance.now()-started)/1000},budget:request.budget,progress:request.progress,witness,verifiedWitness:work.cleanupErrors===0&&Boolean(artifacts.witness?.verification?.verified),qualityNotes,pathRejections,findings:findings.slice(0,8).map(({classification,frame,assertion,code})=>({classification,frame,assertion,code})),best,policies:policyResults,variants:request.operation==='timing'?runs.filter(r=>r.variant).map(r=>({variant:r.variant,status:r.status,independentlyVerified:r.verification?.verified??false,frame:r.frame})):undefined,nextInspection:artifacts.failure?'failure and proposed regression':witness?'witness':request.operation==='recover'?'softlock investigation':'runs (selected samples; heuristic evidence only)'};
+ const summary={...base,status,termination:termination??(status==='exhausted'?'depth-or-beam-exhausted':'requested-runs-completed'),work:{...work,wallSeconds:(performance.now()-started)/1000},budget:request.budget,progress:request.progress,witness,verifiedWitness:!fatal&&work.cleanupErrors===0&&Boolean(artifacts.witness?.verification?.verified),qualityNotes,pathRejections,findings:findings.slice(0,8).map(({classification,frame,assertion,code})=>({classification,frame,assertion,code})),best,policies:policyResults,variants:request.operation==='timing'?runs.filter(r=>r.variant).map(r=>({variant:r.variant,status:r.status,changed:r.changed??false,frameDelta:r.frameDelta??0,reason:r.reason??null,independentlyVerified:r.verification?.verified??false,frame:r.frame})):undefined,nextInspection:artifacts.failure?'failure and proposed regression':witness?'witness':request.operation==='recover'?'recovery exploration':'runs (selected samples; heuristic evidence only)'};
  summary.outputBytes=0;for(let i=0;i<4;i++)summary.outputBytes=Buffer.byteLength(JSON.stringify(summary));
  if(summary.outputBytes>EXPLORATION_LIMITS.resultBytes)return {summary:{...base,status:'error',reason:'compact result bound exceeded',work},artifacts:{}};
  // Never silently truncate a witness. Drop optional samples before applying the artifact cap.

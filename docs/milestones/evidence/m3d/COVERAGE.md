@@ -37,3 +37,5 @@ Run browser commands sequentially. Last two measurements already valid; do not r
 The accepted game source is playtests24b8d68 and its hash is recorded; do not replace it with a reauthored game.
 `M3D_TAIL=1` is a local debug shortcut requiring ignored partial test-output receipts; final CI uses full default
 suite and never relies on that shortcut. Standard workflow is `.github/workflows/test.yml`.
+
+M3.D-Final targeted correction coverage and its current status are tracked in [M3D-FINAL-STATUS.md](M3D-FINAL-STATUS.md); the prior successful CI above applies to c6ace64, not subsequent implementation changes. The supplied human recording was validated but exact replay stopped at the viewport mismatch before inputs and checkpoints.

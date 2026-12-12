@@ -257,4 +257,6 @@ Please record device and raw feedback; optional1–5 for overall visuals, identi
 
 ## M3.D replay file and technical review
 
-Please explicitly attach original `game-recording-df273625a059a7d7.json` privately in this chat/workspace. It is absent here; matching public game/player alone cannot verify your session. No new ratings or repeat game evaluation requested. Raw recording will not be published without explicit permission. Independent technical review and explicit merge approval remain required; M3.E/F and Audio A3 not started.
+The original `game-recording-df273625a059a7d7.json` was supplied privately. Official replay currently reports incompatible fitted view dimensions before input/checkpoint comparisons; matching project/player identities alone do not verify the session. No new ratings or repeat game evaluation requested. Raw recording will not be published without explicit permission. Independent technical review and explicit merge approval remain required; M3.E/F and Audio A3 not started.
+
+M3.D-Final: the supplied recording is available privately; no re-upload or replay by the owner is requested. Exact replay currently stops on a fitted-view mismatch before comparison. Technical corrections and independent review are pending; no merge is authorized by the recording submission.

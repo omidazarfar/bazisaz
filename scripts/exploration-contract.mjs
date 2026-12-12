@@ -50,6 +50,7 @@ export function validateExploration(input){
   if(new Set(policies.map(p=>p.id)).size!==policies.length)bad('$.policies.id','duplicate policy id');
   const variants=list(input.variants??[],24,'$.variants').map((v,i)=>{fields(v,['actionIndex','offset','duration','dx','dy','omit'],`$.variants[${i}]`);integer(v.actionIndex,0,budget.depth-1,'$.variants.actionIndex');if(v.offset!==undefined)integer(v.offset,-120,120,'$.variants.offset');if(v.duration!==undefined)integer(v.duration,-120,120,'$.variants.duration');for(const k of ['dx','dy'])if(v[k]!==undefined)finite(v[k],-200,200,`$.variants.${k}`);if(v.omit!==undefined&&typeof v.omit!=='boolean')bad('$.variants.omit','boolean required');return v;});
   if(input.operation==='timing'&&(!input.strategy||!variants.length))bad('$.strategy','timing needs a strategy and variants');
+  if(input.operation==='timing')for(const [i,v] of variants.entries())if(v.actionIndex>=input.strategy.length)bad(`$.variants[${i}].actionIndex`,'must refer to an existing strategy action');
   if(input.information!==undefined&&!['diagnostic','player-observable','author-hints'].includes(input.information))bad('$.information','expected diagnostic, player-observable or author-hints');
   if(input.identity){fields(input.identity,['project','player'],'$.identity');for(const k of Object.keys(input.identity))if(typeof input.identity[k]!=='string'||!(/^[a-f0-9]{64}$/.test(input.identity[k])||k==='player'&&/^[a-f0-9]{14}$/.test(input.identity[k])))bad(`$.identity.${k}`,'expected project SHA256 or player cyrb53');}
   if(input.minimize!==undefined)integer(input.minimize,0,16,'$.minimize');
@@ -60,6 +61,7 @@ export function validateExploration(input){
 }
 /** Finite explicit sequences; no matching projected-state hashes are merged. */
 export function compileStrategy(request,ids,{variant=null}={}){
+ if(variant&&(!Number.isInteger(variant.actionIndex)||variant.actionIndex<0||variant.actionIndex>=ids.length))throw new ExplorationError('$.variants.actionIndex','must refer to an existing strategy action');
  if(ids.length>request.budget.depth)throw new ExplorationError('$.strategy','combined strategy exceeds depth budget','exploration.path-budget');
  const inputs=[],ranges=[];let frame=0;const actions=new Map(request.actions.map(a=>[a.id,a]));
  ids.forEach((id,index)=>{const a=actions.get(id);if(!a)throw new ExplorationError('$.strategy','unknown action');const v=variant?.actionIndex===index?variant:null;const start=frame+(v?.offset??0),length=a.frames+(v?.duration??0);if(start<0||length<1)throw new ExplorationError('$.variants','negative start or nonpositive duration');

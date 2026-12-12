@@ -103,3 +103,7 @@ Recommend independent technical review of the contract, actual execution/verific
 selected-value ambiguity, regression proposals and official sandbox interfaces. Actual human replay remains a
 separate missing-file gate. After review/owner authorization, M3.E may consume these bounded witnesses and frame
 contexts for evidence-based quality notes; no M3.E implementation or automatic merge is authorized here.
+
+## M3.D-Final review in progress
+
+The owner supplied the original recording privately. Official exact replay validates recording, project SHA and player hash, then returns incompatible because fitted view720×1386 differs from recorded720×1384. No human input/checkpoint/final comparisons occurred. See `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` for reproduction, corrections, tests, final revision and current CI status; earlier M3.D fullCI certifies only c6ace64. Four focused corrections and independent review remain in progress.
