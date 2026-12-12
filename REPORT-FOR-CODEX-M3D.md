@@ -45,3 +45,23 @@ Technical acceptance, actual human replay, independent review and merge are sepa
 Carry all prior owner feedback including partial Last Lamp engagement and accepted D/E; all B2/D/profiler/E and
 M3.C transition debts remain. Recommend M3.E only after review/authorization: bounded quality evidence can consume
 these witnesses, never turn bot success into enjoyment or automatically promote repairs. No M3.E implemented.
+
+## Stable implementation and local verification
+
+Source `d21e42843f92e88f050b247c269f9dcf106b8012`, draft engine [PR15](https://github.com/omidazarfar/bazisaz/pull/15).
+Full local focused suites21+12+21+9passed and build passed. Standard full CI running:
+https://github.com/omidazarfar/bazisaz/actions/runs/48987860299 (not yet a success claim).
+Coverage/commands and exact measured costs: [COVERAGE](docs/milestones/evidence/m3d/COVERAGE.md),
+[PERFORMANCE](docs/milestones/evidence/m3d/PERFORMANCE.md). No playtests PR needed: no new public artifact.
+
+Practical examples are committed: verified score2 witness; deliberately failing underflow fixture with original,
+minimized and proposed regression; recovered suspicion; early/late timing outcomes; regeneration vs shortage
+strategy; one unchanged Last Lamp short run. No fabricated production defect or verified repair knowledge.
+All later changes for final CI receipts must remain evidence/report-only; source/test changes require new evidence.
+
+## Self-review correction
+
+After initial integration d21e428, a mocked two-instance scalar query reproduced misleading first-instance health
+in selective probes. Fixed through the existing M3.C resolver; ambiguous values now unavailable/null. Objectives
+were already conservative. Negative suite13/13, contract21/21 and official interfaces9/9pass. Initial source CI
+is superseded by final corrected-source CI (see STATUS). No broad experiment repeated or runtime changed.

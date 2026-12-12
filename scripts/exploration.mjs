@@ -27,7 +27,7 @@ function probeFrame(g, evaluate, request, frame) {
  const violation=invariants.filter(r=>!r.passed);
  const diag=g.readGameplay?.();
  const telemetry=diag?{damageAttempts:diag.damageAttempts,confirmedDamage:diag.confirmedDamage,playerDamageEvents:diag.playerDamageEvents,playerDamage:diag.playerDamage,idleSeconds:diag.idleSeconds,enemies:diag.density?.enemies,densityTruncated:diag.density?.truncated,hitAttempts:diag.hitAttempts,hitCallbacks:diag.hitCallbacks,input:{...g.inputStats}}:null;
- const probes=evaluate(state,request.probes.map(path=>({path,op:'exists'}))).map(r=>({path:r.path,value:r.outcome==='unknown'?null:r.actual,available:r.passed,reason:r.reason??null}));
+ const probes=evaluate(state,request.probes.map(path=>({path,op:'==',value:0}))).map(r=>{const available=r.outcome!=='unknown'&&!r.missing;return {path:r.path,value:available?r.actual:null,available,reason:available?null:r.reason??'unavailable'};});
  let score=0;
  for(const h of request.progress){const r=evaluate(state,[{path:h.path,op:'==',value:h.target}])[0];if(!r.missing&&r.outcome!=='unknown'&&typeof r.actual==='number'&&Number.isFinite(r.actual))score-=h.weight*Math.min(1e6,Math.abs(r.actual-h.target)/h.scale);}
  return {frame,scene:state.scene,time:state.time,score,telemetry,objective,success:objective.every(r=>r.passed),failed:failure.some(r=>r.passed),violation,probes};

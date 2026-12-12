@@ -46,3 +46,13 @@ All four M3.D focused suites complete locally:21contract +12negative +21actual-p
 `npm run build` passed; `git diff --check` and CI scope guard self-test pass. No runtime/player source changed from
 accepted M3.C. Standard fullCI on the next implementation commit is the final integration gate; do not infer pass
 until job conclusions recorded here. Draft engine PR pending. Existing public games unchanged; no playtests PR needed.
+
+## Focused self-review correction after initial integration source
+Confirmed before production change: selected `object.mob.health` with2living instances reported first health3 as
+available because the scalar inspector used an `exists` assertion (existence is valid but a scalar identity is
+ambiguous). Terminal objectives already used comparison assertions and were correct. Correction uses the same
+M3.C scalar comparison resolver for selected values, returning null/unavailable with ambiguity reason; no runtime
+or M3.C contract change. Before/after regression in m3d-negative:12passed +1failed →13/13passed. Official MCP/CLI
+suite9/9passed again; contract21/21passed. Prior single-instance resource/efficiency observations remain valid and
+are not repeated. Initial fullCI48987860299 on d21e428 had57success/2expected skips/7pending at correction; no
+failures observed. It is superseded, not final-source evidence. New stable correction commit requires fullCI.
