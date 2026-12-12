@@ -1,0 +1,84 @@
+[
+ {
+  "variant": "immediate",
+  "frameAtTap": 27,
+  "winComputedIn": {
+   "width": 720,
+   "height": 1329
+  },
+  "viewAfter": {
+   "width": 720,
+   "height": 1329
+  },
+  "lastInputs": [
+   {
+    "frame": 24,
+    "type": "viewport",
+    "css": {
+     "width": 390,
+     "height": 720
+    },
+    "view": {
+     "width": 720,
+     "height": 1329
+    }
+   },
+   {
+    "frame": 40,
+    "type": "pointerDown",
+    "pointerId": 1,
+    "x": 360,
+    "y": 274.49
+   },
+   {
+    "frame": 46,
+    "type": "pointerUp",
+    "pointerId": 1,
+    "x": 360,
+    "y": 274.49
+   }
+  ],
+  "sceneAfterTap": "end"
+ },
+ {
+  "variant": "settled",
+  "frameAtTap": 44,
+  "winComputedIn": {
+   "width": 720,
+   "height": 1329
+  },
+  "viewAfter": {
+   "width": 720,
+   "height": 1329
+  },
+  "lastInputs": [
+   {
+    "frame": 33,
+    "type": "viewport",
+    "css": {
+     "width": 390,
+     "height": 720
+    },
+    "view": {
+     "width": 720,
+     "height": 1329
+    }
+   },
+   {
+    "frame": 53,
+    "type": "pointerDown",
+    "pointerId": 1,
+    "x": 360,
+    "y": 274.49
+   },
+   {
+    "frame": 60,
+    "type": "pointerUp",
+    "pointerId": 1,
+    "x": 360,
+    "y": 274.49
+   }
+  ],
+  "sceneAfterTap": "end"
+ }
+]

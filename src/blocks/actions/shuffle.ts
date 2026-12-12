@@ -17,7 +17,7 @@ export const shuffle = actionBlock({
     const group = t.by === 'self' ? game.matching(t) : game.entities.filter((e) => e.alive && (t.by === 'id' ? e.def.id === t.id : e.def.tags.includes(t.tag)));
     const places = group.map((e) => ({ x: e.x + e.width / 2, y: e.y + e.height / 2 }));
     for (let i = places.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(game.random() * (i + 1));
       [places[i], places[j]] = [places[j], places[i]];
     }
     group.forEach((e, i) => game.slideTo(e, places[i].x - e.width / 2, places[i].y - e.height / 2, 0.35));

@@ -68,9 +68,9 @@ const solid = (r, g, b) => {
 };
 
 const browser = await launch();
-async function play(p, { viewport = { width: 360, height: 640 } } = {}) {
+async function play(p, { viewport = { width: 360, height: 640 }, playOptions } = {}) {
   const ctx = await browser.createBrowserContext();
-  const { page, errors } = await openPage(ctx, url, { project: p, manual: true, freshStorage: true, viewport });
+  const { page, errors } = await openPage(ctx, url, { project: p, manual: true, freshStorage: true, viewport, playOptions });
   await page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 120000 });
   const loadError = await page.evaluate(() => document.querySelector('.load-error')?.textContent ?? null);
   if (loadError) throw new Error(loadError);
@@ -686,7 +686,9 @@ try {
         box('foe', 500, 500, 40, 40, { health: 20 }),
       ], rules: [rule('roll', { type: 'every', seconds: 0.1 }, [set('n', { random: [1, 100] }, 'add')]), rule('hit', { type: 'every', seconds: 0.2 }, [{ type: 'damage', target: id('foe'), amount: 1 }])] }, { effects: ['cosmetic', 'normal', 'critical'].map((priority) => ({ id: `pressure-${priority}`, priority, parts: [{ kind: 'ring', seconds: 0.5, radius: [5, 30], width: 2, color: '#ffffff' }] })) });
       if (mode !== 'baseline') p.meta.vfx = 'neon';
-      const g = await play(p);
+      // Since M3.C gameplay randomness is the game's own seeded stream (game.random()), so the matched seed is given
+      // to the game; Math.random stays replaced and counted, so any VFX use of it still shows up as a mismatch.
+      const g = await play(p, { playOptions: { seed: 123456 } });
       await g.eval(() => {
         let seed = 123456;
         window.__randomCalls = 0;
@@ -710,7 +712,7 @@ try {
       await advance(45);
       const result = await g.eval(() => {
         const game = window.__game;
-        return { time: game.time, calls: window.__randomCalls, values: [...game.variables], entities: game.entities.map((e) => ({ id: e.def.id, x: e.x, y: e.y, vx: e.vx, health: e.health })) };
+        return { time: game.time, calls: window.__randomCalls, rng: { seed: game.rng.seed, state: game.rng.state, draws: game.rng.draws }, values: [...game.variables], entities: game.entities.map((e) => ({ id: e.def.id, x: e.x, y: e.y, vx: e.vx, health: e.health })) };
       });
       await g.close();
       return result;

@@ -1,0 +1,8 @@
+PASS a regression proposal replays to its frame and evaluates only declarative assertions
+PASS input/transition session: two fingers, a cancelled touch, a screen resize, victory, retry and a saved value are recorded
+PASS input/transition session replays three times with every checkpoint matched
+PASS replaying without the recorded saved value is caught (initial storage is part of identity)
+PASS a recording whose screen cannot be reproduced is incompatible, not replayed into wrong taps
+PASS hostile and malformed files are rejected safely
+PASS mcp/replay, inspect, propose, export
+M3C replay: 15 checks passed

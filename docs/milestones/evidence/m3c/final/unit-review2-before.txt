@@ -1,0 +1,24 @@
+FAIL A1 a full replay compares the final hash (and says the end was reached) — Expected values to be strictly equal:
+FAIL A2 stopAt exactly at the final (checkpoint) frame compares the final hash; still a prefix, not a full attempt — Expected values to be strictly equal:
+FAIL A3 stopAt at a final frame between checkpoints compares the final hash — Expected values to be strictly equal:
+FAIL A4 a final-frame regression without a mark is confirmed by the final hash — {"status":"untrusted","kind":"original-build","frame":250,"assertions":"passed","results":[{"path":"variables.score","op":"==","value":2,"actual":2,"outcome":"passed","passed":true}],"reproduced":fals
+FAIL A5 a recording shorter than one checkpoint interval is confirmed at its end by the final hash — Expected values to be strictly equal:
+FAIL A6 a final-hash mismatch at an explicit end boundary is a divergence, never a match — Expected values to be strictly equal:
+FAIL A7 a mark at the final frame checks both the mark hash and the final hash — Expected values to be strictly equal:
+FAIL A8 stopping one frame before the end does not claim the final hash — Expected values to be strictly equal:
+FAIL A9 a work-limited replay that does not reach the end compares no final hash and claims nothing full — Expected values to be strictly equal:
+FAIL A10 a legitimately incomplete recording: its committed end is verified by its final hash — Expected values to be strictly equal:
+FAIL B1 a successful experimental correction: valid execution, assertions passed, no reproduction claimed — Cannot read properties of undefined (reading 'valid')
+FAIL B2 assertions pass but the page raised an error: not passed; the assertion outcome is kept as evidence — {"status":"passed","kind":"modified-build","frame":150,"assertions":"passed","results":[{"path":"variables.score","op":">=","value":1,"actual":2,"outcome":"passed","passed":true}],"reproduced":null,"b
+FAIL B3 assertions pass but not every input was dispatched: not passed — Expected values to be strictly equal:
+FAIL B4 the requested frame is not reached: not passed — {"status":"passed","kind":"modified-build","frame":150,"assertions":"passed","results":[{"path":"variables.score","op":">=","value":1,"actual":2,"outcome":"passed","passed":true}],"reproduced":null,"b
+FAIL B5 failing assertions on a valid experimental execution fail — Cannot read properties of undefined (reading 'valid')
+FAIL B6 an unknown assertion result stays unknown — [{"path":"object.mob.x","op":"==","value":80,"actual":80,"instances":1,"outcome":"passed","passed":true}]
+FAIL C1 same project and build: original; exact reproduction — Expected values to be strictly equal:
+FAIL C2 changed project only (experimental) — Expected values to be strictly equal:
+FAIL C3 changed player build only: compatible replay is a compatible reproduction, not the original build — Expected values to be strictly equal:
+FAIL C4 both changed — Expected values to be strictly equal:
+FAIL C5 missing build identity is unknown, never the original — Cannot read properties of undefined (reading 'player')
+FAIL C6 experimental against a changed engine with unchanged game declarations — Expected values to be strictly equal:
+FAIL D complete texts are known; a text cut to its bound is unknown for == and !=; a cut collection is unknown — a cut object value
+M3C-Final unit: 32 checks passed, 23 failed

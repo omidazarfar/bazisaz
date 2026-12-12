@@ -51,7 +51,7 @@ function spawnOne(game: Game, action: Action & { type: 'spawn' }, context: Conte
       const view = game.viewRect();
       const gap = 30;
       const [w, h] = [view.width + 2 * gap + prefab.width, view.height + 2 * gap + prefab.height];
-      let along = Math.random() * 2 * (w + h);
+      let along = game.random() * 2 * (w + h);
       const [left, top] = [view.x - gap - prefab.width / 2, view.y - gap - prefab.height / 2];
       let [x, y] = [left, top];
       if (along < w) x += along;
@@ -91,7 +91,7 @@ function spawnOne(game: Game, action: Action & { type: 'spawn' }, context: Conte
   }
 
 /** A spot `scatter` px around a point, at random (no scatter: the point itself). */
-const around = (x: number, y: number, scatter: number) => (scatter > 0 ? { x: x + (Math.random() * 2 - 1) * scatter, y: y + (Math.random() * 2 - 1) * scatter } : { x, y });
+const around = (random: () => number, x: number, y: number, scatter: number) => (scatter > 0 ? { x: x + (random() * 2 - 1) * scatter, y: y + (random() * 2 - 1) * scatter } : { x, y });
 
 /** Spawning that follows the rules (B1): every place tried is checked, and nothing is made where none passes. */
 function spawnWithRules(game: Game, action: Action & { type: 'spawn' }, context: Context): void {
@@ -116,7 +116,7 @@ function spawnWithRules(game: Game, action: Action & { type: 'spawn' }, context:
   const at = action.at;
   if (at === 'inView' || at === 'inScene') {
     const area = at === 'inView' ? game.viewRect() : { x: 0, y: 0, width: game.scene.width, height: game.scene.height };
-    const p = placeSpawn(world, w, h, prefab.tags, prefab.id, action, () => pointIn(area, w, h, Math.max(0, action.margin ?? 0)));
+    const p = placeSpawn(world, w, h, prefab.tags, prefab.id, action, () => pointIn(area, w, h, Math.max(0, action.margin ?? 0), () => game.random()));
     if (p) make(p, null);
     return;
   }
@@ -125,7 +125,7 @@ function spawnWithRules(game: Game, action: Action & { type: 'spawn' }, context:
       const view = game.viewRect();
       const gap = 30;
       const [rw, rh] = [view.width + 2 * gap + w, view.height + 2 * gap + h];
-      let along = Math.random() * 2 * (rw + rh);
+      let along = game.random() * 2 * (rw + rh);
       const [left, top] = [view.x - gap - w / 2, view.y - gap - h / 2];
       let [x, y] = [left, top];
       if (along < rw) x += along;
@@ -140,7 +140,7 @@ function spawnWithRules(game: Game, action: Action & { type: 'spawn' }, context:
   if (at === 'tap') {
     if (!game.lastTap) return;
     const spot = game.inSpace(Boolean(prefab.fixed), game.lastTap);
-    const p = placeSpawn(world, w, h, prefab.tags, prefab.id, action, () => around(spot.x - w / 2, spot.y - h / 2, scatter));
+    const p = placeSpawn(world, w, h, prefab.tags, prefab.id, action, () => around(() => game.random(), spot.x - w / 2, spot.y - h / 2, scatter));
     if (p) make(p, null);
     return;
   }
@@ -148,7 +148,7 @@ function spawnWithRules(game: Game, action: Action & { type: 'spawn' }, context:
     const way = action.ahead && target.went && target.went.y !== 0 ? target.went : null;
     const ahead = way ? { x: (way.x * (target.width + w)) / 2, y: (way.y * (target.height + h)) / 2 } : { x: action.ahead ? (target.facing * (target.width + w)) / 2 : 0, y: 0 };
     const [x, y] = [target.x + (target.width - w) / 2 + ahead.x, target.y + (target.height - h) / 2 + ahead.y];
-    const p = placeSpawn(world, w, h, prefab.tags, prefab.id, action, () => around(x, y, scatter));
+    const p = placeSpawn(world, w, h, prefab.tags, prefab.id, action, () => around(() => game.random(), x, y, scatter));
     if (!p) continue;
     const entity = make(p, target);
     if (action.ahead) entity.facing = target.facing;

@@ -1,12 +1,42 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
-## M3.B — current implementation checkpoint, 2026-12-11
+## M3.C-Final — final correctness gate, 2026-12-12
+
+Second independent review (main 047e34f, merged in as e271ce9) accepted the five findings below and asked for five targeted points. Reproduced first (unit suite on old code 32/55), fixed in c00e65b (Node-side tools only), tested (not independently reviewed, human-validated or merged):
+- A: the final hash is compared whenever a replay reaches the recording's end (stopAt, mark or regression), via `coverage.reachedEnd`, separate from `fullAttempted`; a mismatch there is `diverged`.
+- B: a regression needs a valid execution (`execution.valid`: no error/invalid status, frame reached, every input dispatched, assertions evaluated); otherwise its assertion outcome is kept as evidence only. Experimental stays `reproduced: null`.
+- C: `identity` {project, player} and `kind` (original / modified-project / modified-player / both / unknown-player) are independent; `reproduction` exact only for the same player.
+- D: texts were already safe (cut text is 201 chars); cut object values are now `unknown` too. Authoritative in-page assertions unaffected.
+- E: the intermittent `m3c-replay.smoke` transition failure is **unresolved**: not reproduced (resize probe, 4×/12×/6× throttled runs). The test now waits for committed recorder frames, recorded viewports and scene/object presence (bounded, each input once, evidence on timeout); assertions unchanged. No production change.
+Tests: m3c-final-unit 55/55, m3c-replay 15/15 (also under 6× throttling), mcp 96/96. Full CI 48975316500 on 9d550c9: 60 succeeded, 2 expected skips, 0 failed (one green run is not proof the intermittent failure is gone). Recording build in playtests PR #18 unchanged. Details: M3C-FINAL-REVIEW "Final independent review corrections". Next gates unchanged: independent review, owner phone test, owner merge approval.
+
+## M3.C-Final — review-fix checkpoint, 2026-12-12
+
+Same branch `claude/friendly-rubin-qnwfip` (main's M3.C review record 3ba6299 merged in as 6de92bd). Scope: the five findings of the independent M3.C review only. Resume from [M3C-FINAL-STATUS](docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md); report [M3C-FINAL-REVIEW](docs/milestones/evidence/m3c/M3C-FINAL-REVIEW.md).
+
+All five reproduced as confirmed defects before any production change (evidence `docs/milestones/evidence/m3c/final/`). Implemented and focused-tested (not independently reviewed, human-validated or merged):
+1. Replay completeness: a complete recording must carry exactly floor(end/60) checkpoint hashes; results `bazisaz-replay-result/2` separate full / prefix / mark scope (`claim` full-exact, full-compatible, verified-prefix, mark-reproduced, experimental) with explicit coverage; the final hash is compared; marks compare their own recorded hash at the exact frame; page errors give `error`; incomplete initial storage is not a full claim.
+2. Regressions: assertions run in the page against the full gameplay state (not the 96-object display state); passed / failed / unknown (missing ≠ 0/false, ambiguous instances → unknown, strict types); fixture source identity is checked; original-build vs modified-build results separate; a diverged or unconfirmed baseline never counts as reproduced.
+3. Recorder privacy: Discard releases the payload (no export, no resave, no REC control); a kept recording is never silently overwritten ("Keep it, play without recording"); a cancelled share never downloads; retention reported honestly (`saved` / `not-saved`); a corrupt kept file is announced.
+4. Resources: bounded pending queue (256), real UTF-8 byte budget with an end reserve, scenes/marks/keyframes charged, bounded stored states with `truncated` metadata, committed-prefix end (frame N, none of frame N's inputs), `page-closed` is incomplete.
+5. Ordering/validation: a frame's viewport events must lead it; unique mark ids and exact inputIndex; keyframe schedule and hash; iterative bounded validation walk with capped errors.
+Tests: m3c-final-unit.smoke 31/31 (pre-fix 2/31), m3c-final.smoke 16/16 (Chromium, mocked share/storage/limits), m3c-replay.smoke 15/15 unchanged, mcp 96/96. The gameplay hash stays a projection, not full simulator state. No verified behaviour-scope repair (none reproduced). Last Lamp recording build regenerated with the corrected player in playtests PR #18; the historical demo recording is kept and now differs in player build (reported, identity not edited). Final CI 48962240600 on 741db8b: 60 succeeded, 2 expected skips, 0 failed; two earlier runs on the same production source each failed `m3c-replay.smoke` once (object `again` missing after the win tap; not reproduced locally; cause unresolved, diagnostic added). Next gates: independent review, owner phone test, owner merge approval. No M3.D–F, Audio A3, new game/agent or Last Lamp redesign.
+
+## M3.C — current implementation checkpoint, 2026-12-12
+
+Branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B engine merge 235b182, playtests b1012dc). Resume from [M3.C STATUS](docs/milestones/evidence/m3c/STATUS.md); increment doc [m3c-deterministic-replay](docs/milestones/m3c-deterministic-replay.md); reviewer report [REPORT-FOR-CODEX-M3C](REPORT-FOR-CODEX-M3C.md); agent guide `docs/agents/replay.md`.
+
+Owner's M3.B-Final closing feedback, preserved verbatim, no numbers: "نمره ندادم چون بازی همون چیزیه که قبلا بود، فقط یکم صربه ها بهتر شده بود، بنظرم بهتره بریم سراغ قسمت بعدی". All 36 earlier M3.B ratings unchanged.
+
+Implemented and focused-tested (not independently reviewed, human-validated or merged): seeded gameplay RNG and deterministic navigation mode; canonical gameplay state and hash; one input dispatcher for Lab/recorder/replay; opt-in recording player (consent, ● REC marks with note, export/discard, local only) in a separate recording export only; `bazisaz-recording/1` format with untrusted-file validation; replay from frame 0 with 60-frame checkpoints and statuses matched/diverged/incompatible/incomplete/unsupported/unverified (divergence as an interval); bounded mark inspection; declarative replay-to-regression proposals (status proposed, only a person promotes); MCP `replay_recording`/`inspect_recording`/`propose_regression`, `export_web recording`, CLI `replay`/`export-web --recording`; snapshot/restore feasibility report (no restore exposed). Evidence: m3c-replay.smoke 15/15 (3× matched replays on two fixtures, negatives, 11 hostile files, MCP); Last Lamp Final controlled demo (not the owner's session) in playtests `m3c-last-lamp-recording/`, with the recording build for the owner's phone test. Chromium-only evidence; no device determinism claimed. No verified behaviour-scope repair record (no defect reproduced). Full CI 48911030734 succeeded on a01e5df (58 jobs, 2 expected skips; one vfx.smoke fixture moved to the seeded gameplay stream). Draft PRs: engine #14, playtests #18. Next gates: independent review, owner phone test (QUESTIONS-FOR-OWNER.md), owner merge approval. No M3.D–F, Audio A3, new independent agent or Last Lamp/Petal redesign. B2/D/profiler/E-diagnostic debts unchanged.
+
+## M3.B — checkpoint, 2026-12-11 (merged 235b182; M3.B-Final closed by owner decision)
 
 Branch `claude/friendly-rubin-qnwfip` from main 90b4cd71426fb29a099b4c29150f05000e2d841c (M3.A engine merge 25f5b14, playtests 148df9f). Resume from [M3.B STATUS](docs/milestones/evidence/m3b/STATUS.md); increment doc [m3b-agent-game-design-intelligence](docs/milestones/m3b-agent-game-design-intelligence.md); reviewer report [REPORT-FOR-CODEX-M3B](REPORT-FOR-CODEX-M3B.md).
 

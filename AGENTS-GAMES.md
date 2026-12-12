@@ -651,6 +651,9 @@ file; **امتحان کن** (try it); **امتحان روی گوشی** (play it 
 Use `node scripts/game.mjs playtest <game.json> --out <evidence-folder>` for a persistent JSON-lines process.
 With MCP, use `start_playtest`, `observe_playtest`, `advance_playtest`, then observe/decide again with the same id.
 Read [the playtest contract](docs/agents/playtest.md) (`read_guide` topic `playtest`) before using it.
+A person can record their own play with a recording export (`export_web` with `recording: true`; a test build only).
+Their file goes in the games folder as `<name>.recording.json`. Then use `inspect_recording` and `replay_recording` to see
+exactly what happened at their mark, and `propose_regression` for a fix to check. Read `read_guide` topic `replay` first.
 Use genuine inputs from the normal start through failure/retry/completion; isolated `run` overrides do not prove this.
 Close/cancel when finished. Do not claim deterministic replay or human enjoyment from technical completion.
 
