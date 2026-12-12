@@ -1,27 +1,31 @@
-# M3.C — test-e zabt roo goushi (javab dade nashode)
+# M3.C — test-e zabt roo goushi (javab dade nashode; ba'd az M3.C-Final)
 
 Hadaf: bebinim zabt kardan-e bazi roo goushi rahat-e, va file-esh baraye man ghabel-e estefade-st. Nomre-dadan lazem nist.
 
-Link (ba'd az merge-e playtests PR): https://omidazarfar.github.io/bazisaz-playtests/m3c-last-lamp-recording/
+Link (ba'd az merge-e playtests PR #18): https://omidazarfar.github.io/bazisaz-playtests/m3c-last-lamp-recording/
 In hamun Last Lamp Final-e. Faghat ye nesakhe-ye "test" ba zabt-e.
 
 1. Link ro roo goushi baz konid. Aval ye kart miad: **Start recording** ro bezanid.
-   (Mesal: "Play without recording" yani bedun-e zabt bazi mikonid.)
+   (Mesal: "Play without recording" yani bedun-e zabt bazi mikonid; hich chizi zabt nemishe.)
 2. Mesl-e hamishe bazi konid.
 3. Har ja chizi ajib, sakht, gij-konande ya bahal bud: dokme-ye kuchik-e **● REC** (bala, vasat) ro bezanid.
-   Bazi vaymiste. Ye gozine entekhab konid, mesl-e "Tap didn't work" ya "Fun moment!". Age khastid ye yaddasht-e kutah ham benevisid.
+   Bazi vaymiste. Age khastid avval ye yaddasht-e kutah benevisid, ba'd ye gozine entekhab konid, mesl-e "Tap didn't work" ya "Fun moment!". Bazi edame peyda mikone.
 4. Akhar: **● REC** → **Stop recording** → **Export file**.
-   Goushi ye file `.recording.json` mide (ya save mishe, ya safhe-ye share baz mishe).
+   Goushi ye file `.recording.json` mide (ya safhe-ye share baz mishe, ya too Downloads save mishe).
+   - Age safhe-ye share ro bebandid, file dige khodesh download nemishe; dobare **Export file** ro bezanid.
 5. File ro baraye man befrestid.
+6. (Ekhtiari) Ba'd az export, **Discard** ro bezanid: zabt az goushi pak mishe va dige export nemishe. File-i ke ghablan export kardid sar-e jash mimune.
+   - Age Discard nakonid, dafe-ye ba'd ke bazi ro baz konid, mipors-e: Discard / Export file / "Keep it, play without recording". Zabt-e ghadimi hichvaght bedun-e ejaze-ye shoma pak ya jaygozin nemishe.
 
 Soal-ha (kutah, ba kalame-ye khodetun):
 
 - Shoroo va tamoom kardan-e zabt rahat bud?
 - Zadan-e REC vasat-e bazi rahat bud? Mozahem-e bazi bud?
 - Export-e file kar kard? (Agar na, chi shod?)
+- Discard kar kard? (Ekhtiari)
 - Goushi: kodum model?
 
-Man ba file-e shoma bazi ro daghighan dobare ejra mikonam va mibinam dar lahze-ye mark-e shoma chi gozasht.
+Man ba file-e shoma bazi ro dobare ejra mikonam va mibinam dar lahze-ye mark-e shoma chi gozasht.
 Hich chizi khodkar ersal nemishe; file faghat roo goushi-e shomast ta khodetun befrestid.
 
 ---

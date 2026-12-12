@@ -1,3 +1,22 @@
+# M3.C-Final — reviewer handoff (replay integrity, regression correctness, recording privacy, resource safety)
+
+Same branch `claude/friendly-rubin-qnwfip`, engine PR #14 and playtests PR #18 (both draft, unmerged). Scope: only the five findings of the independent M3.C review (main 3ba6299).
+
+- Full report, one section per finding (reproduction, root cause, correction, assertions, results, limits, compatibility, revision, CI): [M3C-FINAL-REVIEW](docs/milestones/evidence/m3c/M3C-FINAL-REVIEW.md).
+- Durable checkpoint and CI receipt: [M3C-FINAL-STATUS](docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md).
+- Agent contract (statuses, coverage, regression semantics, hash projection, bounds, ordering, keeping/discarding): [docs/agents/replay.md](docs/agents/replay.md).
+
+**Status:** all five findings reproduced as confirmed defects before any production change; fixed; focused-tested (Node unit smoke with a mock player + Chromium smoke with mocked share/storage/limits). Not independently reviewed, not human-validated (phone test pending), not merged.
+
+**What to review first:**
+1. `scripts/recording.mjs`: `validateRecording` (checkpoint count, end consistency, viewport order, marks, keyframes, bounded walk), `replayRecording` (scope/claim/coverage, final hash, mark hash, errors), `evaluateAssertions` (runs in the page on full state; unknown vs failed), `fixtureSourceProblem`, `runRegression` (original vs modified build; `reproduced` only with a confirmed frame).
+2. `src/player/recorder.ts`: discard path (payload released, no resave), the saved-recording card, `exportFile` outcomes, `save()` retention, `queue()` bound, byte accounting and `end()` at a committed boundary, pagehide.
+3. `src/runtime/replay.ts`: `STORED_STATE`, `boundedState` truncation metadata.
+
+**Not claimed:** the gameplay hash is a projection (pending waits, sequence progress, Planck internals, cooldown timers are not hashed); Chromium-only; share/storage behaviour verified with deterministic browser test doubles, not on a real phone; no secure erasure of copies already exported.
+
+---
+
 # M3.C — reviewer handoff (Deterministic Replay, Human Session Recording & Regression Intelligence)
 
 Branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B engine merge 235b182; playtests b1012dc).

@@ -119,3 +119,7 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
 - Full CI run 48911030734 (https://github.com/omidazarfar/bazisaz/actions/runs/48911030734) on source a01e5df80edda55c95846978071ebb9c27dd1d9d: 58 jobs succeeded (including `test (m3c-replay.smoke)`), 2 dispatch-only skips (`plan`, `bot`), 0 failed. An earlier run, 48908115939 on 93ae542, failed only `vfx.smoke` check 58; the cause and fixture correction are above.
 - Later commits change Markdown only; source is identical to a01e5df.
 - Next: independent review of omidazarfar/bazisaz#14 and omidazarfar/bazisaz-playtests#18, the owner's phone test, then the owner's merge decision.
+
+## M3.C-Final (review fixes)
+
+The independent review (main 3ba6299) found five issues: replay completeness, regression authority, recorder discard/retention, resource bounds, viewport order/validation. All were reproduced as confirmed defects and fixed on this branch. The checkpoint, revisions and CI receipt are in [M3C-FINAL-STATUS](M3C-FINAL-STATUS.md); the per-finding report is [M3C-FINAL-REVIEW](M3C-FINAL-REVIEW.md). The C0–C7 evidence above stays valid as history. Replay results are now `bazisaz-replay-result/2` (scope/claim/coverage).

@@ -991,6 +991,8 @@ look:
 
 ## Current state (keep this up to date)
 
+**M3.C-Final current (2026-12-12, Claude):** the five findings of the independent M3.C review (3ba6299) reproduced (all confirmed defects) and fixed on `claude/friendly-rubin-qnwfip`: replay completeness/claims (e7bb444), authoritative regressions + source identity (e7bb444), recorder discard/retention/share/storage and resource bounds/committed prefix (285bc4e), viewport order + bounded validation (e7bb444); suites m3c-final-unit/m3c-final in CI (ad2761a). Resume docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md; review doc M3C-FINAL-REVIEW.md. Recording build regenerated in playtests PR #18. Engine PR #14 and playtests PR #18 draft, unmerged; independent review and owner phone test pending.
+
 **M3.C current (2026-12-12, Claude):** branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B merged 235b182; playtests b1012dc). C0–C7 implemented and focused-tested: seeded gameplay RNG, canonical state hash, opt-in recording player (separate recording export only), `bazisaz-recording/1`, replay with checkpoint divergence, mark inspection, regression proposals, MCP/CLI tools, snapshot feasibility (no restore). Resume `docs/milestones/evidence/m3c/STATUS.md`; reviewer report REPORT-FOR-CODEX-M3C.md. Full CI green on a01e5df (run 48911030734). Draft PRs: engine #14, playtests #18. Owner phone test of `m3c-last-lamp-recording/` pending. Not merged.
 
 **M3.B-Final current (2026-12-11, Claude):** review findings b98703d fixed (repair compatibility, shared signature matching + narrowed verified claims, retry per ending); Last Lamp complaint diagnosed in the Lab (refused taps at 0 oil answered far from the finger + tide-4 demand about twice supply; no input defect); targeted `m3b-last-lamp-final/` (playtests branch, not played by anyone); design-review concern `blocked-tap-unexplained`; arena/game-design guidance. Resume docs/milestones/evidence/m3b/M3B-FINAL-STATUS.md; review doc M3B-FINAL-REVIEW.md. Engine PR #13 draft, unmerged; owner comparison of original vs Final pending.
@@ -1377,6 +1379,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+**M3.C-Final:** independent review of PR #14/#18 against M3C-FINAL-REVIEW.md, the owner's short phone test of `m3c-last-lamp-recording/` (QUESTIONS-FOR-OWNER.md), replay of the owner's file, then the owner's merge decision. No M3.D–F, Audio A3, new game/agent or merge without owner approval.
+
 **M3.C:** independent technical review of the draft engine/playtests PRs (REPORT-FOR-CODEX-M3C.md), the owner's short phone recording test (QUESTIONS-FOR-OWNER.md), replay of the owner's file with `replay_recording` / `inspect_recording`, then the owner's merge decision. No M3.D–F, Audio A3, new independent agent or merge without owner approval.
 
 **M3.B:** independent technical review of the draft engine/playtests PRs (REPORT-FOR-CODEX-M3B.md), owner play of A/B/C (QUESTIONS-FOR-OWNER.md), then owner merge decision. Do not re-run the B5 experiments. No M3.C–F, Audio A3 or merge without owner approval.
@@ -1588,6 +1592,13 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-12 — Claude, M3.C-Final (replay integrity, regression correctness, recording privacy, resource safety)
+- Asked: the owner's M3.C-Final brief: reproduce and fix the five findings of the independent M3.C review only.
+- Engine (`claude/friendly-rubin-qnwfip`): 6de92bd merge of main 3ba6299; e7bb444 `scripts/recording.mjs` (complete-recording checkpoint contract, full/prefix/mark claims with coverage, final-hash and mark-hash comparison, page errors, authoritative in-page assertions, fixture source identity, original vs modified build, canonical viewport order, mark/keyframe integrity, bounded iterative validation) + MCP/CLI; 285bc4e `src/player/recorder.ts` (real discard, no silent overwrite, share cancel ≠ download, honest retention, corrupt notice, pending-queue bound, UTF-8 budget with end reserve, committed-prefix end, page-closed incomplete) + bounded stored states in `replay.ts`; ad2761a CI matrix; docs.
+- Reproduction before fixes: unit smoke 2/31; recorder repro JSON; browser smoke 3 pass / 10 fail (stopped by hand). After: 31/31, 16/16; m3c-replay 15/15; mcp 96/96; other focused suites in M3C-FINAL-STATUS.
+- Playtests PR #18: `m3c-last-lamp-recording/` re-exported with the corrected player; phone check extended (play without recording, note, resume, export, discard, nothing left, reload). Historical demo kept; its player hash is the old build (reported, not edited).
+- Not done: no merge, no M3.D–F, no Audio A3, no new game/agent, no Last Lamp redesign; no phone test yet.
 
 ### 2026-12-12 — Claude, M3.C (deterministic replay, human session recording, regression intelligence)
 - Asked: the owner's M3.C brief, checkpoints C0–C7. No M3.D solver/fuzzer, M3.E, M3.F, Audio A3, independent agent, Last Lamp/Petal redesign or exposed restore.
