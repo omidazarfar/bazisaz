@@ -213,13 +213,25 @@ async function recordDriven(proj, drive, { storage = null } = {}) {
   };
   await button('Start recording');
   await page.waitForFunction(() => window.__bazisazRecording && window.__game, { timeout: 120000 });
-  const at = (oid) => page.evaluate((oid) => {
+  const find = (oid) => page.evaluate((oid) => {
     const g = window.__game, r = g.app.canvas.getBoundingClientRect();
     const e = g.entities.find((x) => x.alive && x.def.id === oid);
     if (!e) return null;
     const p = g.worldToScreen({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
     return { x: r.left + p.x * r.width / g.view.width, y: r.top + p.y * r.height / g.view.height };
   }, oid);
+  // An object that is not there fails with what the page shows (scene, recorder state, recent inputs, overlays).
+  const at = async (oid) => {
+    const p = await find(oid);
+    if (p) return p;
+    const seen = await page.evaluate(() => ({
+      scene: window.__game?.scene?.id, time: window.__game?.time, recorder: window.__bazisazRecorder?.status?.(),
+      end: window.__bazisazRecording?.end, scenes: window.__bazisazRecording?.scenes, inputs: window.__bazisazRecording?.inputs?.slice(-6),
+      objects: window.__game?.entities?.filter((e) => e.alive).map((e) => e.def.id),
+      overlays: [...document.querySelectorAll('[data-bazisaz-recorder]')].map((x) => x.innerText.slice(0, 80)),
+    }));
+    throw new Error(`object "${oid}" is not in the game: ${JSON.stringify(seen)}`);
+  };
   // Roughly n screen frames of real time (the recorder steps on its own; exact frames come from the file).
   const frames = (n) => new Promise((r) => setTimeout(r, n * 17));
   const cdp = await page.createCDPSession();
