@@ -56,3 +56,22 @@ or M3.C contract change. Before/after regression in m3d-negative:12passed +1fail
 suite9/9passed again; contract21/21passed. Prior single-instance resource/efficiency observations remain valid and
 are not repeated. Initial fullCI48987860299 on d21e428 had57success/2expected skips/7pending at correction; no
 failures observed. It is superseded, not final-source evidence. New stable correction commit requires fullCI.
+
+## Exact final-source CI in progress (resume here)
+Final corrected source **9653279fadec9786c445e799eb546c536458a989**, draft engine PR15
+https://github.com/omidazarfar/bazisaz/pull/15 . Standard fullCI **48988461039**:
+https://github.com/omidazarfar/bazisaz/actions/runs/48988461039 . Last observed58successful/2expected skips/6running,
+zero failures. Do not restart or blindly rerun; inspect these exact job conclusions. All4M3D suites and M3.C replay
+have passed in this run. Initial d21e428 run48987860299 completed58success/6cancelled/2expected skips because the
+new correction source superseded it; no failures. Next: finish CI, capture all per-job receipt, seal evidence/report
+only, update PR body, stop for independent review. Missing original human recording remains explicit. No merge.
+
+## Bounded scalar-preview correction (confirmed before change)
+A selected10000-character text was returned in full before the aggregate result-size guard. This could amplify
+intermediate observation payloads. Reproduced by new explicit mock test (13pass/1fail). Scalar text previews in
+per-frame probes/assertion details are now capped200chars+ellipsis and flagged; full-state assertion outcomes and
+hashes remain computed before compaction. Replay assertion previews are compacted too. Collection length/field
+count now capped4096 before traversal, including sparse host arrays, alongside existing byte/node/depth limits.
+Focused results22/22contract,14/14negative decisions,9/9official interfaces pass. No shipping runtime or historic
+recording change, no repeated valid gameplay/performance experiments. Source9653279 CI was62success/2expected
+skips/2pending at this correction, no failures; final corrected source must have its own fullCI receipt.

@@ -27,9 +27,10 @@ function probeFrame(g, evaluate, request, frame) {
  const violation=invariants.filter(r=>!r.passed);
  const diag=g.readGameplay?.();
  const telemetry=diag?{damageAttempts:diag.damageAttempts,confirmedDamage:diag.confirmedDamage,playerDamageEvents:diag.playerDamageEvents,playerDamage:diag.playerDamage,idleSeconds:diag.idleSeconds,enemies:diag.density?.enemies,densityTruncated:diag.density?.truncated,hitAttempts:diag.hitAttempts,hitCallbacks:diag.hitCallbacks,input:{...g.inputStats}}:null;
- const probes=evaluate(state,request.probes.map(path=>({path,op:'==',value:0}))).map(r=>{const available=r.outcome!=='unknown'&&!r.missing;return {path:r.path,value:available?r.actual:null,available,reason:available?null:r.reason??'unavailable'};});
+ const probes=evaluate(state,request.probes.map(path=>({path,op:'==',value:0}))).map(r=>{const available=r.outcome!=='unknown'&&!r.missing;const truncated=available&&typeof r.actual==='string'&&r.actual.length>200;return {path:r.path,value:available?(truncated?r.actual.slice(0,200)+'…':r.actual):null,available,reason:available?null:r.reason??'unavailable',...(truncated?{truncated:true,originalChars:r.actual.length}:{} )};});
  let score=0;
  for(const h of request.progress){const r=evaluate(state,[{path:h.path,op:'==',value:h.target}])[0];if(!r.missing&&r.outcome!=='unknown'&&typeof r.actual==='number'&&Number.isFinite(r.actual))score-=h.weight*Math.min(1e6,Math.abs(r.actual-h.target)/h.scale);}
+ for(const row of [...objective,...failure,...invariants])if(typeof row.actual==='string'&&row.actual.length>200){row.actual=row.actual.slice(0,200)+'…';row.actualTruncated=true;}
  return {frame,scene:state.scene,time:state.time,score,telemetry,objective,success:objective.every(r=>r.passed),failed:failure.some(r=>r.passed),violation,probes};
 }
 
@@ -114,7 +115,7 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
   replay=await replayRecording({recording:r.recording,project,playerHash,openPlayer:countedOpen,assertions});
   const used=replay.frames??0;work.frames+=used;work.verificationFrames+=used;
   const verified=!stop()&&replay.status==='matched'&&replay.coverage?.inputs.dispatched===r.recording.inputs.length&&replay.assertionResults?.every(a=>a.passed)===true;
-  return {verified,status:replay.status,coverage:replay.coverage??null,identity:replay.identity??null,assertions:replay.assertionResults??null,divergence:replay.divergence??null,reason:stop()??replay.reason??null};
+  return {verified,status:replay.status,coverage:replay.coverage??null,identity:replay.identity??null,assertions:replay.assertionResults?.map(r=>typeof r.actual==='string'&&r.actual.length>200?{...r,actual:r.actual.slice(0,200)+'…',actualTruncated:true}:r)??null,divergence:replay.divergence??null,reason:stop()??replay.reason??null};
  };
  const accept=async(r,plan)=>{
   const v=await verify(r);artifacts.witness={recording:r.recording,actions:plan.ids,verification:v};

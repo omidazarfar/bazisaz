@@ -15,7 +15,7 @@ const finite=(n,a,b,p)=>{if(!Number.isFinite(n)||n<a||n>b)bad(p,`expected finite
 function data(root){
   const stack=[[root,0,'$']];let count=0;
   while(stack.length){const [v,d,p]=stack.pop();if(++count>12000||d>12)bad(p,'data exceeds node/depth bound');
-    if(v&&typeof v==='object'){if(Object.getPrototypeOf(v)!==(Array.isArray(v)?Array.prototype:Object.prototype)&&Object.getPrototypeOf(v)!==null)bad(p,'plain JSON only');for(const k of Object.keys(v)){if(['__proto__','prototype','constructor'].includes(k))bad(p,'forbidden key');stack.push([v[k],d+1,`${p}.${k}`]);}}
+    if(v&&typeof v==='object'){if(Array.isArray(v)&&v.length>4096)bad(p,'collection exceeds4096 entries');if(Object.keys(v).length>4096)bad(p,'object exceeds4096 fields');if(Object.getPrototypeOf(v)!==(Array.isArray(v)?Array.prototype:Object.prototype)&&Object.getPrototypeOf(v)!==null)bad(p,'plain JSON only');for(const k of Object.keys(v)){if(['__proto__','prototype','constructor'].includes(k))bad(p,'forbidden key');stack.push([v[k],d+1,`${p}.${k}`]);}}
     else if(typeof v==='number'&&!Number.isFinite(v))bad(p,'non-finite number');else if(typeof v==='string'&&v.length>4096)bad(p,'text too long');else if(v!==null&&!['number','string','boolean'].includes(typeof v))bad(p,'plain JSON only');
   }
   if(Buffer.byteLength(JSON.stringify(root))>EXPLORATION_LIMITS.requestBytes)bad('$','request exceeds 96 KiB');

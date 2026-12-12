@@ -102,3 +102,7 @@ Practical limits: a filled viewport can shift camera projection; a non-fixed obj
 coordinates, not tap-view coordinates. Use the existing Lab to find screen control positions. Automatic constant
 heuristic notes mean suspected no-progress only. Rendering flush cadence can affect transformed visual input;
 any material divergence during independent replay prevents a verified witness. No human-device fidelity implied.
+
+Scalar text previews are capped at200characters plus ellipsis, with `truncated`/`originalChars` (assertion actuals:
+`actualTruncated`). Assertion outcomes are computed on the full live value before preview compaction; the preview
+itself is never a full-state assertion source. Imported collections are capped at4096entries before traversal.
