@@ -23,15 +23,37 @@ Revision: `6de92bd` (pre-fix `scripts/recording.mjs`).
     frame, an off-schedule keyframe and a keyframe hash disagreeing with its checkpoint all validated; mark context
     listed an input of the mark's frame (played after the mark) as "before"; a 50 000-field or 300 000-entry state
     inside a mark validated.
-- F3/F4 (recorder) reproduced in Chromium before the recorder is changed: see checkpoint R2.
+- F3/F4 (recorder) reproduced in Chromium before the recorder was changed: `final/repro-recorder-before.mjs` →
+  `final/repro-recorder-before.json` (discarded payload still exportable, pill still "■ Saved"; keep-then-record
+  overwrote the kept file; a cancelled share downloaded; with storage full the panel still said "Kept on this phone";
+  a corrupt kept file vanished silently; `page-closed` saved with `complete: true`). The new browser smoke on the
+  pre-fix recorder: 3 pass, 10 fail before it hung in the byte-budget case (the old recorder has no test limits) and
+  was stopped by hand → `final/browser-smoke-before.txt`.
 
 Next: fix `scripts/recording.mjs` (F1, F2, F5).
 
 ## Checkpoint 1 — replay, regression and validation fixed
 
-Revision: (this commit). `scripts/recording.mjs` rewritten in its validation/replay/regression parts;
+Revision: `e7bb444`. `scripts/recording.mjs` rewritten in its validation/replay/regression parts;
 `server/mcp.mjs` and `scripts/game.mjs` use the mark-hash comparison; `scripts/browser.mjs` reports `pageErrors`.
 `node scripts/m3c-final-unit.smoke.mjs`: 31/31. The historical Last Lamp demo recording and the M3.C smoke
 recordings still validate.
 
 Next: reproduce F3/F4 in the real recorder (Chromium), then fix `src/player/recorder.ts`.
+
+## Checkpoint 2 — recorder lifecycle and resources fixed
+
+Revision: `285bc4e` (+ `ad2761a`, which adds `m3c-final-unit.smoke` and `m3c-final.smoke` to `npm test` and the CI
+matrix). `src/player/recorder.ts`: real discard (payload released, no export, no resave), no silent overwrite
+("Keep it, play without recording"), share outcomes shared/cancelled/downloaded (cancel never downloads), honest
+retention (`saved` / `not-saved`), corrupt-file notice, bounded pending queue (256), UTF-8 byte accounting with an
+end reserve, scenes/marks/keyframes charged, committed-prefix end, `page-closed` incomplete. `src/runtime/replay.ts`:
+`STORED_STATE` bounds with `truncated` / `objectsOmitted`.
+
+Tests: `m3c-final.smoke` 16/16 (Chromium, mocked share/storage/download/limits) → `final/browser-smoke-after.txt`;
+`m3c-final-unit.smoke` 31/31; `m3c-replay.smoke` 15/15 unchanged; `tsc --noEmit` clean; `npm run build` OK.
+Focused cost (`scripts/m3c-final-cost.mjs` → `final/cost.json`): validating the 15 436-byte demo 0.73 ms (text) /
+0.27 ms (parsed); 3 assertions on 400 objects 0.014 ms; UTF-8 accounting ≈1 µs per input.
+
+Next: focused suites (mcp, learning, playtest, e-playtest, web, f-diagnostics), regenerate
+`m3c-last-lamp-recording/` in playtests PR #18, docs, one full CI.
