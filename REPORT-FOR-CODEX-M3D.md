@@ -108,3 +108,11 @@ first input can be inert; actual ignored-input reproduction correctly remains ma
 claiming its exact timing cause. Test now requires observed held-drag displacement through a checkpoint before
 mutation, retains every divergence assertion, and emits synthetic CI diagnostics. Full M3.C15/15passes locally;
 no recorder/runtime/game changes. Final CI receipt below/in STATUS supersedes the failed integration run.
+
+## Legacy smoke startup-read investigation
+
+Run48993344734 completed63successful jobs/1failed smoke/2expected skips. Lab40 sampled initial values before its
+start-rule frame. Actual-engine exact fixture reproduction confirms initial zeros and all four original assertions
+passing after one committed frame. Scoped fix waits for simulation time1/60 with an added precondition assertion;
+all original assertions preserved. Exact automatic-clock Lab40 block8/8passes. Runtime unchanged; new failure
+recorded explicitly, not called historical. Final source/CI receipt in STATUS supersedes this integration failure.

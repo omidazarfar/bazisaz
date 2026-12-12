@@ -115,3 +115,22 @@ Synthetic diagnostics now copied to test-output for CI; no owner recording or ru
 passed, full m3c-replay15/15passed (including native transition and3× replays); logs/first-gesture receipt retained.
 Tracked historical test-results artifacts were restored after the run. All M3.D source features remain as3f3d48e;
 next source commit includes this fixture correction and needs standard fullCI. Do not blindly retry old workflow.
+
+## FINAL source after CI fixture correction — authoritative resume
+Source **49ffd683299680ecdc9c0108e5b472d946066e21**, draft engine PR15. Standard fullCI **48993344734**:
+https://github.com/omidazarfar/bazisaz/actions/runs/48993344734 . Pending/running, not success. Source frozen;
+22contract/15negative/21actual-player/9MCP-CLI focused checks and corrected M3.C replay15/15passed. No further
+implementation/experiment planned. Observe this exact run, diagnose actual failures without blind retries, capture
+all per-job conclusions, seal evidence/report only, update PR and STOP for review. Original human recording absent.
+
+## Final legacy smoke failure — confirmed startup-read race
+Run48993344734/source49ffd68 completed63success/1failure(smoke)/2expected skips. Four Lab40 assertions read
+entirely initial state (lvl.3/total/read/c1/c2/c3 all0; lists unchanged). This is a newly observed failure, not labelled
+historical/harmless. Actual-engine controlled reproduction using the exact Lab40 fixture under manual clock reads
+the identical initial values before frame1; one official committed frame passes all four original assertions.
+Receipt lab40-startup-repro.json (player0ab3b843dd84b3, exact old smoke source hash). Production runtime is unchanged.
+Scoped fixture correction: await Game.time>=1/60 after loaded, with an added precondition check before reading.
+No desired-result wait/retried actions or weakened assertions. Exact normal automatic-clock Lab40 block passes8/8
+(first-frame, all4original cases, no-error and2validator negatives); log lab40-focused-after.txt. Source correction
+is test synchronization only. Next source commit gets standard fullCI; preserve this failure receipt and stop blind
+reruns. All other63jobs, including M3D and corrected M3C replay, passed on49ffd68.

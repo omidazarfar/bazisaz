@@ -3442,6 +3442,8 @@ const loaded = (page) => until(page, () => window.__game, null, 20000);
   };
   const { page, errors } = await openPage(browser, url, { project });
   await loaded(page);
+  // Game creation precedes its first start-rule step; do not read uncommitted initial values.
+  check('lab 40: the start frame advances before reading initial-rule results', await untilTime(page, 1 / 60));
   const s = await page.evaluate(() => {
     const g = window.__game;
     const st = g.getState();

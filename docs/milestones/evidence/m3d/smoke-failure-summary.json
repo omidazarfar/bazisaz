@@ -1,0 +1,10 @@
+{
+  "source": "49ffd683299680ecdc9c0108e5b472d946066e21",
+  "run": 48993344734,
+  "job": 150692894799,
+  "url": "https://github.com/omidazarfar/bazisaz/actions/runs/48993344734/job/150692894799",
+  "failedChecks": [],
+  "classification": "Newly observed legacy fixture startup-read race; no historical-flake claim",
+  "reproduction": "Actual manual-clock Lab40 reads the same initial zero values before first frame; one official committed frame satisfies all four original assertions.",
+  "correction": "Wait for Game.time >= 1/60 before reading and add a precondition assertion. Preserve all original assertions; no runtime change."
+}
