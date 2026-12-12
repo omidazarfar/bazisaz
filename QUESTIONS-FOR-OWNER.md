@@ -254,3 +254,7 @@ Javab:
 M2 is closed; D/E acceptance and qualitative F feedback remain unchanged. After the new version is available for review (exact artifacts/PRs in M3A STATUS), compare original f-pilot-bazisaz with m3a-pulse-harbor-visual. Optional Canvas/Phaser revisit; no new overall ranking assumed.
 
 Please record device and raw feedback; optional1–5 for overall visuals, identity, character/environment, UI/type, color/composition, animation/feedback, readability, pull-strength clarity, controls, smoothness and enjoyment. Does the visual change feel meaningful, reduce/clarify the previous gap, preserve useful pull cues and avoid mechanical regressions? Which presentation do you prefer, and why? Qualitative feedback is sufficient; missing numerical ratings stay unavailable. No broad repeat of already accepted D/E UX is requested. Independent technical review and explicit merge approval remain separate; no automatic merge.
+
+## M3.D replay file and technical review
+
+Please explicitly attach original `game-recording-df273625a059a7d7.json` privately in this chat/workspace. It is absent here; matching public game/player alone cannot verify your session. No new ratings or repeat game evaluation requested. Raw recording will not be published without explicit permission. Independent technical review and explicit merge approval remain required; M3.E/F and Audio A3 not started.

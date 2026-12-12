@@ -6,6 +6,10 @@ Owner: project owner; ChatGPT: architecture, planning, critical review; Claude C
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
+## M3.D — implementation and review checkpoint, 2026-12-12
+
+From f1cbb32 after M3.C merge3eeb2f8/playtests24b8d68; branch `codex/m3d-bounded-exploration`. Resume `docs/milestones/evidence/m3d/STATUS.md`. Bounded actual-player exploration, explicit assertions/actions/budgets, fresh prefixes (no restore/hash dedup), independently replayed witnesses, seeded policies/timing/recovery and proposed regressions. Implemented/focused-tested; authoritative final source/CI receipt and remaining gates are in STATUS. Independent review and merge remain separate pending gates. Original owner recording df273625 missing; published project/player identity match is preparation, not human replay. No recording reconstructed/published. Prior human feedback/performance debts intact; no merge/M3.E/F/Audio A3 or new game/agent.
+
 ## M3.C-Final — final correctness gate, 2026-12-12
 
 Second independent review (main 047e34f, merged in as e271ce9) accepted the five findings below and asked for five targeted points. Reproduced first (unit suite on old code 32/55), fixed in c00e65b (Node-side tools only), tested (not independently reviewed, human-validated or merged):

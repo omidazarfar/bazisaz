@@ -31,3 +31,18 @@ policy/guided/multi-pointer transition/retry/divergence/cleanup. Full combined s
 preserved in final report). MCP/CLI integration in progress. Original human replay remains blocked.
 Next: complete official interface tests, one bounded existing-game run, one qualified efficiency comparison, final
 combined focused checks/build, then standard fullCI on stable source. No additional games/agents/benchmarks/soaks.
+
+## D8 — bounded measurement checkpoint
+- Source group d1c65da plus final hardening in working tree (no runtime/player change).
+- Full current real-player suite21/21 passed, contract21/21, negative decisions12/12. Final official interface repeat9/9 passed. Build passed. Focused scripts are registered in standard fullCI; not yet launched.
+- Last Lamp only:1608frames/2policy episodes,804frames each,1peak/0remaining contexts,27.68s wall. Correct fitted-screen point from real frame24 preflight; first missed-title run retained as invalid gameplay evidence. Inactive score0/lives2/oil6, repeated ability score3/lives3/oil5 at the tested end. No victory found/attempted beyond this short horizon; no fairness conclusion. Declared oil and lives, not generic enemy/player classification, establish these facts.
+- Owner metadata CSS411x791 gives view720x1386 here, while reviewer metadata says720x1384. Preliminary environment/viewport compatibility concern only; missing original file prevents actual human replay diagnosis. No hashes/identities edited.
+- One scripted-surrogate comparison: manual official Lab8operations/4state observations/72frames/score2/6421raw bytes; algorithmic1request/410simulated frames/49verification frames/1995raw summary bytes/verified score2. Cold manual setup vs warm algorithmic setup differ;30.09s vs9.66s descriptive total only. Model calls/tokens/cost unavailable/null except zero model calls inside algorithm. No economic superiority claim.
+- Receipts: fixture-results/performance/efficiency/last-lamp JSONs and selected official witness/failure/minimized/proposal artifacts. No human raw recording or new public game.
+- Next: final source commit + draft engine PR + standard fullCI once; record actual conclusions. Preserve incomplete runs/fixture corrections in report. No repeated broad benchmark/soak.
+
+## D9 — stable source preparation
+All four M3.D focused suites complete locally:21contract +12negative +21actual-player +9official-interface checks.
+`npm run build` passed; `git diff --check` and CI scope guard self-test pass. No runtime/player source changed from
+accepted M3.C. Standard fullCI on the next implementation commit is the final integration gate; do not infer pass
+until job conclusions recorded here. Draft engine PR pending. Existing public games unchanged; no playtests PR needed.

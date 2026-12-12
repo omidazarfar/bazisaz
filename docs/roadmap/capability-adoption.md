@@ -124,3 +124,7 @@ M3.B authoring intelligence/verified repairs; M3.C deterministic replay/human fe
 - **Replay-to-regression:** **implemented** as declarative proposals (status `proposed`, a person promotes). No behaviour-scope repair record was promoted, because no defect was reproduced.
 - **Snapshot/restore:** **feasibility only** (`docs/milestones/evidence/m3c/SNAPSHOT-FEASIBILITY.md`). Restricted snapshots are an M3.D candidate, gated by the restore-equivalence tests listed there.
 - **Not started:** solver/fuzzer (M3.D), automated visual review (M3.E), the five-method benchmark (M3.F).
+
+## M3.D scoped adoption (2026-12-12)
+
+Authorization f1cbb32: independent bounded actual-player prefix exploration and replayed witnesses; see `docs/milestones/evidence/m3d/UPSTREAM.md` for exact Ludra37eabcbe/OpenGamec9bea377 source hashes, tests inspected, licences, conceptual influence and rejected state-merging/restore/universal-softlock claims. No copied source/assets/services/dependencies. M3.E/F and full restore remain proposed only. Prior eight engine records/Recast/debts retained.

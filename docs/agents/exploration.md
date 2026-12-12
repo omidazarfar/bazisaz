@@ -97,3 +97,8 @@ Full observation supported up to2048living objects/1024variables. Unsupported ex
 assertions stop rather than invent evidence. Projected hashes do not include timers, delayed closures, held
 inputs or Planck caches. Matching them does not establish interchangeable future states. No lossy state pruning;
 beam retention itself is heuristic and incomplete. Cross-browser/Android determinism remains unproven.
+
+Practical limits: a filled viewport can shift camera projection; a non-fixed object's declared x/y are world
+coordinates, not tap-view coordinates. Use the existing Lab to find screen control positions. Automatic constant
+heuristic notes mean suspected no-progress only. Rendering flush cadence can affect transformed visual input;
+any material divergence during independent replay prevents a verified witness. No human-device fidelity implied.

@@ -1,0 +1,192 @@
+{
+  "before": {
+    "world": {
+      "x": 360,
+      "y": 758
+    },
+    "screen": {
+      "x": 360,
+      "y": 864
+    },
+    "view": {
+      "width": 720,
+      "height": 1386
+    },
+    "camera": {
+      "x": 0,
+      "y": -53
+    },
+    "age": 0.4000000000000004,
+    "time": 0.4000000000000004,
+    "scene": "scene-gzh03w",
+    "frozen": false,
+    "gate": 0
+  },
+  "after": {
+    "scene": "level-1",
+    "time": 0.8499999999999994,
+    "age": 0.8499999999999994,
+    "rules": {
+      "rules": [
+        {
+          "rule": "brute-1-more",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "brute-2-more",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "cask-spawn",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "cask-tap",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "flare",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "oil-cap",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "oil-pips",
+          "evaluated": 102,
+          "matched": 8,
+          "conditionPassed": 8,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 94,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        },
+        {
+          "rule": "oil-regen",
+          "evaluated": 102,
+          "matched": 0,
+          "conditionPassed": 0,
+          "conditionFailed": 0,
+          "actionsExecuted": 0,
+          "otherwiseExecuted": 0,
+          "subEvaluated": 0,
+          "skipped": 102,
+          "blocked": 0,
+          "last": "trigger did not match",
+          "time": 0.8499999999999994
+        }
+      ],
+      "tracked": 38,
+      "truncated": true,
+      "overflow": 0
+    },
+    "input": {
+      "rejectedPointers": 0,
+      "eventsDropped": 0,
+      "assisted": 0,
+      "exact": 1,
+      "padded": 0,
+      "rejectedTargets": 1
+    },
+    "gameplay": {
+      "playerObserved": false,
+      "damageAttempts": 0,
+      "confirmedDamage": 0,
+      "playerDamageEvents": 0,
+      "playerDamage": 0,
+      "idleSeconds": 0,
+      "sampledSeconds": 0,
+      "density": {
+        "radius": 160,
+        "enemies": 0,
+        "peak": 0,
+        "time": 0,
+        "truncated": false
+      },
+      "recent": [
+        {
+          "kind": "target",
+          "policy": "exact",
+          "target": 9,
+          "time": 0.40833333333333377
+        },
+        {
+          "kind": "target",
+          "policy": "rejected",
+          "reason": "no exact/padded eligible hit",
+          "time": 0.40833333333333377
+        }
+      ],
+      "hitAttempts": 0,
+      "hitCallbacks": 0,
+      "stopCallbacks": 0,
+      "scope": "Declared damage actions, swept hits, player movement and enemy-tag density; not a fun/quality score."
+    }
+  },
+  "errors": []
+}

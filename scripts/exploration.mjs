@@ -87,7 +87,7 @@ async function execute({project,request,plan,openPlayer,playerHash,work,stop,ver
    }
   }
  }catch(e){return {status:'error',frame,reason:String(e.message??e).slice(0,300)};}
- finally{if(played){await played.dispose();work.contextsClosed++;work.activeContexts--;}}
+ finally{if(played){try{await played.dispose();work.contextsClosed++;}catch{work.cleanupErrors++;}finally{work.activeContexts--;}}}
 }
 
 /** Single bounded request; detailed artifacts returned separately from the compact summary. */
@@ -100,9 +100,9 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
  for(const key of Object.keys(request.initial.storage))if(!key.startsWith(`save:${project.app.appId}:`))return {summary:{...base,status:'invalid',reason:'initial storage contains another game key'},artifacts:{}};
  const unsupported=[];const scanStack=[project.scenes];let scanned=0;while(scanStack.length){const value=scanStack.pop();if(!value||typeof value!=='object')continue;if(++scanned>50000){unsupported.push('project structural scan exceeds50000 nodes');break;}if(['tilt','padButton','padAxis'].includes(value.type))unsupported.push(value.type);for(const v of Object.values(value))if(v&&typeof v==='object')scanStack.push(v);}
  if(unsupported.length)return {summary:{...base,status:'unsupported',reason:`unsupported external input semantics: ${[...new Set(unsupported)].join(', ')}`},artifacts:{}};
- const work={frames:0,chargedFrames:0,executions:0,expanded:0,prefixFrames:0,verificationFrames:0,contextAttempts:0,contextsOpened:0,contextsClosed:0,activeContexts:0,peakContexts:0,peakRetained:0,rejectedPaths:0,verificationRuns:0};
+ const work={frames:0,chargedFrames:0,executions:0,expanded:0,prefixFrames:0,verificationFrames:0,cleanupErrors:0,contextAttempts:0,contextsOpened:0,contextsClosed:0,activeContexts:0,peakContexts:0,peakRetained:0,rejectedPaths:0,verificationRuns:0};
  const stop=()=>signal?.aborted?'cancelled':performance.now()-started>=request.budget.wallSeconds*1000?'wall-clock-budget':null;
- const artifacts={config:structuredClone(config),episodes:[]},runs=[],findings=[];let best=null,witness=null,termination=null,status='exhausted';
+ const artifacts={config:structuredClone(config),episodes:[]},runs=[],findings=[],pathRejections=[];let best=null,witness=null,termination=null,status='exhausted';
  const run=async(plan,opts={})=>{if(work.executions>=request.budget.candidates){termination='execution-budget';runs.push({status:'budget',reason:termination,actions:plan.ids,frame:0});return {status:'budget',reason:termination};}const r=await execute({project,request,plan,openPlayer,playerHash,work,stop,...opts});runs.push({id:r.recording?.id??null,actions:plan.ids,frame:r.frame??0,status:r.status,score:r.last?.score??null,probes:r.last?.probes??[],samples:r.samples??[],wallMilliseconds:r.wallMilliseconds??null,telemetry:r.last?.telemetry??null,reason:r.reason??null});if(r.last&&(!best||r.last.score>best.score))best={score:r.last.score,actions:plan.ids,frame:r.frame};if(r.status==='unsupported'||r.status==='error')termination=r.reason??r.error?.[0]??r.status;if(r.status==='budget'||r.status==='interrupted')termination=r.reason;onProgress?.({executions:work.executions,frames:work.frames,best});return r;};
  const verify=async(r,assertions=request.objective.all)=>{
   if(!r.recording)return {verified:false,status:'unverified',reason:'no valid recording'};
@@ -110,11 +110,11 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
   if(stop()||work.chargedFrames+frames>request.budget.frames||work.executions>=request.budget.candidates)return {verified:false,status:'unverified',reason:stop()??'verification budget unavailable'};
   work.chargedFrames+=frames;work.executions++;work.verificationRuns++;work.contextAttempts++;
   let replay;
-  const countedOpen=async options=>{const p=await openPlayer(options);work.contextsOpened++;work.activeContexts++;work.peakContexts=Math.max(work.peakContexts,work.activeContexts);return {...p,dispose:async()=>{try{await p.dispose();}finally{work.contextsClosed++;work.activeContexts--;}}};};
+  const countedOpen=async options=>{const p=await openPlayer(options);work.contextsOpened++;work.activeContexts++;work.peakContexts=Math.max(work.peakContexts,work.activeContexts);return {...p,dispose:async()=>{try{await p.dispose();work.contextsClosed++;}catch{work.cleanupErrors++;}finally{work.activeContexts--;}}};};
   replay=await replayRecording({recording:r.recording,project,playerHash,openPlayer:countedOpen,assertions});
   const used=replay.frames??0;work.frames+=used;work.verificationFrames+=used;
   const verified=!stop()&&replay.status==='matched'&&replay.coverage?.inputs.dispatched===r.recording.inputs.length&&replay.assertionResults?.every(a=>a.passed)===true;
-  return {verified,status:replay.status,coverage:replay.coverage??null,identity:replay.identity??null,assertions:replay.assertionResults??null,divergence:replay.divergence??null,reason:replay.reason??null};
+  return {verified,status:replay.status,coverage:replay.coverage??null,identity:replay.identity??null,assertions:replay.assertionResults??null,divergence:replay.divergence??null,reason:stop()??replay.reason??null};
  };
  const accept=async(r,plan)=>{
   const v=await verify(r);artifacts.witness={recording:r.recording,actions:plan.ids,verification:v};
@@ -130,7 +130,7 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
   const v=await verify(r,[opposite[0]]);const finding={classification:v.verified?'reproduced-assertion-violation':'suspected',frame:r.frame,assertion:assertions[0],verification:v,recording:r.recording.id};
   findings.push(finding);if(!artifacts.failure){artifacts.failure={recording:r.recording,actions:plan.ids,finding};if(v.verified){artifacts.regression=proposeRegression(r.recording,{frame:r.frame,assertions:[assertions[0]],expected:'Declared invariant must hold.',failing:'Independently replayed invariant violation.',title:'Exploration invariant violation'});artifacts.regression.exploration={run:base.run,classification:finding.classification,originalWitness:r.recording.id,review:'required; no repair knowledge promoted'};}}
  };
- const compile=(ids,options)=>{try{return compileStrategy(request,ids,options);}catch(e){work.rejectedPaths++;return null;}};
+ const compile=(ids,options)=>{try{return compileStrategy(request,ids,options);}catch(e){work.rejectedPaths++;if(pathRejections.length<8)pathRejections.push({code:e.code??'exploration.invalid-path',path:e.path??'$.actions',message:String(e.message).slice(0,200)});return null;}};
  try{
  if(request.operation==='solve'){
   let frontier=[[]];
@@ -209,9 +209,12 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
  else if(termination&&['execution-budget','total-frame-budget'].includes(termination)&&!['solved','recovered','unverified'].includes(status))status='exhausted';
  else if(termination&&runs.at(-1)?.status==='unsupported')status='unsupported';
  else if(termination&&runs.at(-1)?.status==='error')status='error';
+ if(work.executions===0&&work.rejectedPaths>0){status='invalid';termination='no-valid-executable-strategy';}
+ if(work.cleanupErrors){status='error';termination='player-context-cleanup-failed';}
+ const qualityNotes=runs.filter(r=>r.status==='completed'&&r.frame>=120&&r.samples?.length>1&&request.progress.length>0&&r.samples.every(s=>s.score===r.samples[0].score)).slice(0,8).map(r=>({code:'exploration.no-progress',classification:'suspected-no-progress',actions:r.actions,frame:r.frame,observedScore:r.samples[0].score,next:'Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof.'}));
  const policyResults=request.policies.map(p=>{const rr=runs.filter(r=>r.policy===p.id);return {policy:p.id,kind:p.kind,runs:rr.length,verifiedSuccesses:rr.filter(r=>r.verification?.verified).length,observedSuccesses:rr.filter(r=>r.status==='success').length,findings:rr.filter(r=>r.status==='finding').length,finalProbes:rr.slice(0,4).map(r=>r.probes)};});
  artifacts.runs=runs.slice(0,EXPLORATION_LIMITS.candidates);artifacts.findings=findings.slice(0,8);
- const summary={...base,status,termination:termination??(status==='exhausted'?'depth-or-beam-exhausted':'requested-runs-completed'),work:{...work,wallSeconds:(performance.now()-started)/1000},budget:request.budget,progress:request.progress,witness,verifiedWitness:Boolean(artifacts.witness?.verification?.verified),findings:findings.slice(0,8).map(({classification,frame,assertion,code})=>({classification,frame,assertion,code})),best,policies:policyResults,variants:request.operation==='timing'?runs.filter(r=>r.variant).map(r=>({variant:r.variant,status:r.status,independentlyVerified:r.verification?.verified??false,frame:r.frame})):undefined,nextInspection:artifacts.failure?'failure and proposed regression':witness?'witness':request.operation==='recover'?'softlock investigation':'runs (selected samples; heuristic evidence only)'};
+ const summary={...base,status,termination:termination??(status==='exhausted'?'depth-or-beam-exhausted':'requested-runs-completed'),work:{...work,wallSeconds:(performance.now()-started)/1000},budget:request.budget,progress:request.progress,witness,verifiedWitness:work.cleanupErrors===0&&Boolean(artifacts.witness?.verification?.verified),qualityNotes,pathRejections,findings:findings.slice(0,8).map(({classification,frame,assertion,code})=>({classification,frame,assertion,code})),best,policies:policyResults,variants:request.operation==='timing'?runs.filter(r=>r.variant).map(r=>({variant:r.variant,status:r.status,independentlyVerified:r.verification?.verified??false,frame:r.frame})):undefined,nextInspection:artifacts.failure?'failure and proposed regression':witness?'witness':request.operation==='recover'?'softlock investigation':'runs (selected samples; heuristic evidence only)'};
  summary.outputBytes=0;for(let i=0;i<4;i++)summary.outputBytes=Buffer.byteLength(JSON.stringify(summary));
  if(summary.outputBytes>EXPLORATION_LIMITS.resultBytes)return {summary:{...base,status:'error',reason:'compact result bound exceeded',work},artifacts:{}};
  // Never silently truncate a witness. Drop optional samples before applying the artifact cap.

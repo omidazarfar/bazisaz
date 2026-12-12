@@ -488,3 +488,7 @@ application of repairs, unreviewed persistent instructions.
 | Phaser b7a2fd61, Godot 5ba7e0ac (MIT) | `src/physics/arcade/World.js` (`fixedStep`), `core/core_bind.cpp` (`physics_ticks_per_second`) | Fixed gameplay step separate from rendering. This was already our design. |
 
 Details: `docs/milestones/evidence/m3c/UPSTREAM.md`. Nothing copied.
+
+## M3.D scoped adoption (2026-12-12)
+
+Authorization f1cbb32: independent bounded actual-player prefix exploration and replayed witnesses; see `docs/milestones/evidence/m3d/UPSTREAM.md` for exact Ludra37eabcbe/OpenGamec9bea377 source hashes, tests inspected, licences, conceptual influence and rejected state-merging/restore/universal-softlock claims. No copied source/assets/services/dependencies. M3.E/F and full restore remain proposed only. Prior eight engine records/Recast/debts retained.

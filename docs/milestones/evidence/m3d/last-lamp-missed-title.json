@@ -1,0 +1,4443 @@
+{
+  "source": "playtests24b8d68/m3c-last-lamp-recording/project.json",
+  "humanRecording": false,
+  "config": {
+    "format": "bazisaz-exploration/1",
+    "operation": "compare",
+    "initial": {
+      "seed": 2280285343,
+      "viewport": {
+        "width": 411,
+        "height": 791
+      },
+      "fill": true
+    },
+    "objective": {
+      "all": [
+        {
+          "path": "scene",
+          "op": "==",
+          "value": "scene-k57yjg"
+        }
+      ]
+    },
+    "failure": [
+      {
+        "path": "scene",
+        "op": "==",
+        "value": "scene-i6lko3"
+      }
+    ],
+    "actions": [
+      {
+        "id": "settle",
+        "frames": 24,
+        "inputs": []
+      },
+      {
+        "id": "play",
+        "frames": 60,
+        "inputs": [
+          {
+            "frame": 0,
+            "type": "tap",
+            "x": 360,
+            "y": 760
+          }
+        ]
+      },
+      {
+        "id": "wait",
+        "frames": 120,
+        "inputs": []
+      },
+      {
+        "id": "flare",
+        "frames": 60,
+        "inputs": [
+          {
+            "frame": 0,
+            "type": "hold",
+            "code": "Space",
+            "frames": 1
+          }
+        ]
+      }
+    ],
+    "probes": [
+      "object.lamp.values.oil",
+      "variables.lives",
+      "variables.score",
+      "variables.wave",
+      "variables.time",
+      "count.brute"
+    ],
+    "policies": [
+      {
+        "id": "inactive-after-start",
+        "kind": "sequence",
+        "actions": [
+          "settle",
+          "play",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait"
+        ]
+      },
+      {
+        "id": "repeated-ability",
+        "kind": "sequence",
+        "actions": [
+          "settle",
+          "play",
+          "wait",
+          "flare",
+          "flare",
+          "flare",
+          "flare",
+          "flare",
+          "flare",
+          "flare",
+          "flare",
+          "flare",
+          "flare"
+        ]
+      }
+    ],
+    "budget": {
+      "candidates": 8,
+      "frames": 5000,
+      "depth": 16,
+      "beam": 2,
+      "pathFrames": 1200,
+      "wallSeconds": 120,
+      "runs": 1
+    },
+    "information": "diagnostic"
+  },
+  "summary": {
+    "run": "74ad0f2ae7f726c9ad3732a8",
+    "format": "bazisaz-exploration-result/1",
+    "operation": "compare",
+    "identity": {
+      "project": {
+        "algorithm": "sha256",
+        "value": "a9d2a48007e5bf5be51abf76f74f957355852c7ccca3963ff904c2f69a2234e3"
+      },
+      "player": "0ab3b843dd84b3"
+    },
+    "seed": 2280285343,
+    "information": {
+      "declared": "diagnostic",
+      "actual": "diagnostic",
+      "note": "Objectives/progress/probes use internal runtime evidence; no human discoverability claim."
+    },
+    "objective": {
+      "all": [
+        {
+          "path": "scene",
+          "op": "==",
+          "value": "scene-k57yjg"
+        }
+      ]
+    },
+    "method": "fresh-prefix-replay",
+    "search": {
+      "algorithm": "bounded-policy-execution",
+      "complete": false,
+      "projectedHashPruning": false
+    },
+    "limitations": [
+      "Finite tested action space and budgets only; exhaustion is not proof of impossibility.",
+      "Beam retention is heuristic; projected gameplay hashes are never used to merge branches.",
+      "Actual official player, fresh frame-zero replay per candidate; no snapshot/restore.",
+      "Chromium evidence only. Successful strategies do not establish discoverability, fairness, accessibility or enjoyment.",
+      "Cooperative wall/cancellation checks between <=60 candidate frames (600 during official verification); browser startup/IPC may exceed the deadline."
+    ],
+    "status": "completed",
+    "termination": "requested-runs-completed",
+    "work": {
+      "frames": 1608,
+      "chargedFrames": 1608,
+      "executions": 2,
+      "expanded": 0,
+      "prefixFrames": 1428,
+      "verificationFrames": 0,
+      "contextAttempts": 2,
+      "contextsOpened": 2,
+      "contextsClosed": 2,
+      "activeContexts": 0,
+      "peakContexts": 1,
+      "peakRetained": 0,
+      "rejectedPaths": 0,
+      "verificationRuns": 0,
+      "wallSeconds": 11.360405899999998
+    },
+    "budget": {
+      "candidates": 8,
+      "frames": 5000,
+      "depth": 16,
+      "beam": 2,
+      "pathFrames": 1200,
+      "wallSeconds": 120,
+      "runs": 1
+    },
+    "progress": [],
+    "witness": null,
+    "verifiedWitness": false,
+    "findings": [],
+    "best": {
+      "score": 0,
+      "actions": [
+        "settle",
+        "play",
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "frame": 804
+    },
+    "policies": [
+      {
+        "policy": "inactive-after-start",
+        "kind": "sequence",
+        "runs": 1,
+        "verifiedSuccesses": 0,
+        "observedSuccesses": 0,
+        "findings": 0,
+        "finalProbes": [
+          [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        ]
+      },
+      {
+        "policy": "repeated-ability",
+        "kind": "sequence",
+        "runs": 1,
+        "verifiedSuccesses": 0,
+        "observedSuccesses": 0,
+        "findings": 0,
+        "finalProbes": [
+          [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        ]
+      }
+    ],
+    "nextInspection": "runs (selected samples; heuristic evidence only)",
+    "outputBytes": 3002
+  },
+  "runs": [
+    {
+      "id": "6961170c353b8904cf7bd7ea",
+      "actions": [
+        "settle",
+        "play",
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "frame": 804,
+      "status": "completed",
+      "score": 0,
+      "probes": [
+        {
+          "path": "object.lamp.values.oil",
+          "value": null,
+          "available": false,
+          "reason": null
+        },
+        {
+          "path": "variables.lives",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.score",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.wave",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.time",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "count.brute",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "scene": "scene-gzh03w",
+          "time": 0,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 0
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 34,
+          "scene": "scene-gzh03w",
+          "time": 0.567,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 68,
+          "scene": "scene-gzh03w",
+          "time": 1.133,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 102,
+          "scene": "scene-gzh03w",
+          "time": 1.7,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 136,
+          "scene": "scene-gzh03w",
+          "time": 2.267,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 170,
+          "scene": "scene-gzh03w",
+          "time": 2.833,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 204,
+          "scene": "scene-gzh03w",
+          "time": 3.4,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 238,
+          "scene": "scene-gzh03w",
+          "time": 3.967,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 272,
+          "scene": "scene-gzh03w",
+          "time": 4.533,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 306,
+          "scene": "scene-gzh03w",
+          "time": 5.1,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 340,
+          "scene": "scene-gzh03w",
+          "time": 5.667,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 374,
+          "scene": "scene-gzh03w",
+          "time": 6.233,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 408,
+          "scene": "scene-gzh03w",
+          "time": 6.8,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 442,
+          "scene": "scene-gzh03w",
+          "time": 7.367,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 476,
+          "scene": "scene-gzh03w",
+          "time": 7.933,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 510,
+          "scene": "scene-gzh03w",
+          "time": 8.5,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 544,
+          "scene": "scene-gzh03w",
+          "time": 9.067,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 578,
+          "scene": "scene-gzh03w",
+          "time": 9.633,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 612,
+          "scene": "scene-gzh03w",
+          "time": 10.2,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 646,
+          "scene": "scene-gzh03w",
+          "time": 10.767,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 680,
+          "scene": "scene-gzh03w",
+          "time": 11.333,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 714,
+          "scene": "scene-gzh03w",
+          "time": 11.9,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 748,
+          "scene": "scene-gzh03w",
+          "time": 12.467,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 782,
+          "scene": "scene-gzh03w",
+          "time": 13.033,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "wallMilliseconds": 3419.967192,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 2
+        }
+      },
+      "reason": null,
+      "policy": "inactive-after-start",
+      "trial": 0
+    },
+    {
+      "id": "552c5f02544bb4a4151e7438",
+      "actions": [
+        "settle",
+        "play",
+        "wait",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare"
+      ],
+      "frame": 804,
+      "status": "completed",
+      "score": 0,
+      "probes": [
+        {
+          "path": "object.lamp.values.oil",
+          "value": null,
+          "available": false,
+          "reason": null
+        },
+        {
+          "path": "variables.lives",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.score",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.wave",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.time",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "count.brute",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [
+        {
+          "frame": 0,
+          "scene": "scene-gzh03w",
+          "time": 0,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 0
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 34,
+          "scene": "scene-gzh03w",
+          "time": 0.567,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 68,
+          "scene": "scene-gzh03w",
+          "time": 1.133,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 102,
+          "scene": "scene-gzh03w",
+          "time": 1.7,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 136,
+          "scene": "scene-gzh03w",
+          "time": 2.267,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 170,
+          "scene": "scene-gzh03w",
+          "time": 2.833,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 204,
+          "scene": "scene-gzh03w",
+          "time": 3.4,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 238,
+          "scene": "scene-gzh03w",
+          "time": 3.967,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 272,
+          "scene": "scene-gzh03w",
+          "time": 4.533,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 306,
+          "scene": "scene-gzh03w",
+          "time": 5.1,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 340,
+          "scene": "scene-gzh03w",
+          "time": 5.667,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 374,
+          "scene": "scene-gzh03w",
+          "time": 6.233,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 408,
+          "scene": "scene-gzh03w",
+          "time": 6.8,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 442,
+          "scene": "scene-gzh03w",
+          "time": 7.367,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 476,
+          "scene": "scene-gzh03w",
+          "time": 7.933,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 510,
+          "scene": "scene-gzh03w",
+          "time": 8.5,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 544,
+          "scene": "scene-gzh03w",
+          "time": 9.067,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 578,
+          "scene": "scene-gzh03w",
+          "time": 9.633,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 612,
+          "scene": "scene-gzh03w",
+          "time": 10.2,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 646,
+          "scene": "scene-gzh03w",
+          "time": 10.767,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 680,
+          "scene": "scene-gzh03w",
+          "time": 11.333,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 714,
+          "scene": "scene-gzh03w",
+          "time": 11.9,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 748,
+          "scene": "scene-gzh03w",
+          "time": 12.467,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        },
+        {
+          "frame": 782,
+          "scene": "scene-gzh03w",
+          "time": 13.033,
+          "score": 0,
+          "telemetry": {
+            "damageAttempts": 0,
+            "confirmedDamage": 0,
+            "playerDamageEvents": 0,
+            "playerDamage": 0,
+            "idleSeconds": 0,
+            "enemies": 0,
+            "densityTruncated": false,
+            "hitAttempts": 0,
+            "hitCallbacks": 0,
+            "input": {
+              "rejectedPointers": 0,
+              "eventsDropped": 0,
+              "assisted": 0,
+              "exact": 0,
+              "padded": 0,
+              "rejectedTargets": 2
+            }
+          },
+          "objective": [
+            {
+              "path": "scene",
+              "op": "==",
+              "value": "scene-k57yjg",
+              "actual": "scene-gzh03w",
+              "outcome": "failed",
+              "passed": false
+            }
+          ],
+          "success": false,
+          "failed": false,
+          "violation": [],
+          "probes": [
+            {
+              "path": "object.lamp.values.oil",
+              "value": null,
+              "available": false,
+              "reason": null
+            },
+            {
+              "path": "variables.lives",
+              "value": 3,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.score",
+              "value": 0,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.wave",
+              "value": 1,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "variables.time",
+              "value": 30,
+              "available": true,
+              "reason": null
+            },
+            {
+              "path": "count.brute",
+              "value": 0,
+              "available": true,
+              "reason": null
+            }
+          ]
+        }
+      ],
+      "wallMilliseconds": 7832.172890999998,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 2
+        }
+      },
+      "reason": null,
+      "policy": "repeated-ability",
+      "trial": 0
+    }
+  ],
+  "episodes": [
+    {
+      "policy": "inactive-after-start",
+      "trial": 0,
+      "actions": [
+        "settle",
+        "play",
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        "wait",
+        "wait"
+      ],
+      "recording": {
+        "format": "bazisaz-recording/1",
+        "id": "6961170c353b8904cf7bd7ea",
+        "createdAt": "2026-12-12T14:41:47.750Z",
+        "project": {
+          "name": "game",
+          "appId": "com.example.game",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a9d2a48007e5bf5be51abf76f74f957355852c7ccca3963ff904c2f69a2234e3"
+          }
+        },
+        "build": {
+          "playerHash": "0ab3b843dd84b3"
+        },
+        "settings": {
+          "seed": 2280285343,
+          "deterministic": true,
+          "stepSeconds": 0.016666666666666666,
+          "reducedMotion": false,
+          "fill": true,
+          "lighten": false,
+          "startScene": "scene-gzh03w"
+        },
+        "viewport": {
+          "css": {
+            "width": 411,
+            "height": 791
+          },
+          "view": {
+            "width": 720,
+            "height": 1386
+          }
+        },
+        "storage": {
+          "policy": "snapshot",
+          "complete": true,
+          "entries": {}
+        },
+        "inputs": [
+          {
+            "frame": 24,
+            "type": "pointerDown",
+            "pointerId": 1,
+            "x": 360,
+            "y": 760
+          },
+          {
+            "frame": 24,
+            "type": "pointerUp",
+            "pointerId": 1,
+            "x": 360,
+            "y": 760
+          }
+        ],
+        "scenes": [
+          {
+            "frame": 0,
+            "scene": "scene-gzh03w",
+            "reason": "start"
+          }
+        ],
+        "checks": {
+          "every": 60,
+          "hashes": [
+            "1a8ed8bfbeb62d",
+            "1590d614658bcb",
+            "0fd484d97d32e3",
+            "1b0f4af4fe4d9a",
+            "08fbc2578efbab",
+            "1f5105a5bb9ed5",
+            "19a39791dffb74",
+            "1944ff3ed2a707",
+            "072c2b43a1e7e2",
+            "1e7562d8b6b8e9",
+            "1974056030484d",
+            "0fb2626a84a639",
+            "1b6d523292eb46"
+          ]
+        },
+        "keyframes": [],
+        "marks": [],
+        "unsupported": [],
+        "end": {
+          "frame": 804,
+          "reason": "stopped",
+          "complete": true,
+          "finalHash": "19e7ac43d1d52c"
+        }
+      },
+      "claim": "observed episode; use official replay for independent reproduction"
+    },
+    {
+      "policy": "repeated-ability",
+      "trial": 0,
+      "actions": [
+        "settle",
+        "play",
+        "wait",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare",
+        "flare"
+      ],
+      "recording": {
+        "format": "bazisaz-recording/1",
+        "id": "552c5f02544bb4a4151e7438",
+        "createdAt": "2026-12-12T14:41:55.639Z",
+        "project": {
+          "name": "game",
+          "appId": "com.example.game",
+          "hash": {
+            "algorithm": "sha256",
+            "value": "a9d2a48007e5bf5be51abf76f74f957355852c7ccca3963ff904c2f69a2234e3"
+          }
+        },
+        "build": {
+          "playerHash": "0ab3b843dd84b3"
+        },
+        "settings": {
+          "seed": 2280285343,
+          "deterministic": true,
+          "stepSeconds": 0.016666666666666666,
+          "reducedMotion": false,
+          "fill": true,
+          "lighten": false,
+          "startScene": "scene-gzh03w"
+        },
+        "viewport": {
+          "css": {
+            "width": 411,
+            "height": 791
+          },
+          "view": {
+            "width": 720,
+            "height": 1386
+          }
+        },
+        "storage": {
+          "policy": "snapshot",
+          "complete": true,
+          "entries": {}
+        },
+        "inputs": [
+          {
+            "frame": 24,
+            "type": "pointerDown",
+            "pointerId": 1,
+            "x": 360,
+            "y": 760
+          },
+          {
+            "frame": 24,
+            "type": "pointerUp",
+            "pointerId": 1,
+            "x": 360,
+            "y": 760
+          },
+          {
+            "frame": 204,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 205,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 264,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 265,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 324,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 325,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 384,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 385,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 444,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 445,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 504,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 505,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 564,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 565,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 624,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 625,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 684,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 685,
+            "type": "keyUp",
+            "code": "Space"
+          },
+          {
+            "frame": 744,
+            "type": "keyDown",
+            "code": "Space"
+          },
+          {
+            "frame": 745,
+            "type": "keyUp",
+            "code": "Space"
+          }
+        ],
+        "scenes": [
+          {
+            "frame": 0,
+            "scene": "scene-gzh03w",
+            "reason": "start"
+          }
+        ],
+        "checks": {
+          "every": 60,
+          "hashes": [
+            "1a8ed8bfbeb62d",
+            "1590d614658bcb",
+            "0fd484d97d32e3",
+            "1b0f4af4fe4d9a",
+            "08fbc2578efbab",
+            "1f5105a5bb9ed5",
+            "19a39791dffb74",
+            "1944ff3ed2a707",
+            "072c2b43a1e7e2",
+            "1e7562d8b6b8e9",
+            "1974056030484d",
+            "0fb2626a84a639",
+            "1b6d523292eb46"
+          ]
+        },
+        "keyframes": [],
+        "marks": [],
+        "unsupported": [],
+        "end": {
+          "frame": 804,
+          "reason": "stopped",
+          "complete": true,
+          "finalHash": "19e7ac43d1d52c"
+        }
+      },
+      "claim": "observed episode; use official replay for independent reproduction"
+    }
+  ],
+  "limitations": [
+    "Only~13.4seconds from title, no full-game victory search.",
+    "Static declared ability policy; no enemy-relative targeting.",
+    "Same seed as owner metadata is a test condition, not a reconstruction of owner inputs.",
+    "No design/fairness/enjoyment conclusion."
+  ]
+}

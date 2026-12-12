@@ -67,6 +67,7 @@ export function compileStrategy(request,ids,{variant=null}={}){
   inputs.push(...events);ranges.push({id,start,end:start+length});frame=start+length;
  });
  if(frame>request.budget.pathFrames||inputs.length>4096)throw new ExplorationError('$.strategy','path frame/event budget exceeded','exploration.path-budget');
+ if(inputs.some(e=>e.frame>=frame))throw new ExplorationError('$.variants','perturbation leaves events beyond final boundary');
  inputs.sort((a,b)=>a.frame-b.frame);validatePointerSchedule(inputs,[]);return {ids:[...ids],inputs,ranges,frames:frame};
 }
 export function seeded(seed){let s=seed>>>0;return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}

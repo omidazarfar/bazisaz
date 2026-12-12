@@ -1,0 +1,209 @@
+{
+  "recording": {
+    "format": "bazisaz-recording/1",
+    "id": "fdd65e95149900bdbd9c46b4",
+    "createdAt": "2026-12-12T14:49:30.713Z",
+    "project": {
+      "name": "M3C input fixture",
+      "appId": "com.example.m3cinput",
+      "hash": {
+        "algorithm": "sha256",
+        "value": "289aa8dded4830b2ff2d6e79bc8f2db3c5bd7491b1ee21827dac0d9c15789c99"
+      }
+    },
+    "build": {
+      "playerHash": "0ab3b843dd84b3"
+    },
+    "settings": {
+      "seed": 7,
+      "deterministic": true,
+      "stepSeconds": 0.016666666666666666,
+      "reducedMotion": false,
+      "fill": false,
+      "lighten": false,
+      "startScene": "s"
+    },
+    "viewport": {
+      "css": {
+        "width": 360,
+        "height": 640
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      }
+    },
+    "storage": {
+      "policy": "snapshot",
+      "complete": true,
+      "entries": {}
+    },
+    "inputs": [
+      {
+        "frame": 0,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 150,
+        "y": 750
+      },
+      {
+        "frame": 0,
+        "type": "pointerDown",
+        "pointerId": 2,
+        "x": 500,
+        "y": 750
+      },
+      {
+        "frame": 5,
+        "type": "pointerMove",
+        "pointerId": 1,
+        "x": 200,
+        "y": 800
+      },
+      {
+        "frame": 6,
+        "type": "pointerCancel",
+        "pointerId": 1,
+        "x": 200,
+        "y": 800
+      },
+      {
+        "frame": 7,
+        "type": "pointerUp",
+        "pointerId": 2,
+        "x": 500,
+        "y": 750
+      },
+      {
+        "frame": 35,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 360,
+        "y": 250
+      },
+      {
+        "frame": 35,
+        "type": "pointerUp",
+        "pointerId": 1,
+        "x": 360,
+        "y": 250
+      },
+      {
+        "frame": 70,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 360,
+        "y": 660
+      },
+      {
+        "frame": 70,
+        "type": "pointerUp",
+        "pointerId": 1,
+        "x": 360,
+        "y": 660
+      }
+    ],
+    "scenes": [
+      {
+        "frame": 0,
+        "scene": "s",
+        "reason": "start"
+      },
+      {
+        "frame": 36,
+        "scene": "end",
+        "reason": "change"
+      },
+      {
+        "frame": 71,
+        "scene": "s",
+        "reason": "change"
+      }
+    ],
+    "checks": {
+      "every": 60,
+      "hashes": [
+        "039cb1236b2008"
+      ]
+    },
+    "keyframes": [],
+    "marks": [],
+    "unsupported": [],
+    "end": {
+      "frame": 71,
+      "reason": "stopped",
+      "complete": true,
+      "finalHash": "19445da310e788"
+    }
+  },
+  "actions": [
+    "play",
+    "retry"
+  ],
+  "verification": {
+    "verified": true,
+    "status": "matched",
+    "coverage": {
+      "requestedFrame": 71,
+      "reachedFrame": 71,
+      "totalFrames": 71,
+      "reachedRequested": true,
+      "fullAttempted": true,
+      "reachedEnd": true,
+      "checkpoints": {
+        "expected": 1,
+        "compared": 1,
+        "matched": 1,
+        "notCovered": 0
+      },
+      "finalHash": {
+        "compared": true,
+        "recorded": "19445da310e788",
+        "actual": "19445da310e788",
+        "match": true
+      },
+      "inputs": {
+        "dispatched": 9,
+        "expected": 9
+      }
+    },
+    "identity": {
+      "project": {
+        "recorded": {
+          "algorithm": "sha256",
+          "value": "289aa8dded4830b2ff2d6e79bc8f2db3c5bd7491b1ee21827dac0d9c15789c99"
+        },
+        "actual": {
+          "algorithm": "sha256",
+          "value": "289aa8dded4830b2ff2d6e79bc8f2db3c5bd7491b1ee21827dac0d9c15789c99"
+        },
+        "match": true
+      },
+      "build": {
+        "recorded": "0ab3b843dd84b3",
+        "actual": "0ab3b843dd84b3",
+        "match": true
+      }
+    },
+    "assertions": [
+      {
+        "path": "variables.best",
+        "op": ">=",
+        "value": 1,
+        "actual": 1,
+        "outcome": "passed",
+        "passed": true
+      },
+      {
+        "path": "scene",
+        "op": "==",
+        "value": "s",
+        "actual": "s",
+        "outcome": "passed",
+        "passed": true
+      }
+    ],
+    "divergence": null,
+    "reason": null
+  }
+}

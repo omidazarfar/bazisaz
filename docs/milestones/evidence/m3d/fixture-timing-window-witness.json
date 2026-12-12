@@ -1,0 +1,140 @@
+{
+  "recording": {
+    "format": "bazisaz-recording/1",
+    "id": "4d64900946b22bd1f605be5f",
+    "createdAt": "2026-12-12T14:49:08.251Z",
+    "project": {
+      "name": "M3D timing fixture",
+      "appId": "com.example.encounter",
+      "hash": {
+        "algorithm": "sha256",
+        "value": "0537e726009de8fe667c3e825f36cc1e2198fd294425e9dee45923aa79514466"
+      }
+    },
+    "build": {
+      "playerHash": "0ab3b843dd84b3"
+    },
+    "settings": {
+      "seed": 7,
+      "deterministic": true,
+      "stepSeconds": 0.016666666666666666,
+      "reducedMotion": false,
+      "fill": false,
+      "lighten": false,
+      "startScene": "s"
+    },
+    "viewport": {
+      "css": {
+        "width": 360,
+        "height": 640
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      }
+    },
+    "storage": {
+      "policy": "snapshot",
+      "complete": true,
+      "entries": {}
+    },
+    "inputs": [
+      {
+        "frame": 24,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      },
+      {
+        "frame": 24,
+        "type": "pointerUp",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      }
+    ],
+    "scenes": [
+      {
+        "frame": 0,
+        "scene": "s",
+        "reason": "start"
+      }
+    ],
+    "checks": {
+      "every": 60,
+      "hashes": []
+    },
+    "keyframes": [],
+    "marks": [],
+    "unsupported": [],
+    "end": {
+      "frame": 25,
+      "reason": "stopped",
+      "complete": true,
+      "finalHash": "0ce7bc2499e333"
+    }
+  },
+  "actions": [
+    "wait",
+    "tap"
+  ],
+  "verification": {
+    "verified": true,
+    "status": "matched",
+    "coverage": {
+      "requestedFrame": 25,
+      "reachedFrame": 25,
+      "totalFrames": 25,
+      "reachedRequested": true,
+      "fullAttempted": true,
+      "reachedEnd": true,
+      "checkpoints": {
+        "expected": 0,
+        "compared": 0,
+        "matched": 0,
+        "notCovered": 0
+      },
+      "finalHash": {
+        "compared": true,
+        "recorded": "0ce7bc2499e333",
+        "actual": "0ce7bc2499e333",
+        "match": true
+      },
+      "inputs": {
+        "dispatched": 2,
+        "expected": 2
+      }
+    },
+    "identity": {
+      "project": {
+        "recorded": {
+          "algorithm": "sha256",
+          "value": "0537e726009de8fe667c3e825f36cc1e2198fd294425e9dee45923aa79514466"
+        },
+        "actual": {
+          "algorithm": "sha256",
+          "value": "0537e726009de8fe667c3e825f36cc1e2198fd294425e9dee45923aa79514466"
+        },
+        "match": true
+      },
+      "build": {
+        "recorded": "0ab3b843dd84b3",
+        "actual": "0ab3b843dd84b3",
+        "match": true
+      }
+    },
+    "assertions": [
+      {
+        "path": "variables.score",
+        "op": ">=",
+        "value": 1,
+        "actual": 1,
+        "outcome": "passed",
+        "passed": true
+      }
+    ],
+    "divergence": null,
+    "reason": null
+  }
+}

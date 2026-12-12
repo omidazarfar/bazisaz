@@ -682,3 +682,5 @@ questions, not a score. Verify in the Lab that different choices lead to differe
 careful input script). When a check fails, `known_repairs` / CLI `repairs` returns verified repairs for known mistakes.
 Tool choice and context layers: `read_guide` `workflow`.
 
+
+Algorithmic exploration (M3.D): read_guide `exploration`, then `explore_game` / `inspect_exploration` (CLI `game.mjs explore`). Explicit objectives/action space/seed/budget; only independently replayed witnesses count, exhaustion is not unwinnability, a failed policy is not automatically a bug.

@@ -924,7 +924,7 @@ tool('inspect_exploration', 'Select latest exploration evidence; no whole candid
     const raw=JSON.stringify(value);
     if(Buffer.byteLength(raw)>24*1024)return text(JSON.stringify({section,truncated:true,bytes:Buffer.byteLength(raw),message:'Detailed evidence exceeds24KiB. Export the recording by name or inspect summary/findings; no truncated state is assertion evidence.'}));
     return text(raw);
-  }, READ);
+  });
 
 tool('replay_recording', 'Plays a human recording (made with a recording-enabled export) again from its first frame against the open game, comparing gameplay-state hashes at every checkpoint. Status: matched (only a full replay: every checkpoint and the final hash compared and equal, no gameplay error), diverged (first different checkpoint and the last matching one; the exact step lies between), incompatible (another game, build or screen), incomplete (the recording ended early: its committed prefix is checked), unsupported, unverified (nothing recorded confirms it), error (the game raised an error), invalid. claim and coverage say exactly what was compared. Read docs: read_guide "replay".',
   { properties: { recording: REC_NAME, mode: REC_MODE }, required: ['recording'] }, async ({ recording, mode = 'exact' }) => {
