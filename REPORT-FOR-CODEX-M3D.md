@@ -1,4 +1,6 @@
-# M3.D — independent-review checkpoint
+# M3.D — original implementation checkpoint
+
+**M3.D-Final update:** the owner supplied the original recording privately. Exact replay returned incompatible at the fitted-view check before input/checkpoint comparison. Four corrections and current CI are tracked in [M3D-FINAL-STATUS](docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md) and [M3D-FINAL-REVIEW](docs/milestones/evidence/m3d/M3D-FINAL-REVIEW.md). The sections below preserve the original M3.D checkpoint and historical CI, not current final-source status.
 
 Draft engine [PR15](https://github.com/omidazarfar/bazisaz/pull/15), branch `codex/m3d-bounded-exploration`.
 Final implementation source: **c6ace64861909fe656863a681e4ce17093fc77dc** from authorized mainf1cbb32.
@@ -8,7 +10,7 @@ No merge, M3.E/F, Audio A3, new game or independent game-making agent. Historica
 
 ## Human replay gate — explicitly blocked
 
-Original `game-recording-df273625a059a7d7.json` is absent in this workspace; explicit attachment requested.
+At the original M3.D checkpoint `game-recording-df273625a059a7d7.json` was absent; the owner later supplied it privately for M3.D-Final.
 No recording reconstructed from metadata, identity/hash altered, raw human data published or human replay claimed.
 Public Last Lamp project SHA and current/published player identity match the owner's metadata. This Chromium
 fits720x1386 at CSS411x791; owner metadata reports720x1384. This is a preliminary compatibility concern, not an
@@ -104,6 +106,6 @@ selected-value ambiguity, regression proposals and official sandbox interfaces. 
 separate missing-file gate. After review/owner authorization, M3.E may consume these bounded witnesses and frame
 contexts for evidence-based quality notes; no M3.E implementation or automatic merge is authorized here.
 
-## M3.D-Final review in progress
+## M3.D-Final review checkpoint
 
-The owner supplied the original recording privately. Official exact replay validates recording, project SHA and player hash, then returns incompatible because fitted view720×1386 differs from recorded720×1384. No human input/checkpoint/final comparisons occurred. See `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` for reproduction, corrections, tests, final revision and current CI status; earlier M3.D fullCI certifies only c6ace64. Four focused corrections and independent review remain in progress.
+The owner supplied the original recording privately. Official exact replay validates recording, project SHA and player hash, then returns incompatible because fitted view720×1386 differs from recorded720×1384. No human input/checkpoint/final comparisons occurred. See `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` for reproduction, corrections, tests, final revision and current CI status; earlier M3.D fullCI certifies only c6ace64. Four focused corrections are implemented and source c88bdd2 passed full CI 49030111451 (64 successful jobs, two expected skips). Independent review and disposition of remaining focused coverage gaps and incompatible human replay remain open.
