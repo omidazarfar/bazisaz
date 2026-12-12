@@ -1,9 +1,9 @@
 {
   "format": "bazisaz-regression/1",
   "status": "proposed",
-  "title": "input-problem at frame 293",
+  "title": "input-problem at frame 295",
   "source": {
-    "recording": "e908c8ecc74f675d",
+    "recording": "44cae29806b13fde",
     "mark": "m1",
     "markType": "input-problem",
     "project": {
@@ -11,7 +11,7 @@
       "value": "4ed5bf76345323d1b81ab1d6d448c1570b4dade6d6a5f7b4283764673b3b0da5"
     },
     "build": {
-      "playerHash": "07f701e1cb3d0a",
+      "playerHash": "1809a76f7948ac",
       "engine": "smoke"
     },
     "scene": "s",
@@ -19,9 +19,9 @@
   },
   "reproduction": {
     "replayFrom": 0,
-    "untilFrame": 293,
-    "inputs": 32,
-    "seed": 2176519273
+    "untilFrame": 295,
+    "inputs": 28,
+    "seed": 1029585520
   },
   "expectedBehavior": "the game stays in its scene",
   "failingBehavior": "",

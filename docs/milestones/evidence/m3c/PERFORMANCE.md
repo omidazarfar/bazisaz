@@ -20,7 +20,7 @@ Rendering is excluded (manual clock, no `app.render`), so the numbers isolate th
 | Recording | Frames (s) | Inputs | Bytes | ≈ bytes per minute |
 |---|---|---|---|---|
 | Encounter fixture (`m3c-replay.smoke`) | 492 (8.2) | 46 | 4,593 | ≈ 34 KB (dominated by the fixed header) |
-| Last Lamp Final controlled demo (playtests `m3c-last-lamp-recording/evidence`) | 2,780 (46.3) | 76 | 15,261 | ≈ 20 KB |
+| Last Lamp Final controlled demo (playtests `m3c-last-lamp-recording/evidence`) | 2,888 (48.1) | 84 | 15,436 | ≈ 19 KB |
 
 - The 3 MiB recording limit holds hours of tap play well before the 72,000-frame (20 min) limit ends a recording.
 - Keyframes are capped at 24 and checkpoints at one per 60 frames.
@@ -30,7 +30,7 @@ Rendering is excluded (manual clock, no `app.render`), so the numbers isolate th
 | Recording | Frames | Replays (s) |
 |---|---|---|
 | Encounter fixture | 492 | 0.09, 0.08, … |
-| Last Lamp Final demo | 2,780 | 0.74, 0.85, 0.92 |
+| Last Lamp Final demo | 2,888 | 0.75, 0.89, 0.71 |
 
 - Replay runs unrendered on the manual clock, so it is far faster than real time.
 - The 72,000-frame replay limit bounds the work of one request. Only one replay runs at a time per engine.

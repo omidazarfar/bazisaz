@@ -90,7 +90,15 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
   - MCP replay / inspect / propose / export: a normal export has no recorder flag, a recording export has it.
 - In `npm test` and the CI matrix.
 - `mcp.smoke` 96/96 (three new tools listed); `learning.smoke` 60/60.
-- Last Lamp Final controlled demo (playtests `m3c-last-lamp-recording/evidence/`): see `demo-summary.json` there. Labelled as not the owner's session.
+- Last Lamp Final controlled demo (playtests e0d06c2, `m3c-last-lamp-recording/evidence/`), labelled as not the owner's session.
+  - 2,888 frames, 84 inputs, 15,436 bytes.
+  - 3 replays matched (48/48 checkpoints each).
+  - The refused tap at frame 2344: oil 0 before and after, shade health unchanged.
+  - The beam after regen at 2592: oil 2→1, health −1.
+  - Brute hit 3→2→1.
+  - The mark at 2572 replays to the recorded state.
+  - Regression `proposed`, passes.
+  - In an earlier run, replay showed a tap the script believed was at 0 oil had in fact landed at 1 oil. The analysis therefore reads the replayed state.
 - Overhead: `PERFORMANCE.md`. Checkpoints cost about 1 % of the gameplay step; Last Lamp is about 20 KB per minute.
 - Recording build `m3c-last-lamp-recording/` (playtests): the same project as Last Lamp Final (sha256 identical).
   - Phone-size check `evidence/verification.json`: consent first, no outside requests, the exported recording validates.
