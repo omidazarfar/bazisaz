@@ -10,3 +10,10 @@ Branch `codex/m3d-bounded-exploration`, base/authorization `f1cbb326d9cb8625dd3c
 - All prior human evaluations and B2/D/profiler/E/intermittent-transition debts preserved. No new game/trial, no M3.E/F, Audio A3 or merge.
 - Tests: recovery/read-only audit only; no implementation test pass claimed.
 - Next: bounded exploration request contract and execution adapter; focused preflight before experiments. Resume this file after interruption.
+
+## D1/D2 — contract foundation (source checkpoint)
+- D0 committed `5616c5d`; original human recording still absent.
+- Implemented strict96KiB/plain-JSON request, approved M3.C assertion paths, finite budgets, explicit initial seed/storage/viewport, bounded official input normalization and stable action sequence compilation. No executable expressions or projected-state dedup.
+- Focused Node contract suite `node scripts/m3d-unit.smoke.mjs`:21/21 passed. `npm run build`:passed (accepted player remains hash0ab3b843dd84b3; Node-only implementation so far).
+- First browser preflight interrupted at actual wall budget; no solved claim. Second small preflight showed~0.76–1.43s context startup, no runtime errors; unsuccessful early taps exposed the existing scene-start tap grace in the fixture, not an engine input defect. Corrected fixture waits through normal inputs; no game/runtime bypass. Browser correctness suite in progress, not yet passed.
+- Next: finish D3–D7 actual-runtime implementation and focused browser verification; record exact costs and official interface tests. No fullCI launched yet.
