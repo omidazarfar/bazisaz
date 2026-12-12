@@ -23,6 +23,8 @@ export interface FormulaScope {
   value(name: string): number | undefined;
   /** A number of the object that `who` ("first", "second", "self") stands for. */
   objectValue(who: 'first' | 'second' | 'self', name: string): number | undefined;
+  /** The gameplay random stream (M3.C); omitted: Math.random, for callers outside a running game. */
+  random?: () => number;
 }
 
 type Node =
@@ -34,7 +36,7 @@ type Node =
   | { k: 'bin'; op: string; a: Node; b: Node }
   | { k: 'call'; fn: string; args: Node[] };
 
-const FUNCTIONS: Record<string, { min: number; max: number; run: (args: number[]) => number }> = {
+const FUNCTIONS: Record<string, { min: number; max: number; run: (args: number[], random: () => number) => number }> = {
   min: { min: 1, max: 99, run: (a) => Math.min(...a) },
   max: { min: 1, max: 99, run: (a) => Math.max(...a) },
   abs: { min: 1, max: 1, run: ([a]) => Math.abs(a) },
@@ -44,12 +46,12 @@ const FUNCTIONS: Record<string, { min: number; max: number; run: (args: number[]
   sqrt: { min: 1, max: 1, run: ([a]) => (a > 0 ? Math.sqrt(a) : 0) },
   clamp: { min: 3, max: 3, run: ([x, lo, hi]) => Math.min(Math.max(x, Math.min(lo, hi)), Math.max(lo, hi)) },
   random: {
-    min: 2, max: 2, run: ([a, b]) => {
+    min: 2, max: 2, run: ([a, b], random) => {
       const [low, high] = [Math.ceil(Math.min(a, b)), Math.floor(Math.max(a, b))];
-      return high < low ? low : low + Math.floor(Math.random() * (high - low + 1));
+      return high < low ? low : low + Math.floor(random() * (high - low + 1));
     },
   },
-  pick: { min: 1, max: 99, run: (a) => a[Math.floor(Math.random() * a.length)] },
+  pick: { min: 1, max: 99, run: (a, random) => a[Math.floor(random() * a.length)] },
 };
 
 /** The functions a formula may call (the block catalogue lists them). */
@@ -244,7 +246,7 @@ export function evaluate(source: string, scope: FormulaScope): number {
       case 'neg':
         return -run(n.a);
       case 'call':
-        return FUNCTIONS[n.fn].run(n.args.map(run));
+        return FUNCTIONS[n.fn].run(n.args.map(run), scope.random ?? Math.random);
       case 'bin': {
         const [a, b] = [run(n.a), run(n.b)];
         switch (n.op) {

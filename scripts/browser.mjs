@@ -56,14 +56,16 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true, playOptions = null, storage = null, recorder = false, init = null } = {}) {
   const original = url;
   url = await builtUrl(browser, url);
   standaloneEditor ||= original !== url && fileURLToPath(new URL(original)) === resolve(root, 'dist-editor/editor.html');
   const page = await browser.newPage();
   await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  // Uncaught errors of the page itself (the game's code), apart from console noise and network failures.
+  const pageErrors = [];
+  page.on('pageerror', (e) => { errors.push(String(e)); pageErrors.push(String(e)); });
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   // Every http(s) request, from before navigation: a check can then see what a page asked for while it started.
   const requests = [];
@@ -90,6 +92,13 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   if (project) await page.evaluateOnNewDocument((p) => (window.__GAME_PROJECT__ = p), project);
   // As on a phone that never played it: nothing saved by an earlier try (best scores, unlocked levels...).
   if (freshStorage) await page.evaluateOnNewDocument(() => { try { localStorage.clear(); } catch { /* none */ } });
+  // M3.C replay: the saved values a recording started from, put back before the game reads them.
+  if (storage) await page.evaluateOnNewDocument((entries) => { try { for (const [k, v] of Object.entries(entries)) localStorage.setItem(k, v); } catch { /* none */ } }, storage);
+  // M3.C: gameplay seed and recorded settings, before the game is made.
+  if (playOptions) await page.evaluateOnNewDocument((o) => (window.__BAZISAZ_PLAY_OPTIONS__ = o), playOptions);
+  if (recorder) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_RECORDER__ = true));
+  // A test's own browser stand-ins (share sheet, storage quota...), installed before the page's scripts.
+  if (init) await page.evaluateOnNewDocument(init.fn, init.arg ?? null);
   // Headless Chrome runs slowly; the player would drop its costly effects, which the tests check.
   if (!adaptiveGraphics) await page.evaluateOnNewDocument(() => (window.__LIGHTEN__ = false));
   // The checks work in the design's own coordinates: the screen is not filled unless a check asks for it.
@@ -97,7 +106,7 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   try {
     const response = await page.goto(url);
     if (/^https?:/.test(url) && response && !response.ok()) throw new Error(`HTTP ${response.status()}`);
-    return { page, errors, requests };
+    return { page, errors, pageErrors, requests };
   } catch (error) {
     await page.close().catch(() => {});
     throw new Error(`Could not open ${url}: ${error.message}`, { cause: error });

@@ -1,5 +1,5 @@
 // Persistent official gameplay sessions. Only input events and the runtime's clock/debug controls mutate play.
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import {pointerInputs,validatePointerSchedule,INPUT_TYPES} from './playtest-input.mjs';
 
 export const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
@@ -77,14 +77,18 @@ export class PlaytestLab {
   }
 
   /** Checks start options; unknown ones are refused, not ignored. */
-  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, ...extra } = {}) {
-    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling.`);
+  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, seed, deterministic = false, reducedMotion, ...extra } = {}) {
+    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling, seed, deterministic, reducedMotion.`);
+    if (seed !== undefined && (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)) throw new Error('seed must be an integer from 0 to 4294967295.');
+    if (typeof deterministic !== 'boolean') throw new Error('deterministic must be true or false.');
+    if (reducedMotion !== undefined && typeof reducedMotion !== 'boolean') throw new Error('reducedMotion must be true or false.');
     if (!LAB_LAYOUTS.includes(layout)) throw new Error(`layout must be one of ${LAB_LAYOUTS.join(', ')}.`);
     const frameTime = LAB_FRAME_TIMES.find((t) => Math.round(1 / t) === fps);
     if (!frameTime) throw new Error('fps must be 60, 30, 20 or 15.');
     if (typeof adaptiveGraphics !== 'boolean') throw new Error('adaptiveGraphics must be true or false.');
     if(typeof profiling!=='boolean')throw new Error('profiling must be true or false.');
-    return { layout, fps, frameTime, adaptiveGraphics, profiling };
+    // A seed is always chosen, and recorded, so any lab run can be played again (M3.C).
+    return { layout, fps, frameTime, adaptiveGraphics, profiling, seed: seed ?? randomBytes(4).readUInt32LE(0), deterministic, ...(reducedMotion === undefined ? {} : { reducedMotion }) };
   }
 
   async start(project, options = {}) {
@@ -94,7 +98,7 @@ export class PlaytestLab {
     const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), pointers: new Map(), observationCount:0, screenshotCount:0, screenshotBytes:0, recordingBytes:0, errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
     try {
-      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, profiling:settings.profiling, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'native runtime randomness; deterministic replay is NOT claimed' }, createdAt: new Date().toISOString() };
+      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(JSON.stringify(snapshot)), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, profiling:settings.profiling, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'seeded gameplay random stream (seed below; effects keep their own); same seed, project, build, layout and inputs replay the same gameplay in the same browser engine (docs/agents/replay.md)', seed: null, deterministic: settings.deterministic }, createdAt: new Date().toISOString() };
       s.manifest.engine = await this.buildIdentity();
       if (s.status !== 'starting') throw new Error('Playtest cancelled during startup.');
       await this.openRun(s);
@@ -118,11 +122,16 @@ export class PlaytestLab {
     s.pointers.clear();
     s.runs.push({ run: s.run, reason: s.run ? 'explicit lab restart (fresh initialization)' : 'start', firstFrame: 0 });
     await s.page.evaluate(profiling => { if(profiling){window.__game.startProfile();window.__game.startEncounterLog?.();}else window.__game.stopProfile?.(); },s.settings.profiling);
+    // The seed the game really uses (a player opened without the lab's options picks its own): recorded, not assumed.
+    const seeded = await s.page.evaluate(() => ({ seed: window.__game.rng?.seed ?? null, deterministic: Boolean(window.__game.options?.deterministic) }));
+    s.manifest.initialization.seed = seeded.seed;
+    s.manifest.initialization.deterministic = seeded.deterministic;
+    s.runs.at(-1).seed = seeded.seed;
     s.status = 'active';
   }
 
   summary(s) {
-    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics, profiling:s.settings.profiling }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
+    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics, profiling:s.settings.profiling, seed: s.manifest?.initialization?.seed ?? s.settings.seed, deterministic: s.settings.deterministic }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
   }
 
   async advance({ session, frames, seconds, inputs = [] }, explicitStep = false) {
@@ -152,32 +161,10 @@ export class PlaytestLab {
           const g = window.__game;
           const keys = new Set(held);
           const fingers=new Map(pointers.map(p=>[p.pointerId,p]));
+          // One dispatcher for the lab, the recording player and replay (src/runtime/replay.ts, M3.C).
+          const dispatch = window.__bazisazReplay.dispatch;
           for (let frame = start; frame < start + n; frame++) {
-            for (const e of due.filter((e) => e.frame === frame)) {
-              if (e.type === 'tap') {
-                const rect = g.app.canvas.getBoundingClientRect();
-                const clientX = rect.left + e.x * rect.width / g.view.width;
-                const clientY = rect.top + e.y * rect.height / g.view.height;
-                const init = { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX, clientY, button: 0, bubbles: true, cancelable: true };
-                document.getElementById('game').dispatchEvent(new PointerEvent('pointerdown', { ...init, buttons: 1 }));
-                window.dispatchEvent(new PointerEvent('pointerup', { ...init, buttons: 0 }));
-              } else if(e.type.startsWith('pointer')) {
-                const rect=g.app.canvas.getBoundingClientRect();
-                const p=e.space==='world'?g.worldToScreen(e):e;
-                const clientX=rect.left+(e.space==='css'?e.x:p.x*rect.width/g.view.width);
-                const clientY=rect.top+(e.space==='css'?e.y:p.y*rect.height/g.view.height);
-                const down=e.type==='pointerDown',ending=e.type==='pointerUp'||e.type==='pointerCancel';
-                const target=down?document.getElementById('game'):window;
-                const type={pointerDown:'pointerdown',pointerMove:'pointermove',pointerUp:'pointerup',pointerCancel:'pointercancel'}[e.type];
-                target.dispatchEvent(new PointerEvent(type,{pointerId:e.pointerId,pointerType:'touch',isPrimary:fingers.size===0||fingers.keys().next().value===e.pointerId,clientX,clientY,button:0,buttons:ending?0:1,bubbles:true,cancelable:true}));
-                if(ending)fingers.delete(e.pointerId);else fingers.set(e.pointerId,{pointerId:e.pointerId,x:e.x,y:e.y,space:e.space});
-              } else {
-                const down = e.type === 'keyDown';
-                const repeat = down && keys.has(e.code);
-                document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code: e.code, key: e.code === 'Space' ? ' ' : e.code, repeat, bubbles: true, cancelable: true }));
-                if (down) keys.add(e.code); else keys.delete(e.code);
-              }
-            }
+            for (const e of due.filter((e) => e.frame === frame)) dispatch(g, e, fingers, keys);
             if (explicitStep) g.stepFrame();
             g.stepManualFrame(frameTime);
           }

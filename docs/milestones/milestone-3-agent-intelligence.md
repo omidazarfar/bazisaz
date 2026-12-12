@@ -12,3 +12,5 @@ M3.B (authorized by the owner's M3.B brief after the M3.A merge 25f5b14 / state 
 game-design intelligence and verified repair knowledge, on branch `claude/friendly-rubin-qnwfip`. Plan, scope and
 results: [M3.B](m3b-agent-game-design-intelligence.md); checkpoints: [evidence/m3b/STATUS.md](evidence/m3b/STATUS.md).
 M3.C–F, Audio A3, model training and the full benchmark remain unauthorized.
+
+M3.C (authorized by the owner's M3.C brief after the M3.B merge 235b182 and the owner's decision to move on, state 829fdc6): deterministic replay, opt-in human session recording, frame-associated marks, bounded incident inspection, replay-to-regression proposals and a snapshot/restore feasibility report, on branch `claude/friendly-rubin-qnwfip`. Plan, contract and results: [M3.C](m3c-deterministic-replay.md); checkpoints: [evidence/m3c/STATUS.md](evidence/m3c/STATUS.md). Implemented and focused-tested only (Chromium); not reviewed, human-tested or merged. M3.D–F, Audio A3, model training and the full benchmark remain unauthorized.

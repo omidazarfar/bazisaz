@@ -517,7 +517,7 @@ export function placeSpawn(world: SpawnWorld, w: number, h: number, tags: string
 }
 
 /** A random top-left corner for a `w`×`h` object inside a box, `margin` px in from its edges; null if it cannot fit. */
-export function pointIn(area: Rect, w: number, h: number, margin = 0, random: () => number = Math.random): { x: number; y: number } | null {
+export function pointIn(area: Rect, w: number, h: number, margin: number, random: () => number): { x: number; y: number } | null {
   const spanX = area.width - 2 * margin - w;
   const spanY = area.height - 2 * margin - h;
   if (spanX < 0 || spanY < 0) return null;

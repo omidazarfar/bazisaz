@@ -114,3 +114,13 @@ M3.B authoring intelligence/verified repairs; M3.C deterministic replay/human fe
 - Progressive mechanic routing: **implemented** as `suggest_structure` + read_guide genre skills/compose (deterministic, no classifier model).
 - Design guidance (Ludra-inspired): **implemented** as game-design guide, five genre skills, optional `meta.design`, advisory `design_review`. Effect on enjoyment **unproven** until human evaluation of the B5 games.
 - Solver/fuzzer, deterministic replay, snapshot/restore, automated visual review and the five-method benchmark remain M3.C–F, not started.
+
+## M3.C status (2026-12-12, branch claude/friendly-rubin-qnwfip, not merged)
+
+- **Deterministic replay** (Ludra-inspired take/fingerprint/interval ideas; Box2D determinism notes): **implemented and focused-tested**.
+  - Seeded gameplay RNG, canonical state hash, replay from frame 0, 60-frame checkpoints, divergence as an interval.
+  - Chromium evidence only.
+- **Human session recording and marks:** **implemented**, opt-in, in a separate recording export only. The phone test is pending.
+- **Replay-to-regression:** **implemented** as declarative proposals (status `proposed`, a person promotes). No behaviour-scope repair record was promoted, because no defect was reproduced.
+- **Snapshot/restore:** **feasibility only** (`docs/milestones/evidence/m3c/SNAPSHOT-FEASIBILITY.md`). Restricted snapshots are an M3.D candidate, gated by the restore-equivalence tests listed there.
+- **Not started:** solver/fuzzer (M3.D), automated visual review (M3.E), the five-method benchmark (M3.F).

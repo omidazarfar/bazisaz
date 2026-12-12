@@ -1,0 +1,125 @@
+{
+  "machine": "headless Chromium, this container (not a phone)",
+  "frames": 3600,
+  "pairs": 5,
+  "plainMsPerFrame": 0.10761111111121459,
+  "recordingMsPerFrame": 0.10869444444452206,
+  "checkpointMsPerCheckpoint": 0.07333333333178113,
+  "checkpointMsAmortisedPerFrame": 0.001222222222196352,
+  "stateHashMs": 0.02,
+  "objectsAtEnd": 14,
+  "stateJsonBytes": 912,
+  "keptStateBytesPerKeyframe": 830,
+  "raw": [
+    {
+      "recording": {
+        "total": 370.10000000009313,
+        "hashMs": 4.699999999254942,
+        "hashes": 60,
+        "kept": 6,
+        "stateBytes": 4980,
+        "perHash": 0.017999999998137353,
+        "objects": 14,
+        "stateJson": 912
+      },
+      "plain": {
+        "total": 382.3000000002794,
+        "hashMs": 0,
+        "hashes": 0,
+        "kept": 0,
+        "stateBytes": 0,
+        "perHash": 0.04,
+        "objects": 14,
+        "stateJson": 912
+      }
+    },
+    {
+      "recording": {
+        "total": 391.3000000002794,
+        "hashMs": 3.200000001117587,
+        "hashes": 60,
+        "kept": 6,
+        "stateBytes": 4980,
+        "perHash": 0.02199999999254942,
+        "objects": 14,
+        "stateJson": 912
+      },
+      "plain": {
+        "total": 397.70000000018626,
+        "hashMs": 0,
+        "hashes": 0,
+        "kept": 0,
+        "stateBytes": 0,
+        "perHash": 0.04,
+        "objects": 14,
+        "stateJson": 912
+      }
+    },
+    {
+      "recording": {
+        "total": 405.6999999997206,
+        "hashMs": 4.1000000005587935,
+        "hashes": 60,
+        "kept": 6,
+        "stateBytes": 4980,
+        "perHash": 0.02,
+        "objects": 14,
+        "stateJson": 912
+      },
+      "plain": {
+        "total": 378.5,
+        "hashMs": 0,
+        "hashes": 0,
+        "kept": 0,
+        "stateBytes": 0,
+        "perHash": 0.06200000000186265,
+        "objects": 14,
+        "stateJson": 912
+      }
+    },
+    {
+      "recording": {
+        "total": 412.39999999990687,
+        "hashMs": 4.399999999906868,
+        "hashes": 60,
+        "kept": 6,
+        "stateBytes": 4980,
+        "perHash": 0.03200000000186264,
+        "objects": 14,
+        "stateJson": 912
+      },
+      "plain": {
+        "total": 387.89999999990687,
+        "hashMs": 0,
+        "hashes": 0,
+        "kept": 0,
+        "stateBytes": 0,
+        "perHash": 0.042000000001862645,
+        "objects": 14,
+        "stateJson": 912
+      }
+    },
+    {
+      "recording": {
+        "total": 387.5,
+        "hashMs": 4.500000000465661,
+        "hashes": 60,
+        "kept": 6,
+        "stateBytes": 4980,
+        "perHash": 0.01800000000745058,
+        "objects": 14,
+        "stateJson": 912
+      },
+      "plain": {
+        "total": 387.40000000037253,
+        "hashMs": 0,
+        "hashes": 0,
+        "kept": 0,
+        "stateBytes": 0,
+        "perHash": 0.04,
+        "objects": 14,
+        "stateJson": 912
+      }
+    }
+  ]
+}

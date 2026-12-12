@@ -1,0 +1,32 @@
+FAIL F1 baseline: a complete recording with every hash replays as a full exact match — Expected values to be strictly equal:
+FAIL F1 a complete recording missing one checkpoint hash is rejected, never matched — Expected values to be strictly equal:
+FAIL F1 a complete recording missing every checkpoint hash is rejected — Expected values to be strictly equal:
+FAIL F1 an unexpected additional checkpoint hash is rejected — Expected values to be strictly equal:
+PASS F1 a wrong final hash diverges
+PASS F1 a changed input and a changed seed diverge
+FAIL F1 a short recording (no periodic checkpoint) is verified by its final hash — Cannot read properties of undefined (reading 'finalHash')
+FAIL F1 stopping before the first checkpoint is a prefix, not a full match — Expected "actual" to be strictly unequal to:
+FAIL F1 stopping between checkpoints reports the prefix coverage — Expected values to be strictly equal:
+FAIL F1 a replay capped by maxFrames is a prefix, never a full match — Expected "actual" to be strictly unequal to:
+FAIL F1 a mark is compared by its exact recorded hash (match and mismatch), including frame 0 — Cannot read properties of undefined (reading 'match')
+FAIL F1 missing build identity is unverified; another build is incompatible (exact) or a compatible replay — Expected values to be strictly equal:
+FAIL F1 incomplete initial storage prevents a full match even without an unsupported note — Expected "actual" to be strictly unequal to:
+FAIL F1 a gameplay error during replay prevents a successful result — mock gameplay error
+FAIL F1 a legitimately incomplete recording replays its committed prefix but is not a full match — Expected values to be strictly equal:
+FAIL F2 an omitted object in a bounded state is unknown, not absent; count is unknown, not the truncated count — Expected values to be strictly equal:
+FAIL F2 regressions are evaluated on the full in-page state (120 objects, a boss beyond the first 96) — {"status":"failed","frame":100,"results":[{"path":"count.mob","op":"==","value":119,"actual":96,"passed":false},{"path":"object.boss.x","op":"exists","actual":null,"passed":false}],"replay":{"status":
+FAIL F2 several instances of one object id make an object assertion ambiguous (unknown) — Expected values to be strictly equal:
+FAIL F2 missing is not zero or false; strict types; non-finite numbers refused — Expected values to be strictly equal:
+FAIL F2 a fixture for another recording, mark or project is refused — Expected values to be strictly equal:
+FAIL F2 a diverged baseline with a coincidentally passing assertion is untrusted, not passed — {"status":"passed","frame":150,"results":[{"path":"scene","op":"==","value":"s","actual":"s","passed":true}],"replay":{"status":"diverged","mode":"exact","identity":{"project":{"recorded":{"algorithm"
+FAIL F2 an unverified baseline (no build identity) is not a verified reproduction — Expected values to be strictly equal:
+FAIL F2 a corrected build is an experimental verification: assertions decide, nothing claims reproduction — Expected values to be strictly equal:
+FAIL F2 a frame-0 assertion works — {"status":"not-reached","replay":{"status":"matched"}}
+FAIL F5 viewport events lead their frame: a valid leading viewport replays; a trailing one is rejected — trailing same-frame viewport accepted
+FAIL F5 two viewport changes in one frame and inputs right after them replay without skipping — Cannot read properties of undefined (reading 'inputs')
+FAIL F5 an input at or after the end frame of a finished recording is rejected — Expected values to be strictly equal:
+FAIL F5 marks: duplicate id, wrong inputIndex, frame past the end, bad hash, bad state are rejected — dup accepted
+FAIL F5 mark context: inputs at the mark frame recorded after the mark are not "before" it — [{"frame":150,"type":"pointerDown","pointerId":1,"x":5,"y":10}]
+FAIL F5 keyframes: off-schedule, out of order, or a hash that disagrees with its checkpoint is rejected — Expected values to be strictly equal:
+FAIL F5 validation work and errors are bounded (wide objects, huge arrays, many errors) — Expected values to be strictly equal:
+M3C-Final unit: 2 checks passed, 29 failed

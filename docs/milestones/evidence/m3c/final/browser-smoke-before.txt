@@ -1,0 +1,80 @@
+PASS F3 consent declined: nothing is recorded or kept, no recorder controls
+FAIL F3 start, stop, export: the stopped recording is kept and exported once as a download — Cannot read properties of null (reading 'state')
+FAIL F3 discard really discards: no saved copy, no export, no resave on page hide or close — payload released
+PASS F3 reopening after discard asks for consent afresh (nothing kept)
+FAIL F3 a kept recording is never silently overwritten: keeping it plays without recording — needs the kept recording from the export check
+FAIL F3 reopening a kept recording: export it, or discard it and record a new one — Waiting failed: 60000ms exceeded
+FAIL F3 share sheet: cancelled → no download; failing → download fallback; shared → no download (mocked share) — cancel: downloads
+FAIL F3 storage full: the UI never claims the recording is kept; the recording itself is not altered (mocked quota) — Cannot read properties of null (reading 'retention')
+FAIL F3 a corrupt kept recording is removed and the player is told — Waiting failed: 60000ms exceeded
+FAIL F3/F4 closing the page keeps the committed prefix, marked incomplete (never a complete session) — Expected values to be strictly equal:
+FAIL F4 the input-event limit ends recording at a frame boundary; the prefix replays — 16 inputs
+FAIL F4 a burst beyond the pending-input bound ends recording before the burst (nothing silently dropped) — part of the burst kept
+FAIL F4 the byte budget is real UTF-8 bytes (a long Persian note) and the file stays within it — Protocol error (Input.insertText): Target closed
+FAIL F4 the frame limit ends recording exactly at its frame — Connection closed.
+FAIL F4 stop with input still pending: the recording ends at the last committed boundary and replays fully — Connection closed.
+FAIL F4 stored states are bounded (objects, variables, texts, values, long strings) and say what was cut; the hash is of the full state — Connection closed.
+{
+ "passed": 2,
+ "failed": 14,
+ "failures": [
+  {
+   "name": "F3 start, stop, export: the stopped recording is kept and exported once as a download",
+   "message": "Cannot read properties of null (reading 'state')"
+  },
+  {
+   "name": "F3 discard really discards: no saved copy, no export, no resave on page hide or close",
+   "message": "payload released"
+  },
+  {
+   "name": "F3 a kept recording is never silently overwritten: keeping it plays without recording",
+   "message": "needs the kept recording from the export check"
+  },
+  {
+   "name": "F3 reopening a kept recording: export it, or discard it and record a new one",
+   "message": "Waiting failed: 60000ms exceeded"
+  },
+  {
+   "name": "F3 share sheet: cancelled → no download; failing → download fallback; shared → no download (mocked share)",
+   "message": "cancel: downloads"
+  },
+  {
+   "name": "F3 storage full: the UI never claims the recording is kept; the recording itself is not altered (mocked quota)",
+   "message": "Cannot read properties of null (reading 'retention')"
+  },
+  {
+   "name": "F3 a corrupt kept recording is removed and the player is told",
+   "message": "Waiting failed: 60000ms exceeded"
+  },
+  {
+   "name": "F3/F4 closing the page keeps the committed prefix, marked incomplete (never a complete session)",
+   "message": "Expected values to be strictly equal:"
+  },
+  {
+   "name": "F4 the input-event limit ends recording at a frame boundary; the prefix replays",
+   "message": "16 inputs"
+  },
+  {
+   "name": "F4 a burst beyond the pending-input bound ends recording before the burst (nothing silently dropped)",
+   "message": "part of the burst kept"
+  },
+  {
+   "name": "F4 the byte budget is real UTF-8 bytes (a long Persian note) and the file stays within it",
+   "message": "Protocol error (Input.insertText): Target closed"
+  },
+  {
+   "name": "F4 the frame limit ends recording exactly at its frame",
+   "message": "Connection closed."
+  },
+  {
+   "name": "F4 stop with input still pending: the recording ends at the last committed boundary and replays fully",
+   "message": "Connection closed."
+  },
+  {
+   "name": "F4 stored states are bounded (objects, variables, texts, values, long strings) and say what was cut; the hash is of the full state",
+   "message": "Connection closed."
+  }
+ ]
+}
+M3C-Final browser: 2 checks passed, 14 failed
+(stopped by hand after 20+ min in the byte-budget check: the pre-fix recorder ignores test limits and never ends)

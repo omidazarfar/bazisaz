@@ -1,0 +1,10 @@
+{
+ "file": "../bazisaz-playtests/m3c-last-lamp-recording/evidence/last-lamp-demo.recording.json",
+ "bytes": 15436,
+ "frames": 2888,
+ "inputs": 84,
+ "validateTextMs": 0.729,
+ "validateParsedMs": 0.27,
+ "evaluate3AssertionsOn400ObjectsMs": 0.0138,
+ "utf8OneInputMicroseconds": 0.976
+}

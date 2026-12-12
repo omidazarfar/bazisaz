@@ -1,0 +1,21 @@
+{
+ "discard_savedCopyRemoved": true,
+ "discard_payloadStillInPage": true,
+ "discard_exportStillOffered": true,
+ "discard_downloadAfterDiscard": 1,
+ "discard_pillText": "■ Saved",
+ "keep_thenRecord_overwritesKept": true,
+ "shareCancelled_shares": 1,
+ "shareCancelled_downloads": 1,
+ "quota_panelText": "1 s, 0 mark(s). Kept on this phone until you discard it.",
+ "quota_unsupportedPolluted": [
+  "could not keep the recording on this phone (storage full)"
+ ],
+ "corrupt_removedSilently": true,
+ "pageClosed_end": {
+  "frame": 38,
+  "reason": "page-closed",
+  "complete": true,
+  "finalHash": "167afb063ff0dd"
+ }
+}

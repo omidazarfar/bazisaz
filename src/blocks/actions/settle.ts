@@ -37,7 +37,7 @@ export const settle = actionBlock({
       }
       // New ones come in from above the board to fill what is left.
       for (let above = 1; row >= 0 && prefabs.length > 0; row--, above++) {
-        const prefab = prefabs[Math.floor(Math.random() * prefabs.length)];
+        const prefab = prefabs[Math.floor(game.random() * prefabs.length)];
         const y = top + row * cell + (cell - prefab.height) / 2;
         const entity = game.createEntity(prefab, middle - prefab.width / 2, top - above * cell);
         entity.spawned = true;

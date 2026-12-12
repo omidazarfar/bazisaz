@@ -477,3 +477,14 @@ Bazisaz's declarative format. Hashes are sha256 of the inspected files.
 
 Not adopted: arbitrary scripts or generated code, LLM-in-the-loop classification, provider-backed assets, automatic
 application of repairs, unreviewed persistent instructions.
+
+## M3.C targeted references (2026-12-12)
+
+| Source | Files | Decision |
+|---|---|---|
+| Ludra 37eabcbe (MIT) | `packages/core/src/recording.ts`, `packages/cli/src/commands/replay.ts`, `packages/cli/src/recordings.ts`, `packages/cli/src/commands/feedback.ts`, `packages/core/src/world.ts` | **Adopted as ideas, re-implemented:** frame-indexed inputs, periodic state hashes, the divergence interval, "changed project ≠ divergence", short mark kinds. **Not adopted:** scripts, solver/fuzzer, restore. |
+| OpenGame c9bea377 (Apache-2.0) | debug-skill repair protocol (F/M3.B records) | **Rejected:** "fewer errors = fixed". A regression proposal passes only on its own assertions and stays `proposed` until a person promotes it. |
+| Box2D 4f5245d9 (MIT) | `src/contact.c` (determinism notes), `src/recording.h`, `src/replay.c`, `src/physics_world.c` | Same-build and creation-order contract; full-precision hashing is noted against our 1e-3 rounding. Planck is not replaced. |
+| Phaser b7a2fd61, Godot 5ba7e0ac (MIT) | `src/physics/arcade/World.js` (`fixedStep`), `core/core_bind.cpp` (`physics_ticks_per_second`) | Fixed gameplay step separate from rendering. This was already our design. |
+
+Details: `docs/milestones/evidence/m3c/UPSTREAM.md`. Nothing copied.
