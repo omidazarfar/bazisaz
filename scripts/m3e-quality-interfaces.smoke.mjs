@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
+import {discrete} from './m3d-fixtures.mjs';
+const dir=resolve('test-output/m3e/interfaces');mkdirSync(dir,{recursive:true});writeFileSync(resolve(dir,'fixture.json'),JSON.stringify(discrete()));
+const client=new Client({name:'m3e-smoke',version:'1'},{capabilities:{}}),transport=new StdioClientTransport({command:process.execPath,args:['server/mcp.mjs','--games',dir],stderr:'pipe'});
+const call=(name,args)=>client.callTool({name,arguments:args});const val=r=>JSON.parse(r.content.find(c=>c.type==='text').text);
+try {await client.connect(transport);assert((await client.listTools()).tools.some(t=>t.name==='review_quality_state'));await call('open_game',{name:'fixture'});const start=val(await call('start_playtest',{seed:7,deterministic:true}));const review=val(await call('review_quality_state',{session:start.session}));assert.equal(review.status,'partial');assert.equal(review.source.frame,0);assert.equal(review.source.projectRevision,start.projectRevision);assert.equal(review.coverage.visual,'not-evaluated');await call('close_playtest',{session:start.session});}
+finally {await client.close();await transport.close();}
+writeFileSync(resolve(dir,'script.json'),JSON.stringify({version:1,steps:[{operation:'quality'},{operation:'assert',path:'status',op:'eq',value:'partial'},{operation:'close'}]}));
+const out=await promisify(execFile)(process.execPath,['scripts/game.mjs','playtest',resolve(dir,'fixture.json'),'--out',resolve(dir,'output'),'--script',resolve(dir,'script.json')],{timeout:180000,maxBuffer:256*1024});const result=JSON.parse(out.stdout.trim());assert.equal(result.ok,true,JSON.stringify(result));assert.equal(result.assertions[0].pass,true);console.log('PASS official MCP and scripted CLI share Lab quality projection');

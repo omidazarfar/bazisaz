@@ -11,6 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity } from './recording.mjs';
 import { exploreGame } from './exploration.mjs';
+import { qualityFromLab } from './quality-evidence.mjs';
 import { validateExploration } from './exploration-contract.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
@@ -173,6 +174,11 @@ export class Engine {
   }
 
   async playtest(operation, args) {
+    if (operation === 'quality') {
+      if (!args || Object.keys(args).some(k => k !== 'session')) throw new Error('quality requires only an active Lab session');
+      const { observation } = await this.#lab.observe({session: args.session, mode:'summary', diagnostics:['quality']});
+      return qualityFromLab(observation);
+    }
     const methods = { advance: 'advance', observe: 'observe', control: 'control', restart: 'restart', recording: 'recording', close: 'close', cancel: 'close' };
     if (!Object.hasOwn(methods, operation)) throw new Error('Unknown playtest operation.');
     return this.#lab[methods[operation]]({ ...args, ...(operation === 'cancel' ? { cancel: true } : {}) });

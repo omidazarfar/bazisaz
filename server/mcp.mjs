@@ -986,6 +986,11 @@ tool('observe_playtest', 'Observes the current manual-clock frame: mode state (n
     const { path } = await keepRecording(args.session);
     return { content: [{ type: 'text', text: JSON.stringify({ ...observation, screenshotPath, recordingPath: path }) }, ...(png?[{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }]:[])] };
   });
+tool('review_quality_state', 'Summarize bounded runtime-quality diagnostics from the active Lab frame. Partial evidence only: no visual, replay, human or enjoyment evaluation. No gameplay time passes. Read guide quality-review.',
+  {properties:{session:LAB_SESSION},required:['session']}, async ({session}) => {
+    const result=await engine.playtest('quality',{session});
+    return labText(result);
+  });
 tool('control_playtest', 'Freezes/resumes the laboratory debugger, or explicitly steps one frozen frame. This differs from a game\'s own pause menu: normal supported pause UI remains operable by timed inputs. Pending inputs due on a stepped frame use their normal event handlers.',
   { properties: { session: LAB_SESSION, paused: { type: 'boolean' }, step: { type: 'boolean' } }, required: ['session'] }, async (args) => {
     const result = await engine.playtest('control', args); await keepRecording(args.session); return labText(result);
