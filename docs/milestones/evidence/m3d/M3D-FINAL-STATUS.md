@@ -35,3 +35,6 @@ Focused verification after acceptance changes: `node scripts/m3d-unit.smoke.mjs`
 
 ## Acceptance source and CI checkpoint
 Source `ed724a37a87e33cd71ee394cc5bc0032d72d481c` pushed to draft PR15. Standard CI [49033941580](https://github.com/omidazarfar/bazisaz/actions/runs/49033941580) started; conclusion pending. Resume this run, inspect any failures, record job conclusions and review limitations; do not claim a green result merely because it started. No raw recording publication, no merge.
+
+## Acceptance CI receipt
+Source `ed724a37a87e33cd71ee394cc5bc0032d72d481c` passed [CI 49033941580](https://github.com/omidazarfar/bazisaz/actions/runs/49033941580): 64 successful jobs, 2 skipped, zero failures. Per-job receipt: [acceptance-ci.json](acceptance-ci.json). This is implementer evidence; independent technical review remains pending. Replay layout remains unresolved; no compatibility check was bypassed. Draft PR only; no merge.
