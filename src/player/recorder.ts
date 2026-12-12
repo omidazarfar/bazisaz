@@ -315,8 +315,10 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
     acc = Math.min(acc + Math.min(dt, 0.25), STEP * MAX_STEPS_PER_FRAME);
     for (let steps = 0; acc >= STEP - 1e-6 && steps < MAX_STEPS_PER_FRAME; steps++) {
       acc -= STEP;
-      // The screen changed shape since the last step: the runtime has fitted itself already; written first.
-      const c = css();
+            const c = css();
+      // The screen changed shape: the game is fitted now (as replay will do at this same boundary), not whenever
+      // the resize observer gets to it, and the new size is written before this step's inputs.
+      if (c.width !== lastCss.width || c.height !== lastCss.height) g.refit();
       if (c.width !== lastCss.width || c.height !== lastCss.height || g.view.width !== lastView.width || g.view.height !== lastView.height) {
         lastCss = c; lastView = { ...g.view };
         add({ frame, type: 'viewport', css: c, view: { ...g.view } });

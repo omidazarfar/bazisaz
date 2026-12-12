@@ -27,3 +27,26 @@ export function encounterFixture() {
   return p;
 }
 
+
+/**
+ * Input and state-transition fixture: two draggable pads (two fingers at once), a button to the end scene
+ * (victory) that saves the best score, a retry button back, a score clock and a saved value read at start.
+ */
+export function transitionFixture() {
+  const p = project('M3C input fixture', {
+    width: 720, height: 1280,
+    objects: [
+      box('padA', 120, 700, 140, 140, { color: '#4fc3f7', behaviors: [{ type: 'draggable' }] }),
+      box('padB', 460, 700, 140, 140, { color: '#81c784', behaviors: [{ type: 'draggable' }] }),
+      box('win', 280, 200, 160, 100, { color: '#ffd54f' }),
+    ],
+    rules: [
+      rule('clock', { type: 'every', seconds: 0.5 }, [set('score', 1)]),
+      rule('finish', { type: 'tapObject', target: id('win') }, [set('best', { formula: 'max(best, score)' }, 'set'), { type: 'goToScene', scene: 'end' }]),
+    ],
+  }, ['score']);
+  p.app.appId = 'com.example.m3cinput';
+  p.variables.push({ name: 'best', initial: 0, saved: true });
+  p.scenes.push({ id: 'end', name: 'end', width: 720, height: 1280, background: null, music: null, gravity: 0, prefabs: [], objects: [box('again', 260, 600, 200, 120, { color: '#e57373' })], rules: [rule('retry', { type: 'tapObject', target: id('again') }, [set('score', 0, 'set'), { type: 'goToScene', scene: 's' }])] });
+  return p;
+}

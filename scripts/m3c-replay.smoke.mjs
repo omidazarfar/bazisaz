@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, openPage, root } from './browser.mjs';
-import { encounterFixture } from './m3c-fixtures.mjs';
+import { encounterFixture, transitionFixture } from './m3c-fixtures.mjs';
 import { loadEngine } from './catalogue/build.mjs';
 import { validateRecording, replayRecording, playerIdentity, projectIdentity, markContext, proposeRegression, runRegression, evaluateAssertions, RECORDING_LIMITS } from './recording.mjs';
 
@@ -196,6 +196,100 @@ await check('a regression proposal replays to its frame and evaluates only decla
   assert.throws(() => proposeRegression(rec, { markId: m.id, assertions: [{ path: 'constructor.prototype', op: '==', value: 1 }] }), /path must be/);
   assert.throws(() => proposeRegression(rec, { markId: m.id, assertions: [{ path: 'variables.score', op: 'eval', value: 'process.exit()' }] }), /op must be/);
   assert.equal(evaluateAssertions({ objects: [] }, [{ path: 'object.hero.x', op: 'absent' }])[0].passed, true);
+});
+
+
+/** Records a scripted session with the real recorder: `drive(page, at)` sends trusted CDP input; `at(id)` = page point of an object. */
+async function recordDriven(proj, drive, { storage = null } = {}) {
+  const ctx = await browser.createBrowserContext();
+  const { page } = await openPage(ctx, url, { project: proj, viewport: { width: 390, height: 844, deviceScaleFactor: 1, hasTouch: true }, fill: true, recorder: true, freshStorage: true, storage, watermark: false });
+  await page.evaluate((h) => (window.__BAZISAZ_BUILD__ = { playerHash: h, engine: 'smoke' }), playerHash);
+  const button = async (text) => {
+    const h = await page.waitForFunction((t) => [...document.querySelectorAll('button')].find((b) => b.textContent === t), { timeout: 60000 }, text);
+    await h.asElement().click();
+  };
+  await button('Start recording');
+  await page.waitForFunction(() => window.__bazisazRecording && window.__game, { timeout: 120000 });
+  const at = (oid) => page.evaluate((oid) => {
+    const g = window.__game, r = g.app.canvas.getBoundingClientRect();
+    const e = g.entities.find((x) => x.alive && x.def.id === oid);
+    if (!e) return null;
+    const p = g.worldToScreen({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
+    return { x: r.left + p.x * r.width / g.view.width, y: r.top + p.y * r.height / g.view.height };
+  }, oid);
+  // Roughly n screen frames of real time (the recorder steps on its own; exact frames come from the file).
+  const frames = (n) => new Promise((r) => setTimeout(r, n * 17));
+  const cdp = await page.createCDPSession();
+  await drive(page, { at, cdp, frames, button });
+  await (await page.$('[data-bazisaz-recorder] button')).click();
+  await button('Stop recording');
+  const rec = await page.evaluate(() => JSON.parse(JSON.stringify(window.__bazisazRecording)));
+  await ctx.close();
+  return rec;
+}
+
+const trans = transitionFixture();
+let transRec = null;
+await check('input/transition session: two fingers, a cancelled touch, a screen resize, victory, retry and a saved value are recorded', async () => {
+  transRec = await recordDriven(trans, async (page, { at, cdp, frames, button }) => {
+    await frames(20);
+    const a = await at('padA'), b = await at('padB');
+    // Two fingers at once, moving together, lifted together.
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y, id: 1 }, { x: b.x, y: b.y, id: 2 }] });
+    for (let i = 1; i <= 5; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a.x + i * 6, y: a.y - i * 5, id: 1 }, { x: b.x - i * 6, y: b.y - i * 5, id: 2 }] }); await frames(2); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await frames(10);
+    // A touch the system cancels.
+    const a2 = await at('padA');
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a2.x, y: a2.y, id: 3 }] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: a2.x + 20, y: a2.y, id: 3 }] });
+    await frames(3);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+    await frames(10);
+    // The screen changes shape (a browser bar appears), then back.
+    await page.setViewport({ width: 390, height: 720, deviceScaleFactor: 1, hasTouch: true });
+    await frames(20);
+    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, hasTouch: true });
+    await frames(20);
+    // Victory, then retry, then victory again (a new run of the first scene).
+    const w = await at('win'); await page.touchscreen.tap(w.x, w.y); await frames(20);
+    const again = await at('again'); await page.touchscreen.tap(again.x, again.y); await frames(40);
+    const w2 = await at('win'); await page.touchscreen.tap(w2.x, w2.y); await frames(20);
+    await (await page.$('[data-bazisaz-recorder] button')).click();
+    await button('Fun moment!');
+  }, { storage: { 'save:com.example.m3cinput:best': '7' } });
+  writeFileSync(resolve(out, 'transition-recording.json'), JSON.stringify(transRec));
+  assert.equal(validateRecording(transRec).ok, true, JSON.stringify(validateRecording(transRec).errors));
+  const downs = transRec.inputs.filter((e) => e.type === 'pointerDown');
+  assert.ok(new Set(downs.map((e) => e.pointerId)).size >= 2, 'two fingers');
+  assert.ok(transRec.inputs.some((e) => e.type === 'pointerCancel'), 'a cancelled touch');
+  assert.ok(transRec.inputs.filter((e) => e.type === 'viewport').length >= 2, 'resize recorded');
+  assert.deepEqual(transRec.storage.entries, { 'save:com.example.m3cinput:best': '7' });
+  assert.ok(transRec.scenes.some((x) => x.scene === 'end') && transRec.scenes.filter((x) => x.scene === 's').length >= 2, JSON.stringify(transRec.scenes));
+  assert.equal(transRec.marks[0]?.type, 'enjoyable');
+});
+
+await check('input/transition session replays three times with every checkpoint matched', async () => {
+  for (let i = 0; i < 3; i++) {
+    const r = await replayRecording({ recording: transRec, project: trans, playerHash, openPlayer });
+    assert.equal(r.status, 'matched', JSON.stringify({ status: r.status, reason: r.reason, divergence: r.divergence, finalHash: r.finalHash }));
+    results.push(r);
+  }
+});
+
+await check('replaying without the recorded saved value is caught (initial storage is part of identity)', async () => {
+  const bad = structuredClone(transRec);
+  bad.storage.entries = { 'save:com.example.m3cinput:best': '999' };
+  const r = await replayRecording({ recording: bad, project: trans, playerHash, openPlayer });
+  assert.notEqual(r.status, 'matched');
+});
+
+await check('a recording whose screen cannot be reproduced is incompatible, not replayed into wrong taps', async () => {
+  const bad = structuredClone(transRec);
+  bad.viewport.view = { width: bad.viewport.view.width, height: bad.viewport.view.height + 100 };
+  const r = await replayRecording({ recording: bad, project: trans, playerHash, openPlayer });
+  assert.equal(r.status, 'incompatible');
+  assert.match(r.reason, /view pixels/);
 });
 
 await check('hostile and malformed files are rejected safely', async () => {
