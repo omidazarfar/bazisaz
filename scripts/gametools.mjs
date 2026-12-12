@@ -154,6 +154,8 @@ export class Engine {
       // Validation's headless editor has a live renderer. Release it before sequential exploration players.
       if (this.#editor) { await this.#editor.page.close(); this.#editor = null; }
       const result = await this.replay((openPlayer, playerHash) => exploreGame({project,config,openPlayer,playerHash,signal:controller.signal,...options}));
+      // A failed context disposal forbids more candidates and escalates to the owned browser teardown.
+      if(result.summary.work?.cleanupErrors) await this.close();
       this.#lastExploration = result;
       return result.summary;
     } finally { this.#explorationAbort = null; }

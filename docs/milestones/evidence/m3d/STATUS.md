@@ -75,3 +75,19 @@ count now capped4096 before traversal, including sparse host arrays, alongside e
 Focused results22/22contract,14/14negative decisions,9/9official interfaces pass. No shipping runtime or historic
 recording change, no repeated valid gameplay/performance experiments. Source9653279 CI was62success/2expected
 skips/2pending at this correction, no failures; final corrected source must have its own fullCI receipt.
+
+## Current final source — resume this CI, do not restart
+**90a49aa376fb37e3e5d2b9ad6b03a49a8038c57b**, draftPR15, full standardCI **48991203751**
+https://github.com/omidazarfar/bazisaz/actions/runs/48991203751 . Running, not yet claimed success. All implementation
+is committed/pushed; only final CI/evidence/report sealing remains.22contract/14negative/9MCP-CLI focused checks
+pass;21actual-player checks passed locally and in prior integration CI. No further source/feature experiment planned.
+Next: observe every job conclusion, diagnose any actual failure rather than blindly retrying; capture per-job receipt,
+update report+PR, commit evidence-only seal, stop at independent-review gate. Raw human recording still absent.
+
+## Final cleanup-admission correction
+Strengthened existing cleanup-failure regression reproduced2context attempts: verification was admitted after a
+candidate disposal failed. Runs already returned error eventually, but admission must stop immediately. Now a
+failed disposal changes the candidate to error before witness verification, verification disposal failure stops
+later policy episodes, and the official Engine escalates to its owned browser teardown. Focused22contract,
+15negative decisions (candidate and verification failure paths),9official interface checks pass. No runtime/game
+change or replay experiment repeated. This is the last source correction; finalize its standardCI and report.

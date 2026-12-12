@@ -94,3 +94,9 @@ A10000-character selected text escaped per-step compaction (confirmed by failing
 aggregate output was capped. Fixed explicit200-character previews with truncation metadata; terminal checks and
 hashes remain full-state. Pre-traversal collection caps added. Focused22contract/14negative/9interfaces pass.
 The final source/CI receipt in STATUS supersedes the earlier9653279 pending integration reference above.
+
+## Cleanup failure admission correction
+
+Strengthened negative test reproduced a verification admitted after failed candidate disposal. Corrected immediate
+admission stop, verification-failure stop and owned-browser teardown escalation. Final focused22contract/15negative/
+9interfaces pass; full actual-player21 checks remain covered by final standardCI. No normal gameplay path changed.
