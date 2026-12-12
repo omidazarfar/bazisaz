@@ -63,7 +63,9 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   const page = await browser.newPage();
   await page.setViewport(viewport ?? { width: 412, height: 915, deviceScaleFactor: 1 });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
+  // Uncaught errors of the page itself (the game's code), apart from console noise and network failures.
+  const pageErrors = [];
+  page.on('pageerror', (e) => { errors.push(String(e)); pageErrors.push(String(e)); });
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   // Every http(s) request, from before navigation: a check can then see what a page asked for while it started.
   const requests = [];
@@ -102,7 +104,7 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   try {
     const response = await page.goto(url);
     if (/^https?:/.test(url) && response && !response.ok()) throw new Error(`HTTP ${response.status()}`);
-    return { page, errors, requests };
+    return { page, errors, pageErrors, requests };
   } catch (error) {
     await page.close().catch(() => {});
     throw new Error(`Could not open ${url}: ${error.message}`, { cause: error });

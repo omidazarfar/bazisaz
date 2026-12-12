@@ -420,15 +420,15 @@ async function cmdReplay() {
       try { assertions = JSON.parse(flags.assert ?? '[]'); } catch { fail('--assert must be a JSON array of {path, op, value}.'); }
       const fixture = proposeRegression(rec, { markId: flags.mark, frame: flags.frame === undefined ? undefined : Number(flags.frame), assertions, expected: flags.expected, failing: flags.failing });
       const run = await runRegression({ fixture, recording: rec, project, playerHash, openPlayer, mode });
-      writeFileSync(resolve(process.cwd(), flags.propose), JSON.stringify({ ...fixture, recordingFile: recFile, lastRun: { status: run.status, mode, results: run.results ?? null } }, null, 2));
+      writeFileSync(resolve(process.cwd(), flags.propose), JSON.stringify({ ...fixture, recordingFile: recFile, lastRun: { status: run.status, kind: run.kind ?? null, reproduced: run.reproduced ?? null, mode, results: run.results ?? null } }, null, 2));
       console.log(JSON.stringify({ written: flags.propose, status: fixture.status, run }));
       return;
     }
     if (flags.mark) {
       const ctx = markContext(rec, flags.mark, flags.window ? Number(flags.window) : 180);
-      const r = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode, stopAt: ctx.mark.frame, collect: [ctx.mark.frame] });
+      const r = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode, mark: ctx.mark.id, collect: ctx.mark.frame > 0 ? [ctx.mark.frame] : null });
       const state = r.actualStates?.[ctx.mark.frame] ?? null;
-      console.log(JSON.stringify({ ...ctx, replay: { status: r.status, reason: r.reason, divergence: r.divergence ?? null }, replayedState: state, sameAsRecorded: state ? JSON.stringify(state) === JSON.stringify(ctx.recordedState) : null }));
+      console.log(JSON.stringify({ ...ctx, replay: { status: r.status, claim: r.claim ?? null, reason: r.reason, coverage: r.coverage ?? null, divergence: r.divergence ?? null }, markHash: r.mark ?? null, replayedState: state, sameAsRecorded: r.mark?.match ?? null }));
       return;
     }
     const { actualStates, ...r } = await replayRecording({ recording: rec, project, playerHash, openPlayer, mode });

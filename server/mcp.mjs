@@ -905,7 +905,7 @@ const replayBrief = (r) => {
 const REC_NAME = { type: 'string', description: `A recording in the games folder (the exported file renamed to <name>${REC_EXT}).` };
 const REC_MODE = { type: 'string', enum: ['exact', 'compatible', 'experimental'], description: 'exact (default): same game and player build. compatible: same game, another build. experimental: play it against the open (changed) game on purpose; differences are reported, not called divergence.' };
 
-tool('replay_recording', 'Plays a human recording (made with a recording-enabled export) again from its first frame against the open game, comparing gameplay-state hashes at every checkpoint. Status: matched, diverged (first different checkpoint and the last matching one; the exact step lies between), incompatible (another game, build or screen), incomplete, unsupported, unverified. Read docs: read_guide "replay".',
+tool('replay_recording', 'Plays a human recording (made with a recording-enabled export) again from its first frame against the open game, comparing gameplay-state hashes at every checkpoint. Status: matched (only a full replay: every checkpoint and the final hash compared and equal, no gameplay error), diverged (first different checkpoint and the last matching one; the exact step lies between), incompatible (another game, build or screen), incomplete (the recording ended early: its committed prefix is checked), unsupported, unverified (nothing recorded confirms it), error (the game raised an error), invalid. claim and coverage say exactly what was compared. Read docs: read_guide "replay".',
   { properties: { recording: REC_NAME, mode: REC_MODE }, required: ['recording'] }, async ({ recording, mode = 'exact' }) => {
     const rec = readRecording(recording);
     const project = (await need()).project;
@@ -922,22 +922,23 @@ tool('inspect_recording', 'Without a mark: what a recording holds (game, length,
     const r = await engine.replay(async (openPlayer, playerHash) => {
       let diagnostics = null;
       const opener = async (o) => { const p = await openPlayer(o); const dispose = p.dispose; return { ...p, dispose: async () => { diagnostics = await p.page.evaluate(() => { const g = window.__game; return { rules: g.readRules?.(16) ?? null, input: { ...g.inputStats, activePointers: g.pointers?.size ?? 0 }, gameplay: g.readGameplay?.() ?? null, feedback: (g.feelLog ?? []).slice(-8) }; }).catch(() => null); await dispose(); } }; };
-      const out = await replayRecording({ recording: rec, project, playerHash, openPlayer: opener, mode, stopAt: ctx.mark.frame, collect: [ctx.mark.frame] });
+      const out = await replayRecording({ recording: rec, project, playerHash, openPlayer: opener, mode, mark: ctx.mark.id, collect: ctx.mark.frame > 0 ? [ctx.mark.frame] : null });
       return { ...out, diagnostics };
     });
     const state = r.actualStates?.[ctx.mark.frame] ?? null;
     const pick = (st) => (st && objects ? { ...st, objects: st.objects.filter((o) => objects.includes(o[1])) } : st);
-    return text(JSON.stringify({ ...ctx, recordedState: pick(ctx.recordedState), replay: { status: r.status, reason: r.reason, identity: r.identity, divergence: r.divergence ?? null }, replayedState: pick(state), sameAsRecorded: state ? JSON.stringify(state) === JSON.stringify(ctx.recordedState) : null, stateFields: 'objects: [uid, id, x, y, vx, vy, width, height, angle, health, visible(1/0), values]', diagnostics: r.diagnostics }, null, 1));
+    // sameAsRecorded compares the full gameplay-state hash at the mark's exact frame (not the cut display states).
+    return text(JSON.stringify({ ...ctx, recordedState: pick(ctx.recordedState), replay: { status: r.status, claim: r.claim ?? null, reason: r.reason, identity: r.identity, coverage: r.coverage ?? null, divergence: r.divergence ?? null }, markHash: r.mark ?? null, replayedState: pick(state), sameAsRecorded: r.mark?.match ?? null, stateFields: 'objects: [uid, id, x, y, vx, vy, width, height, angle, health, visible(1/0), values]; a stored state is cut to bounds (objectsOmitted/truncated), the hash is of the full state', diagnostics: r.diagnostics }, null, 1));
   }, READ);
 
-tool('propose_regression', 'Turns a reproduced moment of a recording into a regression proposal: replay to a frame (a mark\'s by default) and check declarative assertions there ({path, op, value}; paths: scene, time, variables.<name>, text.<name>, count.<object id>, object.<object id>.<x|y|vx|vy|health|visible|values.<name>>). Written to the games folder with status "proposed" and run once against the open game; only a person promotes it.',
+tool('propose_regression', 'Turns a reproduced moment of a recording into a regression proposal: replay to a frame (a mark\'s by default) and check declarative assertions there ({path, op, value}; paths: scene, time, variables.<name>, text.<name>, count.<object id>, object.<object id>.<x|y|vx|vy|health|visible|values.<name>>), evaluated on the full live game state. Outcomes passed/failed/unknown (unknown: ambiguous object id). In mode exact/compatible the run counts as a reproduction only when a recorded hash confirms the frame (status untrusted otherwise); mode experimental verifies a changed game by its assertions alone. Written to the games folder with status "proposed" and run once; only a person promotes it.',
   { properties: { recording: REC_NAME, mark: { type: 'string' }, frame: { type: 'integer', minimum: 0 }, assertions: { type: 'array', maxItems: 16, items: { type: 'object' } }, expected: { type: 'string', description: 'The intended behaviour.' }, failing: { type: 'string', description: 'What the recording shows instead.' }, name: { type: 'string', description: 'File name for the proposal.' }, mode: REC_MODE }, required: ['recording', 'assertions', 'name'] }, async ({ recording, mark, frame, assertions, expected, failing, name, mode = 'exact' }) => {
     const rec = readRecording(recording);
     let fixture;
     try { fixture = proposeRegression(rec, { markId: mark, frame, assertions, expected, failing }); } catch (e) { throw new Refused(e.message); }
     const project = (await need()).project;
     const run = await engine.replay((openPlayer, playerHash) => runRegression({ fixture, recording: rec, project, playerHash, openPlayer, mode }));
-    const path = folder.write(name, JSON.stringify({ ...fixture, recordingFile: `${String(recording).replace(/\.recording\.json$/i, '')}${REC_EXT}`, lastRun: { status: run.status, mode, results: run.results ?? null } }, null, 2), '.regression.json');
+    const path = folder.write(name, JSON.stringify({ ...fixture, recordingFile: `${String(recording).replace(/\.recording\.json$/i, '')}${REC_EXT}`, lastRun: { status: run.status, kind: run.kind ?? null, reproduced: run.reproduced ?? null, mode, results: run.results ?? null } }, null, 2), '.regression.json');
     return text(JSON.stringify({ path, status: fixture.status, run }, null, 1));
   });
 
