@@ -44,10 +44,15 @@ Contexts opened/disposed are counted separately from attempts; cleanup failure i
 All real probes closed their player contexts; each standalone runner closes its Engine/browser/listeners. No shared
 textures changed, no shipping runtime/player changes, no long soak. Measured JS heap/GPU bytes remain null.
 Request/work/path/retention/payload caps are in the guide. Recorded trace is never silently cut into a successful
-witness; oversize artifacts fail explicitly after optional samples are omitted. Source CI on d21e428 is authoritative.
+witness; oversize artifacts fail explicitly after optional samples are omitted. Final implementation-source CI is recorded in STATUS/ci-final.json; earlier source runs are historical only.
 
 Measurement instrumentation limitation: the local metrics were captured during the implementation working tree
 before its final commit, with exact project/player pins but no separate hash of every Node tool file at collection.
 They are descriptive pilot receipts, not an exact-final-Node-byte optimization comparison. The final ambiguity
 correction changes only multi-instance scalar inspection; all measured resources were single-instance values and
 are preserved without rerunning valid measurements. Final source/CI is recorded in STATUS.
+
+Counter interpretation: `prefixFrames` is the part of each executed plan before its final action. In branching
+search this measures re-executed prefix portions; in a continuous policy episode it includes ordinary earlier
+actions and is **not** a claim of redundant replay overhead. Total observed/charged frames and executions are
+the authoritative work totals. No matched restore/optimization throughput comparison is claimed.

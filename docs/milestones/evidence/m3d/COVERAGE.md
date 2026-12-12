@@ -1,6 +1,6 @@
 # M3.D requirement → executable evidence
 
-Final implementation source/CI: STATUS (includes scalar-preview correction after9653279). Local focused results below;
+Final implementation source:c6ace64861909fe656863a681e4ce17093fc77dc; authoritative CI receipt in STATUS. Local focused results below;
 standard full CI conclusion is recorded in STATUS/ci-final.json only after completion.
 
 | Area | Executable coverage | Result / limit |

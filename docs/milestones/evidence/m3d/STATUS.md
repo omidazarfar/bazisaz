@@ -1,6 +1,28 @@
 # M3.D durable checkpoint
 
-Branch `codex/m3d-bounded-exploration`, base/authorization `f1cbb326d9cb8625dd3c3236580477f57abec551` (latest main fetched 2026-12-12). M3.C engine `3eeb2f8`, playtests `24b8d68` merged. D0 in progress; no solver result claimed.
+Branch `codex/m3d-bounded-exploration`, base/authorization `f1cbb326d9cb8625dd3c3236580477f57abec551` (latest main fetched 2026-12-12). M3.C engine `3eeb2f8`, playtests `24b8d68` merged. Implementation complete; final fullCI passed. Historical chronological entries below are superseded by this current summary.
+
+**Current source:** `c6ace64861909fe656863a681e4ce17093fc77dc`; draft [PR15](https://github.com/omidazarfar/bazisaz/pull/15). [Final standard CI49019550445](https://github.com/omidazarfar/bazisaz/actions/runs/49019550445) **success:64successful jobs,2expected skips,0failures**. [Per-job receipt](ci-final.json). No source changes planned. Evidence/report-only seal reuses this exact tested source. Next: independent review and original human recording attachment; no automatic merge. Human replay remains blocked: original JSON absent. No merge/M3.E/F/Audio A3.
+
+
+## Checkpoint disposition at final source
+
+| Checkpoint | Disposition | Evidence / limit |
+|---|---|---|
+| D0 | Audit complete; human replay blocked | Original recording missing; public identities recovered, zero human checkpoints compared. |
+| D1/D2 | Implemented/tested | Strict exploration contract, explicit objectives/action space/initial state/work bounds;22contract checks. |
+| D3 | Implemented/tested | Actual-player beam search, independently verified score2 witness; no projected-state dedup/restore. |
+| D4 | Implemented/tested | Seeded policies, separately reproduced fixture assertion failure, bounded minimization, suspected/recovered cases. |
+| D5 | Implemented/tested | Sparse timing/coordinate/duration/omission variants; no universal timing window claim. |
+| D6 | Implemented/tested with limited practical horizon | Generic resources/pressure/strategy; Last Lamp2×804frames, wave1 only. |
+| D7 | Implemented/tested | M3.C proposal export; proposed/untrusted, no repair knowledge promotion. |
+| D8 | Measured, qualified | Fresh prefixes only; bounded sequential contexts; scripted-surrogate efficiency comparison, provider usage/cost null. |
+| D9 | FullCI passed; independent review pending | Sourcec6ace64861909fe656863a681e4ce17093fc77dc; run49019550445:64success/2expected skips/0failures. |
+
+Reproduction commands and requirement coverage: [COVERAGE.md](COVERAGE.md). Workload/measurement limits:
+[PERFORMANCE.md](PERFORMANCE.md). Do not rerun valid measurements solely to accumulate evidence.
+The following sections preserve the chronological implementation history; later authoritative entries supersede
+older pending/final labels.
 
 ## D0 — audit and human replay entry gate
 - Scope: recover accepted infrastructure and original human recording; preserve all historical evidence.
@@ -134,3 +156,30 @@ No desired-result wait/retried actions or weakened assertions. Exact normal auto
 (first-frame, all4original cases, no-error and2validator negatives); log lab40-focused-after.txt. Source correction
 is test synchronization only. Next source commit gets standard fullCI; preserve this failure receipt and stop blind
 reruns. All other63jobs, including M3D and corrected M3C replay, passed on49ffd68.
+
+## AUTHORITATIVE current source and CI after Lab40 correction
+Source **c6ace64861909fe656863a681e4ce17093fc77dc**, draft engine PR15, standard fullCI **49019550445**
+https://github.com/omidazarfar/bazisaz/actions/runs/49019550445 . Queued/running, not success. Source frozen;
+M3D22contract/15negative/21actual-player/9MCP-CLI, corrected M3C15/15, exact Lab40 block8/8passed focused.
+Previous49ffd68 fullCI63success/1smoke failure/2expected skips; the startup race is reproduced and fixed with a
+frame precondition, all original assertions intact. No more source work/experiments planned. Resume this run,
+record final per-job conclusions, seal evidence/report only, update PR, stop at independent-review checkpoint.
+Original human recording still absent; do not reconstruct or publish it. No merge/M3.E/F/Audio A3.
+
+## FINAL REVIEW CHECKPOINT — authoritative outcome
+
+Source **c6ace64861909fe656863a681e4ce17093fc77dc** passed the standard full workflow
+[49019550445](https://github.com/omidazarfar/bazisaz/actions/runs/49019550445): **64successful jobs,2expected skips,
+0failed/cancelled jobs**. All66job receipts captured in [ci-final.json](ci-final.json); bot plan/matrix are the two
+expected skips. All4M3D suites, M3.C replay, smoke, navigation and encounter lifecycle passed. No source changes
+after this result; the final documentation/evidence seal is scope-guard eligible and does not require repeating CI.
+
+Draft [engine PR15](https://github.com/omidazarfar/bazisaz/pull/15) remains unmerged. Report is
+[REPORT-FOR-CODEX-M3D.md](../../../../REPORT-FOR-CODEX-M3D.md). Historical game/export/playtests source is unchanged;
+no playtests PR needed. Earlier partial/failing CI evidence remains intact; no assertion weakened or failure hidden.
+
+**Exact next action:** independent technical review, then owner disposition. Original
+`game-recording-df273625a059a7d7.json` must be privately attached before official human replay verification;
+validate unchanged identities and compare all11checkpoints/final/input coverage. Zero human checkpoints compared
+so far. Do not reconstruct the recording, merge automatically, start M3.E/F or deferred Audio A3, or rerun valid
+measurements. M3.E recommendation only: use bounded verified witnesses as evidence, not universal quality claims.

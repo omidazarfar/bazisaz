@@ -1,8 +1,9 @@
 # M3.D — independent-review checkpoint
 
 Draft engine [PR15](https://github.com/omidazarfar/bazisaz/pull/15), branch `codex/m3d-bounded-exploration`.
-Final implementation source: **9653279fadec9786c445e799eb546c536458a989** from authorized mainf1cbb32.
-Standard fullCI [48988461039](https://github.com/omidazarfar/bazisaz/actions/runs/48988461039): **pending**.
+Final implementation source: **c6ace64861909fe656863a681e4ce17093fc77dc** from authorized mainf1cbb32.
+Standard fullCI [49019550445](https://github.com/omidazarfar/bazisaz/actions/runs/49019550445): **success —64successful jobs,2expected skips,0failures**.
+Complete per-job receipt: [ci-final.json](docs/milestones/evidence/m3d/ci-final.json). Skips are bot plan/matrix; all selected source suites passed.
 No merge, M3.E/F, Audio A3, new game or independent game-making agent. Historical builds remain intact.
 
 ## Human replay gate — explicitly blocked
@@ -33,7 +34,7 @@ exact replay and all11checkpoints/final/input coverage when the original file is
 
 ## Concrete evidence
 
-Local build passed. Focused suites: **21contract,13negative decision,21real-player,9MCP/CLI checks passed**.
+Local build passed. Focused suites: **22contract,15negative decision,21real-player,9MCP/CLI checks passed**. Corrected M3.C replay15/15 and the exact Lab40 block8/8 also pass.
 The real suite covers witnessed score2, stable repeated seeded search/work, exhaustion, unknown identity,
 recovery, timing, resource refusal/regeneration, delayed actions, concurrent pointers/cancel, scene/retry and teardown.
 Negative decisions on an explicitly labelled mock are not presented as real-game evidence.
@@ -59,14 +60,29 @@ Exact workload distributions/means/median/p95/worst, provenance limitations and 
 [PERFORMANCE](docs/milestones/evidence/m3d/PERFORMANCE.md). Full requirement mapping/commands:
 [COVERAGE](docs/milestones/evidence/m3d/COVERAGE.md). Durable progress/source/CI: [STATUS](docs/milestones/evidence/m3d/STATUS.md).
 
-## Confirmed tool correction and CI history
+## Confirmed corrections and integration history
 
-Self-review reproduced an ambiguity bug after initial integrationd21e428: `exists` correctly established that
-multiple same-ID objects existed, but its first scalar value was incorrectly returned as available. Objectives
-already used conservative comparisons. Final9653279 uses the same M3.C scalar resolver for probes; ambiguous
-values now null/unavailable with reason. Before12passed/1failed → after13/13negative tests; interfaces9/9pass.
-Prior single-instance measurements remain valid and were not repeated. Initial CI48987860299 completed
-58success/6cancelled/2expected skips because corrected source superseded it; no failures. It is not final-source CI.
+Three self-review defects were reproduced before correction: ambiguous same-ID scalar probes returned the
+first object's value; selected long text escaped per-step compaction; and failed context disposal could admit
+another verification. The final implementation returns ambiguous values as unavailable, bounds previews before
+aggregate serialization while retaining full-state assertions/hashes, and stops admission/escalates owned-browser
+cleanup after disposal failure. Focused negative regressions cover each correction.
+
+Two integration failures required targeted test-fixture corrections, not runtime changes:
+
+- Run48991883045 exposed a changed-input M3.C negative test whose arbitrary first touch could be inert.
+  An actual ignored-input reproduction correctly remains matched. Its CI recording was not uploaded, so the exact
+  lost-run timing cause is not claimed. The corrected test waits for committed frames, proves native held-drag
+  displacement through a checkpoint, then mutates the balanced lifecycle. The divergence assertion is preserved;
+  synthetic diagnostics now reach CI artifacts. Corrected M3.C replay15/15 passed locally and in final-source CI.
+- Run48993344734 finished63successful/1failed(smoke)/2expected skips. Four Lab40 checks read initial state before
+  the start-rule frame. The exact actual-engine fixture reproduced those initial values; one official committed
+  frame passed all four original assertions. A scoped simulation-time1/60 precondition fixes the read race; no
+  desired-result polling, retried gameplay actions or weakened assertions. Exact Lab40 block8/8 passed locally.
+
+Earlier integration receipts, superseded/cancelled runs, failing excerpts and reproductions remain in
+[STATUS](docs/milestones/evidence/m3d/STATUS.md) and its evidence directory. They are not labelled harmless or
+historical flakes. The final fullCI receipt must be used for sourcec6ace64861909fe656863a681e4ce17093fc77dc.
 
 ## Limits and review recommendation
 
@@ -87,32 +103,3 @@ Recommend independent technical review of the contract, actual execution/verific
 selected-value ambiguity, regression proposals and official sandbox interfaces. Actual human replay remains a
 separate missing-file gate. After review/owner authorization, M3.E may consume these bounded witnesses and frame
 contexts for evidence-based quality notes; no M3.E implementation or automatic merge is authorized here.
-
-## Bounded preview correction
-
-A10000-character selected text escaped per-step compaction (confirmed by failing negative test), even though
-aggregate output was capped. Fixed explicit200-character previews with truncation metadata; terminal checks and
-hashes remain full-state. Pre-traversal collection caps added. Focused22contract/14negative/9interfaces pass.
-The final source/CI receipt in STATUS supersedes the earlier9653279 pending integration reference above.
-
-## Cleanup failure admission correction
-
-Strengthened negative test reproduced a verification admitted after failed candidate disposal. Corrected immediate
-admission stop, verification-failure stop and owned-browser teardown escalation. Final focused22contract/15negative/
-9interfaces pass; full actual-player21 checks remain covered by final standardCI. No normal gameplay path changed.
-
-## CI negative-fixture investigation
-
-Source3f3d48e CI exposed a distinct M3.C changed-input negative, not the old transition uncertainty. An arbitrary
-first input can be inert; actual ignored-input reproduction correctly remains matched. The lost CI trace prevents
-claiming its exact timing cause. Test now requires observed held-drag displacement through a checkpoint before
-mutation, retains every divergence assertion, and emits synthetic CI diagnostics. Full M3.C15/15passes locally;
-no recorder/runtime/game changes. Final CI receipt below/in STATUS supersedes the failed integration run.
-
-## Legacy smoke startup-read investigation
-
-Run48993344734 completed63successful jobs/1failed smoke/2expected skips. Lab40 sampled initial values before its
-start-rule frame. Actual-engine exact fixture reproduction confirms initial zeros and all four original assertions
-passing after one committed frame. Scoped fix waits for simulation time1/60 with an added precondition assertion;
-all original assertions preserved. Exact automatic-clock Lab40 block8/8passes. Runtime unchanged; new failure
-recorded explicitly, not called historical. Final source/CI receipt in STATUS supersedes this integration failure.

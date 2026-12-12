@@ -1,0 +1,691 @@
+{
+  "collectedAt": "2026-12-12T20:28:53.891598+00:00",
+  "sourceSha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+  "run": {
+    "id": 49019550445,
+    "name": "Tests",
+    "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+    "event": "pull_request",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445",
+    "created_at": "2026-12-12T20:00:22Z",
+    "updated_at": "2026-12-12T20:27:56Z",
+    "run_attempt": 1
+  },
+  "totalCount": 66,
+  "counts": {
+    "success": 64,
+    "skipped": 2
+  },
+  "jobs": [
+    {
+      "id": 150777641577,
+      "name": "scope",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:00:26Z",
+      "completed_at": "2026-12-12T20:00:32Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777641577"
+    },
+    {
+      "id": 150777642895,
+      "name": "plan",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-12T20:00:23Z",
+      "completed_at": "2026-12-12T20:00:23Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777642895"
+    },
+    {
+      "id": 150777697806,
+      "name": "build",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:00:35Z",
+      "completed_at": "2026-12-12T20:00:59Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777697806"
+    },
+    {
+      "id": 150777858403,
+      "name": "bot (${{ matrix.bot }})",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "skipped",
+      "started_at": "2026-12-12T20:00:59Z",
+      "completed_at": "2026-12-12T20:00:59Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858403"
+    },
+    {
+      "id": 150777858641,
+      "name": "test (m3d-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:14Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858641"
+    },
+    {
+      "id": 150777858644,
+      "name": "test (stress.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:03:51Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858644"
+    },
+    {
+      "id": 150777858799,
+      "name": "test (f-diagnostics.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:23Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858799"
+    },
+    {
+      "id": 150777858812,
+      "name": "test (learning.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:05:42Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858812"
+    },
+    {
+      "id": 150777858820,
+      "name": "test (m3-assets.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:01:44Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858820"
+    },
+    {
+      "id": 150777858848,
+      "name": "test (e-input.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:01:48Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858848"
+    },
+    {
+      "id": 150777858850,
+      "name": "test (vfx-final.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:18Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858850"
+    },
+    {
+      "id": 150777858858,
+      "name": "test (encounter.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:14:06Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858858"
+    },
+    {
+      "id": 150777858875,
+      "name": "test (onboarding-checks.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:15Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858875"
+    },
+    {
+      "id": 150777858879,
+      "name": "test (agent.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:04:01Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858879"
+    },
+    {
+      "id": 150777858886,
+      "name": "test (m3-final-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:12Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858886"
+    },
+    {
+      "id": 150777858906,
+      "name": "test (m3c-final-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:20Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858906"
+    },
+    {
+      "id": 150777858925,
+      "name": "test (m3-assets-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:36Z",
+      "completed_at": "2026-12-12T20:01:54Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858925"
+    },
+    {
+      "id": 150777858930,
+      "name": "test (sequence.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:15Z",
+      "completed_at": "2026-12-12T20:01:48Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858930"
+    },
+    {
+      "id": 150777858948,
+      "name": "test (fixtures.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:01:35Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858948"
+    },
+    {
+      "id": 150777858964,
+      "name": "test (mcp.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:03:05Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858964"
+    },
+    {
+      "id": 150777858999,
+      "name": "test (f-batch-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:01:19Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777858999"
+    },
+    {
+      "id": 150777859014,
+      "name": "test (amounts.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:25Z",
+      "completed_at": "2026-12-12T20:01:40Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859014"
+    },
+    {
+      "id": 150777859088,
+      "name": "test (demos.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:03:06Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859088"
+    },
+    {
+      "id": 150777859092,
+      "name": "test (m3b-repairs.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:18Z",
+      "completed_at": "2026-12-12T20:02:19Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859092"
+    },
+    {
+      "id": 150777859097,
+      "name": "test (e-controls.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:02Z",
+      "completed_at": "2026-12-12T20:01:23Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859097"
+    },
+    {
+      "id": 150777859116,
+      "name": "test (m3-visual-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:25Z",
+      "completed_at": "2026-12-12T20:01:40Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859116"
+    },
+    {
+      "id": 150777859135,
+      "name": "test (m3-authoring.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:42Z",
+      "completed_at": "2026-12-12T20:02:18Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859135"
+    },
+    {
+      "id": 150777859137,
+      "name": "test (e-playtest.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:42Z",
+      "completed_at": "2026-12-12T20:02:14Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859137"
+    },
+    {
+      "id": 150777859139,
+      "name": "test (m3-pulse.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:22Z",
+      "completed_at": "2026-12-12T20:01:56Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859139"
+    },
+    {
+      "id": 150777859144,
+      "name": "test (authoring.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:13:55Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859144"
+    },
+    {
+      "id": 150777859159,
+      "name": "test (e-editor.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:01:34Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859159"
+    },
+    {
+      "id": 150777859185,
+      "name": "test (editor.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:17Z",
+      "completed_at": "2026-12-12T20:15:44Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859185"
+    },
+    {
+      "id": 150777859196,
+      "name": "test (assets.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:03Z",
+      "completed_at": "2026-12-12T20:01:33Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859196"
+    },
+    {
+      "id": 150777859221,
+      "name": "test (playtest.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:36Z",
+      "completed_at": "2026-12-12T20:04:02Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859221"
+    },
+    {
+      "id": 150777859235,
+      "name": "test (m3c-final.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:47Z",
+      "completed_at": "2026-12-12T20:03:17Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859235"
+    },
+    {
+      "id": 150777859243,
+      "name": "test (m3-measurement.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:21Z",
+      "completed_at": "2026-12-12T20:01:34Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859243"
+    },
+    {
+      "id": 150777859309,
+      "name": "test (onboarding-reading.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:37Z",
+      "completed_at": "2026-12-12T20:02:13Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859309"
+    },
+    {
+      "id": 150777859311,
+      "name": "test (navigation-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:50Z",
+      "completed_at": "2026-12-12T20:02:08Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859311"
+    },
+    {
+      "id": 150777859331,
+      "name": "test (f-layout.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:37Z",
+      "completed_at": "2026-12-12T20:02:19Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859331"
+    },
+    {
+      "id": 150777859332,
+      "name": "test (onboarding-ux.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:44Z",
+      "completed_at": "2026-12-12T20:03:16Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859332"
+    },
+    {
+      "id": 150777859334,
+      "name": "test (contact.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:22Z",
+      "completed_at": "2026-12-12T20:02:00Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859334"
+    },
+    {
+      "id": 150777859437,
+      "name": "test (f-profile-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:22Z",
+      "completed_at": "2026-12-12T20:02:39Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859437"
+    },
+    {
+      "id": 150777859440,
+      "name": "test (e-collision.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:21Z",
+      "completed_at": "2026-12-12T20:02:42Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859440"
+    },
+    {
+      "id": 150777859460,
+      "name": "test (interaction.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:50Z",
+      "completed_at": "2026-12-12T20:02:46Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859460"
+    },
+    {
+      "id": 150777859487,
+      "name": "test (catalogue.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:58Z",
+      "completed_at": "2026-12-12T20:02:13Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859487"
+    },
+    {
+      "id": 150777859489,
+      "name": "test (cloud-agent.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:11Z",
+      "completed_at": "2026-12-12T20:02:59Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859489"
+    },
+    {
+      "id": 150777859494,
+      "name": "test (f-authoring.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:16Z",
+      "completed_at": "2026-12-12T20:02:45Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859494"
+    },
+    {
+      "id": 150777859496,
+      "name": "test (m3d-interfaces.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:01:57Z",
+      "completed_at": "2026-12-12T20:02:42Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859496"
+    },
+    {
+      "id": 150777859521,
+      "name": "test (vfx.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:18Z",
+      "completed_at": "2026-12-12T20:04:17Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859521"
+    },
+    {
+      "id": 150777859547,
+      "name": "test (m3c-replay.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:03Z",
+      "completed_at": "2026-12-12T20:03:20Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859547"
+    },
+    {
+      "id": 150777859552,
+      "name": "test (smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:16Z",
+      "completed_at": "2026-12-12T20:16:23Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859552"
+    },
+    {
+      "id": 150777859621,
+      "name": "test (m3-final.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:16Z",
+      "completed_at": "2026-12-12T20:04:20Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859621"
+    },
+    {
+      "id": 150777859636,
+      "name": "test (navigation.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:16Z",
+      "completed_at": "2026-12-12T20:27:55Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859636"
+    },
+    {
+      "id": 150777859637,
+      "name": "test (m3b-design.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:42Z",
+      "completed_at": "2026-12-12T20:06:39Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859637"
+    },
+    {
+      "id": 150777859654,
+      "name": "test (m3d.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:22Z",
+      "completed_at": "2026-12-12T20:03:44Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859654"
+    },
+    {
+      "id": 150777859658,
+      "name": "test (m3d-negative.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:20Z",
+      "completed_at": "2026-12-12T20:03:37Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859658"
+    },
+    {
+      "id": 150777859668,
+      "name": "test (f-layout-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:48Z",
+      "completed_at": "2026-12-12T20:03:07Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859668"
+    },
+    {
+      "id": 150777859676,
+      "name": "test (onboarding-hardening.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:45Z",
+      "completed_at": "2026-12-12T20:03:09Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859676"
+    },
+    {
+      "id": 150777859688,
+      "name": "test (e-final.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:12Z",
+      "completed_at": "2026-12-12T20:03:30Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859688"
+    },
+    {
+      "id": 150777859721,
+      "name": "test (art.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:02:48Z",
+      "completed_at": "2026-12-12T20:05:25Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859721"
+    },
+    {
+      "id": 150777859734,
+      "name": "test (m3-import.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:01Z",
+      "completed_at": "2026-12-12T20:03:13Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859734"
+    },
+    {
+      "id": 150777859745,
+      "name": "test (server.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:07Z",
+      "completed_at": "2026-12-12T20:03:36Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859745"
+    },
+    {
+      "id": 150777859753,
+      "name": "test (web.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:10Z",
+      "completed_at": "2026-12-12T20:03:46Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859753"
+    },
+    {
+      "id": 150777859762,
+      "name": "test (audio.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:08Z",
+      "completed_at": "2026-12-12T20:06:59Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859762"
+    },
+    {
+      "id": 150777859807,
+      "name": "test (encounter-lifecycle.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:23Z",
+      "completed_at": "2026-12-12T20:20:37Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859807"
+    },
+    {
+      "id": 150777859880,
+      "name": "test (e-spatial-unit.smoke)",
+      "head_sha": "c6ace64861909fe656863a681e4ce17093fc77dc",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-12T20:03:32Z",
+      "completed_at": "2026-12-12T20:03:46Z",
+      "html_url": "https://github.com/omidazarfar/bazisaz/actions/runs/49019550445/job/150777859880"
+    }
+  ],
+  "expectedSkips": {
+    "plan": "Full source workflow selected; bot planning job is not required.",
+    "bot (${{ matrix.bot }})": "Bot matrix not selected by this full source run."
+  },
+  "limitations": [
+    "CPU/browser CI does not establish phone FPS or cross-browser determinism.",
+    "Original owner recording absent; no human replay checkpoints or final hash compared."
+  ]
+}
