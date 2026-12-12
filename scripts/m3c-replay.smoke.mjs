@@ -2,7 +2,10 @@
 // recording player, then replayed three times from frame 0 with checkpoint comparison; negative cases must be
 // caught (changed input, seed, project, build; truncated, malformed and hostile files). Chromium only.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { launch, openPage, root } from './browser.mjs';
@@ -314,6 +317,50 @@ await check('hostile and malformed files are rejected safely', async () => {
   assert.equal({}.polluted, undefined, 'no prototype pollution');
 });
 
-console.log(`M3C replay: ${passed} checks passed`);
 writeFileSync(resolve(out, 'replay-results.json'), JSON.stringify({ recording: { frames: rec.end.frame, inputs: rec.inputs.length, marks: rec.marks.length, checks: rec.checks.hashes.length, bytes: JSON.stringify(rec).length, taps: session.taps, drags: session.drags }, replays: results.map((r) => ({ status: r.status, frames: r.frames, wallSeconds: r.wallSeconds, checkpoints: r.checkpoints })) }, null, 2));
 await browser.close();
+
+// The official MCP tools on the same files: an agent replays, inspects a mark and proposes a regression with
+// names in the games folder only; a recording-enabled export carries the recorder and a normal export does not.
+await check('mcp/replay, inspect, propose, export', async () => {
+  const games = resolve(out, 'mcp-games');
+  rmSync(games, { recursive: true, force: true });
+  mkdirSync(games, { recursive: true });
+  writeFileSync(resolve(games, 'fixture.json'), JSON.stringify(fixture));
+  writeFileSync(resolve(games, 'session.recording.json'), JSON.stringify(rec));
+  const transport = new StdioClientTransport({ command: process.execPath, args: [resolve(root, 'server/mcp.mjs'), '--games', games], env: process.env, stderr: 'pipe' });
+  const client = new Client({ name: 'm3c-smoke', version: '1.0.0' });
+  await client.connect(transport);
+  const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 5 * 60 * 1000 }); return { ok: !r.isError, text: r.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n') }; };
+  try {
+    assert.ok((await call('open_game', { name: 'fixture' })).ok);
+    const replay = await call('replay_recording', { recording: 'session' });
+    assert.ok(replay.ok, replay.text);
+    const r = JSON.parse(replay.text);
+    assert.equal(r.status, 'matched', replay.text.slice(0, 400));
+    assert.equal(r.actualStates, undefined, 'no bulk states in the answer');
+    const list = JSON.parse((await call('inspect_recording', { recording: 'session' })).text);
+    assert.equal(list.marks.length, rec.marks.length);
+    const inspected = await call('inspect_recording', { recording: 'session', mark: rec.marks[0].id, window: 60 });
+    assert.ok(inspected.ok, inspected.text);
+    assert.equal(JSON.parse(inspected.text).sameAsRecorded, true);
+    const proposed = await call('propose_regression', { recording: 'session', mark: rec.marks[0].id, name: 'tap-mark', assertions: [{ path: 'scene', op: '==', value: 's' }], expected: 'the game stays in its scene' });
+    assert.ok(proposed.ok, proposed.text);
+    assert.equal(JSON.parse(proposed.text).run.status, 'passed');
+    const fixtureFile = JSON.parse(readFileSync(resolve(games, 'tap-mark.regression.json'), 'utf8'));
+    assert.equal(fixtureFile.status, 'proposed', 'only a person promotes a proposal');
+    for (const bad of ['../outside', '/etc/passwd', 'missing']) assert.equal((await call('replay_recording', { recording: bad })).ok, false, `${bad} accepted`);
+    writeFileSync(resolve(games, 'hostile.recording.json'), JSON.stringify({ ...rec, inputs: [{ frame: 0, type: 'eval', code: 'alert(1)' }] }));
+    assert.equal((await call('replay_recording', { recording: 'hostile' })).ok, false);
+    assert.equal((await call('propose_regression', { recording: 'session', name: 'evil', assertions: [{ path: 'constructor.prototype', op: '==', value: 1 }] })).ok, false);
+    const index = (zipName) => execFileSync('unzip', ['-p', resolve(games, zipName), 'index.html'], { maxBuffer: 64 << 20 }).toString();
+    assert.ok((await call('export_web')).ok);
+    assert.ok((await call('export_web', { recording: true })).ok);
+    const zips = (await import('node:fs')).readdirSync(games).filter((f) => f.endsWith('.zip'));
+    const normal = zips.find((f) => !f.includes('-recording')), recording = zips.find((f) => f.includes('-recording'));
+    assert.ok(normal && recording, zips.join(','));
+    assert.ok(!index(normal).includes('__BAZISAZ_RECORDER__=true'), 'a normal export never records');
+    assert.ok(index(recording).includes('__BAZISAZ_RECORDER__=true'), 'the recording export carries the recorder flag');
+  } finally { await client.close(); }
+});
+console.log(`M3C replay: ${passed} checks passed`);
