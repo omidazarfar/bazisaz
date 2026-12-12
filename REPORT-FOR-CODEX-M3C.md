@@ -6,7 +6,7 @@ Same branch `claude/friendly-rubin-qnwfip`, engine PR #14 and playtests PR #18 (
 - Durable checkpoint and CI receipt: [M3C-FINAL-STATUS](docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md).
 - Agent contract (statuses, coverage, regression semantics, hash projection, bounds, ordering, keeping/discarding): [docs/agents/replay.md](docs/agents/replay.md).
 
-**Status:** all five findings reproduced as confirmed defects before any production change; fixed; focused-tested (Node unit smoke with a mock player + Chromium smoke with mocked share/storage/limits). Not independently reviewed, not human-validated (phone test pending), not merged.
+**Status:** all five findings reproduced as confirmed defects before any production change; fixed; focused-tested (Node unit smoke with a mock player + Chromium smoke with mocked share/storage/limits). Not independently reviewed, not human-validated (phone test pending), not merged. Final CI [48962240600](https://github.com/omidazarfar/bazisaz/actions/runs/48962240600) on 741db8b: 60 succeeded, 2 dispatch-only skips, 0 failed. Please look at the unresolved intermittent `m3c-replay.smoke` failure recorded in M3C-FINAL-REVIEW "CI receipt".
 
 **What to review first:**
 1. `scripts/recording.mjs`: `validateRecording` (checkpoint count, end consistency, viewport order, marks, keyframes, bounded walk), `replayRecording` (scope/claim/coverage, final hash, mark hash, errors), `evaluateAssertions` (runs in the page on full state; unknown vs failed), `fixtureSourceProblem`, `runRegression` (original vs modified build; `reproduced` only with a confirmed frame).

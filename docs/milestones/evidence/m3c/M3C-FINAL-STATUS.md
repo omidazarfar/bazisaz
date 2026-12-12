@@ -67,3 +67,15 @@ Playtests PR #18 commit 5abd41a: `m3c-last-lamp-recording/` re-exported with the
 Docs: PROJECT-STATE, HANDOFF, REPORT-FOR-CODEX-M3C, QUESTIONS-FOR-OWNER (short phone test, no ratings), replay.md, STATUS, CLAUDE.md boundary note.
 
 Next: one full CI on the stable source; record it below; update PR bodies; stop at the review checkpoint.
+
+## Checkpoint 4 — final CI
+
+- **Final full CI:** run [48962240600](https://github.com/omidazarfar/bazisaz/actions/runs/48962240600) on source `741db8b888164f0d24b5be09bc65ea0a74b11b83`: 60 jobs succeeded (including `test (m3c-final-unit.smoke)`, `test (m3c-final.smoke)` and `test (m3c-replay.smoke)`), 2 dispatch-only skips (`plan`, `bot`), 0 failed.
+- **Unresolved intermittent failure (not called a flake).** The two earlier runs on the same production source failed one job each: `test (m3c-replay.smoke)`. These were [48960751464](https://github.com/omidazarfar/bazisaz/actions/runs/48960751464) on `519e638` and [48961643588](https://github.com/omidazarfar/bazisaz/actions/runs/48961643588) on `5c9d6b0`; in each, 53 jobs succeeded and 6 were cancelled.
+  - **The failure:** in the transition session, after the tap on `win`, the `again` object was not there (`TypeError: Cannot read properties of null (reading 'x')`).
+  - **Not reproduced here:** 3 local runs passed, including with 4× and 12× CPU throttling.
+  - **Not seen on M3.C:** the same test passed on CI runs 48911030734 and 48913975968.
+  - **Diagnostic added:** `741db8b` changes only the smoke test, and adds no assertion. A missing object now fails with the page's scene, recorder state, recent inputs, objects and recorder overlays; on that run the job passed.
+  - **Cause unknown.** Candidates: the test's wall-clock waits on a slow runner, or a recorder timing change. If it recurs, the new message will show which.
+
+Next: independent review of omidazarfar/bazisaz#14 and omidazarfar/bazisaz-playtests#18, the owner's phone test, then the owner's merge decision. Stopped here; nothing merged.
