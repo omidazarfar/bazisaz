@@ -57,3 +57,13 @@ Focused cost (`scripts/m3c-final-cost.mjs` → `final/cost.json`): validating th
 
 Next: focused suites (mcp, learning, playtest, e-playtest, web, f-diagnostics), regenerate
 `m3c-last-lamp-recording/` in playtests PR #18, docs, one full CI.
+
+## Checkpoint 3 — focused suites, recording build, docs
+
+Focused suites on 285bc4e/ad2761a (Chromium, one at a time): mcp 96/96, learning 60/60, playtest 44/44, e-playtest 25/25, web 12/12, f-diagnostics 13/13.
+
+Playtests PR #18 commit 5abd41a: `m3c-last-lamp-recording/` re-exported with the corrected player (`0ab3b843dd84b3`; project unchanged). Extended phone check passed (see M3C-FINAL-REVIEW "The Last Lamp demonstration"). The historical demo recording replays on the new player as `full-compatible` 48/48 + final hash and its mark as `mark-reproduced`; exact mode refuses it (different build), as intended.
+
+Docs: PROJECT-STATE, HANDOFF, REPORT-FOR-CODEX-M3C, QUESTIONS-FOR-OWNER (short phone test, no ratings), replay.md, STATUS, CLAUDE.md boundary note.
+
+Next: one full CI on the stable source; record it below; update PR bodies; stop at the review checkpoint.

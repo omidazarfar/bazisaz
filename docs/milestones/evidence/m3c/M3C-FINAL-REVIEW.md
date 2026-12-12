@@ -107,7 +107,7 @@ Evidence files are in `docs/milestones/evidence/m3c/final/`:
    - the wrong recording, mark, project and seed;
    - a diverged baseline whose assertion coincidentally passes, and an unverified baseline;
    - an experimental correction, and a frame-0 assertion.
-6. **Results.** `m3c-final-unit` 31/31. `m3c-replay` "regression proposal" and the MCP `propose_regression` check pass; MCP is 96/96 once the suite run finishes, see `M3C-FINAL-STATUS.md`.
+6. **Results.** `m3c-final-unit` 31/31. `m3c-replay` "regression proposal" and the MCP `propose_regression` check pass; `mcp.smoke` 96/96.
 7. **Limits.**
    - `object.<id>` needs a unique living object. Stable-uid selection was not added: uids are not author-visible.
    - Only a frame confirmed by a recorded hash counts as reproduced.
@@ -152,7 +152,7 @@ Evidence files are in `docs/milestones/evidence/m3c/final/`:
    - quota full;
    - a corrupt kept file;
    - a closed page.
-6. **Results.** Before the fix 13 of 16 browser checks failed (`browser-smoke-before.txt`). After it, 16/16 passed (`browser-smoke-after.txt`).
+6. **Results.** Before the fix the browser suite passed 3 checks and failed 10, then hung in the byte-budget check (the old recorder ignores test limits) and was stopped by hand, so 3 checks never ran (`browser-smoke-before.txt`). After it, 16/16 passed (`browser-smoke-after.txt`).
 7. **Limits.**
    - Physical erasure of the phone's storage is not claimed.
    - Copies already exported or shared are outside the game.
@@ -298,9 +298,9 @@ A future solver must keep these apart: a witnessed strategy, no strategy within 
 
 ## The Last Lamp demonstration
 
-- **Kept as history.** The demonstration recording of M3.C (2,888 frames, 84 inputs, 15,436 bytes, 3 × 48/48) is kept. It still validates.
-- **No longer an exact reproduction.** It was made with the pre-fix player, whose build hash differs from the corrected export, so it is now `incompatible` in mode `exact` and replayable only as `compatible`. Its build identity was not edited.
-- **Updated demo.** The corrected recording export, and one small updated demo recording made with it, are in playtests PR #18: see `M3C-FINAL-STATUS.md`.
+- **Kept as history.** The M3.C demonstration recording (2,888 frames, 84 inputs, 15,436 bytes, 3 × 48/48) is kept unedited. It still validates.
+- **No longer an exact reproduction.** It was made with the pre-fix player (`1809a76f7948ac`); the corrected export is `0ab3b843dd84b3`. Replayed against the corrected player (playtests `evidence/historical-compat.json`): mode `exact` → `incompatible` ("the player build differs"); mode `compatible` → `matched` / `full-compatible`, 48/48 checkpoints, final hash compared and equal, 84/84 inputs; its mark m1 at frame 2572 → `mark-reproduced` (recorded hash = actual). Its build identity was not edited.
+- **Updated build.** `m3c-last-lamp-recording/` re-exported with the corrected player; `project.json` unchanged. The phone check (`evidence/verify.mjs` → `verification.json`, 390×844 touch) made one small new recording with it: consent first; play without recording keeps nothing; a mark with a note; resume; stop (valid, complete, `stopped`); export (one download); discard leaves no recording, saved copy, REC control or Export button while the game runs; reload shows the consent card; no outside requests; the panel adds no game inputs. No separate scripted demo was re-recorded: the compatible replay above already shows the gameplay still reproduces.
 
 ## CI receipt
 
