@@ -1,0 +1,21 @@
+{
+  "status": "blocked-missing-original-file",
+  "recording": "game-recording-df273625a059a7d7.json",
+  "rawPublished": false,
+  "project": {
+    "algorithm": "sha256",
+    "value": "a9d2a48007e5bf5be51abf76f74f957355852c7ccca3963ff904c2f69a2234e3",
+    "matchesOwnerMetadata": true,
+    "playtestsRevision": "24b8d68611ccfd11607065e261a3343add167a5f",
+    "path": "m3c-last-lamp-recording/project.json"
+  },
+  "player": {
+    "current": "0ab3b843dd84b3",
+    "matchesOwnerMetadata": true,
+    "publishedHtmlContainsIdentity": true
+  },
+  "replayed": false,
+  "checkpointsCompared": 0,
+  "finalHashCompared": false,
+  "limitation": "Original explicitly supplied recording absent; metadata never reconstructed. Public matching project/player are preparation, not human replay evidence."
+}

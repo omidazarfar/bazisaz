@@ -15,8 +15,8 @@ include a wait action instead of bypassing it.
   "initial":{"seed":7,"viewport":{"width":360,"height":640}},
   "objective":{"all":[{"path":"variables.score","op":">=","value":2}]},
   "actions":[
-    {"id":"wait","frames":12,"inputs":[]},
-    {"id":"tap","frames":12,"inputs":[{"frame":0,"type":"tap","x":200,"y":200}]}
+    {"id":"wait","frames":24,"inputs":[]},
+    {"id":"tap","frames":24,"inputs":[{"frame":0,"type":"tap","x":200,"y":200}]}
   ],
   "progress":[{"path":"variables.score","target":2,"scale":2}],
   "probes":["variables.score"],
@@ -44,8 +44,9 @@ No executable strings, formulas or imported scripts are accepted in exploration 
   terms rank candidates: `-weight * abs(actual-target)/scale` (distance clamped to1e6). `weight` defaults1;
   negative weights deliberately reward distance. This is never the terminal objective. No hash-based dedup.
 - `fuzz` / `compare`: bounded policy episodes from the same initial conditions. `policies` are
-  `{id,kind:"random"|"cycle"|"inactive"|"sequence",actions?:[ids]}`. Sequence policies are author-defined
+  `{id,kind:"random"|"cycle"|"inactive"|"sequence"|"guided",actions?:[ids]}`. Sequence policies are author-defined
   strategies (resource-aware/hazard-aware/reaction variants can be expressed explicitly), not learned AI.
+  `guided` uses one-step real-prefix lookahead ranked by declared progress (including generic resource/health priorities); this is informed diagnostic exploration, not human strategy. All candidate work is charged.
   Inactive requires an empty-input action. Random uses a separate seeded generator, never future gameplay RNG.
   The same game seed is used across policies; report it as matched diagnostic testing, not realistic humans.
 - `timing`: requires `strategy:[actionIds]` with independently verified baseline and `variants`.
@@ -88,7 +89,7 @@ beam≤16, depth≤32, candidate executions≤256, total charged frames≤120000
 beam4/depth8/path1200/60s/4runs. Candidate execution budget includes independent verifications and minimization.
 Full candidate paths are charged before admission (including prefix work and reserved work after early stops);
 `frames` counts observed committed frames, unknown work after a thrown page evaluation is not claimed measured.
-`chargedFrames` is the conservative work cap. Wall/cancel is cooperative between≤60steps; browser IPC/startup
+`chargedFrames` is the conservative work cap. Wall/cancel is cooperative between≤60candidate steps (600 during official replay); browser IPC/startup
 can exceed it. One browser/context at a time; all candidate contexts are disposed, renderer update queues drained.
 Retain≤32samples/run, ≤64KiB summary, ≤512KiB artifact (samples omitted explicitly first; witness never cut).
 

@@ -1,0 +1,19 @@
+import assert from'node:assert/strict';import{mkdirSync,writeFileSync,readFileSync,existsSync,symlinkSync}from'node:fs';import{resolve}from'node:path';import{execFile}from'node:child_process';import{promisify}from'node:util';
+import{Client}from'@modelcontextprotocol/sdk/client/index.js';import{StdioClientTransport}from'@modelcontextprotocol/sdk/client/stdio.js';
+import{config,discrete}from'./m3d-fixtures.mjs';import{validateRecording}from'./recording.mjs';
+const dir=resolve('test-output/m3d/interfaces');mkdirSync(dir,{recursive:true});writeFileSync(resolve(dir,'fixture.json'),JSON.stringify(discrete()));const c=config();c.objective.all[0].value=1;writeFileSync(resolve(dir,'request.json'),JSON.stringify(c));
+const client=new Client({name:'m3d-test',version:'1'},{capabilities:{}});const transport=new StdioClientTransport({command:process.execPath,args:['server/mcp.mjs','--games',dir],stderr:'pipe'});let tests=0;
+const check=(n,fn)=>{fn();tests++;console.log('PASS '+n);};const call=async(name,args)=>client.callTool({name,arguments:args});const value=r=>JSON.parse(r.content.find(c=>c.type==='text').text);
+try{
+ await client.connect(transport);const tools=(await client.listTools()).tools;check('two bounded official exploration interfaces discoverable',()=>{assert(tools.some(t=>t.name==='explore_game'));assert(tools.some(t=>t.name==='inspect_exploration'));});
+ const guide=await call('read_guide',{topic:'exploration'});check('compact official guide available',()=>assert(guide.content.some(c=>c.text?.includes('exhausted'))));
+ await call('open_game',{name:'fixture'});
+ const summary=value(await call('explore_game',{config:c}));check('MCP returns separately verified compact witness',()=>{assert.equal(summary.status,'solved',JSON.stringify(summary));assert(summary.verifiedWitness);assert(Buffer.byteLength(JSON.stringify(summary))<8192);});
+ const exportResult=value(await call('inspect_exploration',{section:'witness',name:'winning'}));check('MCP exports official replay recording through sandbox',()=>{assert(existsSync(exportResult.written));assert(validateRecording(readFileSync(exportResult.written,'utf8')).ok);});
+ const denied=await call('inspect_exploration',{section:'witness',name:'../outside'});check('witness export rejects path traversal',()=>assert(denied.isError));
+ const outside=resolve('test-output/m3d/outside.json');writeFileSync(outside,'{}');const link=resolve(dir,'escape.recording.json');if(!existsSync(link))symlinkSync(outside,link);const symlink=await call('inspect_exploration',{section:'witness',name:'escape'});check('witness export rejects symlink escape',()=>{assert(symlink.isError);assert.equal(readFileSync(outside,'utf8'),'{}');});
+ const invalid=structuredClone(c);invalid.objective.all[0].path='window.document';const refused=value(await call('explore_game',{config:invalid}));check('MCP structured invalid request with repair path',()=>{assert.equal(refused.status,'invalid');assert(refused.errors[0].path);});
+ const cancel=value(await call('inspect_exploration',{section:'cancel'}));check('cooperative cancellation operation available',()=>assert.equal(cancel.cancelRequested,false));
+}finally{await client.close();await transport.close();}
+const cli=await promisify(execFile)(process.execPath,['scripts/game.mjs','explore',resolve(dir,'fixture.json'),resolve(dir,'request.json'),'--out',resolve(dir,'cli-result.json')],{timeout:180000,maxBuffer:128*1024});const summary=JSON.parse(cli.stdout.trim());check('noninteractive CLI shares solver and preserves replay artifact',()=>{assert.equal(summary.status,'solved');const saved=JSON.parse(readFileSync(resolve(dir,'cli-result.json')));assert(saved.witness.verification.verified);assert(validateRecording(saved.witness.recording).ok);});
+console.log(`${tests}/${tests} M3D official interface checks passed`);

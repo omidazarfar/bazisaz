@@ -10,6 +10,8 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity } from './recording.mjs';
+import { exploreGame } from './exploration.mjs';
+import { validateExploration } from './exploration-contract.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
 export const PLAYER = resolve(root, 'dist/index.html');
@@ -135,6 +137,33 @@ export class Engine {
     } finally {
       this.#replaying = false;
     }
+  }
+
+  #explorationAbort = null;
+  #lastExploration = null;
+  /** Model-free exploration uses the same isolated official player opener as replay. */
+  async explore(project, config, options = {}) {
+    const request = validateExploration(config);
+    if (!request.ok) { this.#lastExploration={summary:request,artifacts:{}}; return request; }
+    if (this.#explorationAbort) throw new Error('One exploration at a time.');
+    if (this.#lab.active) throw new Error('Close the active Playtest Lab before exploration.');
+    const controller = new AbortController(); this.#explorationAbort = controller;
+    try {
+      const checked = await this.agent('check', project);
+      if (checked.error || checked.problems?.length) throw new Error(checked.error ?? checked.problems.join('\n'));
+      // Validation's headless editor has a live renderer. Release it before sequential exploration players.
+      if (this.#editor) { await this.#editor.page.close(); this.#editor = null; }
+      const result = await this.replay((openPlayer, playerHash) => exploreGame({project,config,openPlayer,playerHash,signal:controller.signal,...options}));
+      this.#lastExploration = result;
+      return result.summary;
+    } finally { this.#explorationAbort = null; }
+  }
+  inspectExploration(section = 'summary') {
+    if (section === 'cancel') { this.#explorationAbort?.abort(); return {cancelRequested:Boolean(this.#explorationAbort)}; }
+    if (!this.#lastExploration) throw new Error('No retained exploration. Run explore_game first; only the latest bounded result is kept.');
+    if (section === 'summary') return this.#lastExploration.summary;
+    if (!['config','runs','witness','failure','minimized','regression','softlock','findings','episodes'].includes(section)) throw new Error('Unknown exploration section.');
+    return this.#lastExploration.artifacts[section] ?? null;
   }
 
   async playtest(operation, args) {
@@ -362,6 +391,7 @@ export class Engine {
   }
 
   async close() {
+    this.#explorationAbort?.abort(); this.#lastExploration = null;
     await this.#lab.close({ cancel: true });
     const browser = this.#browser;
     const pages = this.#pages;

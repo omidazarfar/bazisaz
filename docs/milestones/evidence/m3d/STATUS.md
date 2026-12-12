@@ -17,3 +17,17 @@ Branch `codex/m3d-bounded-exploration`, base/authorization `f1cbb326d9cb8625dd3c
 - Focused Node contract suite `node scripts/m3d-unit.smoke.mjs`:21/21 passed. `npm run build`:passed (accepted player remains hash0ab3b843dd84b3; Node-only implementation so far).
 - First browser preflight interrupted at actual wall budget; no solved claim. Second small preflight showed~0.76–1.43s context startup, no runtime errors; unsuccessful early taps exposed the existing scene-start tap grace in the fixture, not an engine input defect. Corrected fixture waits through normal inputs; no game/runtime bypass. Browser correctness suite in progress, not yet passed.
 - Next: finish D3–D7 actual-runtime implementation and focused browser verification; record exact costs and official interface tests. No fullCI launched yet.
+
+## D0 published identity preparation
+Recovered playtests main `24b8d68` in a detached read-only source worktree. Last Lamp project SHA exactly matches owner metadata and current accepted player hash is0ab3b843dd84b3 (also embedded in published recording HTML). Receipt `human-replay-gate.json`. Original human JSON still missing; zero human checkpoints/final hashes compared. No raw human recording published.
+
+## D3–D7 shared execution implementation
+Actual player prefix execution, heuristic beam search (no hash dedup), seeded policy runs including guided lookahead,
+separately verified M3.C witnesses, conservative suspected/recovered investigation, local timing perturbation,
+selective resource/pressure samples, independently replayed assertion violations, bounded deletion minimization and
+M3.C proposed regressions implemented. Shared execution/limits make these one coherent source group; no restore.
+Focused contract21/21 and negative decision10/10 pass. Browser cases through timing/economy pass; tail5/5 covers
+policy/guided/multi-pointer transition/retry/divergence/cleanup. Full combined suite not yet claimed (fixture corrections
+preserved in final report). MCP/CLI integration in progress. Original human replay remains blocked.
+Next: complete official interface tests, one bounded existing-game run, one qualified efficiency comparison, final
+combined focused checks/build, then standard fullCI on stable source. No additional games/agents/benchmarks/soaks.
