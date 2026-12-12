@@ -13,3 +13,87 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
 - Tests: none (audit).
 - Next: C1 — seeded gameplay RNG (`game.random()`), deterministic nav mode, canonical gameplay state
   hash, Lab `seed`/`viewport`/`storage`/`deterministic` start options.
+
+## C1 — Canonical replay format and simulation identity — done (4aca102, 904140c)
+
+- Seeded gameplay RNG `GameplayRandom` (mulberry32; `Game.random()`); all 17 gameplay `Math.random` sites moved; cosmetic RNGs untouched.
+- `GameOptions.seed / deterministic / reducedMotion`; deterministic navigation budgets builds by count (`NavWorld.deterministic`).
+- `Game.gameplayState()` gives a canonical, ordered state with positions rounded to 1e-3. `stateHash` is cyrb53 over it.
+- Format `bazisaz-recording/1` (`docs/agents/replay.md`).
+  - Identity: project sha256; player build = hash of the player page.
+  - Modes: exact / compatible / experimental.
+- Lab `seed`/`deterministic`/`reducedMotion` options. The Lab manifest records the actual seed.
+- Tests: playtest.smoke 44/44, e-playtest 25/25, e-controls 6/6 scenarios, f-diagnostics 13/13 after the dispatcher move. tsc clean.
+
+## C2 — Human session recording — done (4aca102, 7bcf1e0; REC moved bottom-right in C7)
+
+- `src/player/recorder.ts`, only in a recording export (`webPage(project, {recording: true})`, MCP `export_web recording`, CLI `export-web --recording`).
+  - Consent card first: Start recording / Play without recording.
+  - The ● REC control pauses the game and opens marks, an optional note (200 chars), Resume and Stop.
+  - After Stop: Export file (download, or the phone's share sheet), Discard, Back to game.
+  - Kept in localStorage until exported or discarded. No network.
+- Capture-phase listeners record the game's own inputs:
+  - pointer ids remapped to 1–10; moves coalesced per frame; allowed keys only, no key repeats;
+  - window blur and visibility recorded as `blur`;
+  - a resize fits the game at the step boundary and is recorded as a `viewport` event.
+- Recorder UI events are shielded: none reaches the game, and none is recorded (verified: 0 inputs while the panel was open).
+- Defects found and fixed while building:
+  - a stale view on resize (replay reported `incompatible`, as designed, until fixed);
+  - spurious element `blur`;
+  - the panel's own events.
+
+## C3 — Deterministic replay and divergence detection — done (904140c)
+
+- `replayRecording` runs in-page 600-frame chunks on the manual clock.
+  - Hash compare every 60 frames, bounded keyframes every 600 frames.
+  - Statuses: matched / diverged / incompatible / incomplete / unsupported / unverified.
+  - Divergence report: first different checkpoint, last matching one, changed fields, inputs around it. Not the exact step.
+- `validateRecording` treats imported files as untrusted:
+  - whitelist, depth 12, finiteness, order, pointer schedule, sizes;
+  - storage only for `save:<appId>:`;
+  - forbidden keys `__proto__`, `constructor`, `prototype`.
+
+## C4 — Human marks and incident inspection — done (904140c)
+
+- Ten mark types, each with frame, scene, run, inputIndex, state hash and bounded state.
+- `markContext` and MCP `inspect_recording` replay to the exact mark frame. They return:
+  - the mark (the note is labelled as an observation);
+  - the inputs in a window before it;
+  - the replayed state compared with the recorded one;
+  - the game's own rules, input and gameplay diagnostics there, with an optional object filter.
+- CLI: `replay <game> <recording> --mark m1`.
+
+## C5 — Replay-to-regression — done (904140c)
+
+- `proposeRegression` / `runRegression` / MCP `propose_regression` / CLI `--propose`.
+  - Format `bazisaz-regression/1`, status `proposed`.
+  - Declarative assertions only: whitelisted paths; ops `== != < <= > >= exists absent`.
+- Hostile paths and ops are rejected.
+- **No behaviour-scope verified repair record was promoted.** No defect was reproduced in M3.C. The Last Lamp demo fixture documents correct refusal behaviour, so it stays `proposed`.
+
+## C6 — Snapshot/restore feasibility — done (904140c)
+
+- `SNAPSHOT-FEASIBILITY.md`: state ownership table and options A–E.
+  - A (replay from frame 0) is implemented and recommended.
+  - D (restricted snapshots) is the M3.D candidate, gated by the listed restore-equivalence tests.
+- No restore API is exposed.
+
+## C7 — Controlled verification and integration — done (this checkpoint)
+
+- `scripts/m3c-replay.smoke.mjs`, 15/15 checks:
+  - encounter fixture: a live recording with trusted CDP touches, then 3 replays matched (8/8 checkpoints);
+  - negatives: changed input, seed, project, build; truncated file;
+  - mark inspection and regression proposal;
+  - input/transition fixture: two fingers, a cancel, two resizes, victory, retry, a saved value, then 3 replays matched;
+  - a missing saved value is caught, and a wrong screen is incompatible;
+  - 11 hostile files rejected;
+  - MCP replay / inspect / propose / export: a normal export has no recorder flag, a recording export has it.
+- In `npm test` and the CI matrix.
+- `mcp.smoke` 96/96 (three new tools listed); `learning.smoke` 60/60.
+- Last Lamp Final controlled demo (playtests `m3c-last-lamp-recording/evidence/`): see `demo-summary.json` there. Labelled as not the owner's session.
+- Overhead: `PERFORMANCE.md`. Checkpoints cost about 1 % of the gameplay step; Last Lamp is about 20 KB per minute.
+- Recording build `m3c-last-lamp-recording/` (playtests): the same project as Last Lamp Final (sha256 identical).
+  - Phone-size check `evidence/verification.json`: consent first, no outside requests, the exported recording validates.
+  - Fix found by the screenshot: the REC control sat over the game's timer at the top-left. It is now bottom-right.
+- Upstream: `UPSTREAM.md`.
+- Next: full CI on the final source, draft PRs, independent review, then the owner's phone test (QUESTIONS-FOR-OWNER.md).

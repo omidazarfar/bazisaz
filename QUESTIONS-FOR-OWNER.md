@@ -1,3 +1,31 @@
+# M3.C — test-e zabt roo goushi (javab dade nashode)
+
+Hadaf: bebinim zabt kardan-e bazi roo goushi rahat-e, va file-esh baraye man ghabel-e estefade-st. Nomre-dadan lazem nist.
+
+Link (ba'd az merge-e playtests PR): https://omidazarfar.github.io/bazisaz-playtests/m3c-last-lamp-recording/
+In hamun Last Lamp Final-e. Faghat ye nesakhe-ye "test" ba zabt-e.
+
+1. Link ro roo goushi baz konid. Aval ye kart miad: **Start recording** ro bezanid.
+   (Mesal: "Play without recording" yani bedun-e zabt bazi mikonid.)
+2. Mesl-e hamishe bazi konid.
+3. Har ja chizi ajib, sakht, gij-konande ya bahal bud: dokme-ye kuchik-e **● REC** (payin-rast) ro bezanid.
+   Bazi vaymiste. Ye gozine entekhab konid, mesl-e "Tap didn't work" ya "Fun moment!". Age khastid ye yaddasht-e kutah ham benevisid.
+4. Akhar: **● REC** → **Stop recording** → **Export file**.
+   Goushi ye file `.recording.json` mide (ya save mishe, ya safhe-ye share baz mishe).
+5. File ro baraye man befrestid.
+
+Soal-ha (kutah, ba kalame-ye khodetun):
+
+- Shoroo va tamoom kardan-e zabt rahat bud?
+- Zadan-e REC vasat-e bazi rahat bud? Mozahem-e bazi bud?
+- Export-e file kar kard? (Agar na, chi shod?)
+- Goushi: kodum model?
+
+Man ba file-e shoma bazi ro daghighan dobare ejra mikonam va mibinam dar lahze-ye mark-e shoma chi gozasht.
+Hich chizi khodkar ersal nemishe; file faghat roo goushi-e shomast ta khodetun befrestid.
+
+---
+
 # M3.B-Final — Last Lamp: asli va Final (javab dade nashode)
 
 Do nesakhe ro joda bazi konid (har kodum chand bar, ta dawn ya ta bakhtan):

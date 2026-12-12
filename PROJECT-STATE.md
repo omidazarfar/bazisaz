@@ -1,12 +1,20 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
-## M3.B — current implementation checkpoint, 2026-12-11
+## M3.C — current implementation checkpoint, 2026-12-12
+
+Branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B engine merge 235b182, playtests b1012dc). Resume from [M3.C STATUS](docs/milestones/evidence/m3c/STATUS.md); increment doc [m3c-deterministic-replay](docs/milestones/m3c-deterministic-replay.md); reviewer report [REPORT-FOR-CODEX-M3C](REPORT-FOR-CODEX-M3C.md); agent guide `docs/agents/replay.md`.
+
+Owner's M3.B-Final closing feedback, preserved verbatim, no numbers: "نمره ندادم چون بازی همون چیزیه که قبلا بود، فقط یکم صربه ها بهتر شده بود، بنظرم بهتره بریم سراغ قسمت بعدی". All 36 earlier M3.B ratings unchanged.
+
+Implemented and focused-tested (not independently reviewed, human-validated or merged): seeded gameplay RNG and deterministic navigation mode; canonical gameplay state and hash; one input dispatcher for Lab/recorder/replay; opt-in recording player (consent, ● REC marks with note, export/discard, local only) in a separate recording export only; `bazisaz-recording/1` format with untrusted-file validation; replay from frame 0 with 60-frame checkpoints and statuses matched/diverged/incompatible/incomplete/unsupported/unverified (divergence as an interval); bounded mark inspection; declarative replay-to-regression proposals (status proposed, only a person promotes); MCP `replay_recording`/`inspect_recording`/`propose_regression`, `export_web recording`, CLI `replay`/`export-web --recording`; snapshot/restore feasibility report (no restore exposed). Evidence: m3c-replay.smoke 15/15 (3× matched replays on two fixtures, negatives, 11 hostile files, MCP); Last Lamp Final controlled demo (not the owner's session) in playtests `m3c-last-lamp-recording/`, with the recording build for the owner's phone test. Chromium-only evidence; no device determinism claimed. No verified behaviour-scope repair record (no defect reproduced). Next gates: full CI receipt, independent review, owner phone test (QUESTIONS-FOR-OWNER.md), owner merge approval. No M3.D–F, Audio A3, new independent agent or Last Lamp/Petal redesign. B2/D/profiler/E-diagnostic debts unchanged.
+
+## M3.B — checkpoint, 2026-12-11 (merged 235b182; M3.B-Final closed by owner decision)
 
 Branch `claude/friendly-rubin-qnwfip` from main 90b4cd71426fb29a099b4c29150f05000e2d841c (M3.A engine merge 25f5b14, playtests 148df9f). Resume from [M3.B STATUS](docs/milestones/evidence/m3b/STATUS.md); increment doc [m3b-agent-game-design-intelligence](docs/milestones/m3b-agent-game-design-intelligence.md); reviewer report [REPORT-FOR-CODEX-M3B](REPORT-FOR-CODEX-M3B.md).
 

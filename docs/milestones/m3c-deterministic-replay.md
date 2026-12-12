@@ -25,6 +25,10 @@ M3.C makes a human session reproducible.
 | Replay-to-regression proposals (declarative assertions only, `proposed` until a person promotes) | `proposeRegression`, `runRegression`, MCP `propose_regression` |
 | Lab start options `seed`, `deterministic`, `reducedMotion`; the seed is always recorded | `scripts/playtest.mjs` |
 | Snapshot/restore feasibility (no restore exposed) | `evidence/m3c/SNAPSHOT-FEASIBILITY.md` |
+| Recording and replay cost | `evidence/m3c/PERFORMANCE.md` |
+| Upstream references (Ludra, OpenGame, Box2D, Phaser, Godot) | `evidence/m3c/UPSTREAM.md` |
+| Tests | `scripts/m3c-replay.smoke.mjs` (15 checks, in `npm test` and CI), fixtures `scripts/m3c-fixtures.mjs` |
+| Last Lamp recording build and controlled demo (not the owner's session) | playtests `m3c-last-lamp-recording/` |
 
 ## Guarantees and their limits
 
