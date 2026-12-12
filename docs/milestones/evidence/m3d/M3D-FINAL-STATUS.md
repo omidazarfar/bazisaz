@@ -1,0 +1,9 @@
+# M3.D-Final checkpoint
+
+Base PR head caf2bbb868e125dcebb9492504fbc8077aa48e05; main independent review a6ccd9e02557a6a105f404ed609d03d50dfb87af reconciled by merge 0a6a7502b2bf1058ad8fd654a4a8a9ad51e1782d. No implementation corrections or new full CI yet. Prior source c6ace64861909fe656863a681e4ce17093fc77dc CI 49019550445 passed 64 jobs with 2 expected skips; it does not certify future changes.
+
+## Human recording
+Owner privately supplied the actual JSON. Official command (private recording path omitted): `node scripts/game.mjs replay /workspace/work/m3d-playtests-source/m3c-last-lamp-recording/project.json <private-recording.json> --mode exact`. Recording validation succeeded; project SHA a9d2a48007e5bf5be51abf76f74f957355852c7ccca3963ff904c2f69a2234e3 and player 0ab3b843dd84b3 both matched. Result **incompatible**: current fitted view 720×1386 versus recorded 720×1384. Execution stopped before dispatch; no human input coverage, checkpoints, final hash or initial runtime state comparison established. This is not a demonstrated gameplay divergence. Raw recording remains private. Next inspect fitting and safe supported exact layout; preserve original recording and compatibility checks.
+
+## Review findings — investigation pending
+Source inspection supports reviewer concerns but no finding is classified as reproduced yet. `run`/`verify` lack a shared fatal admission guard; minimization uses `artifacts.failure` without a verification gate; recovery assigns suspected-softlock to a completed prefix; timing validates index against depth rather than actual strategy. Next reproduce each with deterministic focused tests before changing production code. Preserve failure evidence, context cleanup ownership, exact assertion identity, and elapsed-time semantics. Then implement minimal fixes, execute focused suites and standard CI on final stable source, write final review and update PR. No new game, M3.E/F, Audio A3 or merge.
