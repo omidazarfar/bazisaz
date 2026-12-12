@@ -2436,3 +2436,6 @@ New draft playtests PR11 at44e3b885: four official verified exports from runtime
 
 ## M3.D-Final ongoing
 Resume `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` on branch `codex/m3d-bounded-exploration`. Human recording is privately available but exact replay is incompatible on current viewport; do not publish or alter it. Four reviewer concerns have deterministic reproductions and targeted fixes under verification. Final CI and independent review remain required. Do not start M3.E/F or Audio A3 or merge.
+
+## M3.D final acceptance pass
+Continue from `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md`: focused ownership and exercised-timing corrections in progress. Replay layout remains a limited compatibility disposition, not a bypass of existing checks. Preserve independent review from main; run final CI on stable source, keep PR draft and stop for review.

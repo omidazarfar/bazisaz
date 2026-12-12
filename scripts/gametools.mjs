@@ -80,6 +80,7 @@ async function startPlayer(browser, url, project, viewport, fill = false) {
  */
 export class Engine {
   #browser = null;
+  #cleanupPending = false;
   #editor = null;
   #pages = null;
   #lab = new PlaytestLab(async (project, settings = { layout: 'design', adaptiveGraphics: false }) => {
@@ -178,6 +179,7 @@ export class Engine {
   }
 
   async #start() {
+    if (this.#cleanupPending) throw new Error('Browser ownership unresolved after failed shutdown; retry close before starting another browser.');
     if (!isBuilt()) throw new Error(NOT_BUILT);
     if (!this.#browser || !this.#browser.connected) {
       this.#pages ??= await startBuiltPages({ editor: EDITOR, player: PLAYER });
@@ -396,17 +398,12 @@ export class Engine {
   }
 
   async close() {
-    this.#explorationAbort?.abort(); this.#lastExploration = null;
+    this.#explorationAbort?.abort();
+    this.#cleanupPending = true;
     await this.#lab.close({ cancel: true });
-    const browser = this.#browser;
-    const pages = this.#pages;
-    this.#browser = null;
-    this.#editor = null;
-    this.#pages = null;
-    try {
-      await browser?.close().catch(() => {});
-    } finally {
-      await pages?.close();
-    }
+    // Retain ownership until each close resolves. A rejected close is not evidence the process exited.
+    if (this.#browser) { await this.#browser.close(); this.#browser = null; this.#editor = null; }
+    if (this.#pages) { await this.#pages.close(); this.#pages = null; }
+    this.#cleanupPending = false;
   }
 }

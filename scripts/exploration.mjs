@@ -5,6 +5,17 @@ import { EXPLORATION_FORMAT, EXPLORATION_LIMITS, validateExploration, compileStr
 import { evaluateAssertions, projectIdentity, replayRecording, validateRecording, proposeRegression } from './recording.mjs';
 
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex');
+// Compare actually dispatched prefixes, never scheduled suffixes beyond terminal success.
+export function exercisedPerturbation(basePlan, variantPlan, baseRun, variantRun, actionIndex) {
+ const boundary=Math.min(baseRun.frame??0,variantRun.frame??0);
+ const prefix=run=>(run.recording?.inputs??[]).filter(e=>e.frame<boundary);
+ const a=prefix(baseRun),b=prefix(variantRun);
+ if(JSON.stringify(a)!==JSON.stringify(b))return {exercised:true,reason:'dispatched input prefixes differ',throughFrame:boundary};
+ const ar=basePlan.ranges[actionIndex],br=variantPlan.ranges[actionIndex];
+ if(boundary>0&&ar&&br&&ar.end!==br.end&&boundary>=Math.max(ar.end,br.end))return {exercised:true,reason:'changed action boundary reached in both runs',throughFrame:boundary};
+ return {exercised:false,reason:'changed schedule was not reached before termination',throughFrame:boundary};
+}
+
 const LIMITATIONS=[
  'Finite tested action space and budgets only; exhaustion is not proof of impossibility.',
  'Beam retention is heuristic; projected gameplay hashes are never used to merge branches.',
@@ -157,8 +168,8 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
   }
  }else if(request.operation==='timing'){
   const plan=compile(request.strategy);if(!plan)termination='invalid baseline strategy';else{
-   const r=await run(plan);if(r.status!=='success')termination='baseline did not achieve objective';else{await accept(r,plan);if(status==='solved'){
-    status='completed';for(const variant of request.variants){const p=compile(request.strategy,{variant});if(!p){runs.push({variant,status:'invalid',reason:'perturbation violates input lifecycle/bounds'});continue;}const changed=p.frames!==plan.frames||JSON.stringify(p.inputs)!==JSON.stringify(plan.inputs);if(!changed){runs.push({variant,status:'no-op',changed:false,reason:'effective input schedule and elapsed frames unchanged'});continue;}const r=await run(p),v=r.status==='success'?await verify(r):null;runs.at(-1).variant=variant;runs.at(-1).changed=true;runs.at(-1).frameDelta=p.frames-plan.frames;runs.at(-1).verification=v;if(termination&&['budget','interrupted','error','unsupported'].includes(r.status))break;}
+   const r=await run(plan),baseline=r;if(r.status!=='success')termination='baseline did not achieve objective';else{await accept(r,plan);if(status==='solved'){
+    status='completed';for(const variant of request.variants){const p=compile(request.strategy,{variant});if(!p){runs.push({variant,status:'invalid',reason:'perturbation violates input lifecycle/bounds'});continue;}const changed=p.frames!==plan.frames||JSON.stringify(p.inputs)!==JSON.stringify(plan.inputs);if(!changed){runs.push({variant,status:'no-op',changed:false,reason:'effective input schedule and elapsed frames unchanged'});continue;}const r=await run(p),exercise=exercisedPerturbation(plan,p,baseline,r,variant.actionIndex),v=r.status==='success'?await verify(r):null;runs.at(-1).variant=variant;runs.at(-1).changed=true;runs.at(-1).frameDelta=p.frames-plan.frames;runs.at(-1).exercise=exercise;runs.at(-1).verification=v;if(termination&&['budget','interrupted','error','unsupported'].includes(r.status))break;}
    }}
   }
  }else if(request.operation==='recover'){
@@ -218,7 +229,7 @@ export async function exploreGame({project,config,openPlayer,playerHash,signal=n
  const qualityNotes=runs.filter(r=>r.status==='completed'&&r.frame>=120&&r.samples?.length>1&&request.progress.length>0&&r.samples.every(s=>s.score===r.samples[0].score)).slice(0,8).map(r=>({code:'exploration.no-progress',classification:'suspected-no-progress',actions:r.actions,frame:r.frame,observedScore:r.samples[0].score,next:'Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof.'}));
  const policyResults=request.policies.map(p=>{const rr=runs.filter(r=>r.policy===p.id);return {policy:p.id,kind:p.kind,runs:rr.length,verifiedSuccesses:rr.filter(r=>r.verification?.verified).length,observedSuccesses:rr.filter(r=>r.status==='success').length,findings:rr.filter(r=>r.status==='finding').length,finalProbes:rr.slice(0,4).map(r=>r.probes)};});
  artifacts.runs=runs.slice(0,EXPLORATION_LIMITS.candidates);artifacts.findings=findings.slice(0,8);
- const summary={...base,status,termination:termination??(status==='exhausted'?'depth-or-beam-exhausted':'requested-runs-completed'),work:{...work,wallSeconds:(performance.now()-started)/1000},budget:request.budget,progress:request.progress,witness,verifiedWitness:!fatal&&work.cleanupErrors===0&&Boolean(artifacts.witness?.verification?.verified),qualityNotes,pathRejections,findings:findings.slice(0,8).map(({classification,frame,assertion,code})=>({classification,frame,assertion,code})),best,policies:policyResults,variants:request.operation==='timing'?runs.filter(r=>r.variant).map(r=>({variant:r.variant,status:r.status,changed:r.changed??false,frameDelta:r.frameDelta??0,reason:r.reason??null,independentlyVerified:r.verification?.verified??false,frame:r.frame})):undefined,nextInspection:artifacts.failure?'failure and proposed regression':witness?'witness':request.operation==='recover'?'recovery exploration':'runs (selected samples; heuristic evidence only)'};
+ const summary={...base,status,termination:termination??(status==='exhausted'?'depth-or-beam-exhausted':'requested-runs-completed'),work:{...work,wallSeconds:(performance.now()-started)/1000},budget:request.budget,progress:request.progress,witness,verifiedWitness:!fatal&&work.cleanupErrors===0&&Boolean(artifacts.witness?.verification?.verified),qualityNotes,pathRejections,findings:findings.slice(0,8).map(({classification,frame,assertion,code})=>({classification,frame,assertion,code})),best,policies:policyResults,variants:request.operation==='timing'?runs.filter(r=>r.variant).map(r=>({variant:r.variant,status:r.status,changed:r.changed??false,frameDelta:r.frameDelta??0,reason:r.reason??null,exercised:r.exercise?.exercised??false,exerciseReason:r.exercise?.reason??null,throughFrame:r.exercise?.throughFrame??null,independentlyVerified:Boolean(r.exercise?.exercised&&r.verification?.verified),replayVerified:r.verification?.verified??false,frame:r.frame})):undefined,nextInspection:artifacts.failure?'failure and proposed regression':witness?'witness':request.operation==='recover'?'recovery exploration':'runs (selected samples; heuristic evidence only)'};
  summary.outputBytes=0;for(let i=0;i<4;i++)summary.outputBytes=Buffer.byteLength(JSON.stringify(summary));
  if(summary.outputBytes>EXPLORATION_LIMITS.resultBytes)return {summary:{...base,status:'error',reason:'compact result bound exceeded',work},artifacts:{}};
  // Never silently truncate a witness. Drop optional samples before applying the artifact cap.

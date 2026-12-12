@@ -109,3 +109,6 @@ contexts for evidence-based quality notes; no M3.E implementation or automatic m
 ## M3.D-Final review checkpoint
 
 The owner supplied the original recording privately. Official exact replay validates recording, project SHA and player hash, then returns incompatible because fitted view720×1386 differs from recorded720×1384. No human input/checkpoint/final comparisons occurred. See `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` for reproduction, corrections, tests, final revision and current CI status; earlier M3.D fullCI certifies only c6ace64. Four focused corrections are implemented and source c88bdd2 passed full CI 49030111451 (64 successful jobs, two expected skips). Independent review and disposition of remaining focused coverage gaps and incompatible human replay remain open.
+
+## M3.D acceptance pass
+An additional focused review addresses uncertain browser ownership and timing changes beyond an early terminal state. See `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` and `M3D-FINAL-REVIEW.md` for current implementation, test and CI status. Layout reconstruction remains a separate compatibility limitation; successful replay is not claimed.

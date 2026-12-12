@@ -1,7 +1,7 @@
 // Decision/coverage negatives on an explicit MOCK page. Real-runtime evidence is m3d.smoke only.
 import assert from 'node:assert/strict';
 import {createContext,runInContext} from 'node:vm';
-import {exploreGame} from './exploration.mjs';
+import {exploreGame,exercisedPerturbation} from './exploration.mjs';
 import {textHash} from './recording.mjs';
 import {config,discrete} from './m3d-fixtures.mjs';
 let tests=0;
@@ -38,4 +38,8 @@ await check('unverified original is never minimized',async()=>{const c=config('c
 await check('verified original survives independently verified minimization',async()=>{const c=config('compare');c.objective.all[0].value=100;c.invariants=[{path:'variables.score',op:'>=',value:1}];c.policies=[{id:'one',kind:'sequence',actions:['wait','wait']}];c.minimize=2;const r=await run(c,{coincidence:true});assert.equal(r.artifacts.failure.actions.length,2);assert(r.artifacts.minimized.verification.verified);assert(r.artifacts.minimized.actions.length<2);});
 await check('coordinate change and omission of a wait are explicit no-ops',async()=>{const c=config('timing');c.strategy=['wait'];c.variants=[{actionIndex:0,dx:5},{actionIndex:0,omit:true}];const r=await run(c);assert(r.summary.variants.every(x=>x.status==='no-op'&&!x.independentlyVerified));});
 await check('cleanup failure during open preserves uncertain ownership',async()=>{const c=config();let attempts=0;const r=await exploreGame({project:discrete(),config:c,playerHash:'a'.repeat(14),openPlayer:async()=>{attempts++;throw Object.assign(new Error('open cleanup failed'),{contextCleanupFailed:true});}});assert.equal(r.summary.status,'error');assert.equal(attempts,1);assert.equal(r.summary.work.cleanupErrors,1);assert.equal(r.summary.work.activeContexts,1);});
-console.log(`${tests}/${tests} M3D negative decisions passed`);
+await check('terminal frame zero cannot exercise a changed wait',async()=>{const c=config('timing');c.strategy=['wait'];c.variants=[{actionIndex:0,duration:1}];const r=await run(c);assert.equal(r.summary.variants[0].frame,0);assert.equal(r.summary.variants[0].exercised,false);assert.equal(r.summary.variants[0].independentlyVerified,false);assert.equal(r.summary.variants[0].replayVerified,true);});
+await check('actual prefixes and reached boundaries decide timing exercise',async()=>{const plan=(end)=>({ranges:[{start:0,end}]}),run=(frame,inputs)=>({frame,recording:{inputs}});const a=plan(10),b=plan(12);assert.equal(exercisedPerturbation(a,b,run(3,[]),run(3,[]),0).exercised,false);assert.equal(exercisedPerturbation(a,b,run(12,[]),run(12,[]),0).exercised,true);assert.equal(exercisedPerturbation(a,b,run(8,[{frame:2,type:'tap',x:1}]),run(8,[{frame:3,type:'tap',x:1}]),0).exercised,true);assert.equal(exercisedPerturbation(a,b,run(2,[{frame:2,type:'tap',x:1}]),run(2,[]),0).exercised,false);assert.equal(exercisedPerturbation(a,b,run(8,[{frame:2,type:'tap',x:1}]),run(8,[]),0).exercised,true);});
+await check('terminal prefix distinguishes coordinate, omitted input, and unreached release',async()=>{const p={ranges:[{start:0,end:10}]};const q={ranges:[{start:0,end:12}]};const r=(frame,inputs)=>({frame,recording:{inputs}});const down={frame:1,type:'pointerDown',pointerId:1,x:10,y:10},up={frame:7,type:'pointerUp',pointerId:1,x:10,y:10};assert(exercisedPerturbation(p,q,r(5,[down]),r(5,[{...down,x:12}]),0).exercised);assert(exercisedPerturbation(p,q,r(5,[down]),r(5,[]),0).exercised);assert.equal(exercisedPerturbation(p,q,r(5,[down,up]),r(5,[down,{...up,frame:9}]),0).exercised,false);assert.equal(exercisedPerturbation(p,q,r(0,[]),r(0,[]),0).exercised,false);});
+await import('./m3d-ownership.smoke.mjs');
+console.log(`${tests}/${tests} M3D negative decisions passed; ownership smoke passed`);
