@@ -6,6 +6,16 @@ Owner: project owner; ChatGPT: architecture, planning, critical review; Claude C
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
+## M3.C-Final — final correctness gate, 2026-12-12
+
+Second independent review (main 047e34f, merged in as e271ce9) accepted the five findings below and asked for five targeted points. Reproduced first (unit suite on old code 32/55), fixed in c00e65b (Node-side tools only), tested (not independently reviewed, human-validated or merged):
+- A: the final hash is compared whenever a replay reaches the recording's end (stopAt, mark or regression), via `coverage.reachedEnd`, separate from `fullAttempted`; a mismatch there is `diverged`.
+- B: a regression needs a valid execution (`execution.valid`: no error/invalid status, frame reached, every input dispatched, assertions evaluated); otherwise its assertion outcome is kept as evidence only. Experimental stays `reproduced: null`.
+- C: `identity` {project, player} and `kind` (original / modified-project / modified-player / both / unknown-player) are independent; `reproduction` exact only for the same player.
+- D: texts were already safe (cut text is 201 chars); cut object values are now `unknown` too. Authoritative in-page assertions unaffected.
+- E: the intermittent `m3c-replay.smoke` transition failure is **unresolved**: not reproduced (resize probe, 4×/12×/6× throttled runs). The test now waits for committed recorder frames, recorded viewports and scene/object presence (bounded, each input once, evidence on timeout); assertions unchanged. No production change.
+Tests: m3c-final-unit 55/55, m3c-replay 15/15 (also under 6× throttling), mcp 96/96. Recording build in playtests PR #18 unchanged. Details: M3C-FINAL-REVIEW "Final independent review corrections". Next gates unchanged: independent review, owner phone test, owner merge approval.
+
 ## M3.C-Final — review-fix checkpoint, 2026-12-12
 
 Same branch `claude/friendly-rubin-qnwfip` (main's M3.C review record 3ba6299 merged in as 6de92bd). Scope: the five findings of the independent M3.C review only. Resume from [M3C-FINAL-STATUS](docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md); report [M3C-FINAL-REVIEW](docs/milestones/evidence/m3c/M3C-FINAL-REVIEW.md).

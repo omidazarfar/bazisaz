@@ -1,0 +1,56 @@
+PASS F1 baseline: a complete recording with every hash replays as a full exact match
+PASS F1 a complete recording missing one checkpoint hash is rejected, never matched
+PASS F1 a complete recording missing every checkpoint hash is rejected
+PASS F1 an unexpected additional checkpoint hash is rejected
+PASS F1 a wrong final hash diverges
+PASS F1 a changed input and a changed seed diverge
+PASS F1 a short recording (no periodic checkpoint) is verified by its final hash
+PASS F1 stopping before the first checkpoint is a prefix, not a full match
+PASS F1 stopping between checkpoints reports the prefix coverage
+PASS F1 a replay capped by maxFrames is a prefix, never a full match
+PASS F1 a mark is compared by its exact recorded hash (match and mismatch), including frame 0
+PASS F1 missing build identity is unverified; another build is incompatible (exact) or a compatible replay
+PASS F1 incomplete initial storage prevents a full match even without an unsupported note
+PASS F1 a gameplay error during replay prevents a successful result
+PASS F1 a legitimately incomplete recording replays its committed prefix but is not a full match
+PASS F2 an omitted object in a bounded state is unknown, not absent; count is unknown, not the truncated count
+PASS F2 regressions are evaluated on the full in-page state (120 objects, a boss beyond the first 96)
+PASS F2 several instances of one object id make an object assertion ambiguous (unknown)
+PASS F2 missing is not zero or false; strict types; non-finite numbers refused
+PASS F2 a fixture for another recording, mark or project is refused
+PASS F2 a diverged baseline with a coincidentally passing assertion is untrusted, not passed
+PASS F2 an unverified baseline (no build identity) is not a verified reproduction
+PASS F2 a corrected build is an experimental verification: assertions decide, nothing claims reproduction
+PASS F2 a frame-0 assertion works
+PASS F5 viewport events lead their frame: a valid leading viewport replays; a trailing one is rejected
+PASS F5 two viewport changes in one frame and inputs right after them replay without skipping
+PASS F5 an input at or after the end frame of a finished recording is rejected
+PASS F5 marks: duplicate id, wrong inputIndex, frame past the end, bad hash, bad state are rejected
+PASS F5 mark context: inputs at the mark frame recorded after the mark are not "before" it
+PASS F5 keyframes: off-schedule, out of order, or a hash that disagrees with its checkpoint is rejected
+PASS F5 validation work and errors are bounded (wide objects, huge arrays, many errors)
+PASS A1 a full replay compares the final hash (and says the end was reached)
+PASS A2 stopAt exactly at the final (checkpoint) frame compares the final hash; still a prefix, not a full attempt
+PASS A3 stopAt at a final frame between checkpoints compares the final hash
+PASS A4 a final-frame regression without a mark is confirmed by the final hash
+PASS A5 a recording shorter than one checkpoint interval is confirmed at its end by the final hash
+PASS A6 a final-hash mismatch at an explicit end boundary is a divergence, never a match
+PASS A7 a mark at the final frame checks both the mark hash and the final hash
+PASS A8 stopping one frame before the end does not claim the final hash
+PASS A9 a work-limited replay that does not reach the end compares no final hash and claims nothing full
+PASS A10 a legitimately incomplete recording: its committed end is verified by its final hash
+PASS B1 a successful experimental correction: valid execution, assertions passed, no reproduction claimed
+PASS B2 assertions pass but the page raised an error: not passed; the assertion outcome is kept as evidence
+PASS B3 assertions pass but not every input was dispatched: not passed
+PASS B4 the requested frame is not reached: not passed
+PASS B5 failing assertions on a valid experimental execution fail
+PASS B6 an unknown assertion result stays unknown
+PASS B7 intentional divergence from the recorded state with a valid execution: the assertions decide
+PASS C1 same project and build: original; exact reproduction
+PASS C2 changed project only (experimental)
+PASS C3 changed player build only: compatible replay is a compatible reproduction, not the original build
+PASS C4 both changed
+PASS C5 missing build identity is unknown, never the original
+PASS C6 experimental against a changed engine with unchanged game declarations
+PASS D complete texts are known; a text cut to its bound is unknown for == and !=; a cut collection is unknown
+M3C-Final unit: 55 checks passed

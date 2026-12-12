@@ -1593,6 +1593,12 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-12 — Claude, M3.C-Final final correctness gate (second review)
+- Asked: five targeted points from the review at main 047e34f (A final-boundary hash, B experimental execution validity, C project/player identity, D cut display-state assertions, E intermittent transition failure).
+- Engine: e271ce9 merge of main; c00e65b `scripts/recording.mjs` (+ MCP/CLI `lastRun` fields, `docs/agents/replay.md`, 24 new unit checks); then the transition test in `scripts/m3c-replay.smoke.mjs` synchronised on committed frames/viewports/scenes; probe `docs/milestones/evidence/m3c/final/transition-probe.*`; docs.
+- Results: unit 32/55 before → 55/55 after; m3c-replay 15/15 ordinary and 6× throttled; mcp 96/96. E unresolved (not reproduced), no production change, recording build unchanged.
+- Not done: no merge, no M3.D–F, no Audio A3, no new game/agent; owner phone test still pending.
+
 ### 2026-12-12 — Claude, M3.C-Final (replay integrity, regression correctness, recording privacy, resource safety)
 - Asked: the owner's M3.C-Final brief: reproduce and fix the five findings of the independent M3.C review only.
 - Engine (`claude/friendly-rubin-qnwfip`): 6de92bd merge of main 3ba6299; e7bb444 `scripts/recording.mjs` (complete-recording checkpoint contract, full/prefix/mark claims with coverage, final-hash and mark-hash comparison, page errors, authoritative in-page assertions, fixture source identity, original vs modified build, canonical viewport order, mark/keyframe integrity, bounded iterative validation) + MCP/CLI; 285bc4e `src/player/recorder.ts` (real discard, no silent overwrite, share cancel ≠ download, honest retention, corrupt notice, pending-queue bound, UTF-8 budget with end reserve, committed-prefix end, page-closed incomplete) + bounded stored states in `replay.ts`; ad2761a CI matrix; docs.

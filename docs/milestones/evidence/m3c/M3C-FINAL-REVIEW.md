@@ -311,3 +311,73 @@ A future solver must keep these apart: a witnessed strategy, no strategy within 
   - **Not seen on M3.C:** the same test passed on CI runs 48911030734 and 48913975968.
   - **Diagnostic added:** `741db8b` changes only the smoke test, and adds no assertion. A missing object now fails with the page's scene, recorder state, recent inputs, objects and recorder overlays; on that run the job passed.
   - **Cause unknown.** Candidates: the test's wall-clock waits on a slow runner, or a recorder timing change. If it recurs, the new message will show which.
+
+## Final independent review corrections
+
+The second review (main `047e34f`, head `3366d7e`) accepted the five findings above and raised five targeted points. Each was reproduced first: `final/unit-review2-before.txt` is the new unit suite run on the old `scripts/recording.mjs` (32 passed, 23 failed); `final/unit-review2-after.txt` is the same suite after the fix (55/55). Implementation: `c00e65b` (Node-side replay tools, MCP/CLI result fields, `docs/agents/replay.md`). No player, runtime or recorder code changed, so the recording build in playtests PR #18 is unchanged.
+
+### A — final-frame hash at stopAt / mark / regression
+- **Concern.** The final hash was compared only on a full attempt (no `stopAt`, no mark); `runRegression` always passes one, so a regression at the recording's end never compared it.
+- **Reproduction.** Confirmed defect. Before: stopAt at the end did not compare the final hash; a final-hash mismatch at an explicit end came back `prefix-matched`; a final-frame regression without a mark (A4) and a 40-frame recording (A5) were `untrusted` (A1–A10 failed).
+- **Root cause.** `fullAttempted` decided both the claim and whether the final boundary was checked.
+- **Correction.** `coverage.reachedEnd` is separate from `fullAttempted`. The final hash is compared whenever the replay reaches `end.frame`, whatever was requested. A mismatch there is `diverged`. A stop at the end stays a prefix (`fullAttempted: false`) with accurate final-boundary evidence. A regression at the end is confirmed by the final hash.
+- **Tests.** `m3c-final-unit` A1–A10: full replay; stopAt at a checkpoint end; stopAt at a non-checkpoint end (250); final-frame regression without a mark; 40-frame recording; final-hash mismatch at an explicit end; mark at the final frame (both hashes); one frame before the end (no final claim); work-limited replay (no final claim); incomplete recording (`limit-events`) with its committed end verified.
+- **Result.** 10/10 pass. Existing checkpoint coverage rules unchanged.
+
+### B — experimental regressions need a valid execution
+- **Concern.** Experimental mode returned the assertion outcome even when the replay was `error` or `invalid`.
+- **Reproduction.** Confirmed defect (mock player): with a page error, an experimental run returned `passed`.
+- **Correction.** `runRegression` builds `execution: { valid, problems }`. A run is invalid if any of these hold:
+  - the status is error, invalid, incompatible or unsupported;
+  - the requested frame was not reached;
+  - inputs dispatched ≠ inputs expected up to that frame;
+  - no assertions were evaluated.
+
+  Invalid runs return that status (or `not-reached`). The assertion outcome is kept, marked "evidence only". `reproduced` stays `null` in experimental mode. Nothing is promoted. A new `maxFrames` option is passed through to the replay.
+- **Tests.** B1 valid correction; B2 assertions pass + page error; B3 coverage invalid; B4 frame not reached; B5 assertions fail on a valid run; B6 unknown stays unknown (119 instances of one id); B7 intentional state divergence with a valid run. B1 also checks that experimental mode makes no reproduction claim.
+- **Result.** 7/7 pass.
+
+### C — project and player identity, independently
+- **Concern.** "Modified build" was decided from the project hash only; a changed player with the same project looked like the original.
+- **Reproduction.** Confirmed defect: build-only change → `original-build`.
+- **Correction.** `identity: { project: same|changed, player: same|changed|unknown }` comes from the recording's existing `project.hash` and `build.playerHash`. No new identity system. The `kind` field is one of:
+  - `original`;
+  - `modified-project`;
+  - `modified-player`;
+  - `modified-project-and-player`;
+  - `unknown-player`;
+  - `modified-project-unknown-player`.
+
+  A confirmed reproduction reports `reproduction: exact` only for the same player in exact mode, otherwise `compatible`. MCP/CLI `lastRun` records identity, reproduction and execution. The old test expectation `modified-build` became `modified-project` (same meaning, finer name).
+- **Tests.** C1–C6: same/same; project only; player only (compatible); both; missing build; experimental against a changed engine with unchanged declarations.
+- **Result.** 6/6 pass.
+
+### D — assertions on cut display state
+- **Concern.** The text cut check tests `length > 200`; a string cut to exactly 200 would look complete.
+- **Reproduction.** Partly confirmed.
+  - **Texts and variables: existing correct behaviour.** The only producer, `boundedState`, cuts to 200 chars plus "…", so 201 chars. A 300-char text therefore reads 201 and is detected; a 200-char text is kept whole and is complete.
+  - **Object values: a real gap.** They had no cut check. The engine's object values are numeric, so the gap was not reachable from engine output.
+- **Correction.** The same "cut" rule now applies to object values. A comparison on a cut value is `unknown` for `==` and `!=` alike, and so is an omitted item in a cut collection. Authoritative in-page assertions (full state) are untouched.
+- **Tests.** D (one check, seven cases): short text; text at 200; text cut to the bound; `==` and `!=` on a cut text; missing item in a cut collection; full-state evaluation unaffected.
+- **Result.** Passes.
+
+### E — the intermittent transition failure
+- **Concern.** CI runs 48960751464 and 48961643588 failed `m3c-replay.smoke`: after tapping `win`, `again` was absent.
+- **Investigation.**
+  - **The test synchronised on wall-clock time.** It waited `n × 17 ms` after each input, but the recorder steps on its own clock. On a slow runner fewer frames are committed in that time, so a 20-"frame" wait after `win` can end before the scene change has been simulated.
+  - **The resize hypothesis was probed** (`final/transition-probe.mjs` → `.json`, real recorder, Chromium). A `win` tap sent immediately after a resize, before the recorder refits, and one sent after the recorded viewport, both reached scene `end` (view 720×1329). Not reproduced.
+  - **Throttled runs did not reproduce it.** Earlier local runs at 4× and 12× CPU throttling passed with the old test.
+- **Classification.** **Unresolved.** The leading candidate is test synchronisation; it is plausible, not proven. There is no evidence of a production defect, so no production code changed.
+- **Correction (test only).** The transition test now:
+  - waits for committed recorder frames (`__bazisazRecorder.status().frame`) instead of wall time;
+  - waits after each resize for the recorder to commit a viewport input of that CSS size;
+  - after each `win` / `again` tap, waits for the target scene and its next object to exist.
+
+  Each input is sent once and nothing is retried. All waits are bounded (30 s). On timeout the test fails with the page's evidence: view, CSS size, scene, game time, recorder status (committed frame, pending), recent inputs, scene history, live objects and recorder overlays. All original assertions are unchanged.
+- **Runs.** One ordinary run (15/15) and one run with 6× CPU throttling (15/15, `final/replay-throttled-6x.txt`). That is two runs, not a statistical claim. If the failure recurs, the message shows which condition never arrived.
+
+### Limitations kept
+- The gameplay hash is still a projection, not a full simulator snapshot.
+- A stop at the end is still a prefix result, even with the final hash compared.
+- `object.<id>` still addresses the first living instance and is `unknown` when several share the id.
+- None of this is real-device evidence.

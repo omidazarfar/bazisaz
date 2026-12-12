@@ -79,3 +79,15 @@ Next: one full CI on the stable source; record it below; update PR bodies; stop 
   - **Cause unknown.** Candidates: the test's wall-clock waits on a slow runner, or a recorder timing change. If it recurs, the new message will show which.
 
 Next: independent review of omidazarfar/bazisaz#14 and omidazarfar/bazisaz-playtests#18, the owner's phone test, then the owner's merge decision. Stopped here; nothing merged.
+
+## Checkpoint 5 — final correctness gate (second review, main `047e34f`)
+
+Scope: five targeted points (A final-boundary hash, B experimental execution validity, C project/player identity, D cut display-state assertions, E intermittent transition failure). Details: M3C-FINAL-REVIEW "Final independent review corrections".
+
+- Reproduced first: `final/unit-review2-before.txt` (old `recording.mjs`: 32 passed, 23 failed). A, B, C confirmed defects; D correct for texts, gap for object values; E not reproduced (`final/transition-probe.*`).
+- `c00e65b`: `recording.mjs` (`reachedEnd`, final hash at any reached end, `execution`, `identity`/`kind`/`reproduction`, `maxFrames`, cut object values unknown), MCP/CLI `lastRun` fields, `replay.md`. Unit suite 55/55 (`final/unit-review2-after.txt`).
+- E: transition test synchronised on committed recorder frames, recorded viewports and scene/object presence (bounded, inputs sent once, evidence on timeout); assertions unchanged. Ordinary 15/15; 6× CPU throttled 15/15 (`final/replay-throttled-6x.txt`). Cause still unresolved; no production change.
+- No player/runtime/recorder change → playtests PR #18 recording build unchanged (`5abd41a`).
+- Focused: mcp 96/96; m3c-final.smoke and learning run before CI (see below).
+
+Next: commit, push, one full CI, record it here.

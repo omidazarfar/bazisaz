@@ -220,22 +220,43 @@ async function recordDriven(proj, drive, { storage = null } = {}) {
     const p = g.worldToScreen({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
     return { x: r.left + p.x * r.width / g.view.width, y: r.top + p.y * r.height / g.view.height };
   }, oid);
-  // An object that is not there fails with what the page shows (scene, recorder state, recent inputs, overlays).
-  const at = async (oid) => {
-    const p = await find(oid);
-    if (p) return p;
-    const seen = await page.evaluate(() => ({
+  // What the page shows (scene, committed frame, recorder state, view, recent inputs, scenes, objects, overlays), for failures.
+  const evidence = () => page.evaluate(() => ({
+      view: window.__game ? { ...window.__game.view } : null, css: { width: innerWidth, height: innerHeight },
       scene: window.__game?.scene?.id, time: window.__game?.time, recorder: window.__bazisazRecorder?.status?.(),
       end: window.__bazisazRecording?.end, scenes: window.__bazisazRecording?.scenes, inputs: window.__bazisazRecording?.inputs?.slice(-6),
       objects: window.__game?.entities?.filter((e) => e.alive).map((e) => e.def.id),
       overlays: [...document.querySelectorAll('[data-bazisaz-recorder]')].map((x) => x.innerText.slice(0, 80)),
     }));
-    throw new Error(`object "${oid}" is not in the game: ${JSON.stringify(seen)}`);
+  // Waits (bounded) for a condition in the page; on timeout fails with the evidence above. Never resends input.
+  const until = async (label, fn, arg, timeout = 30000) => {
+    try { await page.waitForFunction(fn, { timeout, polling: 'raf' }, arg); }
+    catch { throw new Error(`timed out waiting for ${label}: ${JSON.stringify(await evidence())}`); }
   };
-  // Roughly n screen frames of real time (the recorder steps on its own; exact frames come from the file).
-  const frames = (n) => new Promise((r) => setTimeout(r, n * 17));
+  // An object that is not there fails with what the page shows.
+  const at = async (oid) => {
+    const p = await find(oid);
+    if (p) return p;
+    throw new Error(`object "${oid}" is not in the game: ${JSON.stringify(await evidence())}`);
+  };
+  // n committed simulation frames (the recorder's own step count), not wall-clock time: a slow runner waits longer.
+  const frames = async (n) => {
+    const f0 = await page.evaluate(() => window.__bazisazRecorder.status().frame);
+    await until(`${n} committed frames after frame ${f0}`, (f) => window.__bazisazRecorder.status().frame >= f, f0 + n);
+  };
+  // A resize is settled once the recorder has committed a viewport input for the new CSS size (the refit the game uses).
+  const resize = async (width, height) => {
+    await page.setViewport({ width, height, deviceScaleFactor: 1, hasTouch: true });
+    await until(`a recorded viewport of ${width}x${height}`, ([w, h]) => {
+      const v = window.__bazisazRecording.inputs.filter((e) => e.type === 'viewport').at(-1);
+      return Boolean(v) && v.css.width === w && v.css.height === h;
+    }, [width, height]);
+  };
+  // The scene has become `id` and, if given, object `oid` exists in it.
+  const scene = (id, oid = null) => until(`scene "${id}"${oid ? ` with object "${oid}"` : ''}`, ([id, oid]) =>
+    window.__game?.scene?.id === id && (!oid || window.__game.entities.some((e) => e.alive && e.def.id === oid)), [id, oid]);
   const cdp = await page.createCDPSession();
-  await drive(page, { at, cdp, frames, button });
+  await drive(page, { at, cdp, frames, button, resize, scene });
   await (await page.$('[data-bazisaz-recorder] button')).click();
   await button('Stop recording');
   const rec = await page.evaluate(() => JSON.parse(JSON.stringify(window.__bazisazRecording)));
@@ -246,7 +267,7 @@ async function recordDriven(proj, drive, { storage = null } = {}) {
 const trans = transitionFixture();
 let transRec = null;
 await check('input/transition session: two fingers, a cancelled touch, a screen resize, victory, retry and a saved value are recorded', async () => {
-  transRec = await recordDriven(trans, async (page, { at, cdp, frames, button }) => {
+  transRec = await recordDriven(trans, async (page, { at, cdp, frames, button, resize, scene }) => {
     await frames(20);
     const a = await at('padA'), b = await at('padB');
     // Two fingers at once, moving together, lifted together.
@@ -262,14 +283,16 @@ await check('input/transition session: two fingers, a cancelled touch, a screen 
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     await frames(10);
     // The screen changes shape (a browser bar appears), then back.
-    await page.setViewport({ width: 390, height: 720, deviceScaleFactor: 1, hasTouch: true });
+    // Each input is sent once; the test then waits (bounded) for its committed result, and fails with evidence otherwise.
+    await resize(390, 720);
     await frames(20);
-    await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 1, hasTouch: true });
+    await resize(390, 844);
     await frames(20);
     // Victory, then retry, then victory again (a new run of the first scene).
-    const w = await at('win'); await page.touchscreen.tap(w.x, w.y); await frames(20);
-    const again = await at('again'); await page.touchscreen.tap(again.x, again.y); await frames(40);
-    const w2 = await at('win'); await page.touchscreen.tap(w2.x, w2.y); await frames(20);
+    await scene('s', 'win');
+    const w = await at('win'); await page.touchscreen.tap(w.x, w.y); await scene('end', 'again'); await frames(20);
+    const again = await at('again'); await page.touchscreen.tap(again.x, again.y); await scene('s', 'win'); await frames(40);
+    const w2 = await at('win'); await page.touchscreen.tap(w2.x, w2.y); await scene('end', 'again'); await frames(20);
     await (await page.$('[data-bazisaz-recorder] button')).click();
     await button('Fun moment!');
   }, { storage: { 'save:com.example.m3cinput:best': '7' } });

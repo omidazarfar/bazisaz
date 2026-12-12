@@ -90,6 +90,10 @@ The owner reported in M3.B that Last Lamp "got very hard and tapping the ghosts 
   - **This is not the owner's session.**
 - **Overhead** (PERFORMANCE.md): checkpoints add about 1 % to the gameplay step; recordings run about 20 KB per minute.
 
+## Final correctness gate (second review)
+
+Five targeted points, see M3C-FINAL-REVIEW "Final independent review corrections": final hash at any reached end (`coverage.reachedEnd`); regressions need `execution.valid`; independent project/player `identity` and `kind`; cut object values are `unknown`; the transition test waits on committed frames instead of wall time. The intermittent CI failure remains unresolved (not reproduced); no production code changed in this pass. Unit 55/55, m3c-replay 15/15 (also 6× throttled), mcp 96/96.
+
 ## Known limits and debts
 
 - **Replay from frame 0 only.** M3.D branching must replay prefixes until restricted snapshots pass their equivalence tests.
