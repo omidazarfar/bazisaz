@@ -25,7 +25,7 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
 - Lab `seed`/`deterministic`/`reducedMotion` options. The Lab manifest records the actual seed.
 - Tests: playtest.smoke 44/44, e-playtest 25/25, e-controls 6/6 scenarios, f-diagnostics 13/13 after the dispatcher move. tsc clean.
 
-## C2 — Human session recording — done (4aca102, 7bcf1e0; REC moved bottom-right in C7)
+## C2 — Human session recording — done (4aca102, 7bcf1e0; REC moved to top centre in C7)
 
 - `src/player/recorder.ts`, only in a recording export (`webPage(project, {recording: true})`, MCP `export_web recording`, CLI `export-web --recording`).
   - Consent card first: Start recording / Play without recording.
@@ -94,6 +94,6 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
 - Overhead: `PERFORMANCE.md`. Checkpoints cost about 1 % of the gameplay step; Last Lamp is about 20 KB per minute.
 - Recording build `m3c-last-lamp-recording/` (playtests): the same project as Last Lamp Final (sha256 identical).
   - Phone-size check `evidence/verification.json`: consent first, no outside requests, the exported recording validates.
-  - Fix found by the screenshot: the REC control sat over the game's timer at the top-left. It is now bottom-right.
+  - Two placement fixes found in C7. A screenshot showed the REC control over the game's timer at the top-left. At the bottom-right, the demo showed it catching taps on shades rising from the sea: each tap opened the panel and paused the game. It now sits small at the top centre.
 - Upstream: `UPSTREAM.md`.
 - Next: full CI on the final source, draft PRs, independent review, then the owner's phone test (QUESTIONS-FOR-OWNER.md).

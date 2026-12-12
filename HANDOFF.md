@@ -1597,7 +1597,7 @@ say so in the log.
   - 904140c validation, replay, inspection, regression proposals, MCP/CLI, recording export, snapshot feasibility;
   - 7bcf1e0 resize fit, transition fixture, replay guide;
   - bf510f6 MCP checks and CI matrix;
-  - then the REC control moved bottom-right, plus docs.
+  - then the REC control moved to the top centre (top-left covered the timer; bottom-right caught shade taps), plus docs.
 - Tests: m3c-replay.smoke 15/15, mcp 96/96, learning 60/60, playtest 44/44, e-playtest 25/25, f-diagnostics 13/13.
 - Measured (`evidence/m3c/PERFORMANCE.md`): checkpoint overhead about 1 % of the step; about 20 KB per minute of Last Lamp.
 - Playtests: `m3c-last-lamp-recording/` (recording build of Last Lamp Final, same project) plus a controlled demo, labelled not the owner's session.

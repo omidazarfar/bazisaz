@@ -377,10 +377,11 @@ const MARK_LABELS: Record<MarkType, string> = {
 
 /** The recorder's own controls: one small button in a top corner; tapping it pauses the game and opens the panel. */
 function recorderUi(h: UiHooks) {
-  // Bottom-right: games put their HUD along the top (Last Lamp's timer sat under a top-left pill) and the
-  // "Made with Bazisaz" mark bottom-left. The pill's own touches never reach the game.
-  const root = el('div', 'position:fixed;z-index:99999;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);right:calc(env(safe-area-inset-right,0px) + 6px);font:600 12px system-ui,sans-serif;user-select:none;-webkit-user-select:none;opacity:.85');
-  const pill = el('button', 'border:0;border-radius:16px;padding:6px 10px;background:rgba(20,20,30,.55);color:#fff;font:inherit;min-height:32px;min-width:32px');
+  // Top centre, small: the top edge is usually display-only HUD, so a finger rarely plays there. Top-left covered Last
+  // Lamp's timer; bottom-right caught taps on shades rising from the sea (each opened the panel and paused the game).
+  // The pill's own touches never reach the game.
+  const root = el('div', 'position:fixed;z-index:99999;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);font:600 11px system-ui,sans-serif;user-select:none;-webkit-user-select:none;opacity:.8');
+  const pill = el('button', 'border:0;border-radius:14px;padding:4px 9px;background:rgba(20,20,30,.55);color:#fff;font:inherit;min-height:32px;min-width:32px');
   root.append(pill);
   shield(root);
   document.body.append(root);

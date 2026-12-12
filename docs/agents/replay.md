@@ -10,7 +10,7 @@ With a recording you replay their exact session. You do not have to reconstruct 
    It asks the player before recording anything; an ordinary export never records.
 2. **The person plays and marks moments.**
    - They tap **Start recording**, then play normally.
-   - The small **● REC** button at the bottom right pauses the game and offers marks (Tap didn't work, Unfair / too hard, Unclear what happened, Stuck, Boring, Fun moment!, ...), with an optional short note.
+   - The small **● REC** button at the top centre pauses the game and offers marks (Tap didn't work, Unfair / too hard, Unclear what happened, Stuck, Boring, Fun moment!, ...), with an optional short note.
    - Paused time is not recorded as game time.
    - **Stop recording**, then **Export file**.
    - The file stays on the phone until it is exported or discarded. Nothing is sent anywhere.

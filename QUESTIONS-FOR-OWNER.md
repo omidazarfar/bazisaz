@@ -8,7 +8,7 @@ In hamun Last Lamp Final-e. Faghat ye nesakhe-ye "test" ba zabt-e.
 1. Link ro roo goushi baz konid. Aval ye kart miad: **Start recording** ro bezanid.
    (Mesal: "Play without recording" yani bedun-e zabt bazi mikonid.)
 2. Mesl-e hamishe bazi konid.
-3. Har ja chizi ajib, sakht, gij-konande ya bahal bud: dokme-ye kuchik-e **● REC** (payin-rast) ro bezanid.
+3. Har ja chizi ajib, sakht, gij-konande ya bahal bud: dokme-ye kuchik-e **● REC** (bala, vasat) ro bezanid.
    Bazi vaymiste. Ye gozine entekhab konid, mesl-e "Tap didn't work" ya "Fun moment!". Age khastid ye yaddasht-e kutah ham benevisid.
 4. Akhar: **● REC** → **Stop recording** → **Export file**.
    Goushi ye file `.recording.json` mide (ya save mishe, ya safhe-ye share baz mishe).
