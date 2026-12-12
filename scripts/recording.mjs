@@ -75,7 +75,7 @@ const size = (s, path, errors) => {
   if (!isObj(s) || !isInt(s.width, 1, 20000) || !isInt(s.height, 1, 20000)) errors.push({ path, message: 'must be {width,height} whole pixels from 1 to 20000' });
   else only(s, ['width', 'height'], path, errors);
 };
-const pairs = (a, max, valueOk) => Array.isArray(a) && a.length <= max && a.every((p) => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && p[0].length <= 200 && valueOk(p[1]));
+const pairs = (a, max, valueOk) => Array.isArray(a) && a.length <= max && a.every((p) => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && p[0].length <= STATE_BOUNDS.chars + 1 && valueOk(p[1]));
 
 /** The shape of a stored display state (a mark's or keyframe's), as boundedState makes it. */
 export function validStoredState(s) {
@@ -84,11 +84,11 @@ export function validStoredState(s) {
   if (extra.length) return `unknown fields ${extra.slice(0, 3).join(', ')}`;
   if (typeof s.scene !== 'string' || s.scene.length > 200 || !isScalar(s.time) || (typeof s.time === 'string' && s.time.length > 20)) return 'scene and time';
   if (!isObj(s.rng) || !isInt(s.rng.state, 0, 0xffffffff) || !isInt(s.rng.draws, 0, Number.MAX_SAFE_INTEGER)) return 'rng';
-  if (!pairs(s.variables, STATE_BOUNDS.variables, isScalar) || !pairs(s.text, STATE_BOUNDS.text, (v) => typeof v === 'string' && v.length <= STATE_BOUNDS.chars + 1)) return 'variables or text';
+  if (!pairs(s.variables, STATE_BOUNDS.variables, (v) => isScalar(v) && (typeof v !== 'string' || v.length <= STATE_BOUNDS.chars + 1)) || !pairs(s.text, STATE_BOUNDS.text, (v) => typeof v === 'string' && v.length <= STATE_BOUNDS.chars + 1)) return 'variables or text';
   if (!Array.isArray(s.camera) || s.camera.length > 4 || !s.camera.every(isScalar)) return 'camera';
   if (!Array.isArray(s.objects) || s.objects.length > STATE_BOUNDS.objects) return `objects (at most ${STATE_BOUNDS.objects})`;
   for (const o of s.objects) {
-    if (!Array.isArray(o) || o.length !== 12 || !isInt(o[0], 0, Number.MAX_SAFE_INTEGER) || typeof o[1] !== 'string' || o[1].length > 200) return 'an object row';
+    if (!Array.isArray(o) || o.length !== 12 || !isInt(o[0], 0, Number.MAX_SAFE_INTEGER) || typeof o[1] !== 'string' || o[1].length > STATE_BOUNDS.chars + 1) return 'an object row';
     if (!o.slice(2, 10).every(isScalar) || !(o[10] === 0 || o[10] === 1) || !pairs(o[11], STATE_BOUNDS.values, isScalar)) return 'an object row';
   }
   if (s.objectsOmitted !== undefined && !isInt(s.objectsOmitted, 1, 10000000)) return 'objectsOmitted';

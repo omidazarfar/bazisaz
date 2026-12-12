@@ -19,7 +19,7 @@ With a recording you replay their exact session. You do not have to reconstruct 
 5. **Inspect the mark.** Call `inspect_recording` with `mark` (CLI: `replay game.json rec.json --mark m1`). It replays to that exact frame and returns:
    - the mark and the player's note;
    - the inputs before and after the mark;
-   - the replayed gameplay state and whether it equals the state recorded at that moment;
+   - the replayed gameplay state, and `sameAsRecorded`: whether the full gameplay-state hash at that exact frame equals the mark's recorded hash (`markHash`);
    - the game's diagnostics at that moment (rules, input, gameplay).
 6. **Diagnose, using the evidence.** Keep these separate in your report:
    - what the person reported;
@@ -35,8 +35,13 @@ With a recording you replay their exact session. You do not have to reconstruct 
    - `{"path":"object.lamp.values.charge","op":">=","value":1}`
 
    The proposal is written with status `proposed` and run once. Only a person promotes it.
-8. **After your fix, check the changed game.** Run `replay_recording` with `mode: "experimental"` and `propose_regression`'s assertions.
-   A changed game is expected to play differently. Judge it by the assertions, not by hash equality.
+   - Assertions are evaluated on the **full live game state** in the page, not on the cut stored state.
+   - Each gives `passed`, `failed` or `unknown`. `unknown`: several living objects share the id (use `count.<id>` or an id only one object has).
+   - A missing value is not `0`, `false` or "not equal": a comparison on it fails with `missing: true`. Types are never coerced (`0` is not `"0"`).
+   - In `exact`/`compatible` mode the run is a **reproduction** (`reproduced: true`) only when a recorded hash confirms the frame: the mark's, a checkpoint's (a multiple of 60) or the end's. Otherwise the status is `untrusted`, whatever the assertions say (for example, when the replay diverged before the frame).
+   - The fixture names its recording, mark, project hash, build and seed; run against another recording it is `invalid`.
+8. **After your fix, check the changed game.** Run `propose_regression` (or the CLI) with `mode: "experimental"`.
+   This is an **experimental verification**, not a reproduction (`kind: "modified-build"`, `reproduced: null`): a changed game is expected to play differently, so only the assertions decide.
 
 ## Determinism contract (what "matched" means)
 
@@ -56,23 +61,39 @@ Gameplay replays exactly only when all of these hold. The replay tools check eac
 
 The following are **not** claimed: identical pixels, identical particles, identical sound timing, or determinism across browsers or devices.
 
-## Statuses
+## Statuses and what was compared
+
+`matched` is only ever a **full** replay. Every replay result carries `scope` (`full`, `prefix`, `mark`), `claim` and `coverage`:
+`coverage` gives the requested and reached frame, the recording's total frames, checkpoints expected/compared/matched, whether the final hash was compared, and the inputs dispatched.
 
 | Status | Meaning |
 |---|---|
-| `matched` | Every checkpoint (one gameplay-state hash every 60 frames) and the final state are equal. |
-| `diverged` | Same game and build, different gameplay. Reported as `divergence.checkpointFrame` (the first different checkpoint) and `lastMatchingFrame`. The exact first different step lies between them; it is not claimed. Where a stored full state exists, `changedFields` lists what differs. |
+| `matched` | Full replay: the whole recording ran, every checkpoint (one gameplay-state hash every 60 frames) and the final hash were compared and equal, no gameplay error. `claim` is `full-exact` (same build) or `full-compatible` (mode `compatible`). |
+| `prefix-matched` | A prefix (`stopAt`, a mark, or the `maxFrames` work limit) whose recorded hashes all matched. `claim`: `mark-reproduced` (the mark's own hash at its exact frame matched) or `verified-prefix`. Never a full reproduction. |
+| `diverged` | Same game and build, different gameplay: a checkpoint, the final hash or a mark's hash differs. `divergence.checkpointFrame` is the first different hash and `lastMatchingFrame` the last equal one; the exact first different step lies between them and is not claimed. Where a stored state exists, `changedFields` lists what differs (a preview when that stored state was cut). |
 | `incompatible` | Another project, another build (in `exact` mode), or a screen that fits differently. |
-| `incomplete` | The recording never finished, or stopped at a limit. |
-| `unsupported` | The recording used tilt, or its saved values were too large to keep. |
-| `unverified` | Gameplay matched, but the build could not be confirmed. Also the result of `experimental` mode when anything differs. |
+| `incomplete` | The recording never finished, or ended early (a limit, or the page closing). Its committed prefix is still checked: `claim: verified-prefix` when every hash in it matched. |
+| `unsupported` | The recording used tilt, or kept only part of its starting saved values. |
+| `unverified` | Nothing recorded confirms it: no build identity in `exact` mode, or a prefix with no recorded hash in it (for example stopping before frame 60 with no mark there). Also `experimental` mode when anything differs. |
+| `error` | The game raised an error while replaying (`errorKind: gameplay`), or the player did not start (`player-start`). Console warnings alone do not count. |
+| `invalid` | The file failed validation, or an input could not be dispatched. |
 
 ## What the canonical state contains
+
+The checkpoint hash is a **projection** of gameplay state, not a full snapshot of every subsystem.## What the canonical state contains
 
 `Game.gameplayState()` holds the scene, the time, the random stream (state and draw count), the variables, the text values and the camera.
 It also holds every living object as `[uid, id, x, y, vx, vy, width, height, angle, health, visible, values]`.
 Numbers are rounded to 1/1000. Views, textures, sounds, particles and effects are excluded.
 A difference smaller than 1/1000 of a pixel is therefore not seen. That rounding is the documented tolerance.
+
+**Not hashed** (so matching hashes do not prove them equal): pending waits and delayed actions, sequence and tutorial
+progress, rule cooldown timers, attack-slot ownership, navigation caches, held input, and Planck's internal solver and
+contact state. Equal checkpoints mean the hashed fields were equal at those frames; they do not prove identical future
+behaviour, and the hash is not a solver state identity.
+
+**Stored states** (a mark's or keyframe's `state`) are for reading and diffs and are cut to bounds: 96 objects, 256 variables, 64 texts, 64 values per object, 200 characters per text.
+What was cut is counted in `objectsOmitted` and `truncated`. The hash is always of the full state, so a stored state cannot authenticate it.
 
 ## Recording file (`bazisaz-recording/1`)
 
@@ -80,13 +101,16 @@ The file is JSON:
 
 `{format, id, createdAt, project:{name, appId, hash}, build, settings:{seed, deterministic, stepSeconds, reducedMotion, fill, lighten, startScene}, viewport:{css, view}, storage:{policy, complete, entries}, inputs, scenes, checks:{every, hashes}, keyframes, marks, unsupported, end}`
 
+- **Canonical order.** At each frame boundary: that frame's `viewport` changes first, then its other inputs in file order, then one step. A `viewport` after another input of the same frame is rejected, never reordered.
+  A touch is written in view pixels as the game was fitted when the finger moved; if the screen changes before the next step, the game reads those same view pixels after refitting, in recording and replay alike (the physical spot may differ slightly; replay stays exact).
+- **The committed prefix.** An input is in the file only once it was given to the game. A recording ends at a boundary (frame N: N steps done, none of frame N's inputs given): every input has `frame` < `end.frame`, there is exactly one checkpoint hash per 60 of those frames, and `finalHash` is of that same state. After the end the file never changes.
 - **`inputs`.** Each input has `frame`, the boundary before which it is applied, and one of these types:
   - `pointerDown|pointerMove|pointerUp|pointerCancel` with `pointerId` (1–10) and `x, y` in view pixels;
   - `keyDown|keyUp` with `code`;
   - `blur`;
   - `viewport` with `css` and `view`.
-- **`marks`.** Each mark has `id, frame, scene, run, type, note?, hash, state, inputIndex`. Here `run` is the index into `scenes`.
-- **`end`.** Either `{frame, reason: stopped|limit-frames|limit-events|limit-bytes|page-closed|error, complete, finalHash}`, or `null` while recording.
+- **`marks`.** Each mark has `id, frame, scene, run, type, note?, hash, state, inputIndex`. Here `run` is the index into `scenes`, and `inputIndex` is the number of inputs committed before the mark (those of frames before its frame): inputs of the mark's own frame were played after it.
+- **`end`.** Either `{frame, reason: stopped|limit-frames|limit-events|limit-pending|limit-bytes|limit-scenes|page-closed|error, complete, finalHash}`, or `null` while recording. `complete` is true only for `stopped`: a page that closed is an incomplete session.
 
 Limits:
 
@@ -95,17 +119,29 @@ Limits:
 - 64 marks;
 - notes of 200 characters;
 - 24 keyframes;
-- 3 MiB recorded, 8 MiB accepted on import.
+- 10,000 scene changes;
+- 256 inputs waiting for one step (more ends the recording as `limit-pending`, before any of them is kept);
+- 3 MiB recorded, counted in real UTF-8 bytes with 512 bytes kept free for ending; 8 MiB accepted on import.
 
-A limit ends recording with that reason and marks it incomplete. It never drops input silently.
+A limit ends recording with that reason at the last committed boundary and marks it incomplete. It never drops input silently. The game goes on playing.
+
+**Keeping and discarding (the phone).**
+- One recording is kept per game. When the game opens with one kept, the player chooses **Export file**, **Discard**, or **Keep it, play without recording**: a new recording never replaces a kept one silently.
+- **Discard** removes the saved copy and releases the recording in the page; it can no longer be exported or saved again. Copies already exported are not touched, and physical erasure of the phone's storage is not claimed.
+- The stopped panel says **Kept on this phone** only when saving worked. If storage is full or unavailable it says the recording is not kept and should be exported now.
+- **Export file** uses the share sheet on a phone: cancelling it downloads nothing; a failing or missing share sheet falls back to a download.
+- A kept file that cannot be read is removed, and the player is told.
 
 **Imported files are untrusted.** The validator rejects all of these:
 
 - unknown fields;
 - `__proto__` or `constructor` keys;
 - nesting deeper than 12 levels;
-- non-finite numbers;
-- inputs out of order;
+- non-finite numbers, more than 600,000 values, objects with more than 4,096 fields, texts over 65,536 characters (bounded work, at most 20 errors);
+- inputs out of order, an input at or after the end frame, or a screen change after other inputs of its frame;
+- a finished recording whose checkpoint hashes are not exactly one per 60 frames, or whose `complete` disagrees with its reason;
+- keyframes off their 600-frame schedule, out of order, or not equal to their checkpoint hash;
+- duplicate mark ids, a mark whose `inputIndex`, frame, scene or run do not fit the recording, and stored states of the wrong shape or size;
 - a finger lifted before it was put down;
 - unknown keys or input types;
 - saved values of another game;

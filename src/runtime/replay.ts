@@ -27,7 +27,16 @@ export const RECORDING_LIMITS = {
   bytes: 3 * 1024 * 1024,
   /** Fingers tracked at once (as the runtime). */
   pointers: 10,
+  /** Native inputs waiting for the next step; more ends the recording (limit-pending) rather than dropping any. */
+  pendingEvents: 256,
+  /** Scene changes and restarts kept. */
+  scenes: 10000,
+  /** Bytes kept free for what ending writes (the last checkpoint hash and the end record). */
+  endReserveBytes: 512,
 };
+
+/** Bounds of a stored display state (a mark's or keyframe's). The checkpoint hash is always of the full state. */
+export const STORED_STATE = { objects: RECORDING_LIMITS.stateObjects, variables: 256, text: 64, values: 64, chars: 200 };
 
 /** Keys a recording carries (the lab's keys). */
 export const REPLAY_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD', 'KeyE', 'KeyF', 'KeyP', 'KeyQ', 'KeyR', 'KeyM', 'Enter', 'Escape', 'Digit1', 'Digit2', 'Digit3'];
@@ -102,9 +111,28 @@ export function stateHash(state: GameplayState): string {
   return textHash(JSON.stringify(state));
 }
 
-/** A state cut to a bounded size for a mark or keyframe (objects past the bound are counted, not kept). */
-export function boundedState(state: GameplayState): GameplayState & { objectsOmitted?: number } {
+/**
+ * A state cut to a bounded size for a mark or keyframe: at most STORED_STATE objects, variables, texts, values per
+ * object and characters per text. What was cut is counted (objectsOmitted, truncated), never silently dropped. A state
+ * within the bounds is returned as it is. For display and diffs only: hashes are of the full state.
+ */
+export function boundedState(state: GameplayState): GameplayState & { objectsOmitted?: number; truncated?: Record<string, number> } {
+  const B = STORED_STATE;
+  const long = (v: unknown) => typeof v === 'string' && v.length > B.chars;
+  const fits = state.objects.length <= B.objects && state.variables.length <= B.variables && state.text.length <= B.text
+    && !state.variables.some(([, v]) => long(v)) && !state.text.some(([, v]) => long(v))
+    && state.objects.every((o) => !long(o[1]) && (o[11] as unknown[][]).length <= B.values && !(o[11] as unknown[][]).some(([, v]) => long(v)));
+  if (fits) return state;
+  const cut: Record<string, number> = {};
+  const count = (k: string, n: number) => { if (n > 0) cut[k] = (cut[k] ?? 0) + n; };
+  const str = <V>(v: V): V => (long(v) ? (count('chars', 1), `${(v as string).slice(0, B.chars)}…` as V) : v);
+  const pairs = <V>(list: [string, V][], max: number, key: string): [string, V][] => { count(key, list.length - max); return list.slice(0, max).map(([k, v]) => [str(k), str(v)]); };
   const n = state.objects.length;
-  if (n <= RECORDING_LIMITS.stateObjects) return state;
-  return { ...state, objects: state.objects.slice(0, RECORDING_LIMITS.stateObjects), objectsOmitted: n - RECORDING_LIMITS.stateObjects };
+  const objects = state.objects.slice(0, B.objects).map((o) => [...o.slice(0, 1), str(o[1]), ...o.slice(2, 11), pairs(o[11] as [string, unknown][], B.values, 'values')]);
+  const out: GameplayState & { objectsOmitted?: number; truncated?: Record<string, number> } = {
+    ...state, variables: pairs(state.variables, B.variables, 'variables'), text: pairs(state.text, B.text, 'text'), objects,
+  };
+  if (n > B.objects) out.objectsOmitted = n - B.objects;
+  if (Object.keys(cut).length) out.truncated = cut;
+  return out;
 }

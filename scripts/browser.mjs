@@ -56,7 +56,7 @@ export function launch() {
 }
 
 /** Opens a page and collects any errors it logs. */
-export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true, playOptions = null, storage = null, recorder = false } = {}) {
+export async function openPage(browser, url, { viewport, project, adaptiveGraphics = false, fill = false, freshStorage = false, standaloneEditor = false, networkDiagnostics = false, manual = false, watermark = true, playOptions = null, storage = null, recorder = false, init = null } = {}) {
   const original = url;
   url = await builtUrl(browser, url);
   standaloneEditor ||= original !== url && fileURLToPath(new URL(original)) === resolve(root, 'dist-editor/editor.html');
@@ -97,6 +97,8 @@ export async function openPage(browser, url, { viewport, project, adaptiveGraphi
   // M3.C: gameplay seed and recorded settings, before the game is made.
   if (playOptions) await page.evaluateOnNewDocument((o) => (window.__BAZISAZ_PLAY_OPTIONS__ = o), playOptions);
   if (recorder) await page.evaluateOnNewDocument(() => (window.__BAZISAZ_RECORDER__ = true));
+  // A test's own browser stand-ins (share sheet, storage quota...), installed before the page's scripts.
+  if (init) await page.evaluateOnNewDocument(init.fn, init.arg ?? null);
   // Headless Chrome runs slowly; the player would drop its costly effects, which the tests check.
   if (!adaptiveGraphics) await page.evaluateOnNewDocument(() => (window.__LIGHTEN__ = false));
   // The checks work in the design's own coordinates: the screen is not filled unless a check asks for it.

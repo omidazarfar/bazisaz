@@ -29,7 +29,7 @@ declare global {
 
 const STEP = 1 / 60;
 const MAX_STEPS_PER_FRAME = 4;
-type EndReason = 'stopped' | 'limit-frames' | 'limit-events' | 'limit-bytes' | 'page-closed' | 'error';
+type EndReason = 'stopped' | 'limit-frames' | 'limit-events' | 'limit-pending' | 'limit-bytes' | 'limit-scenes' | 'page-closed' | 'error';
 
 export interface Recording {
   format: typeof RECORDING_FORMAT;
@@ -73,7 +73,7 @@ function storageSnapshot(appId: string): Recording['storage'] {
       const key = localStorage.key(i);
       if (!key?.startsWith(prefix)) continue;
       const value = localStorage.getItem(key) ?? '';
-      bytes += key.length + value.length;
+      bytes += utf8(key) + utf8(value);
       if (bytes > RECORDING_LIMITS.storageBytes) { complete = false; break; }
       entries[key] = value;
     }
@@ -119,42 +119,82 @@ function card(title: string, body: string, buttons: { text: string; primary?: bo
   return back;
 }
 
-function download(rec: Recording): void {
+const encoder = new TextEncoder();
+/** Bytes of text as the file will hold it (UTF-8), not JavaScript characters. */
+const utf8 = (text: string) => encoder.encode(text).length;
+
+type ExportOutcome = 'shared' | 'cancelled' | 'downloaded';
+/** Object URLs made for downloads; released after a while, or at once when the recording is discarded. */
+const objectUrls = new Set<string>();
+function releaseUrls(): void { for (const u of objectUrls) URL.revokeObjectURL(u); objectUrls.clear(); }
+
+/**
+ * Exports a recording: the phone's share sheet where there is one, else a download. A share the player cancels
+ * downloads nothing; a share sheet that fails or refuses falls back to a download.
+ */
+async function exportFile(rec: Recording): Promise<ExportOutcome> {
   const name = `${(rec.project.name || 'game').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game'}-recording-${rec.id}.json`;
   const blob = new Blob([JSON.stringify(rec)], { type: 'application/json' });
   const file = typeof File === 'function' ? new File([blob], name, { type: 'application/json' }) : null;
   const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean };
-  if (file && nav.canShare?.({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-    void navigator.share({ files: [file], title: name }).catch(() => saveAs(blob, name));
-  } else saveAs(blob, name);
+  if (file && typeof nav.share === 'function' && nav.canShare?.({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+    try {
+      await nav.share({ files: [file], title: name });
+      return 'shared';
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name === 'AbortError') return 'cancelled';
+      // Not allowed or failed: the download below.
+    }
+  }
+  saveAs(blob, name);
+  return 'downloaded';
 }
 function saveAs(blob: Blob, name: string): void {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
+  const href = URL.createObjectURL(blob);
+  objectUrls.add(href);
+  a.href = href;
   a.download = name;
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  setTimeout(() => { if (objectUrls.delete(href)) URL.revokeObjectURL(href); }, 30000);
 }
+const EXPORT_TOAST: Record<ExportOutcome, string> = { shared: 'Shared', cancelled: 'Not shared', downloaded: 'Saved to downloads' };
 
-/** A recording left from last time (stopped, or the page closed): offered for export or discarding first. */
-async function offerSaved(appId: string): Promise<void> {
+/**
+ * A recording left from last time (stopped, or the page closed) comes first: export it, discard it, or keep it and
+ * play without recording (a new recording never replaces a kept one silently). One recording is kept per game.
+ */
+async function offerSaved(appId: string): Promise<'none' | 'kept' | 'cleared'> {
   let text: string | null = null;
-  try { text = localStorage.getItem(storeKey(appId)); } catch { /* none */ }
-  if (!text) return;
+  try { text = localStorage.getItem(storeKey(appId)); } catch { /* no storage: nothing kept */ }
+  if (!text) return 'none';
   let rec: Recording | null = null;
-  try { rec = JSON.parse(text) as Recording; } catch { /* broken: discarded below */ }
-  await new Promise<void>((done) => {
-    const forget = () => { try { localStorage.removeItem(storeKey(appId)); } catch { /* none */ } };
-    if (!rec || rec.format !== RECORDING_FORMAT) { forget(); done(); return; }
-    const mins = Math.floor((rec.end?.frame ?? 0) / 3600), secs = Math.floor(((rec.end?.frame ?? 0) / 60) % 60);
-    const c = card('Saved recording', `A recording of ${mins}:${String(secs).padStart(2, '0')} with ${rec.marks.length} mark(s) is kept on this phone.\nExport it to send it, or discard it.`, [
-      { text: 'Discard', onClick: () => { forget(); c.remove(); done(); } },
-      { text: 'Export file', primary: true, onClick: () => download(rec!) },
-      { text: 'Keep & continue', onClick: () => { c.remove(); done(); } },
+  try { rec = JSON.parse(text) as Recording; } catch { /* unreadable */ }
+  const forget = () => { try { localStorage.removeItem(storeKey(appId)); return true; } catch { return false; } };
+  return new Promise((done) => {
+    if (!rec || rec.format !== RECORDING_FORMAT || !Array.isArray(rec.marks)) {
+      const removed = forget();
+      const c = card('Saved recording', `A saved recording could not be read${removed ? ' and was removed' : ''}.`, [{ text: 'OK', primary: true, onClick: () => { c.remove(); done('cleared'); } }]);
+      return;
+    }
+    const frames = rec.end?.frame ?? (rec.checks?.hashes?.length ?? 0) * RECORDING_LIMITS.checkEvery;
+    const mins = Math.floor(frames / 3600), secs = Math.floor((frames / 60) % 60);
+    const state = !rec.end ? ' (it was not finished)' : rec.end.complete ? '' : ' (it ended early)';
+    const kept = rec;
+    const c = card('Saved recording', `A recording of ${mins}:${String(secs).padStart(2, '0')} with ${rec.marks.length} mark(s) is kept on this phone${state}.\nExport it to send it, or discard it. While it is kept, no new recording is made.`, [
+      { text: 'Discard', onClick: () => { if (!forget()) { toast('Could not remove it'); return; } c.remove(); done('cleared'); } },
+      { text: 'Export file', primary: true, onClick: () => { void exportFile(kept).then((o) => toast(EXPORT_TOAST[o])); } },
+      { text: 'Keep it, play without recording', onClick: () => { c.remove(); done('kept'); } },
     ]);
   });
+}
+
+function toast(text: string): void {
+  const t = el('div', 'position:fixed;z-index:100001;left:50%;top:40%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font:600 15px system-ui;pointer-events:none', text);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 900);
 }
 
 function consent(): Promise<boolean> {
@@ -168,14 +208,47 @@ function consent(): Promise<boolean> {
 
 // ---------- recording ----------
 
+type RecorderState = 'recording' | 'stopped' | 'discarded';
+type Retention = 'none' | 'saved' | 'not-saved';
+type MarkResult = 'ok' | 'limit' | 'full' | 'off';
+
+declare global {
+  interface Window {
+    __bazisazRecording?: Recording;
+    /** Read-only state of the recorder (for its tests and the laboratory). */
+    __bazisazRecorder?: { status(): { state: RecorderState; retention: Retention; exported: boolean; bytes: number; pending: number; frame: number } };
+    /** Test builds only lower the recording bounds; nothing can raise them. */
+    __BAZISAZ_RECORDER_LIMITS__?: Partial<Record<'events' | 'bytes' | 'frames' | 'pending' | 'marks' | 'scenes', number>>;
+  }
+}
+
+/** The bounds this recorder uses: RECORDING_LIMITS, or lower ones a test asks for. */
+function recorderLimits() {
+  const asked = window.__BAZISAZ_RECORDER_LIMITS__ ?? {};
+  const lower = (k: keyof NonNullable<Window['__BAZISAZ_RECORDER_LIMITS__']>, d: number) => { const v = asked[k]; return Number.isInteger(v) && (v as number) > 0 && (v as number) < d ? (v as number) : d; };
+  return {
+    events: lower('events', RECORDING_LIMITS.events), bytes: lower('bytes', RECORDING_LIMITS.bytes), frames: lower('frames', RECORDING_LIMITS.frames),
+    pending: lower('pending', RECORDING_LIMITS.pendingEvents), marks: lower('marks', RECORDING_LIMITS.marks), scenes: lower('scenes', RECORDING_LIMITS.scenes),
+    reserve: RECORDING_LIMITS.endReserveBytes,
+  };
+}
+/** A screen-change input's largest size as JSON (its exact view size is known only after the game is fitted). */
+const VIEWPORT_BYTES = 140;
+
 /**
  * Starts the game with recording when the player agrees (or normally when not). Returns the Game.
  * `base` are the options the player would use anyway (fill, ads); recording adds the manual clock, seed and settings.
+ *
+ * The committed prefix: an input is in the file only once it has been given to the game at a step boundary; the
+ * recording always ends at a boundary (frame N: N steps done, none of frame N's inputs given), with exactly one
+ * checkpoint hash per 60 of those frames and the final hash of that same state. Whatever ends it (Stop, the page
+ * closing, a bound) the file is that prefix; after the end it never changes.
  */
 export async function startRecordingPlayer(project: GameProject, mount: HTMLElement, base: GameOptions): Promise<Game> {
-  await offerSaved(project.app.appId);
-  if (!(await consent())) return Game.create(project, mount, base);
+  const prior = await offerSaved(project.app.appId);
+  if (prior === 'kept' || !(await consent())) return Game.create(project, mount, base);
 
+  const limits = recorderLimits();
   const reducedMotion = Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   const seed = freshSeed();
   const storage = storageSnapshot(project.app.appId);
@@ -183,7 +256,7 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
   const g = await Game.create(project, mount, { ...base, manualClock: true, lighten: false, seed, deterministic: true, reducedMotion });
   g.fakePads = []; // gamepads are not recorded: none reach the game
   const css = () => ({ width: window.innerWidth, height: window.innerHeight });
-  const rec: Recording = {
+  let rec: Recording | null = {
     format: RECORDING_FORMAT,
     id: uid(),
     createdAt: new Date().toISOString(),
@@ -203,26 +276,40 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
   if (!storage.complete) rec.unsupported.push('saved values larger than the recording keeps');
   if (JSON.stringify(project).includes('"sensor"')) rec.unsupported.push('tilt (the game reads the tilt sensor; tilt is not recorded and stays level)');
 
-  let frame = 0, bytes = JSON.stringify(rec).length, recording = true, menuOpen = false;
+  let state: RecorderState = 'recording', retention: Retention = 'none', exported = false, menuOpen = false;
+  let frame = 0;
+  // The file's size in UTF-8 bytes: measured exactly once here, then each addition's own JSON (+1 for its comma).
+  let bytes = utf8(JSON.stringify(rec));
   let lastScene = g.scene.id, lastTime = g.time, lastCss = css(), lastView = { ...g.view };
   const pending: ReplayInput[] = [];
   const fingers = new Map<number, HeldPointer>(), keys = new Set<string>();
   const slots = new Map<number, number>(); // native pointer id → 1..10
+  const live = () => (state === 'recording' ? rec : null);
+  const fits = (more: number) => bytes + more + limits.reserve <= limits.bytes;
 
+  const save = (): boolean => {
+    if (!rec || state === 'discarded') return false;
+    try { localStorage.setItem(storeKey(project.app.appId), JSON.stringify(rec)); retention = 'saved'; return true; } catch { retention = 'not-saved'; return false; }
+  };
+  /** Ends at the current boundary (frame `frame`): the checkpoint of this frame (if due), then the final hash. */
   const end = (reason: EndReason) => {
-    if (!recording) return;
-    recording = false;
-    rec.end = { frame, reason, complete: reason === 'stopped' || reason === 'page-closed', finalHash: stateHash(g.gameplayState()) };
+    const r = live();
+    if (!r) return;
+    state = 'stopped';
+    const h = stateHash(g.gameplayState());
+    if (frame > 0 && frame % RECORDING_LIMITS.checkEvery === 0 && r.checks.hashes.length < frame / RECORDING_LIMITS.checkEvery) { r.checks.hashes.push(h); bytes += 17; }
+    r.end = { frame, reason, complete: reason === 'stopped', finalHash: h };
+    bytes += utf8(JSON.stringify(r.end)) - 4; // replaces "null"
     save();
     ui.update();
   };
-  const save = () => { try { localStorage.setItem(storeKey(project.app.appId), JSON.stringify(rec)); } catch { rec.unsupported.push('could not keep the recording on this phone (storage full)'); } };
-  const add = (e: ReplayInput) => {
-    if (!recording) return;
-    if (rec.inputs.length >= RECORDING_LIMITS.events) return end('limit-events');
-    bytes += JSON.stringify(e).length + 1;
-    if (bytes > RECORDING_LIMITS.bytes) return end('limit-bytes');
-    rec.inputs.push(e);
+  /** Queues a native input for the next step boundary; past the bound the recording ends first (nothing dropped). */
+  const queue = (e: ReplayInput) => {
+    if (pending.length >= limits.pending) {
+      if (live()) end('limit-pending');
+      else if (pending.length >= 4 * RECORDING_LIMITS.pendingEvents) return; // no recording: a stalled page stays bounded
+    }
+    pending.push(e);
   };
 
   // Real input is caught before the game (window, capture phase) and queued for the next step boundary.
@@ -248,11 +335,13 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
       if (g.soundOn) { unlockAudio(); resumeMusic(); }
     } else if (id === undefined) return; // hover, or a finger that started outside the game
     if (type === 'pointerUp' || type === 'pointerCancel') slots.delete(ev.pointerId);
+    // View pixels as the game is fitted now. A screen change before the next step is applied before this input
+    // (canonical order), and the game then reads these same view pixels, in recording and in replay alike.
     const p = view(ev);
     const last = pending.at(-1);
     // Several moves of one finger before a step: only the last matters (the runtime reads positions per step).
     if (type === 'pointerMove' && last && last.type === 'pointerMove' && last.pointerId === id) { last.x = p.x; last.y = p.y; return; }
-    pending.push({ frame, type, pointerId: id!, ...p });
+    queue({ frame, type, pointerId: id!, ...p });
   };
   const onKey = (ev: KeyboardEvent) => {
     if (!ev.isTrusted || inPanel(ev.target)) return;
@@ -261,23 +350,23 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
     if (!REPLAY_KEYS.includes(ev.code)) return;
     ev.preventDefault();
     if (ev.repeat || menuOpen) return;
-    pending.push({ frame, type: ev.type === 'keydown' ? 'keyDown' : 'keyUp', code: ev.code });
+    queue({ frame, type: ev.type === 'keydown' ? 'keyDown' : 'keyUp', code: ev.code });
   };
   const onBlur = (ev: Event) => {
     // Only the page losing focus; a button or field losing focus also passes window in the capture phase.
     if (!ev.isTrusted || ev.target !== window) return;
     ev.stopImmediatePropagation();
-    pending.push({ frame, type: 'blur' });
+    queue({ frame, type: 'blur' });
     slots.clear();
   };
   const onVisibility = (ev: Event) => {
     if (!ev.isTrusted) return;
     ev.stopImmediatePropagation();
     if (document.hidden) {
-      pending.push({ frame, type: 'blur' });
+      queue({ frame, type: 'blur' });
       slots.clear();
       pauseMusic();
-      if (recording) save();
+      if (live()) save(); // progress so far (end: null), in case the page never comes back
     } else if (g.soundOn) resumeMusic();
   };
   const block = (ev: Event) => { if (ev.isTrusted) ev.stopImmediatePropagation(); };
@@ -288,21 +377,42 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
   document.addEventListener('visibilitychange', onVisibility, true);
   window.addEventListener('deviceorientation', block, true);
   window.addEventListener('wheel', block, { capture: true, passive: true });
-  addEventListener('pagehide', () => { if (recording) end('page-closed'); });
+  addEventListener('pagehide', () => end('page-closed'));
 
   const ui = recorderUi({
     mark: (type, note) => {
-      if (!recording || rec.marks.length >= RECORDING_LIMITS.marks) return false;
-      const state = g.gameplayState();
-      rec.marks.push({ id: `m${rec.marks.length + 1}`, frame, scene: g.scene.id, run: rec.scenes.length - 1, type, ...(note ? { note: note.slice(0, RECORDING_LIMITS.noteChars) } : {}), hash: stateHash(state), state: boundedState(state), inputIndex: rec.inputs.length });
-      bytes += 4000;
-      return true;
+      const r = live();
+      if (!r) return 'off';
+      if (r.marks.length >= limits.marks) return 'limit';
+      const st = g.gameplayState();
+      const m = { id: `m${r.marks.length + 1}`, frame, scene: g.scene.id, run: r.scenes.length - 1, type, ...(note ? { note: note.slice(0, RECORDING_LIMITS.noteChars) } : {}), hash: stateHash(st), state: boundedState(st), inputIndex: r.inputs.length };
+      const cost = utf8(JSON.stringify(m)) + 1;
+      if (!fits(cost)) { end('limit-bytes'); return 'full'; }
+      r.marks.push(m);
+      bytes += cost;
+      return 'ok';
     },
     stop: () => end('stopped'),
-    export: () => download(rec),
-    discard: () => { try { localStorage.removeItem(storeKey(project.app.appId)); } catch { /* none */ } },
+    export: async () => {
+      if (!rec || state === 'discarded') return null;
+      const outcome = await exportFile(rec);
+      if (outcome !== 'cancelled') exported = true;
+      return outcome;
+    },
+    discard: () => {
+      if (state === 'recording') end('stopped');
+      state = 'discarded';
+      let removed = true;
+      try { localStorage.removeItem(storeKey(project.app.appId)); } catch { removed = false; }
+      // Release the recording itself: nothing in this page can export or save it again.
+      rec = null;
+      delete window.__bazisazRecording;
+      releaseUrls();
+      retention = 'none';
+      return removed;
+    },
     menu: (open) => { menuOpen = open; },
-    status: () => ({ recording, frame, marks: rec.marks.length, end: rec.end }),
+    status: () => ({ state, retention, exported, frame, marks: rec?.marks.length ?? 0, end: rec?.end ?? null }),
   });
 
   // Fixed steps from the screen's own frames; at most four a frame (a slow phone slows the game, as replay will).
@@ -315,67 +425,87 @@ export async function startRecordingPlayer(project: GameProject, mount: HTMLElem
     acc = Math.min(acc + Math.min(dt, 0.25), STEP * MAX_STEPS_PER_FRAME);
     for (let steps = 0; acc >= STEP - 1e-6 && steps < MAX_STEPS_PER_FRAME; steps++) {
       acc -= STEP;
-            const c = css();
+      const c = css();
+      const resized = c.width !== lastCss.width || c.height !== lastCss.height;
+      // The boundary of frame `frame`: first decide whether this boundary's inputs still fit (ending, if not, before
+      // the screen is refitted or any of them reaches the game), then the screen change, then the inputs, then a step.
+      let r = live();
+      if (r) {
+        const count = pending.length + (resized ? 1 : 0);
+        let need = resized ? VIEWPORT_BYTES : 0;
+        for (const e of pending) need += utf8(JSON.stringify({ ...e, frame })) + 1;
+        if (r.inputs.length + count > limits.events) end('limit-events');
+        else if (!fits(need)) end('limit-bytes');
+        r = live();
+      }
       // The screen changed shape: the game is fitted now (as replay will do at this same boundary), not whenever
-      // the resize observer gets to it, and the new size is written before this step's inputs.
-      if (c.width !== lastCss.width || c.height !== lastCss.height) g.refit();
-      if (c.width !== lastCss.width || c.height !== lastCss.height || g.view.width !== lastView.width || g.view.height !== lastView.height) {
+      // the resize observer gets to it, and the new size is written before this boundary's other inputs.
+      if (resized) g.refit();
+      if (resized || g.view.width !== lastView.width || g.view.height !== lastView.height) {
         lastCss = c; lastView = { ...g.view };
-        add({ frame, type: 'viewport', css: c, view: { ...g.view } });
+        if (r) { const v: ReplayInput = { frame, type: 'viewport', css: c, view: { ...g.view } }; r.inputs.push(v); bytes += utf8(JSON.stringify(v)) + 1; }
       }
       for (const e of pending.splice(0)) {
         e.frame = frame;
-        add(e);
+        if (r) { r.inputs.push(e); bytes += utf8(JSON.stringify(e)) + 1; }
         dispatchReplayInput(g, e, fingers, keys);
       }
       g.stepManualFrame(STEP);
       frame++;
+      r = live();
       if (g.scene.id !== lastScene || g.time < lastTime) {
-        if (recording) rec.scenes.push({ frame, scene: g.scene.id, reason: g.scene.id !== lastScene ? 'change' : 'restart' });
+        if (r) {
+          const entry = { frame, scene: g.scene.id, reason: g.scene.id !== lastScene ? 'change' as const : 'restart' as const };
+          const cost = utf8(JSON.stringify(entry)) + 1;
+          if (r.scenes.length >= limits.scenes) end('limit-scenes');
+          else if (!fits(cost)) end('limit-bytes');
+          else { r.scenes.push(entry); bytes += cost; }
+        }
         lastScene = g.scene.id;
       }
       lastTime = g.time;
-      if (recording && frame % RECORDING_LIMITS.checkEvery === 0) {
-        const state = g.gameplayState();
-        const h = stateHash(state);
-        rec.checks.hashes.push(h);
-        bytes += 18;
-        if (frame % RECORDING_LIMITS.keyframeEvery === 0 && rec.keyframes.length < RECORDING_LIMITS.keyframes) {
-          const kept = boundedState(state);
-          bytes += JSON.stringify(kept).length;
-          rec.keyframes.push({ frame, hash: h, state: kept });
+      r = live();
+      if (r && frame % RECORDING_LIMITS.checkEvery === 0) {
+        const st = g.gameplayState();
+        const h = stateHash(st);
+        r.checks.hashes.push(h); // always kept (the end reserve covers it): one hash per 60 committed frames
+        bytes += 17;
+        if (frame % RECORDING_LIMITS.keyframeEvery === 0 && r.keyframes.length < RECORDING_LIMITS.keyframes) {
+          const k = { frame, hash: h, state: boundedState(st) };
+          const cost = utf8(JSON.stringify(k)) + 1;
+          if (fits(cost)) { r.keyframes.push(k); bytes += cost; } else end('limit-bytes');
         }
-        if (frame >= RECORDING_LIMITS.frames) end('limit-frames');
-        else if (bytes > RECORDING_LIMITS.bytes) end('limit-bytes');
+      }
+      if (live()) {
+        if (frame >= limits.frames) end('limit-frames');
+        else if (!fits(0)) end('limit-bytes');
       }
     }
     g.app.render();
     ui.tick();
   };
   requestAnimationFrame(loop);
-  window.__bazisazRecording = rec;
+  window.__bazisazRecording = rec ?? undefined;
+  window.__bazisazRecorder = { status: () => ({ state, retention, exported, bytes, pending: pending.length, frame }) };
   return g;
 }
 
-declare global {
-  interface Window { __bazisazRecording?: Recording }
-}
-
 interface UiHooks {
-  mark(type: MarkType, note?: string): boolean;
+  mark(type: MarkType, note?: string): MarkResult;
   stop(): void;
-  export(): void;
-  discard(): void;
+  export(): Promise<ExportOutcome | null>;
+  discard(): boolean;
   menu(open: boolean): void;
-  status(): { recording: boolean; frame: number; marks: number; end: Recording['end'] };
+  status(): { state: RecorderState; retention: Retention; exported: boolean; frame: number; marks: number; end: Recording['end'] };
 }
 
 const MARK_LABELS: Record<MarkType, string> = {
   'input-problem': 'Tap didn\'t work', 'unexpected-damage': 'Unexpected damage', 'unfair-difficulty': 'Unfair / too hard', 'confusing-objective': 'Confusing goal',
   'visual-problem': 'Looks wrong', 'unclear-feedback': 'Unclear what happened', stuck: 'Stuck', boring: 'Boring', enjoyable: 'Fun moment!', other: 'Other',
 };
+const MARK_TOAST: Record<MarkResult, string> = { ok: 'Marked', limit: 'Mark limit reached', full: 'Recording full: stopped', off: 'Not recording' };
 
-/** The recorder's own controls: one small button in a top corner; tapping it pauses the game and opens the panel. */
+/** The recorder's own controls: one small button at the top; tapping it pauses the game and opens the panel. */
 function recorderUi(h: UiHooks) {
   // Top centre, small: the top edge is usually display-only HUD, so a finger rarely plays there. Top-left covered Last
   // Lamp's timer; bottom-right caught taps on shades rising from the sea (each opened the panel and paused the game).
@@ -388,11 +518,12 @@ function recorderUi(h: UiHooks) {
   let panel: HTMLElement | null = null;
   const close = () => { panel?.remove(); panel = null; h.menu(false); update(); };
   const open = () => {
-    h.menu(true);
     const s = h.status();
+    if (s.state === 'discarded') return;
+    h.menu(true);
     panel = el('div', 'position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center');
     const box = el('div', 'width:100%;max-width:460px;background:#141b2b;color:#eef;border-radius:14px 14px 0 0;padding:14px;font:14px system-ui,sans-serif;max-height:85vh;overflow:auto');
-    if (s.recording) {
+    if (s.state === 'recording') {
       box.append(el('div', 'font-weight:700;margin-bottom:6px', 'Game paused. Mark this moment:'));
       const note = el('input', 'width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:0;margin:4px 0 8px;font:15px system-ui');
       note.placeholder = 'Optional short note';
@@ -400,7 +531,7 @@ function recorderUi(h: UiHooks) {
       const grid = el('div', 'display:grid;grid-template-columns:1fr 1fr;gap:2px');
       for (const t of MARK_TYPES) {
         const b = el('button', t === 'enjoyable' ? BUTTON + ';background:#2f7d4a' : BUTTON, MARK_LABELS[t]);
-        b.addEventListener('click', () => { const ok = h.mark(t, note.value.trim() || undefined); toast(ok ? 'Marked' : 'Mark limit reached'); close(); });
+        b.addEventListener('click', () => { toast(MARK_TOAST[h.mark(t, note.value.trim() || undefined)]); close(); });
         grid.append(b);
       }
       box.append(grid, note);
@@ -414,12 +545,19 @@ function recorderUi(h: UiHooks) {
     } else {
       const e = s.end;
       box.append(el('div', 'font-weight:700;margin-bottom:6px', 'Recording stopped'));
-      box.append(el('div', 'margin-bottom:8px;opacity:.9', `${Math.floor((e?.frame ?? 0) / 60)} s, ${s.marks} mark(s)${e && !e.complete ? ` — incomplete: ${e.reason}` : ''}. Kept on this phone until you discard it.`));
+      const where = s.retention === 'saved' ? 'Kept on this phone until you discard it.' : 'Not kept on this phone (storage full or unavailable): export it now, or it is lost when you leave.';
+      box.append(el('div', 'margin-bottom:8px;opacity:.9', `${Math.floor((e?.frame ?? 0) / 60)} s, ${s.marks} mark(s)${e && !e.complete ? ` — incomplete: ${e.reason}` : ''}. ${where}${s.exported ? ' Exported.' : ''}`));
       const row = el('div', 'display:flex;flex-wrap:wrap');
       const exp = el('button', PRIMARY, 'Export file');
-      exp.addEventListener('click', () => h.export());
+      exp.addEventListener('click', () => { void h.export().then((o) => { if (o) toast(EXPORT_TOAST[o]); }); });
       const disc = el('button', BUTTON, 'Discard');
-      disc.addEventListener('click', () => { if (confirm('Discard this recording?')) { h.discard(); toast('Discarded'); close(); } });
+      disc.addEventListener('click', () => {
+        if (!confirm('Discard this recording? It is removed from this phone; files you already exported stay where you saved them.')) return;
+        const removed = h.discard();
+        toast(removed ? 'Discarded' : 'Discarded here; the saved copy could not be removed');
+        close();
+        root.remove();
+      });
       const resume = el('button', BUTTON, 'Back to game');
       resume.addEventListener('click', close);
       row.append(exp, disc, resume);
@@ -430,16 +568,11 @@ function recorderUi(h: UiHooks) {
     document.body.append(panel);
   };
   pill.addEventListener('click', () => (panel ? close() : open()));
-  const toast = (text: string) => {
-    const t = el('div', 'position:fixed;z-index:100001;left:50%;top:40%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font:600 15px system-ui;pointer-events:none', text);
-    document.body.append(t);
-    setTimeout(() => t.remove(), 900);
-  };
   let shown = '';
   const update = () => {
     const s = h.status();
-    const text = s.recording ? `● REC ${Math.floor(s.frame / 3600)}:${String(Math.floor((s.frame / 60) % 60)).padStart(2, '0')}${s.marks ? ` · ${s.marks}` : ''}` : '■ Saved';
-    if (text !== shown) { pill.textContent = text; shown = text; pill.style.color = s.recording ? '#ff8080' : '#fff'; }
+    const text = s.state === 'recording' ? `● REC ${Math.floor(s.frame / 3600)}:${String(Math.floor((s.frame / 60) % 60)).padStart(2, '0')}${s.marks ? ` · ${s.marks}` : ''}` : s.retention === 'saved' ? '■ Saved' : '■ Not saved';
+    if (text !== shown) { pill.textContent = text; shown = text; pill.style.color = s.state === 'recording' ? '#ff8080' : '#fff'; }
   };
   update();
   return { root, update, tick: update };
