@@ -105,3 +105,11 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
   - Two placement fixes found in C7. A screenshot showed the REC control over the game's timer at the top-left. At the bottom-right, the demo showed it catching taps on shades rising from the sea: each tap opened the panel and paused the game. It now sits small at the top centre.
 - Upstream: `UPSTREAM.md`.
 - Next: full CI on the final source, draft PRs, independent review, then the owner's phone test (QUESTIONS-FOR-OWNER.md).
+
+## C7 CI fixture correction
+
+- **What failed:** the first full CI on 93ae542 (run 48908115939) had 57 jobs succeed, 2 dispatch-only skips and 1 failure: `vfx.smoke` check 58.
+- **Cause:** the test made gameplay randomness repeatable by replacing `Math.random`. Since C1, gameplay draws come from the game's own seeded stream. Each run therefore got a fresh seed, and `n` differed (760 / 565 / 829).
+- **This was not a VFX regression.** It was the old seeding method going stale.
+- **Correction:** the test gives the game the matched seed (`playOptions.seed`). It still replaces and counts `Math.random`, so any VFX use of it still fails the check. It now also compares the gameplay stream's state and draw count, which is stricter than before. No assertion was removed.
+- **Result:** vfx.smoke 63/63 locally.
