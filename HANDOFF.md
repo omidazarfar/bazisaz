@@ -991,7 +991,7 @@ look:
 
 ## Current state (keep this up to date)
 
-**M3.C current (2026-12-12, Claude):** branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B merged 235b182; playtests b1012dc). C0–C7 implemented and focused-tested: seeded gameplay RNG, canonical state hash, opt-in recording player (separate recording export only), `bazisaz-recording/1`, replay with checkpoint divergence, mark inspection, regression proposals, MCP/CLI tools, snapshot feasibility (no restore). Resume `docs/milestones/evidence/m3c/STATUS.md`; reviewer report REPORT-FOR-CODEX-M3C.md. Owner phone test of `m3c-last-lamp-recording/` pending. Not merged.
+**M3.C current (2026-12-12, Claude):** branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B merged 235b182; playtests b1012dc). C0–C7 implemented and focused-tested: seeded gameplay RNG, canonical state hash, opt-in recording player (separate recording export only), `bazisaz-recording/1`, replay with checkpoint divergence, mark inspection, regression proposals, MCP/CLI tools, snapshot feasibility (no restore). Resume `docs/milestones/evidence/m3c/STATUS.md`; reviewer report REPORT-FOR-CODEX-M3C.md. Full CI green on a01e5df (run 48911030734). Draft PRs: engine #14, playtests #18. Owner phone test of `m3c-last-lamp-recording/` pending. Not merged.
 
 **M3.B-Final current (2026-12-11, Claude):** review findings b98703d fixed (repair compatibility, shared signature matching + narrowed verified claims, retry per ending); Last Lamp complaint diagnosed in the Lab (refused taps at 0 oil answered far from the finger + tide-4 demand about twice supply; no input defect); targeted `m3b-last-lamp-final/` (playtests branch, not played by anyone); design-review concern `blocked-tap-unexplained`; arena/game-design guidance. Resume docs/milestones/evidence/m3b/M3B-FINAL-STATUS.md; review doc M3B-FINAL-REVIEW.md. Engine PR #13 draft, unmerged; owner comparison of original vs Final pending.
 
@@ -1601,7 +1601,8 @@ say so in the log.
 - Tests: m3c-replay.smoke 15/15, mcp 96/96, learning 60/60, playtest 44/44, e-playtest 25/25, f-diagnostics 13/13.
 - Measured (`evidence/m3c/PERFORMANCE.md`): checkpoint overhead about 1 % of the step; about 20 KB per minute of Last Lamp.
 - Playtests: `m3c-last-lamp-recording/` (recording build of Last Lamp Final, same project) plus a controlled demo, labelled not the owner's session.
-- Unverified: real phone, other browsers, the owner's own recording. Next: CI, PRs, review, the owner's phone test.
+- CI: run 48911030734 succeeded on a01e5df (58 passed, 2 expected skips). The first run failed only vfx.smoke 58, which seeded gameplay through `Math.random`; it now seeds the game's own stream. Draft PRs: engine #14, playtests #18.
+- Unverified: real phone, other browsers, the owner's own recording. Next: independent review, the owner's phone test.
 
 ### 2026-12-11 (late) — Claude, M3.B-Final (knowledge hardening, Last Lamp diagnosis)
 - Asked: fix the three review findings (b98703d), diagnose the owner's Last Lamp complaint with the Lab, a targeted

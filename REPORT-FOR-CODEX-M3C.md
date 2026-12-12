@@ -6,7 +6,7 @@ Branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B engine merge 235b1
 - Increment doc: [m3c-deterministic-replay](docs/milestones/m3c-deterministic-replay.md).
 - Agent guide: [docs/agents/replay.md](docs/agents/replay.md) (also `read_guide "replay"`).
 
-**Status of every claim:** implemented and focused-tested in headless Chromium. Not independently reviewed, not human-validated (the owner's phone test is pending), not merged. Full CI: see STATUS / the PR body.
+**Status of every claim:** implemented and focused-tested in headless Chromium. Not independently reviewed, not human-validated (the owner's phone test is pending), not merged. Final CI: run [48911030734](https://github.com/omidazarfar/bazisaz/actions/runs/48911030734) on a01e5df: 58 succeeded, 2 dispatch-only skips, 0 failed. One fixture was corrected (`vfx.smoke` 58 now seeds the game's own gameplay stream); see STATUS.
 
 ## Why
 

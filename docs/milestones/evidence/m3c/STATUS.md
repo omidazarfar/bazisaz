@@ -113,3 +113,9 @@ Not merged. No M3.D solver/fuzzer, M3.E review, M3.F benchmark, Audio A3 or new 
 - **This was not a VFX regression.** It was the old seeding method going stale.
 - **Correction:** the test gives the game the matched seed (`playOptions.seed`). It still replaces and counts `Math.random`, so any VFX use of it still fails the check. It now also compares the gameplay stream's state and draw count, which is stricter than before. No assertion was removed.
 - **Result:** vfx.smoke 63/63 locally.
+
+## Final CI
+
+- Full CI run 48911030734 (https://github.com/omidazarfar/bazisaz/actions/runs/48911030734) on source a01e5df80edda55c95846978071ebb9c27dd1d9d: 58 jobs succeeded (including `test (m3c-replay.smoke)`), 2 dispatch-only skips (`plan`, `bot`), 0 failed. An earlier run, 48908115939 on 93ae542, failed only `vfx.smoke` check 58; the cause and fixture correction are above.
+- Later commits change Markdown only; source is identical to a01e5df.
+- Next: independent review of omidazarfar/bazisaz#14 and omidazarfar/bazisaz-playtests#18, the owner's phone test, then the owner's merge decision.
