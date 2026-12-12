@@ -1596,7 +1596,7 @@ say so in the log.
 ### 2026-12-12 — Claude, M3.C-Final final correctness gate (second review)
 - Asked: five targeted points from the review at main 047e34f (A final-boundary hash, B experimental execution validity, C project/player identity, D cut display-state assertions, E intermittent transition failure).
 - Engine: e271ce9 merge of main; c00e65b `scripts/recording.mjs` (+ MCP/CLI `lastRun` fields, `docs/agents/replay.md`, 24 new unit checks); then the transition test in `scripts/m3c-replay.smoke.mjs` synchronised on committed frames/viewports/scenes; probe `docs/milestones/evidence/m3c/final/transition-probe.*`; docs.
-- Results: unit 32/55 before → 55/55 after; m3c-replay 15/15 ordinary and 6× throttled; mcp 96/96. E unresolved (not reproduced), no production change, recording build unchanged.
+- Results: unit 32/55 before → 55/55 after; m3c-replay 15/15 ordinary and 6× throttled; mcp 96/96. m3c-final 16/16, learning 60/60. Full CI 48975316500 on 9d550c9: 60 success, 2 expected skips, 0 failed. E unresolved (not reproduced), no production change, recording build unchanged.
 - Not done: no merge, no M3.D–F, no Audio A3, no new game/agent; owner phone test still pending.
 
 ### 2026-12-12 — Claude, M3.C-Final (replay integrity, regression correctness, recording privacy, resource safety)

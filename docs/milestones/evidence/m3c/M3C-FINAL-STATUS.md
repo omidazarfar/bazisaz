@@ -90,4 +90,7 @@ Scope: five targeted points (A final-boundary hash, B experimental execution val
 - No player/runtime/recorder change → playtests PR #18 recording build unchanged (`5abd41a`).
 - Focused: mcp 96/96; m3c-final.smoke and learning run before CI (see below).
 
-Next: commit, push, one full CI, record it here.
+Focused before CI: m3c-final.smoke 16/16, learning 60/60.
+- **Final full CI (second review):** run [48975316500](https://github.com/omidazarfar/bazisaz/actions/runs/48975316500) on source `9d550c9c5f840053daee711824c1b1370458e7dd`: 60 jobs succeeded (including `test (m3c-final-unit.smoke)`, `test (m3c-final.smoke)`, `test (m3c-replay.smoke)` with the transition test), 2 dispatch-only skips (`plan`, `bot`), 0 failed. One green run does not prove the intermittent failure is gone; its cause remains unresolved.
+
+Next: independent review of PR #14 / #18, the owner's phone test, then the owner's merge decision. Stopped here; nothing merged.

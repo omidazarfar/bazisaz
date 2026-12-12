@@ -14,7 +14,7 @@ Second independent review (main 047e34f, merged in as e271ce9) accepted the five
 - C: `identity` {project, player} and `kind` (original / modified-project / modified-player / both / unknown-player) are independent; `reproduction` exact only for the same player.
 - D: texts were already safe (cut text is 201 chars); cut object values are now `unknown` too. Authoritative in-page assertions unaffected.
 - E: the intermittent `m3c-replay.smoke` transition failure is **unresolved**: not reproduced (resize probe, 4×/12×/6× throttled runs). The test now waits for committed recorder frames, recorded viewports and scene/object presence (bounded, each input once, evidence on timeout); assertions unchanged. No production change.
-Tests: m3c-final-unit 55/55, m3c-replay 15/15 (also under 6× throttling), mcp 96/96. Recording build in playtests PR #18 unchanged. Details: M3C-FINAL-REVIEW "Final independent review corrections". Next gates unchanged: independent review, owner phone test, owner merge approval.
+Tests: m3c-final-unit 55/55, m3c-replay 15/15 (also under 6× throttling), mcp 96/96. Full CI 48975316500 on 9d550c9: 60 succeeded, 2 expected skips, 0 failed (one green run is not proof the intermittent failure is gone). Recording build in playtests PR #18 unchanged. Details: M3C-FINAL-REVIEW "Final independent review corrections". Next gates unchanged: independent review, owner phone test, owner merge approval.
 
 ## M3.C-Final — review-fix checkpoint, 2026-12-12
 

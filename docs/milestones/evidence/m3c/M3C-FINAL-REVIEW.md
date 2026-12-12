@@ -376,6 +376,9 @@ The second review (main `047e34f`, head `3366d7e`) accepted the five findings ab
   Each input is sent once and nothing is retried. All waits are bounded (30 s). On timeout the test fails with the page's evidence: view, CSS size, scene, game time, recorder status (committed frame, pending), recent inputs, scene history, live objects and recorder overlays. All original assertions are unchanged.
 - **Runs.** One ordinary run (15/15) and one run with 6× CPU throttling (15/15, `final/replay-throttled-6x.txt`). That is two runs, not a statistical claim. If the failure recurs, the message shows which condition never arrived.
 
+### CI receipt (second review)
+- **Final full CI (second review):** run [48975316500](https://github.com/omidazarfar/bazisaz/actions/runs/48975316500) on source `9d550c9c5f840053daee711824c1b1370458e7dd`: 60 jobs succeeded (including `test (m3c-final-unit.smoke)`, `test (m3c-final.smoke)`, `test (m3c-replay.smoke)` with the transition test), 2 dispatch-only skips (`plan`, `bot`), 0 failed. One green run does not prove the intermittent failure is gone; its cause remains unresolved.
+
 ### Limitations kept
 - The gameplay hash is still a projection, not a full simulator snapshot.
 - A stop at the end is still a prefix result, even with the final hash compared.
