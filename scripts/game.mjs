@@ -405,6 +405,27 @@ async function cmdBatch() {
  if(!made.ok)process.exitCode=1;
 }
 
+async function cmdExplore() {
+  const [file, requestFile] = args;
+  if (!file || !requestFile) usage();
+  if (statSync(resolve(requestFile)).size > 96*1024) fail('Exploration request exceeds96KiB.');
+  const config = JSON.parse(readFileSync(resolve(requestFile),'utf8'));
+  await withEngine(async engine => {
+    const controller = () => engine.inspectExploration('cancel');
+    process.once('SIGINT',controller);
+    try {
+      const summary=await engine.explore(load(file),config);
+      if(flags.out) {
+        const payload={summary};
+        for(const section of ['config','runs','witness','failure','suspectedFailure','minimized','regression','softlock','findings','episodes']) payload[section]=engine.inspectExploration(section);
+        writeFileSync(resolve(flags.out),JSON.stringify(payload,null,2));
+      }
+      console.log(JSON.stringify(summary));
+      if(['invalid','unsupported','error','unverified'].includes(summary.status))process.exitCode=1;
+    } finally {process.removeListener('SIGINT',controller);}
+  });
+}
+
 async function cmdReplay() {
   const [file, recFile] = args;
   if (!file || !recFile) usage();
@@ -462,7 +483,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

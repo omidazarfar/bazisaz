@@ -35,10 +35,13 @@ const openPlayer = async ({ project: proj, viewport, fill, storage, playOptions 
 };
 const out = resolve(root, 'test-results/m3c');
 mkdirSync(out, { recursive: true });
+const diagnosticsOut = resolve(root, 'test-output/m3c');
+mkdirSync(diagnosticsOut, { recursive: true });
 
 /** Records a real session: trusted touches through Chrome's input pipeline, marks through the recorder's panel. */
 async function recordSession(proj, { seconds = 6, storage = null } = {}) {
   const ctx = await browser.createBrowserContext();
+  try {
   const { page } = await openPage(ctx, url, { project: proj, viewport: { width: 390, height: 844, deviceScaleFactor: 1, hasTouch: true }, fill: true, recorder: true, freshStorage: true, storage, watermark: false });
   await page.evaluateOnNewDocument(() => {});
   await page.evaluate((h) => (window.__BAZISAZ_BUILD__ = { playerHash: h, engine: 'smoke' }), playerHash);
@@ -55,8 +58,30 @@ async function recordSession(proj, { seconds = 6, storage = null } = {}) {
     const p = g.worldToScreen({ x: e.x + e.width / 2, y: e.y + e.height / 2 });
     return { x: r.left + p.x * r.width / g.view.width, y: r.top + p.y * r.height / g.view.height };
   }, wantTag);
+  // A divergence negative needs an observably consequential input. An early/fully batched gesture can
+  // correctly do nothing; changing such an input need not change any projected checkpoint.
+  const committed = async (count) => {
+    const frame = await page.evaluate(() => window.__bazisazRecorder.status().frame);
+    await page.waitForFunction((target) => window.__bazisazRecorder.status().frame >= target, { timeout: 30000 }, frame + count);
+  };
+  await page.waitForFunction(() => window.__bazisazRecorder.status().frame >= 24, { timeout: 30000 });
+  const heroPosition = () => page.evaluate(() => { const e = window.__game.entities.find((e) => e.alive && e.def.id === 'hero'); return { x: e.x, y: e.y }; });
+  const before = await heroPosition(), hero = await screenOf(null);
+  assert.ok(hero, 'the controlled first gesture needs the fixture hero');
+  await page.touchscreen.touchStart(hero.x, hero.y);
+  await committed(2);
+  for (let i = 1; i <= 6; i++) { await page.touchscreen.touchMove(hero.x + i * 8, hero.y - i * 4); await committed(2); }
+  await page.touchscreen.touchEnd();
+  await committed(2);
+  const after = await heroPosition();
+  assert.ok(Math.hypot(after.x - before.x, after.y - before.y) > 10, 'first gesture must actually move the hero');
+  // Preserve that displacement through a recorded checkpoint before another drag may undo it.
+  const firstFrame = await page.evaluate(() => window.__bazisazRecorder.status().frame);
+  const checkpoint = (Math.floor(firstFrame / 60) + 1) * 60;
+  await page.waitForFunction((target) => window.__bazisazRecorder.status().frame >= target, { timeout: 30000 }, checkpoint);
+  const firstGesture = { before, after, checkpoint };
+  let drags = 1, taps = 0, marked = false;
   const until = Date.now() + seconds * 1000;
-  let drags = 0, taps = 0, marked = false;
   while (Date.now() < until) {
     const mob = await screenOf('mob');
     if (mob) { await page.touchscreen.tap(mob.x, mob.y); taps++; }
@@ -80,8 +105,8 @@ async function recordSession(proj, { seconds = 6, storage = null } = {}) {
   await button('Stop recording');
   const rec = await page.evaluate(() => JSON.parse(JSON.stringify(window.__bazisazRecording)));
   const kept = await page.evaluate((k) => localStorage.getItem(k), `bazisaz-recording:${proj.app.appId}`);
-  await ctx.close();
-  return { rec, taps, drags, kept };
+  return { rec, taps, drags, kept, firstGesture };
+  } finally { await ctx.close(); }
 }
 
 const fixture = encounterFixture();
@@ -89,6 +114,9 @@ const fixture = encounterFixture();
 const session = await recordSession(fixture, { seconds: 8 });
 const rec = session.rec;
 writeFileSync(resolve(out, 'fixture-recording.json'), JSON.stringify(rec));
+// The CI uploader retains test-output, not test-results: keep the actual failing synthetic trace available.
+writeFileSync(resolve(diagnosticsOut, 'fixture-recording.json'), JSON.stringify(rec));
+writeFileSync(resolve(diagnosticsOut, 'first-gesture.json'), JSON.stringify(session.firstGesture));
 
 await check('the recording player records a real session (trusted touches, marks, checkpoints) and keeps it on the phone', async () => {
   const v = validateRecording(JSON.stringify(rec));
@@ -122,10 +150,11 @@ await check('three independent replays of the recorded session match every check
 await check('a changed input is detected as divergence at a checkpoint, not hidden by the ending', async () => {
   const bad = structuredClone(rec);
   const i = bad.inputs.findIndex((e) => e.type === 'pointerDown');
-  // Move the first touch far away from what it hit, and its release with it.
-  bad.inputs[i].x = 5; bad.inputs[i].y = 5;
-  const up = bad.inputs.findIndex((e, j) => j > i && e.pointerId === bad.inputs[i].pointerId && e.type !== 'pointerDown');
-  if (up >= 0) { bad.inputs[up].x = 5; bad.inputs[up].y = 5; }
+  // Move the entire controlled first lifecycle away, preserving scheduling and balanced pointer ownership.
+  assert.ok(i >= 0 && bad.inputs[i].frame >= 24, 'a first touch after scene-start grace');
+  const up = bad.inputs.findIndex((e, j) => j > i && e.pointerId === bad.inputs[i].pointerId && ['pointerUp', 'pointerCancel'].includes(e.type));
+  assert.ok(up > i, 'the first controlled lifecycle is complete');
+  for (let j = i; j <= up; j++) if (bad.inputs[j].pointerId === bad.inputs[i].pointerId) { bad.inputs[j].x = 5; bad.inputs[j].y = 5; }
   const r = await replayRecording({ recording: bad, project: fixture, playerHash, openPlayer });
   assert.equal(r.status, 'diverged', JSON.stringify(r.status));
   assert.ok(r.divergence.checkpointFrame > r.divergence.lastMatchingFrame);

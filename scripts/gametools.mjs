@@ -10,6 +10,8 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity } from './recording.mjs';
+import { exploreGame } from './exploration.mjs';
+import { validateExploration } from './exploration-contract.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
 export const PLAYER = resolve(root, 'dist/index.html');
@@ -78,6 +80,7 @@ async function startPlayer(browser, url, project, viewport, fill = false) {
  */
 export class Engine {
   #browser = null;
+  #cleanupPending = false;
   #editor = null;
   #pages = null;
   #lab = new PlaytestLab(async (project, settings = { layout: 'design', adaptiveGraphics: false }) => {
@@ -129,12 +132,44 @@ export class Engine {
           const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
           if (error) throw new Error(error);
           return { ...played, dispose: () => context.close() };
-        } catch (error) { await context.close().catch(() => {}); throw error; }
+        } catch (error) { try { await context.close(); } catch { error.contextCleanupFailed = true; } throw error; }
       };
       return await run(openPlayer, playerHash);
     } finally {
       this.#replaying = false;
     }
+  }
+
+  #explorationAbort = null;
+  #lastExploration = null;
+  /** Model-free exploration uses the same isolated official player opener as replay. */
+  async explore(project, config, options = {}) {
+    const request = validateExploration(config);
+    if (!request.ok) { this.#lastExploration={summary:request,artifacts:{}}; return request; }
+    if (this.#explorationAbort) throw new Error('One exploration at a time.');
+    if (this.#lab.active) throw new Error('Close the active Playtest Lab before exploration.');
+    const controller = new AbortController(); this.#explorationAbort = controller;
+    try {
+      const checked = await this.agent('check', project);
+      if (checked.error || checked.problems?.length) throw new Error(checked.error ?? checked.problems.join('\n'));
+      // Validation's headless editor has a live renderer. Release it before sequential exploration players.
+      if (this.#editor) { await this.#editor.page.close(); this.#editor = null; }
+      const result = await this.replay((openPlayer, playerHash) => exploreGame({project,config,openPlayer,playerHash,signal:controller.signal,...options}));
+      // A failed context disposal forbids more candidates and escalates to the owned browser teardown.
+      if(result.summary.work?.cleanupErrors) {
+        try { await this.close(); result.summary.work.browserCleanup = 'completed'; }
+        catch (error) { result.summary.work.browserCleanup = 'failed'; result.summary.work.browserCleanupReason = String(error.message ?? error).slice(0,200); }
+      }
+      this.#lastExploration = result;
+      return result.summary;
+    } finally { this.#explorationAbort = null; }
+  }
+  inspectExploration(section = 'summary') {
+    if (section === 'cancel') { this.#explorationAbort?.abort(); return {cancelRequested:Boolean(this.#explorationAbort)}; }
+    if (!this.#lastExploration) throw new Error('No retained exploration. Run explore_game first; only the latest bounded result is kept.');
+    if (section === 'summary') return this.#lastExploration.summary;
+    if (!['config','runs','witness','failure','suspectedFailure','minimized','regression','softlock','findings','episodes'].includes(section)) throw new Error('Unknown exploration section.');
+    return this.#lastExploration.artifacts[section] ?? null;
   }
 
   async playtest(operation, args) {
@@ -144,6 +179,7 @@ export class Engine {
   }
 
   async #start() {
+    if (this.#cleanupPending) throw new Error('Browser ownership unresolved after failed shutdown; retry close before starting another browser.');
     if (!isBuilt()) throw new Error(NOT_BUILT);
     if (!this.#browser || !this.#browser.connected) {
       this.#pages ??= await startBuiltPages({ editor: EDITOR, player: PLAYER });
@@ -362,16 +398,12 @@ export class Engine {
   }
 
   async close() {
+    this.#explorationAbort?.abort();
+    this.#cleanupPending = true;
     await this.#lab.close({ cancel: true });
-    const browser = this.#browser;
-    const pages = this.#pages;
-    this.#browser = null;
-    this.#editor = null;
-    this.#pages = null;
-    try {
-      await browser?.close().catch(() => {});
-    } finally {
-      await pages?.close();
-    }
+    // Retain ownership until each close resolves. A rejected close is not evidence the process exited.
+    if (this.#browser) { await this.#browser.close(); this.#browser = null; this.#editor = null; }
+    if (this.#pages) { await this.#pages.close(); this.#pages = null; }
+    this.#cleanupPending = false;
   }
 }

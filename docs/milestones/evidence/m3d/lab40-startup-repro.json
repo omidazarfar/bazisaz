@@ -1,0 +1,92 @@
+{
+  "claim": "Loaded Game exists before start rules have stepped; one official committed frame satisfies all four original assertions.",
+  "sourceSmokeSha256": "5306103321e0659d11ab70614747abbf9efcd0a3abd0c6d9805becdb31c09a36",
+  "playerHash": "0ab3b843dd84b3",
+  "before": {
+    "time": 0,
+    "pick": 3,
+    "i": 0,
+    "total": 0,
+    "ok": 0,
+    "read": 0,
+    "c1": 0,
+    "c2": 0,
+    "c3": 0,
+    "n": 0,
+    "sq.1": 0,
+    "sq.2": 0,
+    "sq.3": 0,
+    "sq.4": 0,
+    "sq.5": 0,
+    "lvl.1": 7,
+    "lvl.2": 0,
+    "lvl.3": 0,
+    "lvl.4": 0,
+    "lvl.5": 0,
+    "word": "",
+    "levels": [
+      0,
+      0
+    ],
+    "names": [
+      "a"
+    ],
+    "deck": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  "after": {
+    "time": 0.016666666666666666,
+    "pick": 3,
+    "i": 5,
+    "total": 15,
+    "ok": 1,
+    "read": 27,
+    "c1": 7,
+    "c2": 6,
+    "c3": 9,
+    "n": 0,
+    "sq.1": 1,
+    "sq.2": 4,
+    "sq.3": 9,
+    "sq.4": 16,
+    "sq.5": 25,
+    "lvl.1": 7,
+    "lvl.2": 0,
+    "lvl.3": 2,
+    "lvl.4": 0,
+    "lvl.5": 0,
+    "word": "",
+    "levels": [
+      0,
+      0,
+      0,
+      2
+    ],
+    "names": [
+      "a",
+      "b3"
+    ],
+    "deck": [
+      7,
+      6,
+      9,
+      2,
+      3,
+      4,
+      5,
+      8,
+      10,
+      1
+    ]
+  }
+}

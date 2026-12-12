@@ -1,0 +1,22 @@
+{
+  "ludra": {
+    "revision": "37eabcbe6c08af12ff4b5e0b4fd408caa7adb8fd",
+    "files": {
+      "packages/core/src/solve.ts": "29269b1574d69c09ff4cf0241bc58fc1f90eeec5899ba7e4fd8c307aa1b85b87",
+      "packages/core/src/fuzz.ts": "c118b5484c55387ea9ad9f14bf3da836e4cc544aace6547a842dcc9f028811a1",
+      "packages/core/src/world.ts": "f741b1b9bdc93621fb2381737f7324080c46ae431fcf5ebf33aaea19dada7de0",
+      "packages/core/src/input.ts": "a5db815c2490f937ca810a36ad5267fd4df23a3857ed85822ec74fbcab061df6",
+      "packages/core/src/assertions.ts": "5d1991ab7da27bfed8c19ce6412993508981ce2e7e005bb830bf2eff8939e484",
+      "packages/core/test/solve-long.test.ts": "8ce4c17c1c6c562e9397d6f41de5ebdbc3987b3334f2c6aad215a1f44e512f94",
+      "packages/core/test/gameplay.test.ts": "2b5f2e1fac4e341bace840c186d3002dd49e0be73c09eb2fb3db43cdd90019cc"
+    }
+  },
+  "OpenGame": {
+    "revision": "c9bea37786af524bf3bbe802f2b67d23816fa5c0",
+    "files": {
+      "agent-test/debug-skill/src/debug-loop.ts": "878403969c1f077c8b8ba375bcda8a05fa26373b7293eb70e965005b102c4f10",
+      "agent-test/debug-skill/src/validator.ts": "6db8c1cd2dd6bb5deb5c62e605e905ea3c57ded33613bf9db09e321fa6ba0d09",
+      "agent-test/debug-skill/src/runner.ts": "94b7d84fd76fde60517ef28e32524a56caac5a0649e8ad2af98dbc21d38e25b8"
+    }
+  }
+}

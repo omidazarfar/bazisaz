@@ -14,3 +14,5 @@ results: [M3.B](m3b-agent-game-design-intelligence.md); checkpoints: [evidence/m
 M3.C–F, Audio A3, model training and the full benchmark remain unauthorized.
 
 M3.C (authorized by the owner's M3.C brief after the M3.B merge 235b182 and the owner's decision to move on, state 829fdc6): deterministic replay, opt-in human session recording, frame-associated marks, bounded incident inspection, replay-to-regression proposals and a snapshot/restore feasibility report, on branch `claude/friendly-rubin-qnwfip`. Plan, contract and results: [M3.C](m3c-deterministic-replay.md); checkpoints: [evidence/m3c/STATUS.md](evidence/m3c/STATUS.md). Implemented and focused-tested only (Chromium); not reviewed, human-tested or merged. M3.D–F, Audio A3, model training and the full benchmark remain unauthorized.
+
+M3.D authorized f1cbb32 after M3.C engine3eeb2f8/playtests24b8d68; earlier proposed-only boundaries are historical. See [bounded exploration](m3d-solver-fuzzing.md) and [STATUS](evidence/m3d/STATUS.md). M3.E/F remain unauthorized; no full restore/Audio A3/new game agent. Human replay gate remains explicit if original file absent.

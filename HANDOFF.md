@@ -991,6 +991,8 @@ look:
 
 ## Current state (keep this up to date)
 
+**M3.D current (Codex, 2026-12-12):** authorized f1cbb32 after M3.C merge3eeb2f8/playtests24b8d68. Branch `codex/m3d-bounded-exploration`; resume `docs/milestones/evidence/m3d/STATUS.md` and REPORT-FOR-CODEX-M3D.md. Actual-player bounded solver/fuzz/timing/recovery/strategy/regression implementation; no restore or hash dedup. Human recording original missing (requested), never reconstructed/published; matching published identities recovered only. Older unmerged/no-M3.D prose below is historical. No M3.E/F, Audio A3/new game/agent/automatic merge.
+
 **M3.C-Final current (2026-12-12, Claude):** the five findings of the independent M3.C review (3ba6299) reproduced (all confirmed defects) and fixed on `claude/friendly-rubin-qnwfip`: replay completeness/claims (e7bb444), authoritative regressions + source identity (e7bb444), recorder discard/retention/share/storage and resource bounds/committed prefix (285bc4e), viewport order + bounded validation (e7bb444); suites m3c-final-unit/m3c-final in CI (ad2761a). Resume docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md; review doc M3C-FINAL-REVIEW.md. Recording build regenerated in playtests PR #18. Final CI 48962240600 on 741db8b green (60/2 skips); an intermittent `m3c-replay.smoke` failure seen twice before is unresolved (see M3C-FINAL-REVIEW "CI receipt"). Engine PR #14 and playtests PR #18 draft, unmerged; independent review and owner phone test pending.
 
 **M3.C current (2026-12-12, Claude):** branch `claude/friendly-rubin-qnwfip` from main 829fdc6 (M3.B merged 235b182; playtests b1012dc). C0–C7 implemented and focused-tested: seeded gameplay RNG, canonical state hash, opt-in recording player (separate recording export only), `bazisaz-recording/1`, replay with checkpoint divergence, mark inspection, regression proposals, MCP/CLI tools, snapshot feasibility (no restore). Resume `docs/milestones/evidence/m3c/STATUS.md`; reviewer report REPORT-FOR-CODEX-M3C.md. Full CI green on a01e5df (run 48911030734). Draft PRs: engine #14, playtests #18. Owner phone test of `m3c-last-lamp-recording/` pending. Not merged.
@@ -1379,6 +1381,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+**M3.D takes precedence:** finish current focused verification/measurements, stable-source standardCI and draft review PR; do not restart completed checkpoints. Human replay waits for original explicitly supplied file. No extra UX evaluation, published game changes, benchmark matrix or soak.
+
 **M3.C-Final:** independent review of PR #14/#18 against M3C-FINAL-REVIEW.md, the owner's short phone test of `m3c-last-lamp-recording/` (QUESTIONS-FOR-OWNER.md), replay of the owner's file, then the owner's merge decision. No M3.D–F, Audio A3, new game/agent or merge without owner approval.
 
 **M3.C:** independent technical review of the draft engine/playtests PRs (REPORT-FOR-CODEX-M3C.md), the owner's short phone recording test (QUESTIONS-FOR-OWNER.md), replay of the owner's file with `replay_recording` / `inspect_recording`, then the owner's merge decision. No M3.D–F, Audio A3, new independent agent or merge without owner approval.
@@ -1592,6 +1596,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-12 — Codex, M3.D bounded exploration
+
+Recovered authorized main f1cbb32 and accepted replay infrastructure. Branch codex/m3d-bounded-exploration; D0 commit5616c5d, contract50a7783, shared execution/interfaces d1c65da. Original human recording absent; matching public project/player found, zero human replay comparisons. Strict finite contract, actual-runtime prefix beam/policies, independent replay, timing/recovery, proposed regressions; focused tests and measurements in STATUS. Final fullCI/review pending; no merge or later increments.
 
 ### 2026-12-12 — Claude, M3.C-Final final correctness gate (second review)
 - Asked: five targeted points from the review at main 047e34f (A final-boundary hash, B experimental execution validity, C project/player identity, D cut display-state assertions, E intermittent transition failure).
@@ -2425,3 +2433,9 @@ Added contact slash taper/entrance, actual-phase direction/progress warnings, cu
 ### 2026-12-08 — Codex D-Final official export group
 
 New draft playtests PR11 at44e3b885: four official verified exports from runtime a47f65e, historical builds untouched, original Ember bytes preserved. Engine CI47921488526 passed build+31 test suites including C270; local npm test interrupted after slow screenshot-heavy authoring progress, not a local pass. Added27th focused coverage and browser61 for nested/independent/outlive run ownership. Independent authoring trial pending. Measurement group now investigates true retainers: initial preflight found its own undisposed readiness handle retained Game; corrected probe is being verified. Long soak still NOT completed. Continue memory, isolated perf and finalCI; do not stop at this checkpoint.
+
+## M3.D-Final ongoing
+Resume `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` on branch `codex/m3d-bounded-exploration`. Human recording is privately available but exact replay is incompatible on current viewport; do not publish or alter it. Four reviewer concerns have deterministic reproductions and targeted fixes under verification. Final CI and independent review remain required. Do not start M3.E/F or Audio A3 or merge.
+
+## M3.D final acceptance pass
+Continue from `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md`: focused ownership and exercised-timing corrections in progress. Replay layout remains a limited compatibility disposition, not a bypass of existing checks. Preserve independent review from main; run final CI on stable source, keep PR draft and stop for review.

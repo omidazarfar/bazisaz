@@ -1,0 +1,32 @@
+Source 3f3d48ef779134242558e94a9a47e16a9c65d3d4
+Run 48991883045, job150688262380
+https://github.com/omidazarfar/bazisaz/actions/runs/48991883045/job/150688262380
+Only test output excerpt; no setup credentials or download URLs.
+
+PASS the recording player records a real session (trusted touches, marks, checkpoints) and keeps it on the phone
+2026-12-12T15:34:00.0860519Z PASS three independent replays of the recorded session match every checkpoint and the final state
+2026-12-12T15:34:00.6465036Z node:internal/modules/run_main:107
+2026-12-12T15:34:00.6465564Z     triggerUncaughtException(
+2026-12-12T15:34:00.6465807Z     ^
+2026-12-12T15:34:00.6465907Z 
+2026-12-12T15:34:00.6466062Z AssertionError [ERR_ASSERTION]: "matched"
+2026-12-12T15:34:00.6466419Z + actual - expected
+2026-12-12T15:34:00.6466604Z 
+2026-12-12T15:34:00.6466707Z + 'matched'
+2026-12-12T15:34:00.6466923Z - 'diverged'
+2026-12-12T15:34:00.6467162Z 
+2026-12-12T15:34:00.6467553Z     at file:///home/runner/work/bazisaz/bazisaz/scripts/m3c-replay.smoke.mjs:130:10
+2026-12-12T15:34:00.6468168Z     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+2026-12-12T15:34:00.6469281Z     at async check (file:///home/runner/work/bazisaz/bazisaz/scripts/m3c-replay.smoke.mjs:20:3)
+2026-12-12T15:34:00.6470041Z     at async file:///home/runner/work/bazisaz/bazisaz/scripts/m3c-replay.smoke.mjs:122:1 {
+2026-12-12T15:34:00.6470552Z   generatedMessage: false,
+2026-12-12T15:34:00.6470869Z   code: 'ERR_ASSERTION',
+2026-12-12T15:34:00.6471134Z   actual: 'matched',
+2026-12-12T15:34:00.6471430Z   expected: 'diverged',
+2026-12-12T15:34:00.6471849Z   operator: 'strictEqual',
+2026-12-12T15:34:00.6472055Z   diff: 'simple'
+2026-12-12T15:34:00.6472256Z }
+2026-12-12T15:34:00.6472351Z 
+2026-12-12T15:34:00.6472429Z Node.js v24.22.3
+2026-12-12T15:34:00.6750522Z ##[error]Process completed with exit code 1.
+2026-12-12T15:34:00.6814490Z 

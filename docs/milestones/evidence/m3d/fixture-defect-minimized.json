@@ -1,0 +1,170 @@
+{
+  "recording": {
+    "format": "bazisaz-recording/1",
+    "id": "91f88a4808039f1c4d454634",
+    "createdAt": "2026-12-12T14:48:57.900Z",
+    "project": {
+      "name": "M3D resource fixture",
+      "appId": "com.example.encounter",
+      "hash": {
+        "algorithm": "sha256",
+        "value": "c822e8617d1a1b235609f4e74ffc66c05224904f84933651d41ebebf0b5cb569"
+      }
+    },
+    "build": {
+      "playerHash": "0ab3b843dd84b3"
+    },
+    "settings": {
+      "seed": 7,
+      "deterministic": true,
+      "stepSeconds": 0.016666666666666666,
+      "reducedMotion": false,
+      "fill": false,
+      "lighten": false,
+      "startScene": "s"
+    },
+    "viewport": {
+      "css": {
+        "width": 360,
+        "height": 640
+      },
+      "view": {
+        "width": 720,
+        "height": 1280
+      }
+    },
+    "storage": {
+      "policy": "snapshot",
+      "complete": true,
+      "entries": {}
+    },
+    "inputs": [
+      {
+        "frame": 24,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      },
+      {
+        "frame": 24,
+        "type": "pointerUp",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      },
+      {
+        "frame": 26,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      },
+      {
+        "frame": 26,
+        "type": "pointerUp",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      },
+      {
+        "frame": 28,
+        "type": "pointerDown",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      },
+      {
+        "frame": 28,
+        "type": "pointerUp",
+        "pointerId": 1,
+        "x": 200,
+        "y": 200
+      }
+    ],
+    "scenes": [
+      {
+        "frame": 0,
+        "scene": "s",
+        "reason": "start"
+      }
+    ],
+    "checks": {
+      "every": 60,
+      "hashes": []
+    },
+    "keyframes": [],
+    "marks": [],
+    "unsupported": [],
+    "end": {
+      "frame": 29,
+      "reason": "stopped",
+      "complete": true,
+      "finalHash": "041b5094415263"
+    }
+  },
+  "actions": [
+    "wait",
+    "rapid",
+    "rapid",
+    "rapid"
+  ],
+  "verification": {
+    "verified": true,
+    "status": "matched",
+    "coverage": {
+      "requestedFrame": 29,
+      "reachedFrame": 29,
+      "totalFrames": 29,
+      "reachedRequested": true,
+      "fullAttempted": true,
+      "reachedEnd": true,
+      "checkpoints": {
+        "expected": 0,
+        "compared": 0,
+        "matched": 0,
+        "notCovered": 0
+      },
+      "finalHash": {
+        "compared": true,
+        "recorded": "041b5094415263",
+        "actual": "041b5094415263",
+        "match": true
+      },
+      "inputs": {
+        "dispatched": 6,
+        "expected": 6
+      }
+    },
+    "identity": {
+      "project": {
+        "recorded": {
+          "algorithm": "sha256",
+          "value": "c822e8617d1a1b235609f4e74ffc66c05224904f84933651d41ebebf0b5cb569"
+        },
+        "actual": {
+          "algorithm": "sha256",
+          "value": "c822e8617d1a1b235609f4e74ffc66c05224904f84933651d41ebebf0b5cb569"
+        },
+        "match": true
+      },
+      "build": {
+        "recorded": "0ab3b843dd84b3",
+        "actual": "0ab3b843dd84b3",
+        "match": true
+      }
+    },
+    "assertions": [
+      {
+        "path": "variables.energy",
+        "op": "<",
+        "value": 0,
+        "actual": -1,
+        "outcome": "passed",
+        "passed": true
+      }
+    ],
+    "divergence": null,
+    "reason": null
+  }
+}

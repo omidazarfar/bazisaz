@@ -1,0 +1,47 @@
+{
+  "format": "bazisaz-regression/1",
+  "status": "proposed",
+  "title": "Exploration invariant violation",
+  "source": {
+    "recording": "91f88a4808039f1c4d454634",
+    "mark": null,
+    "markType": null,
+    "markFrame": null,
+    "project": {
+      "algorithm": "sha256",
+      "value": "c822e8617d1a1b235609f4e74ffc66c05224904f84933651d41ebebf0b5cb569"
+    },
+    "build": {
+      "playerHash": "0ab3b843dd84b3"
+    },
+    "scene": null,
+    "run": null
+  },
+  "reproduction": {
+    "replayFrom": 0,
+    "untilFrame": 29,
+    "inputs": 6,
+    "seed": 7
+  },
+  "expectedBehavior": "Declared invariant must hold.",
+  "failingBehavior": "Independently replayed invariant violation.",
+  "assertions": [
+    {
+      "path": "variables.energy",
+      "op": ">=",
+      "value": 0
+    }
+  ],
+  "limitations": [
+    "replays from frame 0 (no snapshot restore)",
+    "a reproduction counts only when the replayed state at the frame is confirmed by a recorded hash (a mark, a checkpoint or the end)",
+    "object.<id> paths need exactly one living object of that id",
+    "against a changed project only the assertions decide (an experimental verification, not a reproduction)"
+  ],
+  "exploration": {
+    "run": "2e2bb3aca2877575162911a3",
+    "classification": "reproduced-assertion-violation",
+    "originalWitness": "91f88a4808039f1c4d454634",
+    "review": "required; no repair knowledge promoted"
+  }
+}

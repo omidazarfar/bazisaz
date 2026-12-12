@@ -156,3 +156,7 @@ A limit ends recording with that reason at the last committed boundary and marks
 - **Replay always starts at frame 0.** Snapshot/restore is not available; see `docs/milestones/evidence/m3c/SNAPSHOT-FEASIBILITY.md`.
 - **Mouse hover is not recorded.** Only pressed pointers are. Games that react to hover alone are not covered.
 - **The recording build runs the game in fixed 1/60 s steps.** At most 4 steps run per screen frame. A very slow phone therefore slows the game, as a replay will.
+
+M3.D algorithmic witnesses reuse this exact replay/identity/assertion contract; see [exploration](exploration.md). They are synthetic test strategies, never human recordings. No restore or projected-state dedup is implied.
+
+M3.D acceptance investigation: recorded simulation view is checked before replay inputs and after recorded viewport changes. Different native fitted dimensions are incompatible; a change in CSS dimensions alone is not proof of equivalent responsive layout or coordinate mapping. No replay-only layout reconstruction has been accepted yet. Exact mode requires matching player identity; compatibility is not proof of an identical physical device environment.

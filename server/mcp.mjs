@@ -905,6 +905,27 @@ const replayBrief = (r) => {
 const REC_NAME = { type: 'string', description: `A recording in the games folder (the exported file renamed to <name>${REC_EXT}).` };
 const REC_MODE = { type: 'string', enum: ['exact', 'compatible', 'experimental'], description: 'exact (default): same game and player build. compatible: same game, another build. experimental: play it against the open (changed) game on purpose; differences are reported, not called divergence.' };
 
+// M3.D: one request, compact answer, then selective retrieval. All exported names use GamesFolder.
+tool('explore_game', 'Bounded deterministic solve/fuzz/timing/compare/recover on the official player, without model calls inside exploration. A solved witness is separately replayed; exhaustion never means unwinnable. Read guide exploration for data contract and supported semantics. Keeps only the latest bounded result.',
+  {properties:{config:{type:'object',description:'bazisaz-exploration/1 request, see read_guide exploration.'}},required:['config']}, async ({config}) => {
+    const project=(await need()).project;
+    return text(JSON.stringify(await engine.explore(project,config)));
+  }, READ);
+tool('inspect_exploration', 'Select latest exploration evidence; no whole candidate dump by default. section cancel cooperatively cancels active exploration. Optional name exports a witness/failure recording or proposed regression within games folder; never promotes repair knowledge.',
+  {properties:{section:{type:'string',enum:['summary','config','runs','witness','failure','suspectedFailure','minimized','regression','softlock','findings','episodes','cancel']},name:{type:'string',description:'Optional flat file name for witness/failure/minimized recording or regression export.'}},required:['section']}, async ({section,name}) => {
+    const value=engine.inspectExploration(section);
+    if(name!==undefined){
+      if(!['witness','failure','minimized','regression'].includes(section)||!value)throw new Refused('Only retained witness/failure/minimized recordings or a proposed regression can be exported.');
+      const ext=section==='regression'?'.regression.json':'.recording.json';
+      const payload=section==='regression'?value:value.recording;
+      const path=folder.write(name,JSON.stringify(payload,null,2),ext);
+      return text(JSON.stringify({written:path,status:section==='regression'?'proposed':'unreviewed-recording',recording:payload.id??null}));
+    }
+    const raw=JSON.stringify(value);
+    if(Buffer.byteLength(raw)>24*1024)return text(JSON.stringify({section,truncated:true,bytes:Buffer.byteLength(raw),message:'Detailed evidence exceeds24KiB. Export the recording by name or inspect summary/findings; no truncated state is assertion evidence.'}));
+    return text(raw);
+  });
+
 tool('replay_recording', 'Plays a human recording (made with a recording-enabled export) again from its first frame against the open game, comparing gameplay-state hashes at every checkpoint. Status: matched (only a full replay: every checkpoint and the final hash compared and equal, no gameplay error), diverged (first different checkpoint and the last matching one; the exact step lies between), incompatible (another game, build or screen), incomplete (the recording ended early: its committed prefix is checked), unsupported, unverified (nothing recorded confirms it), error (the game raised an error), invalid. claim and coverage say exactly what was compared. Read docs: read_guide "replay".',
   { properties: { recording: REC_NAME, mode: REC_MODE }, required: ['recording'] }, async ({ recording, mode = 'exact' }) => {
     const rec = readRecording(recording);
@@ -1209,7 +1230,7 @@ server.setRequestHandler(CallToolRequestSchema, (request) => {
       idle.unref();
     }
   };
-  const cancelling = request.params.name === 'cancel_playtest';
+  const cancelling = request.params.name === 'cancel_playtest' || request.params.name === 'inspect_exploration' && request.params.arguments?.section === 'cancel';
   const job = cancelling ? execute() : queue.then(execute);
   if (!cancelling) queue = job.catch(() => {});
   return job;

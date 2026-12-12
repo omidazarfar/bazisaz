@@ -18,3 +18,5 @@ Which tool for which job: topic workflow. Progressive reference: topic reference
 Fix only reproduced defects. `run_game` is a short sanity check; `take_pictures` inspects every changed scene. Use persistent Playtest for gestures/state. If a capability is missing, `report_missing` records the friction instead of hiding it with runtime code.
 
 Raw project JSON and change operations differ: omit an optional enum field or use its listed value (for example `sky:"none"`); `sky:null` is invalid raw JSON. In change/batch `changes`, null removes an optional field, except explicitly nullable condition/background/music. Read the validator's suggested values rather than copying a change payload into a declaration.
+
+Algorithmic exploration (M3.D): read_guide `exploration`, then `explore_game` / `inspect_exploration` (CLI `game.mjs explore`). Explicit objectives/action space/seed/budget; only independently replayed witnesses count, exhaustion is not unwinnability, a failed policy is not automatically a bug.

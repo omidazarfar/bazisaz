@@ -1,0 +1,46 @@
+{
+  "brief": "Reach score2 using only wait24 or tap(200,200)+24frames; seed7/design360x640/fresh storage.",
+  "providerTokens": null,
+  "monetaryCost": null,
+  "modelCalls": null,
+  "limitation": "Manual arm is a scripted, observation-driven surrogate of existing agent workflow, not measured independent model behavior. n=1; no economic superiority claim.",
+  "manual": {
+    "toolOperations": 8,
+    "rawResultBytes": 6421,
+    "observations": 4,
+    "stateOnlyObservations": 4,
+    "screenshots": 0,
+    "frames": 72,
+    "score": 2,
+    "wallSeconds": 30.090395368000003,
+    "intervention": "3 scripted decisions; no model token instrumentation"
+  },
+  "algorithmic": {
+    "toolOperations": 1,
+    "rawResultBytes": 1995,
+    "stateOnlyObservations": 0,
+    "screenshots": 0,
+    "work": {
+      "frames": 410,
+      "chargedFrames": 433,
+      "executions": 10,
+      "expanded": 9,
+      "prefixFrames": 192,
+      "verificationFrames": 49,
+      "cleanupErrors": 0,
+      "contextAttempts": 10,
+      "contextsOpened": 10,
+      "contextsClosed": 10,
+      "activeContexts": 0,
+      "peakContexts": 1,
+      "peakRetained": 4,
+      "rejectedPaths": 0,
+      "verificationRuns": 1,
+      "wallSeconds": 9.323739086000002
+    },
+    "status": "solved",
+    "verifiedWitness": true,
+    "wallSeconds": 9.662885996000002,
+    "modelCallsInSearchLoop": 0
+  }
+}
