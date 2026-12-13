@@ -40,6 +40,7 @@ export async function playtestCli(project, directory, options = {}) {
         if (!Object.hasOwn(schemas, operation) || Object.keys(args).some((k) => !schemas[operation].includes(k))) throw new Error('Unknown playtest operation or argument. See docs/agents/playtest.md.');
         let result = await engine.playtest(operation, { session, ...args });
         if (operation === 'observe' && !result.png) result=result.observation;
+        if (operation === 'quality' && result.png) { const review=result.review; const path=resolve(out,`run-${review.source.run}-frame-${review.source.frame}-quality.png`);writeFileSync(path,result.png);result={...review,screenshotPath:path}; }
         if (result.png) {
           const o = result.observation;
           const path = resolve(out, `run-${o.run}-frame-${o.frame}-observation-${o.observation}.png`);

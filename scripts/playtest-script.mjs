@@ -13,7 +13,7 @@ export const OBSERVE_FIELDS = [
   "limit",
 ];
 export const OP_FIELDS = {
-  quality: [],
+  quality: ["mode"],
   advance: ["frames", "seconds", "inputs"],
   observe: OBSERVE_FIELDS,
   control: ["paused", "step"],
@@ -160,7 +160,10 @@ export async function runPlaytestScript(
           );
         result = lastObservation;
       }
-      if (operation === "quality") lastObservation = result;
+      if (operation === "quality") {
+        if (result.png) { const review=result.review; save(`run-${review.source.run}-frame-${review.source.frame}-quality.png`, result.png); result=review; }
+        lastObservation = result;
+      }
       results.push({
         step: index,
         operation,

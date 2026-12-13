@@ -99,7 +99,7 @@ export class Engine {
       if (error) throw new Error(error);
       await played.page.evaluate(() => document.fonts.ready);
       return { ...played, dispose: () => context.close() };
-    } catch (error) { await context.close().catch(() => {}); throw error; }
+    } catch (error) { try { await context.close(); } catch { this.#cleanupPending = true; error.contextCleanupFailed = true; } throw error; }
   }, async () => {
     let gitHead = null;
     try { gitHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(); } catch { /* release without Git */ }
@@ -175,9 +175,10 @@ export class Engine {
 
   async playtest(operation, args) {
     if (operation === 'quality') {
-      if (!args || Object.keys(args).some(k => k !== 'session')) throw new Error('quality requires only an active Lab session');
-      const { observation } = await this.#lab.observe({session: args.session, mode:'summary', diagnostics:['quality']});
-      return qualityFromLab(observation);
+      if (!args || Object.keys(args).some(k => !['session','mode'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session and mode state or screenshot');
+      const { observation, png } = await this.#lab.observe({session: args.session, mode:args.mode==='screenshot'?'screenshot':'summary', diagnostics:['quality']});
+      const review=qualityFromLab(observation,this.#lab.identity({session:args.session}).playerSha256,png??null);
+      return png?{review,png}:review;
     }
     const methods = { advance: 'advance', observe: 'observe', control: 'control', restart: 'restart', recording: 'recording', close: 'close', cancel: 'close' };
     if (!Object.hasOwn(methods, operation)) throw new Error('Unknown playtest operation.');

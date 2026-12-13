@@ -304,8 +304,13 @@ export class PlaytestLab {
 
   async dispose(s) {
     const dispose = s.disposePlayer;
-    s.disposePlayer = null;
-    await (dispose ? dispose() : s.page?.close())?.catch(() => {});
+    try {
+      await (dispose ? dispose() : s.page?.close());
+      s.disposePlayer = null;
+    } catch (error) {
+      s.status = 'cleanup-failed';
+      throw new Error(`Playtest cleanup failed; ownership retained for explicit retry: ${String(error.message ?? error).slice(0,200)}`, {cause:error});
+    }
   }
 
   async release(s) {
@@ -319,13 +324,19 @@ export class PlaytestLab {
     }, {codes:held,pointers}).catch(() => {});
   }
 
+  identity({ session }) {
+    const s = this.require(session, false);
+    return { playerSha256: s.manifest.engine?.playerSha256 ?? null };
+  }
+
   recording({ session }) {
     const s = this.require(session, false);
     return { ...s.manifest, ...this.summary(s), interruptedChunk: s.interruptedChunk, runs: structuredClone(s.runs), inputs: structuredClone(s.inputs), observations: structuredClone(s.observations), observationsOmitted:s.observationCount-s.observations.length, observationHistoryBytes:s.recordingBytes, terminalErrors: s.errors.slice(-24), replay: 'Restart creates fresh storage and frame zero. Re-submit the recorded normalized inputs per run. Native randomness is uncontrolled; no deterministic replay guarantee.' };
   }
 
   async close({ session, cancel = false } = {}) {
-    const s = session ? this.require(session) : this.active;
+    const s = this.active;
+    if (session && (!s || s.id !== session)) throw new Error('No matching active playtest to close.');
     if (!s) return { status: 'closed' };
     if (s.busy && !cancel) throw new Error('Advance is in progress; use cancel_playtest to interrupt it.');
     if (s.inFlight) s.interruptedChunk = { ...s.inFlight, outcome: 'page interrupted; partial delivery beyond last acknowledged frame is unknown' };
