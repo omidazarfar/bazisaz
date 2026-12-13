@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity, replayRecording } from './recording.mjs';
 import { exploreGame } from './exploration.mjs';
-import { qualityFromLab, compareQualitySnapshots } from './quality-evidence.mjs';
+import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign } from './quality-evidence.mjs';
 import {randomUUID} from 'node:crypto';
 import { validateExploration } from './exploration-contract.mjs';
 
@@ -195,15 +195,25 @@ export class Engine {
   async playtest(operation, args) {
     if(operation==='qualityCompare')return this.compareQuality(args);
     if (operation === 'quality') {
-      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
+      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
       if(args.comparison!==undefined&&typeof args.comparison!=='boolean')throw new Error('comparison must be boolean');
       if(args.includeSignals!==undefined&&typeof args.includeSignals!=='boolean')throw new Error('includeSignals must be boolean');
+      if(args.includeDesign!==undefined&&typeof args.includeDesign!=='boolean')throw new Error('includeDesign must be boolean');
       if(args.includeReplay!==undefined&&typeof args.includeReplay!=='boolean')throw new Error('includeReplay must be boolean');
       if(args.includeExploration!==undefined&&typeof args.includeExploration!=='boolean')throw new Error('includeExploration must be boolean');
       if(args.targets!==undefined&&(!Array.isArray(args.targets)||args.targets.length>8||args.targets.some(x=>typeof x!=='string'||x.length>120)))throw new Error('quality targets must be at most 8 short object ids');
       const { observation, png } = await this.#lab.observe({session: args.session, mode:args.mode==='screenshot'?'screenshot':args.targets?.length?'state':'summary', diagnostics:args.includeSignals?['quality','input','gameplay','feedback']:['quality'],...(args.targets?.length?{entityIds:args.targets,fields:['visible','screenBox','spawned'],limit:16}:{})});
       const identity=this.#lab.identity({session:args.session});
       const review=qualityFromLab(observation,identity.playerSha256,png??null,args.targets??[],args.includeExploration?this.#lastExploration?.summary??null:null,identity.playerCyrb53,args.includeExploration===true,args.includeReplay?this.#lastQualityReplay:null,args.includeReplay===true,args.includeSignals===true);
+      if (args.includeDesign) {
+        const project = this.#lab.qualityDesignProject({session:args.session});
+        if (!project) review.design = {status:'unavailable',reason:'Project exceeds the 2 MiB design-review bound.'};
+        else {
+          const design = await this.agent('designReview', project);
+          review.design = summarizeQualityDesign(design);
+        }
+        review.coverage.design = review.design.status;
+      } else review.coverage.design = 'not-evaluated';
       if(args.comparison){
         const context=args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene}):{available:false,reason:'Select exactly one declared object target.'};
         const id=randomUUID();review.comparison={id,available:context.available,reason:context.reason??null};

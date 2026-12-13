@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {qualityFromLab,compareQualitySnapshots} from './quality-evidence.mjs';
+import {qualityFromLab,compareQualitySnapshots,summarizeQualityDesign} from './quality-evidence.mjs';
 import {validateScript} from './playtest-script.mjs';
 const base={frame:3,run:0,projectRevision:'a'.repeat(64),session:'s',scene:'one',quality:{details:[{code:'runtime.collision-callback-rejected',severity:'warning',path:'collision.callbacks',observed:3,expected:'admitted',suggestion:'inspect'}]}};
 const r=qualityFromLab(base);assert.equal(r.status,'partial');assert.equal(r.findings.length,1);assert.equal(r.findings[0].observed,3);assert.equal(r.findings[0].source.frame,3);assert.equal(r.coverage.visual,'not-evaluated');assert.equal(r.findings[0].id,qualityFromLab(base).findings[0].id);assert.equal(r.findings[0].id,qualityFromLab({...base,projectRevision:'b'.repeat(64)}).findings[0].id);
@@ -14,3 +14,5 @@ const source={projectRevision:'a'.repeat(64),player:'c'.repeat(64),seed:7,layout
 assert.doesNotThrow(()=>validateScript({version:1,steps:[{operation:'qualityCompare',before:'a',after:'b'}]}));assert.throws(()=>validateScript({version:1,steps:[{operation:'qualityCompare',before:'a',after:'b',code:'x'}]}));
 const signals=qualityFromLab({...base,input:{rejectedTargets:1,eventsDropped:0},gameplay:{playerDamageEvents:0},feedback:{recent:[]}},null,null,[],null,null,false,null,false,true);assert.equal(signals.signals.input.rejectedTargets,1);assert.equal(signals.findings.find(f=>f.code==='quality.input-target-rejected').evidenceStrength,'heuristic');assert.match(signals.findings.find(f=>f.code==='quality.input-target-rejected').possibleExplanation,/intentional/);assert.equal(signals.signals.feedback.recentEmissionCount,0);assert(!signals.findings.some(f=>f.code==='missing-feedback'));
 console.log('PASS M3.E Lab evidence projection (mock; not runtime evidence)');
+
+const dr=summarizeQualityDesign({intent:{present:true,plan:{secret:'not returned'}},concerns:Array(10).fill({id:'c',confidence:'low',question:'Why?',evidence:'declared',consider:'inspect'})});assert.equal(dr.status,'advisory');assert.equal(dr.concerns.length,8);assert.equal(dr.truncated,true);assert(!JSON.stringify(dr).includes('secret'));assert.equal(summarizeQualityDesign({error:'x'}).status,'unavailable');

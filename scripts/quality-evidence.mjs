@@ -73,3 +73,19 @@ export function compareQualitySnapshots(before,after){
  const was=outside(aa[0].screenBox,a.source.view),now=outside(bb[0].screenBox,b.source.view);
  return {status:was&&!now?'observed-condition-resolved':'no-resolution-evidence',condition:'selected projected entity box outside view',target:x.target,before:{project:a.source.projectRevision,frame:a.source.frame,box:aa[0].screenBox,image:a.source.image},after:{project:b.source.projectRevision,frame:b.source.frame,box:bb[0].screenBox,image:b.source.image},controls:{samePlayer:true,sameSeed:true,sameFrame:true,sameViewCameraAndWorldHudTransforms:true,sameInputAndAdvanceDigest:true,sameProjectExceptDeclaredX:true},limitations:['Projected entity box is not a rendered-pixel bound; screenshots remain unreviewed.','Object-local transforms, masks, and rendered-pixel bounds are not assessed. No claim of visibility, perceived improvement, fun, fairness or absence of other regressions.']};
 }
+
+// Design review is static, advisory and produced by the official editor from the Lab-owned snapshot.
+// Do not return author-supplied plan text or treat a concern as an observed gameplay defect.
+export function summarizeQualityDesign(design) {
+ if (!design || typeof design !== 'object' || design.error || !Array.isArray(design.concerns))
+  return {status:'unavailable',reason:'Official design review did not return usable concerns.'};
+ const clean = (v, max=200) => typeof v === 'string' ? v.slice(0,max) : null;
+ const concerns=design.concerns.slice(0,8).map(c=>({
+  id:clean(c?.id,80), evidenceStrength:'heuristic', confidence:['low','medium'].includes(c?.confidence)?c.confidence:'unknown',
+  question:clean(c?.question), declarationEvidence:clean(c?.evidence), explained:c?.explained===true,
+  suggestedInvestigation:clean(c?.consider,240)
+ }));
+ return {status:'advisory',scope:'Static declarations and stated design intent of the Lab project; not runtime observation.',
+  intentPresent:design.intent?.present===true, concerns, truncated:design.concerns.length>8,
+  limitations:['An explanation is an author statement, not verified behavior. Absence of concerns does not establish quality, enjoyment or fairness.']};
+}

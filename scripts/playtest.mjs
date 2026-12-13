@@ -338,6 +338,13 @@ export class PlaytestLab {
     return { playerSha256: s.manifest.engine?.playerSha256 ?? null, playerCyrb53: s.manifest.engine?.playerCyrb53 ?? null };
   }
 
+  // Only the Lab-owned immutable project snapshot may feed an optional static design review.
+  qualityDesignProject({ session }) {
+    const s = this.require(session);
+    if (s.manifest.projectBytes > 2 * 1024 * 1024) return null;
+    return structuredClone(s.project);
+  }
+
   // Conservative, opt-in proof material for a single declared object's x-only edit.
   qualityComparisonContext({session,target,scene}) {
     const s=this.require(session),matches=s.project.scenes.filter(x=>x.id===scene).flatMap(x=>x.objects.filter(o=>o.id===target));
