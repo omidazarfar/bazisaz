@@ -221,7 +221,7 @@ export class Engine {
       const identity=this.#lab.identity({session:args.session});
       const review=qualityFromLab(observation,identity.playerSha256,png??null,args.targets??[],args.includeExploration?this.#lastExploration?.summary??null:null,identity.playerCyrb53,args.includeExploration===true,args.includeReplay?this.#lastQualityReplay:null,args.includeReplay===true,args.includeSignals===true);
       if (args.includePixels) {
-        review.renderedSample = await this.#lab.qualityPixelSummary({session:args.session,png,image:observation.image,regions:review.selectedTargets.filter(t=>t.visible&&t.screenBox).map(t=>t.screenBox),view:review.source.view});
+        review.renderedSample = await this.#lab.qualityPixelSummary({session:args.session,png,image:observation.image,regions:review.selectedTargets.filter(t=>t.visible&&t.screenBox).map(t=>({target:t.definition,instance:t.instance,...t.screenBox})),view:review.source.view});
         review.coverage.visual = review.renderedSample.status === 'sampled' ? 'sampled-not-perceptually-reviewed' : 'captured-unreviewed';
       }
       if (args.includeStatic) {

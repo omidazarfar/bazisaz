@@ -358,8 +358,8 @@ export class PlaytestLab {
           for(let i=0;i<pixels.length;i+=4){const y=Math.round(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]);min=Math.min(min,y);max=Math.max(max,y);sum+=y;}
           const local=[];
           for(const r of regions){const x=Math.max(0,Math.floor(r.x/ view.width*bitmap.width)),y=Math.max(0,Math.floor(r.y/view.height*bitmap.height));const right=Math.min(bitmap.width,Math.ceil((r.x+r.width)/view.width*bitmap.width)),bottom=Math.min(bitmap.height,Math.ceil((r.y+r.height)/view.height*bitmap.height));
-            if(right<=x||bottom<=y){local.push({status:'outside'});continue;}
-            const rc=document.createElement('canvas');rc.width=32;rc.height=32;const cx=rc.getContext('2d',{willReadFrequently:true});cx.drawImage(bitmap,x,y,right-x,bottom-y,0,0,32,32);const data=cx.getImageData(0,0,32,32).data;let lo=255,hi=0,total=0;for(let i=0;i<data.length;i+=4){const l=Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);lo=Math.min(lo,l);hi=Math.max(hi,l);total+=l;}local.push({status:'sampled',minLuma:lo,maxLuma:hi,meanLuma:Math.round(total/1024),pixels:[x,y,right-x,bottom-y]});}
+            if(right<=x||bottom<=y){local.push({target:r.target,instance:r.instance,status:'outside'});continue;}
+            const rc=document.createElement('canvas');rc.width=32;rc.height=32;const cx=rc.getContext('2d',{willReadFrequently:true});cx.drawImage(bitmap,x,y,right-x,bottom-y,0,0,32,32);const data=cx.getImageData(0,0,32,32).data;let lo=255,hi=0,total=0;for(let i=0;i<data.length;i+=4){const l=Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);lo=Math.min(lo,l);hi=Math.max(hi,l);total+=l;}local.push({target:r.target,instance:r.instance,status:'sampled',minLuma:lo,maxLuma:hi,meanLuma:Math.round(total/1024),pixels:[x,y,right-x,bottom-y]});}
           return {sampleWidth:64,sampleHeight:64,minLuma:min,maxLuma:max,meanLuma:Math.round(sum/4096),regions:local};
         } finally { bitmap.close(); }
       },{encoded:png.toString('base64'),regions:safeRegions,view});
