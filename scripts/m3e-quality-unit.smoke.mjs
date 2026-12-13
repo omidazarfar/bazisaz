@@ -16,3 +16,11 @@ const signals=qualityFromLab({...base,input:{rejectedTargets:1,eventsDropped:0},
 console.log('PASS M3.E Lab evidence projection (mock; not runtime evidence)');
 
 const dr=summarizeQualityDesign({intent:{present:true,plan:{secret:'not returned'}},concerns:Array(10).fill({id:'c',confidence:'low',question:'Why?',evidence:'declared',consider:'inspect'})});assert.equal(dr.status,'advisory');assert.equal(dr.concerns.length,8);assert.equal(dr.truncated,true);assert(!JSON.stringify(dr).includes('secret'));assert.equal(summarizeQualityDesign({error:'x'}).status,'unavailable');
+// Mock-only checks: malformed, oversized and mis-associated PNGs must not reach the page decoder.
+const {PlaytestLab}=await import('./playtest.mjs');const {createHash}=await import('node:crypto');
+let decodes=0;const lab=new PlaytestLab();lab.active={id:'s',status:'active',frame:3,run:0,page:{evaluate:async()=>{decodes++;return {sampleWidth:64,sampleHeight:64,minLuma:1,maxLuma:2,meanLuma:1};}}};
+const fake=Buffer.alloc(24);Buffer.from('89504e470d0a1a0a','hex').copy(fake);fake.writeUInt32BE(2001,16);fake.writeUInt32BE(1000,20);
+const digest=b=>createHash('sha256').update(b).digest('hex');
+assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:digest(fake),frame:3,run:0}})).status,'unavailable');
+fake.writeUInt32BE(20,16);assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:digest(fake),frame:4,run:0}})).status,'unavailable');
+assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:'bad',frame:3,run:0}})).status,'unavailable');assert.equal(decodes,0);

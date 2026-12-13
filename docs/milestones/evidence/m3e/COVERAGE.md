@@ -7,3 +7,5 @@
 - Not implemented or not proven: rendered occlusion/alpha-aware contrast, text clipping/readability, comprehensive visual composition, reliable action-feedback perception, mark-specific review, replay across separate CLI processes, general matched comparison, full resource/performance validation, human judgments, real-game targeted verified repair and final full CI. Missing evidence is never a pass. No economic or enjoyment score.
 
 - Optional M3.B design review: mock tests check capped concerns, unavailable results and omission of supplied plan text; official MCP integration passed on the Lab-owned project. These are static advisory concerns, not observed gameplay. The scripted CLI review passed, but its includeDesign option still needs a focused direct assertion.
+
+- Actual-player MCP screenshot sampling: passed same-PNG hash association and sampled result. Mock-only malformed, too-large and mismatched-frame inputs are refused before decoding. A coarse image sample does not establish readability, object visibility or visual quality.

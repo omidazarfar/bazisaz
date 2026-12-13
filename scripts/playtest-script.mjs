@@ -13,7 +13,7 @@ export const OBSERVE_FIELDS = [
   "limit",
 ];
 export const OP_FIELDS = {
-  quality: ["mode", "targets", "includeExploration", "includeReplay", "includeSignals", "includeDesign", "comparison"],
+  quality: ["mode", "targets", "includeExploration", "includeReplay", "includeSignals", "includeDesign", "includePixels", "comparison"],
   qualityCompare: ["before", "after"],
   advance: ["frames", "seconds", "inputs"],
   observe: OBSERVE_FIELDS,
