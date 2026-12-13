@@ -339,7 +339,7 @@ export class PlaytestLab {
   }
 
   // Sample an already captured official PNG, never a caller-provided image or a second game render.
-  async qualityPixelSummary({session, png, image}) {
+  async qualityPixelSummary({session, png, image, regions=[], view}) {
     const s = this.require(session);
     if (!Buffer.isBuffer(png) || png.length < 24 || png.length > 4 * 1024 * 1024 ||
         png.subarray(0,8).toString('hex') !== '89504e470d0a1a0a' || sha256(png) !== image?.sha256 ||
@@ -347,7 +347,8 @@ export class PlaytestLab {
     const width=png.readUInt32BE(16),height=png.readUInt32BE(20);
     if(!width || !height || width * height > 2_000_000) return {status:'unavailable',reason:'Screenshot exceeds decoded pixel bound.'};
     try {
-      const sample=await s.page.evaluate(async ({encoded}) => {
+      const safeRegions=Array.isArray(regions)&&regions.length<=8&&view&&Number.isFinite(view.width)&&Number.isFinite(view.height)&&view.width>0&&view.height>0?regions.filter(r=>r&&[r.x,r.y,r.width,r.height].every(Number.isFinite)&&r.width>0&&r.height>0).slice(0,8):[];
+      const sample=await s.page.evaluate(async ({encoded,regions,view}) => {
         const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
         const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
         try {
@@ -355,9 +356,13 @@ export class PlaytestLab {
           const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,64,64);
           const pixels=ctx.getImageData(0,0,64,64).data;let min=255,max=0,sum=0;
           for(let i=0;i<pixels.length;i+=4){const y=Math.round(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]);min=Math.min(min,y);max=Math.max(max,y);sum+=y;}
-          return {sampleWidth:64,sampleHeight:64,minLuma:min,maxLuma:max,meanLuma:Math.round(sum/4096)};
+          const local=[];
+          for(const r of regions){const x=Math.max(0,Math.floor(r.x/ view.width*bitmap.width)),y=Math.max(0,Math.floor(r.y/view.height*bitmap.height));const right=Math.min(bitmap.width,Math.ceil((r.x+r.width)/view.width*bitmap.width)),bottom=Math.min(bitmap.height,Math.ceil((r.y+r.height)/view.height*bitmap.height));
+            if(right<=x||bottom<=y){local.push({status:'outside'});continue;}
+            const rc=document.createElement('canvas');rc.width=32;rc.height=32;const cx=rc.getContext('2d',{willReadFrequently:true});cx.drawImage(bitmap,x,y,right-x,bottom-y,0,0,32,32);const data=cx.getImageData(0,0,32,32).data;let lo=255,hi=0,total=0;for(let i=0;i<data.length;i+=4){const l=Math.round(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2]);lo=Math.min(lo,l);hi=Math.max(hi,l);total+=l;}local.push({status:'sampled',minLuma:lo,maxLuma:hi,meanLuma:Math.round(total/1024),pixels:[x,y,right-x,bottom-y]});}
+          return {sampleWidth:64,sampleHeight:64,minLuma:min,maxLuma:max,meanLuma:Math.round(sum/4096),regions:local};
         } finally { bitmap.close(); }
-      },{encoded:png.toString('base64')});
+      },{encoded:png.toString('base64'),regions:safeRegions,view});
       return {status:'sampled',width,height,...sample,imageSha256:image.sha256,frame:image.frame,run:image.run,
         limitations:['64x64 resampling is a coarse screenshot measurement, not text contrast, object visibility, perceptual readability or quality.']};
     } catch { return {status:'unavailable',reason:'Screenshot sampling failed.'}; }
