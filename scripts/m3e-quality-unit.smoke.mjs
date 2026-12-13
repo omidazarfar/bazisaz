@@ -26,3 +26,15 @@ fake.writeUInt32BE(20,16);assert.equal((await lab.qualityPixelSummary({session:'
 assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:'bad',frame:3,run:0}})).status,'unavailable');assert.equal(decodes,0);
 
 const st=summarizeQualityStatic({valid:true,details:[{code:'quality.example',kind:'heuristic',message:'player definitely saw it',suggestion:'inspect'}]});assert.equal(st.status,'static-only');assert.equal(st.findings[0].kind,'heuristic');assert(!JSON.stringify(st).includes('player definitely saw it'));assert.equal(summarizeQualityStatic({error:'x'}).status,'unavailable');
+const {compareQualityWindow}=await import('./quality-evidence.mjs');
+const wa={source:{session:'s',run:0,projectRevision:'a',player:'p',seed:7,scene:'s',layout:'design',fps:60,frame:2,view:{width:720,height:1280}},signals:{input:{rejectedTargets:0}}};
+const wb={source:{...wa.source,frame:4},signals:{input:{rejectedTargets:1}}};
+assert.equal(compareQualityWindow(wa,wb,{available:true,events:[],total:0}).delta['input.rejectedTargets'],1);
+assert.equal(compareQualityWindow(wa,{...wb,source:{...wb.source,player:'other'}},{available:true}).status,'incomparable');
+assert.equal(compareQualityWindow(wa,wb,{available:false}).status,'insufficient-evidence');
+assert.equal(compareQualityWindow(wa,{...wb,source:{...wb.source,frame:2}},{available:true}).status,'incomparable');
+// Mock budget admission: an exhausted attribution session must not call renderer/page again.
+lab.active.qualityAttributionCount=16;
+assert.equal((await lab.qualityAttribution({session:'s',targets:['hero']})).status,'unavailable');
+await assert.rejects(lab.qualityAttribution({session:'s',targets:['a','b','c']}),/one or two/);
+assert.equal(decodes,0);

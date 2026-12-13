@@ -14,7 +14,7 @@ export const OBSERVE_FIELDS = [
 ];
 export const OP_FIELDS = {
   quality: ["mode", "targets", "includeExploration", "includeReplay", "includeSignals", "includeDesign", "includeStatic", "includePixels", "includeAttribution", "comparison"],
-  qualityCompare: ["before", "after"],
+  qualityCompare: ["before", "after", "mode"],
   qualityInspect: ["reviewId", "findingId"],
   advance: ["frames", "seconds", "inputs"],
   observe: OBSERVE_FIELDS,

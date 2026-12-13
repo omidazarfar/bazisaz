@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity, replayRecording } from './recording.mjs';
 import { exploreGame } from './exploration.mjs';
-import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign, summarizeQualityStatic } from './quality-evidence.mjs';
+import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign, summarizeQualityStatic, compareQualityWindow } from './quality-evidence.mjs';
 import {randomUUID} from 'node:crypto';
 import { validateExploration } from './exploration-contract.mjs';
 
@@ -187,9 +187,16 @@ export class Engine {
 
   #qualitySnapshots = new Map();
   compareQuality(args={}) {
-    if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!['before','after','session'].includes(k)))throw new Error('quality comparison accepts only retained review IDs');
+    if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!['before','after','session','mode'].includes(k)))throw new Error('quality comparison accepts only retained review IDs');
     const {before,after}=args;
     if(typeof before!=='string'||typeof after!=='string'||before.length>64||after.length>64)throw new Error('quality comparison requires two retained review IDs');
+    if(args.mode!==undefined&&!['geometry','window'].includes(args.mode))throw new Error('comparison mode must be geometry or window');
+    if(args.mode==='window') {
+      const a=this.#qualitySnapshots.get(before)?.review,b=this.#qualitySnapshots.get(after)?.review;
+      let inputs={available:false};
+      if(a&&b&&a.source.session===b.source.session)try{inputs=this.#lab.qualityWindowInputs({session:a.source.session,run:a.source.run,fromFrame:a.source.frame,toFrame:b.source.frame});}catch{}
+      return compareQualityWindow(a,b,inputs);
+    }
     return compareQualitySnapshots(this.#qualitySnapshots.get(before),this.#qualitySnapshots.get(after));
   }
   inspectQuality(args={}) {

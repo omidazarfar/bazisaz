@@ -995,8 +995,8 @@ tool('review_quality_state', 'Summarize bounded runtime-quality diagnostics from
   });
 tool('inspect_quality_finding', 'Inspect one finding in a retained quality review. At most four reviews are retained; expired or absent evidence is unavailable.',
   {properties:{reviewId:{type:'string',maxLength:64},findingId:{type:'string',maxLength:64}},required:['reviewId','findingId']}, async ({reviewId,findingId}) => labText(engine.inspectQuality({reviewId,findingId})));
-tool('compare_quality_state', 'Compare two retained quality reviews for a strictly controlled projected-box condition after one declared x-only edit. Returns incomparable whenever preconditions are unproven; does not assess rendered visibility or enjoyment.',
-  {properties:{before:{type:'string',maxLength:64},after:{type:'string',maxLength:64}},required:['before','after']}, async ({before,after}) => labText(engine.compareQuality({before,after})));
+tool('compare_quality_state', 'Compare two retained reviews: mode geometry checks a controlled projected-box edit; mode window reports official inputs and signal deltas over up to 600 frames of the same run. Missing or unmatched evidence is explicit; temporal association does not establish causality or perceived feedback.',
+  {properties:{mode:{type:'string',enum:['geometry','window']},before:{type:'string',maxLength:64},after:{type:'string',maxLength:64}},required:['before','after']}, async ({before,after,mode}) => labText(engine.compareQuality({before,after,mode})));
 tool('control_playtest', 'Freezes/resumes the laboratory debugger, or explicitly steps one frozen frame. This differs from a game\'s own pause menu: normal supported pause UI remains operable by timed inputs. Pending inputs due on a stepped frame use their normal event handlers.',
   { properties: { session: LAB_SESSION, paused: { type: 'boolean' }, step: { type: 'boolean' } }, required: ['session'] }, async (args) => {
     const result = await engine.playtest('control', args); await keepRecording(args.session); return labText(result);

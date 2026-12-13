@@ -97,3 +97,12 @@ export function summarizeQualityStatic(result) {
  const findings=result.details.slice(0,8).map(d=>({code:clean(d?.code,100),kind:d?.kind==='deterministic validation'?'deterministic-validation':'heuristic',scene:clean(d?.scene,100),object:clean(d?.object,100),path:clean(d?.path),suggestion:clean(d?.suggestion,240)}));
  return {status:'static-only',schemaValid:typeof result.valid==='boolean'?result.valid:null,findings,truncated:result.truncated===true||result.details.length>8,limitations:['Static quality notes are hypotheses; no player perception, gameplay outcome or overall quality was established.']};
 }
+
+export function compareQualityWindow(a,b,inputs) {
+ if(!a||!b)return {status:'insufficient-evidence',reason:'Both retained reviews required.'};
+ const x=a.source,y=b.source;
+ if(!x||!y||!['session','run','projectRevision','player','seed','scene','layout','fps'].every(k=>x[k]!==null&&x[k]!==undefined&&JSON.stringify(x[k])===JSON.stringify(y[k]))||JSON.stringify(x.view)!==JSON.stringify(y.view)||!Number.isInteger(x.frame)||!Number.isInteger(y.frame)||y.frame<=x.frame||y.frame-x.frame>600)return {status:'incomparable',reason:'Requires the same run and identities, unchanged scene/layout and a forward window of at most 600 frames.'};
+ if(!inputs?.available||!a.signals||!b.signals)return {status:'insufficient-evidence',reason:'Official window inputs and selected signal observations required.'};
+ const delta={};for(const group of ['input','gameplay'])for(const [key,value] of Object.entries(a.signals[group]??{})){const end=b.signals[group]?.[key];delta[group+'.'+key]=Number.isFinite(value)&&Number.isFinite(end)&&end>=value?end-value:null;}
+ return {status:'observed-window',fromFrame:x.frame,toFrame:y.frame,source:{project:x.projectRevision,player:x.player,session:x.session,run:x.run,scene:x.scene},inputs:inputs.events,inputCount:inputs.total,delta,feedback:{status:'unverified',reason:'Emission counts are not action attribution or perceived feedback.'},limitations:['Window association is temporal, not proof that a particular input caused each consequence. Intentional rejection, resource constraints and input gates require investigation. No human perception or overall quality claim.']};
+}

@@ -368,11 +368,21 @@ export class PlaytestLab {
     } catch { return {status:'unavailable',reason:'Screenshot sampling failed.'}; }
   }
 
+  qualityWindowInputs({session,run,fromFrame,toFrame}) {
+    const s=this.require(session);
+    if(s.run!==run||!Number.isInteger(fromFrame)||!Number.isInteger(toFrame)||fromFrame<0||toFrame<=fromFrame||toFrame>s.frame||toFrame-fromFrame>600)return {available:false};
+    const events=s.inputs.filter(e=>e.run===run&&e.dispatched&&e.frame>=fromFrame&&e.frame<toFrame);
+    if(events.length>32)return {available:false,reason:'Window input count exceeds 32.'};
+    return {available:true,total:events.length,events:events.map(({frame,type,pointerId,code,x,y})=>({frame,type,pointerId,code,x,y}))};
+  }
+
   // Lab-only synchronous renderer attribution. Never steps gameplay or changes entity visibility state.
   async qualityAttribution({session,targets}) {
     const s=this.require(session);
     if(s.busy)throw new Error('Wait for the advancing operation before attributing pixels.');
     if(!Array.isArray(targets)||targets.length<1||targets.length>2||targets.some(t=>typeof t!=='string'||t.length>120))throw new Error('Attribution requires one or two short target IDs.');
+    if((s.qualityAttributionCount??0)>=16)return {status:'unavailable',reason:'Attribution budget exhausted (16 calls per session).'};
+    s.qualityAttributionCount=(s.qualityAttributionCount??0)+1;
     s.busy=true;
     try {return await s.page.evaluate((targets)=>{
       const g=window.__game,screen=g.app.screen;
