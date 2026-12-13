@@ -89,3 +89,11 @@ export function summarizeQualityDesign(design) {
   intentPresent:design.intent?.present===true, concerns, truncated:design.concerns.length>8,
   limitations:['An explanation is an author statement, not verified behavior. Absence of concerns does not establish quality, enjoyment or fairness.']};
 }
+
+// Existing editor diagnostics are declarations only, never evidence of what a player perceived.
+export function summarizeQualityStatic(result) {
+ if(!result || typeof result!=='object' || result.error || !Array.isArray(result.details))return {status:'unavailable',reason:'Official static diagnostics did not return usable details.'};
+ const clean=(v,n=160)=>typeof v==='string'?v.slice(0,n):null;
+ const findings=result.details.slice(0,8).map(d=>({code:clean(d?.code,100),kind:d?.kind==='deterministic validation'?'deterministic-validation':'heuristic',scene:clean(d?.scene,100),object:clean(d?.object,100),path:clean(d?.path),suggestion:clean(d?.suggestion,240)}));
+ return {status:'static-only',schemaValid:typeof result.valid==='boolean'?result.valid:null,findings,truncated:result.truncated===true||result.details.length>8,limitations:['Static quality notes are hypotheses; no player perception, gameplay outcome or overall quality was established.']};
+}

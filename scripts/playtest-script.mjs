@@ -13,8 +13,9 @@ export const OBSERVE_FIELDS = [
   "limit",
 ];
 export const OP_FIELDS = {
-  quality: ["mode", "targets", "includeExploration", "includeReplay", "includeSignals", "includeDesign", "includePixels", "comparison"],
+  quality: ["mode", "targets", "includeExploration", "includeReplay", "includeSignals", "includeDesign", "includeStatic", "includePixels", "comparison"],
   qualityCompare: ["before", "after"],
+  qualityInspect: ["reviewId", "findingId"],
   advance: ["frames", "seconds", "inputs"],
   observe: OBSERVE_FIELDS,
   control: ["paused", "step"],
@@ -161,7 +162,7 @@ export async function runPlaytestScript(
           );
         result = lastObservation;
       }
-      if (operation === "qualityCompare") lastObservation = result;
+      if (operation === "qualityCompare" || operation === "qualityInspect") lastObservation = result;
       if (operation === "quality") {
         if (result.png) { const review=result.review; save(`run-${review.source.run}-frame-${review.source.frame}-quality.png`, result.png); result=review; }
         lastObservation = result;

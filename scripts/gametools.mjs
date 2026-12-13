@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity, replayRecording } from './recording.mjs';
 import { exploreGame } from './exploration.mjs';
-import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign } from './quality-evidence.mjs';
+import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign, summarizeQualityStatic } from './quality-evidence.mjs';
 import {randomUUID} from 'node:crypto';
 import { validateExploration } from './exploration-contract.mjs';
 
@@ -192,13 +192,24 @@ export class Engine {
     if(typeof before!=='string'||typeof after!=='string'||before.length>64||after.length>64)throw new Error('quality comparison requires two retained review IDs');
     return compareQualitySnapshots(this.#qualitySnapshots.get(before),this.#qualitySnapshots.get(after));
   }
+  inspectQuality(args={}) {
+    if(!args || typeof args!=='object' || Array.isArray(args) || Object.keys(args).some(k=>!['reviewId','findingId','session'].includes(k)) ||
+       typeof args.reviewId!=='string' || args.reviewId.length>64 || typeof args.findingId!=='string' || args.findingId.length>64)
+      throw new Error('quality inspection requires a retained reviewId and findingId');
+    const snapshot=this.#qualitySnapshots.get(args.reviewId);
+    if(!snapshot)return {status:'unavailable',reason:'Review is absent or expired; at most four are retained.'};
+    const finding=snapshot.review.findings.find(f=>f.id===args.findingId);
+    return finding?{status:'found',finding:structuredClone(finding)}:{status:'unavailable',reason:'Finding is absent from this retained review.'};
+  }
   async playtest(operation, args) {
     if(operation==='qualityCompare')return this.compareQuality(args);
+    if(operation==='qualityInspect')return this.inspectQuality(args);
     if (operation === 'quality') {
-      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','includePixels','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
+      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','includeStatic','includePixels','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
       if(args.comparison!==undefined&&typeof args.comparison!=='boolean')throw new Error('comparison must be boolean');
       if(args.includeSignals!==undefined&&typeof args.includeSignals!=='boolean')throw new Error('includeSignals must be boolean');
       if(args.includeDesign!==undefined&&typeof args.includeDesign!=='boolean')throw new Error('includeDesign must be boolean');
+      if(args.includeStatic!==undefined&&typeof args.includeStatic!=='boolean')throw new Error('includeStatic must be boolean');
       if(args.includePixels!==undefined&&typeof args.includePixels!=='boolean')throw new Error('includePixels must be boolean');
       if(args.includePixels&&args.mode!=='screenshot')throw new Error('includePixels requires mode screenshot');
       if(args.includeReplay!==undefined&&typeof args.includeReplay!=='boolean')throw new Error('includeReplay must be boolean');
@@ -211,6 +222,11 @@ export class Engine {
         review.renderedSample = await this.#lab.qualityPixelSummary({session:args.session,png,image:observation.image});
         review.coverage.visual = review.renderedSample.status === 'sampled' ? 'sampled-not-perceptually-reviewed' : 'captured-unreviewed';
       }
+      if (args.includeStatic) {
+        const project=this.#lab.qualityDesignProject({session:args.session});
+        review.staticDiagnostics=project?summarizeQualityStatic(await this.agent('diagnose',project,{limit:8})):{status:'unavailable',reason:'Project exceeds the 2 MiB static review bound.'};
+        review.coverage.staticDiagnostics=review.staticDiagnostics.status;
+      } else review.coverage.staticDiagnostics='not-evaluated';
       if (args.includeDesign) {
         const project = this.#lab.qualityDesignProject({session:args.session});
         if (!project) review.design = {status:'unavailable',reason:'Project exceeds the 2 MiB design-review bound.'};
@@ -220,12 +236,11 @@ export class Engine {
         }
         review.coverage.design = review.design.status;
       } else review.coverage.design = 'not-evaluated';
-      if(args.comparison){
-        const context=args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene}):{available:false,reason:'Select exactly one declared object target.'};
-        const id=randomUUID();review.comparison={id,available:context.available,reason:context.reason??null};
-        this.#qualitySnapshots.set(id,{review:structuredClone(review),context});
-        while(this.#qualitySnapshots.size>4)this.#qualitySnapshots.delete(this.#qualitySnapshots.keys().next().value);
-      }
+      const id=randomUUID();review.reviewId=id;
+      const context=args.comparison?(args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene}):{available:false,reason:'Select exactly one declared object target.'}):null;
+      if(args.comparison)review.comparison={id,available:context.available,reason:context.reason??null};
+      this.#qualitySnapshots.set(id,{review:structuredClone(review),context});
+      while(this.#qualitySnapshots.size>4)this.#qualitySnapshots.delete(this.#qualitySnapshots.keys().next().value);
       return png?{review,png}:review;
     }
     const methods = { advance: 'advance', observe: 'observe', control: 'control', restart: 'restart', recording: 'recording', close: 'close', cancel: 'close' };

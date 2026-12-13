@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {qualityFromLab,compareQualitySnapshots,summarizeQualityDesign} from './quality-evidence.mjs';
+import {qualityFromLab,compareQualitySnapshots,summarizeQualityDesign,summarizeQualityStatic} from './quality-evidence.mjs';
 import {validateScript} from './playtest-script.mjs';
 const base={frame:3,run:0,projectRevision:'a'.repeat(64),session:'s',scene:'one',quality:{details:[{code:'runtime.collision-callback-rejected',severity:'warning',path:'collision.callbacks',observed:3,expected:'admitted',suggestion:'inspect'}]}};
 const r=qualityFromLab(base);assert.equal(r.status,'partial');assert.equal(r.findings.length,1);assert.equal(r.findings[0].observed,3);assert.equal(r.findings[0].source.frame,3);assert.equal(r.coverage.visual,'not-evaluated');assert.equal(r.findings[0].id,qualityFromLab(base).findings[0].id);assert.equal(r.findings[0].id,qualityFromLab({...base,projectRevision:'b'.repeat(64)}).findings[0].id);
@@ -24,3 +24,5 @@ const digest=b=>createHash('sha256').update(b).digest('hex');
 assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:digest(fake),frame:3,run:0}})).status,'unavailable');
 fake.writeUInt32BE(20,16);assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:digest(fake),frame:4,run:0}})).status,'unavailable');
 assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:'bad',frame:3,run:0}})).status,'unavailable');assert.equal(decodes,0);
+
+const st=summarizeQualityStatic({valid:true,details:[{code:'quality.example',kind:'heuristic',message:'player definitely saw it',suggestion:'inspect'}]});assert.equal(st.status,'static-only');assert.equal(st.findings[0].kind,'heuristic');assert(!JSON.stringify(st).includes('player definitely saw it'));assert.equal(summarizeQualityStatic({error:'x'}).status,'unavailable');
