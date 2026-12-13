@@ -9,3 +9,6 @@
 - Optional M3.B design review: mock tests check capped concerns, unavailable results and omission of supplied plan text; official MCP integration passed on the Lab-owned project. These are static advisory concerns, not observed gameplay. The scripted CLI review passed, but its includeDesign option still needs a focused direct assertion.
 
 - Actual-player MCP screenshot sampling: passed same-PNG hash association and sampled result. Mock-only malformed, too-large and mismatched-frame inputs are refused before decoding. A coarse image sample does not establish readability, object visibility or visual quality.
+
+- Source `ea3555c`: official MCP and scripted CLI integration passed with optional static/design/screenshot sample and single-finding API. Actual-player input fixture demonstrated retained finding retrieval and four-review expiration. Static diagnostics are declaration results; whole-image luma is measured but not a perceptual finding.
+- Existing Pulse Harbor at frame2: official screenshot and selected state recorded; no confirmed issue or repair from the two advisory design notes. The project remained unchanged.
