@@ -991,7 +991,7 @@ look:
 
 ## Current state (keep this up to date)
 
-M3.E completion pass source5763ce9 adds reversible renderer attribution and action-window evidence. Final CI49165664384 pending; preserve explicit partial requirements and no-repair disposition in REPORT-FOR-CODEX-M3E.md. Do not mark accepted or merged. Resume STATUS; no repeated broad studies.
+M3.E completion pass source5763ce9 adds reversible renderer attribution and action-window evidence. Final CI49165664384 completed72 success/2 expected skips/0 failures on exact source5763ce9521d3f4716b2f798d91dc261322f34d4e; preserve explicit partial requirements and no-repair disposition in REPORT-FOR-CODEX-M3E.md. Do not mark accepted or merged. Resume STATUS; no repeated broad studies.
 
 **M3.E in progress:** Branch `codex/m3e-quality-intelligence`, draft [PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Resume from [STATUS](docs/milestones/evidence/m3e/STATUS.md). The bounded review and narrowly controlled synthetic comparison are partial; final CI, visual analysis, real-game verification and independent review remain outstanding. Prior M3.D human replay compatibility remains deferred. Do not merge or begin M3.F/Audio A3.
 
