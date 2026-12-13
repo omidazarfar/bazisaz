@@ -12,3 +12,8 @@
 
 - Source `ea3555c`: official MCP and scripted CLI integration passed with optional static/design/screenshot sample and single-finding API. Actual-player input fixture demonstrated retained finding retrieval and four-review expiration. Static diagnostics are declaration results; whole-image luma is measured but not a perceptual finding.
 - Existing Pulse Harbor at frame2: official screenshot and selected state recorded; no confirmed issue or repair from the two advisory design notes. The project remained unchanged.
+
+## Completion-pass source5763ce9
+Actual-player attribution verifies visible/opaque/transparent covers and exact restoration; Pulse Harbor and Last Lamp selected views measured. Action-window real fixture verifies one dispatched blank tap and one rejection delta; mock negatives cover mismatched player, missing input evidence and reversed frames. Attribution budget mock prevents further page work after16 requests; three target IDs are rejected. Direct MCP attribution route passed. Focused extracted catch suite passed4/4 with original assertions; earlier CI failure remains unresolved.
+
+Core limitations: no automatic text/glyph/mask readability verdict, no trustworthy causal feedback perception inference, no confirmed real-game repair or general visual-improvement comparator. Selected-view suppression does not separately attribute owned trails/effects outside that view. No new game export warranted by the inspected evidence. These are explicit partial requirements for review, not quality passes. Exact final CI receipt still required.

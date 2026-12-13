@@ -991,6 +991,8 @@ look:
 
 ## Current state (keep this up to date)
 
+M3.E completion pass source5763ce9 adds reversible renderer attribution and action-window evidence. Final CI49165664384 pending; preserve explicit partial requirements and no-repair disposition in REPORT-FOR-CODEX-M3E.md. Do not mark accepted or merged. Resume STATUS; no repeated broad studies.
+
 **M3.E in progress:** Branch `codex/m3e-quality-intelligence`, draft [PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Resume from [STATUS](docs/milestones/evidence/m3e/STATUS.md). The bounded review and narrowly controlled synthetic comparison are partial; final CI, visual analysis, real-game verification and independent review remain outstanding. Prior M3.D human replay compatibility remains deferred. Do not merge or begin M3.F/Audio A3.
 
 **M3.D current (Codex, 2026-12-12):** authorized f1cbb32 after M3.C merge3eeb2f8/playtests24b8d68. Branch `codex/m3d-bounded-exploration`; resume `docs/milestones/evidence/m3d/STATUS.md` and REPORT-FOR-CODEX-M3D.md. Actual-player bounded solver/fuzz/timing/recovery/strategy/regression implementation; no restore or hash dedup. Human recording original missing (requested), never reconstructed/published; matching published identities recovered only. Older unmerged/no-M3.D prose below is historical. No M3.E/F, Audio A3/new game/agent/automatic merge.

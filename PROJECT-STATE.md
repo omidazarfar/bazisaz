@@ -8,6 +8,9 @@ Every agent working on Bazisaz must read this file before starting. Update it at
 
 ## M3.E — implementation in progress, 2026-12-13
 
+Completion-pass candidate source `5763ce9` on draft PR16: reversible official-renderer contribution measurement, local pixel sampling and bounded same-run input windows added. Original-player focused tests passed; final CI49165664384 pending. Real-game repair/general visual review remain partial; no acceptance/merge claimed. See REPORT-FOR-CODEX-M3E.md requirement matrix and evidence STATUS. Earlier basket failure not reproduced in focused4/4 run, cause unresolved. Prior human feedback and debts preserved.
+
+
 M3.D was merged as `727811d363a46091662b96f65911a1d2259f0864`; M3.E is authorized on branch `codex/m3e-quality-intelligence`, draft [engine PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Resume from [M3.E STATUS](docs/milestones/evidence/m3e/STATUS.md); do not restart prior milestones. A bounded Lab-derived quality review, same-frame screenshot references, selective replay/exploration evidence and a narrowly controlled projected-geometry comparison are in progress. Screenshot capture is not automated visual judgment; geometry does not establish visibility or human perception. Matched synthetic fixture evidence is not a real-game repair or human validation. M3.E remains incomplete and has not passed final CI or independent review; see STATUS for exact tests and earlier CI failure. The original human replay compatibility limitation remains deferred. Historical evaluations and B2, D saturation, profiler and E diagnostic overhead debts remain unchanged. No merge, M3.F or Audio A3.
 
 ## M3.D — implementation and review checkpoint, 2026-12-12
