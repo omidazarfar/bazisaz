@@ -930,7 +930,7 @@ tool('replay_recording', 'Plays a human recording (made with a recording-enabled
   { properties: { recording: REC_NAME, mode: REC_MODE }, required: ['recording'] }, async ({ recording, mode = 'exact' }) => {
     const rec = readRecording(recording);
     const project = (await need()).project;
-    const r = await engine.replay((openPlayer, playerHash) => replayRecording({ recording: rec, project, playerHash, openPlayer, mode }));
+    const r = await engine.replayOfficial(rec, project, mode);
     return text(JSON.stringify(replayBrief(r), null, 1));
   }, READ);
 
@@ -987,12 +987,14 @@ tool('observe_playtest', 'Observes the current manual-clock frame: mode state (n
     return { content: [{ type: 'text', text: JSON.stringify({ ...observation, screenshotPath, recordingPath: path }) }, ...(png?[{ type: 'image', data: png.toString('base64'), mimeType: 'image/png' }]:[])] };
   });
 tool('review_quality_state', 'Summarize bounded runtime-quality diagnostics from the active Lab frame. Partial diagnostics with optional same-frame screenshot. Captured frames are not perceptual evaluations. No replay, human or enjoyment judgment. Read guide quality-review.',
-  {properties:{session:LAB_SESSION,mode:{type:'string',enum:['state','screenshot']}},required:['session']}, async ({session,mode}) => {
-    const result=await engine.playtest('quality',{session,...(mode?{mode}:{})});
+  {properties:{session:LAB_SESSION,mode:{type:'string',enum:['state','screenshot']},targets:{type:'array',maxItems:8,items:{type:'string',maxLength:120}},includeExploration:{type:'boolean'},includeReplay:{type:'boolean'},includeSignals:{type:'boolean'},comparison:{type:'boolean'}},required:['session']}, async ({session,mode,targets,includeExploration,includeReplay,includeSignals,comparison}) => {
+    const result=await engine.playtest('quality',{session,...(mode?{mode}:{}),...(targets?{targets}:{}),...(includeExploration!==undefined?{includeExploration}:{}),...(includeReplay!==undefined?{includeReplay}:{}),...(includeSignals!==undefined?{includeSignals}:{}),...(comparison!==undefined?{comparison}:{})});
     if(!result.png)return labText(result);
     const screenshotPath=folder.write(`${labStem(session)}-${result.review.source.run}-${result.review.source.frame}-quality`,result.png,'.png');
     return {content:[{type:'text',text:JSON.stringify({...result.review,screenshotPath})},{type:'image',data:result.png.toString('base64'),mimeType:'image/png'}]};
   });
+tool('compare_quality_state', 'Compare two retained quality reviews for a strictly controlled projected-box condition after one declared x-only edit. Returns incomparable whenever preconditions are unproven; does not assess rendered visibility or enjoyment.',
+  {properties:{before:{type:'string',maxLength:64},after:{type:'string',maxLength:64}},required:['before','after']}, async ({before,after}) => labText(engine.compareQuality({before,after})));
 tool('control_playtest', 'Freezes/resumes the laboratory debugger, or explicitly steps one frozen frame. This differs from a game\'s own pause menu: normal supported pause UI remains operable by timed inputs. Pending inputs due on a stepped frame use their normal event handlers.',
   { properties: { session: LAB_SESSION, paused: { type: 'boolean' }, step: { type: 'boolean' } }, required: ['session'] }, async (args) => {
     const result = await engine.playtest('control', args); await keepRecording(args.session); return labText(result);

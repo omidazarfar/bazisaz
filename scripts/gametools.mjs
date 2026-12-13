@@ -9,9 +9,10 @@ import { launch, openPage, root, sleep } from './browser.mjs';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
-import { playerIdentity } from './recording.mjs';
+import { playerIdentity, replayRecording } from './recording.mjs';
 import { exploreGame } from './exploration.mjs';
-import { qualityFromLab } from './quality-evidence.mjs';
+import { qualityFromLab, compareQualitySnapshots } from './quality-evidence.mjs';
+import {randomUUID} from 'node:crypto';
 import { validateExploration } from './exploration-contract.mjs';
 
 export const GENRES = ['platform', 'adventure', 'shooter', 'puzzle', 'physics', 'rescue', 'tower', 'bricks', 'runner', 'hopper'];
@@ -103,7 +104,8 @@ export class Engine {
   }, async () => {
     let gitHead = null;
     try { gitHead = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(); } catch { /* release without Git */ }
-    return { gitHead, playerSha256: sha256(await readFile(PLAYER)), editorSha256: sha256(await readFile(EDITOR)) };
+    const player = await readFile(PLAYER);
+    return { gitHead, playerSha256: sha256(player), playerCyrb53: playerIdentity(player.toString('utf8')), editorSha256: sha256(await readFile(EDITOR)) };
   });
 
   /** Shared persistent lab used by MCP and the JSON-lines CLI. Project edits never change an active snapshot. */
@@ -141,6 +143,16 @@ export class Engine {
     }
   }
 
+  #lastQualityReplay = null;
+  /** Official replay only; retain bounded result metadata, never recording contents or notes. */
+  async replayOfficial(recording, project, mode='exact') {
+    this.#lastQualityReplay = null;
+    const result=await this.replay((openPlayer,playerHash)=>replayRecording({recording,project,playerHash,openPlayer,mode}));
+    const c=result.coverage;
+    this.#lastQualityReplay={status:result.status,claim:result.claim??null,mode,identity:result.identity??null,coverage:c?{fullAttempted:c.fullAttempted,reachedEnd:c.reachedEnd,reachedFrame:c.reachedFrame,checkpoints:c.checkpoints?{expected:c.checkpoints.expected,compared:c.checkpoints.compared,matched:c.checkpoints.matched}:null,finalHash:c.finalHash?{compared:c.finalHash.compared,match:c.finalHash.match}:null,inputs:c.inputs?{dispatched:c.inputs.dispatched,expected:c.inputs.expected}:null}:null};
+    return result;
+  }
+
   #explorationAbort = null;
   #lastExploration = null;
   /** Model-free exploration uses the same isolated official player opener as replay. */
@@ -173,11 +185,31 @@ export class Engine {
     return this.#lastExploration.artifacts[section] ?? null;
   }
 
+  #qualitySnapshots = new Map();
+  compareQuality(args={}) {
+    if(!args||typeof args!=='object'||Array.isArray(args)||Object.keys(args).some(k=>!['before','after','session'].includes(k)))throw new Error('quality comparison accepts only retained review IDs');
+    const {before,after}=args;
+    if(typeof before!=='string'||typeof after!=='string'||before.length>64||after.length>64)throw new Error('quality comparison requires two retained review IDs');
+    return compareQualitySnapshots(this.#qualitySnapshots.get(before),this.#qualitySnapshots.get(after));
+  }
   async playtest(operation, args) {
+    if(operation==='qualityCompare')return this.compareQuality(args);
     if (operation === 'quality') {
-      if (!args || Object.keys(args).some(k => !['session','mode'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session and mode state or screenshot');
-      const { observation, png } = await this.#lab.observe({session: args.session, mode:args.mode==='screenshot'?'screenshot':'summary', diagnostics:['quality']});
-      const review=qualityFromLab(observation,this.#lab.identity({session:args.session}).playerSha256,png??null);
+      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
+      if(args.comparison!==undefined&&typeof args.comparison!=='boolean')throw new Error('comparison must be boolean');
+      if(args.includeSignals!==undefined&&typeof args.includeSignals!=='boolean')throw new Error('includeSignals must be boolean');
+      if(args.includeReplay!==undefined&&typeof args.includeReplay!=='boolean')throw new Error('includeReplay must be boolean');
+      if(args.includeExploration!==undefined&&typeof args.includeExploration!=='boolean')throw new Error('includeExploration must be boolean');
+      if(args.targets!==undefined&&(!Array.isArray(args.targets)||args.targets.length>8||args.targets.some(x=>typeof x!=='string'||x.length>120)))throw new Error('quality targets must be at most 8 short object ids');
+      const { observation, png } = await this.#lab.observe({session: args.session, mode:args.mode==='screenshot'?'screenshot':args.targets?.length?'state':'summary', diagnostics:args.includeSignals?['quality','input','gameplay','feedback']:['quality'],...(args.targets?.length?{entityIds:args.targets,fields:['visible','screenBox','spawned'],limit:16}:{})});
+      const identity=this.#lab.identity({session:args.session});
+      const review=qualityFromLab(observation,identity.playerSha256,png??null,args.targets??[],args.includeExploration?this.#lastExploration?.summary??null:null,identity.playerCyrb53,args.includeExploration===true,args.includeReplay?this.#lastQualityReplay:null,args.includeReplay===true,args.includeSignals===true);
+      if(args.comparison){
+        const context=args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene}):{available:false,reason:'Select exactly one declared object target.'};
+        const id=randomUUID();review.comparison={id,available:context.available,reason:context.reason??null};
+        this.#qualitySnapshots.set(id,{review:structuredClone(review),context});
+        while(this.#qualitySnapshots.size>4)this.#qualitySnapshots.delete(this.#qualitySnapshots.keys().next().value);
+      }
       return png?{review,png}:review;
     }
     const methods = { advance: 'advance', observe: 'observe', control: 'control', restart: 'restart', recording: 'recording', close: 'close', cancel: 'close' };
