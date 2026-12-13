@@ -368,6 +368,36 @@ export class PlaytestLab {
     } catch { return {status:'unavailable',reason:'Screenshot sampling failed.'}; }
   }
 
+  // Lab-only synchronous renderer attribution. Never steps gameplay or changes entity visibility state.
+  async qualityAttribution({session,targets}) {
+    const s=this.require(session);
+    if(s.busy)throw new Error('Wait for the advancing operation before attributing pixels.');
+    if(!Array.isArray(targets)||targets.length<1||targets.length>2||targets.some(t=>typeof t!=='string'||t.length>120))throw new Error('Attribution requires one or two short target IDs.');
+    s.busy=true;
+    try {return await s.page.evaluate((targets)=>{
+      const g=window.__game,screen=g.app.screen;
+      if(screen.width*screen.height>1_000_000)return {status:'unsupported',reason:'Attribution pixel budget exceeded.'};
+      const before=JSON.stringify(g.gameplayState()),rows=[];
+      const capture=()=>g.app.renderer.extract.pixels({target:g.app.stage,frame:screen,resolution:1});
+      for(const id of targets){
+        const found=g.entities.filter(e=>e.alive&&e.def.id===id);
+        if(found.length!==1){rows.push({target:id,status:'unavailable',reason:'Missing or ambiguous target.'});continue;}
+        const e=found[0],view=e.view;
+        if(!e.visible||!view.visible){rows.push({target:id,status:'intentionally-hidden-or-unavailable'});continue;}
+        const original=view.renderable;let baseline,without,restored;
+        try {baseline=capture();view.renderable=false;without=capture();}
+        finally {view.renderable=original;restored=capture();g.app.render();}
+        if(JSON.stringify(g.gameplayState())!==before)return {status:'invalid',reason:'Projected gameplay state changed during diagnostic render.'};
+        if(baseline.width!==without.width||baseline.height!==without.height||baseline.pixels.length!==restored.pixels.length)return {status:'unverified',reason:'Render dimensions changed.'};
+        let changed=0,repeat=0,total=0,opaqueComparedPixels=0,maxCompositeContrast=1;
+        const luminance=(p,i)=>{const channel=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};return .2126*channel(p[i])+.7152*channel(p[i+1])+.0722*channel(p[i+2]);};
+        for(let i=0;i<baseline.pixels.length;i+=4){let d=0;for(let c=0;c<4;c++){d+=Math.abs(baseline.pixels[i+c]-without.pixels[i+c]);if(baseline.pixels[i+c]!==restored.pixels[i+c])repeat++;}if(d){changed++;if(baseline.pixels[i+3]===255&&without.pixels[i+3]===255){opaqueComparedPixels++;const a=luminance(baseline.pixels,i),b=luminance(without.pixels,i);maxCompositeContrast=Math.max(maxCompositeContrast,(Math.max(a,b)+.05)/(Math.min(a,b)+.05));}}total+=d;}
+        rows.push({target:id,instance:g.uids.get(e),status:repeat?'unverified':'measured',changedPixels:changed,absoluteChannelDifference:total,opaqueComparedPixels,maxCompositeContrast:opaqueComparedPixels?maxCompositeContrast:null,restoredPixelMismatches:repeat,width:baseline.width,height:baseline.height});
+      }
+      return {status:'partial',rows,limitations:['Contribution is measured by reversible renderable suppression in the official renderer. Zero contribution can mean occlusion, same-colored content, masking, transparency or offscreen placement. It does not prove a player perceived the target. Projected gameplay state equality is not full simulator state equivalence.']};
+    },targets);} finally{s.busy=false;}
+  }
+
   // Only the Lab-owned immutable project snapshot may feed an optional static design review.
   qualityDesignProject({ session }) {
     const s = this.require(session);

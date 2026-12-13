@@ -205,13 +205,15 @@ export class Engine {
     if(operation==='qualityCompare')return this.compareQuality(args);
     if(operation==='qualityInspect')return this.inspectQuality(args);
     if (operation === 'quality') {
-      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','includeStatic','includePixels','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
+      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','includeStatic','includePixels','includeAttribution','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
       if(args.comparison!==undefined&&typeof args.comparison!=='boolean')throw new Error('comparison must be boolean');
       if(args.includeSignals!==undefined&&typeof args.includeSignals!=='boolean')throw new Error('includeSignals must be boolean');
       if(args.includeDesign!==undefined&&typeof args.includeDesign!=='boolean')throw new Error('includeDesign must be boolean');
       if(args.includeStatic!==undefined&&typeof args.includeStatic!=='boolean')throw new Error('includeStatic must be boolean');
       if(args.includePixels!==undefined&&typeof args.includePixels!=='boolean')throw new Error('includePixels must be boolean');
       if(args.includePixels&&args.mode!=='screenshot')throw new Error('includePixels requires mode screenshot');
+      if(args.includeAttribution!==undefined&&typeof args.includeAttribution!=='boolean')throw new Error('includeAttribution must be boolean');
+      if(args.includeAttribution&&(!args.targets?.length||args.targets.length>2))throw new Error('Attribution requires one or two targets');
       if(args.includeReplay!==undefined&&typeof args.includeReplay!=='boolean')throw new Error('includeReplay must be boolean');
       if(args.includeExploration!==undefined&&typeof args.includeExploration!=='boolean')throw new Error('includeExploration must be boolean');
       if(args.targets!==undefined&&(!Array.isArray(args.targets)||args.targets.length>8||args.targets.some(x=>typeof x!=='string'||x.length>120)))throw new Error('quality targets must be at most 8 short object ids');
@@ -236,6 +238,7 @@ export class Engine {
         }
         review.coverage.design = review.design.status;
       } else review.coverage.design = 'not-evaluated';
+      if(args.includeAttribution)review.attribution=await this.#lab.qualityAttribution({session:args.session,targets:args.targets});
       const id=randomUUID();review.reviewId=id;
       const context=args.comparison?(args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene}):{available:false,reason:'Select exactly one declared object target.'}):null;
       if(args.comparison)review.comparison={id,available:context.available,reason:context.reason??null};
