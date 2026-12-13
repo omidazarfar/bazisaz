@@ -62,6 +62,7 @@ export function compareQualitySnapshots(before,after){
  if(!x?.available||!y?.available)why.push('comparison context unavailable');
  const eq=(name,v,w)=>{if(v===null||v===undefined||w===null||w===undefined||JSON.stringify(v)!==JSON.stringify(w))why.push(name+' differs or is unavailable');};
  eq('target',x?.target,y?.target);eq('reduced motion',x?.reducedMotion,y?.reducedMotion);eq('profiling',x?.profiling,y?.profiling);eq('scene time',a.source.sceneTime,b.source.sceneTime);eq('game pause',a.source.gamePaused,b.source.gamePaused);eq('player SHA256',a.source.player,b.source.player);eq('seed',a.source.seed,b.source.seed);eq('fps',a.source.fps,b.source.fps);eq('layout',a.source.layout,b.source.layout);eq('scene',a.source.scene,b.source.scene);eq('frame',a.source.frame,b.source.frame);eq('view',a.source.view,b.source.view);eq('camera',a.source.camera,b.source.camera);eq('world and HUD transforms',a.source.transforms,b.source.transforms);eq('input digest',x?.inputDigest,y?.inputDigest);eq('project except target x',x?.projectExceptX,y?.projectExceptX);
+ if((x?.field??'x')!==(y?.field??'x'))why.push('comparison fields differ');
  if(!a.source.deterministic||!b.source.deterministic)why.push('both runs must use deterministic settings');
  if(!a.source.image||!b.source.image)why.push('both same-frame screenshots required');
  if(a.coverage.truncated||b.coverage.truncated)why.push('observation was truncated');
@@ -69,6 +70,12 @@ export function compareQualitySnapshots(before,after){
  const pick=(r,t)=>r.selectedTargets.filter(e=>e.definition===t);const aa=pick(a,x?.target),bb=pick(b,y?.target);
  if(aa.length!==1||bb.length!==1||!aa[0]?.visible||!bb[0]?.visible||aa[0]?.spawned!==false||bb[0]?.spawned!==false||!aa[0]?.screenBox||!bb[0]?.screenBox||aa[0]?.instance!==bb[0]?.instance||aa[0]?.screenBox?.width<=0||aa[0]?.screenBox?.height<=0||bb[0]?.screenBox?.width<=0||bb[0]?.screenBox?.height<=0)why.push('same unique visible instance and positive projected boxes required');
  if(why.length)return {status:'incomparable',reasons:why.slice(0,16),limitations:['No repair or visual-quality conclusion.']};
+ if(x.field==='color'){
+  const pick=r=>r.attribution?.rows?.filter(t=>t.target===x.target&&t.status==='measured'&&t.restoredPixelMismatches===0&&t.opaqueComparedPixels>0&&Number.isFinite(t.maxCompositeContrast));const ar=pick(a),br=pick(b);
+  if(ar?.length!==1||br?.length!==1)return {status:'insufficient-evidence',reason:'Matched measured opaque attribution required for both target colors.'};
+  const av=ar[0].maxCompositeContrast,bv=br[0].maxCompositeContrast;
+  return {status:av<3&&bv>=3?'observed-condition-resolved':av<3&&bv<3&&bv>av?'improved-still-present':'no-verified-improvement',condition:'maximum selected composite contrast below advisory 3:1',target:x.target,before:av,after:bv,source:{before:a.source,after:b.source},limitations:['Only the measured composite threshold condition is compared. This is not a WCAG or human readability verdict and does not prove absence of gameplay regressions.']};
+ }
  const outside=(box,v)=>box.x+box.width<=0||box.y+box.height<=0||box.x>=v.width||box.y>=v.height;
  const was=outside(aa[0].screenBox,a.source.view),now=outside(bb[0].screenBox,b.source.view);
  return {status:was&&!now?'observed-condition-resolved':'no-resolution-evidence',condition:'selected projected entity box outside view',target:x.target,before:{project:a.source.projectRevision,frame:a.source.frame,box:aa[0].screenBox,image:a.source.image},after:{project:b.source.projectRevision,frame:b.source.frame,box:bb[0].screenBox,image:b.source.image},controls:{samePlayer:true,sameSeed:true,sameFrame:true,sameViewCameraAndWorldHudTransforms:true,sameInputAndAdvanceDigest:true,sameProjectExceptDeclaredX:true},limitations:['Projected entity box is not a rendered-pixel bound; screenshots remain unreviewed.','Object-local transforms, masks, and rendered-pixel bounds are not assessed. No claim of visibility, perceived improvement, fun, fairness or absence of other regressions.']};
@@ -105,4 +112,18 @@ export function compareQualityWindow(a,b,inputs) {
  if(!inputs?.available||!a.signals||!b.signals)return {status:'insufficient-evidence',reason:'Official window inputs and selected signal observations required.'};
  const delta={};for(const group of ['input','gameplay'])for(const [key,value] of Object.entries(a.signals[group]??{})){const end=b.signals[group]?.[key];delta[group+'.'+key]=Number.isFinite(value)&&Number.isFinite(end)&&end>=value?end-value:null;}
  return {status:'observed-window',fromFrame:x.frame,toFrame:y.frame,source:{project:x.projectRevision,player:x.player,session:x.session,run:x.run,scene:x.scene},inputs:inputs.events,inputCount:inputs.total,delta,feedback:{status:'unverified',reason:'Emission counts are not action attribution or perceived feedback.'},limitations:['Window association is temporal, not proof that a particular input caused each consequence. Intentional rejection, resource constraints and input gates require investigation. No human perception or overall quality claim.']};
+}
+
+// Selected targets are author-selected inspection subjects. Thresholds are advisory, not accessibility certification.
+export function renderedQualityFindings(review) {
+ const rows=review.attribution?.rows;if(!Array.isArray(rows))return [];
+ const findings=[];
+ for(const row of rows.slice(0,2)){
+  if(row.status!=='measured'||row.restoredPixelMismatches!==0)continue;
+  const absent=row.changedPixels===0,low=Number.isFinite(row.maxCompositeContrast)&&row.maxCompositeContrast<3&&row.opaqueComparedPixels>0;
+  const edge=row.touchesViewEdge===true;if(!absent&&!low&&!edge)continue;
+  const code=absent?'quality.rendered-contribution-absent':low?'quality.low-composite-contrast':'quality.rendered-edge-contact';
+  findings.push({id:createHash('sha256').update(JSON.stringify([code,review.source.scene,row.target,row.instance])).digest('hex').slice(0,16),code,category:'rendered-candidate',severity:'note',evidenceStrength:'heuristic-with-rendered-measurement',source:review.source,object:{definition:row.target,instance:row.instance},observed:absent?{changedPixels:0}:edge&&!low?{contributionBounds:row.contributionBounds}:{maximumCompositeContrast:row.maxCompositeContrast,opaqueComparedPixels:row.opaqueComparedPixels},possibleExplanation:absent?'The selected view contributes no changed pixels under current compositing: check cover, masks, alpha, same colors and offscreen placement.':low?'Every compared changed opaque pixel is below the advisory 3:1 composite contrast threshold.':'Measured contribution touches the rendered view edge; inspect for unintended clipping or intentional edge composition.',playerConsequence:'An important selected target may be difficult to identify; inspect the associated frame and design intent.',suggestion:'Inspect the same-frame screenshot and selected region before deciding whether presentation needs a change.',verification:'Repeat the same selected renderer measurement with matched seed, frame, viewport, camera and inputs. Verify any edit through official authoring and inspect the new screenshot.',limitations:['Measurement is runtime evidence; the interpretation is a perceptual hypothesis. Intentional hidden/decorative content and text anti-aliasing require review. No human perception, WCAG compliance or overall quality claim.']});
+ }
+ return findings;
 }

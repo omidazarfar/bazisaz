@@ -399,10 +399,10 @@ export class PlaytestLab {
         finally {view.renderable=original;restored=capture();g.app.render();}
         if(JSON.stringify(g.gameplayState())!==before)return {status:'invalid',reason:'Projected gameplay state changed during diagnostic render.'};
         if(baseline.width!==without.width||baseline.height!==without.height||baseline.pixels.length!==restored.pixels.length)return {status:'unverified',reason:'Render dimensions changed.'};
-        let changed=0,repeat=0,total=0,opaqueComparedPixels=0,maxCompositeContrast=1;
+        let changed=0,repeat=0,total=0,opaqueComparedPixels=0,maxCompositeContrast=1,minX=Infinity,minY=Infinity,maxX=-1,maxY=-1;
         const luminance=(p,i)=>{const channel=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};return .2126*channel(p[i])+.7152*channel(p[i+1])+.0722*channel(p[i+2]);};
-        for(let i=0;i<baseline.pixels.length;i+=4){let d=0;for(let c=0;c<4;c++){d+=Math.abs(baseline.pixels[i+c]-without.pixels[i+c]);if(baseline.pixels[i+c]!==restored.pixels[i+c])repeat++;}if(d){changed++;if(baseline.pixels[i+3]===255&&without.pixels[i+3]===255){opaqueComparedPixels++;const a=luminance(baseline.pixels,i),b=luminance(without.pixels,i);maxCompositeContrast=Math.max(maxCompositeContrast,(Math.max(a,b)+.05)/(Math.min(a,b)+.05));}}total+=d;}
-        rows.push({target:id,instance:g.uids.get(e),status:repeat?'unverified':'measured',changedPixels:changed,absoluteChannelDifference:total,opaqueComparedPixels,maxCompositeContrast:opaqueComparedPixels?maxCompositeContrast:null,restoredPixelMismatches:repeat,width:baseline.width,height:baseline.height});
+        for(let i=0;i<baseline.pixels.length;i+=4){let d=0;for(let c=0;c<4;c++){d+=Math.abs(baseline.pixels[i+c]-without.pixels[i+c]);if(baseline.pixels[i+c]!==restored.pixels[i+c])repeat++;}if(d){changed++;const pixel=i/4,px=pixel%baseline.width,py=Math.floor(pixel/baseline.width);minX=Math.min(minX,px);minY=Math.min(minY,py);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py);if(baseline.pixels[i+3]===255&&without.pixels[i+3]===255){opaqueComparedPixels++;const a=luminance(baseline.pixels,i),b=luminance(without.pixels,i);maxCompositeContrast=Math.max(maxCompositeContrast,(Math.max(a,b)+.05)/(Math.min(a,b)+.05));}}total+=d;}
+        rows.push({target:id,instance:g.uids.get(e),status:repeat?'unverified':'measured',changedPixels:changed,contributionBounds:changed?{x:minX,y:minY,width:maxX-minX+1,height:maxY-minY+1}:null,touchesViewEdge:changed>0&&(minX===0||minY===0||maxX===baseline.width-1||maxY===baseline.height-1),absoluteChannelDifference:total,opaqueComparedPixels,maxCompositeContrast:opaqueComparedPixels?maxCompositeContrast:null,restoredPixelMismatches:repeat,width:baseline.width,height:baseline.height});
       }
       return {status:'partial',rows,limitations:['Contribution is measured by reversible renderable suppression in the official renderer. Zero contribution can mean occlusion, same-colored content, masking, transparency or offscreen placement. It does not prove a player perceived the target. Projected gameplay state equality is not full simulator state equivalence.']};
     },targets);} finally{s.busy=false;}
@@ -416,12 +416,14 @@ export class PlaytestLab {
   }
 
   // Conservative, opt-in proof material for a single declared object's x-only edit.
-  qualityComparisonContext({session,target,scene}) {
+  qualityComparisonContext({session,target,scene,field='x'}) {
     const s=this.require(session),matches=s.project.scenes.filter(x=>x.id===scene).flatMap(x=>x.objects.filter(o=>o.id===target));
     if(matches.length!==1||s.run!==0||s.pending.length||s.inFlight||s.qualityTraceTruncated||s.runs.at(-1)?.controls?.length||!s.settings.deterministic||s.settings.adaptiveGraphics||typeof s.settings.reducedMotion!=='boolean')return {available:false,reason:'Requires one placed object, run zero, no pending input/control, deterministic seed and fixed graphics.'};
     if(s.manifest.projectBytes>2*1024*1024)return {available:false,reason:'Project exceeds 2 MiB comparison bound.'};
-    const chosen=matches[0];if(!Object.hasOwn(chosen,'x')||typeof chosen.x!=='number'||!Number.isFinite(chosen.x))return {available:false,reason:'Target needs a declared finite x coordinate.'};
-    const masked=JSON.stringify(s.project,function(key,value){return this===chosen&&key==='x'?'__m3e_declared_x__':value;});
+    const canonical=JSON.parse(JSON.stringify(s.project));const chosen=canonical.scenes.find(s=>s.id===scene).objects.find(o=>o.id===target);if(field==='color'){if(typeof chosen.visual?.color!=='string')return {available:false,reason:'Target needs declared visual color.'};const masked=JSON.stringify(canonical,function(key,value){return this===chosen.visual&&key==='color'?'__m3e_color__':value;});const inputs=s.inputs.filter(e=>e.run===s.run&&e.dispatched).map(({sequence,run,dispatched,...event})=>event);return {available:true,field,target,projectExceptX:sha256(masked),inputDigest:sha256(JSON.stringify({inputs,advances:s.qualityAdvances})),reducedMotion:s.settings.reducedMotion,profiling:s.settings.profiling};}
+    if(field!=='x')return {available:false,reason:'Unsupported comparison field.'};
+    if(!Object.hasOwn(chosen,'x')||typeof chosen.x!=='number'||!Number.isFinite(chosen.x))return {available:false,reason:'Target needs a declared finite x coordinate.'};
+    const masked=JSON.stringify(canonical,function(key,value){return this===chosen&&key==='x'?'__m3e_declared_x__':value;});
     const inputs=s.inputs.filter(e=>e.run===s.run&&e.dispatched).map(({sequence,run,dispatched,...event})=>event);
     return {available:true,target,projectExceptX:sha256(masked),inputDigest:sha256(JSON.stringify({inputs,advances:s.qualityAdvances})),inputCount:inputs.length,reducedMotion:s.settings.reducedMotion,profiling:s.settings.profiling};
   }

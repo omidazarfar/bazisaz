@@ -38,3 +38,15 @@ lab.active.qualityAttributionCount=16;
 assert.equal((await lab.qualityAttribution({session:'s',targets:['hero']})).status,'unavailable');
 await assert.rejects(lab.qualityAttribution({session:'s',targets:['a','b','c']}),/one or two/);
 assert.equal(decodes,0);
+
+const {renderedQualityFindings}=await import('./quality-evidence.mjs');
+const rr={source:base,attribution:{rows:[{target:'hero',instance:1,status:'measured',restoredPixelMismatches:0,changedPixels:0}]}};
+assert.equal(renderedQualityFindings(rr)[0].code,'quality.rendered-contribution-absent');
+assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],status:'unverified'}]}}).length,0);
+assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],changedPixels:20,opaqueComparedPixels:20,maxCompositeContrast:2}]}})[0].code,'quality.low-composite-contrast');
+const colorSnap=(revision,ratio)=>{const s=snap(revision,100);s.context.field='color';s.review.attribution={rows:[{target:'hero',status:'measured',restoredPixelMismatches:0,opaqueComparedPixels:20,maxCompositeContrast:ratio}]};return s;};
+assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),5)).status,'observed-condition-resolved');
+assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),2.5)).status,'improved-still-present');
+assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),1.5)).status,'no-verified-improvement');
+const uncontrolled=colorSnap('b'.repeat(64),5);uncontrolled.context.projectExceptX='other';assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),uncontrolled).status,'incomparable');
+assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],changedPixels:20,touchesViewEdge:true,contributionBounds:{x:0,y:20,width:20,height:20},opaqueComparedPixels:20,maxCompositeContrast:5}]}})[0].code,'quality.rendered-edge-contact');

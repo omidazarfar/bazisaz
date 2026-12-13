@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { PlaytestLab, sha256 } from './playtest.mjs';
 import { playerIdentity, replayRecording } from './recording.mjs';
 import { exploreGame } from './exploration.mjs';
-import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign, summarizeQualityStatic, compareQualityWindow } from './quality-evidence.mjs';
+import { qualityFromLab, compareQualitySnapshots, summarizeQualityDesign, summarizeQualityStatic, compareQualityWindow, renderedQualityFindings } from './quality-evidence.mjs';
 import {randomUUID} from 'node:crypto';
 import { validateExploration } from './exploration-contract.mjs';
 
@@ -212,8 +212,9 @@ export class Engine {
     if(operation==='qualityCompare')return this.compareQuality(args);
     if(operation==='qualityInspect')return this.inspectQuality(args);
     if (operation === 'quality') {
-      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','includeStatic','includePixels','includeAttribution','comparison'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
+      if (!args || Object.keys(args).some(k => !['session','mode','targets','includeExploration','includeReplay','includeSignals','includeDesign','includeStatic','includePixels','includeAttribution','comparison','comparisonField'].includes(k)) || (args.mode!==undefined&&!['state','screenshot'].includes(args.mode))) throw new Error('quality requires an active Lab session, mode state or screenshot, and up to 8 target ids');
       if(args.comparison!==undefined&&typeof args.comparison!=='boolean')throw new Error('comparison must be boolean');
+      if(args.comparisonField!==undefined&&!['x','color'].includes(args.comparisonField))throw new Error('comparisonField must be x or color');
       if(args.includeSignals!==undefined&&typeof args.includeSignals!=='boolean')throw new Error('includeSignals must be boolean');
       if(args.includeDesign!==undefined&&typeof args.includeDesign!=='boolean')throw new Error('includeDesign must be boolean');
       if(args.includeStatic!==undefined&&typeof args.includeStatic!=='boolean')throw new Error('includeStatic must be boolean');
@@ -245,9 +246,9 @@ export class Engine {
         }
         review.coverage.design = review.design.status;
       } else review.coverage.design = 'not-evaluated';
-      if(args.includeAttribution)review.attribution=await this.#lab.qualityAttribution({session:args.session,targets:args.targets});
+      if(args.includeAttribution){review.attribution=await this.#lab.qualityAttribution({session:args.session,targets:args.targets});const visual=renderedQualityFindings(review);review.findings.push(...visual);if(review.findings.length>12){review.findings=review.findings.slice(0,12);review.coverage.truncated=true;}}
       const id=randomUUID();review.reviewId=id;
-      const context=args.comparison?(args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene}):{available:false,reason:'Select exactly one declared object target.'}):null;
+      const context=args.comparison?(args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene,field:args.comparisonField}):{available:false,reason:'Select exactly one declared object target.'}):null;
       if(args.comparison)review.comparison={id,available:context.available,reason:context.reason??null};
       this.#qualitySnapshots.set(id,{review:structuredClone(review),context});
       while(this.#qualitySnapshots.size>4)this.#qualitySnapshots.delete(this.#qualitySnapshots.keys().next().value);
