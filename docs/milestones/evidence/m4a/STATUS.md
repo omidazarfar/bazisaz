@@ -1,0 +1,6 @@
+# M4.A status
+Branch `claude/m4a-high-quality-by-default`. Implemented: yes. Tested: focused suites (m4a-presentation 12 groups, mcp 96/96, audio 63/63 earlier, catalogue sync). Full CI on final source: see the last section (filled after the run). Independently reviewed: no. Human validated: no. Merged: no.
+Checkpoints: A0 audit+research note (research limited, see RESEARCH.md); A1–A2 done; A3 animation+environment done; A4 UI = panel/button identities only, audio identity done; A5 agent integration + diagnostics done; A6 demos done (playtests 0a1da9e); A7 trial done once (no discovery); A8 tests/CI/docs.
+Post-trial fix: CLI `--help` now lists present/environment/inspect-presentation. Not re-run through a trial.
+## CI receipt
+(pending)
