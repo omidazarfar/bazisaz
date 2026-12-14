@@ -64,6 +64,8 @@ export interface GameProject {
 export interface GameMeta {
   /** Compact authoring direction; advisory, not a runtime palette restriction. */
   artDirection?: ArtDirection;
+  /** M4.A: which presentation theme/palette/seed was applied (authoring record; the runtime never reads it). */
+  presentation?: { theme: string; palette: string; seed: number; version: number };
   /** M3.B compact game-design plan (format/design.ts); authoring intent only, never read by the runtime. */
   design?: DesignPlan;
   /** Name shown to the player and used as the app name on export. */

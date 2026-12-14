@@ -209,7 +209,7 @@ def({ id: 'building', family: 'environment', about: 'Building facade with lit wi
 def({ id: 'platform', family: 'environment', about: 'Ground / platform slab with a grass lip.', variants: ['grass', 'stone', 'metal'], suggested: { width: 240, height: 60 }, animation: 'none', sound: [],
   build: (v) => ({ w: 240, h: 60, parts: [
     R(0, 12, 240, 48, v === 'grass' ? 'wood' : 'stone', 4), R(0, 16, 240, 8, v === 'grass' ? 'leaf2' : 'stone2', 0, 0.5),
-    R(0, 0, 240, 18, v === 'grass' ? 'stone' : 'light', 6), ...[20, 70, 120, 170, 214].map((x, i) => R(x, 30 + (i % 2) * 10, 16, 6, 'stone2', 3, 0.5)), L([0, 18, 240, 18], 'light', 2, 0.45)] }) });
+    R(0, 0, 240, 18, v === 'grass' ? 'leaf' : 'stone2', 6), ...[20, 70, 120, 170, 214].map((x, i) => R(x, 30 + (i % 2) * 10, 16, 6, 'stone2', 3, 0.5)), L([0, 18, 240, 18], 'light', 2, 0.45)] }) });
 def({ id: 'water', family: 'environment', about: 'Stylised water surface tile (wide).', variants: ['river', 'sea'], suggested: { width: 360, height: 360 }, animation: 'ripple', sound: ['water'],
   build: (v) => ({ w: 120, h: 120, parts: [
     R(0, 0, 120, 120, 'water'), ...[[14, 20, 40], [66, 10, 36], [28, 52, 52], [80, 60, 30], [10, 88, 36], [60, 100, 44]].map(([x, y, w]) => L([x, y, x + w * 0.3, y - 3, x + w * 0.6, y + 2, x + w, y], 'light', 2.4, v === 'sea' ? 0.35 : 0.5)),
@@ -241,6 +241,11 @@ def({ id: 'crate', family: 'gameplay', about: 'Wooden/metal crate: a solid obsta
   build: () => ({ w: 70, h: 70, parts: [E(35, 67, 30, 3, 'shadow'), R(4, 4, 62, 62, 'wood', 3), R(10, 10, 50, 50, 'wood2', 2), L([10, 10, 60, 60], 'dark', 4, 0.7), L([60, 10, 10, 60], 'dark', 4, 0.7), R(4, 4, 62, 62, 'dark', 3, 0.0), E(12, 12, 2, 2, 'light'), E(58, 12, 2, 2, 'light'), E(12, 58, 2, 2, 'light'), E(58, 58, 2, 2, 'light')] }) });
 def({ id: 'spikes', family: 'gameplay', about: 'Spike row: an unmistakable hazard (never decoration).', variants: ['floor', 'bar'], suggested: { width: 100, height: 50 }, animation: 'none', sound: ['hurt'],
   build: () => ({ w: 100, h: 50, parts: [R(0, 38, 100, 12, 'dark', 3), ...[0, 1, 2, 3].map((i) => P([4 + i * 24, 40, 16 + i * 24, 2, 28 + i * 24, 40], 'hull')), ...[0, 1, 2, 3].map((i) => P([16 + i * 24, 2, 22 + i * 24, 40, 16 + i * 24, 40], 'light', 0.5)), ...[0, 1, 2, 3].map((i) => E(16 + i * 24, 6, 2.2, 2.2, 'glow'))] }) });
+def({ id: 'log', family: 'environment', about: 'Floating log / plank obstacle, wide and low (side view).', variants: ['log', 'plank'], suggested: { width: 250, height: 64 }, animation: 'bob', sound: ['thud'],
+  build: (v) => v === 'plank' ? { w: 100, h: 26, parts: [E(50, 24, 44, 3, 'shadow'), R(2, 3, 96, 20, 'wood', 4), L([6, 9, 94, 9], 'wood2', 1.6, 0.7), L([6, 15, 94, 15], 'wood2', 1.6, 0.7), E(12, 13, 1.6, 1.6, 'dark'), E(88, 13, 1.6, 1.6, 'dark')] }
+    : { w: 100, h: 26, parts: [E(50, 24, 44, 3, 'shadow'), R(8, 2, 84, 21, 'wood', 10), R(12, 4, 76, 7, 'wood2', 3, 0.7), L([20, 15, 36, 15], 'dark', 1.4, 0.5), L([52, 18, 74, 18], 'dark', 1.4, 0.5), E(10, 12.5, 6, 10, 'wood2'), E(10, 12.5, 3, 5.5, 'wood'), E(90, 12.5, 6, 10, 'wood2'), E(90, 12.5, 3, 5.5, 'wood')] } });
+def({ id: 'mine', family: 'gameplay', about: 'Floating spiked mine: an unmistakable hazard.', variants: ['naval', 'buoy'], suggested: { width: 100, height: 100 }, animation: 'bob', sound: ['hurt'],
+  build: (v) => ({ w: 60, h: 60, parts: [E(30, 57, 18, 3, 'shadow'), P(star(30, 30, 29, 19, 8), 'dark'), E(30, 30, 18, 18, v === 'buoy' ? 'accent' : 'hull'), E(30, 30, 11, 11, v === 'buoy' ? 'light' : 'hull2'), E(30, 30, 4.5, 4.5, 'glow'), E(24, 23, 4, 3, 'light', 0.8), R(27, 0, 6, 8, 'dark', 2)] }) });
 
 export const IDENTITIES: readonly IdentityDef[] = D;
 export const identityIds = (): string[] => D.map((d) => d.id);

@@ -25,6 +25,7 @@ import { GamesFolder, Refused } from './games-folder.mjs';
 import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
 import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runRegression, validateRecording } from '../scripts/recording.mjs';
+import { PRESENTATION, previewTheme, suggestVisuals } from './presentation.mjs';
 import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
 
 const argv = process.argv.slice(2);
@@ -782,6 +783,27 @@ tool('inspect_assets', 'Bounded metadata for1–16 approved embedded project ass
 tool('author_art_pack', 'Create1–16 original cohesive assets atomically using safe JSON vector primitives, offline PNG rasterization and declared provenance. No SVG, scripts, external URLs or paid services. Read visual-assets guide first; result contains IDs/visuals/sizes/hashes, not binaries. Existing assets require explicit replace:true.',
  {properties:{assets:{type:'array',minItems:1,maxItems:16,items:{type:'object',properties:{id:{type:'string'},art:{type:'object',description:'{width,height,shapes}; rect/ellipse/polygon/line; #RRGGBB solid or {from,to,vertical?} gradient fill, optional stroke/lineWidth/opacity. Read visual-assets guide.'},author:{type:'string'},license:{type:'string',enum:['LicenseRef-Project-Owner','CC0-1.0','CC-BY-4.0']},attribution:{type:'string'},sourceRevision:{type:'string'},usage:{type:'string'},modifiedFrom:{type:'string'}},required:['id','art','author','license']}},direction:{type:'object',description:'Compact identity,2–12 palette colors, optional typography/shapes/characters/environment/ui/animation/background/exceptions.'},replace:{type:'boolean'}},required:['assets']},
  async request=>{let assets,fault;const reply=await change('original art pack',async p=>{const r=await engine.agent('authorArtPack',p,request);if(r.error){fault=r;return{transaction:true,ok:false,applied:0,errors:r.errors??[{code:'asset.request',path:'request',message:r.error}]};}assets=r.assets;return{project:r.project,said:`Authored ${r.assets.length} original raster assets.`};});return assets&&!reply.isError?{...reply,structuredContent:{assets}}:fault?{...reply,structuredContent:fault}:reply;});
+
+tool('suggest_visuals', 'Says which ready-made semantic visual identities (boat, coin, tree, hero, robot, crate, spikes ... '+PRESENTATION.identities.length+' of them) and art direction fit a need. Returns at most 6 compact suggestions with a ready request for apply_presentation. Use it instead of drawing shapes by hand.',
+  { properties: { need: { type: 'string', description: 'In words, for example "player boat on a river, coins, rocks".' } }, required: ['need'] },
+  async ({ need }) => { const r = suggestVisuals(need); return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
+
+tool('preview_theme', 'Describes one art direction (candy-cartoon, pixel-retro, neon-grid, storybook): palettes, font, sky, UI look, audio profile, motion character. Small reply; no game needed.',
+  { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) } }, required: ['theme'] },
+  async ({ theme }) => { const r = previewTheme(theme); return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
+
+tool('apply_presentation', 'ONE call gives the open game a visual direction and gives existing objects recognizable semantic artwork (boat, coin, tree, rock, hero, robot, crate ...) instead of plain rectangles. Reuses the original-art pipeline (hash, provenance, one shared budget). Never changes object size, hitbox, behaviors or rules. Identical objects share one asset. Atomic, one undo, dryRun supported. Returns a small summary, not geometry. Call suggest_visuals/preview_theme first if unsure.',
+  { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: { description: 'A palette name of the theme, or {main,second,accent,dark,light,water,skin} #RRGGBB overrides.' }, seed: { type: 'integer', minimum: 0 }, look: { type: 'boolean', description: 'Also set font, background and sky from the theme (default true).' }, objects: { type: 'array', maxItems: 48, items: { type: 'object', properties: { id: { type: 'string' }, scene: { type: 'string' }, identity: { type: 'string', enum: PRESENTATION.identities.map((d) => d.id) }, variant: { type: 'string' }, palette: {}, flip: { type: 'boolean' } }, required: ['id', 'identity'] } }, dryRun: { type: 'boolean' } }, required: ['theme'] },
+  async (request) => {
+    let summary, fault;
+    const reply = await change('presentation', async (p) => {
+      const r = await engine.agent('applyPresentation', p, request);
+      if (r.error) { fault = r; return { transaction: true, ok: false, applied: 0, errors: [{ code: r.code ?? 'presentation.request', path: r.path ?? 'request', message: r.error, suggestion: r.suggestion }] }; }
+      summary = r.summary;
+      return { project: r.project, said: `Presentation ${request.theme}: ${summary.assets} new assets, ${summary.reused} reused, ${summary.objects.length} objects restyled (hitboxes unchanged).`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+    });
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
+  });
 
 tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
   { properties: { picture: { type: 'string', description: 'A picture id from library.' } }, required: ['picture'] },

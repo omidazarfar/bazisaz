@@ -53,7 +53,7 @@ function chaikin(pts: number[], times: number, closed = true): number[] {
   }
   return p;
 }
-const CRISP = new Set(['gem', 'star', 'spikes', 'crate', 'building', 'platform', 'door', 'key', 'coin', 'shield', 'chest', 'spaceship', 'drone', 'car', 'rock']);
+const CRISP = new Set(['mine', 'gem', 'star', 'spikes', 'crate', 'building', 'platform', 'door', 'key', 'coin', 'shield', 'chest', 'spaceship', 'drone', 'car', 'rock']);
 const NOFILL: Role[] = [];
 export function visualId(r: VisualRequest, variant: string, paletteName: string): string {
   const s = [r.identity, variant, r.theme, paletteName, r.seed ? 's' + (r.seed >>> 0).toString(36) : ''].filter(Boolean).join('-');

@@ -1,5 +1,6 @@
 import { artBudgetProblems, originalArtUsage } from '../format/art';
 import {inspectAssets,authorArtPack} from './assetIntelligence';
+import {applyPresentation} from './presentation';
 import {diagnoseProject} from './diagnostics';
 import { reviewDesign } from './designReview';
 import {applyBatch} from './batch';
@@ -34,6 +35,7 @@ export interface AgentApi {
   blank: () => GameProject;
   inspectAssets: typeof inspectAssets;
   authorArtPack: typeof authorArtPack;
+  applyPresentation: typeof applyPresentation;
   /** One atomic JSON transaction; shared by MCP and CLI. */
   batch: typeof applyBatch;
   diagnose: typeof diagnoseProject;
@@ -85,7 +87,7 @@ export interface AgentApi {
 
 export const agentApi: AgentApi = {
   blank,
-  inspectAssets,authorArtPack,
+  inspectAssets,authorArtPack,applyPresentation,
   batch: (project,operations,options) => applyBatch(migrate(project),operations,options),
   diagnose: (project,options) => diagnoseProject(migrate(project),options),
   designReview: (project, plan) => reviewDesign(migrate(project), plan),

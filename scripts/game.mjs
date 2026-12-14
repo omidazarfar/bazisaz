@@ -366,6 +366,20 @@ function cmdController() {
 async function cmdAssets(){if(!args[0]||!flags.ids)usage();const r=await withEngine(e=>e.agent('inspectAssets',load(args[0]),flags.ids.split(','),flags.fields?flags.fields.split(','):undefined));console.log(JSON.stringify(r));if(r.error)process.exitCode=1;}
 async function cmdArt(){if(!args[0]||!args[1])usage();const r=await withEngine(e=>e.agent('authorArtPack',load(args[0]),load(args[1])));if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}save(flags.out??args[0],r.project);console.log(JSON.stringify({assets:r.assets}));}
 
+// M4.A: presentation. `present game.json request.json [--out f.json] [--dry-run]` applies a theme and semantic visuals;
+// `present --suggest "player boat on a river"` and `present --theme neon-grid` are browser-free lookups.
+async function cmdPresent(){
+ const {suggestVisuals,previewTheme}=await import('../server/presentation.mjs');
+ if(flags.suggest){console.log(JSON.stringify(suggestVisuals(flags.suggest===true?'':String(flags.suggest))));return;}
+ if(flags.theme&&!args[0]){console.log(JSON.stringify(previewTheme(String(flags.theme))));return;}
+ if(!args[0]||!args[1])usage();
+ const request={...load(args[1]),...(flags['dry-run']?{dryRun:true}:{})};
+ const r=await withEngine(e=>e.agent('applyPresentation',load(args[0]),request));
+ if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
+ if(!request.dryRun)save(flags.out??args[0],r.project);
+ console.log(JSON.stringify(r.summary));
+}
+
 async function cmdDesign(){
  const [file]=args;if(!file)usage();
  const project=load(file),plan=flags.plan&&flags.plan!=='yes'?load(flags.plan):undefined;
@@ -483,7 +497,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { present: cmdPresent, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

@@ -1,0 +1,709 @@
+{
+ "about": "M4.A semantic visual identities and art directions. Identities compile to the existing declarative vector-v1 art; hitboxes are never changed. Use apply_presentation.",
+ "themes": [
+  {
+   "id": "candy-cartoon",
+   "name": "Colourful cartoon",
+   "about": "Bright casual look: thick ink outlines, glossy gradients, bubbly shapes, chunky friendly type.",
+   "palettes": [
+    "sunset",
+    "lagoon",
+    "meadow",
+    "candy"
+   ],
+   "defaultPalette": "sunset",
+   "font": "Fredoka",
+   "sky": "day",
+   "background": "#8fd3f4",
+   "audio": "candy-pop",
+   "keywords": [
+    "casual",
+    "kids",
+    "cartoon",
+    "bright",
+    "friendly",
+    "river",
+    "water",
+    "tropical"
+   ],
+   "motion": {
+    "amplitude": 1.2,
+    "speed": 1,
+    "snap": false
+   },
+   "ui": {
+    "panel": "#fff7e0",
+    "panelText": "#3d2b4d",
+    "button": "#ff8a3d",
+    "buttonText": "#ffffff",
+    "accent": "#ef476f",
+    "radius": 28,
+    "border": 6,
+    "hudFont": "Fredoka",
+    "shadow": true
+   }
+  },
+  {
+   "id": "pixel-retro",
+   "name": "Pixel / retro",
+   "about": "Chunky pixel look: grid-snapped flat colour, hard outline, limited palette, step animation.",
+   "palettes": [
+    "gameboy",
+    "arcade",
+    "dusk",
+    "mint"
+   ],
+   "defaultPalette": "arcade",
+   "font": "Press Start 2P",
+   "sky": "dusk",
+   "background": "#1b1b3a",
+   "audio": "retro-arcade",
+   "keywords": [
+    "retro",
+    "pixel",
+    "8-bit",
+    "arcade",
+    "platformer"
+   ],
+   "motion": {
+    "amplitude": 1,
+    "speed": 1,
+    "snap": true
+   },
+   "ui": {
+    "panel": "#2a1a3a",
+    "panelText": "#f8f1e4",
+    "button": "#e84a5f",
+    "buttonText": "#f8f1e4",
+    "accent": "#ffd166",
+    "radius": 0,
+    "border": 6,
+    "hudFont": "Press Start 2P",
+    "shadow": false
+   }
+  },
+  {
+   "id": "neon-grid",
+   "name": "Neon arcade / sci-fi",
+   "about": "Dark glass look: near-black fills, bright glowing edges, sharp geometry, light trails.",
+   "palettes": [
+    "cyan",
+    "magenta",
+    "lime",
+    "ember"
+   ],
+   "defaultPalette": "cyan",
+   "font": "Kenney Future",
+   "sky": "space",
+   "background": "#05060f",
+   "audio": "neon-arcade",
+   "keywords": [
+    "neon",
+    "sci-fi",
+    "space",
+    "cyber",
+    "synth",
+    "robot",
+    "arcade"
+   ],
+   "motion": {
+    "amplitude": 0.8,
+    "speed": 1.2,
+    "snap": false
+   },
+   "ui": {
+    "panel": "#0b0e24",
+    "panelText": "#c8fbff",
+    "button": "#0b0e24",
+    "buttonText": "#27e6ff",
+    "accent": "#ff3d8b",
+    "radius": 6,
+    "border": 3,
+    "hudFont": "Kenney Future",
+    "shadow": false
+   }
+  },
+  {
+   "id": "storybook",
+   "name": "Soft illustrated / cozy",
+   "about": "Gentle storybook look: no outline, soft gradients, organic curves, warm muted palette, calm motion.",
+   "palettes": [
+    "meadow",
+    "dusk",
+    "cottage",
+    "moon"
+   ],
+   "defaultPalette": "meadow",
+   "font": "DM Sans",
+   "sky": "dawn",
+   "background": "#f6ead7",
+   "audio": "storybook-calm",
+   "keywords": [
+    "cozy",
+    "calm",
+    "storybook",
+    "gentle",
+    "puzzle",
+    "nature"
+   ],
+   "motion": {
+    "amplitude": 0.7,
+    "speed": 0.8,
+    "snap": false
+   },
+   "ui": {
+    "panel": "#fdf6e3",
+    "panelText": "#4a5759",
+    "button": "#e07a5f",
+    "buttonText": "#fdf6e3",
+    "accent": "#8fb996",
+    "radius": 36,
+    "border": 0,
+    "hudFont": "DM Sans",
+    "shadow": true
+   }
+  }
+ ],
+ "identities": [
+  {
+   "id": "boat",
+   "family": "vehicle",
+   "about": "Top-down boat pointing up: hull, deck, cabin, wake foam.",
+   "variants": [
+    "speedboat",
+    "sailboat",
+    "canoe"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 150
+   },
+   "animation": "buoyancy",
+   "sound": [
+    "water",
+    "splash",
+    "bump"
+   ]
+  },
+  {
+   "id": "car",
+   "family": "vehicle",
+   "about": "Top-down car pointing up with windscreen, wheels and lights.",
+   "variants": [
+    "hatch",
+    "racer",
+    "truck"
+   ],
+   "suggested": {
+    "width": 80,
+    "height": 140
+   },
+   "animation": "drive",
+   "sound": [
+    "engine",
+    "skid",
+    "bump"
+   ]
+  },
+  {
+   "id": "spaceship",
+   "family": "vehicle",
+   "about": "Spaceship pointing up with cockpit, wings, thruster.",
+   "variants": [
+    "fighter",
+    "shuttle",
+    "saucer"
+   ],
+   "suggested": {
+    "width": 100,
+    "height": 110
+   },
+   "animation": "thrust",
+   "sound": [
+    "thruster",
+    "laser",
+    "bump"
+   ]
+  },
+  {
+   "id": "drone",
+   "family": "vehicle",
+   "about": "Quad-rotor drone seen from above, with camera eye.",
+   "variants": [
+    "scout",
+    "carrier"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 90
+   },
+   "animation": "hover",
+   "sound": [
+    "rotor",
+    "beep",
+    "bump"
+   ]
+  },
+  {
+   "id": "hero",
+   "family": "character",
+   "about": "Small human-like hero facing the viewer (front).",
+   "variants": [
+    "adventurer",
+    "explorer"
+   ],
+   "suggested": {
+    "width": 70,
+    "height": 100
+   },
+   "animation": "idle-bob",
+   "sound": [
+    "step",
+    "jump",
+    "hurt"
+   ]
+  },
+  {
+   "id": "robot",
+   "family": "character",
+   "about": "Boxy friendly robot with visor eyes, antenna and chest light.",
+   "variants": [
+    "scout",
+    "heavy"
+   ],
+   "suggested": {
+    "width": 80,
+    "height": 100
+   },
+   "animation": "idle-bob",
+   "sound": [
+    "servo",
+    "beep",
+    "hurt"
+   ]
+  },
+  {
+   "id": "slime",
+   "family": "character",
+   "about": "Squishy slime blob with glossy highlight and eyes.",
+   "variants": [
+    "green",
+    "sleepy"
+   ],
+   "suggested": {
+    "width": 80,
+    "height": 64
+   },
+   "animation": "squash",
+   "sound": [
+    "squish",
+    "hit"
+   ]
+  },
+  {
+   "id": "bird",
+   "family": "character",
+   "about": "Flying creature seen from the side, wings up.",
+   "variants": [
+    "songbird",
+    "bat"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 70
+   },
+   "animation": "flap",
+   "sound": [
+    "flap",
+    "chirp"
+   ]
+  },
+  {
+   "id": "enemy",
+   "family": "character",
+   "about": "Spiky grumpy enemy blob with readable angry eyes.",
+   "variants": [
+    "spiky",
+    "masked"
+   ],
+   "suggested": {
+    "width": 76,
+    "height": 76
+   },
+   "animation": "menace",
+   "sound": [
+    "growl",
+    "hit"
+   ]
+  },
+  {
+   "id": "boss",
+   "family": "character",
+   "about": "Large horned boss creature with glowing eyes and armour.",
+   "variants": [
+    "demon",
+    "golem"
+   ],
+   "suggested": {
+    "width": 160,
+    "height": 170
+   },
+   "animation": "menace",
+   "sound": [
+    "roar",
+    "stomp"
+   ]
+  },
+  {
+   "id": "tree",
+   "family": "environment",
+   "about": "Tree, seen from the front: trunk and layered crown.",
+   "variants": [
+    "round",
+    "pine",
+    "palm"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 120
+   },
+   "animation": "sway",
+   "sound": [
+    "rustle"
+   ]
+  },
+  {
+   "id": "rock",
+   "family": "environment",
+   "about": "Boulder or river rock (a hazard-looking solid), highlighted from top-left.",
+   "variants": [
+    "boulder",
+    "pebbles",
+    "crystal"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 80
+   },
+   "animation": "none",
+   "sound": [
+    "thud"
+   ]
+  },
+  {
+   "id": "bush",
+   "family": "environment",
+   "about": "Rounded bush with berries.",
+   "variants": [
+    "round",
+    "flowering"
+   ],
+   "suggested": {
+    "width": 80,
+    "height": 60
+   },
+   "animation": "sway",
+   "sound": [
+    "rustle"
+   ]
+  },
+  {
+   "id": "cloud",
+   "family": "environment",
+   "about": "Soft cloud (decorative).",
+   "variants": [
+    "puffy",
+    "storm"
+   ],
+   "suggested": {
+    "width": 140,
+    "height": 70
+   },
+   "animation": "drift",
+   "sound": []
+  },
+  {
+   "id": "island",
+   "family": "environment",
+   "about": "Small island with sand, grass and a palm.",
+   "variants": [
+    "tropical"
+   ],
+   "suggested": {
+    "width": 160,
+    "height": 120
+   },
+   "animation": "none",
+   "sound": []
+  },
+  {
+   "id": "building",
+   "family": "environment",
+   "about": "Building facade with lit windows.",
+   "variants": [
+    "house",
+    "tower"
+   ],
+   "suggested": {
+    "width": 120,
+    "height": 150
+   },
+   "animation": "none",
+   "sound": []
+  },
+  {
+   "id": "platform",
+   "family": "environment",
+   "about": "Ground / platform slab with a grass lip.",
+   "variants": [
+    "grass",
+    "stone",
+    "metal"
+   ],
+   "suggested": {
+    "width": 240,
+    "height": 60
+   },
+   "animation": "none",
+   "sound": []
+  },
+  {
+   "id": "water",
+   "family": "environment",
+   "about": "Stylised water surface tile (wide).",
+   "variants": [
+    "river",
+    "sea"
+   ],
+   "suggested": {
+    "width": 360,
+    "height": 360
+   },
+   "animation": "ripple",
+   "sound": [
+    "water"
+   ]
+  },
+  {
+   "id": "coin",
+   "family": "gameplay",
+   "about": "Collectible coin with embossed rim and shine.",
+   "variants": [
+    "gold",
+    "token"
+   ],
+   "suggested": {
+    "width": 56,
+    "height": 56
+   },
+   "animation": "spin-shine",
+   "sound": [
+    "collect"
+   ]
+  },
+  {
+   "id": "gem",
+   "family": "gameplay",
+   "about": "Faceted gem.",
+   "variants": [
+    "diamond",
+    "emerald"
+   ],
+   "suggested": {
+    "width": 56,
+    "height": 56
+   },
+   "animation": "float-shine",
+   "sound": [
+    "collect"
+   ]
+  },
+  {
+   "id": "heart",
+   "family": "gameplay",
+   "about": "Heart: life / health pickup or HUD icon.",
+   "variants": [
+    "full",
+    "empty"
+   ],
+   "suggested": {
+    "width": 52,
+    "height": 48
+   },
+   "animation": "pulse",
+   "sound": [
+    "collect"
+   ]
+  },
+  {
+   "id": "key",
+   "family": "gameplay",
+   "about": "Key pickup.",
+   "variants": [
+    "gold",
+    "silver"
+   ],
+   "suggested": {
+    "width": 40,
+    "height": 80
+   },
+   "animation": "float-shine",
+   "sound": [
+    "collect"
+   ]
+  },
+  {
+   "id": "chest",
+   "family": "gameplay",
+   "about": "Treasure chest.",
+   "variants": [
+    "wood",
+    "iron"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 70
+   },
+   "animation": "none",
+   "sound": [
+    "open"
+   ]
+  },
+  {
+   "id": "door",
+   "family": "gameplay",
+   "about": "Door / exit.",
+   "variants": [
+    "wood",
+    "steel"
+   ],
+   "suggested": {
+    "width": 80,
+    "height": 120
+   },
+   "animation": "none",
+   "sound": [
+    "open"
+   ]
+  },
+  {
+   "id": "portal",
+   "family": "gameplay",
+   "about": "Swirling portal ring.",
+   "variants": [
+    "violet",
+    "sun"
+   ],
+   "suggested": {
+    "width": 90,
+    "height": 120
+   },
+   "animation": "swirl",
+   "sound": [
+    "whoosh"
+   ]
+  },
+  {
+   "id": "shield",
+   "family": "gameplay",
+   "about": "Shield power-up.",
+   "variants": [
+    "round",
+    "heater"
+   ],
+   "suggested": {
+    "width": 60,
+    "height": 70
+   },
+   "animation": "float-shine",
+   "sound": [
+    "powerup"
+   ]
+  },
+  {
+   "id": "star",
+   "family": "gameplay",
+   "about": "Star power-up / reward.",
+   "variants": [
+    "gold",
+    "comet"
+   ],
+   "suggested": {
+    "width": 60,
+    "height": 60
+   },
+   "animation": "float-shine",
+   "sound": [
+    "powerup"
+   ]
+  },
+  {
+   "id": "crate",
+   "family": "gameplay",
+   "about": "Wooden/metal crate: a solid obstacle or pickup box.",
+   "variants": [
+    "wood",
+    "metal"
+   ],
+   "suggested": {
+    "width": 70,
+    "height": 70
+   },
+   "animation": "none",
+   "sound": [
+    "thud"
+   ]
+  },
+  {
+   "id": "spikes",
+   "family": "gameplay",
+   "about": "Spike row: an unmistakable hazard (never decoration).",
+   "variants": [
+    "floor",
+    "bar"
+   ],
+   "suggested": {
+    "width": 100,
+    "height": 50
+   },
+   "animation": "none",
+   "sound": [
+    "hurt"
+   ]
+  },
+  {
+   "id": "log",
+   "family": "environment",
+   "about": "Floating log / plank obstacle, wide and low (side view).",
+   "variants": [
+    "log",
+    "plank"
+   ],
+   "suggested": {
+    "width": 250,
+    "height": 64
+   },
+   "animation": "bob",
+   "sound": [
+    "thud"
+   ]
+  },
+  {
+   "id": "mine",
+   "family": "gameplay",
+   "about": "Floating spiked mine: an unmistakable hazard.",
+   "variants": [
+    "naval",
+    "buoy"
+   ],
+   "suggested": {
+    "width": 100,
+    "height": 100
+   },
+   "animation": "bob",
+   "sound": [
+    "hurt"
+   ]
+  }
+ ]
+}
