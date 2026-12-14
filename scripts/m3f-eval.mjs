@@ -1,34 +1,73 @@
 #!/usr/bin/env node
-// Method-neutral evaluator: opens a delivered static page in headless Chromium at 390x844 with touch,
-// reports only what real browser execution shows. It never judges fun. Usage: node scripts/m3f-eval.mjs <index.html> [--out file.json]
+// Observational evaluator for delivered static games, v2. Real Chromium, 390x844 touch, real touch taps only.
+// Never injects state, never skips the clock, never edits the game. Game-specific *read-only* state adapters are declared per
+// candidate (--adapter canvas|phaser|bazisaz) and are reported separately from the method-neutral checks.
+//   node scripts/m3f-eval.mjs <index.html> --adapter <name> [--out f.json] [--seconds 60]
 import {createRequire} from 'node:module';import {writeFileSync} from 'node:fs';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';
+import {normaliseState,classifyPixelResponse,classifyStateResponse,classifyPlay,mergeVerdicts} from '../server/eval-classify.mjs';
 const require=createRequire(import.meta.url);const {chromium}=require('playwright');
-const file=process.argv[2];const out=process.argv.includes('--out')?process.argv[process.argv.indexOf('--out')+1]:null;
-if(!file){console.error('usage: m3f-eval.mjs <index.html> [--out f.json]');process.exit(2);}
+const args=process.argv.slice(2);const file=args.find(a=>!a.startsWith('--')&&args[args.indexOf(a)-1]?.startsWith('--')!==true);
+const opt=(k,d=null)=>args.includes('--'+k)?args[args.indexOf('--'+k)+1]:d;
+const adapterName=opt('adapter','none'),out=opt('out'),seconds=Math.min(90,Number(opt('seconds',60)));
+if(!file){console.error('usage: m3f-eval.mjs <index.html> --adapter canvas|phaser|bazisaz|none [--out f.json] [--seconds N]');process.exit(2);}
+const ADAPTERS={
+ canvas:()=>{const s=window.__g.s;return {state:s.state,lives:s.lives,lane:s.lane};},
+ phaser:()=>{const s=window.game.scene.scenes[0];return {state:s.state,lives:s.lives,lane:s.lane};},
+ bazisaz:()=>{const g=window.__game.getState();return {state:g.scene,lives:g.variables.lives,lane:g.variables.lane};},
+ none:()=>null};
 const url=pathToFileURL(resolve(file)).href;
-const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1});
-const p=await ctx.newPage();const errors=[],external=[];
-p.on('pageerror',e=>errors.push(String(e.message).slice(0,200)));
-p.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,200));});
-p.on('request',r=>{const u=r.url();if(!u.startsWith('file:')&&!u.startsWith('data:')&&!u.startsWith('blob:'))external.push(u.slice(0,120));});
-const r={schema:'bazisaz-m3f-eval/1',file,viewport:'390x844 touch',checks:{}};
-const snap=async()=>p.screenshot({type:'png'});
-const hash=async()=>{const buf=await snap();let h=0;for(const x of buf)h=(h*31+x)|0;return {h,bytes:buf.length};};
-await p.goto(url,{waitUntil:'load'}).catch(e=>errors.push('load: '+e.message));
-await p.waitForTimeout(1500);
-const dim=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,canv:[...document.querySelectorAll('canvas')].map(c=>({w:c.getBoundingClientRect().width,h:c.getBoundingClientRect().height}))}));
-r.checks.rendersCanvas=dim.canv.length>0;r.checks.fitsWidth=dim.sw<=392;r.checks.noScrollOverflow=dim.sh<=846;
-const a=await hash();await p.waitForTimeout(1200);const a2=await hash();r.checks.animatesWithoutInput=a.h!==a2.h;
-const blank=await p.evaluate(()=>{const c=document.querySelector('canvas');if(!c)return null;try{const t=document.createElement('canvas');t.width=32;t.height=32;t.getContext('2d').drawImage(c,0,0,32,32);const d=t.getContext('2d').getImageData(0,0,32,32).data;const s=new Set();for(let i=0;i<d.length;i+=4)s.add(d[i]+','+d[i+1]+','+d[i+2]);return s.size;}catch(e){return -1;}});
-r.checks.distinctColoursSample=blank;
-// real touch taps at several places; compare frames before/after.
-let responded=0;for(const [x,y] of [[195,400],[100,600],[300,300],[195,700]]){const before=await hash();await p.touchscreen.tap(x,y);await p.waitForTimeout(300);const after=await hash();if(before.h!==after.h)responded++;}
-r.checks.tapChangedFrame=responded;
-// idle 25s then tap, looking for any state change (loss / end) — only observable, never injected.
-const frames=[];for(let i=0;i<6;i++){await p.waitForTimeout(4000);frames.push((await hash()).h);await p.touchscreen.tap(195,500).catch(()=>{});}
-r.checks.distinctFramesDuring24sPlay=new Set(frames).size;
-const text=await p.evaluate(()=>document.body.innerText.slice(0,600));r.visibleText=text;
-r.errors=[...new Set(errors)].slice(0,10);r.externalRequests=[...new Set(external)].slice(0,10);
-r.checks.noRuntimeErrors=errors.length===0;r.checks.noExternalRequests=external.length===0;
-r.notes='Observation only: rendering, touch response, errors, offline. Not evidence of fun, fairness, win/loss/restart; those need the brief checklist and human evaluation.';
-await b.close();const s=JSON.stringify(r,null,1);if(out)writeFileSync(out,s+'\n');console.log(s);
+const deadline=Date.now()+(seconds*4+120)*1000; // hard bound for the whole evaluation (4 sequential strategies)
+const b=await chromium.launch();
+const killer=setTimeout(()=>{console.error('evaluator deadline exceeded');b.close().finally(()=>process.exit(3));},(seconds*4+150)*1000);
+const result={schema:'bazisaz-m3f-eval/2',file,viewport:'390x844 touch',adapter:adapterName,evidence:{}};
+try{
+ const open=async()=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.__errors=[];p.__external=[];
+  p.on('pageerror',e=>p.__errors.push(String(e.message).slice(0,200)));p.on('console',m=>{if(m.type()==='error')p.__errors.push('console: '+m.text().slice(0,160));});
+  p.on('request',r=>{const u=r.url();if(!/^(file|data|blob):/.test(u))p.__external.push(u.slice(0,120));});
+  await p.goto(url,{waitUntil:'load'});await p.waitForTimeout(1200);return p;};
+ const read=async(p)=>{if(adapterName==='none')return null;try{const v=await p.evaluate(`(${ADAPTERS[adapterName].toString()})()`);return v?{...v,state:normaliseState(v.state)}:null;}catch{return null;}};
+ // Screenshots are decoded to a 39x84 grayscale grid in a helper page (PNG bytes are compressed, so they cannot be compared directly).
+ const helper=await (await b.newContext()).newPage();
+ const shot=async(p)=>{const png=await p.screenshot({type:'png',clip:{x:0,y:0,width:390,height:844}});
+  return helper.evaluate(async(b64)=>{const img=new Image();img.src='data:image/png;base64,'+b64;await img.decode();const c=document.createElement('canvas');c.width=39;c.height=84;const x=c.getContext('2d');x.drawImage(img,0,0,39,84);const d=x.getImageData(0,0,39,84).data;const g=[];for(let i=0;i<d.length;i+=4)g.push((d[i]+d[i+1]+d[i+2])/3);return g;},png.toString('base64'));};
+ const diff=(a,b)=>{let n=0;for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>12)n++;return n/a.length;};
+ // 1. method-neutral facts
+ const p0=await open();
+ const dim=await p0.evaluate(()=>({sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,canvases:document.querySelectorAll('canvas').length}));
+ result.evidence.neutral={rendersCanvas:dim.canvases>0,fitsWidth:dim.sw<=392,noVerticalScroll:dim.sh<=846};
+ // 2. input response with a no-input control (alternating matched 700 ms intervals, taps only once the game is in play)
+ const tapAt=async(p)=>{await p.touchscreen.tap(195,500);};
+ if(adapterName!=='none'){
+  for(let i=0;i<6;i++){const s=await read(p0);if(s?.state==='play')break;await tapAt(p0);await p0.waitForTimeout(500);}
+ }
+ const pixControl=[],pixTap=[],stControl=[],stTap=[];
+ for(let i=0;i<4;i++){
+  for(const kind of ['control','tap']){
+   const s0=await read(p0);if(adapterName!=='none'&&s0?.state!=='play'){await tapAt(p0);await p0.waitForTimeout(600);continue;}
+   const a=await shot(p0);if(kind==='tap')await tapAt(p0);await p0.waitForTimeout(700);const b2=await shot(p0);const s1=await read(p0);
+   (kind==='tap'?pixTap:pixControl).push(diff(a,b2));
+   if(adapterName!=='none'&&s1?.state==='play')(kind==='tap'?stTap:stControl).push({before:s0?.lane,after:s1?.lane});
+  }}
+ result.evidence.inputResponse={
+  pixel:{...classifyPixelResponse(pixControl,pixTap),note:'screenshot difference with a no-input control; animated games are usually inconclusive',control:pixControl.map(x=>+x.toFixed(4)),tap:pixTap.map(x=>+x.toFixed(4))},
+  state:adapterName==='none'?{verdict:'unknown',reason:'no read-only adapter'}:{...classifyStateResponse(stControl,stTap),note:'read-only lane value before/after real taps vs matched no-input intervals'}};
+ result.errors=[...new Set(p0.__errors)].slice(0,8);result.externalRequests=[...new Set(p0.__external)].slice(0,8);
+ await p0.context().close();
+ // 3. bounded real-input strategies, one at a time (parallel pages slow software-rendered games and distort them). Each only taps; loss/win/restart are read from the game.
+ const strategies=[{name:'start-then-idle',every:null},{name:'tap-500ms',every:500},{name:'tap-800ms',every:800},{name:'tap-1200ms',every:1200}];
+ const runs=[];for(const st of strategies){{
+  const p=await open();const samples=[];const t0=Date.now();let lastTap=0,restartTried=false;
+  while(Date.now()-t0<seconds*1000&&Date.now()<deadline){
+   const s=await read(p);if(s)samples.push({...s,at:Date.now()-t0});
+   const now=Date.now();
+   if(!s||s.state==='title'||(s.state==='play'&&samples.length<3)){if(now-lastTap>700){await tapAt(p);lastTap=now;}}
+   else if(s.state==='play'&&st.every&&now-lastTap>=st.every){await tapAt(p);lastTap=now;}
+   else if((s.state==='lose'||s.state==='win')&&!restartTried&&now-lastTap>900){await tapAt(p);lastTap=now;restartTried=true;}
+   else if(restartTried&&s.state==='play'&&samples.filter(x=>x.state==='play').length>1&&samples.some(x=>x.state==='lose'||x.state==='win')&&samples.at(-1).state==='play'&&samples.length>5&&Date.now()-lastTap>1500)break;
+   await p.waitForTimeout(120);}
+  const r={strategy:st.name,...classifyPlay(samples),samples:samples.length,finalState:samples.at(-1)?.state??null,errors:[...new Set(p.__errors)].slice(0,4)};
+  await p.context().close();runs.push(r);}}
+ result.evidence.play={adapterNote:adapterName==='none'?'no read-only adapter: outcomes cannot be classified':'states read from the game, inputs were real touch taps only',runs,merged:mergeVerdicts(runs)};
+}finally{clearTimeout(killer);await b.close();}
+result.notes='Verified = observed through legitimate touch input. Unknown = not observed within the bounded strategies; never evidence of impossibility. Not evidence of fun.';
+const text=JSON.stringify(result,null,1);if(out)writeFileSync(out,text+'\n');console.log(text);
