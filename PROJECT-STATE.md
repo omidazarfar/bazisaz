@@ -9,6 +9,7 @@ Every agent working on Bazisaz must read this file before starting. Update it at
 ## M3.E — final independent-review candidate, 2026-12-14
 
 Authoritative completion-pass source `b352c9c1b9f348fe764f551a08028842f5d50938` passed CI49275195408:73 success, two expected skips, zero failures. Draft engine PR16 remains unmerged. Delivered selected rendered concerns, local pixel attribution/contrast/edge risks, same-run input windows, controlled x/color comparison, retained findings and official interfaces; safe perceptual/causal limits and exact tests are in REPORT-FOR-CODEX-M3E.md and evidence/m3e/STATUS.md. Two original games inspected; no responsible reproduced defect found for selected observations, no fabricated repair or revised export. Focused basket4/4 passed; earlier intermittent cause unresolved. Source stale-frame/run/busy admission corrected; local startup timeout diagnosed and scoped test budget aligned. No new owner gameplay rating requested. Next gate: independent technical review and explicit owner acceptance/merge approval. Historical feedback, known debts, deferred Audio A3 and M3.F boundary unchanged.
+**Update 2026-12-14:** CI 49287493566 on Codex's ownership commit `4d6d166` failed one job (`playtest.smoke`, unsettled await: cancel of an identity-blocked startup deadlocked). Fixed in `6ee3800`; full CI 49304894993: 74 success, 2 expected skips, 0 failures. Details in `docs/milestones/evidence/m3e/STATUS.md`. Draft PR16 unmerged.
 
 ### Historical M3.E implementation checkpoints (superseded above)
 
