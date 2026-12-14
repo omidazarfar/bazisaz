@@ -874,7 +874,10 @@ tool('check_game', 'What would stop the open game from running (each says where,
   if(structured||codes){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,...(!view.valid?{isError:true}:{})};}
   const said = result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.';
   const notes = result.quality ?? [];
-  return text(notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said);
+  // M4.A: a one-line nudge toward the cheap path when the game still looks like a prototype (never an error).
+  let look = '';
+  try { const pr = await engine.agent('inspectPresentation', game.project); if (pr.findings?.length) look = `\n\nPresentation (advisory): ${pr.findings.slice(0, 4).map((f) => f.id).join(', ')}${pr.findings.length > 4 ? ' …' : ''}. One call each: inspect_presentation lists the cheapest fix; read_guide "presentation".`; } catch { /* advisory only */ }
+  return text((notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said) + look);
 }, READ);
 
 // ── M3.B: design intelligence (advisory; never a score, never a refusal of the game) ──
@@ -1154,7 +1157,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "replay" (human recordings: replay, inspect a mark, regression proposals), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "workflow" (which tool for which job, how much to read), "repairs" (verified repair knowledge), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "replay" (human recordings: replay, inspect a mark, regression proposals), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "workflow" (which tool for which job, how much to read), "presentation" (make it look and sound like its own game: identities, themes, environments, sound sets), "repairs" (verified repair knowledge), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);
