@@ -6,6 +6,9 @@ Owner: project owner; ChatGPT: architecture, planning, critical review; Claude C
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
+## M4.A — high-quality presentation by default, 2026-12-14 (draft, unmerged)
+M3.F merged (engine 1bdeb279, playtests 33547888); M4.A authorised. Branch `claude/m4a-high-quality-by-default`. Implemented and focus-tested: 34 identities, 4 themes, 5 environments, animation frames + reduced motion, 16 sounds + alternatives + 5 audio profiles, `apply_presentation`/`compose_environment`/`inspect_presentation` etc. (MCP, CLI, AgentApi). One independent trial: the agent did not discover or use them (CLI help omission found and fixed after). No human acceptance, no review, no merge. Evidence: `docs/milestones/evidence/m4a/`. M4.B–E not started.
+
 ## M3.F-Final — correction pass, 2026-12-14
 Review disposition NOT READY TO MERGE addressed: contradictory-acceptance fix, unknown-vs-zero coverage, official-vs-descriptive reports with exit codes, evaluator v2, provenance recovery, blind page v2 + ratings importer (synthetic roundtrip only), owner questions cleaned. No new trials, no M4. PRs #17/#19 open; owner ratings, independent review and merge pending. See `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`.
 

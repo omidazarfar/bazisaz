@@ -13,6 +13,10 @@ other did. **It is the single source of truth for "where are we".**
 3. **At the end of every session, or when the owner says they are switching:**
    - Update "Current state" and "Next steps" below.
    - Add a dated entry at the **top** of "Session log": who you are (Claude or
+
+### 2026-12-14 — Claude — M4.A
+Built semantic presentation system (identities, themes, environments, audio identity, agent tools), demos in playtests `claude/m4a-showcase`, one independent trial (no discovery). See `docs/milestones/evidence/m4a/STATUS.md` and `REPORT-FOR-CODEX-M4A.md`. Next: independent review, owner plays showcase/Tide Hopper compare, decide on making CLI `check` nudge presentation.
+
      Codex), what was asked, what you changed (files), test results, anything
      left half-done or unverified.
    - Keep the entry short and factual. Do not rewrite other agents' entries.
