@@ -1,10 +1,23 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
+
+## M3.E — final independent-review candidate, 2026-12-14
+
+Authoritative completion-pass source `b352c9c1b9f348fe764f551a08028842f5d50938` passed CI49275195408:73 success, two expected skips, zero failures. Draft engine PR16 remains unmerged. Delivered selected rendered concerns, local pixel attribution/contrast/edge risks, same-run input windows, controlled x/color comparison, retained findings and official interfaces; safe perceptual/causal limits and exact tests are in REPORT-FOR-CODEX-M3E.md and evidence/m3e/STATUS.md. Two original games inspected; no responsible reproduced defect found for selected observations, no fabricated repair or revised export. Focused basket4/4 passed; earlier intermittent cause unresolved. Source stale-frame/run/busy admission corrected; local startup timeout diagnosed and scoped test budget aligned. No new owner gameplay rating requested. Next gate: independent technical review and explicit owner acceptance/merge approval. Historical feedback, known debts, deferred Audio A3 and M3.F boundary unchanged.
+**Update 2026-12-14:** CI 49287493566 on Codex's ownership commit `4d6d166` failed one job (`playtest.smoke`, unsettled await: cancel of an identity-blocked startup deadlocked). Fixed in `6ee3800`; full CI 49304894993: 74 success, 2 expected skips, 0 failures. Details in `docs/milestones/evidence/m3e/STATUS.md`. Draft PR16 unmerged.
+**Final update 2026-12-14:** a late browser context whose own disposal failed after cancellation could be reported closed with the context unresolved (reproduced on the startup path). Fixed in `eb93f56` (dispose again only while a context is unresolved); full CI 49317354575: 74 success, 2 expected skips, 0 failures. Supersedes 49304894993. Draft PR16 unmerged, ready for final acceptance.
+
+### Historical M3.E implementation checkpoints (superseded above)
+
+Completion-pass candidate source `5763ce9` on draft PR16: reversible official-renderer contribution measurement, local pixel sampling and bounded same-run input windows added. Original-player focused tests passed; final CI49165664384 completed72 success/2 expected skips/0 failures on exact source5763ce9521d3f4716b2f798d91dc261322f34d4e. Real-game repair/general visual review remain partial; no acceptance/merge claimed. See REPORT-FOR-CODEX-M3E.md requirement matrix and evidence STATUS. Earlier basket failure not reproduced in focused4/4 run, cause unresolved. Prior human feedback and debts preserved.
+
+
+M3.D was merged as `727811d363a46091662b96f65911a1d2259f0864`; M3.E is authorized on branch `codex/m3e-quality-intelligence`, draft [engine PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Resume from [M3.E STATUS](docs/milestones/evidence/m3e/STATUS.md); do not restart prior milestones. A bounded Lab-derived quality review, same-frame screenshot references, selective replay/exploration evidence and a narrowly controlled projected-geometry comparison are in progress. Screenshot capture is not automated visual judgment; geometry does not establish visibility or human perception. Matched synthetic fixture evidence is not a real-game repair or human validation. M3.E remains incomplete and has not passed final CI or independent review; see STATUS for exact tests and earlier CI failure. The original human replay compatibility limitation remains deferred. Historical evaluations and B2, D saturation, profiler and E diagnostic overhead debts remain unchanged. No merge, M3.F or Audio A3.
 
 ## M3.D — implementation and review checkpoint, 2026-12-12
 

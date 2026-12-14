@@ -1,0 +1,179 @@
+{
+  "format": "bazisaz-quality-review/1",
+  "status": "partial",
+  "scope": "single official Lab observation; optional retained exploration and replay are separate runs; no perceptual review",
+  "source": {
+    "sceneTime": 0.03333333333333333,
+    "gamePaused": false,
+    "projectRevision": "a9d2a48007e5bf5be51abf76f74f957355852c7ccca3963ff904c2f69a2234e3",
+    "session": "bd0ed429-44bf-4228-ab54-812f9aba119b",
+    "run": 0,
+    "frame": 2,
+    "scene": "scene-gzh03w",
+    "view": {
+      "width": 720,
+      "height": 1280
+    },
+    "camera": {
+      "x": 0,
+      "y": 0
+    },
+    "transforms": {
+      "world": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "hud": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    "player": "3fd1c59bad8413d5ec6d5d90b1e5d72f01308aca7d5824d312f8de328a3f174d",
+    "playerReplay": "0ab3b843dd84b3",
+    "seed": 7,
+    "layout": "design",
+    "fps": 60,
+    "deterministic": true,
+    "image": {
+      "sha256": "73a6a0578e4eb5cb62f82e368c92e9c8040d0f810fb8e5abb3532d3d23b0e554",
+      "bytes": 117270,
+      "mimeType": "image/png",
+      "frame": 2,
+      "run": 0
+    },
+    "observation": 0
+  },
+  "signals": null,
+  "selectedTargets": [
+    {
+      "definition": "start-how",
+      "instance": 8,
+      "visible": true,
+      "spawned": false,
+      "screenBox": {
+        "x": 100.81021118164062,
+        "y": 1000,
+        "width": 518.3795776367188,
+        "height": 106
+      }
+    },
+    {
+      "definition": "play-word",
+      "instance": 9,
+      "visible": true,
+      "spawned": false,
+      "screenBox": {
+        "x": 202.72015380859375,
+        "y": 728,
+        "width": 314.5596923828125,
+        "height": 50
+      }
+    }
+  ],
+  "absentTargets": [],
+  "exploration": null,
+  "replay": null,
+  "findings": [],
+  "coverage": {
+    "qualityDiagnostics": "observed",
+    "gameplaySignals": "not-evaluated",
+    "visual": "sampled-not-perceptually-reviewed",
+    "replay": "not-evaluated",
+    "exploration": "not-evaluated",
+    "truncated": false,
+    "staticDiagnostics": "not-evaluated",
+    "design": "not-evaluated"
+  },
+  "limitations": [
+    "A missing finding is not a passing quality assessment.",
+    "No perceptual review or human judgment was evaluated; replay evidence, when requested, is from a separate run.",
+    "Player SHA256 is recorded at Lab start, not independently measured from the loaded page."
+  ],
+  "renderedSample": {
+    "status": "sampled",
+    "width": 360,
+    "height": 640,
+    "sampleWidth": 64,
+    "sampleHeight": 64,
+    "minLuma": 3,
+    "maxLuma": 255,
+    "meanLuma": 25,
+    "regions": [
+      {
+        "target": "start-how",
+        "instance": 8,
+        "status": "sampled",
+        "minLuma": 4,
+        "maxLuma": 133,
+        "meanLuma": 25,
+        "pixels": [
+          50,
+          500,
+          260,
+          53
+        ]
+      },
+      {
+        "target": "play-word",
+        "instance": 9,
+        "status": "sampled",
+        "minLuma": 38,
+        "maxLuma": 214,
+        "meanLuma": 146,
+        "pixels": [
+          101,
+          364,
+          158,
+          25
+        ]
+      }
+    ],
+    "imageSha256": "73a6a0578e4eb5cb62f82e368c92e9c8040d0f810fb8e5abb3532d3d23b0e554",
+    "frame": 2,
+    "run": 0,
+    "limitations": [
+      "64x64 resampling is a coarse screenshot measurement, not text contrast, object visibility, perceptual readability or quality."
+    ]
+  },
+  "attribution": {
+    "status": "partial",
+    "rows": [
+      {
+        "target": "start-how",
+        "instance": 8,
+        "status": "measured",
+        "changedPixels": 20358,
+        "absoluteChannelDifference": 2490853,
+        "opaqueComparedPixels": 20358,
+        "maxCompositeContrast": 7.378480141267707,
+        "restoredPixelMismatches": 0,
+        "width": 720,
+        "height": 1280
+      },
+      {
+        "target": "play-word",
+        "instance": 9,
+        "status": "measured",
+        "changedPixels": 5663,
+        "absoluteChannelDifference": 1791329,
+        "opaqueComparedPixels": 5663,
+        "maxCompositeContrast": 10.046541519761496,
+        "restoredPixelMismatches": 0,
+        "width": 720,
+        "height": 1280
+      }
+    ],
+    "limitations": [
+      "Contribution is measured by reversible renderable suppression in the official renderer. Zero contribution can mean occlusion, same-colored content, masking, transparency or offscreen placement. It does not prove a player perceived the target. Projected gameplay state equality is not full simulator state equivalence."
+    ]
+  },
+  "reviewId": "5ad3d562-6e84-424f-9a10-15fb91e98581"
+}

@@ -991,6 +991,12 @@ look:
 
 ## Current state (keep this up to date)
 
+**Authoritative M3.E handoff2026-12-14:** final bounded independent-review candidate in draft PR16. Source `b352c9c1b9f348fe764f551a08028842f5d50938`, CI49275195408 completed73 success/2 expected skips/0 failures. See current REPORT-FOR-CODEX-M3E.md and STATUS for delivered scope, safe alternatives/limits, no-invented-real-game-repair disposition and prior basket/startup uncertainty. No active browser/monitor. Next gate is independent technical review and explicit owner approval, not more implementation absent a reproduced reviewer finding. Older progress notes below are historical.
+
+M3.E completion pass source5763ce9 adds reversible renderer attribution and action-window evidence. Final CI49165664384 completed72 success/2 expected skips/0 failures on exact source5763ce9521d3f4716b2f798d91dc261322f34d4e; preserve explicit partial requirements and no-repair disposition in REPORT-FOR-CODEX-M3E.md. Do not mark accepted or merged. Resume STATUS; no repeated broad studies.
+
+**M3.E in progress:** Branch `codex/m3e-quality-intelligence`, draft [PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Resume from [STATUS](docs/milestones/evidence/m3e/STATUS.md). The bounded review and narrowly controlled synthetic comparison are partial; final CI, visual analysis, real-game verification and independent review remain outstanding. Prior M3.D human replay compatibility remains deferred. Do not merge or begin M3.F/Audio A3.
+
 **M3.D current (Codex, 2026-12-12):** authorized f1cbb32 after M3.C merge3eeb2f8/playtests24b8d68. Branch `codex/m3d-bounded-exploration`; resume `docs/milestones/evidence/m3d/STATUS.md` and REPORT-FOR-CODEX-M3D.md. Actual-player bounded solver/fuzz/timing/recovery/strategy/regression implementation; no restore or hash dedup. Human recording original missing (requested), never reconstructed/published; matching published identities recovered only. Older unmerged/no-M3.D prose below is historical. No M3.E/F, Audio A3/new game/agent/automatic merge.
 
 **M3.C-Final current (2026-12-12, Claude):** the five findings of the independent M3.C review (3ba6299) reproduced (all confirmed defects) and fixed on `claude/friendly-rubin-qnwfip`: replay completeness/claims (e7bb444), authoritative regressions + source identity (e7bb444), recorder discard/retention/share/storage and resource bounds/committed prefix (285bc4e), viewport order + bounded validation (e7bb444); suites m3c-final-unit/m3c-final in CI (ad2761a). Resume docs/milestones/evidence/m3c/M3C-FINAL-STATUS.md; review doc M3C-FINAL-REVIEW.md. Recording build regenerated in playtests PR #18. Final CI 48962240600 on 741db8b green (60/2 skips); an intermittent `m3c-replay.smoke` failure seen twice before is unresolved (see M3C-FINAL-REVIEW "CI receipt"). Engine PR #14 and playtests PR #18 draft, unmerged; independent review and owner phone test pending.
@@ -1381,6 +1387,8 @@ Codex continuation `codex/d-final` begins at PR #8 head `ac3f32e1365f66f2312a15c
 
 ## Next steps (agreed or likely)
 
+Continue M3.E from its durable status: finish focused sequential tests, implement and validate missing scoped evidence capabilities, document accurate limitations and run final CI on stable source. Do not repeat earlier experiments without cause.
+
 **M3.D takes precedence:** finish current focused verification/measurements, stable-source standardCI and draft review PR; do not restart completed checkpoints. Human replay waits for original explicitly supplied file. No extra UX evaluation, published game changes, benchmark matrix or soak.
 
 **M3.C-Final:** independent review of PR #14/#18 against M3C-FINAL-REVIEW.md, the owner's short phone test of `m3c-last-lamp-recording/` (QUESTIONS-FOR-OWNER.md), replay of the owner's file, then the owner's merge decision. No M3.D–F, Audio A3, new game/agent or merge without owner approval.
@@ -1596,6 +1604,14 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-14 — Codex, M3.E final candidate
+Completed rendered concern generation, controlled color comparator and portrait evidence; reproduced/corrected stale-frame/run/busy admission. Scoped SDK startup deadline after measured78.35s successful Lab start, assertions unchanged. Final CI49275195408 passed73/2 skips/0 failures on b352c9c. Draft PR16 ready for technical review with explicit perceptual/causal limits and no fabricated original-game repair. No merge or next milestone.
+
+
+### 2026-12-13 — Codex, M3.E partial checkpoint
+
+Implemented bounded official Lab evidence, screenshot association, replay/exploration summaries and a constrained projected-box comparison; preserved failed cleanup ownership. Focused mock and selected real-player tests are recorded in M3.E STATUS, including a reproduced and corrected teardown regression and earlier CI failures. This is not a completed visual review or final acceptance. Continue remaining work and record actual results before claiming completion.
 
 ### 2026-12-12 — Codex, M3.D bounded exploration
 

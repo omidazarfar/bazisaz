@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {qualityFromLab,compareQualitySnapshots,summarizeQualityDesign,summarizeQualityStatic} from './quality-evidence.mjs';
+import {validateScript} from './playtest-script.mjs';
+const base={frame:3,run:0,projectRevision:'a'.repeat(64),session:'s',scene:'one',quality:{details:[{code:'runtime.collision-callback-rejected',severity:'warning',path:'collision.callbacks',observed:3,expected:'admitted',suggestion:'inspect'}]}};
+const r=qualityFromLab(base);assert.equal(r.status,'partial');assert.equal(r.findings.length,1);assert.equal(r.findings[0].observed,3);assert.equal(r.findings[0].source.frame,3);assert.equal(r.coverage.visual,'not-evaluated');assert.equal(r.findings[0].id,qualityFromLab(base).findings[0].id);assert.equal(r.findings[0].id,qualityFromLab({...base,projectRevision:'b'.repeat(64)}).findings[0].id);
+assert.equal(qualityFromLab({...base,quality:null}).status,'unavailable');assert.equal(qualityFromLab({...base,quality:{details:[{code:'invented',observed:1}]}}).findings.length,0);assert.equal(qualityFromLab({...base,quality:{details:Array(20).fill(base.quality.details[0])}}).findings.length,1);assert.equal(qualityFromLab({...base,quality:{details:Array(20).fill(base.quality.details[0])}}).coverage.truncated,true);assert.throws(()=>qualityFromLab(base,'bad'),/invalid-player/);assert.throws(()=>qualityFromLab({...base,frame:NaN}),/invalid-observation/);assert.throws(()=>qualityFromLab({...base,projectRevision:'fake'}),/invalid-observation/);
+assert.equal(qualityFromLab({...base,quality:{details:[{...base.quality.details[0],code:'runtime.input-gate-conflict'}]}}).findings[0].evidenceStrength,'heuristic');
+assert.throws(()=>qualityFromLab({...base,image:{frame:4,run:0,bytes:1,sha256:'bad'}},null,Buffer.from('x')),/invalid-image/);
+const off={...base,view:{width:720,height:1280},entities:[{definition:'hero',instance:1,visible:true,spawned:false,screenBox:{x:800,y:20,width:20,height:20}}]};assert(qualityFromLab(off,null,null,['hero']).findings.some(x=>x.code==='quality.projected-box-outside'));assert(!qualityFromLab({...off,entities:[{...off.entities[0],visible:false}]},null,null,['hero']).findings.some(x=>x.code==='quality.projected-box-outside'));assert(!qualityFromLab({...off,entities:[{...off.entities[0],screenBox:{x:710,y:20,width:20,height:20}}]},null,null,['hero']).findings.some(x=>x.code==='quality.projected-box-outside'));assert(!qualityFromLab(off,null,null,[]).findings.some(x=>x.code==='quality.projected-box-outside'));assert.throws(()=>qualityFromLab(base,null,null,Array(9).fill('x')),/invalid-targets/);
+const ex={identity:{project:{value:base.projectRevision},player:'f'.repeat(14)},seed:7,status:'solved',verifiedWitness:true,variants:[{exercised:false,independentlyVerified:true},{exercised:true,independentlyVerified:true}]};const joined=qualityFromLab(base,null,null,[],ex,'f'.repeat(14),true);assert.equal(joined.exploration.separatelyVerifiedWitness,true);assert.equal(joined.exploration.seedMatches,null);assert.equal(joined.exploration.verifiedExercisedTimingVariants,1);assert.equal(qualityFromLab(base,null,null,[],ex,'0'.repeat(14),true).exploration.status,'identity-mismatch-or-unknown');assert.equal(qualityFromLab(base,null,null,[],{...ex,status:'unverified'},'f'.repeat(14),true).exploration.separatelyVerifiedWitness,false);assert.equal(qualityFromLab(base,null,null,[],null,null,true).exploration.status,'unavailable');
+const rp={status:'matched',claim:'full-exact',mode:'exact',identity:{project:{actual:{algorithm:'sha256',value:base.projectRevision},match:true},build:{actual:'f'.repeat(14)}},coverage:{fullAttempted:true,reachedEnd:true,checkpoints:{expected:1,compared:1,matched:1},finalHash:{compared:true,match:true},inputs:{expected:1,dispatched:1}}};assert.equal(qualityFromLab(base,null,null,[],null,'f'.repeat(14),false,rp,true).replay.claim,'full-matched');assert.equal(qualityFromLab(base,null,null,[],null,'f'.repeat(14),false,{...rp,coverage:{fullAttempted:true,reachedEnd:true,finalHash:{compared:true,match:true}}},true).replay.claim,null);assert.equal(qualityFromLab(base,null,null,[],null,'0'.repeat(14),false,rp,true).replay.status,'identity-mismatch-or-unknown');assert.equal(qualityFromLab(base,null,null,[],null,'f'.repeat(14),false,{...rp,status:'incomplete'},true).replay.claim,null);
+assert.equal(qualityFromLab(base,null,null,[],null,'f'.repeat(14),false,{...rp,mode:'experimental',claim:'experimental'},true).replay.claim,null);
+const source={projectRevision:'a'.repeat(64),player:'c'.repeat(64),seed:7,layout:'design',fps:60,deterministic:true,scene:'s',frame:2,sceneTime:2/60,gamePaused:false,view:{width:720,height:1280},camera:{x:0,y:0},transforms:{world:[0,0,1,0,0,1],hud:[0,0,1,0,0,1]},image:{sha256:'d'.repeat(64)}};const snap=(revision,x)=>({review:{source:{...source,projectRevision:revision},coverage:{truncated:false},selectedTargets:[{definition:'hero',instance:1,visible:true,spawned:false,screenBox:{x,y:20,width:20,height:20}}]},context:{available:true,target:'hero',projectExceptX:'same',inputDigest:'same',reducedMotion:false,profiling:false}});const before=snap('a'.repeat(64),800),after=snap('b'.repeat(64),100);assert.equal(compareQualitySnapshots(before,after).status,'observed-condition-resolved');assert.equal(compareQualitySnapshots(before,{...after,context:{...after.context,projectExceptX:'different'}}).status,'incomparable');assert.equal(compareQualitySnapshots(before,{...after,review:{...after.review,source:{...after.review.source,seed:8}}}).status,'incomparable');assert.equal(compareQualitySnapshots(before,{...after,review:{...after.review,source:{...after.review.source,image:null}}}).status,'incomparable');assert.equal(compareQualitySnapshots(before,{...after,review:{...after.review,coverage:{truncated:true}}}).status,'incomparable');assert.equal(compareQualitySnapshots(before,before).status,'incomparable');
+assert.doesNotThrow(()=>validateScript({version:1,steps:[{operation:'qualityCompare',before:'a',after:'b'}]}));assert.throws(()=>validateScript({version:1,steps:[{operation:'qualityCompare',before:'a',after:'b',code:'x'}]}));
+const signals=qualityFromLab({...base,input:{rejectedTargets:1,eventsDropped:0},gameplay:{playerDamageEvents:0},feedback:{recent:[]}},null,null,[],null,null,false,null,false,true);assert.equal(signals.signals.input.rejectedTargets,1);assert.equal(signals.findings.find(f=>f.code==='quality.input-target-rejected').evidenceStrength,'heuristic');assert.match(signals.findings.find(f=>f.code==='quality.input-target-rejected').possibleExplanation,/intentional/);assert.equal(signals.signals.feedback.recentEmissionCount,0);assert(!signals.findings.some(f=>f.code==='missing-feedback'));
+console.log('PASS M3.E Lab evidence projection (mock; not runtime evidence)');
+
+const dr=summarizeQualityDesign({intent:{present:true,plan:{secret:'not returned'}},concerns:Array(10).fill({id:'c',confidence:'low',question:'Why?',evidence:'declared',consider:'inspect'})});assert.equal(dr.status,'advisory');assert.equal(dr.concerns.length,8);assert.equal(dr.truncated,true);assert(!JSON.stringify(dr).includes('secret'));assert.equal(summarizeQualityDesign({error:'x'}).status,'unavailable');
+// Mock-only checks: malformed, oversized and mis-associated PNGs must not reach the page decoder.
+const {PlaytestLab}=await import('./playtest.mjs');const {createHash}=await import('node:crypto');
+let decodes=0;const lab=new PlaytestLab();lab.active={id:'s',status:'active',frame:3,run:0,page:{evaluate:async()=>{decodes++;return {sampleWidth:64,sampleHeight:64,minLuma:1,maxLuma:2,meanLuma:1};}}};
+const fake=Buffer.alloc(24);Buffer.from('89504e470d0a1a0a','hex').copy(fake);fake.writeUInt32BE(2001,16);fake.writeUInt32BE(1000,20);
+const digest=b=>createHash('sha256').update(b).digest('hex');
+assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:digest(fake),frame:3,run:0}})).status,'unavailable');
+fake.writeUInt32BE(20,16);assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:digest(fake),frame:4,run:0}})).status,'unavailable');
+assert.equal((await lab.qualityPixelSummary({session:'s',png:fake,image:{sha256:'bad',frame:3,run:0}})).status,'unavailable');assert.equal(decodes,0);
+
+const st=summarizeQualityStatic({valid:true,details:[{code:'quality.example',kind:'heuristic',message:'player definitely saw it',suggestion:'inspect'}]});assert.equal(st.status,'static-only');assert.equal(st.findings[0].kind,'heuristic');assert(!JSON.stringify(st).includes('player definitely saw it'));assert.equal(summarizeQualityStatic({error:'x'}).status,'unavailable');
+const {compareQualityWindow}=await import('./quality-evidence.mjs');
+const wa={source:{session:'s',run:0,projectRevision:'a',player:'p',seed:7,scene:'s',layout:'design',fps:60,frame:2,view:{width:720,height:1280}},signals:{input:{rejectedTargets:0}}};
+const wb={source:{...wa.source,frame:4},signals:{input:{rejectedTargets:1}}};
+assert.equal(compareQualityWindow(wa,wb,{available:true,events:[],total:0}).delta['input.rejectedTargets'],1);
+assert.equal(compareQualityWindow(wa,{...wb,source:{...wb.source,player:'other'}},{available:true}).status,'incomparable');
+assert.equal(compareQualityWindow(wa,wb,{available:false}).status,'insufficient-evidence');
+assert.equal(compareQualityWindow(wa,{...wb,source:{...wb.source,frame:2}},{available:true}).status,'incomparable');
+// Mock budget admission: an exhausted attribution session must not call renderer/page again.
+lab.active.qualityAttributionCount=16;
+assert.equal((await lab.qualityAttribution({session:'s',targets:['hero'],frame:3,run:0})).status,'unavailable');
+await assert.rejects(lab.qualityAttribution({session:'s',targets:['a','b','c']}),/one or two/);
+assert.equal(decodes,0);
+
+const {renderedQualityFindings}=await import('./quality-evidence.mjs');
+const rr={source:base,attribution:{rows:[{target:'hero',instance:1,status:'measured',restoredPixelMismatches:0,changedPixels:0}]}};
+assert.equal(renderedQualityFindings(rr)[0].code,'quality.rendered-contribution-absent');
+assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],status:'unverified'}]}}).length,0);
+assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],changedPixels:20,opaqueComparedPixels:20,maxCompositeContrast:2}]}})[0].code,'quality.low-composite-contrast');
+const colorSnap=(revision,ratio)=>{const s=snap(revision,100);s.context.field='color';s.review.attribution={rows:[{target:'hero',status:'measured',restoredPixelMismatches:0,opaqueComparedPixels:20,maxCompositeContrast:ratio}]};return s;};
+assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),5)).status,'observed-condition-resolved');
+assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),2.5)).status,'improved-still-present');
+assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),1.5)).status,'no-verified-improvement');
+const uncontrolled=colorSnap('b'.repeat(64),5);uncontrolled.context.projectExceptX='other';assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),uncontrolled).status,'incomparable');
+assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],changedPixels:20,touchesViewEdge:true,contributionBounds:{x:0,y:20,width:20,height:20},opaqueComparedPixels:20,maxCompositeContrast:5}]}})[0].code,'quality.rendered-edge-contact');
+
+// Mock-only stale-frame admission regression: no renderer call may occur after a mismatched observation.
+const staleLab=new PlaytestLab();let staleCalls=0;staleLab.active={id:'stale',status:'active',frame:3,run:1,page:{evaluate:async()=>{staleCalls++;return {status:'partial'};}}};
+assert.equal((await staleLab.qualityAttribution({session:'stale',targets:['hero'],frame:2,run:1})).status,'unavailable');
+assert.equal((await staleLab.qualityAttribution({session:'stale',targets:['hero'],frame:3,run:0})).status,'unavailable');assert.equal(staleCalls,0);
+
+assert.equal(staleLab.qualityComparisonContext({session:'stale',target:'hero',scene:'s',frame:2,run:1}).available,false);
+assert.equal(staleLab.qualityComparisonContext({session:'stale',target:'hero',scene:'s',frame:3,run:0}).available,false);
+
+staleLab.active.busy=true;assert.equal(staleLab.qualityComparisonContext({session:'stale',target:'hero',scene:'s',frame:3,run:1}).available,false);

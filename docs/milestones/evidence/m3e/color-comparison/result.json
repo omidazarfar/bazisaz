@@ -1,0 +1,110 @@
+{
+  "status": "observed-condition-resolved",
+  "condition": "maximum selected composite contrast below advisory 3:1",
+  "target": "button",
+  "before": 1.0196275664730867,
+  "after": 15.423263602812163,
+  "source": {
+    "before": {
+      "sceneTime": 0.03333333333333333,
+      "gamePaused": false,
+      "projectRevision": "d51a75e2f3a14fd903a61f29982de1682bd664fcb286e5c8b2eb0f5c0e4c146f",
+      "session": "c83f9c75-2cca-4f03-944d-5926ee0a0259",
+      "run": 0,
+      "frame": 2,
+      "scene": "s",
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "transforms": {
+        "world": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "hud": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "player": "3fd1c59bad8413d5ec6d5d90b1e5d72f01308aca7d5824d312f8de328a3f174d",
+      "playerReplay": "0ab3b843dd84b3",
+      "seed": 7,
+      "layout": "design",
+      "fps": 60,
+      "deterministic": true,
+      "image": {
+        "sha256": "80f8591dfd842b8001a875e740bb696d26895a3e133d197b1badb41543669ee9",
+        "bytes": 2044,
+        "mimeType": "image/png",
+        "frame": 2,
+        "run": 0
+      },
+      "observation": 0
+    },
+    "after": {
+      "sceneTime": 0.03333333333333333,
+      "gamePaused": false,
+      "projectRevision": "3dbf4a3e4cf235875fa86f39ae80ffd237705a6385797d47a216dec0caa3e682",
+      "session": "af607783-5ffd-470d-abe1-c4efec5d6027",
+      "run": 0,
+      "frame": 2,
+      "scene": "s",
+      "view": {
+        "width": 720,
+        "height": 1280
+      },
+      "camera": {
+        "x": 0,
+        "y": 0
+      },
+      "transforms": {
+        "world": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ],
+        "hud": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "player": "3fd1c59bad8413d5ec6d5d90b1e5d72f01308aca7d5824d312f8de328a3f174d",
+      "playerReplay": "0ab3b843dd84b3",
+      "seed": 7,
+      "layout": "design",
+      "fps": 60,
+      "deterministic": true,
+      "image": {
+        "sha256": "f308050abe646ab0c38d6cb46f6644330048e1b329fc98dc5c4f99a27c98ac6e",
+        "bytes": 2048,
+        "mimeType": "image/png",
+        "frame": 2,
+        "run": 0
+      },
+      "observation": 0
+    }
+  },
+  "limitations": [
+    "Only the measured composite threshold condition is compared. This is not a WCAG or human readability verdict and does not prove absence of gameplay regressions."
+  ]
+}

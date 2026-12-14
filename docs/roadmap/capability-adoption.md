@@ -128,3 +128,7 @@ M3.B authoring intelligence/verified repairs; M3.C deterministic replay/human fe
 ## M3.D scoped adoption (2026-12-12)
 
 Authorization f1cbb32: independent bounded actual-player prefix exploration and replayed witnesses; see `docs/milestones/evidence/m3d/UPSTREAM.md` for exact Ludra37eabcbe/OpenGamec9bea377 source hashes, tests inspected, licences, conceptual influence and rejected state-merging/restore/universal-softlock claims. No copied source/assets/services/dependencies. M3.E/F and full restore remain proposed only. Prior eight engine records/Recast/debts retained.
+
+### M3.E authorized and in progress
+
+The owner authorized evidence-based visual/gameplay quality review following M3.D merge727811d. Resume `docs/milestones/evidence/m3e/STATUS.md`; distinguish code implemented from focused tests, independent review and human evaluation. Preserve private recordings and the M3.D recorded-layout limitation. M3.F, Audio A3 and general snapshot/restore remain deferred; no new renderer or mandatory external model.

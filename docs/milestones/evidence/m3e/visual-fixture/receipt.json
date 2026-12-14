@@ -1,0 +1,77 @@
+{
+  "ok": true,
+  "before": {
+    "frame": 2,
+    "box": {
+      "x": 1800,
+      "y": 150,
+      "width": 100,
+      "height": 100
+    },
+    "project": "8e587fcd57aff89ec2f1cd644e7ac0b9a12c86380fd8cf5b6283efaa0ac3e1b3",
+    "image": "616497e27d64dedad47129c92b1ac8c64ae322751fed1051795576afae377727"
+  },
+  "after": {
+    "frame": 2,
+    "box": {
+      "x": 200,
+      "y": 150,
+      "width": 100,
+      "height": 100
+    },
+    "project": "138374625db95f14c3a9f2fa4de3c97cb009b0edf53614f21ec545e07e81b086",
+    "image": "e2317c1bc41cb27a146ae20edf0beb1b728a77d5230224823c26b97c5cefb6b9"
+  },
+  "comparison": {
+    "status": "observed-condition-resolved",
+    "condition": "selected projected entity box outside view",
+    "target": "button",
+    "before": {
+      "project": "8e587fcd57aff89ec2f1cd644e7ac0b9a12c86380fd8cf5b6283efaa0ac3e1b3",
+      "frame": 2,
+      "box": {
+        "x": 1800,
+        "y": 150,
+        "width": 100,
+        "height": 100
+      },
+      "image": {
+        "sha256": "616497e27d64dedad47129c92b1ac8c64ae322751fed1051795576afae377727",
+        "bytes": 1945,
+        "mimeType": "image/png",
+        "frame": 2,
+        "run": 0
+      }
+    },
+    "after": {
+      "project": "138374625db95f14c3a9f2fa4de3c97cb009b0edf53614f21ec545e07e81b086",
+      "frame": 2,
+      "box": {
+        "x": 200,
+        "y": 150,
+        "width": 100,
+        "height": 100
+      },
+      "image": {
+        "sha256": "e2317c1bc41cb27a146ae20edf0beb1b728a77d5230224823c26b97c5cefb6b9",
+        "bytes": 2048,
+        "mimeType": "image/png",
+        "frame": 2,
+        "run": 0
+      }
+    },
+    "controls": {
+      "samePlayer": true,
+      "sameSeed": true,
+      "sameFrame": true,
+      "sameViewCameraAndWorldHudTransforms": true,
+      "sameInputDigest": true,
+      "sameProjectExceptDeclaredX": true
+    },
+    "limitations": [
+      "Projected entity box is not a rendered-pixel bound; screenshots remain unreviewed.",
+      "Object-local transforms, masks, and rendered-pixel bounds are not assessed. No claim of visibility, perceived improvement, fun, fairness or absence of other regressions."
+    ]
+  },
+  "limit": "Entity-box geometry only; neither rendered visibility nor perceptual improvement established."
+}
