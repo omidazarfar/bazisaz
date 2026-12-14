@@ -21,4 +21,4 @@ Disposition table: `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`; provenanc
 - Playtests PR #19 is ready for publication review; future URL `https://omidazarfar.github.io/bazisaz-playtests/m3f-blind-b1/`, **not deployed**.
 
 ## CI
-See the final receipt line below.
+Final source `a2574d3` (earlier run on `07ef07d` was cancelled by this later push, not failed): run [49365802595](https://github.com/omidazarfar/bazisaz/actions/runs/49365802595) completed success, 77 success, 2 expected skips, 0 failures; the three M3.F suites passed. Later commits are Markdown/evidence only.
