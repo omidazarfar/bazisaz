@@ -91,7 +91,7 @@ console.log('PASS cancel during context creation still waits for and closes the 
 // Final late-context check: a context created after cancellation whose own disposal fails must stay owned.
 for(const path of ['startup','restart']){
  const state={fail:false,closes:0,opens:0},gate=deferred();let gated=false;
- const make=()=>{let closed=false;const close=async()=>{if(state.fail)throw Error('dispose failed');if(!closed){closed=true;state.closes++;}};return {errors:[],dispose:close,page:{isClosed:()=>closed,close,evaluate:async()=>({seed:7,deterministic:true,held:[],pointers:[]})}};};
+ const make=()=>{let closed=false;const close=async()=>{if(state.fail)throw Error('dispose failed');if(closed)throw Error('No target with given id found');closed=true;state.closes++;};return {errors:[],dispose:close,page:{isClosed:()=>closed,close,evaluate:async()=>({seed:7,deterministic:true,held:[],pointers:[]})}};};
  const l=new PlaytestLab(async()=>{state.opens++;if(gated)await gate.promise;return make();},async()=>({}));
  let pending,id;
  if(path==='startup'){gated=true;pending=l.start(discrete(),{seed:7});}else{const st=await l.start(discrete(),{seed:7});id=st.session;gated=true;pending=l.restart({session:id});}
