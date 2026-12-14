@@ -43,6 +43,10 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## M3.F (latest log) — benchmark infrastructure and calibration, 2026-12-14
+M3.E merged `03e21c0`; M3.F authorized (measurement/decision only). Branch `claude/m3f-agent-economics-benchmark` (draft PR, unmerged); playtests `claude/m3f-blind-b1`. Implemented+tested: benchmark trial schema/CLI (18 smoke checks), observational evaluator. Calibration B1, n=1/method: platform tokens Canvas 72,171 / Phaser 71,339 / Bazisaz 109,574; no cost, no ratings, no winner; Bazisaz not shown cheaper or faster. Human ratings pending. See `docs/milestones/evidence/m3f/`.
+
+
 ## The owner and how to talk to them
 
 - **At the end of every task, send the owner the report file itself** (e.g. `REPORT-FOR-CODEX-M2.md`, updated)
