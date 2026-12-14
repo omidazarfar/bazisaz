@@ -1,0 +1,3030 @@
+{
+ "formatVersion": 3,
+ "lists": [],
+ "meta": {
+  "name": "Tide Hopper",
+  "orientation": "portrait",
+  "width": 720,
+  "height": 1280,
+  "background": "#8fd3f4",
+  "fontFamily": "Fredoka",
+  "transition": "fade",
+  "feedback": "responsive",
+  "audio": {
+   "music": 60,
+   "effects": 100,
+   "ui": 80,
+   "duck": true,
+   "vary": 8,
+   "crossfade": 0.8
+  }
+ },
+ "app": {
+  "appId": "com.example.tidehopper",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "icon": null
+ },
+ "ads": {
+  "enabled": false,
+  "testMode": true,
+  "banner": false,
+  "appId": "",
+  "bannerId": "",
+  "interstitialId": "",
+  "rewardedId": ""
+ },
+ "sound": true,
+ "assets": {},
+ "variables": [
+  {
+   "name": "score",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "lives",
+   "initial": 3,
+   "saved": false
+  },
+  {
+   "name": "time",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "speed",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "lane",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "p",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "best",
+   "initial": 0,
+   "saved": true
+  }
+ ],
+ "scenes": [
+  {
+   "id": "start",
+   "name": "Start",
+   "width": 720,
+   "height": 1280,
+   "background": "#2b9bd6",
+   "music": null,
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "o54",
+     "name": "Bank L",
+     "x": 0,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o55",
+     "name": "Bank R",
+     "x": 630,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o56",
+     "name": "River",
+     "x": 90,
+     "y": 0,
+     "width": 540,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2b9bd6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -5
+    },
+    {
+     "id": "o57",
+     "name": "Lane L",
+     "x": 90,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3fb3e6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o58",
+     "name": "Lane R",
+     "x": 360,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2f93cf",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o59",
+     "name": "Divider 0",
+     "x": 350,
+     "y": 0,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o60",
+     "name": "Divider 1",
+     "x": 350,
+     "y": 110,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o61",
+     "name": "Divider 2",
+     "x": 350,
+     "y": 220,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o62",
+     "name": "Divider 3",
+     "x": 350,
+     "y": 330,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o63",
+     "name": "Divider 4",
+     "x": 350,
+     "y": 440,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o64",
+     "name": "Divider 5",
+     "x": 350,
+     "y": 550,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o65",
+     "name": "Divider 6",
+     "x": 350,
+     "y": 660,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o66",
+     "name": "Divider 7",
+     "x": 350,
+     "y": 770,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o67",
+     "name": "Divider 8",
+     "x": 350,
+     "y": 880,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o68",
+     "name": "Divider 9",
+     "x": 350,
+     "y": 990,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o69",
+     "name": "Divider 10",
+     "x": 350,
+     "y": 1100,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o70",
+     "name": "Divider 11",
+     "x": 350,
+     "y": 1210,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o71",
+     "name": "Title",
+     "x": 360,
+     "y": 230,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "TIDE HOPPER",
+      "color": "#ffe066",
+      "size": 96,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "o72",
+     "name": "Sub",
+     "x": 360,
+     "y": 400,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Tap to hop between lanes.\nDodge rocks, logs and\nred mines. Survive 60s!",
+      "color": "#fff",
+      "size": 56,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "o73",
+     "name": "Button",
+     "x": 160,
+     "y": 760,
+     "width": 400,
+     "height": 150,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffcf33",
+      "radius": 40,
+      "shade": true,
+      "outline": "#7a4a00"
+     },
+     "tags": [
+      "btn"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "pulse",
+       "amount": 0.06,
+       "seconds": 1
+      }
+     ],
+     "fixed": true
+    },
+    {
+     "id": "o74",
+     "name": "BtnText",
+     "x": 360,
+     "y": 805,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "PLAY",
+      "color": "#4a2c0e",
+      "size": 64,
+      "weight": "bold",
+      "align": "center",
+      "outline": null,
+      "shadow": false
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 5
+    },
+    {
+     "id": "o75",
+     "name": "Hint",
+     "x": 360,
+     "y": 980,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Tap anywhere",
+      "color": "#fff",
+      "size": 40,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    }
+   ],
+   "prefabs": [],
+   "rules": [
+    {
+     "id": "r120",
+     "when": {
+      "type": "tap"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "play"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "play",
+   "name": "Play",
+   "width": 720,
+   "height": 1280,
+   "background": "#2b9bd6",
+   "music": "music:happy",
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "o37",
+     "name": "Bank L",
+     "x": 0,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o38",
+     "name": "Bank R",
+     "x": 630,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o39",
+     "name": "River",
+     "x": 90,
+     "y": 0,
+     "width": 540,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2b9bd6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -5
+    },
+    {
+     "id": "o40",
+     "name": "Lane L",
+     "x": 90,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3fb3e6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o41",
+     "name": "Lane R",
+     "x": 360,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2f93cf",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o42",
+     "name": "Divider 0",
+     "x": 350,
+     "y": 0,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o43",
+     "name": "Divider 1",
+     "x": 350,
+     "y": 110,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o44",
+     "name": "Divider 2",
+     "x": 350,
+     "y": 220,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o45",
+     "name": "Divider 3",
+     "x": 350,
+     "y": 330,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o46",
+     "name": "Divider 4",
+     "x": 350,
+     "y": 440,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o47",
+     "name": "Divider 5",
+     "x": 350,
+     "y": 550,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o48",
+     "name": "Divider 6",
+     "x": 350,
+     "y": 660,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o49",
+     "name": "Divider 7",
+     "x": 350,
+     "y": 770,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o50",
+     "name": "Divider 8",
+     "x": 350,
+     "y": 880,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o51",
+     "name": "Divider 9",
+     "x": 350,
+     "y": 990,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o52",
+     "name": "Divider 10",
+     "x": 350,
+     "y": 1100,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o53",
+     "name": "Divider 11",
+     "x": 350,
+     "y": 1210,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 260,
+       "speedVariable": "speed",
+       "atEdge": "wrap"
+      }
+     ],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o2",
+     "name": "SpawnL",
+     "x": 215,
+     "y": -160,
+     "width": 10,
+     "height": 10,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffffff",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [
+      "marker"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "opacity": 0
+    },
+    {
+     "id": "o3",
+     "name": "SpawnR",
+     "x": 495,
+     "y": -160,
+     "width": 10,
+     "height": 10,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffffff",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [
+      "marker"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "opacity": 0
+    },
+    {
+     "id": "o4",
+     "name": "BackL",
+     "x": 215,
+     "y": -420,
+     "width": 10,
+     "height": 10,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffffff",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [
+      "marker"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "opacity": 0
+    },
+    {
+     "id": "o5",
+     "name": "BackR",
+     "x": 495,
+     "y": -420,
+     "width": 10,
+     "height": 10,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffffff",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [
+      "marker"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "opacity": 0
+    },
+    {
+     "id": "o1",
+     "name": "Boat",
+     "x": 175,
+     "y": 980,
+     "width": 90,
+     "height": 150,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffcf33",
+      "radius": 30,
+      "shade": true,
+      "outline": "#7a4a00"
+     },
+     "tags": [
+      "boat"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "wave",
+       "axis": "y",
+       "distance": 6,
+       "seconds": 1.2
+      }
+     ],
+     "hitboxInset": 14,
+     "z": 5
+    },
+    {
+     "id": "o6",
+     "name": "Heart 1",
+     "x": 40,
+     "y": 40,
+     "width": 50,
+     "height": 50,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#ff3b5c",
+      "shade": true,
+      "outline": "#7a0020"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 20
+    },
+    {
+     "id": "o7",
+     "name": "Heart 2",
+     "x": 102,
+     "y": 40,
+     "width": 50,
+     "height": 50,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#ff3b5c",
+      "shade": true,
+      "outline": "#7a0020"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 20
+    },
+    {
+     "id": "o8",
+     "name": "Heart 3",
+     "x": 164,
+     "y": 40,
+     "width": 50,
+     "height": 50,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#ff3b5c",
+      "shade": true,
+      "outline": "#7a0020"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 20
+    },
+    {
+     "id": "o9",
+     "name": "Score",
+     "x": 690,
+     "y": 36,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "{score}",
+      "color": "#fff",
+      "size": 54,
+      "weight": "bold",
+      "align": "right",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 20
+    },
+    {
+     "id": "o10",
+     "name": "Time",
+     "x": 360,
+     "y": 34,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "{time:int}s / 60",
+      "color": "#fff",
+      "size": 38,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 20
+    }
+   ],
+   "prefabs": [
+    {
+     "id": "rock",
+     "name": "rock",
+     "x": 0,
+     "y": 0,
+     "width": 130,
+     "height": 130,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#8a8f98",
+      "shade": true,
+      "outline": "#3a3f47"
+     },
+     "tags": [
+      "hazard"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 520,
+       "speedVariable": "speed",
+       "atEdge": "remove"
+      }
+     ],
+     "hitboxInset": 12
+    },
+    {
+     "id": "log",
+     "name": "log",
+     "x": 0,
+     "y": 0,
+     "width": 250,
+     "height": 64,
+     "visual": {
+      "kind": "rect",
+      "color": "#8b5a2b",
+      "radius": 20,
+      "shade": true,
+      "outline": "#4a2c0e"
+     },
+     "tags": [
+      "hazard"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 520,
+       "speedVariable": "speed",
+       "atEdge": "remove"
+      }
+     ],
+     "hitboxInset": 8
+    },
+    {
+     "id": "drift",
+     "name": "drift",
+     "x": 0,
+     "y": 0,
+     "width": 100,
+     "height": 100,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#d9363e",
+      "shade": true,
+      "outline": "#5a0010"
+     },
+     "tags": [
+      "hazard"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 520,
+       "speedVariable": "speed",
+       "atEdge": "remove"
+      },
+      {
+       "type": "wave",
+       "axis": "x",
+       "distance": 110,
+       "seconds": 1.6
+      }
+     ],
+     "hitboxInset": 14
+    },
+    {
+     "id": "coin",
+     "name": "coin",
+     "x": 0,
+     "y": 0,
+     "width": 60,
+     "height": 60,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#ffd23f",
+      "shade": true,
+      "outline": "#9a6a00"
+     },
+     "tags": [
+      "coin"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 520,
+       "speedVariable": "speed",
+       "atEdge": "remove"
+      }
+     ]
+    },
+    {
+     "id": "gem",
+     "name": "gem",
+     "x": 0,
+     "y": 0,
+     "width": 70,
+     "height": 70,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#7df9ff",
+      "shade": true,
+      "outline": "#0a6a80"
+     },
+     "tags": [
+      "gem"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "mover",
+       "vx": 0,
+       "vy": 520,
+       "speedVariable": "speed",
+       "atEdge": "remove"
+      },
+      {
+       "type": "pulse",
+       "amount": 0.12,
+       "seconds": 0.6
+      }
+     ]
+    }
+   ],
+   "rules": [
+    {
+     "id": "r16",
+     "when": {
+      "type": "tap"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "jump",
+       "volume": 60
+      },
+      {
+       "type": "setVariable",
+       "name": "lane",
+       "op": "set",
+       "amount": {
+        "formula": "1 - lane"
+       }
+      },
+      {
+       "type": "moveTo",
+       "target": {
+        "by": "tag",
+        "tag": "boat"
+       },
+       "x": {
+        "formula": "lane * 280 + 175"
+       },
+       "y": 980
+      }
+     ]
+    },
+    {
+     "id": "r17",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "max(0.55, 1.35 - 0.8 * time / 60)"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "p",
+       "op": "set",
+       "amount": {
+        "random": [
+         1,
+         10
+        ]
+       }
+      }
+     ],
+     "sub": [
+      {
+       "id": "s18",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "rock",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s19",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "rock",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s20",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "log",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s21",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "log",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s22",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "drift",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s23",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 6
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "drift",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s24",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 7
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "rock",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "gem",
+         "at": {
+          "by": "id",
+          "id": "o4"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s25",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 8
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "rock",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "gem",
+         "at": {
+          "by": "id",
+          "id": "o5"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s26",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 9
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "log",
+         "at": {
+          "by": "id",
+          "id": "o3"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "gem",
+         "at": {
+          "by": "id",
+          "id": "o5"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "coin",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        }
+       ]
+      },
+      {
+       "id": "s27",
+       "condition": {
+        "name": "p",
+        "op": "==",
+        "value": 10
+       },
+       "then": [
+        {
+         "type": "spawn",
+         "prefab": "drift",
+         "at": {
+          "by": "id",
+          "id": "o2"
+         }
+        },
+        {
+         "type": "spawn",
+         "prefab": "gem",
+         "at": {
+          "by": "id",
+          "id": "o4"
+         }
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "r28",
+     "when": {
+      "type": "every",
+      "seconds": 1
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "time",
+       "op": "add",
+       "amount": 1
+      },
+      {
+       "type": "setVariable",
+       "name": "speed",
+       "op": "set",
+       "amount": {
+        "formula": "1 + 0.9 * time / 60"
+       }
+      }
+     ]
+    },
+    {
+     "id": "r29",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "boat"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "hazard"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "lives",
+       "op": "subtract",
+       "amount": 1
+      },
+      {
+       "type": "playSound",
+       "sound": "hit"
+      },
+      {
+       "type": "shake",
+       "strength": 12
+      },
+      {
+       "type": "burst",
+       "target": "first",
+       "color": "#ffffff",
+       "count": 20
+      },
+      {
+       "type": "destroy",
+       "target": "second"
+      }
+     ]
+    },
+    {
+     "id": "r30",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "boat"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "coin"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "score",
+       "op": "add",
+       "amount": 10
+      },
+      {
+       "type": "playSound",
+       "sound": "coin",
+       "volume": 50
+      },
+      {
+       "type": "floatText",
+       "target": "second",
+       "text": "+10",
+       "color": "#ffe066",
+       "size": 36
+      },
+      {
+       "type": "destroy",
+       "target": "second"
+      }
+     ]
+    },
+    {
+     "id": "r31",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "boat"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "gem"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "score",
+       "op": "add",
+       "amount": 50
+      },
+      {
+       "type": "playSound",
+       "sound": "coin"
+      },
+      {
+       "type": "floatText",
+       "target": "second",
+       "text": "+50",
+       "color": "#7df9ff",
+       "size": 44
+      },
+      {
+       "type": "burst",
+       "target": "second",
+       "color": "#7df9ff",
+       "count": 24
+      },
+      {
+       "type": "destroy",
+       "target": "second"
+      }
+     ]
+    },
+    {
+     "id": "r32",
+     "when": {
+      "type": "variable",
+      "name": "lives",
+      "op": "<=",
+      "value": 0
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "lose"
+      },
+      {
+       "type": "wait",
+       "seconds": 0.5
+      },
+      {
+       "type": "goToScene",
+       "scene": "lose"
+      }
+     ]
+    },
+    {
+     "id": "r33",
+     "when": {
+      "type": "variable",
+      "name": "time",
+      "op": ">=",
+      "value": 60
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "win"
+      },
+      {
+       "type": "setVariable",
+       "name": "score",
+       "op": "add",
+       "amount": {
+        "formula": "lives * 25"
+       }
+      },
+      {
+       "type": "goToScene",
+       "scene": "win"
+      }
+     ]
+    },
+    {
+     "id": "r34",
+     "when": {
+      "type": "variable",
+      "name": "lives",
+      "op": "<",
+      "value": 1
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setOpacity",
+       "target": {
+        "by": "id",
+        "id": "o6"
+       },
+       "opacity": 0.2
+      }
+     ]
+    },
+    {
+     "id": "r35",
+     "when": {
+      "type": "variable",
+      "name": "lives",
+      "op": "<",
+      "value": 2
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setOpacity",
+       "target": {
+        "by": "id",
+        "id": "o7"
+       },
+       "opacity": 0.2
+      }
+     ]
+    },
+    {
+     "id": "r36",
+     "when": {
+      "type": "variable",
+      "name": "lives",
+      "op": "<",
+      "value": 3
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setOpacity",
+       "target": {
+        "by": "id",
+        "id": "o8"
+       },
+       "opacity": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "name": "Win",
+   "width": 720,
+   "height": 1280,
+   "background": "#2b9bd6",
+   "music": null,
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "o76",
+     "name": "Bank L",
+     "x": 0,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o77",
+     "name": "Bank R",
+     "x": 630,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o78",
+     "name": "River",
+     "x": 90,
+     "y": 0,
+     "width": 540,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2b9bd6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -5
+    },
+    {
+     "id": "o79",
+     "name": "Lane L",
+     "x": 90,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3fb3e6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o80",
+     "name": "Lane R",
+     "x": 360,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2f93cf",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o81",
+     "name": "Divider 0",
+     "x": 350,
+     "y": 0,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o82",
+     "name": "Divider 1",
+     "x": 350,
+     "y": 110,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o83",
+     "name": "Divider 2",
+     "x": 350,
+     "y": 220,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o84",
+     "name": "Divider 3",
+     "x": 350,
+     "y": 330,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o85",
+     "name": "Divider 4",
+     "x": 350,
+     "y": 440,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o86",
+     "name": "Divider 5",
+     "x": 350,
+     "y": 550,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o87",
+     "name": "Divider 6",
+     "x": 350,
+     "y": 660,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o88",
+     "name": "Divider 7",
+     "x": 350,
+     "y": 770,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o89",
+     "name": "Divider 8",
+     "x": 350,
+     "y": 880,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o90",
+     "name": "Divider 9",
+     "x": 350,
+     "y": 990,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o91",
+     "name": "Divider 10",
+     "x": 350,
+     "y": 1100,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o92",
+     "name": "Divider 11",
+     "x": 350,
+     "y": 1210,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o93",
+     "name": "Title",
+     "x": 360,
+     "y": 230,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "YOU MADE IT!",
+      "color": "#7df9ff",
+      "size": 96,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "o94",
+     "name": "Sub",
+     "x": 360,
+     "y": 400,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Score: {score}   Best: {best}",
+      "color": "#fff",
+      "size": 56,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "o95",
+     "name": "Button",
+     "x": 160,
+     "y": 760,
+     "width": 400,
+     "height": 150,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffcf33",
+      "radius": 40,
+      "shade": true,
+      "outline": "#7a4a00"
+     },
+     "tags": [
+      "btn"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "pulse",
+       "amount": 0.06,
+       "seconds": 1
+      }
+     ],
+     "fixed": true
+    },
+    {
+     "id": "o96",
+     "name": "BtnText",
+     "x": 360,
+     "y": 805,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "PLAY AGAIN",
+      "color": "#4a2c0e",
+      "size": 64,
+      "weight": "bold",
+      "align": "center",
+      "outline": null,
+      "shadow": false
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 5
+    },
+    {
+     "id": "o97",
+     "name": "Hint",
+     "x": 360,
+     "y": 980,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Tap anywhere",
+      "color": "#fff",
+      "size": 40,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    }
+   ],
+   "prefabs": [],
+   "rules": [
+    {
+     "id": "r121",
+     "when": {
+      "type": "tap"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "play"
+      }
+     ]
+    },
+    {
+     "id": "r123",
+     "when": {
+      "type": "start"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "best",
+       "op": "max",
+       "amount": {
+        "variable": "score"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lose",
+   "name": "Game Over",
+   "width": 720,
+   "height": 1280,
+   "background": "#2b9bd6",
+   "music": null,
+   "gravity": 0,
+   "sky": "none",
+   "objects": [
+    {
+     "id": "o98",
+     "name": "Bank L",
+     "x": 0,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o99",
+     "name": "Bank R",
+     "x": 630,
+     "y": 0,
+     "width": 90,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3f8f4a",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true
+    },
+    {
+     "id": "o100",
+     "name": "River",
+     "x": 90,
+     "y": 0,
+     "width": 540,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2b9bd6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -5
+    },
+    {
+     "id": "o101",
+     "name": "Lane L",
+     "x": 90,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#3fb3e6",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o102",
+     "name": "Lane R",
+     "x": 360,
+     "y": 0,
+     "width": 270,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#2f93cf",
+      "radius": 0,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -4
+    },
+    {
+     "id": "o103",
+     "name": "Divider 0",
+     "x": 350,
+     "y": 0,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o104",
+     "name": "Divider 1",
+     "x": 350,
+     "y": 110,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o105",
+     "name": "Divider 2",
+     "x": 350,
+     "y": 220,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o106",
+     "name": "Divider 3",
+     "x": 350,
+     "y": 330,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o107",
+     "name": "Divider 4",
+     "x": 350,
+     "y": 440,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o108",
+     "name": "Divider 5",
+     "x": 350,
+     "y": 550,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o109",
+     "name": "Divider 6",
+     "x": 350,
+     "y": 660,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o110",
+     "name": "Divider 7",
+     "x": 350,
+     "y": 770,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o111",
+     "name": "Divider 8",
+     "x": 350,
+     "y": 880,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o112",
+     "name": "Divider 9",
+     "x": 350,
+     "y": 990,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o113",
+     "name": "Divider 10",
+     "x": 350,
+     "y": 1100,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o114",
+     "name": "Divider 11",
+     "x": 350,
+     "y": 1210,
+     "width": 20,
+     "height": 60,
+     "visual": {
+      "kind": "rect",
+      "color": "#e8fbff",
+      "radius": 8,
+      "shade": false,
+      "outline": null
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "locked": true,
+     "z": -3,
+     "opacity": 0.8
+    },
+    {
+     "id": "o115",
+     "name": "Title",
+     "x": 360,
+     "y": 230,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "GAME OVER",
+      "color": "#ff7b8a",
+      "size": 96,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "o116",
+     "name": "Sub",
+     "x": 360,
+     "y": 400,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Score: {score}   Best: {best}",
+      "color": "#fff",
+      "size": 56,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "o117",
+     "name": "Button",
+     "x": 160,
+     "y": 760,
+     "width": 400,
+     "height": 150,
+     "visual": {
+      "kind": "rect",
+      "color": "#ffcf33",
+      "radius": 40,
+      "shade": true,
+      "outline": "#7a4a00"
+     },
+     "tags": [
+      "btn"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "pulse",
+       "amount": 0.06,
+       "seconds": 1
+      }
+     ],
+     "fixed": true
+    },
+    {
+     "id": "o118",
+     "name": "BtnText",
+     "x": 360,
+     "y": 805,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "TRY AGAIN",
+      "color": "#4a2c0e",
+      "size": 64,
+      "weight": "bold",
+      "align": "center",
+      "outline": null,
+      "shadow": false
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true,
+     "z": 5
+    },
+    {
+     "id": "o119",
+     "name": "Hint",
+     "x": 360,
+     "y": 980,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Tap anywhere",
+      "color": "#fff",
+      "size": 40,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#0b2a3a",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    }
+   ],
+   "prefabs": [],
+   "rules": [
+    {
+     "id": "r122",
+     "when": {
+      "type": "tap"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "play"
+      }
+     ]
+    },
+    {
+     "id": "r124",
+     "when": {
+      "type": "start"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "best",
+       "op": "max",
+       "amount": {
+        "variable": "score"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "startScene": "start"
+}

@@ -1,0 +1,2 @@
+# M3.F — Agent productivity, economics and quality benchmark
+Measurement and decision milestone. Evidence: `docs/milestones/evidence/m3f/` (AUDIT, PROTOCOL, FAIRNESS, BRIEFS, MEASUREMENT, RESULTS, LIMITATIONS, OPPORTUNITIES, FULL-BENCHMARK-BUDGET). Frozen baseline: engine at the start of calibration (`0ea4d3e`, M3.E merge `03e21c0` + M3.F instrumentation only; runtime untouched). Result: Bazisaz is **not** shown cheaper or faster on the calibration brief; cost per accepted game is unavailable.

@@ -1,0 +1,20 @@
+{
+ "seed": "m3f-b1-calibration-1",
+ "calibration": "m3f-b1-calibration-1",
+ "nonce": "236b1cc703bc6772",
+ "labels": [
+  "Game A",
+  "Game B",
+  "Game C"
+ ],
+ "map": {
+  "Game A": "71e31c7badbd",
+  "Game B": "0ae5dfc53f6f",
+  "Game C": "f5e6c13dfab3"
+ },
+ "presentationOrder": [
+  "Game A",
+  "Game B",
+  "Game C"
+ ]
+}

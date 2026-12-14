@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tide Hopper</title><style>html,body{margin:0;background:#0b2a3a;height:100%;overflow:hidden;touch-action:none}</style>
+<script src="phaser.min.js"></script></head><body><script>
+const W=390,H=844,LX=[125,265],BY=680,COURSE=60;
+const SPD=t=>220+200*t/COURSE;
+const END=(()=>{let d=0;for(let t=0;t<COURSE;t+=0.01)d+=SPD(t)*0.01;return d})();
+function buildSchedule(){ // items: {d,lane,type}
+  const items=[];let d=700,lane=0;let rng=12345;const r=()=>{rng=(rng*1103515245+12345)&0x7fffffff;return rng/0x7fffffff};
+  while(d<END-900){
+    const f=d/END; const gap=520-250*f; const p=r();
+    if(p<0.28){ // single rock
+      lane=r()<.5?0:1; items.push({d,lane,type:'rock'}); if(r()<.5)items.push({d:d+150,lane:1-lane,type:'coin'}); d+=gap;
+    }else if(p<0.52){ // log: long obstacle, coins before in safe lane
+      lane=r()<.5?0:1; items.push({d,lane,type:'log'}); items.push({d:d-60,lane:1-lane,type:'coin'}); d+=gap+80;
+    }else if(p<0.78){ // zigzag rocks
+      const n=3+(f>.5?1:0);lane=r()<.5?0:1;for(let i=0;i<n;i++){items.push({d:d+i*190,lane:i%2?1-lane:lane,type:'rock'});if(i<n-1)items.push({d:d+i*190+95,lane:i%2?lane:1-lane,type:'coin'});}
+      d+=n*190+gap*0.5;
+    }else{ // risk/reward: gem right behind rock in same lane's neighbor timing: gem placed in lane of a rock just after it
+      lane=r()<.5?0:1; items.push({d,lane,type:'rock'}); items.push({d:d+70,lane:lane,type:'gem'}); items.push({d:d+260,lane:1-lane,type:'rock'}); d+=gap+200;
+    }
+  }
+  return items.sort((a,b)=>a.d-b.d);
+}
+class Game extends Phaser.Scene{
+ create(){
+  const g=this.add.graphics();
+  const mk=(k,fn,w,h)=>{g.clear();fn(g);g.generateTexture(k,w,h);};
+  mk('rock',g=>{g.fillStyle(0x555b66).fillEllipse(35,35,66,56);g.fillStyle(0x7d8594).fillEllipse(28,26,34,24);},70,70);
+  mk('log',g=>{g.fillStyle(0x7a4a24).fillRoundedRect(0,0,90,170,16);g.fillStyle(0xa9733c).fillRect(10,10,12,150);g.fillStyle(0x4b2c12).fillCircle(45,12,8).fillCircle(45,158,8);},90,170);
+  mk('coin',g=>{g.fillStyle(0xffd23f).fillCircle(20,20,18);g.fillStyle(0xfff3a0).fillCircle(15,15,7);},40,40);
+  mk('gem',g=>{g.fillStyle(0x38e8ff).fillTriangle(25,0,50,25,25,50).fillTriangle(25,0,0,25,25,50);g.fillStyle(0xffffff).fillTriangle(25,6,25,25,12,25);},50,50);
+  mk('boat',g=>{g.fillStyle(0xd94f3d).fillTriangle(30,0,0,80,60,80);g.fillStyle(0xf3ede0).fillRect(15,50,30,24);g.fillStyle(0x333).fillRect(28,30,4,22);},60,84);
+  mk('heart',g=>{g.fillStyle(0xff4d6d).fillCircle(9,9,9).fillCircle(23,9,9).fillTriangle(0,13,32,13,16,32);},32,32);
+  g.destroy();
+  this.water=this.add.tileSprite(0,0,W,H,null).setOrigin(0);
+  this.bg=this.add.graphics();this.bg.fillStyle(0x15607e).fillRect(0,0,W,H);
+  this.bg.fillStyle(0x2c7a50).fillRect(0,0,50,H).fillRect(W-50,0,50,H);
+  this.bg.fillStyle(0x1b7396).fillRect(60,0,W-120,H);
+  this.bg.lineStyle(3,0xffffff,.35).lineBetween(W/2,0,W/2,H);
+  this.waves=this.add.graphics();
+  this.items=[];this.sched=buildSchedule();this.si=0;
+  this.boat=this.add.image(LX[0],BY,'boat');this.lane=0;
+  this.hud=this.add.text(W/2,14,'',{font:'bold 22px sans-serif',color:'#fff'}).setOrigin(.5,0);
+  this.hearts=[0,1,2].map(i=>this.add.image(24+i*38,60,'heart'));
+  this.bar=this.add.graphics();
+  this.msg=this.add.text(W/2,H/2,'',{font:'bold 34px sans-serif',color:'#fff',align:'center',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(10);
+  this.input.on('pointerdown',()=>this.tap());
+  this.reset();
+  this.msg.setText('TIDE HOPPER\n\nTap to hop lanes.\nCollect coins,\navoid rocks & logs.\n\nTap to start').setFontSize(28);
+  this.state='title';
+ }
+ reset(){
+  this.items.forEach(i=>i.s.destroy());this.items=[];this.si=0;
+  this.t=0;this.dist=0;this.score=0;this.lives=3;this.inv=0;this.lane=0;this.boat.x=LX[0];this.boat.setAlpha(1);
+  this.hearts.forEach(h=>h.setAlpha(1));this.state='play';this.msg.setText('');
+ }
+ tap(){
+  if(this.state!=='play'){ if(this.stateT>0.4||this.state==='title'){this.reset();} return; }
+  this.lane=1-this.lane;this.tweens.killTweensOf(this.boat);
+  this.tweens.add({targets:this.boat,x:LX[this.lane],duration:110,ease:'Sine.easeOut'});
+ }
+ end(win){
+  this.state=win?'win':'lose';this.stateT=0;
+  this.msg.setFontSize(32).setText((win?'YOU MADE IT!':'BOAT SUNK')+'\nScore: '+this.score+'\n\nTap to retry');
+ }
+ update(_,dtm){
+  const dt=Math.min(dtm/1000,0.05);
+  if(this.state!=='play'){this.stateT=(this.stateT||0)+dt;return;}
+  this.t+=dt;const sp=SPD(this.t);this.dist+=sp*dt;
+  while(this.si<this.sched.length&&this.sched[this.si].d<this.dist+BY+150){
+   const o=this.sched[this.si++];const s=this.add.image(LX[o.lane],0,o.type);
+   if(o.type==='log')s.setOrigin(.5,.5);this.items.push({o,s});
+  }
+  for(const it of this.items){
+   const y=BY-(it.o.d-this.dist);it.s.y=y;
+   if(it.done)continue;
+   if(it.o.lane===this.lane){
+    const hh=it.o.type==='log'?85+30:it.o.type==='rock'?30+28:30+20;
+    if(Math.abs(y-BY)<hh-(it.o.type==='log'?0:0)){
+     if(it.o.type==='coin'||it.o.type==='gem'){it.done=true;it.s.setVisible(false);this.score+=it.o.type==='gem'?50:10;}
+     else if(this.inv<=0){this.inv=1.3;this.lives--;it.done=true;this.cameras.main.shake(180,.01);
+      this.hearts.forEach((h,i)=>h.setAlpha(i<this.lives?1:.2));if(this.lives<=0){this.end(false);return;}}
+    }
+   }
+  }
+  this.items=this.items.filter(i=>{if(i.s.y>H+120){i.s.destroy();return false}return true});
+  if(this.inv>0){this.inv-=dt;this.boat.setAlpha(Math.floor(this.inv*10)%2?.3:1);}else this.boat.setAlpha(1);
+  this.waves.clear().lineStyle(2,0xffffff,.18);
+  for(let i=0;i<9;i++){const y=((i*110+this.dist*0.9)%(H+40))-20;this.waves.lineBetween(80,y,120,y).lineBetween(270,y+50,310,y+50);}
+  this.hud.setText('Score '+this.score+'   '+Math.max(0,Math.ceil(COURSE-this.t))+'s');
+  this.bar.clear().fillStyle(0x000000,.4).fillRect(W-22,20,10,300).fillStyle(0xffd23f).fillRect(W-22,320-300*this.t/COURSE,10,300*this.t/COURSE);
+  if(this.t>=COURSE)this.end(true);
+ }
+}
+window.game=new Phaser.Game({type:Phaser.AUTO,width:W,height:H,backgroundColor:'#0b2a3a',scene:Game,
+ scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH},input:{activePointers:1}});
+</script></body></html>

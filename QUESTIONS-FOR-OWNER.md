@@ -1,3 +1,25 @@
+# کار فعلی شما (فقط همین)
+
+**فعلاً فقط یک کار دارید:** وقتی صفحهٔ ارزیابی منتشر شد، سه بازی کوچک (بازی A، B و C) را چند دقیقه بازی کنید، فرم را پر کنید و فایل `ratings.json` را بفرستید.
+
+- آدرس آینده (هنوز منتشر **نشده** است؛ بعد از بازبینی و ادغام فعال می‌شود): <https://omidazarfar.github.io/bazisaz-playtests/m3f-blind-b1/>
+- هیچ سؤالی اجباری نیست؛ «نمی‌دانم» مجاز است. نمره‌ها فقط روی گوشی ذخیره می‌شوند.
+- روش ساخت بازی‌ها فعلاً به شما گفته نمی‌شود تا قضاوت بی‌طرف بماند.
+
+**چیزهایی که لازم نیست انجام دهید**
+- نظر قبلی M3.B دریافت شده است؛ دوباره نمره ندهید.
+- فایل ضبط M3.C قبلاً داده شده است؛ دوباره نفرستید. محدودیت شناخته‌شدهٔ بازپخش (ناسازگاری ابعاد نمای تطبیق‌یافته) هنوز باقی است.
+- M3.D و M3.E ادغام شده‌اند.
+- هیچ ارزیابی تاریخی تکراری خواسته نمی‌شود.
+
+**تصمیم شما (وقتی وقت داشتید)**
+- طبق پیشنهاد: اول بهبودهای ارزان (C1 تا C4 در `docs/milestones/evidence/m3f/OPPORTUNITIES.md`) و بعد نه آزمایش اضافه. تا تصمیم شما، **هیچ آزمایش جدیدی با عامل مستقل مجاز نیست.**
+- اگر از حساب‌تان می‌توانید مصرف توکن و هزینهٔ واقعی هر جلسه را ببینید، بگویید؛ بدون آن «هزینه به‌ازای هر بازی پذیرفته‌شده» قابل محاسبه نیست.
+
+---
+
+# Archive (historical questions and answers — preserved, not active)
+
 ## M3.E review gate — 2026-12-14
 
 No additional general phone rating is requested for this tooling-only completion pass. Original games/exports are preserved; no responsibly reproduced game defect warranted a revised demonstration. Please obtain independent technical review of draft PR16 and its requirement disposition before owner acceptance/merge. Earlier human evaluations and questions below remain historical; no missing ratings inferred.

@@ -1,0 +1,6 @@
+GAME BRIEF "Tide Hopper" (one-touch arcade)
+A small boat auto-travels forward along a river. One tap anywhere makes it hop to the other of two lanes (no holding). Obstacles and pickups arrive in patterns.
+Objective: reach the end of a 60-second course with at least one of 3 lives; collect pickups for score.
+Minimum: >=3 distinct obstacle types or patterns; speed or density that rises across the course; >=1 risk/reward choice (e.g. a pickup placed beside an obstacle); 3 lives shown; victory screen with score; defeat screen; tap to retry (no page reload); lanes readable on a 390x844 portrait phone.
+Rules: English UI; touch-first; works fully offline from local files, no network requests at runtime, no downloaded assets (draw everything yourself); original art only; sound optional.
+Time limit: 15 minutes of work. Stop at 15 minutes with whatever you have; do not keep polishing. Do not ask questions.

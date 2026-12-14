@@ -1,0 +1,417 @@
+{
+ "schema": "bazisaz-benchmark-report/2",
+ "official": true,
+ "descriptiveOnly": false,
+ "trials": 3,
+ "setProblems": [],
+ "aggregate": {
+  "bazisaz": {
+   "attempts": 1,
+   "completed": 1,
+   "failedOrInterrupted": 0,
+   "playable": 1,
+   "functionalComplete": 0,
+   "criticalDefectFree": 0,
+   "accepted": 0,
+   "acceptanceUnknown": 1,
+   "acceptanceRejected": 0,
+   "coverage": {
+    "playable": {
+     "total": 1,
+     "evaluated": 1,
+     "passed": 1,
+     "failed": 0,
+     "unknown": 0,
+     "rateEvaluated": 1,
+     "lowerBound": 1
+    },
+    "functionalComplete": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "criticalDefectFree": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "accepted": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    }
+   },
+   "rates": {
+    "playable": 1,
+    "functionalComplete": null,
+    "criticalDefectFree": null,
+    "accepted": null,
+    "humanIntervention": 0
+   },
+   "cost": {
+    "total": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "assets": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "currency": null,
+    "mixedCurrencies": false,
+    "perAttempt": null,
+    "perAccepted": {
+     "value": null,
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
+    }
+   },
+   "tokens": {
+    "total": {
+     "value": 109574,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "perAccepted": {
+     "value": null,
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
+    }
+   },
+   "seconds": {
+    "authoring": {
+     "value": 197.9,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "firstPlayable": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "verifiedCompletion": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    }
+   },
+   "behavior": {
+    "toolCalls": {
+     "value": 19,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "toolResponseBytes": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "failedOperations": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "repairAttempts": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    }
+   },
+   "caveat": "Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated."
+  },
+  "canvas": {
+   "attempts": 1,
+   "completed": 1,
+   "failedOrInterrupted": 0,
+   "playable": 1,
+   "functionalComplete": 0,
+   "criticalDefectFree": 0,
+   "accepted": 0,
+   "acceptanceUnknown": 1,
+   "acceptanceRejected": 0,
+   "coverage": {
+    "playable": {
+     "total": 1,
+     "evaluated": 1,
+     "passed": 1,
+     "failed": 0,
+     "unknown": 0,
+     "rateEvaluated": 1,
+     "lowerBound": 1
+    },
+    "functionalComplete": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "criticalDefectFree": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "accepted": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    }
+   },
+   "rates": {
+    "playable": 1,
+    "functionalComplete": null,
+    "criticalDefectFree": null,
+    "accepted": null,
+    "humanIntervention": 0
+   },
+   "cost": {
+    "total": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "assets": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "currency": null,
+    "mixedCurrencies": false,
+    "perAttempt": null,
+    "perAccepted": {
+     "value": null,
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
+    }
+   },
+   "tokens": {
+    "total": {
+     "value": 72171,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "perAccepted": {
+     "value": null,
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
+    }
+   },
+   "seconds": {
+    "authoring": {
+     "value": 123.6,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "firstPlayable": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "verifiedCompletion": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    }
+   },
+   "behavior": {
+    "toolCalls": {
+     "value": 3,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "toolResponseBytes": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "failedOperations": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "repairAttempts": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    }
+   },
+   "caveat": "Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated."
+  },
+  "phaser": {
+   "attempts": 1,
+   "completed": 1,
+   "failedOrInterrupted": 0,
+   "playable": 1,
+   "functionalComplete": 0,
+   "criticalDefectFree": 0,
+   "accepted": 0,
+   "acceptanceUnknown": 1,
+   "acceptanceRejected": 0,
+   "coverage": {
+    "playable": {
+     "total": 1,
+     "evaluated": 1,
+     "passed": 1,
+     "failed": 0,
+     "unknown": 0,
+     "rateEvaluated": 1,
+     "lowerBound": 1
+    },
+    "functionalComplete": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "criticalDefectFree": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "accepted": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    }
+   },
+   "rates": {
+    "playable": 1,
+    "functionalComplete": null,
+    "criticalDefectFree": null,
+    "accepted": null,
+    "humanIntervention": 0
+   },
+   "cost": {
+    "total": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "assets": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "currency": null,
+    "mixedCurrencies": false,
+    "perAttempt": null,
+    "perAccepted": {
+     "value": null,
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
+    }
+   },
+   "tokens": {
+    "total": {
+     "value": 71339,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "perAccepted": {
+     "value": null,
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
+    }
+   },
+   "seconds": {
+    "authoring": {
+     "value": 70.2,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "firstPlayable": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "verifiedCompletion": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    }
+   },
+   "behavior": {
+    "toolCalls": {
+     "value": 5,
+     "known": 1,
+     "of": 1,
+     "complete": true
+    },
+    "toolResponseBytes": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "failedOperations": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "repairAttempts": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    }
+   },
+   "caveat": "Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated."
+  }
+ }
+}

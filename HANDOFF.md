@@ -43,6 +43,13 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## M3.F-Final — correction pass, 2026-12-14
+Review disposition NOT READY TO MERGE addressed: contradictory-acceptance fix, unknown-vs-zero coverage, official-vs-descriptive reports with exit codes, evaluator v2, provenance recovery, blind page v2 + ratings importer (synthetic roundtrip only), owner questions cleaned. No new trials, no M4. PRs #17/#19 open; owner ratings, independent review and merge pending. See `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`.
+
+## M3.F (latest log) — benchmark infrastructure and calibration, 2026-12-14
+M3.E merged `03e21c0`; M3.F authorized (measurement/decision only). Branch `claude/m3f-agent-economics-benchmark` (draft PR, unmerged); playtests `claude/m3f-blind-b1`. Implemented+tested: benchmark trial schema/CLI (18 smoke checks), observational evaluator. Calibration B1, n=1/method: platform tokens Canvas 72,171 / Phaser 71,339 / Bazisaz 109,574; no cost, no ratings, no winner; Bazisaz not shown cheaper or faster. Human ratings pending. See `docs/milestones/evidence/m3f/`.
+
+
 ## The owner and how to talk to them
 
 - **At the end of every task, send the owner the report file itself** (e.g. `REPORT-FOR-CODEX-M2.md`, updated)
@@ -2455,3 +2462,9 @@ Resume `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md` on branch `codex/m3d-b
 
 ## M3.D final acceptance pass
 Continue from `docs/milestones/evidence/m3d/M3D-FINAL-STATUS.md`: focused ownership and exercised-timing corrections in progress. Replay layout remains a limited compatibility disposition, not a bypass of existing checks. Preserve independent review from main; run final CI on stable source, keep PR draft and stop for review.
+
+## M3.F-Final-2 (2026-12-14)
+- Blind assignment now bound by a canonical digest (schema, calibration, salt, labels, map, candidate hashes, trial identities); importer checks bijection and served hashes. Exact map preserved. Page exports `bazisaz-blind-ratings/3`.
+- Evaluator v3: 5 strategies x 90 s incl. reactive dodge; no victory verified (unknown); max game time 18.2 / 9.9 / 53 s of 60 s. 40 s runs kept in `raw/eval2-40s/`.
+- Tests: m3f-benchmark 18, m3f-final-benchmark 17, m3f-eval-unit 7, blind page 6 (mobile touch). Candidate hashes unchanged. CI: see REPORT-FOR-CODEX-M3F.md (recorded after completion).
+- **CI (source `11722a83a4c6f71a62ea1a766351afb9689357dc`, run 49392916270):** attempt 1 completed `failure`: 79 jobs, 76 success, 2 expected dispatch-only skips, 1 failure = `test (smoke)` with 2 of 478 physics checks failing (`jump-through: ... lands on top`, `water: a light crate floats at the surface`). Neither area was touched (no `src/` change since the last green run; only benchmark/evaluator code). Only the failed job was re-run (attempt 2): workflow conclusion `success`. Per-job counts for attempt 2 could not be fetched (GitHub API 502). The two physics failures are an unexplained intermittent, not shown to be environmental beyond the passing retry; not investigated further here. Later pushes are Markdown-only.
