@@ -174,7 +174,7 @@ export const BLOCK_SHAPES: { trigger: Record<string, BlockShape>; action: Record
     "terrain": {"fields":["color","heights"],"required":["color","heights"],"choices":{}},
     "rect": {"fields":["color","radius","shade","outline"],"required":["color"],"choices":{}},
     "ellipse": {"fields":["color","shade","outline"],"required":["color"],"choices":{}},
-    "image": {"fields":["asset","frames","fps","moveFrames","airFrames","hurtFrames","flip","frameBy","once","crop","repeat","blend","slice"],"required":["asset"],"choices":{"repeat":["x","y"]}},
+    "image": {"fields":["asset","frames","fps","moveFrames","airFrames","hurtFrames","flip","frameBy","once","crop","repeat","calm","blend","slice"],"required":["asset"],"choices":{"repeat":["x","y"]}},
     "text": {"fields":["text","color","size","weight","font","align","outline","shadow"],"required":["text","color","size"],"choices":{"weight":["normal","bold"],"font":["Fredoka","Bangers","Press Start 2P","Kenney Future","DM Sans"],"align":["left","center","right"]}},
     "bar": {"fields":["variable","max","maxVariable","color","back"],"required":["variable","max","color","back"],"choices":{}},
     "tiles": {"fields":["cell","rows","kinds"],"required":["cell","rows","kinds"],"choices":{}},

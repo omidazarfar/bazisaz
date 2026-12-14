@@ -65,7 +65,7 @@ export interface GameMeta {
   /** Compact authoring direction; advisory, not a runtime palette restriction. */
   artDirection?: ArtDirection;
   /** M4.A: which presentation theme/palette/seed was applied (authoring record; the runtime never reads it). */
-  presentation?: { theme: string; palette: string; seed: number; version: number };
+  presentation?: { theme: string; palette: string; seed: number; version: number; /** "abstract": a deliberately plain shape-based game; presentation diagnostics stay quiet */ intent?: 'abstract' };
   /** M3.B compact game-design plan (format/design.ts); authoring intent only, never read by the runtime. */
   design?: DesignPlan;
   /** Name shown to the player and used as the app name on export. */
@@ -792,6 +792,8 @@ export interface ImageVisual {
   crop?: { x: number; y: number; w: number; h: number };
   /** Repeats the picture to fill the object instead of stretching it: sideways (fitted to the height) or downward (fitted to the width). */
   repeat?: 'x' | 'y';
+  /** A decorative idle animation: with reduced motion on, only the first picture shows (presentation recipes set this). */
+  calm?: boolean;
   /** Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut. */
   blend?: number;
   /**

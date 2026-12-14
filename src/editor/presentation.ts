@@ -6,13 +6,13 @@
  * The reply is a small summary; expanded geometry lives in the project's assets, not in the reply.
  */
 import type { GameProject, GameObject, ImageAsset } from '../format/types';
-import { compile, PresentationError, type VisualRequest } from '../format/presentation/compile';
+import { compile, poseArt, ANIMATION_RECIPES, PresentationError, type VisualRequest } from '../format/presentation/compile';
 import { identityDef } from '../format/presentation/identities';
 import { theme as themeById, type Theme } from '../format/presentation/themes';
 import { authorArtPack } from './assetIntelligence';
 import { applyAudioProfile } from './packs/arcade';
 
-export interface PresentObject { scene?: string; id: string; identity: string; variant?: string; palette?: VisualRequest['palette']; /** mirror when moving left */ flip?: boolean }
+export interface PresentObject { scene?: string; id: string; identity: string; variant?: string; palette?: VisualRequest['palette']; /** mirror when moving left */ flip?: boolean; /** false = a still picture (default: the identity's idle animation) */ animate?: boolean }
 export interface PresentRequest {
   theme: string;
   palette?: VisualRequest['palette'];
@@ -21,6 +21,8 @@ export interface PresentRequest {
   look?: boolean;
   /** the sound set: true/omitted = the theme's audio profile, a profile id ("river-adventure") = that one, false = leave sounds alone */
   audio?: boolean | string;
+  /** idle animation for identities that have one (default true); false = still pictures */
+  animate?: boolean;
   objects?: PresentObject[];
   dryRun?: boolean;
 }
@@ -36,7 +38,7 @@ export function themeSummary(t: Theme) { return { id: t.id, name: t.name, about:
 
 export async function applyPresentation(project: GameProject, request: PresentRequest): Promise<PresentResult> {
   if (!request || typeof request !== 'object' || Array.isArray(request)) fail('presentation.request', 'request', 'Expected {theme, objects?, palette?, seed?, look?}.', 'Example: {"theme":"candy-cartoon","objects":[{"id":"boat","identity":"boat"}]}.');
-  const known = ['theme', 'palette', 'seed', 'look', 'audio', 'objects', 'dryRun'];
+  const known = ['theme', 'palette', 'seed', 'look', 'audio', 'animate', 'objects', 'dryRun'];
   for (const k of Object.keys(request)) if (!known.includes(k)) fail('presentation.request', k, `Unsupported field "${k}".`, `Use: ${known.join(', ')}.`);
   const th = themeById(request.theme);
   if (!th) return fail('presentation.theme', 'theme', `Unknown theme "${String(request.theme)}".`, 'Use candy-cartoon, pixel-retro, neon-grid or storybook (preview_theme lists them).');
@@ -46,7 +48,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
   const changed: string[] = [];
   // 1. compile each distinct visual once (deterministic, content-addressed ids -> idempotent and shared)
   const compiled = new Map<string, ReturnType<typeof compile>>();
-  const plan: { sceneId: string; obj: GameObject; id: string; identity: string; flip: boolean }[] = [];
+  const plan: { sceneId: string; obj: GameObject; id: string; identity: string; flip: boolean; frames: string[]; fps?: number }[] = [];
   for (const [i, o] of objects.entries()) {
     const path = `objects[${i}]`;
     if (!o || typeof o !== 'object' || typeof o.id !== 'string' || typeof o.identity !== 'string') fail('presentation.object', path, 'Each object needs {id, identity}.', 'Example: {"id":"boat","identity":"boat","variant":"speedboat"}.');
@@ -58,7 +60,14 @@ export async function applyPresentation(project: GameProject, request: PresentRe
     if (!def) return fail('presentation.identity', `${path}.identity`, `Unknown identity "${o.identity}".`, 'suggest_visuals {need:"..."} lists identities; examples: boat, coin, tree, rock, hero, robot, crate, spikes.');
     const c = compile({ identity: o.identity, theme: th.id, variant: o.variant, palette: o.palette ?? request.palette, seed: request.seed });
     compiled.set(c.id, c);
-    for (const m of matches) plan.push({ sceneId: m.s.id, obj: m.x, id: c.id, identity: o.identity, flip: Boolean(o.flip ?? def.family === 'character') });
+    // idle animation: extra pictures of the same art (frames), pure presentation
+    const recipe = request.animate !== false && o.animate !== false ? ANIMATION_RECIPES[def.animation] : undefined;
+    const frameIds: string[] = [];
+    if (recipe) {
+      const extra = recipe.poses.map((pose, k) => { const id = `${c.id}-f${k + 1}`; if (!compiled.has(id)) compiled.set(id, { ...c, id, art: poseArt(c.art, pose, recipe.anchor) }); return id; });
+      for (const idx of recipe.order.slice(1)) frameIds.push(idx === 0 ? c.id : extra[idx - 1]);
+    }
+    for (const m of matches) plan.push({ sceneId: m.s.id, obj: m.x, id: c.id, identity: o.identity, flip: Boolean(o.flip ?? def.family === 'character'), frames: frameIds, ...(recipe ? { fps: recipe.fps } : {}) });
   }
   // 2. author new assets only (existing identical declarations are reused); one atomic pack call per 16
   const fresh = [...compiled.values()].filter((c) => !next.assets[c.id]);
@@ -77,7 +86,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
     const scene = working.scenes.find((s) => s.id === p.sceneId)!;
     const target = [...scene.objects, ...scene.prefabs].find((x) => x.id === p.obj.id)!;
     const before = JSON.stringify(target.visual);
-    target.visual = { kind: 'image', asset: p.id, ...(p.flip ? { flip: true } : {}) };
+    target.visual = { kind: 'image', asset: p.id, ...(p.frames.length ? { frames: p.frames, fps: p.fps, calm: true } : {}), ...(p.flip ? { flip: true } : {}) };
     if (before !== JSON.stringify(target.visual)) changed.push(`${p.sceneId}/${target.id}`);
     attached.push({ scene: p.sceneId, id: target.id, asset: p.id, identity: p.identity });
   }

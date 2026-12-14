@@ -104,6 +104,12 @@
      "about": "Compact authoring direction; advisory, not a runtime palette restriction."
     },
     {
+     "name": "presentation",
+     "type": "{ theme: string; palette: string; seed: number; version: number; intent?: 'abstract' }",
+     "required": false,
+     "about": "M4.A: which presentation theme/palette/seed was applied (authoring record; the runtime never reads it)."
+    },
+    {
      "name": "design",
      "type": "DesignPlan",
      "required": false,
@@ -10763,6 +10769,12 @@
      ]
     },
     {
+     "name": "calm",
+     "type": "boolean",
+     "required": false,
+     "about": "A decorative idle animation: with reduced motion on, only the first picture shows (presentation recipes set this)."
+    },
+    {
      "name": "blend",
      "type": "number",
      "required": false,
@@ -11135,7 +11147,23 @@
    "squeak",
    "slash",
    "whoosh",
-   "puff"
+   "puff",
+   "splash",
+   "ripple",
+   "drip",
+   "bubble",
+   "chime",
+   "sparkle",
+   "bell",
+   "tap",
+   "pluck",
+   "bonk",
+   "servo",
+   "beep",
+   "zap",
+   "rustle",
+   "crunch",
+   "magic"
   ],
   "music": [
    "music:happy",

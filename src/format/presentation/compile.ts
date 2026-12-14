@@ -10,7 +10,7 @@ import { darken, jitter, lighten, mix, theme as themeById, type Naturals, type P
 
 export interface VisualRequest { identity: string; theme: string; variant?: string; palette?: string | Partial<Palette>; seed?: number }
 export interface Compiled { art: VectorArt; id: string; width: number; height: number; shapes: number; theme: string; palette: string; variant: string }
-export class PresentationError extends Error { code: string; path: string; suggestion: string; constructor(code: string, path: string, message: string, suggestion: string) { super(message); this.code = code; this.path = path; this.suggestion = suggestion; } }
+export class PresentationError extends Error { code: string; path: string; suggestion: string; constructor(code: string, path: string, message: string, suggestion: string) { super(`${message} Fix: ${suggestion}`); this.code = code; this.path = path; this.suggestion = suggestion; } }
 
 const HEX = /^#[0-9a-f]{6}$/i;
 export function resolvePalette(t: Theme, p?: string | Partial<Palette>): { name: string; palette: Palette } {
@@ -129,3 +129,44 @@ export function compileParts(art0: IdentityArt, th: Theme, palette: Palette, see
   return { width: W, height: H, shapes: out.map(strip) };
 }
 function strip(s: ArtShape): ArtShape { const o: Record<string, unknown> = {}; for (const [k, v] of Object.entries(s)) if (v !== undefined) o[k] = v; return o as unknown as ArtShape; }
+
+/**
+ * Idle animation recipes: a few extra pictures of the same art, each a small shift/stretch of the shapes (as fractions
+ * of the picture), shown in turn by the existing image `frames` animation. Pure presentation: the picture is stretched to
+ * the object's own box, so the declared hitbox never moves. Frame 0 is the art itself. Amplitudes are deliberately small
+ * (a few percent) so the motion supports the object rather than shaking it; `calm` makes reduced motion show frame 0 only.
+ */
+export interface AnimationRecipe { fps: number; anchor: 'center' | 'bottom'; /** [dx, dy, sx, sy] per extra picture */ poses: [number, number, number, number][]; /** order the pictures play in (0 is the base art) */ order: number[] }
+export const ANIMATION_RECIPES: Record<string, AnimationRecipe> = {
+  buoyancy: { fps: 3, anchor: 'center', poses: [[0.014, 0.008, 1.01, 0.99], [-0.014, -0.006, 0.99, 1.01]], order: [0, 1, 0, 2] },
+  drift: { fps: 2.5, anchor: 'center', poses: [[0.012, 0.01, 1, 1], [-0.012, -0.01, 1, 1]], order: [0, 1, 0, 2] },
+  bob: { fps: 3, anchor: 'center', poses: [[0, -0.03, 1, 1]], order: [0, 1] },
+  'idle-bob': { fps: 2.5, anchor: 'bottom', poses: [[0, 0, 1.03, 0.96]], order: [0, 1] },
+  hover: { fps: 4, anchor: 'center', poses: [[0, -0.03, 1, 1], [0, 0.02, 1, 1]], order: [0, 1, 0, 2] },
+  flap: { fps: 6, anchor: 'center', poses: [[0, -0.03, 1.05, 0.93]], order: [0, 1] },
+  drive: { fps: 6, anchor: 'center', poses: [[0.008, 0, 1, 1.01]], order: [0, 1] },
+  thrust: { fps: 8, anchor: 'center', poses: [[0, 0.012, 0.99, 1.025]], order: [0, 1] },
+  'float-shine': { fps: 3, anchor: 'center', poses: [[0, -0.045, 1.02, 1.02]], order: [0, 1] },
+  'spin-shine': { fps: 4, anchor: 'center', poses: [[0, 0, 0.82, 1], [0, 0, 0.55, 1]], order: [0, 1, 2, 1] },
+  pulse: { fps: 3, anchor: 'center', poses: [[0, 0, 1.07, 1.07]], order: [0, 1] },
+  squash: { fps: 3, anchor: 'bottom', poses: [[0, 0, 1.06, 0.92]], order: [0, 1] },
+  sway: { fps: 2, anchor: 'bottom', poses: [[0.02, 0, 1, 1], [-0.02, 0, 1, 1]], order: [0, 1, 0, 2] },
+  swirl: { fps: 3, anchor: 'center', poses: [[0, 0, 0.94, 1.04], [0, 0, 1.04, 0.94]], order: [0, 1, 0, 2] },
+  menace: { fps: 3, anchor: 'bottom', poses: [[0, 0, 1.04, 0.95]], order: [0, 1] },
+  ripple: { fps: 2.5, anchor: 'center', poses: [[0.02, 0, 1.02, 1], [-0.02, 0, 0.98, 1]], order: [0, 1, 0, 2] },
+};
+/** One extra picture of an art: every shape shifted and stretched about the anchor (a copy; the art is not changed). */
+export function poseArt(art: VectorArt, pose: [number, number, number, number], anchor: 'center' | 'bottom'): VectorArt {
+  const [fx, fy, sx, sy] = pose, ax = art.width / 2, ay = anchor === 'bottom' ? art.height * 0.95 : art.height / 2;
+  const dx = fx * art.width, dy = fy * art.height, r = (v: number) => Math.round(v * 10) / 10;
+  const px = (x: number) => r(ax + (x - ax) * sx + dx), py = (y: number) => r(ay + (y - ay) * sy + dy);
+  const shapes = art.shapes.map((s): ArtShape => {
+    const n: ArtShape = { ...s };
+    if (s.points) n.points = s.points.map((v, i) => (i % 2 ? py(v) : px(v)));
+    if (s.x !== undefined && s.width !== undefined && s.y !== undefined && s.height !== undefined) {
+      n.x = px(s.x); n.y = py(s.y); n.width = r(s.width * sx); n.height = r(s.height * sy);
+    }
+    return n;
+  });
+  return { width: art.width, height: art.height, shapes };
+}

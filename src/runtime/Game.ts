@@ -3011,7 +3011,7 @@ export class Game {
       const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
       if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
       e.animShown = e.anim;
-      const shown = Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
+      const shown = visual.kind === 'image' && visual.calm && this.reducedMotion() ? 0 : Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
       // A picture chosen by one of the object's values does not animate: the value says which one shows.
       const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
       e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
