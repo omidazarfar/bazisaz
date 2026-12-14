@@ -377,10 +377,11 @@ export class PlaytestLab {
   }
 
   // Lab-only synchronous renderer attribution. Never steps gameplay or changes entity visibility state.
-  async qualityAttribution({session,targets}) {
+  async qualityAttribution({session,targets,frame,run}) {
     const s=this.require(session);
     if(s.busy)throw new Error('Wait for the advancing operation before attributing pixels.');
     if(!Array.isArray(targets)||targets.length<1||targets.length>2||targets.some(t=>typeof t!=='string'||t.length>120))throw new Error('Attribution requires one or two short target IDs.');
+    if(frame!==s.frame||run!==s.run)return {status:'unavailable',reason:'Observation frame/run changed before attribution; take a new review.'};
     if((s.qualityAttributionCount??0)>=16)return {status:'unavailable',reason:'Attribution budget exhausted (16 calls per session).'};
     s.qualityAttributionCount=(s.qualityAttributionCount??0)+1;
     s.busy=true;
@@ -416,7 +417,8 @@ export class PlaytestLab {
   }
 
   // Conservative, opt-in proof material for a single declared object's x-only edit.
-  qualityComparisonContext({session,target,scene,field='x'}) {
+  qualityComparisonContext({session,target,scene,field='x',frame,run}) {
+    const current=this.require(session);if(current.busy||frame!==current.frame||run!==current.run)return {available:false,reason:'Observation frame/run changed before comparison context.'};
     const s=this.require(session),matches=s.project.scenes.filter(x=>x.id===scene).flatMap(x=>x.objects.filter(o=>o.id===target));
     if(matches.length!==1||s.run!==0||s.pending.length||s.inFlight||s.qualityTraceTruncated||s.runs.at(-1)?.controls?.length||!s.settings.deterministic||s.settings.adaptiveGraphics||typeof s.settings.reducedMotion!=='boolean')return {available:false,reason:'Requires one placed object, run zero, no pending input/control, deterministic seed and fixed graphics.'};
     if(s.manifest.projectBytes>2*1024*1024)return {available:false,reason:'Project exceeds 2 MiB comparison bound.'};

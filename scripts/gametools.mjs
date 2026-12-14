@@ -246,9 +246,9 @@ export class Engine {
         }
         review.coverage.design = review.design.status;
       } else review.coverage.design = 'not-evaluated';
-      if(args.includeAttribution){review.attribution=await this.#lab.qualityAttribution({session:args.session,targets:args.targets});const visual=renderedQualityFindings(review);review.findings.push(...visual);if(review.findings.length>12){review.findings=review.findings.slice(0,12);review.coverage.truncated=true;}}
+      if(args.includeAttribution){review.attribution=await this.#lab.qualityAttribution({session:args.session,targets:args.targets,frame:observation.frame,run:observation.run});const visual=renderedQualityFindings(review);review.findings.push(...visual);if(review.findings.length>12){review.findings=review.findings.slice(0,12);review.coverage.truncated=true;}}
       const id=randomUUID();review.reviewId=id;
-      const context=args.comparison?(args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene,field:args.comparisonField}):{available:false,reason:'Select exactly one declared object target.'}):null;
+      const context=args.comparison?(args.targets?.length===1?this.#lab.qualityComparisonContext({session:args.session,target:args.targets[0],scene:observation.scene,field:args.comparisonField,frame:observation.frame,run:observation.run}):{available:false,reason:'Select exactly one declared object target.'}):null;
       if(args.comparison)review.comparison={id,available:context.available,reason:context.reason??null};
       this.#qualitySnapshots.set(id,{review:structuredClone(review),context});
       while(this.#qualitySnapshots.size>4)this.#qualitySnapshots.delete(this.#qualitySnapshots.keys().next().value);

@@ -1,3 +1,21 @@
+# M3.E completion candidate — current source b282a37
+
+Implementation source: `b282a376a4d8a8ba1d34d69a6e46a32060790114`. Draft [PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Current CI [49170246073](https://github.com/omidazarfar/bazisaz/actions/runs/49170246073) is running; no final success claimed until the receipt below is updated.
+
+The completion pass adds rendered concerns and a controlled color improvement comparator to the earlier evidence foundation. Selected targets can be checked for measured absent contribution, low maximum composite contrast and edge-contact/clipping risk. Official-player tests cover visible targets, opaque versus transparent covers, low contrast and a target cropped by the view. These are actionable advisory findings with actual pixel evidence; intentional masks/decorations and human readability remain matters for inspection.
+
+A synthetic official-authoring before/after changed only one declared target color: measured maximum composite contrast1.01963→15.42326 and the specific advisory threshold condition resolved. The comparator enforces matched source identities, seed, frame, layout, camera/transforms, inputs and project fingerprint except the selected color; it distinguishes resolved, improved-still-present, no verified improvement, incomparable and insufficient evidence. No arbitrary edits or imported reports qualify.
+
+A same-run action-window connects actual dispatched inputs, counter deltas, project/design context and separately scoped replay/exploration evidence. It does not infer a player's intent or perception from emitted events. State-only, screenshots/local samples and individual finding inspection remain bounded official interfaces. No external inference or shipping player work is required.
+
+Real-game disposition: unchanged Pulse Harbor and Last Lamp selected-frame reviews did not establish a responsibly reproducible visual issue for the inspected targets. Their contribution was nonzero and restored frames matched. As explicitly allowed by the completion brief, no fabricated repair, redesign or companion export was made. This does not certify the entirety of either game. Existing PNGs and reports remain available for independent visual inspection.
+
+The basket failure was investigated with the unchanged extracted catch section and TIME_SCALE3:4/4 passed, score3/lives3; the earlier CI score1/lives0 cause remains unresolved. No speculative runtime change or weakened assertion.
+
+Remaining limits are intrinsic to the delivered measurement contract: pixel contribution alone cannot identify the unique cause of zero contribution; max composited contrast is not a glyph-level WCAG test; intentional masks and external effect ownership require multimodal inspection; timing association is not causal or perceived feedback proof. Safe alternatives are same-frame screenshots, selected regions, explicit hypotheses and exact reproduction instructions. No quality/enjoyment/fairness score is produced. These limits and the no-real-game-repair result require independent reviewer disposition before owner acceptance. No merge, M3.F or Audio A3.
+
+## Historical checkpoint reports (superseded where noted above)
+
 # M3.E — implementation checkpoint (incomplete)
 
 Draft engine PR: https://github.com/omidazarfar/bazisaz/pull/16. Base main `a8993bc`; M3.D merge `727811d363a46091662b96f65911a1d2259f0864`. Resume the exact sequence in `docs/milestones/evidence/m3e/STATUS.md` and do not restart completed milestones. This is not a request for acceptance or merge.

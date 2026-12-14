@@ -35,7 +35,7 @@ assert.equal(compareQualityWindow(wa,wb,{available:false}).status,'insufficient-
 assert.equal(compareQualityWindow(wa,{...wb,source:{...wb.source,frame:2}},{available:true}).status,'incomparable');
 // Mock budget admission: an exhausted attribution session must not call renderer/page again.
 lab.active.qualityAttributionCount=16;
-assert.equal((await lab.qualityAttribution({session:'s',targets:['hero']})).status,'unavailable');
+assert.equal((await lab.qualityAttribution({session:'s',targets:['hero'],frame:3,run:0})).status,'unavailable');
 await assert.rejects(lab.qualityAttribution({session:'s',targets:['a','b','c']}),/one or two/);
 assert.equal(decodes,0);
 
@@ -50,3 +50,13 @@ assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.r
 assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),colorSnap('b'.repeat(64),1.5)).status,'no-verified-improvement');
 const uncontrolled=colorSnap('b'.repeat(64),5);uncontrolled.context.projectExceptX='other';assert.equal(compareQualitySnapshots(colorSnap('a'.repeat(64),2),uncontrolled).status,'incomparable');
 assert.equal(renderedQualityFindings({...rr,attribution:{rows:[{...rr.attribution.rows[0],changedPixels:20,touchesViewEdge:true,contributionBounds:{x:0,y:20,width:20,height:20},opaqueComparedPixels:20,maxCompositeContrast:5}]}})[0].code,'quality.rendered-edge-contact');
+
+// Mock-only stale-frame admission regression: no renderer call may occur after a mismatched observation.
+const staleLab=new PlaytestLab();let staleCalls=0;staleLab.active={id:'stale',status:'active',frame:3,run:1,page:{evaluate:async()=>{staleCalls++;return {status:'partial'};}}};
+assert.equal((await staleLab.qualityAttribution({session:'stale',targets:['hero'],frame:2,run:1})).status,'unavailable');
+assert.equal((await staleLab.qualityAttribution({session:'stale',targets:['hero'],frame:3,run:0})).status,'unavailable');assert.equal(staleCalls,0);
+
+assert.equal(staleLab.qualityComparisonContext({session:'stale',target:'hero',scene:'s',frame:2,run:1}).available,false);
+assert.equal(staleLab.qualityComparisonContext({session:'stale',target:'hero',scene:'s',frame:3,run:0}).available,false);
+
+staleLab.active.busy=true;assert.equal(staleLab.qualityComparisonContext({session:'stale',target:'hero',scene:'s',frame:3,run:1}).available,false);

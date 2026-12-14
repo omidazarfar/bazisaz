@@ -1,0 +1,199 @@
+{
+  "format": "bazisaz-quality-review/1",
+  "status": "partial",
+  "scope": "single official Lab observation; optional retained exploration and replay are separate runs; no perceptual review",
+  "source": {
+    "sceneTime": 0.03333333333333333,
+    "gamePaused": false,
+    "projectRevision": "37413cdf492ad02449f3176589f00cc3775bce170e0f375d9761639d916efe64",
+    "session": "d083eb6d-86de-4c4b-b69f-4b31b241cf49",
+    "run": 0,
+    "frame": 2,
+    "scene": "level-1",
+    "view": {
+      "width": 360,
+      "height": 779
+    },
+    "camera": {
+      "x": 0,
+      "y": -69.5
+    },
+    "transforms": {
+      "world": [
+        0,
+        69.5,
+        1,
+        0,
+        0,
+        1
+      ],
+      "hud": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        1
+      ]
+    },
+    "player": "3fd1c59bad8413d5ec6d5d90b1e5d72f01308aca7d5824d312f8de328a3f174d",
+    "playerReplay": "0ab3b843dd84b3",
+    "seed": 7,
+    "layout": "phone-portrait",
+    "fps": 60,
+    "deterministic": true,
+    "image": {
+      "sha256": "bbdbc7aae8547d889c64f7e347c125c0493ecd0c534686fe6d14920cc3d85fff",
+      "bytes": 49184,
+      "mimeType": "image/png",
+      "frame": 2,
+      "run": 0
+    },
+    "observation": 0
+  },
+  "signals": null,
+  "selectedTargets": [
+    {
+      "definition": "hud",
+      "instance": 2,
+      "visible": true,
+      "spawned": false,
+      "screenBox": {
+        "x": 22,
+        "y": 61,
+        "width": 176.7633514404297,
+        "height": 17
+      }
+    },
+    {
+      "definition": "player",
+      "instance": 20,
+      "visible": true,
+      "spawned": false,
+      "screenBox": {
+        "x": 168,
+        "y": 589.5,
+        "width": 22,
+        "height": 22
+      }
+    },
+    {
+      "definition": "hint",
+      "instance": 21,
+      "visible": true,
+      "spawned": false,
+      "screenBox": {
+        "x": 22,
+        "y": 729,
+        "width": 267.31622314453125,
+        "height": 17
+      }
+    },
+    {
+      "definition": "hint2",
+      "instance": 22,
+      "visible": true,
+      "spawned": false,
+      "screenBox": {
+        "x": 22,
+        "y": 753,
+        "width": 245.38980102539062,
+        "height": 14
+      }
+    }
+  ],
+  "absentTargets": [],
+  "exploration": null,
+  "replay": null,
+  "findings": [],
+  "coverage": {
+    "qualityDiagnostics": "observed",
+    "gameplaySignals": "not-evaluated",
+    "visual": "sampled-not-perceptually-reviewed",
+    "replay": "not-evaluated",
+    "exploration": "not-evaluated",
+    "truncated": false,
+    "staticDiagnostics": "not-evaluated",
+    "design": "not-evaluated"
+  },
+  "limitations": [
+    "A missing finding is not a passing quality assessment.",
+    "No perceptual review or human judgment was evaluated; replay evidence, when requested, is from a separate run.",
+    "Player SHA256 is recorded at Lab start, not independently measured from the loaded page."
+  ],
+  "renderedSample": {
+    "status": "sampled",
+    "width": 390,
+    "height": 843,
+    "sampleWidth": 64,
+    "sampleHeight": 64,
+    "minLuma": 15,
+    "maxLuma": 246,
+    "meanLuma": 31,
+    "regions": [
+      {
+        "target": "hud",
+        "instance": 2,
+        "status": "sampled",
+        "minLuma": 15,
+        "maxLuma": 212,
+        "meanLuma": 58,
+        "pixels": [
+          23,
+          66,
+          193,
+          19
+        ]
+      },
+      {
+        "target": "player",
+        "instance": 20,
+        "status": "sampled",
+        "minLuma": 21,
+        "maxLuma": 223,
+        "meanLuma": 95,
+        "pixels": [
+          182,
+          637,
+          24,
+          25
+        ]
+      },
+      {
+        "target": "hint",
+        "instance": 21,
+        "status": "sampled",
+        "minLuma": 15,
+        "maxLuma": 179,
+        "meanLuma": 43,
+        "pixels": [
+          23,
+          788,
+          291,
+          20
+        ]
+      },
+      {
+        "target": "hint2",
+        "instance": 22,
+        "status": "sampled",
+        "minLuma": 15,
+        "maxLuma": 119,
+        "meanLuma": 32,
+        "pixels": [
+          23,
+          814,
+          267,
+          17
+        ]
+      }
+    ],
+    "imageSha256": "bbdbc7aae8547d889c64f7e347c125c0493ecd0c534686fe6d14920cc3d85fff",
+    "frame": 2,
+    "run": 0,
+    "limitations": [
+      "64x64 resampling is a coarse screenshot measurement, not text contrast, object visibility, perceptual readability or quality."
+    ]
+  },
+  "reviewId": "4b0c43f4-8c23-4e83-b897-c9da1d29c705"
+}
