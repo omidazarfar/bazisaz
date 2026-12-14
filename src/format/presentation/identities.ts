@@ -246,6 +246,8 @@ def({ id: 'log', family: 'environment', about: 'Floating log / plank obstacle, w
     : { w: 100, h: 26, parts: [E(50, 24, 44, 3, 'shadow'), R(8, 2, 84, 21, 'wood', 10), R(12, 4, 76, 7, 'wood2', 3, 0.7), L([20, 15, 36, 15], 'dark', 1.4, 0.5), L([52, 18, 74, 18], 'dark', 1.4, 0.5), E(10, 12.5, 6, 10, 'wood2'), E(10, 12.5, 3, 5.5, 'wood'), E(90, 12.5, 6, 10, 'wood2'), E(90, 12.5, 3, 5.5, 'wood')] } });
 def({ id: 'mine', family: 'gameplay', about: 'Floating spiked mine: an unmistakable hazard.', variants: ['naval', 'buoy'], suggested: { width: 100, height: 100 }, animation: 'bob', sound: ['hurt'],
   build: (v) => ({ w: 60, h: 60, parts: [E(30, 57, 18, 3, 'shadow'), P(star(30, 30, 29, 19, 8), 'dark'), E(30, 30, 18, 18, v === 'buoy' ? 'accent' : 'hull'), E(30, 30, 11, 11, v === 'buoy' ? 'light' : 'hull2'), E(30, 30, 4.5, 4.5, 'glow'), E(24, 23, 4, 3, 'light', 0.8), R(27, 0, 6, 8, 'dark', 2)] }) });
+def({ id: 'ripple', family: 'environment', about: 'Short water streak / foam dash for scrolling water or lane markers (decorative).', variants: ['streak', 'foam'], suggested: { width: 20, height: 60 }, animation: 'none', sound: [],
+  build: (v) => v === 'foam' ? { w: 20, h: 60, parts: [E(10, 14, 6, 10, 'cloud', 0.85), E(10, 32, 8, 12, 'cloud', 0.9), E(10, 50, 5, 8, 'cloud', 0.8)] } : { w: 20, h: 60, parts: [L([10, 2, 7, 16, 13, 30, 7, 44, 10, 58], 'light', 3.4, 0.9), E(10, 30, 2.4, 2.4, 'cloud', 0.9)] } });
 
 export const IDENTITIES: readonly IdentityDef[] = D;
 export const identityIds = (): string[] => D.map((d) => d.id);

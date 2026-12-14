@@ -805,6 +805,19 @@ tool('apply_presentation', 'ONE call gives the open game a visual direction and 
     return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
   });
 
+tool('compose_environment', 'ONE call gives a scene a themed environment: a cached backdrop image (river, meadow, space, city or cave) plus deterministic decor (trees, bushes, rocks, clouds, buildings) placed only outside keepClear areas, tagged "decor" with no behaviors so it is never a hazard. Gameplay objects and hitboxes stay untouched; old plain scenery can be hidden by id. Idempotent for the same request. dryRun supported. Returns a small summary.',
+  { properties: { scene: SCENE_ID, kind: { type: 'string', enum: ['river', 'meadow', 'space', 'city', 'cave'] }, theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: {}, seed: { type: 'integer', minimum: 0 }, density: { type: 'number', minimum: 0, maximum: 1 }, keepClear: { type: 'array', maxItems: 16, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] } }, hide: { type: 'array', maxItems: 128, items: { type: 'string' }, description: 'Ids of old scenery objects to hide (they are not deleted).' }, dryRun: { type: 'boolean' } }, required: ['scene', 'kind', 'theme'] },
+  async (request) => {
+    let summary, fault;
+    const reply = await change('environment', async (p) => {
+      const r = await engine.agent('composeEnvironment', p, request);
+      if (r.error) { fault = r; return { transaction: true, ok: false, applied: 0, errors: [{ code: r.code ?? 'environment.request', path: r.path ?? 'request', message: r.error, suggestion: r.suggestion }] }; }
+      summary = r.summary;
+      return { project: r.project, said: `Environment ${request.kind}/${request.theme} on ${request.scene}: backdrop + ${summary.decor} decor (${summary.assets} new assets, ${summary.reused} reused, ${summary.hidden.length} hidden).`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+    });
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
+  });
+
 tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
   { properties: { picture: { type: 'string', description: 'A picture id from library.' } }, required: ['picture'] },
   async ({ picture }) => {

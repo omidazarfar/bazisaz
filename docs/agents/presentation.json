@@ -704,6 +704,21 @@
    "sound": [
     "hurt"
    ]
+  },
+  {
+   "id": "ripple",
+   "family": "environment",
+   "about": "Short water streak / foam dash for scrolling water or lane markers (decorative).",
+   "variants": [
+    "streak",
+    "foam"
+   ],
+   "suggested": {
+    "width": 20,
+    "height": 60
+   },
+   "animation": "none",
+   "sound": []
   }
  ]
 }

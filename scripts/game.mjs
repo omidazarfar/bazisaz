@@ -380,6 +380,15 @@ async function cmdPresent(){
  console.log(JSON.stringify(r.summary));
 }
 
+// M4.A: `environment game.json request.json [--out f.json] [--dry-run]`.
+async function cmdEnvironment(){
+ if(!args[0]||!args[1])usage();
+ const request={...load(args[1]),...(flags['dry-run']?{dryRun:true}:{})};
+ const r=await withEngine(e=>e.agent('composeEnvironment',load(args[0]),request));
+ if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
+ if(!request.dryRun)save(flags.out??args[0],r.project);
+ console.log(JSON.stringify(r.summary));
+}
 async function cmdDesign(){
  const [file]=args;if(!file)usage();
  const project=load(file),plan=flags.plan&&flags.plan!=='yes'?load(flags.plan):undefined;
@@ -497,7 +506,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { present: cmdPresent, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

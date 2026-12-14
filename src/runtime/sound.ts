@@ -53,6 +53,23 @@ const SOUNDS: Record<SoundName, Layer[]> = {
   slash: [{ wave: 'noise', from: 7000, to: 1800, seconds: 0.13, gain: 0.85 }, note('sine', 3100, 0.01, 0.22, 0.12), { wave: 'triangle', from: 160, to: 60, at: 0.05, seconds: 0.14, gain: 0.6 }],
   whoosh: [{ wave: 'noise', from: 600, to: 2600, seconds: 0.22, gain: 0.5 }, { wave: 'noise', from: 2600, to: 500, at: 0.18, seconds: 0.16, gain: 0.35 }],
   puff: [{ wave: 'noise', from: 1500, to: 200, seconds: 0.45, gain: 0.7 }, { wave: 'sine', from: 160, to: 70, seconds: 0.25, gain: 0.5 }],
+  // M4.A presentation sounds: new timbres so games need not all share the coin/jump/hit/click set.
+  splash: [{ wave: 'noise', from: 3200, to: 700, seconds: 0.32, gain: 0.7 }, { wave: 'noise', from: 6500, to: 1800, at: 0.04, seconds: 0.18, gain: 0.35 }, { wave: 'sine', from: 240, to: 110, seconds: 0.22, gain: 0.55 }],
+  ripple: [{ wave: 'sine', from: 520, to: 780, seconds: 0.09, gain: 0.32 }, { wave: 'sine', from: 660, to: 990, at: 0.07, seconds: 0.1, gain: 0.24 }, { wave: 'noise', from: 2400, to: 900, seconds: 0.12, gain: 0.12 }],
+  drip: [{ wave: 'sine', from: 1500, to: 520, seconds: 0.07, gain: 0.55 }, { wave: 'sine', from: 2300, to: 900, at: 0.05, seconds: 0.09, gain: 0.2 }],
+  bubble: [{ wave: 'sine', from: 330, to: 980, seconds: 0.09, gain: 0.55 }, { wave: 'sine', from: 540, to: 1500, at: 0.06, seconds: 0.07, gain: 0.3 }, { wave: 'noise', from: 5000, seconds: 0.02, gain: 0.1 }],
+  chime: [note('sine', 1319, 0, 0.7, 0.45), note('sine', 1976, 0, 0.55, 0.22), note('sine', 2637, 0.01, 0.4, 0.14), note('sine', 3951, 0.01, 0.25, 0.07)],
+  sparkle: [1568, 1976, 2349, 3136].map((hz, i) => note('sine', hz, i * 0.045, 0.22, 0.32)).concat([{ wave: 'noise', from: 9000, at: 0.02, seconds: 0.15, gain: 0.06 }]),
+  bell: [note('sine', 880, 0, 0.9, 0.4), note('sine', 1397, 0, 0.7, 0.22), note('sine', 2214, 0, 0.5, 0.12), note('triangle', 440, 0, 0.5, 0.18)],
+  tap: [{ wave: 'sine', from: 820, to: 560, seconds: 0.05, gain: 0.7, soften: 3000 }, { wave: 'noise', from: 2500, seconds: 0.012, gain: 0.12 }],
+  pluck: [{ wave: 'triangle', from: 440, to: 436, seconds: 0.28, gain: 0.55, soften: 2200 }, note('sine', 880, 0, 0.18, 0.18), { wave: 'noise', from: 3000, seconds: 0.01, gain: 0.15 }],
+  bonk: [{ wave: 'sine', from: 300, to: 130, seconds: 0.14, gain: 0.95 }, { wave: 'triangle', from: 600, to: 220, seconds: 0.09, gain: 0.3 }],
+  servo: [{ wave: 'sawtooth', from: 150, to: 360, seconds: 0.18, gain: 0.22, soften: 1400 }, { wave: 'square', from: 900, to: 1500, seconds: 0.08, gain: 0.1, soften: 3000 }],
+  beep: [note('square', 1200, 0, 0.06, 0.28), note('square', 1600, 0.08, 0.08, 0.28)],
+  zap: [{ wave: 'sawtooth', from: 2400, to: 300, seconds: 0.16, gain: 0.3, soften: 4000 }, { wave: 'noise', from: 7000, to: 1500, seconds: 0.1, gain: 0.3 }],
+  rustle: [{ wave: 'noise', from: 4200, to: 2400, seconds: 0.28, gain: 0.3 }, { wave: 'noise', from: 3000, to: 1800, at: 0.12, seconds: 0.22, gain: 0.2 }],
+  crunch: [{ wave: 'noise', from: 2200, to: 500, seconds: 0.16, gain: 0.85 }, { wave: 'noise', from: 3500, to: 900, at: 0.06, seconds: 0.1, gain: 0.5 }, { wave: 'sine', from: 140, to: 70, seconds: 0.14, gain: 0.7 }],
+  magic: [{ wave: 'sine', from: 600, to: 2600, seconds: 0.45, gain: 0.3 }, ...[1319, 1760, 2093, 2637].map((hz, i) => note('sine', hz, 0.08 + i * 0.07, 0.4, 0.2)), { wave: 'noise', from: 9000, at: 0.1, seconds: 0.3, gain: 0.05 }],
 };
 
 

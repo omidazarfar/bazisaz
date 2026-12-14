@@ -5,7 +5,7 @@
  */
 import type { ArtShape, VectorArt } from '../art';
 import { ART_LIMITS } from '../art';
-import { identityDef, type Part, type Role } from './identities';
+import { identityDef, type IdentityArt, type Part, type Role } from './identities';
 import { darken, jitter, lighten, mix, theme as themeById, type Naturals, type Palette, type Theme } from './themes';
 
 export interface VisualRequest { identity: string; theme: string; variant?: string; palette?: string | Partial<Palette>; seed?: number }
@@ -68,7 +68,12 @@ export function compile(req: VisualRequest): Compiled {
   if (!def.variants.includes(variant)) throw new PresentationError('presentation.variant', 'variant', `${def.id} has no variant "${variant}".`, `Use one of: ${def.variants.join(', ')}.`);
   if (req.seed !== undefined && (!Number.isFinite(req.seed) || req.seed < 0 || req.seed > 0xffffffff)) throw new PresentationError('presentation.seed', 'seed', 'seed is a whole number 0–4294967295.', 'Omit it for the default variation.');
   const { name: palName, palette } = resolvePalette(th, req.palette);
-  const colors = ramp(palette, req.seed ?? 0, th.naturals), kit = th.kit, art0 = def.build(variant);
+  const art = compileParts(def.build(variant), th, palette, req.seed ?? 0, CRISP.has(def.id));
+  return { art, id: visualId(req, variant, palName), width: art.width, height: art.height, shapes: art.shapes.length, theme: th.id, palette: palName, variant };
+}
+/** Parts -> vector-v1 art in a theme's style kit. Shared by identities and by environment backdrops. */
+export function compileParts(art0: IdentityArt, th: Theme, palette: Palette, seed: number, crisp: boolean, scale?: number): VectorArt {
+  const colors = ramp(palette, seed, th.naturals), kit = scale ? { ...th.kit, scale } : th.kit;
   // art size: units * scale; keep within ART_LIMITS side, add a margin so strokes/glow are never clipped.
   const margin = kit.glow ? 5 : kit.outline ? Math.ceil(kit.outline) + 1 : 2;
   const S = kit.scale, W = Math.round((art0.w + margin * 2) * S), H = Math.round((art0.h + margin * 2) * S);
@@ -88,7 +93,7 @@ export function compile(req: VisualRequest): Compiled {
   };
   const push = (s: ArtShape) => { if (out.length < ART_LIMITS.shapes) out.push(s); };
   const pushGlow = (shape: ArtShape, c: string, base: number) => { if (kit.glow && out.length < ART_LIMITS.shapes - 12) push({ ...shape, fill: undefined, stroke: c, lineWidth: r1(base * 3.2), opacity: 0.2 }); };
-  const rounding = CRISP.has(def.id) ? Math.min(kit.round, 1) : kit.round;
+  const rounding = crisp ? Math.min(kit.round, 1) : kit.round;
   for (const part of art0.parts as Part[]) {
     const role = part.role, c = colors[role];
     if (role === 'shadow') { if (kit.shadowOpacity > 0 && part.t === 'e') push({ kind: 'ellipse', x: X(part.x - part.rx), y: Y(part.y - part.ry), width: snap(part.rx * 2 * S), height: snap(part.ry * 2 * S), fill: '#000000', opacity: part.o ?? kit.shadowOpacity }); continue; }
@@ -121,7 +126,6 @@ export function compile(req: VisualRequest): Compiled {
     }
   }
   void NOFILL;
-  const art: VectorArt = { width: W, height: H, shapes: out.map(strip) };
-  return { art, id: visualId(req, variant, palName), width: W, height: H, shapes: out.length, theme: th.id, palette: palName, variant };
+  return { width: W, height: H, shapes: out.map(strip) };
 }
 function strip(s: ArtShape): ArtShape { const o: Record<string, unknown> = {}; for (const [k, v] of Object.entries(s)) if (v !== undefined) o[k] = v; return o as unknown as ArtShape; }
