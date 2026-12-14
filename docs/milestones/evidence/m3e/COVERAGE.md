@@ -27,3 +27,5 @@ Final-association hardening: mock reproduced stale expected frame and active-bus
 Final corrected source `b352c9c1b9f348fe764f551a08028842f5d50938`: full CI49275195408 completed73 success/2 expected skips/0 failures; all9 M3.E suites included. Earlier source receipts remain historical. Evidence-only follow-up reuses this exact tested implementation.
 
 Ownership correction source `6ee3800`: full CI 49304894993 completed 74 success/2 expected skips/0 failures (supersedes 49275195408 for the final source; CI 49287493566 failure on `4d6d166` explained in STATUS). `m3e-lab-ownership` adds the awaited-cancel and late-context cases.
+
+Final source `eb93f56`: CI 49317354575 completed 74 success/2 expected skips/0 failures. `m3e-lab-ownership` now also covers a late context whose disposal fails (startup and restart: owned, new session refused, explicit retry releases). Supersedes 49304894993.
