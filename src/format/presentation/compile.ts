@@ -9,7 +9,7 @@ import { identityDef, type IdentityArt, type Part, type Role } from './identitie
 import { darken, jitter, lighten, mix, theme as themeById, type Naturals, type Palette, type Theme } from './themes';
 
 export interface VisualRequest { identity: string; theme: string; variant?: string; palette?: string | Partial<Palette>; seed?: number }
-export interface Compiled { art: VectorArt; id: string; width: number; height: number; shapes: number; theme: string; palette: string; variant: string }
+export interface Compiled { slice?: number; art: VectorArt; id: string; width: number; height: number; shapes: number; theme: string; palette: string; variant: string }
 export class PresentationError extends Error { code: string; path: string; suggestion: string; constructor(code: string, path: string, message: string, suggestion: string) { super(`${message} Fix: ${suggestion}`); this.code = code; this.path = path; this.suggestion = suggestion; } }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -69,7 +69,8 @@ export function compile(req: VisualRequest): Compiled {
   if (req.seed !== undefined && (!Number.isFinite(req.seed) || req.seed < 0 || req.seed > 0xffffffff)) throw new PresentationError('presentation.seed', 'seed', 'seed is a whole number 0–4294967295.', 'Omit it for the default variation.');
   const { name: palName, palette } = resolvePalette(th, req.palette);
   const art = compileParts(def.build(variant), th, palette, req.seed ?? 0, CRISP.has(def.id));
-  return { art, id: visualId(req, variant, palName), width: art.width, height: art.height, shapes: art.shapes.length, theme: th.id, palette: palName, variant };
+  const margin = th.kit.glow ? 5 : th.kit.outline ? Math.ceil(th.kit.outline) + 1 : 2;
+  return { ...(def.slice ? { slice: Math.round((def.slice + margin) * th.kit.scale) } : {}), art, id: visualId(req, variant, palName), width: art.width, height: art.height, shapes: art.shapes.length, theme: th.id, palette: palName, variant };
 }
 /** Parts -> vector-v1 art in a theme's style kit. Shared by identities and by environment backdrops. */
 export function compileParts(art0: IdentityArt, th: Theme, palette: Palette, seed: number, crisp: boolean, scale?: number): VectorArt {

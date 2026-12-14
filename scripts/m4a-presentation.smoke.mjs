@@ -20,7 +20,7 @@ let n = 0; const ok = (m) => { n++; console.log('PASS ', m); };
 const catalogue = JSON.parse(readFileSync(resolve(root, 'docs/agents/presentation.json'), 'utf8'));
 // 1. catalogue: breadth, four distinct directions, in sync with the source
 assert(catalogue.identities.length >= 24, 'at least 24 identities');
-assert.deepEqual([...new Set(catalogue.identities.map((i) => i.family))].sort(), ['character', 'environment', 'gameplay', 'vehicle']);
+assert.deepEqual([...new Set(catalogue.identities.map((i) => i.family))].sort(), ['character', 'environment', 'gameplay', 'ui', 'vehicle']);
 assert.equal(catalogue.themes.length, 4);
 const sync = spawnSync(process.execPath, ['scripts/m4a-catalogue.mjs', '--check'], { cwd: root, encoding: 'utf8' });
 assert.equal(sync.status, 0, sync.stdout + sync.stderr);

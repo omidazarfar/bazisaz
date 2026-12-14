@@ -8,7 +8,7 @@
 import type { GameProject, GameObject, ImageAsset } from '../format/types';
 import { compile, poseArt, ANIMATION_RECIPES, PresentationError, type VisualRequest } from '../format/presentation/compile';
 import { identityDef } from '../format/presentation/identities';
-import { theme as themeById, type Theme } from '../format/presentation/themes';
+import { theme as themeById, darken, type Theme } from '../format/presentation/themes';
 import { authorArtPack } from './assetIntelligence';
 import { applyAudioProfile } from './packs/arcade';
 
@@ -48,7 +48,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
   const changed: string[] = [];
   // 1. compile each distinct visual once (deterministic, content-addressed ids -> idempotent and shared)
   const compiled = new Map<string, ReturnType<typeof compile>>();
-  const plan: { sceneId: string; obj: GameObject; id: string; identity: string; flip: boolean; frames: string[]; fps?: number }[] = [];
+  const plan: { sceneId: string; obj: GameObject; id: string; identity: string; flip: boolean; frames: string[]; fps?: number; slice?: number }[] = [];
   for (const [i, o] of objects.entries()) {
     const path = `objects[${i}]`;
     if (!o || typeof o !== 'object' || typeof o.id !== 'string' || typeof o.identity !== 'string') fail('presentation.object', path, 'Each object needs {id, identity}.', 'Example: {"id":"boat","identity":"boat","variant":"speedboat"}.');
@@ -67,7 +67,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
       const extra = recipe.poses.map((pose, k) => { const id = `${c.id}-f${k + 1}`; if (!compiled.has(id)) compiled.set(id, { ...c, id, art: poseArt(c.art, pose, recipe.anchor) }); return id; });
       for (const idx of recipe.order.slice(1)) frameIds.push(idx === 0 ? c.id : extra[idx - 1]);
     }
-    for (const m of matches) plan.push({ sceneId: m.s.id, obj: m.x, id: c.id, identity: o.identity, flip: Boolean(o.flip ?? def.family === 'character'), frames: frameIds, ...(recipe ? { fps: recipe.fps } : {}) });
+    for (const m of matches) plan.push({ sceneId: m.s.id, obj: m.x, id: c.id, identity: o.identity, flip: Boolean(o.flip ?? def.family === 'character'), frames: frameIds, ...(recipe ? { fps: recipe.fps } : {}), ...(c.slice ? { slice: c.slice } : {}) });
   }
   // 2. author new assets only (existing identical declarations are reused); one atomic pack call per 16
   const fresh = [...compiled.values()].filter((c) => !next.assets[c.id]);
@@ -86,7 +86,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
     const scene = working.scenes.find((s) => s.id === p.sceneId)!;
     const target = [...scene.objects, ...scene.prefabs].find((x) => x.id === p.obj.id)!;
     const before = JSON.stringify(target.visual);
-    target.visual = { kind: 'image', asset: p.id, ...(p.frames.length ? { frames: p.frames, fps: p.fps, calm: true } : {}), ...(p.flip ? { flip: true } : {}) };
+    target.visual = { kind: 'image', asset: p.id, ...(p.slice ? { slice: { left: p.slice, top: p.slice, right: p.slice, bottom: p.slice } } : {}), ...(p.frames.length ? { frames: p.frames, fps: p.fps, calm: true } : {}), ...(p.flip ? { flip: true } : {}) };
     if (before !== JSON.stringify(target.visual)) changed.push(`${p.sceneId}/${target.id}`);
     attached.push({ scene: p.sceneId, id: target.id, asset: p.id, identity: p.identity });
   }
@@ -96,6 +96,16 @@ export async function applyPresentation(project: GameProject, request: PresentRe
     if (meta.fontFamily !== th.fontFamily) { meta.fontFamily = th.fontFamily as typeof meta.fontFamily; changed.push('meta.fontFamily'); }
     if (meta.background !== th.background) { meta.background = th.background; changed.push('meta.background'); }
     for (const s of working.scenes) { const sky = th.sky as typeof s.sky; if (s.sky !== sky && s.background === null) { s.sky = sky; changed.push(`${s.id}.sky`); } }
+  }
+  // 4b. readable interface text: an outline in the theme's ink and the theme's shadow, only where the text has none of its own
+  if (request.look !== false) {
+    const ink = darken(th.palettes[th.defaultPalette].dark, 0.35);
+    for (const s of working.scenes) for (const o of s.objects) {
+      const v = o.visual;
+      if (v.kind !== 'text') continue;
+      if (v.outline == null) { v.outline = ink; changed.push(`${s.id}/${o.id}.outline`); }
+      if (v.shadow === undefined && th.ui.shadow) v.shadow = true;
+    }
   }
   // 5. sound identity: the theme's audio profile (or the one asked), so a new game does not sound like every other
   if (request.audio !== false) {

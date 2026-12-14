@@ -13,7 +13,7 @@ export type Part =
 export interface IdentityArt { w: number; h: number; parts: Part[] }
 export interface IdentityDef {
   id: string;
-  family: 'character' | 'vehicle' | 'environment' | 'gameplay';
+  family: 'character' | 'vehicle' | 'environment' | 'gameplay' | 'ui';
   about: string;
   variants: string[];
   /** Suggested box (px in a 720x1280 game) a game object would use; hitbox is never set by the presentation system. */
@@ -21,6 +21,8 @@ export interface IdentityDef {
   /** Presentation hints only: animation recipe and audio roles that suit it. */
   animation: string;
   sound: string[];
+  /** Stretchable box art (panels, buttons): corner size in art units kept crisp by a nine-slice. */
+  slice?: number;
   build: (variant: string) => IdentityArt;
 }
 const E = (x: number, y: number, rx: number, ry: number, role: Role, o?: number): Part => ({ t: 'e', x, y, rx, ry, role, o });
@@ -40,6 +42,12 @@ const star = (cx: number, cy: number, r1: number, r2: number, n: number, rot = -
 };
 const ngon = (cx: number, cy: number, r: number, n: number, rot = -Math.PI / 2): number[] => star(cx, cy, r, r, n, rot).slice(0, n * 4).filter((_, i) => i % 4 < 2);
 
+/** A heart outline from the classic parametric curve, fitted to a 60×56 box (point pairs, clockwise from the top notch). */
+const heart = (): number[] => {
+  const pts: number[] = [];
+  for (let i = 0; i < 28; i++) { const t = (i / 28) * Math.PI * 2; const x = 16 * Math.sin(t) ** 3, y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)); pts.push(+(30 + x * 1.78).toFixed(1), +(25 + y * 1.78 + 4).toFixed(1)); }
+  return pts;
+};
 const D: IdentityDef[] = [];
 const def = (d: IdentityDef) => D.push(d);
 
@@ -224,7 +232,7 @@ def({ id: 'gem', family: 'gameplay', about: 'Faceted gem.', variants: ['diamond'
     P(v === 'emerald' ? [18, 6, 42, 6, 54, 24, 54, 38, 42, 54, 18, 54, 6, 38, 6, 24] : [14, 8, 46, 8, 58, 24, 30, 56, 2, 24], 'hull'),
     P(v === 'emerald' ? [18, 6, 42, 6, 36, 20, 24, 20] : [14, 8, 46, 8, 38, 24, 22, 24], 'light', 0.8), P(v === 'emerald' ? [6, 24, 24, 20, 24, 40, 6, 38] : [2, 24, 22, 24, 30, 56], 'hull2'), P(v === 'emerald' ? [54, 24, 36, 20, 36, 40, 54, 38] : [58, 24, 38, 24, 30, 56], 'dark', 0.45), E(40, 16, 2.5, 2.5, 'light')] }) });
 def({ id: 'heart', family: 'gameplay', about: 'Heart: life / health pickup or HUD icon.', variants: ['full', 'empty'], suggested: { width: 52, height: 48 }, animation: 'pulse', sound: ['collect'],
-  build: (v) => ({ w: 60, h: 56, parts: [P([30, 52, 4, 28, 2, 14, 12, 4, 24, 6, 30, 16, 36, 6, 48, 4, 58, 14, 56, 28], v === 'empty' ? 'dark' : 'hull'), ...(v === 'empty' ? [] : [P([30, 48, 10, 28, 8, 16, 14, 10, 22, 12, 30, 22], 'hull2', 0.6), E(16, 16, 5, 3.5, 'light', 0.8)])] }) });
+  build: (v) => ({ w: 60, h: 56, parts: [P(heart(), v === 'empty' ? 'dark' : 'hull'), ...(v === 'empty' ? [] : [E(18, 17, 5.5, 3.6, 'light', 0.75), E(24.5, 12.5, 1.8, 1.4, 'light', 0.9)])] }) });
 def({ id: 'key', family: 'gameplay', about: 'Key pickup.', variants: ['gold', 'silver'], suggested: { width: 40, height: 80 }, animation: 'float-shine', sound: ['collect'],
   build: (v) => ({ w: 40, h: 90, parts: [R(17, 28, 7, 56, v === 'silver' ? 'light' : 'gold', 2), R(24, 60, 10, 6, 'gold', 1), R(24, 74, 8, 6, 'gold', 1), E(20, 18, 16, 16, 'gold'), E(20, 18, 8, 8, 'dark'), E(14, 12, 4, 3, 'light', 0.8)] }) });
 def({ id: 'chest', family: 'gameplay', about: 'Treasure chest.', variants: ['wood', 'iron'], suggested: { width: 90, height: 70 }, animation: 'none', sound: ['open'],
@@ -248,6 +256,12 @@ def({ id: 'mine', family: 'gameplay', about: 'Floating spiked mine: an unmistaka
   build: (v) => ({ w: 60, h: 60, parts: [E(30, 57, 18, 3, 'shadow'), P(star(30, 30, 29, 19, 8), 'dark'), E(30, 30, 18, 18, v === 'buoy' ? 'accent' : 'hull'), E(30, 30, 11, 11, v === 'buoy' ? 'light' : 'hull2'), E(30, 30, 4.5, 4.5, 'glow'), E(24, 23, 4, 3, 'light', 0.8), R(27, 0, 6, 8, 'dark', 2)] }) });
 def({ id: 'ripple', family: 'environment', about: 'Short water streak / foam dash for scrolling water or lane markers (decorative).', variants: ['streak', 'foam'], suggested: { width: 20, height: 60 }, animation: 'none', sound: [],
   build: (v) => v === 'foam' ? { w: 20, h: 60, parts: [E(10, 14, 6, 10, 'cloud', 0.85), E(10, 32, 8, 12, 'cloud', 0.9), E(10, 50, 5, 8, 'cloud', 0.8)] } : { w: 20, h: 60, parts: [L([10, 2, 7, 16, 13, 30, 7, 44, 10, 58], 'light', 3.4, 0.9), E(10, 30, 2.4, 2.4, 'cloud', 0.9)] } });
+
+// ---------------------------------------------------------------- interface (nine-slice: stretches to any size)
+def({ id: 'panel', family: 'ui', about: 'Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).', variants: ['plain', 'ribbon'], suggested: { width: 560, height: 360 }, animation: 'none', sound: ['tap'], slice: 9,
+  build: (v) => ({ w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.25), R(0, 0, 38, 37, 'dark', 8), R(1.6, 1.6, 34.8, 33.8, 'hull', 7), R(3, 3, 32, 14, 'light', 6, 0.35), ...(v === 'ribbon' ? [R(0, 0, 38, 6, 'accent', 6)] : [])] }) });
+def({ id: 'button', family: 'ui', about: 'Stretchable button: raised, with a lighter top edge so it reads as pressable (nine-slice).', variants: ['primary', 'soft'], suggested: { width: 360, height: 110 }, animation: 'none', sound: ['tap'], slice: 9,
+  build: (v) => ({ w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.3), R(0, 0, 38, 17, 'dark', 8), R(1.4, 1.4, 35.2, 14.2, v === 'soft' ? 'hull2' : 'accent', 7), R(3, 2.6, 32, 5.2, 'light', 3, 0.45)] }) });
 
 export const IDENTITIES: readonly IdentityDef[] = D;
 export const identityIds = (): string[] => D.map((d) => d.id);

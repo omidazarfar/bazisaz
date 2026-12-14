@@ -44,7 +44,7 @@ export function environment(kind: EnvironmentKind, sceneW: number, sceneH: numbe
     for (let i = 0; i < 26; i++) { const x = bank + 3 + rand() * (W - 2 * bank - 16), y = rand() * H, w = 6 + rand() * 10; parts.push(L([x, y, x + w * 0.33, y - 1.2, x + w * 0.66, y + 1.2, x + w, y], 'light', 1.1, 0.32)); }
     parts.push(R(0, 0, bank, H, 'leaf'), R(W - bank, 0, bank, H, 'leaf'), R(bank - 2.2, 0, 2.2, H, 'gold'), R(W - bank, 0, 2.2, H, 'gold'));
     for (let i = 0; i < 7; i++) { const y = (i + 0.2 + rand() * 0.6) * (H / 7), a = 0.5 + rand() * 0.6, n = 3 + Math.floor(rand() * 3) * 2; parts.push(L(wave(bank - 0.5, bank + 2.5 + rand() * 3, y, a, n), 'light', 1.1, 0.5), L(wave(W - bank - 2.5 - rand() * 3, W - bank + 0.5, y + 6 * rand(), a, n), 'light', 1.1, 0.5)); }
-    for (let i = 0; i < 12; i++) { const side = i % 2 ? W - bank : 0, y = rand() * H; parts.push(E(side + 1 + rand() * (bank - 2), y, 3 + rand() * 3, 1.6 + rand() * 1.4, 'leaf2', 0.55)); }
+    for (let i = 0; i < 12; i++) { const side = i % 2 ? W - bank : 0, y = rand() * H; parts.push(E(side + 1 + rand() * (bank - 2), y, 3 + rand() * 3, 1.6 + rand() * 1.4, 'light', 0.22)); }
     const bw = bank * U;
     place('tree', 'round', bw * 0.82, bw * 1.05, { x: 0, y: -30, width: bw * 0.9, height: sceneH }, Math.round(7 * d), -60);
     place('tree', 'round', bw * 0.82, bw * 1.05, { x: sceneW - bw * 0.9, y: -30, width: bw * 0.9, height: sceneH }, Math.round(7 * d), -60);

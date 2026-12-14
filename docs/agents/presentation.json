@@ -719,6 +719,40 @@
    },
    "animation": "none",
    "sound": []
+  },
+  {
+   "id": "panel",
+   "family": "ui",
+   "about": "Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).",
+   "variants": [
+    "plain",
+    "ribbon"
+   ],
+   "suggested": {
+    "width": 560,
+    "height": 360
+   },
+   "animation": "none",
+   "sound": [
+    "tap"
+   ]
+  },
+  {
+   "id": "button",
+   "family": "ui",
+   "about": "Stretchable button: raised, with a lighter top edge so it reads as pressable (nine-slice).",
+   "variants": [
+    "primary",
+    "soft"
+   ],
+   "suggested": {
+    "width": 360,
+    "height": 110
+   },
+   "animation": "none",
+   "sound": [
+    "tap"
+   ]
   }
  ]
 }
