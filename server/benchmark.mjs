@@ -19,7 +19,9 @@ const nullable=(names,value=null)=>Object.fromEntries(names.map(n=>[n,value]));
 const USAGE=['provider','model','modelVersion','reasoningEffort','inputTokens','cachedInputTokens','outputTokens','reasoningTokens','totalReportedTokens','costAmount','currency','costBasis','pricingSource','pricingDate','attribution','evidence'];
 const BEHAVIOR=['turns','toolCalls','toolArgumentBytes','toolResponseBytes','responseBytesDelivered','docsReadBytes','filesRead','filesWritten','screenshotsRequested','imagesDelivered','retries','failedOperations','validationFailures','repairAttempts','repeatedOperations','secondsToFirstValidProject','secondsToFirstPlayable','secondsToVerifiedCompletion'];
 const INFRA=['coldStartSeconds','warmStartSeconds','buildSeconds','validateSeconds','playtestSeconds','screenshotSeconds','exportSeconds','peakRssMegabytes','browserContexts','externalNetworkRequests','assetCostAmount'];
-const OUTCOME=['status','playable','functionalSatisfied','functionalTotal','winPossible','lossPossible','retryWorks','runtimeErrors','mobileUsable','criticalDefects','evaluatorPassed','evaluatorTotal'];
+const OUTCOME=['status','playable','functionalSatisfied','functionalTotal','winPossible','lossPossible','retryWorks','runtimeErrors','mobileUsable','criticalDefects','evaluatorPassed','evaluatorTotal','required'];
+// Which of win / loss / retry the frozen brief requires (true), excludes (false) or has not declared (null).
+const REQUIRED_MAP={win:'winPossible',loss:'lossPossible',retry:'retryWorks'};
 
 export function benchmarkTrial({brief='',briefId=null,method=null,repetition=1,task='greenfield'}={}){
  const manifest=trialManifest(brief);manifest.method=method;
@@ -27,7 +29,7 @@ export function benchmarkTrial({brief='',briefId=null,method=null,repetition=1,t
   usage:{...nullable(USAGE)},
   behavior:{...nullable(BEHAVIOR),humanInterventions:[],contextSamples:[]},
   infrastructure:{...nullable(INFRA),cleanupOk:null},
-  outcome:{...nullable(OUTCOME),status:'pending'},
+  outcome:{...nullable(OUTCOME),status:'pending',required:{win:null,loss:null,retry:null}},
   human:{ratings:null,accepted:null,preferredRank:null,rawFeedback:null,device:null},
   limitations:[]};
 }
@@ -83,7 +85,24 @@ export function checkBenchmarkTrial(value){
   for(const k of ['playable','winPossible','lossPossible','retryWorks','mobileUsable'])if(o[k]!==null&&typeof o[k]!=='boolean')bad(`outcome.${k}`,'Expected boolean or null.');
   if(o.functionalSatisfied!==null&&o.functionalTotal!==null&&o.functionalSatisfied>o.functionalTotal)bad('outcome.functionalSatisfied','Cannot exceed functionalTotal.');
   if(o.evaluatorPassed!==null&&o.evaluatorTotal!==null&&o.evaluatorPassed>o.evaluatorTotal)bad('outcome.evaluatorPassed','Cannot exceed evaluatorTotal.');
-  if(o.status==='completed'&&o.playable===null)bad('outcome.playable','A completed trial must say whether it is playable.');}
+  if(o.status==='completed'&&o.playable===null)bad('outcome.playable','A completed trial must say whether it is playable.');
+  const rq=o.required;
+  if(!rq||typeof rq!=='object'||Array.isArray(rq))bad('outcome.required','Expected {win,loss,retry}.');
+  else{for(const k of Object.keys(rq))if(!(k in REQUIRED_MAP))bad(`outcome.required.${k}`,'Unknown field.');for(const k of Object.keys(REQUIRED_MAP))if(rq[k]!==null&&typeof rq[k]!=='boolean')bad(`outcome.required.${k}`,'Expected boolean or null.');}
+  if(o.functionalTotal===0)bad('outcome.functionalTotal','Zero requirements cannot establish functional completeness; record the real requirement count or null.');
+  const claimsComplete=o.functionalTotal>0&&o.functionalSatisfied===o.functionalTotal;
+  if(claimsComplete){
+   if(o.status!=='completed')bad('outcome.status',`A trial with every requirement satisfied cannot be ${o.status}.`);
+   if(o.playable===false)bad('outcome.playable','Contradiction: all requirements satisfied but the game is recorded as unplayable.');
+   if(o.playable===null)bad('outcome.playable','All requirements satisfied but playability is not recorded.');
+   if(rq&&typeof rq==='object')for(const [k,f] of Object.entries(REQUIRED_MAP)){
+    if(rq[k]===true&&o[f]===false)bad(`outcome.${f}`,`Contradiction: all requirements satisfied but required ${k} is recorded as failing.`);
+    if(rq[k]===true&&o[f]===null)bad(`outcome.${f}`,`All requirements satisfied but required ${k} was never verified; lower the satisfied count or verify it.`);}
+  }
+  
+  if(trialHuman(value)&&o.status!=='completed'&&value.human?.ratings)bad('human.ratings',`Ratings cannot accompany a ${o.status} trial.`);
+  const tech=technical(value);
+  if(value.human&&value.human.accepted===true&&tech.pass===false)bad('human.accepted','Human acceptance cannot override a technical failure: '+tech.reason);}
  const h=value.human;
  if(!h||typeof h!=='object'||Array.isArray(h))bad('human','Expected object.');
  else{for(const e of checkRatings(h.ratings))bad(`human.ratings${e.path}`,e.message);
@@ -106,13 +125,30 @@ export function checkRatings(ratings){
 }
 
 /** Predeclared acceptance. Missing evidence never accepts: the result is `unknown` rather than false when ratings are absent. */
+const trialHuman=(t)=>t&&t.human&&typeof t.human==='object';
+
+/** Technical gate: pass true/false/null (unknown) with a reason. An explicit failure always wins over missing evidence. */
+export function technical(trial){
+ const o=trial.outcome;
+ if(o.status==='failed'||o.status==='interrupted')return {pass:false,reason:`status is ${o.status}`};
+ if(o.status==='pending')return {pass:null,reason:'trial not completed'};
+ if(o.playable===false)return {pass:false,reason:'game is not playable'};
+ if(o.functionalTotal===0)return {pass:false,reason:'zero requirements recorded'};
+ if(o.functionalTotal!==null&&o.functionalSatisfied!==null&&o.functionalSatisfied<o.functionalTotal)return {pass:false,reason:'functional requirements not all satisfied'};
+ if(o.criticalDefects!==null&&o.criticalDefects>ACCEPTANCE.maxCriticalDefects)return {pass:false,reason:'critical defects present'};
+ const rq=o.required||{};
+ for(const [k,f] of Object.entries(REQUIRED_MAP))if(rq[k]===true&&o[f]===false)return {pass:false,reason:`required ${k} fails`};
+ if(o.playable===null)return {pass:null,reason:'playability not evaluated'};
+ if(o.functionalTotal===null||o.functionalSatisfied===null)return {pass:null,reason:'functional completeness not evaluated'};
+ for(const [k,f] of Object.entries(REQUIRED_MAP))if(rq[k]===true&&o[f]===null)return {pass:null,reason:`required ${k} not verified`};
+ if(o.criticalDefects===null)return {pass:null,reason:'critical defects not evaluated'};
+ return {pass:true,reason:'technical gate met'};
+}
+
 export function acceptance(trial){
- const o=trial.outcome,h=trial.human;
- if(o.status!=='completed')return {accepted:false,reason:`status is ${o.status}`};
- if(o.functionalTotal===null||o.functionalSatisfied===null)return {accepted:null,reason:'functional completeness not evaluated'};
- if(o.functionalSatisfied<o.functionalTotal)return {accepted:false,reason:'functional requirements not all satisfied'};
- if(o.criticalDefects===null)return {accepted:null,reason:'critical defects not evaluated'};
- if(o.criticalDefects>ACCEPTANCE.maxCriticalDefects)return {accepted:false,reason:'critical defects present'};
+ const h=trial.human,t=technical(trial);
+ if(t.pass===false)return {accepted:false,reason:t.reason};
+ if(t.pass===null)return {accepted:null,reason:t.reason};
  if(!h.ratings)return {accepted:null,reason:'no human ratings'};
  const given=Object.entries(h.ratings).filter(([,v])=>v!==null);
  if(given.length<ACCEPTANCE.minRatedCriteria)return {accepted:null,reason:`only ${given.length} criteria rated (need ${ACCEPTANCE.minRatedCriteria})`};
@@ -126,6 +162,14 @@ export function acceptance(trial){
 const sum=(vals)=>{const known=vals.filter(v=>v!==null&&v!==undefined);return {value:known.length?known.reduce((a,b)=>a+b,0):null,known:known.length,of:vals.length,complete:known.length===vals.length&&vals.length>0};};
 const rate=(n,d)=>d===0?null:Math.round(1e6*n/d)/1e6;
 
+/** Evaluation coverage for one metric: fn(trial) -> true | false | null (unknown). Unknown is never counted as failed. */
+function cover(list,fn){
+ const total=list.length;let passed=0,failed=0,unknown=0;
+ for(const t of list){const v=fn(t);if(v===true)passed++;else if(v===false)failed++;else unknown++;}
+ const evaluated=passed+failed;
+ return {total,evaluated,passed,failed,unknown,rateEvaluated:rate(passed,evaluated),lowerBound:rate(passed,total)};
+}
+
 /** Per-method aggregate. Failed and interrupted attempts stay in every denominator and in total cost. */
 export function aggregate(trials){
  const by={};
@@ -133,51 +177,69 @@ export function aggregate(trials){
  const out={};
  for(const method of Object.keys(by).sort()){
   const list=by[method].slice().sort((a,b)=>String(a.trialId).localeCompare(String(b.trialId))),n=list.length;
-  const acc=list.map(acceptance),accepted=acc.filter(a=>a.accepted===true).length,unknown=acc.filter(a=>a.accepted===null).length;
-  const cost=sum(list.map(t=>t.usage.costAmount)),tokens=sum(list.map(t=>t.usage.totalReportedTokens));
+  const acc=list.map(acceptance),accepted=acc.filter(a=>a.accepted===true).length,unknown=acc.filter(a=>a.accepted===null).length,rejected=acc.filter(a=>a.accepted===false).length;
+  const cost=sum(list.map(t=>t.usage.costAmount)),tokens=sum(list.map(t=>t.usage.totalReportedTokens)),assets=sum(list.map(t=>t.infrastructure.assetCostAmount));
   const currencies=[...new Set(list.map(t=>t.usage.currency).filter(Boolean))];
-  const completed=list.filter(t=>t.outcome.status==='completed'),playable=list.filter(t=>t.outcome.playable===true);
-  const functionalComplete=list.filter(t=>t.outcome.functionalTotal!==null&&t.outcome.functionalSatisfied===t.outcome.functionalTotal&&t.outcome.status==='completed');
-  const defectFree=list.filter(t=>t.outcome.criticalDefects===0&&t.outcome.status==='completed');
+  const failedStatus=(t)=>t.outcome.status==='failed'||t.outcome.status==='interrupted';
+  const coverage={
+   playable:cover(list,t=>failedStatus(t)?false:t.outcome.status==='pending'?null:t.outcome.playable),
+   functionalComplete:cover(list,t=>technical(t).pass),
+   criticalDefectFree:cover(list,t=>failedStatus(t)?false:t.outcome.criticalDefects===null?null:t.outcome.criticalDefects===0),
+   accepted:cover(list,t=>acceptance(t).accepted)};
   const interventions=list.reduce((a,t)=>a+t.behavior.humanInterventions.length,0);
-  const perAccepted=(s)=>accepted>0&&s.complete?s.value/accepted:null;
   const cur=currencies.length===1?currencies[0]:null;
-  out[method]={attempts:n,completed:completed.length,failedOrInterrupted:list.filter(t=>t.outcome.status==='failed'||t.outcome.status==='interrupted').length,playable:playable.length,functionalComplete:functionalComplete.length,criticalDefectFree:defectFree.length,accepted,acceptanceUnknown:unknown,
-   rates:{playable:rate(playable.length,n),functionalComplete:rate(functionalComplete.length,n),criticalDefectFree:rate(defectFree.length,n),accepted:rate(accepted,n),humanIntervention:rate(interventions,n)},
-   cost:{total:cost,currency:cur,mixedCurrencies:currencies.length>1,perAttempt:cost.complete&&cur?cost.value/n:null,perAccepted:accepted===0?{value:null,reason:'no accepted games: cost per accepted game is undefined (unbounded)'}:!cost.complete||!cur?{value:null,reason:`cost evidence incomplete (${cost.known}/${cost.of} attempts)`}:{value:perAccepted(cost),currency:cur}},
-   tokens:{total:tokens,perAccepted:accepted===0?{value:null,reason:'no accepted games'}:tokens.complete?{value:tokens.value/accepted}:{value:null,reason:`token evidence incomplete (${tokens.known}/${tokens.of} attempts)`}},
+  const assetScope=assets.complete?'model usage; asset cost recorded separately in cost.assets':'model usage only; asset and infrastructure cost not recorded';
+  const undefinedReason=()=>accepted>0?null:unknown>0?`no known accepted games: ${unknown} of ${n} attempts have incomplete acceptance evidence (not a rejection)`:'zero accepted games after complete evaluation: cost per accepted game is undefined (unbounded)';
+  const perAccepted=(s,label,okCurrency=true)=>{const r=undefinedReason();if(r)return {value:null,reason:r};if(!s.complete)return {value:null,reason:`${label} evidence incomplete (${s.known}/${s.of} attempts)`};if(!okCurrency)return {value:null,reason:'mixed or missing currency'};if(unknown>0)return {value:null,reason:`acceptance evidence incomplete for ${unknown} of ${n} attempts: the accepted count is only a lower bound`};return {value:s.value/accepted,scope:assetScope};};
+  out[method]={attempts:n,completed:list.filter(t=>t.outcome.status==='completed').length,failedOrInterrupted:list.filter(failedStatus).length,
+   playable:coverage.playable.passed,functionalComplete:coverage.functionalComplete.passed,criticalDefectFree:coverage.criticalDefectFree.passed,accepted,acceptanceUnknown:unknown,acceptanceRejected:rejected,
+   coverage,
+   rates:{playable:coverage.playable.rateEvaluated,functionalComplete:coverage.functionalComplete.rateEvaluated,criticalDefectFree:coverage.criticalDefectFree.rateEvaluated,accepted:coverage.accepted.rateEvaluated,humanIntervention:rate(interventions,n)},
+   cost:{total:cost,assets,currency:cur,mixedCurrencies:currencies.length>1,perAttempt:cost.complete&&cur?cost.value/n:null,perAccepted:perAccepted(cost,'cost',currencies.length===1)},
+   tokens:{total:tokens,perAccepted:perAccepted(tokens,'token')},
    seconds:{authoring:sum(list.map(t=>t.manifest.seconds.authoring)),firstPlayable:sum(list.map(t=>t.behavior.secondsToFirstPlayable)),verifiedCompletion:sum(list.map(t=>t.behavior.secondsToVerifiedCompletion))},
    behavior:{toolCalls:sum(list.map(t=>t.behavior.toolCalls)),toolResponseBytes:sum(list.map(t=>t.behavior.toolResponseBytes)),failedOperations:sum(list.map(t=>t.behavior.failedOperations)),repairAttempts:sum(list.map(t=>t.behavior.repairAttempts))},
-   caveat:'Descriptive only. No significance is implied by these counts; n per method is the number of attempts listed.'};
+   caveat:'Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated.'};
  }
  return out;
 }
 
-/** The product-target check, kept apart from acceptance: it reports which aspirations a sample meets, never "wins". */
+/** Aspiration check, kept apart from acceptance. met is true only when the confirmed lower bound reaches the target, false only
+ *  when every attempt was evaluated and the rate misses it, otherwise null (unmeasured). */
 export function targets(agg,{baselineMethod='bazisaz'}={}){
  const m=agg[baselineMethod];if(!m)return null;
- return {method:baselineMethod,attempts:m.attempts,functionalCompletion:{value:m.rates.functionalComplete,target:ASPIRATION.functionalCompletion,met:m.rates.functionalComplete===null?null:m.rates.functionalComplete>=ASPIRATION.functionalCompletion},
-  criticalDefectFree:{value:m.rates.criticalDefectFree,target:ASPIRATION.criticalDefectFree,met:m.rates.criticalDefectFree===null?null:m.rates.criticalDefectFree>=ASPIRATION.criticalDefectFree},
-  note:'Cost and token reduction targets need measured baselines on both sides; unmet or unmeasured is reported as such, not as a result.'};
+ const one=(key,target)=>{const c=m.coverage[key];const met=c.lowerBound!==null&&c.lowerBound>=target?true:c.evaluated===c.total&&c.total>0?c.rateEvaluated>=target:null;return {value:c.rateEvaluated,evaluated:c.evaluated,of:c.total,target,met};};
+ return {method:baselineMethod,attempts:m.attempts,functionalCompletion:one('functionalComplete',ASPIRATION.functionalCompletion),criticalDefectFree:one('criticalDefectFree',ASPIRATION.criticalDefectFree),
+  costReduction:{met:null,reason:'unmeasured: needs measured cost on both sides'},tokenReduction:{met:null,reason:'unmeasured: needs a measured baseline on both sides'},humanQuality:{met:null,reason:'unmeasured: needs owner ratings'},
+  note:'Unmeasured or partially evaluated targets are reported as such, not as a result.'};
 }
 
 export function trialId(t){return createHash('sha256').update(JSON.stringify([t.briefId,t.method,t.repetition,t.task])).digest('hex').slice(0,12);}
 
-/** Consistency over a set of trials: duplicates, differing configuration, and brief/task mixing. */
+/** Consistency over a set of trials. code `benchmark.set`: contradicts a fair comparison. code `benchmark.incomplete`: a configuration field is
+ *  missing on some trials, so equality cannot be shown. Either blocks an official report; --descriptive may still print it, labelled. */
 export function checkSet(trials){
- const errors=[],bad=(path,message)=>errors.push({code:'benchmark.set',path,message});
- const seen=new Set(),briefs=new Set(),tasks=new Set(),models=new Set(),budgets=new Set();
+ const errors=[],bad=(path,message,code='benchmark.set')=>errors.push({code,path,message});
+ const seen=new Set(),ids=new Set(),briefs=new Set(),tasks=new Set();
  trials.forEach((t,i)=>{
   const key=`${t.briefId}|${t.method}|${t.repetition}|${t.task}`;
   if(seen.has(key))bad(`trials[${i}]`,`Duplicate candidate ${key}.`);seen.add(key);
+  if(t.trialId){if(ids.has(t.trialId)&&!errors.some(e=>e.path===`trials[${i}]`))bad(`trials[${i}]`,`Duplicate trialId ${t.trialId}.`);ids.add(t.trialId);}
   briefs.add(t.briefId);tasks.add(t.task);
-  if(t.usage.model)models.add(`${t.usage.provider}/${t.usage.model}/${t.usage.modelVersion}`);
-  if(t.manifest.timeBudgetSeconds!==null)budgets.add(t.manifest.timeBudgetSeconds);
  });
  if(briefs.size>1)bad('briefId','A comparison set mixes briefs; compare different briefs separately.');
  if(tasks.size>1)bad('task','A comparison set mixes greenfield and edit tasks.');
- if(models.size>1)bad('usage.model',`Methods used different models: ${[...models].join(', ')}.`);
- if(budgets.size>1)bad('manifest.timeBudgetSeconds','Methods had different time budgets.');
+ const same=(path,get,label)=>{const vals=trials.map(t=>{const v=get(t);return v===null||v===undefined?null:JSON.stringify(v);});const known=new Set(vals.filter(v=>v!==null));
+  if(known.size>1)bad(path,`Trials differ in ${label}: ${[...known].join(' | ')}.`);
+  else if(known.size===1&&vals.some(v=>v===null))bad(path,`${label} is recorded for some trials but not all.`,'benchmark.incomplete');
+  else if(known.size===0&&trials.length>1)bad(path,`${label} is not recorded for any trial.`,'benchmark.incomplete');};
+ same('usage.model',t=>t.usage.model?`${t.usage.provider}/${t.usage.model}/${t.usage.modelVersion}`:null,'model');
+ same('manifest.modelSettings',t=>t.manifest.modelSettings,'model settings');
+ same('manifest.timeBudgetSeconds',t=>t.manifest.timeBudgetSeconds,'time budget');
+ same('manifest.engineRevision',t=>t.manifest.engineRevision,'frozen baseline revision');
+ same('manifest.brief',t=>t.manifest.brief,'brief identity/digest');
+ same('manifest.assetAccess',t=>t.manifest.assetAccess,'asset access rules');
+ if(trials.some(t=>t.human&&t.human.synthetic===true))bad('human.synthetic','Synthetic (test-fixture) ratings are present; never an official result.');
  const labels=trials.map(t=>t.candidateLabel).filter(Boolean);
  if(new Set(labels).size!==labels.length)bad('candidateLabel','Candidate labels are not unique.');
  return errors;
@@ -188,11 +250,54 @@ function rng(seed){let s=createHash('sha256').update(String(seed)).digest().read
 export function shuffle(list,seed){const a=list.slice(),r=rng(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
 /** Anonymous labels ("Game A"…) in a seeded random order. The map back to methods is a separate file, kept from the evaluator. */
-export function blindAssignment(trials,seed){
+export function blindAssignment(trials,seed,{calibration=null}={}){
  const order=shuffle(trials.map(t=>t.trialId),seed);
  const labels=order.map((_,i)=>`Game ${String.fromCharCode(65+i)}`);
  const map=Object.fromEntries(order.map((id,i)=>[labels[i],id]));
- return {seed:String(seed),labels,map,presentationOrder:labels.slice()};
+ // The nonce is public (embedded in the rating page) and reveals nothing; it only binds a ratings file to this assignment.
+ const nonce=createHash('sha256').update('nonce:'+String(seed)).digest('hex').slice(0,16);
+ return {seed:String(seed),calibration:calibration??String(seed),nonce,labels,map,presentationOrder:labels.slice()};
+}
+
+export const RATINGS_SCHEMA='bazisaz-blind-ratings/2';
+const TEXT_KEYS=['replay','boring','frustrating','confusing','bestMoment'];
+
+/** Validates an exported ratings file against the frozen assignment and returns evaluated copies of the trials (originals untouched). */
+export function importRatings(ratings,assignment,trials){
+ const errors=[],bad=(path,message)=>errors.push({code:'ratings.invalid',path,message});
+ if(!ratings||typeof ratings!=='object'||Array.isArray(ratings)){bad('ratings','Expected object.');return {errors,trials:[]};}
+ if(Buffer.byteLength(JSON.stringify(ratings))>65536){bad('ratings','Maximum 65536 bytes.');return {errors,trials:[]};}
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ if(ratings.schema!==RATINGS_SCHEMA)bad('schema',`Expected ${RATINGS_SCHEMA}.`);
+ if(ratings.calibration!==assignment.calibration)bad('calibration','Ratings belong to a different calibration.');
+ if(ratings.nonce!==assignment.nonce)bad('nonce','Ratings do not match the frozen anonymous assignment.');
+ const allowedTop=['schema','calibration','nonce','games','best','worst','device','synthetic'];
+ for(const k of Object.keys(ratings))if(!allowedTop.includes(k))bad(k,'Unknown field.');
+ const games=ratings.games;
+ if(!games||typeof games!=='object'||Array.isArray(games))bad('games','Expected object.');
+ else{
+  const have=Object.keys(games).sort().join(','),want=assignment.labels.slice().sort().join(',');
+  if(have!==want)bad('games',`Expected exactly ${want}.`);
+  for(const label of assignment.labels){const g=own(games,label)?games[label]:null;if(!g||typeof g!=='object'||Array.isArray(g))continue;
+   for(const e of checkRatings(g.ratings??null))bad(`games.${label}.ratings${e.path}`,e.message);
+   if(g.ratings&&typeof g.ratings==='object')for(const k of RATING_KEYS)if(!own(g.ratings,k))bad(`games.${label}.ratings.${k}`,'Missing criterion (use null for not evaluated).');
+   const tx=g.text??{};if(typeof tx!=='object'||Array.isArray(tx))bad(`games.${label}.text`,'Expected object.');
+   else for(const [k,v] of Object.entries(tx)){if(!TEXT_KEYS.includes(k))bad(`games.${label}.text.${k}`,'Unknown field.');else if(v!==null&&(typeof v!=='string'||v.length>500))bad(`games.${label}.text.${k}`,'Expected null or string ≤500.');}}
+ }
+ for(const k of ['best','worst'])if(ratings[k]!==null&&ratings[k]!==undefined&&!assignment.labels.includes(ratings[k]))bad(k,'Not a candidate label.');
+ if(ratings.best&&ratings.best===ratings.worst)bad('worst','Best and worst cannot be the same game.');
+ if(ratings.device!==null&&ratings.device!==undefined&&(typeof ratings.device!=='string'||ratings.device.length>128))bad('device','Expected null or string ≤128.');
+ const byId=new Map(trials.map(t=>[t.trialId,t]));
+ for(const label of assignment.labels){const t=byId.get(assignment.map[label]);if(!t)bad(`map.${label}`,'Assignment names a trial that was not supplied.');else if(t.human&&t.human.ratings!==null)bad(`map.${label}`,'Trial already has ratings; duplicate or repeated submission refused.');}
+ if(errors.length)return {errors,trials:[]};
+ const out=[];
+ for(const label of assignment.labels){
+  const t=JSON.parse(JSON.stringify(byId.get(assignment.map[label])));const g=ratings.games[label];
+  t.candidateLabel=label;
+  t.human={...t.human,ratings:Object.fromEntries(RATING_KEYS.map(k=>[k,g.ratings[k]])),rawFeedback:JSON.stringify(g.text??{}),device:ratings.device??null,
+   preferredRank:ratings.best===label?1:ratings.worst===label?assignment.labels.length:null,source:'blind-ratings-import',synthetic:ratings.synthetic===true};
+  out.push(t);}
+ return {errors,trials:out};
 }
 
 const CLUES=[['phaser',/phaser/i],['canvas',/canvas/i],['bazisaz',/bazisaz/i],['ludra',/ludra/i],['opengame',/opengame/i]];
@@ -206,15 +311,17 @@ export function disclosureClues(files){
  return found;
 }
 
-/** Deterministic Markdown + JSON report: sorted keys, no clock, same input always yields the same bytes. */
-export function report(trials,{title='M3.F benchmark'}={}){
+/** Deterministic Markdown + JSON report: sorted keys, no clock. `official` needs a clean set; `descriptive` labels incomplete or incompatible data. */
+export function report(trials,{title='M3.F benchmark',descriptive=false}={}){
  const sorted=trials.slice().sort((a,b)=>String(a.trialId).localeCompare(String(b.trialId)));
- const agg=aggregate(sorted),errors=checkSet(sorted);
+ const agg=aggregate(sorted),errors=checkSet(sorted),official=errors.length===0;
  const f=(v)=>v===null||v===undefined?'unavailable':typeof v==='number'?String(Math.round(v*1000)/1000):String(v);
- const lines=[`# ${title}`,'',`Trials: ${sorted.length}. Descriptive counts only; not a statistical comparison.`,''];
- if(errors.length){lines.push('## Set problems','',...errors.map(e=>`- ${e.path}: ${e.message}`),'');}
- lines.push('| Method | Attempts | Completed | Playable | Functional | Defect-free | Accepted | Cost per accepted | Tokens | Authoring s |','|---|---|---|---|---|---|---|---|---|---|');
- for(const [m,a] of Object.entries(agg))lines.push(`| ${m} | ${a.attempts} | ${a.completed} | ${a.playable} | ${a.functionalComplete} | ${a.criticalDefectFree} | ${a.accepted} (${a.acceptanceUnknown} unknown) | ${a.cost.perAccepted.value!==null?f(a.cost.perAccepted.value)+' '+(a.cost.perAccepted.currency??''):a.cost.perAccepted.reason} | ${a.tokens.total.value!==null?f(a.tokens.total.value)+(a.tokens.total.complete?'':` (${a.tokens.total.known}/${a.tokens.total.of} known)`):'unavailable'} | ${f(a.seconds.authoring.value)}${a.seconds.authoring.complete?'':` (${a.seconds.authoring.known}/${a.seconds.authoring.of} known)`} |`);
- lines.push('','Unavailable means the value was not measured; it is never estimated here.','');
- return {markdown:lines.join('\n'),json:{schema:'bazisaz-benchmark-report/1',trials:sorted.length,setProblems:errors,aggregate:agg}};
+ const cov=(c)=>`${c.passed}/${c.evaluated} evaluated (${c.unknown} unknown of ${c.total})`;
+ const lines=[`# ${title}`,'',official?`Trials: ${sorted.length}. Official set: configuration consistent. Descriptive counts only; not a statistical comparison.`:`**DESCRIPTIVE ONLY — not an official comparison.** Trials: ${sorted.length}. The set has ${errors.length} problem(s) below; no conclusion may be drawn across methods; nothing here is a statistical comparison (not a statistical comparison).`,''];
+ if(errors.length){lines.push('## Set problems','',...errors.map(e=>`- ${e.code} ${e.path}: ${e.message}`),'');}
+ lines.push('| Method | Attempts | Completed | Playable | Functional | Defect-free | Accepted | Cost per accepted | Tokens (platform total) | Authoring s |','|---|---|---|---|---|---|---|---|---|---|');
+ for(const [m,a] of Object.entries(agg)){const pa=a.cost.perAccepted;
+  lines.push(`| ${m} | ${a.attempts} | ${a.completed} | ${cov(a.coverage.playable)} | ${cov(a.coverage.functionalComplete)} | ${cov(a.coverage.criticalDefectFree)} | ${a.accepted} accepted, ${a.acceptanceRejected} rejected, ${a.acceptanceUnknown} unknown | ${pa.value!==null?f(pa.value)+' '+(a.cost.currency||'')+' ('+pa.scope+')':'unavailable: '+pa.reason} | ${f(a.tokens.total.value)} (${a.tokens.total.known}/${a.tokens.total.of} known) | ${f(a.seconds.authoring.value)} |`);}
+ lines.push('','Unavailable or unknown means the value was not measured or not yet evaluated; it is never estimated, and unknown is never counted as failed.','');
+ return {markdown:lines.join('\n'),json:{schema:'bazisaz-benchmark-report/2',official,descriptiveOnly:!official,trials:sorted.length,setProblems:errors,aggregate:agg}};
 }

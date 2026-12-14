@@ -63,7 +63,7 @@ check('human ratings: 1-5 or null (not evaluated); unknown criteria, 0, 6, decim
  const t=make();t.human.ratings={enjoyment:9};assert(checkBenchmarkTrial(t).some(e=>e.path.startsWith('human.ratings')));
 });
 check('acceptance is predeclared, never inferred, and unknown when evidence is missing',()=>{
- let t=make();assert.equal(acceptance(t).accepted,false,'a pending trial is not accepted');
+ let t=make();assert.equal(acceptance(t).accepted,null,'M3F-Final: a pending trial is unknown, not rejected (was asserted false before the unknown-vs-rejected correction)');
  t=make();done(t,{ratings:good(4)});assert.equal(acceptance(t).accepted,true);
  t=make();done(t,{ratings:null});assert.equal(acceptance(t).accepted,null,'no ratings: unknown, not false and not true');
  t=make();done(t,{sat:4,total:5,ratings:good(5)});assert.equal(acceptance(t).accepted,false,'a missing requirement cannot be rescued by ratings');
@@ -104,7 +104,9 @@ check('set consistency: duplicates, mixed briefs, mixed models, mixed budgets an
  const d=make('phaser',1);usage(a,1,0,1,0,2);usage(d,1,0,1,0,2);d.usage.model='other';assert(checkSet([a,d]).some(e=>e.path==='usage.model'));
  const e1=make('canvas',1),e2=make('phaser',1);e1.manifest.timeBudgetSeconds=900;e2.manifest.timeBudgetSeconds=600;assert(checkSet([e1,e2]).some(e=>e.path==='manifest.timeBudgetSeconds'));
  const f1=make('canvas',1),f2=make('phaser',1);f1.candidateLabel=f2.candidateLabel='Game A';assert(checkSet([f1,f2]).some(e=>e.path==='candidateLabel'));
- assert.deepEqual(checkSet([make('canvas',1),make('phaser',1),make('bazisaz',1)]),[],'a consistent three-method set has no problems');
+ const full=(m)=>make(m,1,t=>{t.usage.provider='p';t.usage.model='m';t.usage.modelVersion='1';t.manifest.modelSettings='default';t.manifest.timeBudgetSeconds=900;t.manifest.engineRevision='abc1234';t.manifest.brief='B sha256:00';t.manifest.assetAccess='none';});
+ assert.deepEqual(checkSet(['canvas','phaser','bazisaz'].map(full)),[],'a fully configured consistent three-method set has no problems');
+ assert(checkSet([make('canvas',1),make('phaser',1)]).every(e=>e.code==='benchmark.incomplete'),'unrecorded configuration is reported as incomplete, not as consistent');
 });
 check('reports are reproducible: input order does not change a single byte, and unknowns print as unavailable',()=>{
  const t=[make('canvas',1),make('phaser',1),make('bazisaz',1)];done(t[2],{ratings:good(4)});
@@ -135,7 +137,7 @@ check('CLI: new, check, report and blind work offline and refuse invalid or over
  const bad=JSON.parse(readFileSync(f[0],'utf8'));bad.usage.costAmount=1;writeFileSync(f[0],JSON.stringify(bad));
  assert.throws(()=>run('check',f[0]),(e)=>/usage.evidence/.test(e.stdout));
  bad.usage.costAmount=null;writeFileSync(f[0],JSON.stringify(bad));
- const md=run('report',...f);assert(/\| canvas \|/.test(md));assert.equal(run('report',...f),md,'the same inputs print the same report');
+ const md=run('report',...f,'--descriptive');assert(/DESCRIPTIVE ONLY/.test(md)&&/\| canvas \|/.test(md));assert.equal(run('report',...f,'--descriptive'),md,'the same inputs print the same report');
  assert.equal(Object.keys(JSON.parse(run('blind','seed',...f)).map).length,3);
 });
 console.log(`M3F benchmark: ${passed} checks passed.`);
