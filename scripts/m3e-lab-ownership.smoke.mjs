@@ -87,3 +87,25 @@ console.log('PASS awaited cancel of an identity-blocked startup settles without 
  b.resolve();assert(await outcome);await cancel;assert.equal(closes,1);assert.equal(l.active,null);
 }
 console.log('PASS cancel during context creation still waits for and closes the late context');
+
+// Final late-context check: a context created after cancellation whose own disposal fails must stay owned.
+for(const path of ['startup','restart']){
+ const state={fail:false,closes:0,opens:0},gate=deferred();let gated=false;
+ const make=()=>{let closed=false;const close=async()=>{if(state.fail)throw Error('dispose failed');if(!closed){closed=true;state.closes++;}};return {errors:[],dispose:close,page:{isClosed:()=>closed,close,evaluate:async()=>({seed:7,deterministic:true,held:[],pointers:[]})}};};
+ const l=new PlaytestLab(async()=>{state.opens++;if(gated)await gate.promise;return make();},async()=>({}));
+ let pending,id;
+ if(path==='startup'){gated=true;pending=l.start(discrete(),{seed:7});}else{const st=await l.start(discrete(),{seed:7});id=st.session;gated=true;pending=l.restart({session:id});}
+ const outcome=pending.then(()=>false,()=>true);
+ for(let i=0;i<10;i++)await Promise.resolve();assert.equal(state.opens,path==='startup'?1:2);
+ const session=l.active;state.fail=true;
+ let closeDone=false;const cancel=l.close({session:session.id,cancel:true}).then(()=>{closeDone=true;return null;},e=>e);
+ await Promise.resolve();assert.equal(closeDone,false);
+ gate.resolve();assert(await outcome);const error=await cancel;
+ assert(error&&/ownership retained/.test(error.message),path+': cancellation must not report successful cleanup');
+ assert.equal(l.active,session);assert.equal(session.status,'cleanup-failed');assert(session.disposePlayer,path+': the unresolved context stays owned');
+ await assert.rejects(l.start(discrete(),{seed:7}),/one playtest at a time/i);
+ state.fail=false;await l.close({session:session.id,cancel:true});
+ assert.equal(l.active,null);assert.equal(session.disposePlayer,null);assert.equal(state.closes,path==='startup'?1:2);
+ const next=await l.start(discrete(),{seed:7});assert.equal(next.status,'active');await l.close({session:next.session});
+}
+console.log('PASS late context whose disposal fails stays owned (startup and restart): cancel not reported clean, new session refused, explicit retry releases');

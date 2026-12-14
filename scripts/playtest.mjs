@@ -459,7 +459,9 @@ export class PlaytestLab {
     const owner=(s.opening||s.page||s.disposePlayer)?s.operation:null;
     if(s.inFlight)s.interruptedChunk={...s.inFlight,outcome:'page interrupted; partial delivery beyond last acknowledged frame is unknown'};
     s.status=cancel?'cancelled':'closed';
-    if(owner){await this.dispose(s);await owner;await this.release(s);}
+    // After the owner drains, dispose again: a context created late (startup/restart) may have failed its own cleanup, and
+    // then ownership must stay with the Lab (this throws) instead of being reported closed with the context unresolved.
+    if(owner){await this.dispose(s);await owner;await this.dispose(s);await this.release(s);}
     else{await this.release(s);await this.dispose(s);}
     if(s.runs.length)Object.assign(s.runs.at(-1),{lastFrame:s.frame,errors:s.errors.slice(-24)});
     if(this.active===s)this.active=null;this.last=s;
