@@ -8,14 +8,18 @@
  "candidateLabel": null,
  "manifest": {
   "version": 1,
-  "brief": "Brief B1",
+  "brief": "B1 Tide Hopper sha256:1afd3c72afcb27e2456e3c28e6842802ff96befbf0bf31f56d16e0876a6b8a04 (text as given to the agents)",
   "method": "bazisaz",
   "model": null,
-  "modelSettings": null,
-  "engineRevision": null,
-  "instructions": null,
-  "assetAccess": null,
-  "timeBudgetSeconds": null,
+  "modelSettings": {
+   "defaultsOnly": true,
+   "effortSet": false,
+   "temperatureSet": false
+  },
+  "engineRevision": "44b4133e3d9a6d4807e0f5312e23b30ca5fcd207",
+  "instructions": "Same brief and 15-minute limit for all methods (raw/B1-brief-as-given.txt). Method setup: Official CLI scripts/game.mjs and public authoring docs; engine source, evidence and other games declared off-limits (compliance not verified). Working directory limited by instruction.",
+  "assetAccess": "No downloaded or external assets; all art drawn by the author; fully offline. Isolation by instruction only.",
+  "timeBudgetSeconds": 900,
   "timestamps": {
    "authoringStart": null,
    "authoringEnd": null
@@ -36,9 +40,9 @@
    "screenshots": null
   },
   "verification": {
-   "method": null,
-   "effort": null,
-   "completion": "pending"
+   "method": "m3f-eval v2: real touch input, read-only state adapter, bounded strategies (see raw/eval2-*.json)",
+   "effort": "4 strategies × 40 s + no-input control",
+   "completion": "partial"
   },
   "provider": {
    "inputTokens": null,
@@ -57,8 +61,8 @@
   "limitations": []
  },
  "usage": {
-  "provider": null,
-  "model": null,
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-5",
   "modelVersion": null,
   "reasoningEffort": null,
   "inputTokens": null,
@@ -116,13 +120,18 @@
   "functionalSatisfied": null,
   "functionalTotal": null,
   "winPossible": null,
-  "lossPossible": null,
-  "retryWorks": null,
-  "runtimeErrors": null,
+  "lossPossible": true,
+  "retryWorks": true,
+  "runtimeErrors": 0,
   "mobileUsable": null,
   "criticalDefects": null,
   "evaluatorPassed": null,
-  "evaluatorTotal": null
+  "evaluatorTotal": null,
+  "required": {
+   "win": true,
+   "loss": true,
+   "retry": true
+  }
  },
  "human": {
   "ratings": null,
@@ -133,8 +142,11 @@
  },
  "limitations": [
   "n=1 calibration; not a comparison",
-  "agent self-reported victory path unverified",
-  "no cost or token split available",
+  "model recorded from the session default that the Agent tool inherits; the serving model of each subagent was not independently verified",
+  "authoring start/end timestamps were not recorded at the time; only the Agent tool duration (seconds.authoring) survives",
+  "platform total tokens only: no input/output/cached/reasoning split, no cost; infrastructure and asset cost not recorded (none paid)",
+  "victory not verified for any candidate by legitimate input (agent-reported: unverified, or reached by skipping the clock for phaser)",
+  "functional completeness and critical defects were not evaluated against the full brief checklist",
   "isolation by instruction only; same container",
   "no human ratings yet"
  ]

@@ -1,0 +1,124 @@
+{
+ "schema": "bazisaz-m3f-eval/2",
+ "file": "/home/user/m3f-cal/canvas/index.html",
+ "viewport": "390x844 touch",
+ "adapter": "canvas",
+ "evidence": {
+  "neutral": {
+   "rendersCanvas": true,
+   "fitsWidth": true,
+   "noVerticalScroll": true
+  },
+  "inputResponse": {
+   "pixel": {
+    "verdict": "unknown",
+    "reason": "inconclusive: the game changes without input about as much as with taps",
+    "controlMax": 0.06105006105006105,
+    "tapMean": 0.06593406593406594,
+    "note": "screenshot difference with a no-input control; animated games are usually inconclusive",
+    "control": [
+     0.0104,
+     0.0299,
+     0.0534,
+     0.0611
+    ],
+    "tap": [
+     0.0464,
+     0.0723,
+     0.0742,
+     0.0708
+    ]
+   },
+   "state": {
+    "verdict": "verified",
+    "reason": "value changed after taps and not during no-input controls",
+    "controlChanged": 0,
+    "tapChanged": 4,
+    "taps": 4,
+    "note": "read-only lane value before/after real taps vs matched no-input intervals"
+   }
+  },
+  "play": {
+   "adapterNote": "states read from the game, inputs were real touch taps only",
+   "runs": [
+    {
+     "strategy": "start-then-idle",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": false,
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "unknown"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 324,
+     "finalState": "lose",
+     "errors": []
+    },
+    {
+     "strategy": "tap-500ms",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": true,
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "verified"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 318,
+     "finalState": "lose",
+     "errors": []
+    },
+    {
+     "strategy": "tap-800ms",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": true,
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "verified"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 320,
+     "finalState": "lose",
+     "errors": []
+    },
+    {
+     "strategy": "tap-1200ms",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": false,
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "unknown"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 324,
+     "finalState": "lose",
+     "errors": []
+    }
+   ],
+   "merged": {
+    "start": "verified",
+    "loss": "verified",
+    "victory": "unknown",
+    "restart": "verified"
+   }
+  }
+ },
+ "errors": [],
+ "externalRequests": [],
+ "notes": "Verified = observed through legitimate touch input. Unknown = not observed within the bounded strategies; never evidence of impossibility. Not evidence of fun."
+}

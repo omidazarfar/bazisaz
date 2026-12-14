@@ -1,5 +1,7 @@
 {
- "schema": "bazisaz-benchmark-report/1",
+ "schema": "bazisaz-benchmark-report/2",
+ "official": true,
+ "descriptiveOnly": false,
  "trials": 3,
  "setProblems": [],
  "aggregate": {
@@ -12,15 +14,60 @@
    "criticalDefectFree": 0,
    "accepted": 0,
    "acceptanceUnknown": 1,
+   "acceptanceRejected": 0,
+   "coverage": {
+    "playable": {
+     "total": 1,
+     "evaluated": 1,
+     "passed": 1,
+     "failed": 0,
+     "unknown": 0,
+     "rateEvaluated": 1,
+     "lowerBound": 1
+    },
+    "functionalComplete": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "criticalDefectFree": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "accepted": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    }
+   },
    "rates": {
     "playable": 1,
-    "functionalComplete": 0,
-    "criticalDefectFree": 0,
-    "accepted": 0,
+    "functionalComplete": null,
+    "criticalDefectFree": null,
+    "accepted": null,
     "humanIntervention": 0
    },
    "cost": {
     "total": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "assets": {
      "value": null,
      "known": 0,
      "of": 1,
@@ -31,7 +78,7 @@
     "perAttempt": null,
     "perAccepted": {
      "value": null,
-     "reason": "no accepted games: cost per accepted game is undefined (unbounded)"
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
     }
    },
    "tokens": {
@@ -43,7 +90,7 @@
     },
     "perAccepted": {
      "value": null,
-     "reason": "no accepted games"
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
     }
    },
    "seconds": {
@@ -92,7 +139,7 @@
      "complete": false
     }
    },
-   "caveat": "Descriptive only. No significance is implied by these counts; n per method is the number of attempts listed."
+   "caveat": "Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated."
   },
   "canvas": {
    "attempts": 1,
@@ -103,15 +150,60 @@
    "criticalDefectFree": 0,
    "accepted": 0,
    "acceptanceUnknown": 1,
+   "acceptanceRejected": 0,
+   "coverage": {
+    "playable": {
+     "total": 1,
+     "evaluated": 1,
+     "passed": 1,
+     "failed": 0,
+     "unknown": 0,
+     "rateEvaluated": 1,
+     "lowerBound": 1
+    },
+    "functionalComplete": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "criticalDefectFree": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "accepted": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    }
+   },
    "rates": {
     "playable": 1,
-    "functionalComplete": 0,
-    "criticalDefectFree": 0,
-    "accepted": 0,
+    "functionalComplete": null,
+    "criticalDefectFree": null,
+    "accepted": null,
     "humanIntervention": 0
    },
    "cost": {
     "total": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "assets": {
      "value": null,
      "known": 0,
      "of": 1,
@@ -122,7 +214,7 @@
     "perAttempt": null,
     "perAccepted": {
      "value": null,
-     "reason": "no accepted games: cost per accepted game is undefined (unbounded)"
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
     }
    },
    "tokens": {
@@ -134,7 +226,7 @@
     },
     "perAccepted": {
      "value": null,
-     "reason": "no accepted games"
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
     }
    },
    "seconds": {
@@ -183,7 +275,7 @@
      "complete": false
     }
    },
-   "caveat": "Descriptive only. No significance is implied by these counts; n per method is the number of attempts listed."
+   "caveat": "Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated."
   },
   "phaser": {
    "attempts": 1,
@@ -194,15 +286,60 @@
    "criticalDefectFree": 0,
    "accepted": 0,
    "acceptanceUnknown": 1,
+   "acceptanceRejected": 0,
+   "coverage": {
+    "playable": {
+     "total": 1,
+     "evaluated": 1,
+     "passed": 1,
+     "failed": 0,
+     "unknown": 0,
+     "rateEvaluated": 1,
+     "lowerBound": 1
+    },
+    "functionalComplete": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "criticalDefectFree": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    },
+    "accepted": {
+     "total": 1,
+     "evaluated": 0,
+     "passed": 0,
+     "failed": 0,
+     "unknown": 1,
+     "rateEvaluated": null,
+     "lowerBound": 0
+    }
+   },
    "rates": {
     "playable": 1,
-    "functionalComplete": 0,
-    "criticalDefectFree": 0,
-    "accepted": 0,
+    "functionalComplete": null,
+    "criticalDefectFree": null,
+    "accepted": null,
     "humanIntervention": 0
    },
    "cost": {
     "total": {
+     "value": null,
+     "known": 0,
+     "of": 1,
+     "complete": false
+    },
+    "assets": {
      "value": null,
      "known": 0,
      "of": 1,
@@ -213,7 +350,7 @@
     "perAttempt": null,
     "perAccepted": {
      "value": null,
-     "reason": "no accepted games: cost per accepted game is undefined (unbounded)"
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
     }
    },
    "tokens": {
@@ -225,7 +362,7 @@
     },
     "perAccepted": {
      "value": null,
-     "reason": "no accepted games"
+     "reason": "no known accepted games: 1 of 1 attempts have incomplete acceptance evidence (not a rejection)"
     }
    },
    "seconds": {
@@ -274,7 +411,7 @@
      "complete": false
     }
    },
-   "caveat": "Descriptive only. No significance is implied by these counts; n per method is the number of attempts listed."
+   "caveat": "Descriptive only. No significance is implied; n per method is the number of attempts listed. A rate is among evaluated attempts; null means nothing was evaluated."
   }
  }
 }

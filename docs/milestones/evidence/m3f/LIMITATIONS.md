@@ -8,3 +8,6 @@
 7. Evaluator is observational and Chromium-only; it cannot judge win/loss/restart or fun.
 8. Human acceptance cannot be computed until the owner rates; `accepted` is `null`.
 9. Historical Last Lamp/Pulse Harbor numbers come from different protocols; not combined with calibration data.
+10. (M3.F-Final) Evaluator read-only adapters are game-specific; the tap strategies are not skilled play, so "victory unknown" is not evidence of impossibility.
+11. (M3.F-Final) Model identity, settings and baseline revision were recovered, not recorded at launch; authoring timestamps are unavailable.
+12. (M3.F-Final) The blind page is not deployed; future URL https://omidazarfar.github.io/bazisaz-playtests/m3f-blind-b1/ becomes live only after review and merge.

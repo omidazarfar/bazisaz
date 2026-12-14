@@ -43,6 +43,9 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## M3.F-Final — correction pass, 2026-12-14
+Review disposition NOT READY TO MERGE addressed: contradictory-acceptance fix, unknown-vs-zero coverage, official-vs-descriptive reports with exit codes, evaluator v2, provenance recovery, blind page v2 + ratings importer (synthetic roundtrip only), owner questions cleaned. No new trials, no M4. PRs #17/#19 open; owner ratings, independent review and merge pending. See `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`.
+
 ## M3.F (latest log) — benchmark infrastructure and calibration, 2026-12-14
 M3.E merged `03e21c0`; M3.F authorized (measurement/decision only). Branch `claude/m3f-agent-economics-benchmark` (draft PR, unmerged); playtests `claude/m3f-blind-b1`. Implemented+tested: benchmark trial schema/CLI (18 smoke checks), observational evaluator. Calibration B1, n=1/method: platform tokens Canvas 72,171 / Phaser 71,339 / Bazisaz 109,574; no cost, no ratings, no winner; Bazisaz not shown cheaper or faster. Human ratings pending. See `docs/milestones/evidence/m3f/`.
 

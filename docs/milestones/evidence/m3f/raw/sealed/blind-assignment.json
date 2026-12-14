@@ -1,5 +1,7 @@
 {
  "seed": "m3f-b1-calibration-1",
+ "calibration": "m3f-b1-calibration-1",
+ "nonce": "236b1cc703bc6772",
  "labels": [
   "Game A",
   "Game B",

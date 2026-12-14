@@ -1,3 +1,25 @@
+# کار فعلی شما (فقط همین)
+
+**فعلاً فقط یک کار دارید:** وقتی صفحهٔ ارزیابی منتشر شد، سه بازی کوچک (بازی A، B و C) را چند دقیقه بازی کنید، فرم را پر کنید و فایل `ratings.json` را بفرستید.
+
+- آدرس آینده (هنوز منتشر **نشده** است؛ بعد از بازبینی و ادغام فعال می‌شود): <https://omidazarfar.github.io/bazisaz-playtests/m3f-blind-b1/>
+- هیچ سؤالی اجباری نیست؛ «نمی‌دانم» مجاز است. نمره‌ها فقط روی گوشی ذخیره می‌شوند.
+- روش ساخت بازی‌ها فعلاً به شما گفته نمی‌شود تا قضاوت بی‌طرف بماند.
+
+**چیزهایی که لازم نیست انجام دهید**
+- نظر قبلی M3.B دریافت شده است؛ دوباره نمره ندهید.
+- فایل ضبط M3.C قبلاً داده شده است؛ دوباره نفرستید. محدودیت شناخته‌شدهٔ بازپخش (ناسازگاری ابعاد نمای تطبیق‌یافته) هنوز باقی است.
+- M3.D و M3.E ادغام شده‌اند.
+- هیچ ارزیابی تاریخی تکراری خواسته نمی‌شود.
+
+**تصمیم شما (وقتی وقت داشتید)**
+- طبق پیشنهاد: اول بهبودهای ارزان (C1 تا C4 در `docs/milestones/evidence/m3f/OPPORTUNITIES.md`) و بعد نه آزمایش اضافه. تا تصمیم شما، **هیچ آزمایش جدیدی با عامل مستقل مجاز نیست.**
+- اگر از حساب‌تان می‌توانید مصرف توکن و هزینهٔ واقعی هر جلسه را ببینید، بگویید؛ بدون آن «هزینه به‌ازای هر بازی پذیرفته‌شده» قابل محاسبه نیست.
+
+---
+
+# Archive (historical questions and answers — preserved, not active)
+
 ## M3.E review gate — 2026-12-14
 
 No additional general phone rating is requested for this tooling-only completion pass. Original games/exports are preserved; no responsibly reproduced game defect warranted a revised demonstration. Please obtain independent technical review of draft PR16 and its requirement disposition before owner acceptance/merge. Earlier human evaluations and questions below remain historical; no missing ratings inferred.
@@ -264,8 +286,3 @@ Please record device and raw feedback; optional1–5 for overall visuals, identi
 The original `game-recording-df273625a059a7d7.json` was supplied privately. Official replay currently reports incompatible fitted view dimensions before input/checkpoint comparisons; matching project/player identities alone do not verify the session. No new ratings or repeat game evaluation requested. Raw recording will not be published without explicit permission. Independent technical review and explicit merge approval remain required; M3.E/F and Audio A3 not started.
 
 M3.D-Final: the supplied recording is available privately; no re-upload or replay by the owner is requested. Exact replay currently stops on a fitted-view mismatch before comparison. Technical corrections and independent review are pending; no merge is authorized by the recording submission.
-
-## M3.F calibration — please play three small games (no method disclosed)
-1. Open the page `m3f-blind-b1/` from the playtests branch `claude/m3f-blind-b1` on your phone (Game A, B, C). Play each a few minutes, fill the Persian form, press the export button and send me `ratings.json`. "نمی‌دانم" is allowed; ratings are never inferred.
-2. Decision: spend agent quota on the next step (9 trials, ~0.8–2M platform tokens), or first do the cheap fixes (OPPORTUNITIES C1–C4)? Recommended: fixes first.
-3. Can you get per-session input/output token and cost numbers from your account? Without them no cost claim is possible.

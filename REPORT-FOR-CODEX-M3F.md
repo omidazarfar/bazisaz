@@ -13,5 +13,12 @@ Audit (Last Lamp log verified: 62 calls, 8 failures, 863,094 B stdout, 96% playt
 ## Not claimed
 Cheaper, faster or better: **not shown**. Ludra/OpenGame not run. Human acceptance pending. Independent review pending.
 
+## M3.F-Final correction pass
+Disposition table: `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`; provenance: `PROVENANCE.md`.
+- Tests (local): `m3f-benchmark.smoke` 18/18 (original; three deliberate assertion updates listed in the review doc), `m3f-final-benchmark.smoke` 13/13, `m3f-eval-unit.smoke` 7/7, `m3-measurement.smoke` pass; page driven in mobile Chromium by `scripts/m3f-blind-page-check.mjs` 6/6 (needs the playtests checkout; not in CI).
+- Evaluator runs: `scripts/m3f-eval.mjs <index.html> --adapter canvas|phaser|bazisaz --seconds 40` → `raw/eval2-*.json`.
+- Commands: `node scripts/m3f-benchmark.mjs report <trials…> [--descriptive]`, `blind <seed> <trials…>`, `import-ratings <ratings.json> --assignment <file> --out-dir <dir> <trials…>`.
+- Playtests PR #19 is ready for publication review; future URL `https://omidazarfar.github.io/bazisaz-playtests/m3f-blind-b1/`, **not deployed**.
+
 ## CI
-Run [49353973550](https://github.com/omidazarfar/bazisaz/actions/runs/49353973550) on `df52aae` (all M3.F source): completed, 75 success, 2 expected skips, 0 failures; `m3f-benchmark.smoke` passed. Later commits are Markdown-only.
+See the final receipt line below.
