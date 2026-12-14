@@ -39,6 +39,11 @@
 //                                                               M3.C: play a human recording again; with --mark, the state there
 //        [--propose out.regression.json --assert '[{"path":"variables.oil","op":">","value":0}]' --expected .. --failing ..]
 //   node scripts/game.mjs export-web <file.json> --out <game.zip> [--recording]
+//   node scripts/game.mjs present <file.json> [req.json] [--suggest "a boat on a river"] [--dry-run]
+//                                                              M4.A: one call gives the game its look and sound (theme, drawn identities, audio)
+//   node scripts/game.mjs environment <file.json> <req.json> [--dry-run]   (req: {"scene":"Play","kind":"river|meadow|space|city|cave","theme":"candy-cartoon"})
+//                                                              a drawn background and decor for a scene
+//   node scripts/game.mjs inspect-presentation <file.json>     plain stand-ins, flat scenes, default sounds: evidence + cheapest fix
 //                                                               web export; --recording: opt-in recording TEST build (asks first)
 //   node scripts/game.mjs design <file.json> [--plan plan.json] [--save]
 //                                                               advisory design review (facts, plan, concerns, Lab checks, human
