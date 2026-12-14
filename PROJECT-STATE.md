@@ -1,12 +1,16 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-12
+Last updated: 2026-12-14
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
 
-## M3.E — implementation in progress, 2026-12-13
+## M3.E — final independent-review candidate, 2026-12-14
+
+Authoritative completion-pass source `b352c9c1b9f348fe764f551a08028842f5d50938` passed CI49275195408:73 success, two expected skips, zero failures. Draft engine PR16 remains unmerged. Delivered selected rendered concerns, local pixel attribution/contrast/edge risks, same-run input windows, controlled x/color comparison, retained findings and official interfaces; safe perceptual/causal limits and exact tests are in REPORT-FOR-CODEX-M3E.md and evidence/m3e/STATUS.md. Two original games inspected; no responsible reproduced defect found for selected observations, no fabricated repair or revised export. Focused basket4/4 passed; earlier intermittent cause unresolved. Source stale-frame/run/busy admission corrected; local startup timeout diagnosed and scoped test budget aligned. No new owner gameplay rating requested. Next gate: independent technical review and explicit owner acceptance/merge approval. Historical feedback, known debts, deferred Audio A3 and M3.F boundary unchanged.
+
+### Historical M3.E implementation checkpoints (superseded above)
 
 Completion-pass candidate source `5763ce9` on draft PR16: reversible official-renderer contribution measurement, local pixel sampling and bounded same-run input windows added. Original-player focused tests passed; final CI49165664384 completed72 success/2 expected skips/0 failures on exact source5763ce9521d3f4716b2f798d91dc261322f34d4e. Real-game repair/general visual review remain partial; no acceptance/merge claimed. See REPORT-FOR-CODEX-M3E.md requirement matrix and evidence STATUS. Earlier basket failure not reproduced in focused4/4 run, cause unresolved. Prior human feedback and debts preserved.
 

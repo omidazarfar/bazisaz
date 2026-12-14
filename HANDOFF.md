@@ -991,6 +991,8 @@ look:
 
 ## Current state (keep this up to date)
 
+**Authoritative M3.E handoff2026-12-14:** final bounded independent-review candidate in draft PR16. Source `b352c9c1b9f348fe764f551a08028842f5d50938`, CI49275195408 completed73 success/2 expected skips/0 failures. See current REPORT-FOR-CODEX-M3E.md and STATUS for delivered scope, safe alternatives/limits, no-invented-real-game-repair disposition and prior basket/startup uncertainty. No active browser/monitor. Next gate is independent technical review and explicit owner approval, not more implementation absent a reproduced reviewer finding. Older progress notes below are historical.
+
 M3.E completion pass source5763ce9 adds reversible renderer attribution and action-window evidence. Final CI49165664384 completed72 success/2 expected skips/0 failures on exact source5763ce9521d3f4716b2f798d91dc261322f34d4e; preserve explicit partial requirements and no-repair disposition in REPORT-FOR-CODEX-M3E.md. Do not mark accepted or merged. Resume STATUS; no repeated broad studies.
 
 **M3.E in progress:** Branch `codex/m3e-quality-intelligence`, draft [PR #16](https://github.com/omidazarfar/bazisaz/pull/16). Resume from [STATUS](docs/milestones/evidence/m3e/STATUS.md). The bounded review and narrowly controlled synthetic comparison are partial; final CI, visual analysis, real-game verification and independent review remain outstanding. Prior M3.D human replay compatibility remains deferred. Do not merge or begin M3.F/Audio A3.
@@ -1602,6 +1604,10 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-14 — Codex, M3.E final candidate
+Completed rendered concern generation, controlled color comparator and portrait evidence; reproduced/corrected stale-frame/run/busy admission. Scoped SDK startup deadline after measured78.35s successful Lab start, assertions unchanged. Final CI49275195408 passed73/2 skips/0 failures on b352c9c. Draft PR16 ready for technical review with explicit perceptual/causal limits and no fabricated original-game repair. No merge or next milestone.
+
 
 ### 2026-12-13 — Codex, M3.E partial checkpoint
 

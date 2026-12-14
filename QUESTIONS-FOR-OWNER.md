@@ -1,3 +1,7 @@
+## M3.E review gate — 2026-12-14
+
+No additional general phone rating is requested for this tooling-only completion pass. Original games/exports are preserved; no responsibly reproduced game defect warranted a revised demonstration. Please obtain independent technical review of draft PR16 and its requirement disposition before owner acceptance/merge. Earlier human evaluations and questions below remain historical; no missing ratings inferred.
+
 # M3.C — test-e zabt roo goushi (javab dade nashode; ba'd az M3.C-Final)
 
 Hadaf: bebinim zabt kardan-e bazi roo goushi rahat-e, va file-esh baraye man ghabel-e estefade-st. Nomre-dadan lazem nist.
