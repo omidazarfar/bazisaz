@@ -66,3 +66,24 @@ console.log('PASS failed pending cleanup retains ownership until explicit succes
  const f=await fixture();f.hook((fn,args)=>args?.paused===true?Promise.reject(Error('control interrupted')):undefined);await assert.rejects(f.lab.control({session:f.id,paused:true}),/control interrupted/);assert.equal(f.lab.active.busy,false);assert.equal(f.lab.active.qualityTraceTruncated,true);assert.equal(f.lab.qualityComparisonContext({session:f.id,target:'button',scene:'s',frame:0,run:0}).available,false);f.hook(null);await f.lab.close({session:f.id});
 }
 console.log('PASS interrupted control cannot produce comparison proof');
+
+// CI run 49287493566: playtest.smoke awaited close({cancel}) while startup still waited for the build identity.
+// Cancelling a startup that owns no context must settle by itself (no deadlock) and must never open a player later.
+{
+ const b=deferred();let opens=0;const l=new PlaytestLab(async()=>{opens++;throw Error('must not open after cancelled startup');},()=>b.promise);
+ const start=l.start(discrete(),{seed:7});const outcome=start.then(()=>false,()=>true);
+ const settled=await Promise.race([l.close({session:l.active.id,cancel:true}).then(()=>'closed'),new Promise(r=>setTimeout(()=>r('deadlock'),500))]);
+ assert.equal(settled,'closed');assert.equal(l.active,null);assert.equal(l.last.status,'cancelled');
+ b.resolve({});assert(await outcome);assert.equal(opens,0);
+}
+console.log('PASS awaited cancel of an identity-blocked startup settles without deadlock and never opens a player');
+{
+ // Once a context is being created, cancel must still drain it: close may not finish before the late context is closed.
+ const b=deferred();let opens=0,closes=0,closeDone=false;
+ const l=new PlaytestLab(async()=>{opens++;await b.promise;let closed=false;const close=async()=>{if(!closed){closed=true;closes++;}};return {errors:[],dispose:close,page:{isClosed:()=>closed,close,evaluate:async()=>({seed:7,deterministic:true})}};},async()=>({}));
+ const start=l.start(discrete(),{seed:7});const outcome=start.then(()=>false,()=>true);
+ for(let i=0;i<8;i++)await Promise.resolve();assert.equal(opens,1);
+ const cancel=l.close({session:l.active.id,cancel:true}).then(r=>{closeDone=true;return r;});await Promise.resolve();assert.equal(closeDone,false);
+ b.resolve();assert(await outcome);await cancel;assert.equal(closes,1);assert.equal(l.active,null);
+}
+console.log('PASS cancel during context creation still waits for and closes the late context');

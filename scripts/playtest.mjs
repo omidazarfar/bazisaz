@@ -127,7 +127,9 @@ export class PlaytestLab {
   }
 
   async openRun(s) {
-    const played = await this.openPlayer(s.project, s.settings);
+    s.opening = true;
+    let played;
+    try { played = await this.openPlayer(s.project, s.settings); } finally { s.opening = false; }
     s.page = played.page;
     s.disposePlayer = played.dispose;
     if (s.status === 'cancelled' || s.status === 'closed') { await this.dispose(s); throw new Error('Playtest cancelled during startup.'); }
@@ -452,7 +454,9 @@ export class PlaytestLab {
     try{return await closing;}finally{if(s.closing===closing)s.closing=null;}
   }
   async #closeOwned(s,cancel) {
-    const owner=s.operation;
+    // Drain the owner only when a browser context exists or is being created. A startup still waiting for the build
+    // identity owns nothing to release; it re-checks the cancelled status before it ever opens a player.
+    const owner=(s.opening||s.page||s.disposePlayer)?s.operation:null;
     if(s.inFlight)s.interruptedChunk={...s.inFlight,outcome:'page interrupted; partial delivery beyond last acknowledged frame is unknown'};
     s.status=cancel?'cancelled':'closed';
     if(owner){await this.dispose(s);await owner;await this.release(s);}
