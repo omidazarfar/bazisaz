@@ -71,6 +71,18 @@ node scripts/game.mjs shots my-game.json --out shots # a picture of every scene;
 node scripts/game.mjs levels my-game.json "Level 1" 2    # two more, harder levels after a scene, chained
 ```
 
+**Make it look and sound like its own game (M4.A), a normal step, not polish.** A rectangle for the player and the
+default click/jump/hit/coin sounds read as a prototype. After the gameplay objects exist (size, hitbox, tags set),
+four calls give recognisable pictures, a coherent look, an environment and a sound set, without changing gameplay:
+```sh
+node scripts/game.mjs present --suggest "player boat on a river, rocks, coins"   # identities + a ready request
+node scripts/game.mjs present my-game.json req.json     # {"theme":"candy-cartoon","palette":"lagoon","audio":"river-adventure","objects":[{"scene":"Play","id":"player","identity":"boat"}, ...]}
+node scripts/game.mjs environment my-game.json env.json # {"scene":"Play","kind":"river","theme":"candy-cartoon","keepClear":[{"x":90,"y":0,"width":540,"height":1280}],"hide":["old-bank"]}
+node scripts/game.mjs inspect-presentation my-game.json  # plain stand-ins, flat scenes, default sounds: evidence + cheapest fix
+```
+`--dry-run` shows the summary without writing. MCP: `suggest_visuals`, `apply_presentation`, `compose_environment`,
+`inspect_presentation`; guide [docs/agents/presentation.md](docs/agents/presentation.md) (`read_guide presentation`).
+
 Genres for `new`: `platform` (Sky Quest), `adventure` (Dungeon Escape, top-down rooms, key and door),
 `shooter` (Star Raiders), `puzzle` (Gem Crush, match three), `physics` (Rock Smash, slingshot),
 `rescue` (Rescue Relay, physics puzzles), `tower` (Tower Climb, ladders), `bricks` (Brick Blitz),
