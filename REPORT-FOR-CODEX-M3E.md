@@ -90,3 +90,9 @@ The controlled comparator now also supports exactly one target visual.color edit
 Latest implementation source and CI receipt will be recorded after focused tests stabilize. Do not reuse the earlier5763ce9 CI as evidence for these corrections.
 
 Final corrected-source receipt: implementation `b352c9c1b9f348fe764f551a08028842f5d50938`, [CI49275195408](https://github.com/omidazarfar/bazisaz/actions/runs/49275195408),73 success/2 expected skips/0 failures. All9 M3.E suites and existing regression/export suites passed. No source/test changes after this receipt. Candidate ready for independent technical review; owner acceptance and merge remain separate. No new owner game rating is requested because no shipped gameplay/game export changed. No local browser process or CI monitor remains active.
+
+## Focused independent-review concurrency correction
+
+Reviewer concern confirmed before modification using actual PlaytestLab with asynchronous barriers: two advance requests entered preflight, neither rejected. A shared synchronous ownership helper now acquires exclusive ownership before the first await for advance/observe/control/restart/attribution/startup. Explicit stepping uses a private already-owned path; all completion/validation/error paths release ownership. Pending cancellation interrupts resources and waits for its owner; late contexts are disposed before cleanup is reported. Same-resource disposal is coalesced and failed cleanup retains ownership. Interrupted runtime operations cannot generate a new verified comparison proof.
+
+Focused barrier tests and existing cleanup/quality unit tests pass; real official-player E Playtest passed25/25. Exact corrected source and final CI receipt are recorded in STATUS after completion. This correction preserves the independently accepted bounded M3.E scope; no new game, feature, upstream work, basket investigation or merge.

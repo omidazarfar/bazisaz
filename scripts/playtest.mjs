@@ -76,6 +76,19 @@ export class PlaytestLab {
     return s;
   }
 
+  // Acquire synchronously, before any async preflight. The completion latch lets cancellation drain its owner.
+  own(s, work) {
+    if(s.busy)throw new Error('A playtest operation is already running.');
+    s.busy=true;s.operationTouched=false;
+    let done;const latch=new Promise(resolve=>{done=resolve;});s.operation=latch;
+    return (async()=>{try{const result=await work();if(s.status!=='active')throw new Error('Playtest cancelled or interrupted.');return result;}catch(error){if(s.operationTouched||s.inFlight)s.qualityTraceTruncated=true;if(s.inFlight){s.interruptedChunk={...s.inFlight,outcome:'operation failed; partial delivery unknown'};}throw error;}finally{s.busy=false;if(s.operation===latch)s.operation=null;done();}})();
+  }
+  async advance(args, explicitStep=false){const s=this.require(args.session);return this.own(s,()=>this.#advanceOwned(args,explicitStep));}
+  async observe(args){const s=this.require(args.session);return this.own(s,()=>this.#observeOwned(args));}
+  async control(args){const s=this.require(args.session);return this.own(s,()=>this.#controlOwned(args));}
+  async restart(args){const s=this.require(args.session);return this.own(s,()=>this.#restartOwned(args));}
+  async qualityAttribution(args){const s=this.require(args.session);return this.own(s,()=>this.#attributionOwned(args));}
+
   /** Checks start options; unknown ones are refused, not ignored. */
   static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, seed, deterministic = false, reducedMotion, ...extra } = {}) {
     if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling, seed, deterministic, reducedMotion.`);
@@ -97,6 +110,7 @@ export class PlaytestLab {
     const snapshot = structuredClone(project);
     const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), pointers: new Map(), observationCount:0, screenshotCount:0, screenshotBytes:0, recordingBytes:0, errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
+    return this.own(s,async()=>{
     try {
       const projectText=JSON.stringify(snapshot);
       s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(projectText), projectBytes:Buffer.byteLength(projectText), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, profiling:settings.profiling, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'seeded gameplay random stream (seed below; effects keep their own); same seed, project, build, layout and inputs replay the same gameplay in the same browser engine (docs/agents/replay.md)', seed: null, deterministic: settings.deterministic }, createdAt: new Date().toISOString() };
@@ -109,6 +123,7 @@ export class PlaytestLab {
       if (this.active === s) this.active = null;
       throw e;
     }
+    });
   }
 
   async openRun(s) {
@@ -117,7 +132,7 @@ export class PlaytestLab {
     s.disposePlayer = played.dispose;
     if (s.status === 'cancelled' || s.status === 'closed') { await this.dispose(s); throw new Error('Playtest cancelled during startup.'); }
     s.errors = played.errors;
-    s.frame = 0;
+    s.frame = 0; s.inFlight=null; s.interruptedChunk=null;
     s.qualityAdvances = []; s.qualityTraceTruncated = false;
     s.pending = [];
     s.held.clear();
@@ -128,6 +143,7 @@ export class PlaytestLab {
     const seeded = await s.page.evaluate(() => ({ seed: window.__game.rng?.seed ?? null, deterministic: Boolean(window.__game.options?.deterministic) }));
     s.manifest.initialization.seed = seeded.seed;
     s.manifest.initialization.deterministic = seeded.deterministic;
+    if(s.status==='cancelled'||s.status==='closed'||s.status==='cleanup-failed')throw new Error('Playtest cancelled during initialization.');
     s.runs.at(-1).seed = seeded.seed;
     s.status = 'active';
   }
@@ -136,9 +152,8 @@ export class PlaytestLab {
     return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics, profiling:s.settings.profiling, seed: s.manifest?.initialization?.seed ?? s.settings.seed, deterministic: s.settings.deterministic }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
   }
 
-  async advance({ session, frames, seconds, inputs = [] }, explicitStep = false) {
+  async #advanceOwned({ session, frames, seconds, inputs = [] }, explicitStep = false) {
     const s = this.require(session);
-    if (s.busy) throw new Error('A playtest operation is already running.');
     if (frames !== undefined && seconds !== undefined) throw new Error('Give frames or seconds, not both.');
     if (seconds !== undefined && (!Number.isFinite(seconds) || seconds < 0 || seconds > 30)) throw new Error('seconds must be between 0 and 30.');
     const count = integer(frames ?? (seconds === undefined ? 1 : Math.ceil(seconds * s.settings.fps)), 0, LAB_LIMITS.framesPerCall, 'frames');
@@ -146,14 +161,13 @@ export class PlaytestLab {
     const normalized = normalizeInputs(inputs, s.frame, s.view ?? s.project.meta);
     if (s.inputs.length + normalized.length > LAB_LIMITS.inputs) throw new Error('Session input budget exhausted.');
     if (!explicitStep && await s.page.evaluate(() => window.__game.getDebug().paused)) throw new Error('Debug-frozen: use control_playtest to resume or explicitly step one frame. No inputs queued.');
+    if(s.status!=='active')throw new Error('Playtest cancelled during preflight.');
     const scheduled=[...s.pending,...normalized.map((e,i)=>({...e,sequence:s.sequence+i}))].sort((a,b)=>a.frame-b.frame||a.sequence-b.sequence);
     validatePointerSchedule(scheduled,s.pointers.keys());
     const added = normalized.map((e) => ({ ...e, sequence: s.sequence++, run: s.run, dispatched: false }));
     s.inputs.push(...added);
     s.pending.push(...added);
     s.pending.sort((a, b) => a.frame - b.frame || a.sequence - b.sequence);
-    s.busy = true;
-    try {
       for (let done = 0; done < count; ) {
         if (s.status !== 'active') throw new Error('Playtest cancelled.');
         const n = Math.min(30, count - done);
@@ -191,15 +205,11 @@ export class PlaytestLab {
       if(s.qualityAdvances.length<256)s.qualityAdvances.push({start:s.frame-count,frames:count,explicitStep});
       else s.qualityTraceTruncated=true;
       return { ...this.summary(s), ...s.end };
-    } finally { s.busy = false; }
   }
 
-  async observe({ session, mode='screenshot', entityIds, instances, tags, variables, fields:requestedFields, diagnostics, ruleIds, limit = 12 }) {
+  async #observeOwned({ session, mode='screenshot', entityIds, instances, tags, variables, fields:requestedFields, diagnostics, ruleIds, limit = 12 }) {
     const s = this.require(session);
-    if (s.busy) throw new Error('Wait for the advancing operation before observing.');
     if(!['state','screenshot','summary'].includes(mode))throw new Error('mode must be state, screenshot or summary.');
-    s.busy=true;
-    try {
     integer(limit, 1, LAB_LIMITS.entities, 'limit');
     for (const [name,list,max] of [['ruleIds',ruleIds,32],['entityIds',entityIds,32],['tags',tags,16],['variables',variables,32],['fields',requestedFields,32],['diagnostics',diagnostics,12]])if(list!==undefined&&(!Array.isArray(list)||list.length>max||list.some(v=>typeof v!=='string'||v.length>120)))throw new Error(`${name} must contain at most${max} short names.`);
     const builtin=['definition','tags','x','y','width','height','vx','vy','health','grounded','visible','screenBox','spawned','ground','against','guard','attack','nav','values'];
@@ -278,48 +288,47 @@ export class PlaytestLab {
     s.observations.push(observation);s.recordingBytes+=observation.payloadBytes;
     while(s.observations.length>LAB_LIMITS.history||s.recordingBytes>LAB_LIMITS.recordingBytes)s.recordingBytes-=s.observations.shift().payloadBytes;
     return {observation,...(png?{png}:{})};
-    } finally {s.busy=false;}
   }
 
-  async control({ session, paused, step = false }) {
+  async #controlOwned({ session, paused, step = false }) {
     const s = this.require(session);
-    if (s.busy) throw new Error('A playtest operation is already running.');
     if (paused !== undefined && typeof paused !== 'boolean') throw new Error('paused must be boolean.');
     if ((s.runs.at(-1).controls?.length ?? 0) >= 4096) throw new Error('Control operation budget exhausted.');
     if (typeof step !== 'boolean' || (step && paused === false)) throw new Error('step requires a frozen session.');
     if (step && s.totalFrames >= LAB_LIMITS.totalFrames) throw new Error('Session frame budget exhausted.');
+    s.operationTouched=true;
     await s.page.evaluate(({ paused, step }) => {
       const g = window.__game;
       if (paused !== undefined) g.setDebug({ paused });
       if (step && !g.getDebug().paused) throw new Error('Freeze the session before stepping.');
     }, { paused, step });
-    if (step) await this.advance({ session, frames: 1 }, true);
+    if(s.status!=='active')throw new Error('Playtest cancelled during control.');
+    if (step) await this.#advanceOwned({ session, frames: 1 }, true);
     s.runs.at(-1).controls ??= [];
     s.runs.at(-1).controls.push({ frame: s.frame, paused, step });
     return this.summary(s);
   }
 
-  async restart({ session }) {
+  async #restartOwned({ session }) {
     const s = this.require(session);
-    if (s.busy) throw new Error('A playtest operation is already running.');
     if (s.run >= 15) throw new Error('Restart budget exhausted; start another session.');
     await this.release(s);
+    if(s.status!=='active')throw new Error('Playtest cancelled during restart.');
     await this.dispose(s);
+    if(s.status!=='active')throw new Error('Playtest cancelled during restart.');
     if (s.runs.length) Object.assign(s.runs.at(-1), { lastFrame: s.frame, errors: s.errors.slice(-24) });
     s.run++;
-    try { await this.openRun(s); } catch (error) { s.status = 'failed'; this.active = null; this.last = s; throw error; }
+    try { await this.openRun(s); } catch (error) { if(s.status==='active')s.status='failed'; throw error; }
     return this.summary(s);
   }
 
   async dispose(s) {
-    const dispose = s.disposePlayer;
-    try {
-      await (dispose ? dispose() : s.page?.close());
-      s.disposePlayer = null;
-    } catch (error) {
-      s.status = 'cleanup-failed';
-      throw new Error(`Playtest cleanup failed; ownership retained for explicit retry: ${String(error.message ?? error).slice(0,200)}`, {cause:error});
-    }
+    const dispose=s.disposePlayer,page=s.page,target=dispose??page;
+    if(s.disposal?.target===target)return s.disposal.promise;
+    const record={target,promise:null};
+    record.promise=(async()=>{try{await(dispose?dispose():page?.close());if(s.disposePlayer===dispose&&s.page===page)s.disposePlayer=null;}catch(error){s.status='cleanup-failed';throw new Error(`Playtest cleanup failed; ownership retained for explicit retry: ${String(error.message??error).slice(0,200)}`,{cause:error});}})();
+    s.disposal=record;
+    try{return await record.promise;}finally{if(s.disposal===record)s.disposal=null;}
   }
 
   async release(s) {
@@ -370,22 +379,20 @@ export class PlaytestLab {
 
   qualityWindowInputs({session,run,fromFrame,toFrame}) {
     const s=this.require(session);
-    if(s.run!==run||!Number.isInteger(fromFrame)||!Number.isInteger(toFrame)||fromFrame<0||toFrame<=fromFrame||toFrame>s.frame||toFrame-fromFrame>600)return {available:false};
+    if(s.busy||s.run!==run||!Number.isInteger(fromFrame)||!Number.isInteger(toFrame)||fromFrame<0||toFrame<=fromFrame||toFrame>s.frame||toFrame-fromFrame>600)return {available:false};
     const events=s.inputs.filter(e=>e.run===run&&e.dispatched&&e.frame>=fromFrame&&e.frame<toFrame);
     if(events.length>32)return {available:false,reason:'Window input count exceeds 32.'};
     return {available:true,total:events.length,events:events.map(({frame,type,pointerId,code,x,y})=>({frame,type,pointerId,code,x,y}))};
   }
 
   // Lab-only synchronous renderer attribution. Never steps gameplay or changes entity visibility state.
-  async qualityAttribution({session,targets,frame,run}) {
+  async #attributionOwned({session,targets,frame,run}) {
     const s=this.require(session);
-    if(s.busy)throw new Error('Wait for the advancing operation before attributing pixels.');
     if(!Array.isArray(targets)||targets.length<1||targets.length>2||targets.some(t=>typeof t!=='string'||t.length>120))throw new Error('Attribution requires one or two short target IDs.');
-    if(frame!==s.frame||run!==s.run)return {status:'unavailable',reason:'Observation frame/run changed before attribution; take a new review.'};
+    if(s.inFlight||s.interruptedChunk||frame!==s.frame||run!==s.run)return {status:'unavailable',reason:'Observation frame/run changed before attribution; take a new review.'};
     if((s.qualityAttributionCount??0)>=16)return {status:'unavailable',reason:'Attribution budget exhausted (16 calls per session).'};
     s.qualityAttributionCount=(s.qualityAttributionCount??0)+1;
-    s.busy=true;
-    try {return await s.page.evaluate((targets)=>{
+    return await s.page.evaluate((targets)=>{
       const g=window.__game,screen=g.app.screen;
       if(screen.width*screen.height>1_000_000)return {status:'unsupported',reason:'Attribution pixel budget exceeded.'};
       const before=JSON.stringify(g.gameplayState()),rows=[];
@@ -406,7 +413,7 @@ export class PlaytestLab {
         rows.push({target:id,instance:g.uids.get(e),status:repeat?'unverified':'measured',changedPixels:changed,contributionBounds:changed?{x:minX,y:minY,width:maxX-minX+1,height:maxY-minY+1}:null,touchesViewEdge:changed>0&&(minX===0||minY===0||maxX===baseline.width-1||maxY===baseline.height-1),absoluteChannelDifference:total,opaqueComparedPixels,maxCompositeContrast:opaqueComparedPixels?maxCompositeContrast:null,restoredPixelMismatches:repeat,width:baseline.width,height:baseline.height});
       }
       return {status:'partial',rows,limitations:['Contribution is measured by reversible renderable suppression in the official renderer. Zero contribution can mean occlusion, same-colored content, masking, transparency or offscreen placement. It does not prove a player perceived the target. Projected gameplay state equality is not full simulator state equivalence.']};
-    },targets);} finally{s.busy=false;}
+    },targets);
   }
 
   // Only the Lab-owned immutable project snapshot may feed an optional static design review.
@@ -435,18 +442,23 @@ export class PlaytestLab {
     return { ...s.manifest, ...this.summary(s), interruptedChunk: s.interruptedChunk, runs: structuredClone(s.runs), inputs: structuredClone(s.inputs), observations: structuredClone(s.observations), observationsOmitted:s.observationCount-s.observations.length, observationHistoryBytes:s.recordingBytes, terminalErrors: s.errors.slice(-24), replay: 'Restart creates fresh storage and frame zero. Re-submit the recorded normalized inputs per run. Native randomness is uncontrolled; no deterministic replay guarantee.' };
   }
 
-  async close({ session, cancel = false } = {}) {
-    const s = this.active;
-    if (session && (!s || s.id !== session)) throw new Error('No matching active playtest to close.');
-    if (!s) return { status: 'closed' };
-    if (s.busy && !cancel) throw new Error('Advance is in progress; use cancel_playtest to interrupt it.');
-    if (s.inFlight) s.interruptedChunk = { ...s.inFlight, outcome: 'page interrupted; partial delivery beyond last acknowledged frame is unknown' };
-    s.status = cancel ? 'cancelled' : 'closed';
-    // Closing the page interrupts an in-flight browser evaluation; no game state is edited to end the run.
-    await this.release(s);
-    await this.dispose(s);
-    if (s.runs.length) Object.assign(s.runs.at(-1), { lastFrame: s.frame, errors: s.errors.slice(-24) });
-    this.active = null; this.last = s;
-    return { ...this.summary(s), recording: this.recording({ session: s.id }) };
+  async close({session,cancel=false}={}) {
+    const s=this.active;
+    if(session&&(!s||s.id!==session))throw new Error('No matching active playtest to close.');
+    if(!s)return {status:'closed'};
+    if(s.closing)return s.closing;
+    if(s.busy&&!cancel)throw new Error('Advance is in progress; use cancel_playtest to interrupt it.');
+    const closing=this.#closeOwned(s,cancel);s.closing=closing;
+    try{return await closing;}finally{if(s.closing===closing)s.closing=null;}
+  }
+  async #closeOwned(s,cancel) {
+    const owner=s.operation;
+    if(s.inFlight)s.interruptedChunk={...s.inFlight,outcome:'page interrupted; partial delivery beyond last acknowledged frame is unknown'};
+    s.status=cancel?'cancelled':'closed';
+    if(owner){await this.dispose(s);await owner;await this.release(s);}
+    else{await this.release(s);await this.dispose(s);}
+    if(s.runs.length)Object.assign(s.runs.at(-1),{lastFrame:s.frame,errors:s.errors.slice(-24)});
+    if(this.active===s)this.active=null;this.last=s;
+    return {...this.summary(s),recording:this.recording({session:s.id})};
   }
 }
