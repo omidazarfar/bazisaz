@@ -1,0 +1,5 @@
+# Full benchmark budget (not launched; owner decision)
+
+45 trials = 5 briefs × 3 methods × 3 repetitions. From calibration (platform totals, one brief): ~70k–110k tokens and 1–3.5 minutes per authoring trial, so authoring alone ≈ 45 × ~85k ≈ **3.8M platform tokens** (range 3.2M–4.9M), **uncertain by at least 2×** because calibration games were small and unverified; realistic quality-checked trials (win path verified, 15 min) will likely cost several times more. Add evaluator runs (~1 min each, no model) and owner rating time: 15 games per rating session is too long; suggest ≤3 games per sitting, ≈15 sittings, or reduce to 3 briefs × 3 methods × 2 reps = 18 trials.
+Requirements before launch: (1) a way to read per-trial input/output/cost (otherwise no cost claim), (2) a hard enforced time cap and sandboxed working directories, (3) a victory-path verification step in the brief, (4) owner rating capacity, (5) decision on the quota to spend.
+Recommended: do the cost/quality fixes in OPPORTUNITIES C1–C4 first, then run 3 briefs × 3 methods × 1 rep (9 trials, ≈0.8–2M tokens) as the next step.

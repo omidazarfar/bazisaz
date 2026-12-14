@@ -1,0 +1,20 @@
+{
+ "schema": "bazisaz-m3f-eval/1",
+ "file": "/home/user/m3f-cal/canvas/index.html",
+ "viewport": "390x844 touch",
+ "checks": {
+  "rendersCanvas": true,
+  "fitsWidth": true,
+  "noScrollOverflow": true,
+  "animatesWithoutInput": true,
+  "distinctColoursSample": 47,
+  "tapChangedFrame": 4,
+  "distinctFramesDuring24sPlay": 6,
+  "noRuntimeErrors": true,
+  "noExternalRequests": true
+ },
+ "visibleText": "",
+ "errors": [],
+ "externalRequests": [],
+ "notes": "Observation only: rendering, touch response, errors, offline. Not evidence of fun, fairness, win/loss/restart; those need the brief checklist and human evaluation."
+}

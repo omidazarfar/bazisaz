@@ -264,3 +264,8 @@ Please record device and raw feedback; optional1–5 for overall visuals, identi
 The original `game-recording-df273625a059a7d7.json` was supplied privately. Official replay currently reports incompatible fitted view dimensions before input/checkpoint comparisons; matching project/player identities alone do not verify the session. No new ratings or repeat game evaluation requested. Raw recording will not be published without explicit permission. Independent technical review and explicit merge approval remain required; M3.E/F and Audio A3 not started.
 
 M3.D-Final: the supplied recording is available privately; no re-upload or replay by the owner is requested. Exact replay currently stops on a fitted-view mismatch before comparison. Technical corrections and independent review are pending; no merge is authorized by the recording submission.
+
+## M3.F calibration — please play three small games (no method disclosed)
+1. Open the page `m3f-blind-b1/` from the playtests branch `claude/m3f-blind-b1` on your phone (Game A, B, C). Play each a few minutes, fill the Persian form, press the export button and send me `ratings.json`. "نمی‌دانم" is allowed; ratings are never inferred.
+2. Decision: spend agent quota on the next step (9 trials, ~0.8–2M platform tokens), or first do the cheap fixes (OPPORTUNITIES C1–C4)? Recommended: fixes first.
+3. Can you get per-session input/output token and cost numbers from your account? Without them no cost claim is possible.

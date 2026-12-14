@@ -1,0 +1,141 @@
+{
+ "schema": "bazisaz-benchmark-trial/1",
+ "trialId": "0ae5dfc53f6f",
+ "briefId": "B1",
+ "task": "greenfield",
+ "repetition": 1,
+ "method": "canvas",
+ "candidateLabel": null,
+ "manifest": {
+  "version": 1,
+  "brief": "Brief B1",
+  "method": "canvas",
+  "model": null,
+  "modelSettings": null,
+  "engineRevision": null,
+  "instructions": null,
+  "assetAccess": null,
+  "timeBudgetSeconds": null,
+  "timestamps": {
+   "authoringStart": null,
+   "authoringEnd": null
+  },
+  "seconds": {
+   "setup": null,
+   "authoring": 123.6,
+   "verification": null,
+   "elapsed": null
+  },
+  "metrics": {
+   "toolOperations": null,
+   "toolResponseBytes": null,
+   "validationFailures": null,
+   "repairIterations": null,
+   "playtestOperations": null,
+   "stateObservations": null,
+   "screenshots": null
+  },
+  "verification": {
+   "method": null,
+   "effort": null,
+   "completion": "pending"
+  },
+  "provider": {
+   "inputTokens": null,
+   "cachedInputTokens": null,
+   "outputTokens": null,
+   "reasoningTokens": null,
+   "cost": null,
+   "currency": null,
+   "evidence": null
+  },
+  "human": {
+   "device": null,
+   "rawFeedback": null,
+   "ratings": null
+  },
+  "limitations": []
+ },
+ "usage": {
+  "provider": null,
+  "model": null,
+  "modelVersion": null,
+  "reasoningEffort": null,
+  "inputTokens": null,
+  "cachedInputTokens": null,
+  "outputTokens": null,
+  "reasoningTokens": null,
+  "totalReportedTokens": 72171,
+  "costAmount": null,
+  "currency": null,
+  "costBasis": null,
+  "pricingSource": null,
+  "pricingDate": null,
+  "attribution": "platform-reported-total",
+  "evidence": "Agent tool completion metadata (subagent_tokens); no split, no cost"
+ },
+ "behavior": {
+  "turns": null,
+  "toolCalls": 3,
+  "toolArgumentBytes": null,
+  "toolResponseBytes": null,
+  "responseBytesDelivered": null,
+  "docsReadBytes": null,
+  "filesRead": null,
+  "filesWritten": null,
+  "screenshotsRequested": null,
+  "imagesDelivered": null,
+  "retries": null,
+  "failedOperations": null,
+  "validationFailures": null,
+  "repairAttempts": null,
+  "repeatedOperations": null,
+  "secondsToFirstValidProject": null,
+  "secondsToFirstPlayable": null,
+  "secondsToVerifiedCompletion": null,
+  "humanInterventions": [],
+  "contextSamples": []
+ },
+ "infrastructure": {
+  "coldStartSeconds": null,
+  "warmStartSeconds": null,
+  "buildSeconds": null,
+  "validateSeconds": null,
+  "playtestSeconds": null,
+  "screenshotSeconds": null,
+  "exportSeconds": null,
+  "peakRssMegabytes": null,
+  "browserContexts": null,
+  "externalNetworkRequests": null,
+  "assetCostAmount": null,
+  "cleanupOk": null
+ },
+ "outcome": {
+  "status": "completed",
+  "playable": true,
+  "functionalSatisfied": null,
+  "functionalTotal": null,
+  "winPossible": null,
+  "lossPossible": null,
+  "retryWorks": null,
+  "runtimeErrors": null,
+  "mobileUsable": null,
+  "criticalDefects": null,
+  "evaluatorPassed": null,
+  "evaluatorTotal": null
+ },
+ "human": {
+  "ratings": null,
+  "accepted": null,
+  "preferredRank": null,
+  "rawFeedback": null,
+  "device": null
+ },
+ "limitations": [
+  "n=1 calibration; not a comparison",
+  "agent self-reported victory path unverified",
+  "no cost or token split available",
+  "isolation by instruction only; same container",
+  "no human ratings yet"
+ ]
+}
