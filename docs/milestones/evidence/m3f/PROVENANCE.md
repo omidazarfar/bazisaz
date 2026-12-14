@@ -14,7 +14,7 @@
 | Tokens | platform totals 72,171 / 71,339 / 109,574 (Agent tool metadata) | contemporaneous; no split, no cost; cached/reasoning cannot be double counted because they are not recorded; infrastructure/asset cost not recorded (nothing was paid) |
 | Tool calls | 3 / 5 / 19 | contemporaneous (Agent tool metadata) |
 | Candidate artifacts (sha256) | canvas `index.html` `b788864b…0546`; phaser `index.html` `895cfab4…d7b9f3` (blind copy with `lib.js` rename `d0d94526…`); bazisaz export `index.html` `e737941f…12b8`, project `0b9b4a95…796b`, zip `02094544…7413` | contemporaneous |
-| Evaluation artifacts (sha256) | `raw/eval2-canvas.json` `a394b3db…9009`; `raw/eval2-phaser.json` `eeaa95f2…ca6a`; `raw/eval2-bazisaz.json` `31b8ab15…ce27` | evaluation run this pass |
+| Evaluation artifacts (sha256) | `raw/eval2-40s/eval2-canvas.json` `a394b3db…9009`; `raw/eval2-phaser.json` `eeaa95f2…ca6a`; `raw/eval2-bazisaz.json` `31b8ab15…ce27` | evaluation run this pass |
 
 ## Agent-reported versus independently verified
 

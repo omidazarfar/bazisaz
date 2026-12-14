@@ -1,0 +1,177 @@
+{
+ "schema": "bazisaz-m3f-eval/2",
+ "file": "/home/user/bazisaz-playtests/m3f-blind-b1/b/index.html",
+ "viewport": "390x844 touch",
+ "adapter": "canvas",
+ "evidence": {
+  "neutral": {
+   "rendersCanvas": true,
+   "fitsWidth": true,
+   "noVerticalScroll": true
+  },
+  "inputResponse": {
+   "pixel": {
+    "verdict": "unknown",
+    "reason": "inconclusive: the game changes without input about as much as with taps",
+    "controlMax": 0.06349206349206349,
+    "tapMean": 0.06425518925518925,
+    "note": "screenshot difference with a no-input control; animated games are usually inconclusive",
+    "control": [
+     0.0104,
+     0.0354,
+     0.0635,
+     0.0574
+    ],
+    "tap": [
+     0.0464,
+     0.0665,
+     0.0748,
+     0.0693
+    ]
+   },
+   "state": {
+    "verdict": "verified",
+    "reason": "value changed after taps and not during no-input controls",
+    "controlChanged": 0,
+    "tapChanged": 4,
+    "taps": 4,
+    "note": "read-only lane value before/after real taps vs matched no-input intervals"
+   }
+  },
+  "play": {
+   "adapterNote": "states read from the game, inputs were real touch taps only",
+   "runs": [
+    {
+     "strategy": "start-then-idle",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": false,
+     "maxProgress": {
+      "gameTime": 10.566299999999995,
+      "score": 400,
+      "samples": 727,
+      "note": "largest values observed in samples; not a success measure"
+     },
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "unknown"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 727,
+     "finalState": "lose",
+     "restartsAttempted": 1,
+     "errors": []
+    },
+    {
+     "strategy": "tap-500ms",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": true,
+     "maxProgress": {
+      "gameTime": 7.2164000000000295,
+      "score": 300,
+      "samples": 720,
+      "note": "largest values observed in samples; not a success measure"
+     },
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "verified"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 720,
+     "finalState": "lose",
+     "restartsAttempted": 1,
+     "errors": []
+    },
+    {
+     "strategy": "tap-800ms",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": true,
+     "maxProgress": {
+      "gameTime": 8.483100000000041,
+      "score": 300,
+      "samples": 723,
+      "note": "largest values observed in samples; not a success measure"
+     },
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "verified"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 723,
+     "finalState": "lose",
+     "restartsAttempted": 1,
+     "errors": []
+    },
+    {
+     "strategy": "tap-1200ms",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": false,
+     "maxProgress": {
+      "gameTime": 6.9664000000000295,
+      "score": 0,
+      "samples": 725,
+      "note": "largest values observed in samples; not a success measure"
+     },
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "unknown"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 725,
+     "finalState": "lose",
+     "restartsAttempted": 1,
+     "errors": []
+    },
+    {
+     "strategy": "reactive-dodge",
+     "startedByInput": true,
+     "lossObserved": true,
+     "winObserved": false,
+     "restartObserved": true,
+     "maxProgress": {
+      "gameTime": 18.2158999999998,
+      "score": 1500,
+      "samples": 720,
+      "note": "largest values observed in samples; not a success measure"
+     },
+     "verdicts": {
+      "start": "verified",
+      "loss": "verified",
+      "victory": "unknown",
+      "restart": "verified"
+     },
+     "note": "unknown means not observed by the bounded strategies; it is not evidence that the path is impossible",
+     "samples": 720,
+     "finalState": "lose",
+     "reactiveTaps": 32,
+     "restartsAttempted": 3,
+     "errors": []
+    }
+   ],
+   "merged": {
+    "start": "verified",
+    "loss": "verified",
+    "victory": "unknown",
+    "restart": "verified"
+   }
+  }
+ },
+ "errors": [],
+ "externalRequests": [],
+ "notes": "Verified = observed through legitimate touch input. Unknown = not observed within the bounded strategies; never evidence of impossibility. Not evidence of fun."
+}

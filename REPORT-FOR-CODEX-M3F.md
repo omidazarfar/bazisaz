@@ -22,3 +22,8 @@ Disposition table: `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`; provenanc
 
 ## CI
 Final source `a2574d3` (earlier run on `07ef07d` was cancelled by this later push, not failed): run [49365802595](https://github.com/omidazarfar/bazisaz/actions/runs/49365802595) completed success, 77 success, 2 expected skips, 0 failures; the three M3.F suites passed. Later commits are Markdown/evidence only.
+
+## M3.F-Final-2 (2026-12-14)
+- Blind assignment now bound by a canonical digest (schema, calibration, salt, labels, map, candidate hashes, trial identities); importer checks bijection and served hashes. Exact map preserved. Page exports `bazisaz-blind-ratings/3`.
+- Evaluator v3: 5 strategies x 90 s incl. reactive dodge; no victory verified (unknown); max game time 18.2 / 9.9 / 53 s of 60 s. 40 s runs kept in `raw/eval2-40s/`.
+- Tests: m3f-benchmark 18, m3f-final-benchmark 17, m3f-eval-unit 7, blind page 6 (mobile touch). Candidate hashes unchanged. CI: see REPORT-FOR-CODEX-M3F.md (recorded after completion).
