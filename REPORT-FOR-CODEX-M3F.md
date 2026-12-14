@@ -14,4 +14,4 @@ Audit (Last Lamp log verified: 62 calls, 8 failures, 863,094 B stdout, 96% playt
 Cheaper, faster or better: **not shown**. Ludra/OpenGame not run. Human acceptance pending. Independent review pending.
 
 ## CI
-See PR; final receipt is recorded after completion.
+Run [49353973550](https://github.com/omidazarfar/bazisaz/actions/runs/49353973550) on `df52aae` (all M3.F source): completed, 75 success, 2 expected skips, 0 failures; `m3f-benchmark.smoke` passed. Later commits are Markdown-only.
