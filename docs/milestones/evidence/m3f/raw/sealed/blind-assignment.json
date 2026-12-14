@@ -1,7 +1,8 @@
 {
+ "schema": "bazisaz-blind-assignment/2",
  "seed": "m3f-b1-calibration-1",
  "calibration": "m3f-b1-calibration-1",
- "nonce": "236b1cc703bc6772",
+ "salt": "16898cf150836c0cf3897b21ea7cf057",
  "labels": [
   "Game A",
   "Game B",
@@ -12,9 +13,35 @@
   "Game B": "0ae5dfc53f6f",
   "Game C": "f5e6c13dfab3"
  },
+ "candidates": {
+  "Game A": "d0d94526fdcf658d9d3921e74fb866b0c48164068f955ea50e66c90619ff0a17",
+  "Game B": "b788864b8d819beabac4abbde69561c07f504ab6f74519d654b8b06be8280546",
+  "Game C": "e737941f17cf72c1e1d285ef48bafec2dc81ee660d4597c6da1456876dc312b8"
+ },
+ "trials": {
+  "71e31c7badbd": {
+   "id": "71e31c7badbd",
+   "brief": "B1",
+   "repetition": 1,
+   "task": "greenfield"
+  },
+  "0ae5dfc53f6f": {
+   "id": "0ae5dfc53f6f",
+   "brief": "B1",
+   "repetition": 1,
+   "task": "greenfield"
+  },
+  "f5e6c13dfab3": {
+   "id": "f5e6c13dfab3",
+   "brief": "B1",
+   "repetition": 1,
+   "task": "greenfield"
+  }
+ },
  "presentationOrder": [
   "Game A",
   "Game B",
   "Game C"
- ]
+ ],
+ "binding": "96068ffd4e8eced557fd07ef40c351fa"
 }

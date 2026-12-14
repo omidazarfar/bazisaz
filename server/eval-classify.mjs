@@ -45,6 +45,9 @@ export function classifyPlay(samples,{startLives=3}={}){
  const out={startedByInput:seen.has('play'),lossObserved:seen.has('lose'),winObserved:seen.has('win'),restartObserved:false};
  const li=s.findIndex(x=>x.state==='lose'||x.state==='win');
  if(li>=0){const after=s.slice(li+1).findIndex(x=>x.state==='play');if(after>=0){const p=s[li+1+after];out.restartObserved=p.lives===undefined||p.lives===null||p.lives>=startLives;}}
+ const nums=(k)=>s.map(x=>x[k]).filter(v=>typeof v==='number'&&Number.isFinite(v));
+ const mx=(k)=>{const a=nums(k);return a.length?Math.max(...a):null;};
+ out.maxProgress={gameTime:mx('t'),score:mx('score'),samples:s.length,note:'largest values observed in samples; not a success measure'};
  return {...out,verdicts:{
   start:out.startedByInput?'verified':'unknown',
   loss:out.lossObserved?'verified':'unknown',

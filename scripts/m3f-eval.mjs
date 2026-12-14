@@ -8,17 +8,17 @@ import {normaliseState,classifyPixelResponse,classifyStateResponse,classifyPlay,
 const require=createRequire(import.meta.url);const {chromium}=require('playwright');
 const args=process.argv.slice(2);const file=args.find(a=>!a.startsWith('--')&&args[args.indexOf(a)-1]?.startsWith('--')!==true);
 const opt=(k,d=null)=>args.includes('--'+k)?args[args.indexOf('--'+k)+1]:d;
-const adapterName=opt('adapter','none'),out=opt('out'),seconds=Math.min(90,Number(opt('seconds',60)));
+const adapterName=opt('adapter','none'),out=opt('out'),seconds=Math.min(120,Number(opt('seconds',90)));
 if(!file){console.error('usage: m3f-eval.mjs <index.html> --adapter canvas|phaser|bazisaz|none [--out f.json] [--seconds N]');process.exit(2);}
 const ADAPTERS={
- canvas:()=>{const s=window.__g.s;return {state:s.state,lives:s.lives,lane:s.lane};},
- phaser:()=>{const s=window.game.scene.scenes[0];return {state:s.state,lives:s.lives,lane:s.lane};},
- bazisaz:()=>{const g=window.__game.getState();return {state:g.scene,lives:g.variables.lives,lane:g.variables.lane};},
+ canvas:()=>{const s=window.__g.s;return {state:s.state,lives:s.lives,lane:s.lane,t:s.t,score:s.score,by:window.__g.BY,hz:window.__g.objs().filter(o=>!o.hit&&o.type!=='coin').map(o=>({l:o.l,y:o.y}))};},
+ phaser:()=>{const s=window.game.scene.scenes[0];return {state:s.state,lives:s.lives,lane:s.lane,t:s.t,score:s.score,by:BY,hz:(s.items||[]).filter(i=>i.o&&i.o.type!=='coin'&&i.s&&i.s.active!==false).map(i=>({l:i.o.lane,y:i.s.y}))};},
+ bazisaz:()=>{const g=window.__game.getState();const v=g.variables;return {state:g.scene,lives:v.lives,lane:v.lane,t:v.time,score:v.score,by:680,hz:g.entities.filter(e=>(e.tags||[]).includes('hazard')&&e.visible).map(e=>({l:e.x>225?1:0,y:e.y}))};},
  none:()=>null};
 const url=pathToFileURL(resolve(file)).href;
-const deadline=Date.now()+(seconds*4+120)*1000; // hard bound for the whole evaluation (4 sequential strategies)
+const deadline=Date.now()+(seconds*5+120)*1000; // hard bound for the whole evaluation (5 sequential strategies)
 const b=await chromium.launch();
-const killer=setTimeout(()=>{console.error('evaluator deadline exceeded');b.close().finally(()=>process.exit(3));},(seconds*4+150)*1000);
+const killer=setTimeout(()=>{console.error('evaluator deadline exceeded');b.close().finally(()=>process.exit(3));},(seconds*5+150)*1000);
 const result={schema:'bazisaz-m3f-eval/2',file,viewport:'390x844 touch',adapter:adapterName,evidence:{}};
 try{
  const open=async()=>{const ctx=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await ctx.newPage();p.__errors=[];p.__external=[];
@@ -54,18 +54,20 @@ try{
  result.errors=[...new Set(p0.__errors)].slice(0,8);result.externalRequests=[...new Set(p0.__external)].slice(0,8);
  await p0.context().close();
  // 3. bounded real-input strategies, one at a time (parallel pages slow software-rendered games and distort them). Each only taps; loss/win/restart are read from the game.
- const strategies=[{name:'start-then-idle',every:null},{name:'tap-500ms',every:500},{name:'tap-800ms',every:800},{name:'tap-1200ms',every:1200}];
+ const strategies=[{name:'start-then-idle',every:null},{name:'tap-500ms',every:500},{name:'tap-800ms',every:800},{name:'tap-1200ms',every:1200},{name:'reactive-dodge',every:null,reactive:true}];
  const runs=[];for(const st of strategies){{
-  const p=await open();const samples=[];const t0=Date.now();let lastTap=0,restartTried=false;
+  const p=await open();const samples=[];const t0=Date.now();let lastTap=0,restartTried=false,taps=0,restarts=0;
   while(Date.now()-t0<seconds*1000&&Date.now()<deadline){
-   const s=await read(p);if(s)samples.push({...s,at:Date.now()-t0});
+   const s=await read(p);if(s){const {hz,by,...rest}=s;samples.push({...rest,at:Date.now()-t0});}
    const now=Date.now();
+   if(st.reactive&&s?.state==='win')break;
    if(!s||s.state==='title'||(s.state==='play'&&samples.length<3)){if(now-lastTap>700){await tapAt(p);lastTap=now;}}
    else if(s.state==='play'&&st.every&&now-lastTap>=st.every){await tapAt(p);lastTap=now;}
-   else if((s.state==='lose'||s.state==='win')&&!restartTried&&now-lastTap>900){await tapAt(p);lastTap=now;restartTried=true;}
-   else if(restartTried&&s.state==='play'&&samples.filter(x=>x.state==='play').length>1&&samples.some(x=>x.state==='lose'||x.state==='win')&&samples.at(-1).state==='play'&&samples.length>5&&Date.now()-lastTap>1500)break;
+   else if(s.state==='play'&&st.reactive&&now-lastTap>=260){const by=s.by??680,band=h=>h.y>by-260&&h.y<by-30,mine=(s.hz||[]).some(h=>h.l===s.lane&&band(h)),other=(s.hz||[]).some(h=>h.l!==s.lane&&band(h));if(mine&&!other){await tapAt(p);lastTap=now;taps++;}}
+   else if((s.state==='lose'||s.state==='win')&&(st.reactive?restarts<3:!restartTried)&&now-lastTap>900){await tapAt(p);lastTap=now;restartTried=true;restarts++;}
+   else if(!st.reactive&&restartTried&&s.state==='play'&&samples.filter(x=>x.state==='play').length>1&&samples.some(x=>x.state==='lose'||x.state==='win')&&samples.at(-1).state==='play'&&samples.length>5&&Date.now()-lastTap>1500)break;
    await p.waitForTimeout(120);}
-  const r={strategy:st.name,...classifyPlay(samples),samples:samples.length,finalState:samples.at(-1)?.state??null,errors:[...new Set(p.__errors)].slice(0,4)};
+  const r={strategy:st.name,...classifyPlay(samples),samples:samples.length,finalState:samples.at(-1)?.state??null,reactiveTaps:st.reactive?taps:undefined,restartsAttempted:restarts,errors:[...new Set(p.__errors)].slice(0,4)};
   await p.context().close();runs.push(r);}}
  result.evidence.play={adapterNote:adapterName==='none'?'no read-only adapter: outcomes cannot be classified':'states read from the game, inputs were real touch taps only',runs,merged:mergeVerdicts(runs)};
 }finally{clearTimeout(killer);await b.close();}

@@ -3,7 +3,7 @@
 // (server/trial-manifest.mjs) instead of defining a competing format. Unknown values stay null; nothing here
 // estimates tokens or cost, and elapsed time or JSON bytes are never used as a substitute for provider usage.
 import {trialManifest,checkTrialManifest} from './trial-manifest.mjs';
-import {createHash} from 'node:crypto';
+import {createHash,randomBytes} from 'node:crypto';
 
 export const BENCHMARK_SCHEMA='bazisaz-benchmark-trial/1';
 export const METHODS=['canvas','phaser','bazisaz','ludra','opengame'];
@@ -249,48 +249,97 @@ export function checkSet(trials){
 function rng(seed){let s=createHash('sha256').update(String(seed)).digest().readUInt32LE(0)>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};}
 export function shuffle(list,seed){const a=list.slice(),r=rng(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-/** Anonymous labels ("Game A"…) in a seeded random order. The map back to methods is a separate file, kept from the evaluator. */
-export function blindAssignment(trials,seed,{calibration=null}={}){
+export const ASSIGNMENT_SCHEMA='bazisaz-blind-assignment/2';
+export const RATINGS_SCHEMA='bazisaz-blind-ratings/3';
+const HEX=(n)=>new RegExp(`^[0-9a-f]{${n}}$`);
+function canonical(v){if(Array.isArray(v))return '['+v.map(canonical).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}';return JSON.stringify(v);}
+/** Canonical digest over the whole frozen assignment: schema, calibration, ordered labels, exact label→trial map, candidate artifact
+ *  identities and the (method-free) frozen trial identities. The private salt keeps the public page from revealing the mapping. */
+export function assignmentBinding(a){
+ const labels=a.labels,tr=(id)=>a.trials?.[id];
+ return createHash('sha256').update(canonical({schema:ASSIGNMENT_SCHEMA,calibration:a.calibration,salt:a.salt,labels,map:labels.map(l=>[l,a.map[l]]),candidates:labels.map(l=>[l,a.candidates[l]]),trials:labels.map(l=>[a.map[l],tr(a.map[l])])})).digest('hex').slice(0,32);
+}
+const trialIdentity=(t)=>({id:t.trialId,brief:t.briefId,repetition:t.repetition,task:t.task});
+
+/** Anonymous labels ("Game A"…) in a seeded random order, bound by a digest. The file holds the secret map and salt: keep it from the evaluator.
+ *  `candidates` maps each label to the sha256 of the served artifact (verified again at import). */
+export function blindAssignment(trials,seed,{calibration=null,candidates=null,salt=null}={}){
  const order=shuffle(trials.map(t=>t.trialId),seed);
  const labels=order.map((_,i)=>`Game ${String.fromCharCode(65+i)}`);
  const map=Object.fromEntries(order.map((id,i)=>[labels[i],id]));
- // The nonce is public (embedded in the rating page) and reveals nothing; it only binds a ratings file to this assignment.
- const nonce=createHash('sha256').update('nonce:'+String(seed)).digest('hex').slice(0,16);
- return {seed:String(seed),calibration:calibration??String(seed),nonce,labels,map,presentationOrder:labels.slice()};
+ const byId=new Map(trials.map(t=>[t.trialId,t]));
+ const a={schema:ASSIGNMENT_SCHEMA,seed:String(seed),calibration:calibration??String(seed),salt:salt??randomBytes(16).toString('hex'),labels,map,
+  candidates:Object.fromEntries(labels.map(l=>[l,candidates?.[l]??null])),trials:Object.fromEntries(order.map(id=>[id,trialIdentity(byId.get(id))])),presentationOrder:labels.slice()};
+ a.binding=assignmentBinding(a);return a;
 }
 
-export const RATINGS_SCHEMA='bazisaz-blind-ratings/2';
-const TEXT_KEYS=['replay','boring','frustrating','confusing','bestMoment'];
+/** Structural and integrity check of an assignment file. Never throws. */
+export function checkAssignment(a){
+ const errors=[],bad=(path,message)=>errors.push({code:'assignment.invalid',path,message});
+ if(!a||typeof a!=='object'||Array.isArray(a)){bad('assignment','Expected object.');return errors;}
+ if(a.schema!==ASSIGNMENT_SCHEMA)bad('schema',`Expected ${ASSIGNMENT_SCHEMA}.`);
+ if(typeof a.calibration!=='string'||!a.calibration)bad('calibration','Expected string.');
+ if(typeof a.salt!=='string'||!HEX(32).test(a.salt))bad('salt','Expected 32 hex characters.');
+ if(!Array.isArray(a.labels)||a.labels.length<2||a.labels.length>9||a.labels.some(l=>typeof l!=='string')||new Set(a.labels).size!==a.labels.length){bad('labels','Expected 2-9 unique label strings.');return errors;}
+ const labelsOk=a.labels.every((l,i)=>l===`Game ${String.fromCharCode(65+i)}`);if(!labelsOk)bad('labels','Labels must be Game A, Game B, … in order.');
+ const obj=(v)=>v&&typeof v==='object'&&!Array.isArray(v);
+ if(!obj(a.map)||Object.keys(a.map).sort().join()!==a.labels.slice().sort().join()){bad('map','Map must have exactly one entry per label.');return errors;}
+ const ids=a.labels.map(l=>a.map[l]);if(ids.some(x=>typeof x!=='string'||!HEX(12).test(x))||new Set(ids).size!==ids.length)bad('map','Map values must be unique 12-hex trial identities.');
+ if(!obj(a.candidates)||Object.keys(a.candidates).sort().join()!==a.labels.slice().sort().join()||a.labels.some(l=>typeof a.candidates[l]!=='string'||!HEX(64).test(a.candidates[l])))bad('candidates','Each label needs the sha256 of its served artifact.');
+ if(!obj(a.trials)||Object.keys(a.trials).sort().join()!==ids.slice().sort().join())bad('trials','Frozen trial identities must match the map values exactly.');
+ if(errors.length)return errors;
+ if(a.binding!==assignmentBinding(a))bad('binding','The assignment was altered after it was frozen (digest mismatch).');
+ return errors;
+}
 
-/** Validates an exported ratings file against the frozen assignment and returns evaluated copies of the trials (originals untouched). */
-export function importRatings(ratings,assignment,trials){
+const TEXT_KEYS=['replay','boring','frustrating','confusing','bestMoment'];
+const isObj=(v)=>v&&typeof v==='object'&&!Array.isArray(v);
+
+/** Validates an exported ratings file against the frozen assignment and returns evaluated copies of the trials (originals untouched).
+ *  Never throws on malformed input. `served` (optional) = {label: sha256} measured from the files actually served. */
+export function importRatings(ratings,assignment,trials,{served=null}={}){
  const errors=[],bad=(path,message)=>errors.push({code:'ratings.invalid',path,message});
- if(!ratings||typeof ratings!=='object'||Array.isArray(ratings)){bad('ratings','Expected object.');return {errors,trials:[]};}
- if(Buffer.byteLength(JSON.stringify(ratings))>65536){bad('ratings','Maximum 65536 bytes.');return {errors,trials:[]};}
+ const ae=checkAssignment(assignment);if(ae.length)return {errors:ae,trials:[]};
+ if(!isObj(ratings)){bad('ratings','Expected object.');return {errors,trials:[]};}
+ let size;try{size=Buffer.byteLength(JSON.stringify(ratings));}catch{bad('ratings','Not serializable.');return {errors,trials:[]};}
+ if(size>65536){bad('ratings','Maximum 65536 bytes.');return {errors,trials:[]};}
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  if(ratings.schema!==RATINGS_SCHEMA)bad('schema',`Expected ${RATINGS_SCHEMA}.`);
  if(ratings.calibration!==assignment.calibration)bad('calibration','Ratings belong to a different calibration.');
- if(ratings.nonce!==assignment.nonce)bad('nonce','Ratings do not match the frozen anonymous assignment.');
- const allowedTop=['schema','calibration','nonce','games','best','worst','device','synthetic'];
+ if(ratings.binding!==assignment.binding)bad('binding','Ratings are not bound to this frozen assignment.');
+ const allowedTop=['schema','calibration','binding','games','best','worst','device','synthetic'];
  for(const k of Object.keys(ratings))if(!allowedTop.includes(k))bad(k,'Unknown field.');
  const games=ratings.games;
- if(!games||typeof games!=='object'||Array.isArray(games))bad('games','Expected object.');
+ if(!isObj(games))bad('games','Expected object.');
  else{
   const have=Object.keys(games).sort().join(','),want=assignment.labels.slice().sort().join(',');
   if(have!==want)bad('games',`Expected exactly ${want}.`);
-  for(const label of assignment.labels){const g=own(games,label)?games[label]:null;if(!g||typeof g!=='object'||Array.isArray(g))continue;
-   for(const e of checkRatings(g.ratings??null))bad(`games.${label}.ratings${e.path}`,e.message);
-   if(g.ratings&&typeof g.ratings==='object')for(const k of RATING_KEYS)if(!own(g.ratings,k))bad(`games.${label}.ratings.${k}`,'Missing criterion (use null for not evaluated).');
-   const tx=g.text??{};if(typeof tx!=='object'||Array.isArray(tx))bad(`games.${label}.text`,'Expected object.');
+  for(const label of assignment.labels){if(!own(games,label))continue;const g=games[label];
+   if(!isObj(g)){bad(`games.${label}`,'Expected object.');continue;}
+   if(!isObj(g.ratings)){bad(`games.${label}.ratings`,'Expected object with every criterion (null = not evaluated).');}
+   else{for(const e of checkRatings(g.ratings))bad(`games.${label}.ratings${e.path}`,e.message);for(const k of RATING_KEYS)if(!own(g.ratings,k))bad(`games.${label}.ratings.${k}`,'Missing criterion (use null for not evaluated).');}
+   const tx=g.text===undefined?{}:g.text;if(!isObj(tx))bad(`games.${label}.text`,'Expected object.');
    else for(const [k,v] of Object.entries(tx)){if(!TEXT_KEYS.includes(k))bad(`games.${label}.text.${k}`,'Unknown field.');else if(v!==null&&(typeof v!=='string'||v.length>500))bad(`games.${label}.text.${k}`,'Expected null or string ≤500.');}}
  }
  for(const k of ['best','worst'])if(ratings[k]!==null&&ratings[k]!==undefined&&!assignment.labels.includes(ratings[k]))bad(k,'Not a candidate label.');
  if(ratings.best&&ratings.best===ratings.worst)bad('worst','Best and worst cannot be the same game.');
  if(ratings.device!==null&&ratings.device!==undefined&&(typeof ratings.device!=='string'||ratings.device.length>128))bad('device','Expected null or string ≤128.');
- const byId=new Map(trials.map(t=>[t.trialId,t]));
- for(const label of assignment.labels){const t=byId.get(assignment.map[label]);if(!t)bad(`map.${label}`,'Assignment names a trial that was not supplied.');else if(t.human&&t.human.ratings!==null)bad(`map.${label}`,'Trial already has ratings; duplicate or repeated submission refused.');}
+ if(served){for(const l of assignment.labels)if(served[l]!==assignment.candidates[l])bad(`candidates.${l}`,'The served artifact differs from the frozen candidate identity.');}
+ // The supplied trials must be an exact bijection with the assignment, with self-consistent identities.
+ if(!Array.isArray(trials))bad('trials','Expected array.');
+ else{
+  const ids=trials.map(t=>isObj(t)?t.trialId:undefined);
+  if(ids.some(x=>typeof x!=='string'))bad('trials','Every trial needs a trialId.');
+  if(new Set(ids).size!==ids.length)bad('trials','Duplicate trial supplied.');
+  const want=assignment.labels.map(l=>assignment.map[l]).sort().join(),got=ids.filter(x=>typeof x==='string').sort().join();
+  if(want!==got)bad('trials','The supplied trials do not match the frozen assignment exactly (missing, extra or substituted trial).');
+  for(const t of trials){if(!isObj(t)||typeof t.trialId!=='string')continue;
+   if(trialId(t)!==t.trialId)bad(`trials.${t.trialId}`,'trialId does not match the trial\'s own brief/method/repetition/task.');
+   const frozen=assignment.trials[t.trialId];if(frozen&&canonical(trialIdentity(t))!==canonical(frozen))bad(`trials.${t.trialId}`,'Trial differs from its frozen identity.');
+   if(isObj(t.human)&&t.human.ratings!==null&&t.human.ratings!==undefined)bad(`trials.${t.trialId}`,'Trial already has ratings; duplicate or repeated submission refused.');}
+ }
  if(errors.length)return {errors,trials:[]};
- const out=[];
+ const byId=new Map(trials.map(t=>[t.trialId,t]));const out=[];
  for(const label of assignment.labels){
   const t=JSON.parse(JSON.stringify(byId.get(assignment.map[label])));const g=ratings.games[label];
   t.candidateLabel=label;

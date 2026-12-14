@@ -24,6 +24,8 @@ check('play classification: loss, win and restart need observed state samples; m
  r=classifyPlay([s('title'),s('play'),s('win',1)]);assert.equal(r.verdicts.victory,'verified');assert.equal(r.verdicts.restart,'unknown');
  r=classifyPlay([s('title'),s('title')]);assert.deepEqual(Object.values(r.verdicts),['unknown','unknown','unknown','unknown']);assert(/not evidence that the path is impossible/.test(r.note));
  r=classifyPlay([s('play'),s('lose',0),s('play',1)]);assert.equal(r.verdicts.restart,'unknown','a "restart" that keeps the lost lives is not a restart');
+ r=classifyPlay([{state:'play',t:3,score:1},{state:'play',t:41.5,score:7},{state:'lose',t:40}]);assert.equal(r.maxProgress.gameTime,41.5);assert.equal(r.maxProgress.score,7);assert.equal(r.verdicts.victory,'unknown','reaching 41.5 s of a 60 s course is not a win');
+ r=classifyPlay([{state:'play'}]);assert.equal(r.maxProgress.gameTime,null);
  r=classifyPlay([null,{},{state:5}]);assert.equal(r.verdicts.start,'unknown');});
 check('merge: any run verifying a path verifies it; absence stays unknown',()=>{
  const m=mergeVerdicts([{verdicts:{start:'verified',loss:'unknown',victory:'unknown',restart:'unknown'}},{verdicts:{start:'unknown',loss:'verified',victory:'unknown',restart:'unknown'}}]);

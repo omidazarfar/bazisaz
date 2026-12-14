@@ -3,16 +3,20 @@
 //   node scripts/m3f-benchmark.mjs check <trial.json>...
 //   node scripts/m3f-benchmark.mjs report <trial.json>... [--json out.json] [--md out.md] [--title t] [--descriptive]
 //        official report: exit 1 and no output files if the set has duplicates, mismatches or unrecorded configuration; --descriptive prints a labelled report instead.
-//   node scripts/m3f-benchmark.mjs blind <seed> <trial.json>... [--calibration id]   (prints the anonymous assignment; keep it away from the evaluator)
-//   node scripts/m3f-benchmark.mjs import-ratings <ratings.json> --assignment <blind.json> --out-dir <dir> <trial.json>...   (writes evaluated copies; originals untouched)
+//   node scripts/m3f-benchmark.mjs blind <seed> <trial.json>... [--calibration id] [--candidates-dir dir] [--salt hex]
+//        prints the frozen anonymous assignment (secret map + salt + binding digest); keep it away from the evaluator.
+//        --candidates-dir: <dir>/a|b|c/index.html are hashed as the served candidate identities of Game A|B|C.
+//   node scripts/m3f-benchmark.mjs import-ratings <ratings.json> --assignment <blind.json> --out-dir <dir> [--served-dir dir] <trial.json>...   (writes evaluated copies; originals untouched)
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {basename,join} from 'node:path';
-import {benchmarkTrial,checkBenchmarkTrial,checkSet,report,trialId,blindAssignment,importRatings} from '../server/benchmark.mjs';
+import {benchmarkTrial,checkBenchmarkTrial,checkSet,report,trialId,blindAssignment,importRatings,checkAssignment} from '../server/benchmark.mjs';
 const [command,...rest]=process.argv.slice(2);
 const flags={},files=[];
 const BOOL=new Set(['descriptive']);
 for(let i=0;i<rest.length;i++){if(rest[i].startsWith('--')){const k=rest[i].slice(2);if(BOOL.has(k))flags[k]=true;else{flags[k]=rest[i+1];i++;}}else files.push(rest[i]);}
 const load=(f)=>JSON.parse(readFileSync(f,'utf8'));
+const hashDir=(dir,labels)=>Object.fromEntries(labels.map(l=>[l,createHash('sha256').update(readFileSync(join(dir,l.slice(-1).toLowerCase(),'index.html'))).digest('hex')]));
 const fail=(obj)=>{console.log(JSON.stringify(obj,null,1));process.exitCode=1;};
 if(command==='new'&&files[0]){
  const t=benchmarkTrial({brief:flags.text??`Brief ${flags.brief}`,briefId:flags.brief,method:flags.method,repetition:Number(flags.rep??1),task:flags.task??'greenfield'});
@@ -34,9 +38,11 @@ if(command==='new'&&files[0]){
   }
  }
 }else if(command==='blind'&&files.length>1){
- const [seed,...trialFiles]=files;console.log(JSON.stringify(blindAssignment(trialFiles.map(load),seed,{calibration:flags.calibration}),null,1));
+ const [seed,...trialFiles]=files;const trials=trialFiles.map(load);const labels=trials.map((_,i)=>`Game ${String.fromCharCode(65+i)}`);
+ const candidates=flags['candidates-dir']?hashDir(flags['candidates-dir'],labels):null;
+ console.log(JSON.stringify(blindAssignment(trials,seed,{calibration:flags.calibration,candidates,salt:flags.salt}),null,1));
 }else if(command==='import-ratings'&&files.length>1&&flags.assignment&&flags['out-dir']){
- let res;try{const [rf,...tf]=files;res=importRatings(load(rf),load(flags.assignment),tf.map(load));res.files=tf;}catch{fail({imported:false,errors:[{code:'ratings.json',path:'file',message:'Unreadable JSON.'}]});}
+ let res;try{const [rf,...tf]=files;const asg=load(flags.assignment);const served=flags['served-dir']&&Array.isArray(asg?.labels)?hashDir(flags['served-dir'],asg.labels):null;res=importRatings(load(rf),asg,tf.map(load),{served});res.files=tf;}catch{fail({imported:false,errors:[{code:'ratings.json',path:'file',message:'Unreadable JSON.'}]});}
  if(res){if(res.errors.length)fail({imported:false,errors:res.errors});
   else{mkdirSync(flags['out-dir'],{recursive:true});const written=[];
    res.trials.forEach((t)=>{const bad=checkBenchmarkTrial(t);if(bad.length)throw new Error('evaluated record invalid: '+JSON.stringify(bad[0]));const f=join(flags['out-dir'],`${t.briefId}-${t.method}-${t.repetition}.evaluated.json`);writeFileSync(f,JSON.stringify(t,null,2)+'\n',{flag:'wx'});written.push(basename(f));});

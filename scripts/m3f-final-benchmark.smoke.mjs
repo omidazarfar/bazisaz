@@ -2,10 +2,10 @@
 // Offline and deterministic. Ratings in the roundtrip are SYNTHETIC test fixtures, never owner ratings.
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,writeFileSync,readdirSync} from 'node:fs';
+import {mkdtempSync,readFileSync,writeFileSync,readdirSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {benchmarkTrial,checkBenchmarkTrial,acceptance,technical,aggregate,checkSet,report,trialId,blindAssignment,importRatings,targets,RATING_KEYS,RATINGS_SCHEMA} from '../server/benchmark.mjs';
+import {benchmarkTrial,checkBenchmarkTrial,acceptance,technical,aggregate,checkSet,report,trialId,blindAssignment,importRatings,targets,RATING_KEYS,RATINGS_SCHEMA,assignmentBinding,checkAssignment} from '../server/benchmark.mjs';
 let passed=0;const check=(n,f)=>{f();passed++;console.log('PASS '+n);};
 const paths=(e)=>e.map(x=>x.path);
 const make=(method='bazisaz',rep=1,patch=null)=>{const t=benchmarkTrial({brief:'B sha256:00',briefId:'b1',method,repetition:rep});t.trialId=trialId(t);patch?.(t);return t;};
@@ -82,39 +82,78 @@ check('CLI exit codes: duplicate file and invalid sets exit 1 without aggregate 
  const d2=run('report',f,f,'--descriptive');assert(/DESCRIPTIVE ONLY/.test(d2.stdout)&&/Duplicate/.test(d2.stdout),'duplicate evidence is visible even when descriptive');
  writeFileSync(join(dir,'bad.json'),'{');assert.equal(run('report',join(dir,'bad.json')).status,1);
 });
-// ---- ratings import (synthetic fixtures) ----
+// ---- ratings import (SYNTHETIC fixtures) ----
 const trials=['canvas','phaser','bazisaz'].map(m=>make(m,1,t=>{t.outcome.status='completed';t.outcome.playable=true;}));
-const assign=blindAssignment(trials,'seed-x',{calibration:'cal-1'});
+const sha=(c)=>c.repeat(64);
+const assign=blindAssignment(trials,'seed-x',{calibration:'cal-1',candidates:{'Game A':sha('a'),'Game B':sha('b'),'Game C':sha('c')},salt:'0'.repeat(32)});
+const clone=(x)=>JSON.parse(JSON.stringify(x));
 const exportFile=(over={})=>{const games={};for(const l of assign.labels)games[l]={ratings:good(4),text:{replay:'synthetic',boring:null}};
- return {schema:RATINGS_SCHEMA,calibration:'cal-1',nonce:assign.nonce,synthetic:true,games,best:assign.labels[0],worst:assign.labels[2],device:'synthetic device',...over};};
-check('import roundtrip (SYNTHETIC fixtures): validates, maps by the frozen assignment, preserves nulls/comments/device, leaves originals untouched',()=>{
+ return {schema:RATINGS_SCHEMA,calibration:'cal-1',binding:assign.binding,synthetic:true,games,best:assign.labels[0],worst:assign.labels[2],device:'synthetic device',...over};};
+const distinct=()=>{const e=exportFile();assign.labels.forEach((l,i)=>{e.games[l].ratings=good(i+1);});return e;};
+check('assignment is frozen and self-consistent; any edit to it is detected',()=>{
+ assert.deepEqual(checkAssignment(assign),[]);assert.equal(assign.binding,assignmentBinding(assign));assert(!JSON.stringify(assign.binding).match(/canvas|phaser|bazisaz/i),'the digest alone reveals no method');
+ for(const mut of [(a)=>{[a.map['Game A'],a.map['Game B']]=[a.map['Game B'],a.map['Game A']];},(a)=>{a.calibration='other';},(a)=>{a.salt='1'.repeat(32);},(a)=>{a.candidates['Game A']=sha('f');},(a)=>{a.labels=['Game B','Game A','Game C'];},(a)=>{delete a.map['Game C'];},(a)=>{a.map['Game C']=a.map['Game A'];},(a)=>{a.trials[a.map['Game A']].repetition=2;},(a)=>{a.schema='x';}]){
+  const a=clone(assign);mut(a);assert(checkAssignment(a).length>0,String(mut));}
+ assert.notEqual(blindAssignment(trials,'seed-x',{calibration:'cal-1',candidates:assign.candidates,salt:'1'.repeat(32)}).binding,assign.binding,'a different salt gives a different digest');
+ assert.deepEqual(blindAssignment(trials,'seed-x',{calibration:'cal-1',candidates:assign.candidates,salt:'0'.repeat(32)}).map,assign.map,'the label order is deterministic from the seed');
+});
+check('THE INDEPENDENT REPRODUCTION: swapping two map entries while keeping seed, calibration and binding is refused, so no candidate receives another\'s ratings',()=>{
+ const ratings=distinct();
+ const good1=importRatings(ratings,assign,trials);assert.deepEqual(good1.errors,[]);
+ const swapped=clone(assign);[swapped.map['Game A'],swapped.map['Game B']]=[swapped.map['Game B'],swapped.map['Game A']];
+ const r=importRatings(ratings,swapped,trials);assert(r.errors.length>0&&r.trials.length===0,'swapped map must not import');assert(r.errors.some(e=>e.path==='binding'));
+ // an attacker who also recomputes the assignment digest still fails: the ratings carry the digest of the genuine assignment
+ const forged=clone(swapped);forged.binding=assignmentBinding(forged);const r2=importRatings(ratings,forged,trials);assert(r2.errors.some(e=>e.path==='binding'&&/not bound/.test(e.message)),JSON.stringify(r2.errors));
+ const byLabel=Object.fromEntries(good1.trials.map(t=>[t.candidateLabel,t]));assert.equal(byLabel['Game A'].trialId,assign.map['Game A']);assert.equal(byLabel['Game A'].human.ratings.enjoyment,1,'Game A keeps its own ratings');
+ assert(report(good1.trials).json.official===false,'synthetic data is never official');
+});
+check('import roundtrip: maps by the frozen assignment, preserves nulls/comments/device, leaves inputs untouched',()=>{
  const ex=exportFile();ex.games[assign.labels[1]].ratings.sound=null;ex.games[assign.labels[1]].ratings.enjoyment=null;
  const before=JSON.stringify(trials);const r=importRatings(ex,assign,trials);assert.deepEqual(r.errors,[]);assert.equal(JSON.stringify(trials),before,'inputs not mutated');
- assert.equal(r.trials.length,3);const second=r.trials.find(t=>t.candidateLabel===assign.labels[1]);
- assert.equal(second.trialId,assign.map[assign.labels[1]]);assert.equal(second.human.ratings.sound,null);assert.equal(second.human.ratings.enjoyment,null);assert.equal(second.human.device,'synthetic device');
+ const second=r.trials.find(t=>t.candidateLabel===assign.labels[1]);assert.equal(second.trialId,assign.map[assign.labels[1]]);assert.equal(second.human.ratings.sound,null);assert.equal(second.human.ratings.enjoyment,null);assert.equal(second.human.device,'synthetic device');
  assert(second.human.synthetic===true);assert.equal(r.trials.find(t=>t.candidateLabel===assign.labels[0]).human.preferredRank,1);assert.equal(r.trials.find(t=>t.candidateLabel===assign.labels[2]).human.preferredRank,3);
- assert(r.trials.every(t=>checkBenchmarkTrial(t).every(e=>!e.path.startsWith('human')))); assert(report(r.trials).json.official===false,'synthetic data can never produce an official report');
+ assert(r.trials.every(t=>checkBenchmarkTrial(t).every(e=>!e.path.startsWith('human'))));
 });
-check('import refusals: wrong schema/calibration/nonce, bad ranges, missing/extra games or criteria, same best/worst, duplicate submission, unknown fields',()=>{
- const bad=(over,expectPath)=>{const r=importRatings(over,assign,trials);assert(r.errors.length&&r.trials.length===0,expectPath);assert(r.errors.some(e=>e.path.startsWith(expectPath)),expectPath+' in '+JSON.stringify(r.errors.slice(0,3)));};
- bad(exportFile({schema:'bazisaz-blind-ratings/1'}),'schema');bad(exportFile({calibration:'other'}),'calibration');bad(exportFile({nonce:'0000'}),'nonce');
- const r6=exportFile();r6.games[assign.labels[0]].ratings.enjoyment=6;bad(r6,'games.'+assign.labels[0]+'.ratings');
- const r7=exportFile();delete r7.games[assign.labels[0]];bad(r7,'games');const r8=exportFile();r8.games['Game Z']=r8.games[assign.labels[0]];bad(r8,'games');
- const r9=exportFile();delete r9.games[assign.labels[0]].ratings.sound;bad(r9,'games.'+assign.labels[0]+'.ratings.sound');
- bad(exportFile({worst:assign.labels[0],best:assign.labels[0]}),'worst');bad(exportFile({best:'Game Q'}),'best');bad(exportFile({extra:1}),'extra');
- const ra=exportFile();ra.games[assign.labels[0]].text.evil='x';bad(ra,'games.'+assign.labels[0]+'.text.evil');
- const rb=exportFile();rb.games[assign.labels[0]].text.boring='x'.repeat(501);bad(rb,'games.'+assign.labels[0]+'.text.boring');
- assert(importRatings(null,assign,trials).errors.length);
- const evaluated=importRatings(exportFile(),assign,trials).trials;assert(importRatings(exportFile(),assign,evaluated).errors.some(e=>/duplicate/i.test(e.message)),'a second submission for already rated trials is refused');
- assert(importRatings(exportFile(),assign,trials.slice(0,2)).errors.some(e=>/not supplied/.test(e.message)));
- const proto=JSON.parse('{"schema":"'+RATINGS_SCHEMA+'","calibration":"cal-1","nonce":"'+assign.nonce+'","games":{"__proto__":{}},"best":null,"worst":null}');assert(importRatings(proto,assign,trials).errors.length);
+check('trials must be an exact bijection with the assignment with consistent identities',()=>{
+ const imp=(ts,r=exportFile())=>importRatings(r,assign,ts);
+ assert(imp(trials.slice(0,2)).errors.some(e=>/do not match the frozen assignment/.test(e.message)),'missing');
+ assert(imp([...trials,make('ludra',1)]).errors.some(e=>/do not match/.test(e.message)),'extra');
+ assert(imp([trials[0],trials[0],trials[1]]).errors.some(e=>/Duplicate trial/.test(e.message)),'duplicate');
+ const sub=clone(trials);sub[2]=make('opengame',1);assert(imp(sub).errors.some(e=>/do not match/.test(e.message)),'substituted');
+ const fake=clone(trials);fake[0].method='phaser';assert(imp(fake).errors.some(e=>/trialId does not match/.test(e.message)),'identity edited without its id');
+ const rep=clone(trials);rep[0].repetition=2;rep[0].trialId=trialId(rep[0]);assert(imp(rep).errors.length>0,'a re-identified trial is not the frozen one');
+ assert(imp('x').errors.length&&imp([null,1,'a']).errors.length&&imp([{}]).errors.length,'malformed trial lists do not throw');
+ const rated=clone(trials);rated[0].human.ratings=good(3);assert(imp(rated).errors.some(e=>/already has ratings/.test(e.message)),'duplicate submission');
+ const evaluated=importRatings(exportFile(),assign,trials).trials;assert(imp(evaluated).errors.some(e=>/already has ratings/.test(e.message)));
 });
-check('import CLI: writes separate evaluated files, never overwrites, refuses a mismatched file',()=>{
+check('malformed ratings and assignments never throw and are always refused',()=>{
+ const bad=(over,path)=>{const r=importRatings(over,assign,trials);assert(r.errors.length&&r.trials.length===0,path);if(path)assert(r.errors.some(e=>e.path.startsWith(path)),path+' in '+JSON.stringify(r.errors.slice(0,3)));};
+ bad(exportFile({schema:'bazisaz-blind-ratings/2'}),'schema');bad(exportFile({calibration:'other'}),'calibration');bad(exportFile({binding:'0'.repeat(32)}),'binding');bad(exportFile({binding:undefined}),'binding');
+ for(const g of [null,undefined,5,'x',[]]){const r=exportFile();r.games['Game A']=g;if(g===undefined)delete r.games['Game A'];bad(r,'games');}
+ for(const g of [null,5,[],'x']){const r=exportFile();r.games['Game A'].ratings=g;bad(r,'games.Game A.ratings');}
+ const r1=exportFile();r1.games['Game A'].ratings.enjoyment=6;bad(r1,'games.Game A.ratings');const r2=exportFile();delete r2.games['Game A'].ratings.sound;bad(r2,'games.Game A.ratings.sound');
+ const r3=exportFile();r3.games['Game Z']=r3.games['Game A'];bad(r3,'games');const r4=exportFile();r4.games['Game A'].text={evil:'x'};bad(r4,'games.Game A.text.evil');
+ const r5=exportFile();r5.games['Game A'].text={boring:'x'.repeat(501)};bad(r5,'games.Game A.text.boring');const r6=exportFile();r6.games['Game A'].text=[];bad(r6,'games.Game A.text');
+ bad(exportFile({worst:'Game A',best:'Game A'}),'worst');bad(exportFile({best:'Game Q'}),'best');bad(exportFile({extra:1}),'extra');bad(exportFile({device:5}),'device');
+ for(const v of [null,undefined,5,'x',[]])assert(importRatings(v,assign,trials).errors.length>0);
+ for(const a of [null,undefined,5,[],{},{...assign,labels:'x'},{...assign,map:null},{...assign,candidates:null},{...assign,trials:null}])assert(importRatings(exportFile(),a,trials).errors.length>0);
+ const proto=JSON.parse('{"schema":"'+RATINGS_SCHEMA+'","calibration":"cal-1","binding":"'+assign.binding+'","games":{"__proto__":{}},"best":null,"worst":null}');assert(importRatings(proto,assign,trials).errors.length>0);
+});
+check('served artifacts must match the frozen candidate identities',()=>{
+ const ok={'Game A':sha('a'),'Game B':sha('b'),'Game C':sha('c')};assert.deepEqual(importRatings(exportFile(),assign,trials,{served:ok}).errors,[]);
+ const bad=importRatings(exportFile(),assign,trials,{served:{...ok,'Game B':sha('9')}});assert(bad.errors.some(e=>e.path==='candidates.Game B'));
+});
+check('import CLI: freezes with candidate hashes, writes separate evaluated files, never overwrites, refuses a swapped assignment',()=>{
+ const cd=join(dir,'cand');for(const l of ['a','b','c']){mkdirSync(join(cd,l),{recursive:true});writeFileSync(join(cd,l,'index.html'),'<!doctype html>'+l);}
  const tf=trials.map((t,i)=>{const f=join(dir,`t${i}.json`);writeFileSync(f,JSON.stringify(t));return f;});
- const af=join(dir,'assign.json');writeFileSync(af,JSON.stringify(assign));const rf=join(dir,'ratings.json');writeFileSync(rf,JSON.stringify(exportFile()));
- const out=join(dir,'evaluated');const r=run('import-ratings',rf,'--assignment',af,'--out-dir',out,...tf);assert.equal(r.status,0,r.stdout+r.stderr);assert.equal(readdirSync(out).length,3);
+ const fr=run('blind','seed-y',...tf,'--calibration','cal-2','--candidates-dir',cd);assert.equal(fr.status,0,fr.stderr);const frozen=JSON.parse(fr.stdout);assert.deepEqual(checkAssignment(frozen),[]);
+ const af=join(dir,'assign.json');writeFileSync(af,fr.stdout);
+ const games={};for(const l of frozen.labels)games[l]={ratings:good(5),text:{}};const rf=join(dir,'ratings.json');writeFileSync(rf,JSON.stringify({schema:RATINGS_SCHEMA,calibration:'cal-2',binding:frozen.binding,synthetic:true,games,best:null,worst:null,device:null}));
+ const out=join(dir,'evaluated');const r=run('import-ratings',rf,'--assignment',af,'--out-dir',out,'--served-dir',cd,...tf);assert.equal(r.status,0,r.stdout+r.stderr);assert.equal(readdirSync(out).length,3);
  assert.equal(JSON.parse(readFileSync(tf[0])).human.ratings,null,'original trial file untouched');
- const again=run('import-ratings',rf,'--assignment',af,'--out-dir',out,...tf);assert.notEqual(again.status,0);
- const wrong=join(dir,'wrong.json');writeFileSync(wrong,JSON.stringify(exportFile({calibration:'zzz'})));assert.equal(run('import-ratings',wrong,'--assignment',af,'--out-dir',join(dir,'o2'),...tf).status,1);
+ assert.notEqual(run('import-ratings',rf,'--assignment',af,'--out-dir',out,...tf).status,0,'refuses to overwrite evaluated files');
+ const sw=clone(frozen);[sw.map['Game A'],sw.map['Game B']]=[sw.map['Game B'],sw.map['Game A']];const swf=join(dir,'swapped.json');writeFileSync(swf,JSON.stringify(sw));
+ const sr=run('import-ratings',rf,'--assignment',swf,'--out-dir',join(dir,'o2'),...tf);assert.equal(sr.status,1);assert(/binding/.test(sr.stdout));
+ writeFileSync(join(cd,'b','index.html'),'tampered');assert.equal(run('import-ratings',rf,'--assignment',af,'--out-dir',join(dir,'o3'),'--served-dir',cd,...tf).status,1,'a changed served file is refused');
 });
 console.log(`M3F-Final benchmark: ${passed} checks passed.`);

@@ -35,6 +35,8 @@ p.once('dialog',d=>d.accept());await p.locator('.d').tap();assert.equal(await p.
 await b.close();
 // round trip through the importer (synthetic, never owner ratings)
 exported.synthetic=true;const assignment=JSON.parse(readFileSync(assignFile));const trials=trialFiles.map(f=>JSON.parse(readFileSync(f)));
-const r=importRatings(exported,assignment,trials);assert.deepEqual(r.errors,[]);assert(r.trials.every(t=>checkBenchmarkTrial(t).length===0));assert.equal(r.trials.length,3);
+assert.equal(exported.schema,'bazisaz-blind-ratings/3');assert.equal(exported.binding,assignment.binding);
+const {createHash}=await import('node:crypto');const served=Object.fromEntries(['a','b','c'].map((k,i)=>['Game '+'ABC'[i],createHash('sha256').update(readFileSync(resolve(dir,k,'index.html'))).digest('hex')]));
+const r=importRatings(exported,assignment,trials,{served});assert.deepEqual(r.errors,[]);assert(r.trials.every(t=>checkBenchmarkTrial(t).length===0));assert.equal(r.trials.length,3);
 assert(r.trials.every(t=>RATING_KEYS.every(k=>k in t.human.ratings)));ok('page export imports cleanly with the frozen assignment (SYNTHETIC)');
 console.log(`blind page: ${checks.length} checks passed`);
