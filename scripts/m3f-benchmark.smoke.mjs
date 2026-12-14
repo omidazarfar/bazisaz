@@ -120,7 +120,8 @@ check('product targets are reported as met / unmet / unmeasured without declarin
 check('blind assignment: deterministic per seed, a true permutation, labels unique, map kept separate from the order shown',()=>{
  const t=['canvas','phaser','bazisaz'].map(m=>make(m,1));
  const a=blindAssignment(t,'seed-1'),b=blindAssignment(t,'seed-1'),c=blindAssignment(t,'seed-2');
- assert.deepEqual(a,b);assert.equal(new Set(a.labels).size,3);assert.deepEqual(Object.values(a.map).sort(),t.map(x=>x.trialId).sort());assert(!JSON.stringify(a.presentationOrder).match(/canvas|phaser|bazisaz/i));
+ assert.deepEqual(a.map,b.map);assert.deepEqual(a.labels,b.labels);assert.notEqual(a.binding,b.binding,'a fresh private salt gives a fresh binding');
+ const sa=blindAssignment(t,'seed-1',{salt:'ab'.repeat(16)}),sb=blindAssignment(t,'seed-1',{salt:'ab'.repeat(16)});assert.deepEqual(sa,sb,'same seed and salt reproduce the whole assignment');assert.equal(new Set(a.labels).size,3);assert.deepEqual(Object.values(a.map).sort(),t.map(x=>x.trialId).sort());assert(!JSON.stringify(a.presentationOrder).match(/canvas|phaser|bazisaz/i));
  assert.deepEqual(shuffle([1,2,3,4,5,6],'x').slice().sort(),[1,2,3,4,5,6]);
  const orders=new Set();for(let s=0;s<40;s++)orders.add(blindAssignment(t,'s'+s).labels.map(l=>blindAssignment(t,'s'+s).map[l]).join());assert(orders.size>1,'different seeds counterbalance the order');
  assert.notDeepEqual(a.map,c.map,'a different seed gives a different anonymous mapping (checked for these seeds)');

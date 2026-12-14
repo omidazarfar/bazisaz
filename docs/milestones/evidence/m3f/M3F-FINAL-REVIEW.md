@@ -18,3 +18,4 @@ Engine PR #17, playtests PR #19; both remain open, unmerged, for Codex review. S
 Updated existing assertions (deliberate, not weakened): `m3f-benchmark.smoke` pending trial now `accepted:null` (unknown, was `false`); the three-method consistency test now needs full configuration; the CLI report test uses `--descriptive` for unconfigured fixtures. All 18 original checks still pass.
 
 Remaining limits: n=1 calibration; no cost or token split; victory unverified; evaluator adapters are game-specific; page not deployed; no human ratings; model identity recovered, not independently verified.
+- m3f-benchmark.smoke: the blind determinism assertion now compares map/labels for equal seeds and the whole assignment only for equal seed+salt (the binding digest includes a private random salt by design); deliberate, not weakened.
