@@ -10,6 +10,7 @@ import { compile, PresentationError, type VisualRequest } from '../format/presen
 import { identityDef } from '../format/presentation/identities';
 import { theme as themeById, type Theme } from '../format/presentation/themes';
 import { authorArtPack } from './assetIntelligence';
+import { applyAudioProfile } from './packs/arcade';
 
 export interface PresentObject { scene?: string; id: string; identity: string; variant?: string; palette?: VisualRequest['palette']; /** mirror when moving left */ flip?: boolean }
 export interface PresentRequest {
@@ -18,6 +19,8 @@ export interface PresentRequest {
   seed?: number;
   /** also set game font, background colour and scene sky from the theme (default true) */
   look?: boolean;
+  /** the sound set: true/omitted = the theme's audio profile, a profile id ("river-adventure") = that one, false = leave sounds alone */
+  audio?: boolean | string;
   objects?: PresentObject[];
   dryRun?: boolean;
 }
@@ -33,7 +36,7 @@ export function themeSummary(t: Theme) { return { id: t.id, name: t.name, about:
 
 export async function applyPresentation(project: GameProject, request: PresentRequest): Promise<PresentResult> {
   if (!request || typeof request !== 'object' || Array.isArray(request)) fail('presentation.request', 'request', 'Expected {theme, objects?, palette?, seed?, look?}.', 'Example: {"theme":"candy-cartoon","objects":[{"id":"boat","identity":"boat"}]}.');
-  const known = ['theme', 'palette', 'seed', 'look', 'objects', 'dryRun'];
+  const known = ['theme', 'palette', 'seed', 'look', 'audio', 'objects', 'dryRun'];
   for (const k of Object.keys(request)) if (!known.includes(k)) fail('presentation.request', k, `Unsupported field "${k}".`, `Use: ${known.join(', ')}.`);
   const th = themeById(request.theme);
   if (!th) return fail('presentation.theme', 'theme', `Unknown theme "${String(request.theme)}".`, 'Use candy-cartoon, pixel-retro, neon-grid or storybook (preview_theme lists them).');
@@ -84,6 +87,15 @@ export async function applyPresentation(project: GameProject, request: PresentRe
     if (meta.fontFamily !== th.fontFamily) { meta.fontFamily = th.fontFamily as typeof meta.fontFamily; changed.push('meta.fontFamily'); }
     if (meta.background !== th.background) { meta.background = th.background; changed.push('meta.background'); }
     for (const s of working.scenes) { const sky = th.sky as typeof s.sky; if (s.sky !== sky && s.background === null) { s.sky = sky; changed.push(`${s.id}.sky`); } }
+  }
+  // 5. sound identity: the theme's audio profile (or the one asked), so a new game does not sound like every other
+  if (request.audio !== false) {
+    const profileId = typeof request.audio === 'string' ? request.audio : th.audio;
+    try {
+      const r = await applyAudioProfile(working, profileId);
+      working = r.project;
+      changed.push(`meta.audio:${profileId}`);
+    } catch (e) { fail('presentation.audio', 'audio', (e as Error).message, 'Use an id from set_audio_style, or "audio": false.'); }
   }
   working.meta.presentation = { theme: th.id, palette: typeof request.palette === 'string' ? request.palette : request.palette ? 'custom' : th.defaultPalette, seed: request.seed ?? 0, version: 1 };
   const summary = { theme: th.id, palette: typeof request.palette === 'string' ? request.palette : request.palette ? 'custom' : th.defaultPalette, assets: fresh.length, reused, objects: attached, changed, hitboxesUnchanged: true as const, payloadBytes: payload, ...(request.dryRun ? { note: 'dryRun: nothing is stored; call again without dryRun to apply.' } : {}) };

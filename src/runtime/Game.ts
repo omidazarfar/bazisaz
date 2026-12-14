@@ -5614,11 +5614,23 @@ export class Game {
     else this.sound(fallback, volume, options);
   }
 
-    sound(name: string, volume?: number, options?: SoundOptions): void {
+    sound(name0: string, volume?: number, options?: SoundOptions): void {
     if (!this.project.sound || !this.soundOn) return;
+    const name = this.pickAlternative(name0);
     const outcome = playEffect(this.project, name, volume, options);
     this.soundLog.push({ name, time: this.time, ...outcome });
     if (this.soundLog.length > 24) this.soundLog.shift();
+  }
+
+  private altLast = new Map<string, number>();
+  /** "a|b|c": one of several sounds for the same moment, chosen by cosmetic randomness and never the one played last. */
+  private pickAlternative(name: string): string {
+    if (!name.includes('|')) return name;
+    const list = name.split('|');
+    let i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && i === this.altLast.get(name)) i = (i + 1) % list.length;
+    this.altLast.set(name, i);
+    return list[i];
   }
 
   /** What the audio is doing now and the last sounds, for the playtest lab and tests. */
