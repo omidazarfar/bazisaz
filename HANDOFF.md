@@ -1612,6 +1612,13 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-15 — Claude — owner's evaluation recorded, Ash Arena examined, next step proposed
+The owner played the M4.A-Final games (verbatim in PROJECT-STATE.md): likes Ash Arena's idea and won it, its graphics are terrible; Tide Hopper is too simple to be interesting. Asked to choose the next step: M4.B, "a game looks finished without the agent asking", prompt handed to the owner. This replaces the cost-only suggestion in the entry below. No code changed. Reproduced on main:
+- `inspect-presentation` recommends `car` for Ash Arena's upgrade cards (`identityGuess` uses `includes('car')`) and `rock` for its enemies, and does not see `swarmer`.
+- `present --suggest "enemies"` finds nothing; "zombie shooter top-down" gives boat, car, button, rock.
+- `applyPresentation` darkens a label but keeps the author's dark outline (cards in candy-cartoon: #1b1b2f on #000000).
+- Lab taps are dropped silently for the first 20 frames (scene fade-in), and in `phone-portrait` a tap at scene coordinates misses silently (the view is taller; 139 units on a 1280-high scene). Upgrade-card taps do work in both layouts, so Run B's report was most likely aim or timing (inferred, its transcript is not in the repository).
+
 ### 2026-12-15 — Claude — pre-merge review of M4.A-Final (3 regressions fixed), then MERGED with the owner's approval
 Reviewed ad2b6e6 before merging. Widening the backdrops in the correction pass had broken three things: `space` + `neon-grid` was refused ("Use1–96 shapes", the star layer compiled to nothing); `city` lost part of its skyline on screen (the 96-shape limit drops the rest silently; the street had been dropped the same way since M4.A); `cave` had no visible rock (it sat outside the phone's view). Fixed in `src/format/presentation/{environments,compile,identities}.ts`; `m4a-final.smoke` group 6 now composes all 5 environments in all 4 art directions and fails on the old code. Local: m4a-final, m4a-presentation, m4a-variants, m3-assets-unit, mcp, catalogue pass. `art.smoke` fails one timing check ("entrances: a pop waits its delay") on the review machine, identically on main. Full CI on a1fe059: run 49555165074, first attempt, 80 success, 2 expected skips, 0 failed. Merged: engine PR #18 -> ddff19b, playtests PR #20 -> 67b9c2b (GitHub Pages deployed; the index and the M4.A-Final page were fetched, the games were not opened there). Not done: no human rating of any M4.A page or game. Open: Bazisaz still costs about 70% more tokens than Canvas on B1; Run B did not find the presentation tools; the Lab tap problems both agents reported are not reproduced. Suggested next (not authorised): reproduce those Lab tap reports, then lower the agent's cost, no new features.
 
