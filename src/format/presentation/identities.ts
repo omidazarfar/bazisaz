@@ -109,11 +109,14 @@ def({ id: 'spaceship', family: 'vehicle', about: 'Spaceship pointing up with coc
       L([w / 2, 50, w / 2, 90], 'accent', 3, 0.9)] };
   } });
 def({ id: 'drone', family: 'vehicle', about: 'Quad-rotor drone seen from above, with camera eye.', variants: ['scout', 'carrier'], suggested: { width: 90, height: 90 }, animation: 'hover', sound: ['rotor', 'beep', 'bump'],
-  build: () => ({ w: 90, h: 90, parts: [
+  build: (v) => ({ w: 90, h: 90, parts: [
     E(45, 82, 26, 5, 'shadow'),
-    L([20, 20, 70, 70], 'dark', 7), L([70, 20, 20, 70], 'dark', 7),
+    ...(v === 'carrier' ? [
+      R(10, 36, 70, 10, 'dark', 4), E(14, 41, 11, 11, 'hull2', 0.55), E(76, 41, 11, 11, 'hull2', 0.55), E(14, 41, 3.4, 3.4, 'trim'), E(76, 41, 3.4, 3.4, 'trim'),
+      R(22, 26, 46, 30, 'hull', 6), R(26, 30, 38, 8, 'hull2', 4, 0.7), R(30, 58, 30, 22, 'wood', 3), R(33, 61, 24, 16, 'wood2', 2), L([45, 56, 45, 80], 'dark', 2, 0.6), E(45, 42, 6, 6, 'glow'), E(43, 40, 1.8, 1.8, 'light')]
+    : [L([20, 20, 70, 70], 'dark', 7), L([70, 20, 20, 70], 'dark', 7),
     ...[[20, 20], [70, 20], [20, 70], [70, 70]].flatMap(([x, y]) => [E(x, y, 15, 15, 'hull2', 0.55), E(x, y, 4, 4, 'trim')]),
-    E(45, 45, 20, 18, 'hull'), E(45, 45, 12, 11, 'dark'), E(45, 45, 7, 7, 'glow'), E(42, 42, 2.4, 2.4, 'light'), R(33, 59, 24, 4, 'accent', 2)] }) });
+    E(45, 45, 20, 18, 'hull'), E(45, 45, 12, 11, 'dark'), E(45, 45, 7, 7, 'glow'), E(42, 42, 2.4, 2.4, 'light'), R(33, 59, 24, 4, 'accent', 2)])] }) });
 
 // -------------------------------------------------------------- characters
 def({ id: 'hero', family: 'character', about: 'Small human-like hero facing the viewer (front).', variants: ['adventurer', 'explorer'], suggested: { width: 70, height: 100 }, animation: 'idle-bob', sound: ['step', 'jump', 'hurt'],
@@ -166,11 +169,15 @@ def({ id: 'enemy', family: 'character', about: 'Spiky grumpy enemy blob with rea
 def({ id: 'boss', family: 'character', about: 'Large horned boss creature with glowing eyes and armour.', variants: ['demon', 'golem'], suggested: { width: 160, height: 170 }, animation: 'menace', sound: ['roar', 'stomp'],
   build: (v) => ({ w: 120, h: 130, parts: [
     E(60, 126, 46, 5, 'shadow'),
-    P(mirror([60, 6, 42, 22, 14, 14, 4, 4, 2, 36, 12, 60], 60), 'dark'),
+    ...(v === 'golem' ? [
+      R(4, 50, 112, 70, 'stone', 6), R(14, 60, 92, 50, 'stone2', 4, 0.8), R(0, 44, 34, 30, 'stone', 4), R(86, 44, 34, 30, 'stone', 4),
+      R(30, 8, 60, 44, 'stone', 6), R(34, 12, 52, 12, 'stone2', 3, 0.7), R(36, 26, 18, 8, 'glow', 2), R(66, 26, 18, 8, 'glow', 2), R(44, 40, 32, 6, 'dark', 2),
+      L([20, 70, 40, 100], 'dark', 2, 0.5), L([80, 66, 98, 96], 'dark', 2, 0.5)]
+    : [P(mirror([60, 6, 42, 22, 14, 14, 4, 4, 2, 36, 12, 60], 60), 'dark'),
     R(10, 56, 100, 62, 'hull', 18), R(22, 66, 76, 44, 'hull2', 12),
-    E(60, 38, 38, 34, v === 'golem' ? 'trim' : 'hull'), P([22, 32, 14, 6, 34, 20], 'light'), P([98, 32, 106, 6, 86, 20], 'light'),
+    E(60, 38, 38, 34, 'hull'), P([22, 32, 14, 6, 34, 20], 'light'), P([98, 32, 106, 6, 86, 20], 'light'),
     P([34, 30, 54, 40, 34, 42], 'glow'), P([86, 30, 66, 40, 86, 42], 'glow'),
-    P([36, 56, 42, 66, 48, 56, 54, 66, 60, 56, 66, 66, 72, 56, 78, 66, 84, 56, 60, 74], 'light'),
+    P([36, 56, 42, 66, 48, 56, 54, 66, 60, 56, 66, 66, 72, 56, 78, 66, 84, 56, 60, 74], 'light')]),
     R(26, 108, 26, 18, 'dark', 6), R(68, 108, 26, 18, 'dark', 6), E(60, 88, 11, 11, 'glow'), E(60, 88, 5, 5, 'light')] }) });
 
 // ------------------------------------------------------------ environment
@@ -201,8 +208,10 @@ def({ id: 'bush', family: 'environment', about: 'Rounded bush with berries.', va
     E(40, 56, 34, 4, 'shadow'), E(22, 38, 20, 18, 'leaf'), E(58, 38, 20, 18, 'leaf'), E(40, 30, 24, 24, 'leaf'), E(40, 20, 14, 8, 'light', 0.4), E(30, 40, 14, 12, 'leaf2', 0.6),
     ...(v === 'flowering' ? [E(26, 26, 5, 5, 'accent'), E(52, 20, 5, 5, 'accent'), E(60, 42, 5, 5, 'accent'), E(34, 46, 4, 4, 'accent')] : [E(28, 44, 3, 3, 'accent'), E(52, 46, 3, 3, 'accent')])] }) });
 def({ id: 'cloud', family: 'environment', about: 'Soft cloud (decorative).', variants: ['puffy', 'storm'], suggested: { width: 140, height: 70 }, animation: 'drift', sound: [],
-  build: (v) => ({ w: 140, h: 70, parts: [
-    E(70, 56, 56, 6, 'shadow', 0.15), E(36, 44, 26, 18, v === 'storm' ? 'stone' : 'cloud'), E(70, 34, 32, 26, v === 'storm' ? 'stone' : 'cloud'), E(104, 44, 26, 18, v === 'storm' ? 'stone' : 'cloud'), R(28, 40, 88, 22, v === 'storm' ? 'stone' : 'cloud', 11),
+  build: (v) => v === 'storm' ? { w: 140, h: 70, parts: [
+    E(70, 30, 62, 14, 'stone'), E(34, 38, 28, 14, 'stone'), E(106, 38, 28, 14, 'stone'), R(20, 34, 100, 16, 'stone', 8), E(70, 26, 30, 9, 'stone2', 0.5), P([72, 46, 62, 62, 70, 60, 64, 70, 80, 54, 72, 56, 78, 46], 'gold')] }
+    : ({ w: 140, h: 70, parts: [
+    E(70, 56, 56, 6, 'shadow', 0.15), E(36, 44, 26, 18, 'cloud'), E(70, 34, 32, 26, 'cloud'), E(104, 44, 26, 18, 'cloud'), R(28, 40, 88, 22, 'cloud', 11),
     E(60, 24, 14, 7, 'cloud', 0.35)] }) });
 def({ id: 'island', family: 'environment', about: 'Small island with sand, grass and a palm.', variants: ['tropical'], suggested: { width: 160, height: 120 }, animation: 'none', sound: [],
   build: () => ({ w: 160, h: 120, parts: [
@@ -215,12 +224,15 @@ def({ id: 'building', family: 'environment', about: 'Building facade with lit wi
     E(60, 106, 52, 4, 'shadow'), R(14, 44, 92, 62, 'hull', 2), P([6, 46, 60, 6, 114, 46], 'accent'), P([20, 46, 60, 14, 100, 46], 'hull2', 0.5),
     R(24, 60, 22, 22, 'glass', 2), R(74, 60, 22, 22, 'glass', 2), R(50, 70, 20, 36, 'dark', 3), E(66, 90, 2, 2, 'trim'), R(84, 18, 12, 20, 'dark', 1)] } });
 def({ id: 'platform', family: 'environment', about: 'Ground / platform slab with a grass lip.', variants: ['grass', 'stone', 'metal'], suggested: { width: 240, height: 60 }, animation: 'none', sound: [],
-  build: (v) => ({ w: 240, h: 60, parts: [
+  build: (v) => v === 'metal' ? { w: 240, h: 60, parts: [
+    R(0, 8, 240, 46, 'dark', 3), R(0, 8, 240, 12, 'stone2', 3), R(0, 10, 240, 3, 'light', 0, 0.5), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => L([i * 30, 54, i * 30 + 30, 20], 'stone', 3, 0.85)), ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => E(i * 30, 14, 2.2, 2.2, 'light', 0.8)), R(0, 50, 240, 6, 'stone', 2)] } : ({ w: 240, h: 60, parts: [
     R(0, 12, 240, 48, v === 'grass' ? 'wood' : 'stone', 4), R(0, 16, 240, 8, v === 'grass' ? 'leaf2' : 'stone2', 0, 0.5),
-    R(0, 0, 240, 18, v === 'grass' ? 'leaf' : 'stone2', 6), ...[20, 70, 120, 170, 214].map((x, i) => R(x, 30 + (i % 2) * 10, 16, 6, 'stone2', 3, 0.5)), L([0, 18, 240, 18], 'light', 2, 0.45)] }) });
+    R(0, 0, 240, 18, v === 'grass' ? 'leaf' : 'stone2', 6), ...[20, 70, 120, 170, 214].map((x, i) => R(x, 30 + (i % 2) * 10, 16, 6, 'stone2', 3, 0.5)), L([0, 18, 240, 18], 'light', 2, 0.45), ...(v === 'stone' ? [L([0, 38, 240, 38], 'dark', 1.6, 0.45), ...[30, 90, 150, 210].map((x) => L([x, 18, x, 38], 'dark', 1.6, 0.45)), ...[0, 60, 120, 180, 240].map((x) => L([x, 38, x, 60], 'dark', 1.6, 0.45))] : [])] }) });
 def({ id: 'water', family: 'environment', about: 'Stylised water surface tile (wide).', variants: ['river', 'sea'], suggested: { width: 360, height: 360 }, animation: 'ripple', sound: ['water'],
-  build: (v) => ({ w: 120, h: 120, parts: [
-    R(0, 0, 120, 120, 'water'), ...[[14, 20, 40], [66, 10, 36], [28, 52, 52], [80, 60, 30], [10, 88, 36], [60, 100, 44]].map(([x, y, w]) => L([x, y, x + w * 0.3, y - 3, x + w * 0.6, y + 2, x + w, y], 'light', 2.4, v === 'sea' ? 0.35 : 0.5)),
+  build: (v) => v === 'sea' ? { w: 120, h: 120, parts: [
+    R(0, 0, 120, 120, 'water'), R(0, 0, 120, 40, 'dark', 0, 0.12), ...[0, 1, 2, 3].flatMap((r) => [0, 1].map((c) => L([c * 60 - 6 + (r % 2) * 30, 18 + r * 30, c * 60 + 12 + (r % 2) * 30, 8 + r * 30, c * 60 + 30 + (r % 2) * 30, 18 + r * 30, c * 60 + 48 + (r % 2) * 30, 10 + r * 30], 'light', 3, 0.4)))] }
+    : ({ w: 120, h: 120, parts: [
+    R(0, 0, 120, 120, 'water'), ...[[14, 20, 40], [66, 10, 36], [28, 52, 52], [80, 60, 30], [10, 88, 36], [60, 100, 44]].map(([x, y, w]) => L([x, y, x + w * 0.3, y - 3, x + w * 0.6, y + 2, x + w, y], 'light', 2.4, 0.5)),
     ...[[44, 36], [100, 84], [20, 70]].map(([x, y]) => E(x, y, 4, 2, 'light', 0.4))] }) });
 
 // ---------------------------------------------------------------- gameplay
@@ -234,26 +246,26 @@ def({ id: 'gem', family: 'gameplay', about: 'Faceted gem.', variants: ['diamond'
 def({ id: 'heart', family: 'gameplay', about: 'Heart: life / health pickup or HUD icon.', variants: ['full', 'empty'], suggested: { width: 52, height: 48 }, animation: 'pulse', sound: ['collect'],
   build: (v) => ({ w: 60, h: 56, parts: [P(heart(), v === 'empty' ? 'dark' : 'hull'), ...(v === 'empty' ? [] : [E(18, 17, 5.5, 3.6, 'light', 0.75), E(24.5, 12.5, 1.8, 1.4, 'light', 0.9)])] }) });
 def({ id: 'key', family: 'gameplay', about: 'Key pickup.', variants: ['gold', 'silver'], suggested: { width: 40, height: 80 }, animation: 'float-shine', sound: ['collect'],
-  build: (v) => ({ w: 40, h: 90, parts: [R(17, 28, 7, 56, v === 'silver' ? 'light' : 'gold', 2), R(24, 60, 10, 6, 'gold', 1), R(24, 74, 8, 6, 'gold', 1), E(20, 18, 16, 16, 'gold'), E(20, 18, 8, 8, 'dark'), E(14, 12, 4, 3, 'light', 0.8)] }) });
+  build: (v) => v === 'silver' ? { w: 40, h: 90, parts: [R(17, 34, 7, 52, 'light', 2), R(6, 66, 11, 5, 'light', 1), R(6, 76, 9, 5, 'light', 1), R(24, 70, 8, 5, 'light', 1), E(20, 10, 8, 8, 'light'), E(10, 20, 8, 8, 'light'), E(30, 20, 8, 8, 'light'), E(20, 22, 9, 9, 'light'), E(20, 18, 4, 4, 'dark'), E(17, 8, 2.4, 2, 'hull2', 0.9)] } : ({ w: 40, h: 90, parts: [R(17, 28, 7, 56, 'gold', 2), R(24, 60, 10, 6, 'gold', 1), R(24, 74, 8, 6, 'gold', 1), E(20, 18, 16, 16, 'gold'), E(20, 18, 8, 8, 'dark'), E(14, 12, 4, 3, 'light', 0.8)] }) });
 def({ id: 'chest', family: 'gameplay', about: 'Treasure chest.', variants: ['wood', 'iron'], suggested: { width: 90, height: 70 }, animation: 'none', sound: ['open'],
-  build: () => ({ w: 90, h: 70, parts: [E(45, 66, 38, 4, 'shadow'), R(6, 30, 78, 34, 'wood', 4), P([6, 32, 8, 12, 45, 4, 82, 12, 84, 32], 'wood2'), R(6, 28, 78, 6, 'gold'), R(40, 24, 10, 24, 'gold', 2), R(43, 32, 4, 8, 'dark', 1), L([22, 12, 22, 62], 'dark', 2, 0.4), L([68, 12, 68, 62], 'dark', 2, 0.4)] }) });
+  build: (v) => v === 'iron' ? { w: 90, h: 70, parts: [E(45, 66, 38, 4, 'shadow'), R(6, 32, 78, 32, 'stone', 3), P([6, 34, 10, 14, 24, 6, 66, 6, 80, 14, 84, 34], 'stone2'), R(6, 30, 78, 7, 'dark', 2), R(14, 30, 7, 34, 'dark', 1), R(69, 30, 7, 34, 'dark', 1), R(38, 28, 14, 20, 'gold', 3), E(45, 37, 3.2, 3.2, 'dark'), ...[16, 28, 62, 74].map((x) => E(x, 44, 1.8, 1.8, 'light', 0.8)), L([12, 20, 36, 12], 'light', 2, 0.35)] } : ({ w: 90, h: 70, parts: [E(45, 66, 38, 4, 'shadow'), R(6, 30, 78, 34, 'wood', 4), P([6, 32, 8, 12, 45, 4, 82, 12, 84, 32], 'wood2'), R(6, 28, 78, 6, 'gold'), R(40, 24, 10, 24, 'gold', 2), R(43, 32, 4, 8, 'dark', 1), L([22, 12, 22, 62], 'dark', 2, 0.4), L([68, 12, 68, 62], 'dark', 2, 0.4)] }) });
 def({ id: 'door', family: 'gameplay', about: 'Door / exit.', variants: ['wood', 'steel'], suggested: { width: 80, height: 120 }, animation: 'none', sound: ['open'],
-  build: () => ({ w: 70, h: 110, parts: [R(4, 6, 62, 102, 'dark', 6), P([10, 108, 10, 28, 35, 10, 60, 28, 60, 108], 'wood'), P([14, 108, 14, 30, 35, 16, 56, 30, 56, 108], 'wood2', 0.7), E(48, 66, 4.5, 4.5, 'trim'), L([35, 14, 35, 108], 'dark', 1.5, 0.4)] }) });
+  build: (v) => v === 'steel' ? { w: 70, h: 110, parts: [R(4, 4, 62, 104, 'dark', 3), R(8, 8, 54, 98, 'stone', 2), R(12, 12, 46, 42, 'stone2', 2), R(12, 58, 46, 44, 'stone2', 2), R(18, 18, 34, 9, 'glass', 2), ...[[14, 14], [56, 14], [14, 98], [56, 98]].map(([x, y]) => E(x, y, 2, 2, 'light', 0.8)), E(54, 56, 4.5, 4.5, 'gold'), L([8, 56, 62, 56], 'dark', 2, 0.6)] } : ({ w: 70, h: 110, parts: [R(4, 6, 62, 102, 'dark', 6), P([10, 108, 10, 28, 35, 10, 60, 28, 60, 108], 'wood'), P([14, 108, 14, 30, 35, 16, 56, 30, 56, 108], 'wood2', 0.7), E(48, 66, 4.5, 4.5, 'trim'), L([35, 14, 35, 108], 'dark', 1.5, 0.4)] }) });
 def({ id: 'portal', family: 'gameplay', about: 'Swirling portal ring.', variants: ['violet', 'sun'], suggested: { width: 90, height: 120 }, animation: 'swirl', sound: ['whoosh'],
-  build: () => ({ w: 80, h: 110, parts: [E(40, 55, 38, 52, 'hull'), E(40, 55, 30, 44, 'hull2'), E(40, 55, 22, 34, 'dark'), E(40, 55, 12, 22, 'glow', 0.7), E(40, 55, 5, 11, 'light'), L([14, 55, 20, 30, 40, 14], 'light', 2.5, 0.7), L([66, 55, 60, 80, 40, 96], 'light', 2.5, 0.7)] }) });
+  build: (v) => v === 'sun' ? { w: 80, h: 110, parts: [...Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a); return P([40 + c * 24 - sn * 5, 55 + sn * 36 + c * 5 * 1.4, 40 + c * 40, 55 + sn * 53, 40 + c * 24 + sn * 5, 55 + sn * 36 - c * 5 * 1.4], i % 2 ? 'gold2' : 'gold'); }), E(40, 55, 26, 36, 'gold'), E(40, 55, 20, 29, 'hull2'), E(40, 55, 12, 18, 'glow', 0.85), E(34, 46, 4, 6, 'light', 0.8)] } : ({ w: 80, h: 110, parts: [E(40, 55, 38, 52, 'hull'), E(40, 55, 30, 44, 'hull2'), E(40, 55, 22, 34, 'dark'), E(40, 55, 12, 22, 'glow', 0.7), E(40, 55, 5, 11, 'light'), L([14, 55, 20, 30, 40, 14], 'light', 2.5, 0.7), L([66, 55, 60, 80, 40, 96], 'light', 2.5, 0.7)] }) });
 def({ id: 'shield', family: 'gameplay', about: 'Shield power-up.', variants: ['round', 'heater'], suggested: { width: 60, height: 70 }, animation: 'float-shine', sound: ['powerup'],
-  build: () => ({ w: 60, h: 70, parts: [P([30, 2, 56, 10, 54, 40, 30, 68, 6, 40, 4, 10], 'hull'), P([30, 10, 48, 15, 47, 38, 30, 58, 13, 38, 12, 15], 'hull2'), P([30, 10, 48, 15, 47, 38, 30, 38], 'light', 0.35), P(star(30, 34, 11, 5, 5), 'trim'), L([30, 6, 30, 62], 'light', 1.2, 0.3)] }) });
+  build: (v) => v === 'round' ? { w: 60, h: 70, parts: [E(30, 37, 28, 28, 'hull'), E(30, 37, 23, 23, 'hull2'), E(30, 37, 23, 23, 'dark', 0.12), ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => E(30 + Math.cos((i / 8) * 6.2832) * 25.5, 37 + Math.sin((i / 8) * 6.2832) * 25.5, 1.8, 1.8, 'light', 0.8)), E(30, 37, 8.5, 8.5, 'trim'), E(30, 37, 4.5, 4.5, 'light', 0.9), E(21, 26, 7, 4, 'light', 0.5)] } : ({ w: 60, h: 70, parts: [P([30, 2, 56, 10, 54, 40, 30, 68, 6, 40, 4, 10], 'hull'), P([30, 10, 48, 15, 47, 38, 30, 58, 13, 38, 12, 15], 'hull2'), P([30, 10, 48, 15, 47, 38, 30, 38], 'light', 0.35), P(star(30, 34, 11, 5, 5), 'trim'), L([30, 6, 30, 62], 'light', 1.2, 0.3)] }) });
 def({ id: 'star', family: 'gameplay', about: 'Star power-up / reward.', variants: ['gold', 'comet'], suggested: { width: 60, height: 60 }, animation: 'float-shine', sound: ['powerup'],
-  build: () => ({ w: 64, h: 64, parts: [P(star(32, 33, 30, 13, 5), 'gold2'), P(star(32, 33, 23, 10, 5), 'gold'), P([32, 33, 12, 22, 20, 14], 'light', 0.7), E(32, 36, 4.5, 4.5, 'gold2', 0.6)] }) });
+  build: (v) => v === 'comet' ? { w: 64, h: 64, parts: [P([34, 18, 2, 46, 26, 36], 'accent', 0.6), P([40, 28, 12, 62, 36, 42], 'hull2', 0.5), P(star(42, 24, 18, 8, 5), 'gold2'), P(star(42, 24, 14, 6, 5), 'gold'), P([42, 24, 31, 19, 36, 14], 'light', 0.7), E(42, 26, 3, 3, 'gold2', 0.6)] } : ({ w: 64, h: 64, parts: [P(star(32, 33, 30, 13, 5), 'gold2'), P(star(32, 33, 23, 10, 5), 'gold'), P([32, 33, 12, 22, 20, 14], 'light', 0.7), E(32, 36, 4.5, 4.5, 'gold2', 0.6)] }) });
 def({ id: 'crate', family: 'gameplay', about: 'Wooden/metal crate: a solid obstacle or pickup box.', variants: ['wood', 'metal'], suggested: { width: 70, height: 70 }, animation: 'none', sound: ['thud'],
-  build: () => ({ w: 70, h: 70, parts: [E(35, 67, 30, 3, 'shadow'), R(4, 4, 62, 62, 'wood', 3), R(10, 10, 50, 50, 'wood2', 2), L([10, 10, 60, 60], 'dark', 4, 0.7), L([60, 10, 10, 60], 'dark', 4, 0.7), R(4, 4, 62, 62, 'dark', 3, 0.0), E(12, 12, 2, 2, 'light'), E(58, 12, 2, 2, 'light'), E(12, 58, 2, 2, 'light'), E(58, 58, 2, 2, 'light')] }) });
+  build: (v) => v === 'metal' ? { w: 70, h: 70, parts: [E(35, 67, 30, 3, 'shadow'), R(4, 4, 62, 62, 'dark', 3), R(7, 7, 56, 56, 'stone', 2), ...[18, 31, 44].map((y) => R(9, y, 52, 6, 'stone2', 1, 0.9)), ...[[4, 4], [48, 4], [4, 48], [48, 48]].map(([x, y]) => R(x, y, 18, 18, 'dark', 2)), ...[[13, 13], [57, 13], [13, 57], [57, 57]].map(([x, y]) => E(x, y, 2.2, 2.2, 'light', 0.85)), R(26, 26, 18, 18, 'gold', 2, 0.9)] } : ({ w: 70, h: 70, parts: [E(35, 67, 30, 3, 'shadow'), R(4, 4, 62, 62, 'wood', 3), R(10, 10, 50, 50, 'wood2', 2), L([10, 10, 60, 60], 'dark', 4, 0.7), L([60, 10, 10, 60], 'dark', 4, 0.7), R(4, 4, 62, 62, 'dark', 3, 0.0), E(12, 12, 2, 2, 'light'), E(58, 12, 2, 2, 'light'), E(12, 58, 2, 2, 'light'), E(58, 58, 2, 2, 'light')] }) });
 def({ id: 'spikes', family: 'gameplay', about: 'Spike row: an unmistakable hazard (never decoration).', variants: ['floor', 'bar'], suggested: { width: 100, height: 50 }, animation: 'none', sound: ['hurt'],
-  build: () => ({ w: 100, h: 50, parts: [R(0, 38, 100, 12, 'dark', 3), ...[0, 1, 2, 3].map((i) => P([4 + i * 24, 40, 16 + i * 24, 2, 28 + i * 24, 40], 'hull')), ...[0, 1, 2, 3].map((i) => P([16 + i * 24, 2, 22 + i * 24, 40, 16 + i * 24, 40], 'light', 0.5)), ...[0, 1, 2, 3].map((i) => E(16 + i * 24, 6, 2.2, 2.2, 'glow'))] }) });
+  build: (v) => v === 'bar' ? { w: 100, h: 50, parts: [R(0, 20, 100, 10, 'dark', 4), R(2, 22, 96, 4, 'stone2', 2, 0.8), ...[0, 1, 2, 3, 4].flatMap((i) => [P([8 + i * 20, 20, 16 + i * 20, 1, 24 + i * 20, 20], 'hull'), P([8 + i * 20, 30, 16 + i * 20, 49, 24 + i * 20, 30], 'hull'), E(16 + i * 20, 25, 4.2, 4.2, 'glow')])] } : ({ w: 100, h: 50, parts: [R(0, 38, 100, 12, 'dark', 3), ...[0, 1, 2, 3].map((i) => P([4 + i * 24, 40, 16 + i * 24, 2, 28 + i * 24, 40], 'hull')), ...[0, 1, 2, 3].map((i) => P([16 + i * 24, 2, 22 + i * 24, 40, 16 + i * 24, 40], 'light', 0.5)), ...[0, 1, 2, 3].map((i) => E(16 + i * 24, 6, 2.2, 2.2, 'glow'))] }) });
 def({ id: 'log', family: 'environment', about: 'Floating log / plank obstacle, wide and low (side view).', variants: ['log', 'plank'], suggested: { width: 250, height: 64 }, animation: 'bob', sound: ['thud'],
   build: (v) => v === 'plank' ? { w: 100, h: 26, parts: [E(50, 24, 44, 3, 'shadow'), R(2, 3, 96, 20, 'wood', 4), L([6, 9, 94, 9], 'wood2', 1.6, 0.7), L([6, 15, 94, 15], 'wood2', 1.6, 0.7), E(12, 13, 1.6, 1.6, 'dark'), E(88, 13, 1.6, 1.6, 'dark')] }
     : { w: 100, h: 26, parts: [E(50, 24, 44, 3, 'shadow'), R(8, 2, 84, 21, 'wood', 10), R(12, 4, 76, 7, 'wood2', 3, 0.7), L([20, 15, 36, 15], 'dark', 1.4, 0.5), L([52, 18, 74, 18], 'dark', 1.4, 0.5), E(10, 12.5, 6, 10, 'wood2'), E(10, 12.5, 3, 5.5, 'wood'), E(90, 12.5, 6, 10, 'wood2'), E(90, 12.5, 3, 5.5, 'wood')] } });
 def({ id: 'mine', family: 'gameplay', about: 'Floating spiked mine: an unmistakable hazard.', variants: ['naval', 'buoy'], suggested: { width: 100, height: 100 }, animation: 'bob', sound: ['hurt'],
-  build: (v) => ({ w: 60, h: 60, parts: [E(30, 57, 18, 3, 'shadow'), P(star(30, 30, 29, 19, 8), 'dark'), E(30, 30, 18, 18, v === 'buoy' ? 'accent' : 'hull'), E(30, 30, 11, 11, v === 'buoy' ? 'light' : 'hull2'), E(30, 30, 4.5, 4.5, 'glow'), E(24, 23, 4, 3, 'light', 0.8), R(27, 0, 6, 8, 'dark', 2)] }) });
+  build: (v) => v === 'buoy' ? { w: 60, h: 60, parts: [E(30, 57, 18, 3, 'shadow'), P(star(30, 32, 25, 20, 8), 'dark', 0.55), P([14, 44, 20, 22, 40, 22, 46, 44], 'accent'), P([20, 22, 40, 22, 38, 14, 22, 14], 'light'), R(15, 31, 30, 5, 'light', 1), R(27, 4, 6, 12, 'dark', 2), E(30, 4, 5, 5, 'glow'), E(22, 30, 3, 3, 'light', 0.8)] } : ({ w: 60, h: 60, parts: [E(30, 57, 18, 3, 'shadow'), P(star(30, 30, 29, 19, 8), 'dark'), E(30, 30, 18, 18, 'hull'), E(30, 30, 11, 11, 'hull2'), E(30, 30, 4.5, 4.5, 'glow'), E(24, 23, 4, 3, 'light', 0.8), R(27, 0, 6, 8, 'dark', 2)] }) });
 def({ id: 'ripple', family: 'environment', about: 'Short water streak / foam dash for scrolling water or lane markers (decorative).', variants: ['streak', 'foam'], suggested: { width: 20, height: 60 }, animation: 'none', sound: [],
   build: (v) => v === 'foam' ? { w: 20, h: 60, parts: [E(10, 14, 6, 10, 'cloud', 0.85), E(10, 32, 8, 12, 'cloud', 0.9), E(10, 50, 5, 8, 'cloud', 0.8)] } : { w: 20, h: 60, parts: [L([10, 2, 7, 16, 13, 30, 7, 44, 10, 58], 'light', 3.4, 0.9), E(10, 30, 2.4, 2.4, 'cloud', 0.9)] } });
 
@@ -261,7 +273,7 @@ def({ id: 'ripple', family: 'environment', about: 'Short water streak / foam das
 def({ id: 'panel', family: 'ui', about: 'Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).', variants: ['plain', 'ribbon'], suggested: { width: 560, height: 360 }, animation: 'none', sound: ['tap'], slice: 9,
   build: (v) => ({ w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.25), R(0, 0, 38, 37, 'dark', 8), R(1.6, 1.6, 34.8, 33.8, 'hull', 7), R(3, 3, 32, 14, 'light', 6, 0.35), ...(v === 'ribbon' ? [R(0, 0, 38, 6, 'accent', 6)] : [])] }) });
 def({ id: 'button', family: 'ui', about: 'Stretchable button: raised, with a lighter top edge so it reads as pressable (nine-slice).', variants: ['primary', 'soft'], suggested: { width: 360, height: 110 }, animation: 'none', sound: ['tap'], slice: 9,
-  build: (v) => ({ w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.3), R(0, 0, 38, 17, 'dark', 8), R(1.4, 1.4, 35.2, 14.2, v === 'soft' ? 'hull2' : 'accent', 7), R(3, 2.6, 32, 5.2, 'light', 3, 0.45)] }) });
+  build: (v) => v === 'soft' ? { w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.2), R(0, 0, 38, 17, 'hull', 8.5), R(1.6, 1.6, 34.8, 13.8, 'hull2', 7.5), R(1.6, 8, 34.8, 7.4, 'hull', 6, 0.35)] } : ({ w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.3), R(0, 0, 38, 17, 'dark', 8), R(1.4, 1.4, 35.2, 14.2, 'accent', 7), R(3, 2.6, 32, 5.2, 'light', 3, 0.45)] }) });
 
 export const IDENTITIES: readonly IdentityDef[] = D;
 export const identityIds = (): string[] => D.map((d) => d.id);

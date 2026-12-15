@@ -9,7 +9,7 @@ import { identityDef, type IdentityArt, type Part, type Role } from './identitie
 import { darken, jitter, lighten, mix, theme as themeById, type Naturals, type Palette, type Theme } from './themes';
 
 export interface VisualRequest { identity: string; theme: string; variant?: string; palette?: string | Partial<Palette>; seed?: number }
-export interface Compiled { slice?: number; art: VectorArt; id: string; width: number; height: number; shapes: number; theme: string; palette: string; variant: string }
+export interface Compiled { surface?: string; slice?: number; art: VectorArt; id: string; width: number; height: number; shapes: number; theme: string; palette: string; variant: string }
 export class PresentationError extends Error { code: string; path: string; suggestion: string; constructor(code: string, path: string, message: string, suggestion: string) { super(`${message} Fix: ${suggestion}`); this.code = code; this.path = path; this.suggestion = suggestion; } }
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -70,8 +70,13 @@ export function compile(req: VisualRequest): Compiled {
   const { name: palName, palette } = resolvePalette(th, req.palette);
   const art = compileParts(def.build(variant), th, palette, req.seed ?? 0, CRISP.has(def.id));
   const margin = th.kit.glow ? 5 : th.kit.outline ? Math.ceil(th.kit.outline) + 1 : 2;
-  return { ...(def.slice ? { slice: Math.round((def.slice + margin) * th.kit.scale) } : {}), art, id: visualId(req, variant, palName), width: art.width, height: art.height, shapes: art.shapes.length, theme: th.id, palette: palName, variant };
+  // For interface identities (button, panel): the colour of the face that text will sit on, so labels can be made readable against it.
+  const face = def.family === 'ui' ? ramp(palette, req.seed ?? 0, th.naturals).hull : undefined;
+  const surface = face ? (th.kit.darkFill ? mix(face, palette.dark, th.kit.darkFill) : face) : undefined;
+  return { ...(surface ? { surface } : {}), ...(def.slice ? { slice: Math.round((def.slice + margin) * th.kit.scale) } : {}), art, id: visualId(req, variant, palName), width: art.width, height: art.height, shapes: art.shapes.length, theme: th.id, palette: palName, variant };
 }
+/** Empty border (in art units) the compiler adds around every drawing so strokes and glow are never clipped. */
+export const artMargin = (th: Theme): number => (th.kit.glow ? 5 : th.kit.outline ? Math.ceil(th.kit.outline) + 1 : 2);
 /** Parts -> vector-v1 art in a theme's style kit. Shared by identities and by environment backdrops. */
 export function compileParts(art0: IdentityArt, th: Theme, palette: Palette, seed: number, crisp: boolean, scale?: number): VectorArt {
   const colors = ramp(palette, seed, th.naturals), kit = scale ? { ...th.kit, scale } : th.kit;

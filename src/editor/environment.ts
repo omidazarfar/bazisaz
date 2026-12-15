@@ -4,14 +4,15 @@
  * Re-running with the same request is idempotent (the previous environment objects are replaced, assets are content-addressed).
  */
 import type { GameObject, GameProject, ImageAsset } from '../format/types';
-import { compile, compileParts, PresentationError, resolvePalette, visualId } from '../format/presentation/compile';
-import { ENVIRONMENT_KINDS, environment, type EnvironmentKind, type Rect } from '../format/presentation/environments';
+import { artMargin, compile, compileParts, PresentationError, resolvePalette, visualId } from '../format/presentation/compile';
+import { ENVIRONMENT_KINDS, UNIT, environment, type EnvironmentKind, type Rect } from '../format/presentation/environments';
 import { identityDef } from '../format/presentation/identities';
 import { theme as themeById } from '../format/presentation/themes';
 import { authorArtPack } from './assetIntelligence';
+import { textBox } from './presentation';
 
 export interface EnvironmentRequest { scene: string; kind: EnvironmentKind; theme: string; palette?: string | Record<string, string>; seed?: number; density?: number; keepClear?: Rect[]; hide?: string[]; dryRun?: boolean }
-export interface EnvironmentResult { project: GameProject; summary: { scene: string; kind: string; theme: string; backdrop: string; decor: number; assets: number; reused: number; hidden: string[]; payloadBytes: number; note?: string } }
+export interface EnvironmentResult { project: GameProject; summary: { scene: string; kind: string; theme: string; backdrop: string; layers: string[]; decor: number; assets: number; reused: number; hidden: string[]; payloadBytes: number; note?: string } }
 const fail = (code: string, path: string, message: string, suggestion: string): never => { throw new PresentationError(code, path, message, suggestion); };
 const AUTHOR = 'Bazisaz presentation library';
 const PREFIX = 'env-';
@@ -34,13 +35,24 @@ export async function composeEnvironment(project: GameProject, request: Environm
   if (!Array.isArray(hide) || hide.length > 128 || hide.some((h) => typeof h !== 'string')) fail('environment.hide', 'hide', 'hide is up to 128 object ids.', 'Scenery you want to replace, e.g. the old rectangle banks.');
   for (const id of hide) if (!scene.objects.some((o) => o.id === id)) fail('environment.hide', 'hide', `No object "${id}" in scene ${scene.id}.`, 'Check the ids with game_summary.');
   const { name: palName, palette } = resolvePalette(th, request.palette);
-  const env = environment(request.kind, scene.width, scene.height, seed, density, keep);
-  const backdropArt = compileParts(env.art, th, palette, seed, false, 2);
-  const backdropId = `pe-${request.kind}-${th.id}-${palName}-${seed}-${scene.width}x${scene.height}`.toLowerCase();
+  // Decor also keeps clear of every visible text in the scene (titles, instructions, HUD words): it never runs behind lettering.
+  // Screen-fixed words sit at screen coordinates, decor at world coordinates: on a taller phone they drift apart by up to this much.
+  const sceneExtra = Math.round(scene.height * 0.12);
+  const texts = scene.objects.filter((o) => o.visible !== false && !o.id.startsWith(PREFIX)).flatMap((o) => { const b = textBox(o); const pad = o.fixed ? sceneExtra : 10; return b ? [{ x: b.x - 16, y: b.y - pad, width: b.width + 32, height: b.height + pad * 2 }] : []; });
+  const env = environment(request.kind, scene.width, scene.height, seed, density, [...keep, ...texts]);
+  const tag = `${request.kind}-${th.id}-${palName}-${seed}`.toLowerCase();
+  const backdropId = `pe-${tag}-${scene.width}x${scene.height}`;
+  const side = Math.max(env.art.w, env.art.h) + 2 * artMargin(th);
+  const backScale = Math.max(1, Math.min(4, Math.floor(1000 / side)));
+  const backdropArt = compileParts(env.art, th, palette, seed, false, backScale);
+  const frontId = env.front ? `pb-${tag}-${scene.width}x${scene.height}` : null;
+  const frontArt = env.front ? compileParts(env.front, th, palette, seed, false, backScale) : null;
+  const flowId = env.flow ? `pf-${tag}-${scene.width}` : null;
+  const flowArt = env.flow ? compileParts(env.flow.art, th, palette, seed, false, Math.max(1, Math.min(8, Math.floor(1000 / (env.flow.art.w + 2 * artMargin(th)))))) : null;
   const decorCompiled = new Map<string, ReturnType<typeof compile>>();
   for (const dc of env.decor) { if (!identityDef(dc.identity)) continue; const c = compile({ identity: dc.identity, theme: th.id, variant: dc.variant, palette: request.palette, seed }); decorCompiled.set(c.id, c); void visualId; }
-  const fresh = [{ id: backdropId, art: backdropArt }, ...[...decorCompiled.values()].map((c) => ({ id: c.id, art: c.art }))].filter((a) => !next.assets[a.id]);
-  const reused = decorCompiled.size + 1 - fresh.length;
+  const fresh = [{ id: backdropId, art: backdropArt }, ...(frontId && frontArt ? [{ id: frontId, art: frontArt }] : []), ...(flowId && flowArt ? [{ id: flowId, art: flowArt }] : []), ...[...decorCompiled.values()].map((c) => ({ id: c.id, art: c.art }))].filter((a) => !next.assets[a.id]);
+  const reused = decorCompiled.size + 1 + (frontId ? 1 : 0) + (flowId ? 1 : 0) - fresh.length;
   let working = next, payload = 0;
   const direction = { identity: th.name, palette: Object.values(th.palettes[th.defaultPalette]).filter((v): v is string => typeof v === 'string').slice(0, 12), typography: th.fontFamily, environment: env.about.slice(0, 200) };
   for (let i = 0; i < fresh.length; i += 16) {
@@ -50,8 +62,13 @@ export async function composeEnvironment(project: GameProject, request: Environm
   for (const a of fresh) payload += (working.assets[a.id] as ImageAsset | undefined)?.src.length ?? 0;
   const sc = working.scenes.find((s) => s.id === scene.id)!;
   sc.objects = sc.objects.filter((o) => !o.id.startsWith(PREFIX));
-  const backdrop: GameObject = { id: `${PREFIX}backdrop`, name: 'Environment backdrop', x: 0, y: 0, width: sc.width, height: sc.height, visual: { kind: 'image', asset: backdropId }, tags: ['backdrop'], visible: true, behaviors: [], locked: true, z: -100 };
+  // One box for every layer: the art's own margin included, so art units line up with world units whatever the theme.
+  const m = artMargin(th) * UNIT, lb = { x: env.box.x - m, y: env.box.y - m, width: env.box.width + 2 * m, height: env.box.height + 2 * m };
+  const cover = (id: string, name: string, asset: string, z: number, behaviors: GameObject['behaviors'] = []): GameObject => ({ id: `${PREFIX}${id}`, name, x: Math.round(lb.x), y: Math.round(lb.y), width: Math.round(lb.width), height: Math.round(lb.height), visual: { kind: 'image', asset }, tags: ['backdrop'], visible: true, behaviors, locked: true, z });
+  const backdrop = cover('backdrop', 'Environment backdrop', backdropId, -100);
   const things: GameObject[] = [backdrop];
+  if (flowId && env.flow) things.push(cover('flow', 'Environment flow', flowId, -99, [{ type: 'scrollImage', vx: env.flow.vx, vy: env.flow.vy }]));
+  if (frontId) things.push(cover('banks', 'Environment banks', frontId, -98));
   env.decor.forEach((dc, i) => {
     const c = [...decorCompiled.values()].find((x) => x.id === compile({ identity: dc.identity, theme: th.id, variant: dc.variant, palette: request.palette, seed }).id)!;
     things.push({ id: `${PREFIX}decor-${i + 1}`, name: `Decor ${i + 1}`, x: dc.x, y: dc.y, width: dc.width, height: dc.height, visual: { kind: 'image', asset: c.id }, tags: ['decor'], visible: true, behaviors: [], locked: true, z: dc.z });
@@ -60,6 +77,6 @@ export async function composeEnvironment(project: GameProject, request: Environm
   const hidden: string[] = [];
   for (const id of hide) { const o = sc.objects.find((x) => x.id === id); if (o && o.visible) { o.visible = false; hidden.push(id); } }
   sc.background = null;
-  const summary = { scene: sc.id, kind: request.kind, theme: th.id, backdrop: backdropId, decor: env.decor.length, assets: fresh.length, reused, hidden, payloadBytes: payload, ...(request.dryRun ? { note: 'dryRun: nothing is stored.' } : {}) };
+  const summary = { scene: sc.id, kind: request.kind, theme: th.id, backdrop: backdropId, layers: things.filter((t) => t.tags.includes('backdrop')).map((t) => t.id), decor: env.decor.length, assets: fresh.length, reused, hidden, payloadBytes: payload, ...(request.dryRun ? { note: 'dryRun: nothing is stored.' } : {}) };
   return { project: request.dryRun ? project : working, summary };
 }

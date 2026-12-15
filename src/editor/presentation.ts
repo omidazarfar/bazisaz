@@ -8,7 +8,7 @@
 import type { GameProject, GameObject, ImageAsset } from '../format/types';
 import { compile, poseArt, ANIMATION_RECIPES, PresentationError, type VisualRequest } from '../format/presentation/compile';
 import { identityDef } from '../format/presentation/identities';
-import { theme as themeById, darken, type Theme } from '../format/presentation/themes';
+import { theme as themeById, darken, lighten, type Theme } from '../format/presentation/themes';
 import { authorArtPack } from './assetIntelligence';
 import { applyAudioProfile } from './packs/arcade';
 
@@ -97,14 +97,30 @@ export async function applyPresentation(project: GameProject, request: PresentRe
     if (meta.background !== th.background) { meta.background = th.background; changed.push('meta.background'); }
     for (const s of working.scenes) { const sky = th.sky as typeof s.sky; if (s.sky !== sky && s.background === null) { s.sky = sky; changed.push(`${s.id}.sky`); } }
   }
-  // 4b. readable interface text: an outline in the theme's ink and the theme's shadow, only where the text has none of its own
+  // 4b. readable interface text, chosen against what is behind it: where the face behind is known (a drawn button, a plain
+  // rectangle) the label keeps its colour if it already reads there and gets the better of white or near-black if not, with
+  // no outline needed; over open scenery the outline goes the opposite way to the letters (dark letters get a light line).
   if (request.look !== false) {
     const ink = darken(th.palettes[th.defaultPalette].dark, 0.35);
+    const surfaceByAsset = new Map<string, string>();
+    for (const c of compiled.values()) if (c.surface) surfaceByAsset.set(c.id, c.surface);
     for (const s of working.scenes) for (const o of s.objects) {
       const v = o.visual;
       if (v.kind !== 'text') continue;
-      if (v.outline == null) { v.outline = ink; changed.push(`${s.id}/${o.id}.outline`); }
-      if (v.shadow === undefined && th.ui.shadow) v.shadow = true;
+      const behind = faceBehind(s.objects, o, surfaceByAsset, s.width * s.height);
+      const letters = HEXRE.test(v.color) ? v.color : '#ffffff';
+      if (behind) {
+        if (contrast(letters, behind) < 4.5) {
+          const best = contrast('#ffffff', behind) >= contrast('#1b1b2f', behind) ? '#ffffff' : '#1b1b2f';
+          if (best !== v.color) { v.color = best; changed.push(`${s.id}/${o.id}.color`); }
+        }
+        const lettersNow = HEXRE.test(v.color) ? v.color : '#ffffff';
+        if (v.outline == null && lum(lettersNow) > 0.5 && th.ui.shadow !== false) { v.outline = darken(behind, 0.6); changed.push(`${s.id}/${o.id}.outline`); }
+      } else if (v.outline == null) {
+        v.outline = lum(letters) > 0.5 ? ink : lighten(letters, 0.88);
+        changed.push(`${s.id}/${o.id}.outline`);
+      }
+      if (v.shadow === undefined && th.ui.shadow && lum(HEXRE.test(v.color) ? v.color : '#ffffff') > 0.5) v.shadow = true;
     }
   }
   // 5. sound identity: the theme's audio profile (or the one asked), so a new game does not sound like every other
@@ -119,4 +135,34 @@ export async function applyPresentation(project: GameProject, request: PresentRe
   working.meta.presentation = { theme: th.id, palette: typeof request.palette === 'string' ? request.palette : request.palette ? 'custom' : th.defaultPalette, seed: request.seed ?? 0, version: 1 };
   const summary = { theme: th.id, palette: typeof request.palette === 'string' ? request.palette : request.palette ? 'custom' : th.defaultPalette, assets: fresh.length, reused, objects: attached, changed, hitboxesUnchanged: true as const, payloadBytes: payload, ...(request.dryRun ? { note: 'dryRun: nothing is stored; call again without dryRun to apply.' } : {}) };
   return { project: request.dryRun ? project : working, summary };
+}
+
+// ── text readability helpers (colour maths on #RRGGBB only) ──
+const HEXRE = /^#[0-9a-f]{6}$/i;
+const channel = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+/** WCAG relative luminance, 0–1. */
+const lum = (hex: string): number => { const n = parseInt(hex.slice(1), 16); return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255); };
+/** WCAG contrast ratio, 1–21. */
+export const contrast = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+/** The size a text will take, estimated without a renderer: longest line x 0.6 x size, lines x 1.25 x size. */
+export function textBox(o: GameObject): { x: number; y: number; width: number; height: number } | null {
+  const v = o.visual; if (v.kind !== 'text') return null;
+  const lines = v.text.split('\n'), width = Math.max(...lines.map((l) => l.length)) * v.size * 0.6, height = lines.length * v.size * 1.25;
+  const x = v.align === 'left' ? o.x : v.align === 'right' ? o.x - width : o.x - width / 2;
+  return { x, y: o.y, width, height };
+}
+/** The face colour directly behind a text (a drawn interface identity or a plain shape under its middle), or null if unknown. */
+function faceBehind(objects: GameObject[], text: GameObject, surfaces: Map<string, string>, sceneArea: number): string | null {
+  const box = textBox(text); if (!box) return null;
+  const cx = box.x + box.width / 2, cy = box.y + box.height / 2, tz = text.z ?? 0;
+  let best: { z: number; i: number; colour: string | null } | null = null;
+  objects.forEach((o, i) => {
+    // Only faces (a button, a card, a badge) count: not translucent tints and not scene-sized backgrounds.
+    if (o === text || o.visible === false || o.visual.kind === 'text' || o.id.startsWith('env-') || (o.opacity ?? 1) < 0.9 || o.width * o.height > 0.35 * sceneArea) return;
+    if (cx < o.x || cx > o.x + o.width || cy < o.y || cy > o.y + o.height) return;
+    const z = o.z ?? 0; if (z > tz) return;
+    const colour = o.visual.kind === 'image' ? surfaces.get(o.visual.asset) ?? null : o.visual.kind === 'rect' || o.visual.kind === 'ellipse' ? (HEXRE.test(o.visual.color) ? o.visual.color : null) : null;
+    if (!best || z > best.z || (z === best.z && i > best.i)) best = { z, i, colour };
+  });
+  return best ? (best as { colour: string | null }).colour : null;
 }
