@@ -45,6 +45,7 @@ The game's name, screen shape (portrait or landscape), design size, background c
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `artDirection` | `ArtDirection` |  | Compact authoring direction; advisory, not a runtime palette restriction. |  |
+| `presentation` | `{ theme: string; palette: string; seed: number; version: number; intent?: 'abstract' }` |  | M4.A: which presentation theme/palette/seed was applied (authoring record; the runtime never reads it). |  |
 | `design` | `DesignPlan` |  | M3.B compact game-design plan (format/design.ts); authoring intent only, never read by the runtime. |  |
 | `name` | `string` | yes | Name shown to the player and used as the app name on export. |  |
 | `orientation` | `'portrait' \| 'landscape'` | yes | One of: `portrait`, `landscape`. |  |
@@ -3995,6 +3996,7 @@ Example:
 | `once` | `boolean` |  | Plays the animation through once and holds its last picture, like an explosion. |  |
 | `crop` | `{ x: number; y: number; w: number; h: number }` |  | Shows only this part of the picture, as fractions of it (0 to 1): a piece of something broken, one picture of a sheet. |  |
 | `repeat` | `'x' \| 'y'` |  | Repeats the picture to fill the object instead of stretching it: sideways (fitted to the height) or downward (fitted to the width). One of: `x`, `y`. |  |
+| `calm` | `boolean` |  | A decorative idle animation: with reduced motion on, only the first picture shows (presentation recipes set this). |  |
 | `blend` | `number` |  | Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut. |  |
 | `slice` | `{ left: number; top: number; right: number; bottom: number }` |  | Nine-slice, for panels and buttons: this many pixels of the picture on each side keep their size (the corners never blur or stretch); the edges stretch one way and the middle both ways. |  |
 
@@ -4117,7 +4119,7 @@ Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=`
 
 ## Names the engine knows
 
-- **sounds**: `jump`, `coin`, `hit`, `win`, `lose`, `click`, `pop`, `laser`, `boom`, `powerup`, `bounce`, `tick`, `knock`, `clang`, `thud`, `shatter`, `squeak`, `slash`, `whoosh`, `puff`
+- **sounds**: `jump`, `coin`, `hit`, `win`, `lose`, `click`, `pop`, `laser`, `boom`, `powerup`, `bounce`, `tick`, `knock`, `clang`, `thud`, `shatter`, `squeak`, `slash`, `whoosh`, `puff`, `splash`, `ripple`, `drip`, `bubble`, `chime`, `sparkle`, `bell`, `tap`, `pluck`, `bonk`, `servo`, `beep`, `zap`, `rustle`, `crunch`, `magic`
 - **music**: `music:happy`, `music:adventure`, `music:calm`, `music:tense`, `music:mystery`, `music:dungeon`, `music:orbit`, `music:forest`
 - **skies**: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`, `dusk`, `dawn`, `mist`, `twilight`
 - **weathers**: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`

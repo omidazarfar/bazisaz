@@ -127,6 +127,22 @@ export const SOUND_LABEL: Record<SoundName, string> = {
   slash: 'ضربه‌ی شمشیر',
   whoosh: 'هوهوی باد',
   puff: 'پف دود',
+  splash: 'پاشیدن آب',
+  ripple: 'موج آب',
+  drip: 'چکه',
+  bubble: 'حباب',
+  chime: 'زنگوله',
+  sparkle: 'درخشش',
+  bell: 'ناقوس',
+  tap: 'ضربهٔ نرم',
+  pluck: 'زخمه',
+  bonk: 'بانک',
+  servo: 'موتور رباتی',
+  beep: 'بیپ',
+  zap: 'جرقه',
+  rustle: 'خش‌خش برگ',
+  crunch: 'خرد شدن',
+  magic: 'جادو',
 };
 
 const faNumber = new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2, useGrouping: false });

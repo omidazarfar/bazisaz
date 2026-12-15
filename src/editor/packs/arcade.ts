@@ -77,6 +77,8 @@ export async function librarySound(project: GameProject, id: string): Promise<{ 
 /** A sound a profile names: a built-in sound or music as it is, a library sound stored first. */
 async function resolve(project: GameProject, id: string): Promise<{ project: GameProject; key: string }> {
   if ((SOUND_NAMES as readonly string[]).includes(id) || isBuiltinMusic(id)) return { project, key: id };
+  // Alternatives for one moment ("splash|bubble"): every part is a built-in sound or one of the game's sounds.
+  if (id.includes('|') && id.split('|').every((one) => (SOUND_NAMES as readonly string[]).includes(one) || project.assets[one]?.type === 'sound')) return { project, key: id };
   if (id.startsWith('arcade:')) return librarySound(project, id);
   if (project.assets[id]?.type === 'sound') return { project, key: id };
   throw new Error(`"${id}" is not a built-in sound, a library sound (arcade:…) or one of the game's sounds.`);

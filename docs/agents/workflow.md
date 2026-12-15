@@ -9,6 +9,7 @@ Pick the smallest tool that does the job, then prove it worked. Fewer calls are 
 | a known working piece (timer, crowd, tutorial…) | `read_guide {topic:<recipe id>}` and its calls | rebuilding it from the catalogue |
 | a starting structure for a genre | `suggest_structure`, then the genre skill it names | reading every genre skill |
 | a mechanic combination | `read_guide {topic:"compose"}` | inventing an opaque generator |
+| recognisable objects, a coherent look, a sound set, an environment | `suggest_visuals` → `apply_presentation` → `compose_environment` → `inspect_presentation` (topic presentation) | leaving rectangles and the default sounds |
 | original art | `author_art_pack` (topic visual-assets) | SVG, URLs, scripts |
 | a block's exact fields | `search_catalogue {block:"glide"}` | reading catalogue.md (230 KB) |
 | why it cannot run | `check_game` (structured:true for codes and paths) → `known_repairs {message}` | guessing, or editing until the error count falls |

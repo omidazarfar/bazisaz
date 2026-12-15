@@ -1,0 +1,2823 @@
+{
+ "formatVersion": 3,
+ "lists": [
+  {
+   "name": "ups",
+   "kind": "number",
+   "initial": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ],
+ "meta": {
+  "name": "Ash Arena",
+  "orientation": "portrait",
+  "width": 720,
+  "height": 1280,
+  "background": "#bfe8ff",
+  "fontFamily": "Fredoka",
+  "feedback": "responsive",
+  "audio": {
+   "music": 60,
+   "effects": 100,
+   "ui": 80,
+   "duck": true,
+   "vary": 8,
+   "crossfade": 0.8
+  }
+ },
+ "app": {
+  "appId": "com.example.mygame",
+  "versionCode": 1,
+  "versionName": "1.0",
+  "icon": null
+ },
+ "ads": {
+  "enabled": false,
+  "testMode": true,
+  "banner": false,
+  "appId": "",
+  "bannerId": "",
+  "interstitialId": "",
+  "rewardedId": ""
+ },
+ "sound": true,
+ "assets": {},
+ "variables": [
+  {
+   "name": "hp",
+   "initial": 6,
+   "saved": false
+  },
+  {
+   "name": "maxhp",
+   "initial": 6,
+   "saved": false
+  },
+  {
+   "name": "wave",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "phase",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "left",
+   "initial": 10,
+   "saved": false
+  },
+  {
+   "name": "dmg",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "cd",
+   "initial": 0.6,
+   "saved": false
+  },
+  {
+   "name": "shots",
+   "initial": 1,
+   "saved": false
+  },
+  {
+   "name": "hurt",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "kills",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "c1",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "c2",
+   "initial": 0,
+   "saved": false
+  },
+  {
+   "name": "c3",
+   "initial": 0,
+   "saved": false
+  }
+ ],
+ "startScene": "start",
+ "scenes": [
+  {
+   "id": "start",
+   "name": "Start",
+   "width": 720,
+   "height": 1280,
+   "background": "#1c1c22",
+   "music": null,
+   "gravity": 0,
+   "prefabs": [],
+   "objects": [
+    {
+     "id": "bg",
+     "name": "bg",
+     "x": 0,
+     "y": 0,
+     "width": 720,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#1c1c22",
+      "radius": 0
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "title",
+     "name": "title",
+     "x": 360,
+     "y": 300,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "ASH ARENA",
+      "color": "#ff8a3d",
+      "size": 110,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "sub",
+     "name": "sub",
+     "x": 360,
+     "y": 430,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Survive 5 waves.\nPick an upgrade after each one.\nEvery upgrade has a price.",
+      "color": "#ffffff",
+      "size": 34,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "hero",
+     "name": "hero",
+     "x": 320,
+     "y": 560,
+     "width": 80,
+     "height": 80,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#4fd1ff",
+      "shade": true,
+      "outline": "#0b4a66"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "pulse",
+       "amount": 0.1,
+       "seconds": 1
+      }
+     ],
+     "round": true,
+     "glow": "#4fd1ff"
+    },
+    {
+     "id": "how",
+     "name": "how",
+     "x": 360,
+     "y": 720,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Drag anywhere to move. You shoot automatically.",
+      "color": "#cfcfd8",
+      "size": 28,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "play",
+     "name": "play",
+     "x": 210,
+     "y": 800,
+     "width": 300,
+     "height": 110,
+     "visual": {
+      "kind": "rect",
+      "color": "#2e7d32",
+      "radius": 24,
+      "outline": "#ffffff"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "playt",
+     "name": "playt",
+     "x": 360,
+     "y": 830,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "PLAY",
+      "color": "#ffffff",
+      "size": 48,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    }
+   ],
+   "rules": [
+    {
+     "id": "r49",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "id",
+       "id": "play"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "arena"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arena",
+   "name": "Arena",
+   "width": 720,
+   "height": 1280,
+   "background": "#26262c",
+   "gravity": 0,
+   "music": "music:orbit",
+   "prefabs": [
+    {
+     "id": "grunt",
+     "name": "Grunt",
+     "x": 0,
+     "y": 0,
+     "width": 54,
+     "height": 54,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#e5484d",
+      "shade": true,
+      "outline": "#5a0f12"
+     },
+     "tags": [
+      "enemy"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 135,
+       "space": 8
+      }
+     ],
+     "health": 2,
+     "round": true,
+     "values": {
+      "dmgc": 1
+     }
+    },
+    {
+     "id": "swarmer",
+     "name": "Swarmer",
+     "x": 0,
+     "y": 0,
+     "width": 36,
+     "height": 36,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#ffd23f",
+      "shade": true,
+      "outline": "#6b4e00"
+     },
+     "tags": [
+      "enemy"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 250,
+       "space": 6
+      }
+     ],
+     "health": 1,
+     "round": true,
+     "values": {
+      "dmgc": 1
+     }
+    },
+    {
+     "id": "spitter",
+     "name": "Spitter",
+     "x": 0,
+     "y": 0,
+     "width": 62,
+     "height": 62,
+     "visual": {
+      "kind": "rect",
+      "color": "#b46cff",
+      "radius": 10,
+      "outline": "#33106b"
+     },
+     "tags": [
+      "enemy",
+      "spitter"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 95,
+       "stopAt": 330,
+       "space": 8
+      },
+      {
+       "type": "rotate",
+       "speed": 90
+      }
+     ],
+     "health": 3,
+     "values": {
+      "dmgc": 1
+     }
+    },
+    {
+     "id": "brute",
+     "name": "Brute",
+     "x": 0,
+     "y": 0,
+     "width": 104,
+     "height": 104,
+     "visual": {
+      "kind": "rect",
+      "color": "#7a3b1d",
+      "radius": 30,
+      "outline": "#ff8a3d"
+     },
+     "tags": [
+      "enemy"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "chase",
+       "targetTag": "player",
+       "speed": 70,
+       "space": 10
+      }
+     ],
+     "health": 9,
+     "healthBar": true,
+     "values": {
+      "dmgc": 2
+     }
+    },
+    {
+     "id": "bullet",
+     "name": "Bullet",
+     "x": 0,
+     "y": 0,
+     "width": 16,
+     "height": 16,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#7df9ff",
+      "shade": true
+     },
+     "tags": [
+      "bullet"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "lifetime",
+       "seconds": 1.1
+      }
+     ],
+     "round": true,
+     "glow": "#7df9ff"
+    },
+    {
+     "id": "ebullet",
+     "name": "Spit",
+     "x": 0,
+     "y": 0,
+     "width": 22,
+     "height": 22,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#ff5ea8",
+      "shade": true
+     },
+     "tags": [
+      "ebullet"
+     ],
+     "visible": true,
+     "behaviors": [
+      {
+       "type": "launch",
+       "vx": 0,
+       "vy": 0,
+       "toward": "group",
+       "targetTag": "player",
+       "speed": 260
+      },
+      {
+       "type": "lifetime",
+       "seconds": 4
+      }
+     ],
+     "round": true,
+     "glow": "#ff5ea8"
+    }
+   ],
+   "objects": [
+    {
+     "id": "floor",
+     "name": "floor",
+     "x": 0,
+     "y": 0,
+     "width": 720,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#26262c",
+      "radius": 0
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false
+    },
+    {
+     "id": "ring",
+     "name": "ring",
+     "x": 60,
+     "y": 290,
+     "width": 600,
+     "height": 600,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#34343c",
+      "outline": "#5a5a66"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "player",
+     "name": "Player",
+     "x": 335,
+     "y": 600,
+     "width": 56,
+     "height": 56,
+     "visual": {
+      "kind": "ellipse",
+      "color": "#4fd1ff",
+      "shade": true,
+      "outline": "#0b4a66"
+     },
+     "tags": [
+      "player"
+     ],
+     "visible": true,
+     "round": true,
+     "glow": "#4fd1ff",
+     "behaviors": [
+      {
+       "type": "steer",
+       "speed": 340,
+       "control": "stick",
+       "upTag": "",
+       "downTag": "",
+       "leftTag": "",
+       "rightTag": "",
+       "face": false,
+       "ease": 0.08
+      },
+      {
+       "type": "body",
+       "gravity": false,
+       "solidTag": "",
+       "bounce": 0,
+       "edges": "stop",
+       "oneWay": false
+      }
+     ]
+    },
+    {
+     "id": "hpback",
+     "name": "hpback",
+     "x": 20,
+     "y": 24,
+     "width": 330,
+     "height": 40,
+     "visual": {
+      "kind": "rect",
+      "color": "#101015",
+      "radius": 12
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "hpbar",
+     "name": "hpbar",
+     "x": 24,
+     "y": 28,
+     "width": 322,
+     "height": 32,
+     "visual": {
+      "kind": "bar",
+      "variable": "hp",
+      "max": 6,
+      "maxVariable": "maxhp",
+      "color": "#4cd964",
+      "back": "#3a1a1a"
+     },
+     "tags": [],
+     "visible": true,
+     "fixed": true,
+     "behaviors": []
+    },
+    {
+     "id": "hptext",
+     "name": "hptext",
+     "x": 185,
+     "y": 62,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "HP {hp}/{maxhp}",
+      "color": "#ffffff",
+      "size": 34,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "wavetext",
+     "name": "wavetext",
+     "x": 560,
+     "y": 44,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "WAVE {wave}/5",
+      "color": "#ffd23f",
+      "size": 44,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "lefttext",
+     "name": "lefttext",
+     "x": 560,
+     "y": 98,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Foes to come: {left}",
+      "color": "#ffffff",
+      "size": 28,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": true
+    },
+    {
+     "id": "lv-dim",
+     "name": "lv-dim",
+     "x": -100,
+     "y": -300,
+     "width": 920,
+     "height": 1900,
+     "visual": {
+      "kind": "rect",
+      "color": "#05070f",
+      "radius": 0
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup",
+     "opacity": 0.85
+    },
+    {
+     "id": "lv-title",
+     "name": "lv-title",
+     "x": 360,
+     "y": 220,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "WAVE CLEARED!",
+      "color": "#ffd23f",
+      "size": 70,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "lv-sub",
+     "name": "lv-sub",
+     "x": 360,
+     "y": 310,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Choose 1 upgrade (every one has a cost)",
+      "color": "#ffffff",
+      "size": 32,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "card1",
+     "name": "card1",
+     "x": 70,
+     "y": 380,
+     "width": 580,
+     "height": 220,
+     "visual": {
+      "kind": "rect",
+      "color": "#263055",
+      "radius": 24,
+      "outline": "#ffd23f"
+     },
+     "tags": [
+      "card1"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "ct1",
+     "name": "ct1",
+     "x": 360,
+     "y": 440,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "-",
+      "color": "#ffd23f",
+      "size": 50,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [
+      "card1"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "cdsc1",
+     "name": "cdsc1",
+     "x": 360,
+     "y": 515,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "-",
+      "color": "#ffffff",
+      "size": 30,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [
+      "card1"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "card2",
+     "name": "card2",
+     "x": 70,
+     "y": 630,
+     "width": 580,
+     "height": 220,
+     "visual": {
+      "kind": "rect",
+      "color": "#263055",
+      "radius": 24,
+      "outline": "#ffd23f"
+     },
+     "tags": [
+      "card2"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "ct2",
+     "name": "ct2",
+     "x": 360,
+     "y": 690,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "-",
+      "color": "#ffd23f",
+      "size": 50,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [
+      "card2"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "cdsc2",
+     "name": "cdsc2",
+     "x": 360,
+     "y": 765,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "-",
+      "color": "#ffffff",
+      "size": 30,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [
+      "card2"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "card3",
+     "name": "card3",
+     "x": 70,
+     "y": 880,
+     "width": 580,
+     "height": 220,
+     "visual": {
+      "kind": "rect",
+      "color": "#263055",
+      "radius": 24,
+      "outline": "#ffd23f"
+     },
+     "tags": [
+      "card3"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "ct3",
+     "name": "ct3",
+     "x": 360,
+     "y": 940,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "-",
+      "color": "#ffd23f",
+      "size": 50,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [
+      "card3"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    },
+    {
+     "id": "cdsc3",
+     "name": "cdsc3",
+     "x": 360,
+     "y": 1015,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "-",
+      "color": "#ffffff",
+      "size": 30,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [
+      "card3"
+     ],
+     "visible": true,
+     "behaviors": [],
+     "fixed": false,
+     "screen": "levelup"
+    }
+   ],
+   "rules": [
+    {
+     "id": "r1",
+     "when": {
+      "type": "eachEvery",
+      "target": {
+       "by": "tag",
+       "tag": "player"
+      },
+      "seconds": {
+       "formula": "cd"
+      }
+     },
+     "condition": {
+      "name": "phase",
+      "op": "==",
+      "value": 1
+     },
+     "then": [
+      {
+       "type": "shoot",
+       "from": "first",
+       "prefab": "bullet",
+       "pattern": "aimed",
+       "count": {
+        "formula": "shots"
+       },
+       "direction": -90,
+       "spread": {
+        "formula": "6 + shots * 8"
+       },
+       "speed": 900,
+       "aimTag": "enemy"
+      }
+     ],
+     "group": "Combat"
+    },
+    {
+     "id": "r2",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "bullet"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "enemy"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "damage",
+       "target": "second",
+       "amount": {
+        "variable": "dmg"
+       }
+      },
+      {
+       "type": "flash",
+       "target": "second",
+       "color": "#ffffff",
+       "seconds": 0.08
+      },
+      {
+       "type": "destroy",
+       "target": "first"
+      }
+     ],
+     "group": "Combat"
+    },
+    {
+     "id": "r3",
+     "when": {
+      "type": "dead",
+      "target": {
+       "by": "tag",
+       "tag": "enemy"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "burst",
+       "target": "first",
+       "color": "#ff9f1c",
+       "count": 18
+      },
+      {
+       "type": "playSound",
+       "sound": "boom",
+       "volume": 35
+      },
+      {
+       "type": "setVariable",
+       "name": "kills",
+       "op": "add",
+       "amount": 1
+      },
+      {
+       "type": "destroy",
+       "target": "first"
+      }
+     ],
+     "group": "Combat"
+    },
+    {
+     "id": "r4",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "player"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "enemy"
+      }
+     },
+     "condition": {
+      "name": "hurt",
+      "op": "==",
+      "value": 0
+     },
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "hp",
+       "op": "subtract",
+       "amount": {
+        "value": "dmgc",
+        "of": "second"
+       }
+      },
+      {
+       "type": "flash",
+       "target": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "color": "#ff0000",
+       "seconds": 0.2
+      },
+      {
+       "type": "shake",
+       "strength": 6
+      },
+      {
+       "type": "playSound",
+       "sound": "hit",
+       "volume": 60
+      },
+      {
+       "type": "setVariable",
+       "name": "hurt",
+       "op": "set",
+       "amount": 1
+      }
+     ],
+     "group": "Damage"
+    },
+    {
+     "id": "r5",
+     "when": {
+      "type": "touch",
+      "a": {
+       "by": "tag",
+       "tag": "player"
+      },
+      "b": {
+       "by": "tag",
+       "tag": "ebullet"
+      }
+     },
+     "condition": {
+      "name": "hurt",
+      "op": "==",
+      "value": 0
+     },
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "hp",
+       "op": "subtract",
+       "amount": 1
+      },
+      {
+       "type": "destroy",
+       "target": "second"
+      },
+      {
+       "type": "flash",
+       "target": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "color": "#ff0000",
+       "seconds": 0.2
+      },
+      {
+       "type": "shake",
+       "strength": 6
+      },
+      {
+       "type": "playSound",
+       "sound": "hit",
+       "volume": 60
+      },
+      {
+       "type": "setVariable",
+       "name": "hurt",
+       "op": "set",
+       "amount": 1
+      }
+     ],
+     "group": "Damage"
+    },
+    {
+     "id": "r6",
+     "when": {
+      "type": "every",
+      "seconds": 0.7
+     },
+     "condition": {
+      "name": "hurt",
+      "op": ">",
+      "value": 0
+     },
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "hurt",
+       "op": "set",
+       "amount": 0
+      }
+     ],
+     "group": "Damage"
+    },
+    {
+     "id": "r7",
+     "when": {
+      "type": "eachEvery",
+      "target": {
+       "by": "tag",
+       "tag": "spitter"
+      },
+      "seconds": 2.2
+     },
+     "condition": {
+      "name": "phase",
+      "op": "==",
+      "value": 1
+     },
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "ebullet",
+       "at": "first"
+      }
+     ],
+     "group": "Enemies"
+    },
+    {
+     "id": "r8",
+     "when": {
+      "type": "variable",
+      "name": "hp",
+      "op": "<=",
+      "value": 0
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "lose"
+      },
+      {
+       "type": "goToScene",
+       "scene": "over"
+      }
+     ],
+     "group": "Flow"
+    },
+    {
+     "id": "r9",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "max(0.45, 1.0 - wave * 0.1)"
+      }
+     },
+     "condition": {
+      "name": "phase",
+      "op": "==",
+      "value": 1
+     },
+     "also": [
+      {
+       "name": "left",
+       "op": ">",
+       "value": 0
+      },
+      {
+       "name": "wave",
+       "op": ">=",
+       "value": 1
+      }
+     ],
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "grunt",
+       "at": "offscreen",
+       "minDistance": 350,
+       "awayFrom": "player"
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "subtract",
+       "amount": 1
+      }
+     ],
+     "group": "Enemies"
+    },
+    {
+     "id": "r10",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "max(1.2, 3.2 - wave * 0.4)"
+      }
+     },
+     "condition": {
+      "name": "phase",
+      "op": "==",
+      "value": 1
+     },
+     "also": [
+      {
+       "name": "left",
+       "op": ">",
+       "value": 0
+      },
+      {
+       "name": "wave",
+       "op": ">=",
+       "value": 2
+      }
+     ],
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "swarmer",
+       "at": "offscreen",
+       "minDistance": 350,
+       "awayFrom": "player"
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "subtract",
+       "amount": 1
+      }
+     ],
+     "group": "Enemies"
+    },
+    {
+     "id": "r11",
+     "when": {
+      "type": "every",
+      "seconds": 4.2
+     },
+     "condition": {
+      "name": "phase",
+      "op": "==",
+      "value": 1
+     },
+     "also": [
+      {
+       "name": "left",
+       "op": ">",
+       "value": 0
+      },
+      {
+       "name": "wave",
+       "op": ">=",
+       "value": 3
+      }
+     ],
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "spitter",
+       "at": "offscreen",
+       "minDistance": 350,
+       "awayFrom": "player"
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "subtract",
+       "amount": 1
+      }
+     ],
+     "group": "Enemies"
+    },
+    {
+     "id": "r12",
+     "when": {
+      "type": "every",
+      "seconds": {
+       "formula": "max(3.5, 8 - wave)"
+      }
+     },
+     "condition": {
+      "name": "phase",
+      "op": "==",
+      "value": 1
+     },
+     "also": [
+      {
+       "name": "left",
+       "op": ">",
+       "value": 0
+      },
+      {
+       "name": "wave",
+       "op": ">=",
+       "value": 4
+      }
+     ],
+     "then": [
+      {
+       "type": "spawn",
+       "prefab": "brute",
+       "at": "offscreen",
+       "minDistance": 350,
+       "awayFrom": "player"
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "subtract",
+       "amount": 1
+      }
+     ],
+     "group": "Enemies"
+    },
+    {
+     "id": "r28",
+     "when": {
+      "type": "noneLeft",
+      "target": {
+       "by": "tag",
+       "tag": "enemy"
+      }
+     },
+     "condition": {
+      "name": "left",
+      "op": "==",
+      "value": 0
+     },
+     "also": [
+      {
+       "name": "phase",
+       "op": "==",
+       "value": 1
+      },
+      {
+       "name": "wave",
+       "op": "<",
+       "value": 5
+      }
+     ],
+     "then": [
+      {
+       "type": "setVariable",
+       "name": "phase",
+       "op": "set",
+       "amount": 0
+      },
+      {
+       "type": "listShuffle",
+       "list": "ups"
+      },
+      {
+       "type": "listGet",
+       "list": "ups",
+       "at": 1,
+       "into": "c1"
+      },
+      {
+       "type": "listGet",
+       "list": "ups",
+       "at": 2,
+       "into": "c2"
+      },
+      {
+       "type": "listGet",
+       "list": "ups",
+       "at": 3,
+       "into": "c3"
+      },
+      {
+       "type": "destroy",
+       "target": {
+        "by": "tag",
+        "tag": "ebullet"
+       }
+      },
+      {
+       "type": "destroy",
+       "target": {
+        "by": "tag",
+        "tag": "bullet"
+       }
+      },
+      {
+       "type": "openScreen",
+       "screen": "levelup",
+       "pause": false
+      },
+      {
+       "type": "playSound",
+       "sound": "powerup"
+      }
+     ],
+     "sub": [
+      {
+       "id": "s13",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct1"
+         },
+         "text": "HEAVY SLUGS"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc1"
+         },
+         "text": "+1 damage per shot\nBUT you fire 25% slower"
+        }
+       ]
+      },
+      {
+       "id": "s14",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct1"
+         },
+         "text": "TWIN SHOT"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc1"
+         },
+         "text": "+1 bullet per volley\nBUT you fire 20% slower"
+        }
+       ]
+      },
+      {
+       "id": "s15",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct1"
+         },
+         "text": "OVERCLOCK"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc1"
+         },
+         "text": "Fire 30% faster\nBUT lose 1 max health now"
+        }
+       ]
+      },
+      {
+       "id": "s16",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct1"
+         },
+         "text": "IRON PLATING"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc1"
+         },
+         "text": "+3 max health and heal 3\nBUT move 15% slower"
+        }
+       ]
+      },
+      {
+       "id": "s17",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct1"
+         },
+         "text": "SWIFT BOOTS"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc1"
+         },
+         "text": "Move 25% faster\nBUT you fire 15% slower"
+        }
+       ]
+      },
+      {
+       "id": "s18",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct2"
+         },
+         "text": "HEAVY SLUGS"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc2"
+         },
+         "text": "+1 damage per shot\nBUT you fire 25% slower"
+        }
+       ]
+      },
+      {
+       "id": "s19",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct2"
+         },
+         "text": "TWIN SHOT"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc2"
+         },
+         "text": "+1 bullet per volley\nBUT you fire 20% slower"
+        }
+       ]
+      },
+      {
+       "id": "s20",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct2"
+         },
+         "text": "OVERCLOCK"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc2"
+         },
+         "text": "Fire 30% faster\nBUT lose 1 max health now"
+        }
+       ]
+      },
+      {
+       "id": "s21",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct2"
+         },
+         "text": "IRON PLATING"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc2"
+         },
+         "text": "+3 max health and heal 3\nBUT move 15% slower"
+        }
+       ]
+      },
+      {
+       "id": "s22",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct2"
+         },
+         "text": "SWIFT BOOTS"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc2"
+         },
+         "text": "Move 25% faster\nBUT you fire 15% slower"
+        }
+       ]
+      },
+      {
+       "id": "s23",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct3"
+         },
+         "text": "HEAVY SLUGS"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc3"
+         },
+         "text": "+1 damage per shot\nBUT you fire 25% slower"
+        }
+       ]
+      },
+      {
+       "id": "s24",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct3"
+         },
+         "text": "TWIN SHOT"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc3"
+         },
+         "text": "+1 bullet per volley\nBUT you fire 20% slower"
+        }
+       ]
+      },
+      {
+       "id": "s25",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct3"
+         },
+         "text": "OVERCLOCK"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc3"
+         },
+         "text": "Fire 30% faster\nBUT lose 1 max health now"
+        }
+       ]
+      },
+      {
+       "id": "s26",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct3"
+         },
+         "text": "IRON PLATING"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc3"
+         },
+         "text": "+3 max health and heal 3\nBUT move 15% slower"
+        }
+       ]
+      },
+      {
+       "id": "s27",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "ct3"
+         },
+         "text": "SWIFT BOOTS"
+        },
+        {
+         "type": "setText",
+         "target": {
+          "by": "id",
+          "id": "cdsc3"
+         },
+         "text": "Move 25% faster\nBUT you fire 15% slower"
+        }
+       ]
+      }
+     ],
+     "group": "Waves"
+    },
+    {
+     "id": "r29",
+     "when": {
+      "type": "noneLeft",
+      "target": {
+       "by": "tag",
+       "tag": "enemy"
+      }
+     },
+     "condition": {
+      "name": "left",
+      "op": "==",
+      "value": 0
+     },
+     "also": [
+      {
+       "name": "phase",
+       "op": "==",
+       "value": 1
+      },
+      {
+       "name": "wave",
+       "op": ">=",
+       "value": 5
+      }
+     ],
+     "then": [
+      {
+       "type": "playSound",
+       "sound": "win"
+      },
+      {
+       "type": "goToScene",
+       "scene": "win"
+      }
+     ],
+     "group": "Waves"
+    },
+    {
+     "id": "r35",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "card1"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "closeScreen",
+       "screen": "levelup"
+      },
+      {
+       "type": "setVariable",
+       "name": "wave",
+       "op": "add",
+       "amount": 1
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "set",
+       "amount": {
+        "formula": "6 + wave * 4"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "hp",
+       "op": "set",
+       "amount": {
+        "formula": "min(maxhp, hp + 1)"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "phase",
+       "op": "set",
+       "amount": 1
+      },
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "floatText",
+       "target": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "text": "WAVE {wave}",
+       "color": "#ffd23f",
+       "size": 60
+      }
+     ],
+     "sub": [
+      {
+       "id": "u30",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "dmg",
+         "op": "add",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.25
+        }
+       ]
+      },
+      {
+       "id": "u31",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "shots",
+         "op": "add",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.2
+        }
+       ]
+      },
+      {
+       "id": "u32",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 0.7
+        },
+        {
+         "type": "setVariable",
+         "name": "maxhp",
+         "op": "subtract",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "set",
+         "amount": {
+          "formula": "max(1, min(hp, maxhp))"
+         }
+        }
+       ]
+      },
+      {
+       "id": "u33",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "maxhp",
+         "op": "add",
+         "amount": 3
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "add",
+         "amount": 3
+        },
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "multiply",
+         "amount": 0.85
+        }
+       ]
+      },
+      {
+       "id": "u34",
+       "condition": {
+        "name": "c1",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "multiply",
+         "amount": 1.25
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.15
+        }
+       ]
+      }
+     ],
+     "group": "Upgrades"
+    },
+    {
+     "id": "r41",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "card2"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "closeScreen",
+       "screen": "levelup"
+      },
+      {
+       "type": "setVariable",
+       "name": "wave",
+       "op": "add",
+       "amount": 1
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "set",
+       "amount": {
+        "formula": "6 + wave * 4"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "hp",
+       "op": "set",
+       "amount": {
+        "formula": "min(maxhp, hp + 1)"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "phase",
+       "op": "set",
+       "amount": 1
+      },
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "floatText",
+       "target": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "text": "WAVE {wave}",
+       "color": "#ffd23f",
+       "size": 60
+      }
+     ],
+     "sub": [
+      {
+       "id": "u36",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "dmg",
+         "op": "add",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.25
+        }
+       ]
+      },
+      {
+       "id": "u37",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "shots",
+         "op": "add",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.2
+        }
+       ]
+      },
+      {
+       "id": "u38",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 0.7
+        },
+        {
+         "type": "setVariable",
+         "name": "maxhp",
+         "op": "subtract",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "set",
+         "amount": {
+          "formula": "max(1, min(hp, maxhp))"
+         }
+        }
+       ]
+      },
+      {
+       "id": "u39",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "maxhp",
+         "op": "add",
+         "amount": 3
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "add",
+         "amount": 3
+        },
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "multiply",
+         "amount": 0.85
+        }
+       ]
+      },
+      {
+       "id": "u40",
+       "condition": {
+        "name": "c2",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "multiply",
+         "amount": 1.25
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.15
+        }
+       ]
+      }
+     ],
+     "group": "Upgrades"
+    },
+    {
+     "id": "r47",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "tag",
+       "tag": "card3"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "closeScreen",
+       "screen": "levelup"
+      },
+      {
+       "type": "setVariable",
+       "name": "wave",
+       "op": "add",
+       "amount": 1
+      },
+      {
+       "type": "setVariable",
+       "name": "left",
+       "op": "set",
+       "amount": {
+        "formula": "6 + wave * 4"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "hp",
+       "op": "set",
+       "amount": {
+        "formula": "min(maxhp, hp + 1)"
+       }
+      },
+      {
+       "type": "setVariable",
+       "name": "phase",
+       "op": "set",
+       "amount": 1
+      },
+      {
+       "type": "playSound",
+       "sound": "click"
+      },
+      {
+       "type": "floatText",
+       "target": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "text": "WAVE {wave}",
+       "color": "#ffd23f",
+       "size": 60
+      }
+     ],
+     "sub": [
+      {
+       "id": "u42",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 1
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "dmg",
+         "op": "add",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.25
+        }
+       ]
+      },
+      {
+       "id": "u43",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 2
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "shots",
+         "op": "add",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.2
+        }
+       ]
+      },
+      {
+       "id": "u44",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 3
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 0.7
+        },
+        {
+         "type": "setVariable",
+         "name": "maxhp",
+         "op": "subtract",
+         "amount": 1
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "set",
+         "amount": {
+          "formula": "max(1, min(hp, maxhp))"
+         }
+        }
+       ]
+      },
+      {
+       "id": "u45",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 4
+       },
+       "then": [
+        {
+         "type": "setVariable",
+         "name": "maxhp",
+         "op": "add",
+         "amount": 3
+        },
+        {
+         "type": "setVariable",
+         "name": "hp",
+         "op": "add",
+         "amount": 3
+        },
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "multiply",
+         "amount": 0.85
+        }
+       ]
+      },
+      {
+       "id": "u46",
+       "condition": {
+        "name": "c3",
+        "op": "==",
+        "value": 5
+       },
+       "then": [
+        {
+         "type": "setBehavior",
+         "target": {
+          "by": "tag",
+          "tag": "player"
+         },
+         "behavior": "steer",
+         "setting": "speed",
+         "op": "multiply",
+         "amount": 1.25
+        },
+        {
+         "type": "setVariable",
+         "name": "cd",
+         "op": "multiply",
+         "amount": 1.15
+        }
+       ]
+      }
+     ],
+     "group": "Upgrades"
+    },
+    {
+     "id": "r48",
+     "when": {
+      "type": "start"
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "floatText",
+       "target": {
+        "by": "tag",
+        "tag": "player"
+       },
+       "text": "WAVE 1",
+       "color": "#ffd23f",
+       "size": 60
+      }
+     ],
+     "group": "Flow"
+    }
+   ]
+  },
+  {
+   "id": "win",
+   "name": "You win",
+   "width": 720,
+   "height": 1280,
+   "background": "#1c1c22",
+   "music": null,
+   "gravity": 0,
+   "prefabs": [],
+   "objects": [
+    {
+     "id": "bg",
+     "name": "bg",
+     "x": 0,
+     "y": 0,
+     "width": 720,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#1c1c22",
+      "radius": 0
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "t",
+     "name": "t",
+     "x": 360,
+     "y": 300,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "YOU WIN!",
+      "color": "#ffd23f",
+      "size": 100,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "m",
+     "name": "m",
+     "x": 360,
+     "y": 460,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "The arena is silent. You survived all 5 waves.",
+      "color": "#ffffff",
+      "size": 44,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "k",
+     "name": "k",
+     "x": 360,
+     "y": 540,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Foes defeated: {kills}",
+      "color": "#ffd23f",
+      "size": 40,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "again",
+     "name": "again",
+     "x": 210,
+     "y": 760,
+     "width": 300,
+     "height": 110,
+     "visual": {
+      "kind": "rect",
+      "color": "#2e7d32",
+      "radius": 24,
+      "outline": "#ffffff"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "againt",
+     "name": "againt",
+     "x": 360,
+     "y": 790,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "PLAY AGAIN",
+      "color": "#ffffff",
+      "size": 48,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    }
+   ],
+   "rules": [
+    {
+     "id": "r50",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "id",
+       "id": "again"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "arena"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "over",
+   "name": "Game over",
+   "width": 720,
+   "height": 1280,
+   "background": "#1c1c22",
+   "music": null,
+   "gravity": 0,
+   "prefabs": [],
+   "objects": [
+    {
+     "id": "bg",
+     "name": "bg",
+     "x": 0,
+     "y": 0,
+     "width": 720,
+     "height": 1280,
+     "visual": {
+      "kind": "rect",
+      "color": "#1c1c22",
+      "radius": 0
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "t",
+     "name": "t",
+     "x": 360,
+     "y": 300,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "GAME OVER",
+      "color": "#e5484d",
+      "size": 100,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "m",
+     "name": "m",
+     "x": 360,
+     "y": 460,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "The ash buries you.",
+      "color": "#ffffff",
+      "size": 44,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "k",
+     "name": "k",
+     "x": 360,
+     "y": 540,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "Foes defeated: {kills}",
+      "color": "#ffd23f",
+      "size": 40,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "again",
+     "name": "again",
+     "x": 210,
+     "y": 760,
+     "width": 300,
+     "height": 110,
+     "visual": {
+      "kind": "rect",
+      "color": "#2e7d32",
+      "radius": 24,
+      "outline": "#ffffff"
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    },
+    {
+     "id": "againt",
+     "name": "againt",
+     "x": 360,
+     "y": 790,
+     "width": 0,
+     "height": 0,
+     "visual": {
+      "kind": "text",
+      "text": "TRY AGAIN",
+      "color": "#ffffff",
+      "size": 48,
+      "weight": "bold",
+      "align": "center",
+      "outline": "#000000",
+      "shadow": true
+     },
+     "tags": [],
+     "visible": true,
+     "behaviors": []
+    }
+   ],
+   "rules": [
+    {
+     "id": "r51",
+     "when": {
+      "type": "tapObject",
+      "target": {
+       "by": "id",
+       "id": "again"
+      }
+     },
+     "condition": null,
+     "then": [
+      {
+       "type": "resetVariables"
+      },
+      {
+       "type": "goToScene",
+       "scene": "arena"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

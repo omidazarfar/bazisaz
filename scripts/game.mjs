@@ -39,6 +39,11 @@
 //                                                               M3.C: play a human recording again; with --mark, the state there
 //        [--propose out.regression.json --assert '[{"path":"variables.oil","op":">","value":0}]' --expected .. --failing ..]
 //   node scripts/game.mjs export-web <file.json> --out <game.zip> [--recording]
+//   node scripts/game.mjs present <file.json> [req.json] [--suggest "a boat on a river"] [--dry-run]
+//                                                              M4.A: one call gives the game its look and sound (theme, drawn identities, audio)
+//   node scripts/game.mjs environment <file.json> <req.json> [--dry-run]   (req: {"scene":"Play","kind":"river|meadow|space|city|cave","theme":"candy-cartoon"})
+//                                                              a drawn background and decor for a scene
+//   node scripts/game.mjs inspect-presentation <file.json>     plain stand-ins, flat scenes, default sounds: evidence + cheapest fix
 //                                                               web export; --recording: opt-in recording TEST build (asks first)
 //   node scripts/game.mjs design <file.json> [--plan plan.json] [--save]
 //                                                               advisory design review (facts, plan, concerns, Lab checks, human
@@ -131,12 +136,13 @@ async function cmdNew() {
   if (!kind || !file) usage();
   if (kind === 'blank') {
     save(file, blankGame(basename(file).replace(/\.json$/i, '') || 'Game'));
-    return console.log(`Wrote an empty game to ${file}.`);
+    return console.log(`Wrote an empty game to ${file}. Next: node scripts/game.mjs present ${file} --suggest "<what the game is>" gives it a look and sound with one call.`);
   }
   if (!GENRES.includes(kind)) fail(`No such genre "${kind}". The genres are: ${GENRES.join(', ')} (or "blank").`);
   const project = await withEngine((engine) => engine.genre(kind));
   save(file, project);
   console.log(`Wrote the ${kind} game to ${file}: ${project.scenes.length} scenes (${project.scenes.map((s) => s.name).join(', ')}).`);
+  console.log(`Next, before drawing anything by hand: node scripts/game.mjs present ${file} --suggest "<what the game is>" picks a look and sound with one call.`);
 }
 
 async function cmdCheck() {
@@ -161,6 +167,12 @@ async function cmdCheck() {
   if (result.quality?.length) {
     console.log('Quality notes (not errors; how it will likely feel, with how sure the check is):');
     for (const n of result.quality) console.log(`  - [${n.confidence}] ${n.en} Fix: ${n.fix}`);
+  }
+  // M4.A: one short line when the look or sound is still a placeholder (never an error; silenced by meta.presentation.intent "abstract").
+  const look = await withEngine((engine) => engine.agent('inspectPresentation', project));
+  if (look?.findings?.length) {
+    const ids = [...new Set(look.findings.map((f) => f.id))].slice(0, 4).join(', ');
+    console.log(`Look and sound: ${look.findings.length} finding${look.findings.length > 1 ? 's' : ''} (${ids}). Fix: node scripts/game.mjs present ${args[0]} --suggest "<what the game is>"  (details: node scripts/game.mjs inspect-presentation ${args[0]}).`);
   }
 }
 
@@ -366,6 +378,35 @@ function cmdController() {
 async function cmdAssets(){if(!args[0]||!flags.ids)usage();const r=await withEngine(e=>e.agent('inspectAssets',load(args[0]),flags.ids.split(','),flags.fields?flags.fields.split(','):undefined));console.log(JSON.stringify(r));if(r.error)process.exitCode=1;}
 async function cmdArt(){if(!args[0]||!args[1])usage();const r=await withEngine(e=>e.agent('authorArtPack',load(args[0]),load(args[1])));if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}save(flags.out??args[0],r.project);console.log(JSON.stringify({assets:r.assets}));}
 
+// M4.A: presentation. `present game.json request.json [--out f.json] [--dry-run]` applies a theme and semantic visuals;
+// `present --suggest "player boat on a river"` and `present --theme neon-grid` are browser-free lookups.
+async function cmdPresent(){
+ const {suggestVisuals,previewTheme}=await import('../server/presentation.mjs');
+ if(flags.suggest){console.log(JSON.stringify(suggestVisuals(flags.suggest===true?'':String(flags.suggest))));return;}
+ if(flags.theme&&!args[0]){console.log(JSON.stringify(previewTheme(String(flags.theme))));return;}
+ if(!args[0]||!args[1])usage();
+ const request={...load(args[1]),...(flags['dry-run']?{dryRun:true}:{})};
+ const r=await withEngine(e=>e.agent('applyPresentation',load(args[0]),request));
+ if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
+ if(!request.dryRun)save(flags.out??args[0],r.project);
+ console.log(JSON.stringify(r.summary));
+}
+
+// M4.A: `environment game.json request.json [--out f.json] [--dry-run]`.
+async function cmdEnvironment(){
+ if(!args[0]||!args[1])usage();
+ const request={...load(args[1]),...(flags['dry-run']?{dryRun:true}:{})};
+ const r=await withEngine(e=>e.agent('composeEnvironment',load(args[0]),request));
+ if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
+ if(!request.dryRun)save(flags.out??args[0],r.project);
+ console.log(JSON.stringify(r.summary));
+}
+// M4.A: `inspect-presentation game.json` lists look/sound findings (never edits).
+async function cmdInspectPresentation(){
+ if(!args[0])usage();
+ const r=await withEngine(e=>e.agent('inspectPresentation',load(args[0])));
+ console.log(JSON.stringify(r));
+}
 async function cmdDesign(){
  const [file]=args;if(!file)usage();
  const project=load(file),plan=flags.plan&&flags.plan!=='yes'?load(flags.plan):undefined;
@@ -391,7 +432,7 @@ async function cmdRepairs(){
  const checked=await agentCall('check',project);
  console.log(JSON.stringify({problems:checked.problems.length,repairs:checked.problems.slice(0,16).map(message=>({problem:message.slice(0,240),...findRepairs({message,formatVersion:project.formatVersion})})).filter(x=>x.matches.some(m=>m.applicable))}));
 }
-function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));}
+function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));console.error('Look and sound: node scripts/game.mjs present <file.json> --suggest "<what the game is>" (one call instead of drawing rectangles).');}
 
 async function cmdBatch() {
  const [file,operationsFile]=args;if(!file||!operationsFile)usage();
@@ -483,7 +524,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

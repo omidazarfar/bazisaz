@@ -178,8 +178,9 @@ export function validateProject(project: GameProject, options: ValidateOptions =
     for (const [event, given] of Object.entries(audio.sounds ?? {})) {
       if (!(AUDIO_EVENTS as readonly string[]).includes(event)) say(`meta.audio.sounds has "${event}", which is not a moment.${namesHint('The moments', event, AUDIO_EVENTS)} Fix: use one of these.`);
       const sound = (given as { sound?: unknown } | undefined)?.sound;
-      if (typeof sound !== 'string' || (!(SOUND_NAMES as readonly string[]).includes(sound) && !soundIds.includes(sound))) {
-        say(`meta.audio.sounds "${event}" plays missing sound ${JSON.stringify(sound)}.${namesHint('The sounds', String(sound), [...SOUND_NAMES, ...soundIds])} Fix: {"sound": "<built-in name or sound asset id>", "volume": 0–100}.`);
+      const parts = typeof sound === 'string' ? sound.split('|') : [];
+      if (typeof sound !== 'string' || parts.length > 6 || parts.some((one) => !(SOUND_NAMES as readonly string[]).includes(one) && !soundIds.includes(one))) {
+        say(`meta.audio.sounds "${event}" plays missing sound ${JSON.stringify(sound)}.${namesHint('The sounds', String(sound), [...SOUND_NAMES, ...soundIds])} Fix: {"sound": "<built-in name or sound asset id, or up to 6 joined with |>", "volume": 0–100}.`);
       }
       const volume = (given as { volume?: unknown }).volume;
       if (volume !== undefined && !(typeof volume === 'number' && volume >= 0 && volume <= 100)) say(`meta.audio.sounds "${event}" has volume ${JSON.stringify(volume)}. Fix: a number from 0 to 100.`);

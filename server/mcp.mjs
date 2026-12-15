@@ -25,6 +25,7 @@ import { GamesFolder, Refused } from './games-folder.mjs';
 import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
 import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runRegression, validateRecording } from '../scripts/recording.mjs';
+import { PRESENTATION, previewTheme, suggestVisuals } from './presentation.mjs';
 import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
 
 const argv = process.argv.slice(2);
@@ -783,6 +784,44 @@ tool('author_art_pack', 'Create1–16 original cohesive assets atomically using 
  {properties:{assets:{type:'array',minItems:1,maxItems:16,items:{type:'object',properties:{id:{type:'string'},art:{type:'object',description:'{width,height,shapes}; rect/ellipse/polygon/line; #RRGGBB solid or {from,to,vertical?} gradient fill, optional stroke/lineWidth/opacity. Read visual-assets guide.'},author:{type:'string'},license:{type:'string',enum:['LicenseRef-Project-Owner','CC0-1.0','CC-BY-4.0']},attribution:{type:'string'},sourceRevision:{type:'string'},usage:{type:'string'},modifiedFrom:{type:'string'}},required:['id','art','author','license']}},direction:{type:'object',description:'Compact identity,2–12 palette colors, optional typography/shapes/characters/environment/ui/animation/background/exceptions.'},replace:{type:'boolean'}},required:['assets']},
  async request=>{let assets,fault;const reply=await change('original art pack',async p=>{const r=await engine.agent('authorArtPack',p,request);if(r.error){fault=r;return{transaction:true,ok:false,applied:0,errors:r.errors??[{code:'asset.request',path:'request',message:r.error}]};}assets=r.assets;return{project:r.project,said:`Authored ${r.assets.length} original raster assets.`};});return assets&&!reply.isError?{...reply,structuredContent:{assets}}:fault?{...reply,structuredContent:fault}:reply;});
 
+tool('suggest_visuals', 'Says which ready-made semantic visual identities (boat, coin, tree, hero, robot, crate, spikes ... '+PRESENTATION.identities.length+' of them) and art direction fit a need. Returns at most 6 compact suggestions with a ready request for apply_presentation. Use it instead of drawing shapes by hand.',
+  { properties: { need: { type: 'string', description: 'In words, for example "player boat on a river, coins, rocks".' } }, required: ['need'] },
+  async ({ need }) => { const r = suggestVisuals(need); return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
+
+tool('preview_theme', 'Describes one art direction (candy-cartoon, pixel-retro, neon-grid, storybook): palettes, font, sky, UI look, audio profile, motion character. Small reply; no game needed.',
+  { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) } }, required: ['theme'] },
+  async ({ theme }) => { const r = previewTheme(theme); return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
+
+tool('apply_presentation', 'ONE call gives the open game a visual direction and gives existing objects recognizable semantic artwork (boat, coin, tree, rock, hero, robot, crate ...) instead of plain rectangles. Reuses the original-art pipeline (hash, provenance, one shared budget). Never changes object size, hitbox, behaviors or rules. Identical objects share one asset. Atomic, one undo, dryRun supported. Returns a small summary, not geometry. Call suggest_visuals/preview_theme first if unsure.',
+  { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: { description: 'A palette name of the theme, or {main,second,accent,dark,light,water,skin} #RRGGBB overrides.' }, seed: { type: 'integer', minimum: 0 }, look: { type: 'boolean', description: 'Also set font, background and sky from the theme (default true).' }, animate: { type: 'boolean', description: 'Idle animation for identities that have one (default true).' }, audio: { description: 'Sound set: omitted/true = the theme\'s audio profile; a profile id (candy-pop, storybook-calm, river-adventure, robot-lab, fantasy-magic, retro-arcade, neon-arcade...) ; false = leave sounds alone.' }, objects: { type: 'array', maxItems: 48, items: { type: 'object', properties: { id: { type: 'string' }, scene: { type: 'string' }, identity: { type: 'string', enum: PRESENTATION.identities.map((d) => d.id) }, variant: { type: 'string' }, palette: {}, flip: { type: 'boolean' } }, required: ['id', 'identity'] } }, dryRun: { type: 'boolean' } }, required: ['theme'] },
+  async (request) => {
+    let summary, fault;
+    const reply = await change('presentation', async (p) => {
+      const r = await engine.agent('applyPresentation', p, request);
+      if (r.error) { fault = r; return { transaction: true, ok: false, applied: 0, errors: [{ code: r.code ?? 'presentation.request', path: r.path ?? 'request', message: r.error, suggestion: r.suggestion }] }; }
+      summary = r.summary;
+      return { project: r.project, said: `Presentation ${request.theme}: ${summary.assets} new assets, ${summary.reused} reused, ${summary.objects.length} objects restyled (hitboxes unchanged).`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+    });
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
+  });
+
+tool('inspect_presentation', 'Checks how the game LOOKS and SOUNDS, deterministically: plain shapes standing in for the player, threats or pickups, a flat scene with no backdrop, text off screen, the engine\'s default sound set, mixed art directions. Each finding says whether it is evidence or an artistic hypothesis, its confidence, the cheapest official fix (usually apply_presentation or compose_environment with a ready request) and how to verify. Never edits the game and never scores beauty. A deliberately plain game sets meta.presentation.intent "abstract". Max 12 findings.',
+ { properties: {} },
+ async () => { const p = (await need()).project, r = await engine.agent('inspectPresentation', p); return { ...text(JSON.stringify(r)), structuredContent: r }; }, READ);
+
+tool('compose_environment', 'ONE call gives a scene a themed environment: a cached backdrop image (river, meadow, space, city or cave) plus deterministic decor (trees, bushes, rocks, clouds, buildings) placed only outside keepClear areas, tagged "decor" with no behaviors so it is never a hazard. Gameplay objects and hitboxes stay untouched; old plain scenery can be hidden by id. Idempotent for the same request. dryRun supported. Returns a small summary.',
+  { properties: { scene: SCENE_ID, kind: { type: 'string', enum: ['river', 'meadow', 'space', 'city', 'cave'] }, theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: {}, seed: { type: 'integer', minimum: 0 }, density: { type: 'number', minimum: 0, maximum: 1 }, keepClear: { type: 'array', maxItems: 16, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] } }, hide: { type: 'array', maxItems: 128, items: { type: 'string' }, description: 'Ids of old scenery objects to hide (they are not deleted).' }, dryRun: { type: 'boolean' } }, required: ['scene', 'kind', 'theme'] },
+  async (request) => {
+    let summary, fault;
+    const reply = await change('environment', async (p) => {
+      const r = await engine.agent('composeEnvironment', p, request);
+      if (r.error) { fault = r; return { transaction: true, ok: false, applied: 0, errors: [{ code: r.code ?? 'environment.request', path: r.path ?? 'request', message: r.error, suggestion: r.suggestion }] }; }
+      summary = r.summary;
+      return { project: r.project, said: `Environment ${request.kind}/${request.theme} on ${request.scene}: backdrop + ${summary.decor} decor (${summary.assets} new assets, ${summary.reused} reused, ${summary.hidden.length} hidden).`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+    });
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
+  });
+
 tool('use_picture', 'Stores a library picture in the open game and gives the visual to give an object (animated, and mirrored when walking left, for characters) and its natural size.',
   { properties: { picture: { type: 'string', description: 'A picture id from library.' } }, required: ['picture'] },
   async ({ picture }) => {
@@ -835,7 +874,10 @@ tool('check_game', 'What would stop the open game from running (each says where,
   if(structured||codes){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,...(!view.valid?{isError:true}:{})};}
   const said = result.warnings.length ? `It runs. The editor warns (the owner sees the same in Persian):\n${list(result.warnings.map((w) => `[${w.scene}] ${w.text}`), 30)}` : 'It runs, and the editor has no warnings.';
   const notes = result.quality ?? [];
-  return text(notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said);
+  // M4.A: a one-line nudge toward the cheap path when the game still looks like a prototype (never an error).
+  let look = '';
+  try { const pr = await engine.agent('inspectPresentation', game.project); if (pr.findings?.length) look = `\n\nPresentation (advisory): ${pr.findings.slice(0, 4).map((f) => f.id).join(', ')}${pr.findings.length > 4 ? ' …' : ''}. One call each: inspect_presentation lists the cheapest fix; read_guide "presentation".`; } catch { /* advisory only */ }
+  return text((notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said) + look);
 }, READ);
 
 // ── M3.B: design intelligence (advisory; never a score, never a refusal of the game) ──
@@ -1115,7 +1157,7 @@ tool('report_missing', 'Reports something Bazisaz could not do that the game nee
     return text('Written to MISSING.md in the games folder. Thank you; go on with what you did instead.');
   });
 
-tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "replay" (human recordings: replay, inspect a mark, regression proposals), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "workflow" (which tool for which job, how much to read), "repairs" (verified repair knowledge), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
+tool('read_guide', 'How to make a good Bazisaz game: "start" (READ FIRST: the model and the loop), "quality" (what makes a game feel finished: check before handing over), "recipes" (the list of tested recipes), "playtest" (persistent gameplay timing and inputs), "replay" (human recordings: replay, inspect a mark, regression proposals), "vfx" (visual effects and game feel: presets, styles, your own effects, budgets), "input" (touch padding, target assistance and pointer amounts), "collision" (sweep, cast and overlap lifecycle), "game-design" (plan, loops, decisions, progression: read before building), "compose" (mechanic combinations), "workflow" (which tool for which job, how much to read), "presentation" (make it look and sound like its own game: identities, themes, environments, sound sets), "repairs" (verified repair knowledge), "genre-arena"/"genre-platformer"/"genre-one-touch"/"genre-puzzle"/"genre-survival" (load only yours), or a recipe\'s id (its tool calls in order, learned from the genre games). The same as the MCP resources bazisaz://guide/….',
   { properties: { topic: { type: 'string', enum: topics(), description: 'Default "start".' } } },
   ({ topic = 'start' }) => {
     const said = guide(topic);

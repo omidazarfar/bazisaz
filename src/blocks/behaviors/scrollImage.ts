@@ -12,8 +12,10 @@ export const scrollImage = behaviorBlock({
     fields: [SPEED('vx', 'سرعت افقی', 'منفی یعنی به چپ'), SPEED('vy', 'سرعت عمودی', 'منفی یعنی به بالا')],
   },
   sentence: () => 'عکسش پیوسته می‌لغزد',
-  step: (_game, e, b, frame) => {
+  step: (game, e, b, frame) => {
     const { dt } = frame;
+    // Reduced motion: the picture stays still (a decorative slide is never needed to play).
+    if (game.reducedMotion()) return;
     if (e.view instanceof TilingSprite) {
       e.view.tilePosition.x += b.vx * dt;
       e.view.tilePosition.y += b.vy * dt;

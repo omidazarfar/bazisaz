@@ -1,0 +1,72 @@
+{
+ "schema": "bazisaz-m4a-tide-hopper-proof/1",
+ "static": {
+  "scenes": [
+   {
+    "scene": "start",
+    "objects": 22,
+    "hiddenScenery": 3,
+    "restyledScenery": 2,
+    "addedDecorAndBackdrop": 23,
+    "prefabs": 0,
+    "rules": 1
+   },
+   {
+    "scene": "play",
+    "objects": 27,
+    "hiddenScenery": 3,
+    "restyledScenery": 2,
+    "addedDecorAndBackdrop": 46,
+    "prefabs": 5,
+    "rules": 11
+   },
+   {
+    "scene": "win",
+    "objects": 22,
+    "hiddenScenery": 3,
+    "restyledScenery": 2,
+    "addedDecorAndBackdrop": 26,
+    "prefabs": 0,
+    "rules": 2
+   },
+   {
+    "scene": "lose",
+    "objects": 22,
+    "hiddenScenery": 3,
+    "restyledScenery": 2,
+    "addedDecorAndBackdrop": 34,
+    "prefabs": 0,
+    "rules": 2
+   }
+  ],
+  "metaFieldsChanged": [
+   "audio",
+   "artDirection",
+   "presentation"
+  ],
+  "identicalExceptVisuals": true
+ },
+ "dynamic": {
+  "seed": 42,
+  "frames": 3000,
+  "sampleEvery": 60,
+  "samples": 50,
+  "inputs": 42,
+  "identical": true,
+  "scenesVisited": [
+   "start",
+   "play",
+   "lose"
+  ],
+  "instanceIdsIdentical": false,
+  "finalValues": {
+   "score": 90,
+   "lives": 2,
+   "time": 8,
+   "speed": 1.12,
+   "lane": 1,
+   "p": 2
+  },
+  "errors": 0
+ }
+}
