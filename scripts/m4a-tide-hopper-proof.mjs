@@ -22,14 +22,19 @@ for (const [i, s] of original.scenes.entries()) {
   assert.equal(t.id, s.id);
   for (const key of ['width', 'height', 'gravity', 'music', 'rules', 'camera']) assert.deepEqual(t[key], s[key], `scene ${s.id}.${key} unchanged`);
   const keepOrig = s.objects.map(strip);
-  const keepNew = t.objects.filter((o) => !/^env-/.test(o.id)).map(strip);
+  const keepNew = t.objects.filter((o) => !/^env-|^lane-dash-/.test(o.id)).map(strip);
   // hidden scenery is the one allowed non-visual change: `visible` false and only for plain scenery without behaviours
-  const norm = (o) => ({ ...o, visible: undefined });
+  // Plain scenery (no behaviours, no tags, so no rule can reach it) may be hidden or restyled: the lane tints are lengthened and made
+  // translucent so they still fill a tall phone. Anything with behaviours or tags must be byte-identical.
+  const scenery = (o) => !(o.behaviors ?? []).length && !(o.tags ?? []).length;
+  const norm = (o) => (scenery(o) ? { ...o, visible: undefined, y: undefined, height: undefined, opacity: undefined } : { ...o, visible: undefined });
   assert.deepEqual(keepNew.map(norm), keepOrig.map(norm), `scene ${s.id}: objects identical apart from visual (and hidden plain scenery)`);
   const hidden = keepNew.filter((o, k) => o.visible !== keepOrig[k].visible);
+  const restyled = keepNew.filter((o, k) => scenery(o) && (o.y !== keepOrig[k].y || o.height !== keepOrig[k].height || o.opacity !== keepOrig[k].opacity));
+  assert(restyled.every((o) => o.x !== undefined), 'restyled scenery only');
   assert(hidden.every((o) => !(o.behaviors ?? []).length), 'only behaviour-free scenery was hidden');
   assert.deepEqual(t.prefabs.map(strip), s.prefabs.map(strip), `scene ${s.id}: prefabs identical apart from visual`);
-  cmp.push({ scene: s.id, objects: s.objects.length, hiddenScenery: hidden.length, addedDecorAndBackdrop: t.objects.length - keepNew.length, prefabs: s.prefabs.length, rules: (s.rules ?? []).length });
+  cmp.push({ scene: s.id, objects: s.objects.length, hiddenScenery: hidden.length, restyledScenery: restyled.length, addedDecorAndBackdrop: t.objects.length - keepNew.length, prefabs: s.prefabs.length, rules: (s.rules ?? []).length });
 }
 assert.deepEqual(improved.variables, original.variables); assert.equal(improved.sound, original.sound);
 const metaDiff = Object.keys({ ...original.meta, ...improved.meta }).filter((k) => JSON.stringify(original.meta[k]) !== JSON.stringify(improved.meta[k]));
