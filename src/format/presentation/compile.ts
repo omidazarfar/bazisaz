@@ -104,11 +104,11 @@ export function compileParts(art0: IdentityArt, th: Theme, palette: Palette, see
     const role = part.role, c = colors[role];
     if (role === 'shadow') { if (kit.shadowOpacity > 0 && part.t === 'e') push({ kind: 'ellipse', x: X(part.x - part.rx), y: Y(part.y - part.ry), width: snap(part.rx * 2 * S), height: snap(part.ry * 2 * S), fill: '#000000', opacity: part.o ?? kit.shadowOpacity }); continue; }
     const opacity = part.o ?? (role === 'light' ? kit.lightOpacity : 1);
-    if (kit.glow && role === 'light' && part.t !== 'l') { // neon: highlight parts become thin edge lines, not fills
+    if (kit.glow && role === 'light' && part.t !== 'l' && !(part.t === 'e' && part.keep)) { // neon: highlight parts become thin edge lines, not fills
       continue;
     }
     if (part.t === 'e') {
-      const sh: ArtShape = { kind: 'ellipse', x: X(part.x - part.rx), y: Y(part.y - part.ry), width: Math.max(1, snap(part.rx * 2 * S)), height: Math.max(1, snap(part.ry * 2 * S)), fill: fillFor(role, c), opacity: opacity === 1 ? undefined : opacity, ...edge(role, c) };
+      const sh: ArtShape = { kind: 'ellipse', x: X(part.x - part.rx), y: Y(part.y - part.ry), width: Math.max(1, snap(part.rx * 2 * S)), height: Math.max(1, snap(part.ry * 2 * S)), fill: part.keep ? c : fillFor(role, c), opacity: opacity === 1 ? undefined : opacity, ...(part.keep ? {} : edge(role, c)) };
       if (kit.glow && ['hull', 'hull2', 'trim', 'accent', 'leaf', 'stone', 'wood', 'gold', 'cloud'].includes(role)) pushGlow(sh, c, kit.outline * S);
       push(sh);
     } else if (part.t === 'r') {

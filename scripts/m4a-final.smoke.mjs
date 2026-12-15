@@ -79,4 +79,22 @@ ok('check prints one Look-and-sound line with the fix command; new and structure
 const src = readFileSync(resolve(root, 'src/blocks/behaviors/scrollImage.ts'), 'utf8');
 assert(/reducedMotion\(\)/.test(src));
 ok('scrollImage stops under reduced motion');
+// 6. every environment works in every art direction and arrives whole: the art format holds 96 shapes and the compiler drops the
+// rest without a word, so a picture at the limit has lost something; a layer with no shapes is refused (space + neon-grid was).
+for (const kind of ['river', 'meadow', 'space', 'city', 'cave']) for (const theme of ['candy-cartoon', 'pixel-retro', 'neon-grid', 'storybook']) {
+  const f = put('m.json', original), req = put('m-rq.json', { scene: sc0, kind, theme }), o = resolve(dir, 'm-out.json');
+  const r = run('environment', f, req, '--out', o);
+  assert.equal(r.status, 0, `${kind} in ${theme}: ${r.stdout}${r.stderr}`);
+  const out = JSON.parse(readFileSync(o, 'utf8')), scene = out.scenes.find((x) => x.id === sc0);
+  for (const l of scene.objects.filter((x) => (x.tags ?? []).includes('backdrop'))) {
+    const art = out.assets[l.visual.asset].provenance.art ?? out.assets[l.visual.asset].provenance;
+    assert(art.shapes.length < 96, `${kind} in ${theme}: ${l.id} has ${art.shapes.length} shapes, so some were dropped`);
+    if (kind === 'cave' && theme === 'candy-cartoon') {
+      const unit = l.height / art.height, tips = art.shapes.filter((x) => x.kind === 'polygon').map((x) => x.points.filter((_, i) => i % 2).map((y) => l.y + y * unit));
+      assert(tips.some((ys) => Math.min(...ys) < 0.05 * scene.height && Math.max(...ys) > 0.03 * scene.height && Math.max(...ys) < 0.3 * scene.height), 'cave: rock hangs into the scene from its top edge');
+      assert(tips.some((ys) => Math.max(...ys) > 0.95 * scene.height && Math.min(...ys) < 0.97 * scene.height && Math.min(...ys) > 0.7 * scene.height), 'cave: rock rises into the scene from its bottom edge');
+    }
+  }
+}
+ok('5 environments x 4 art directions compose, none is cut off by the shape limit, cave rock is inside the scene');
 console.log(`m4a-final.smoke.mjs: ${n} groups passed.`);

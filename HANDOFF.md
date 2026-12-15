@@ -1612,6 +1612,9 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-15 — Claude — pre-merge review of M4.A-Final (3 regressions fixed)
+Reviewed ad2b6e6 before merging. Widening the backdrops in the correction pass had broken three things: `space` + `neon-grid` was refused ("Use1–96 shapes", the star layer compiled to nothing); `city` lost part of its skyline on screen (the 96-shape limit drops the rest silently; the street had been dropped the same way since M4.A); `cave` had no visible rock (it sat outside the phone's view). Fixed in `src/format/presentation/{environments,compile,identities}.ts`; `m4a-final.smoke` group 6 now composes all 5 environments in all 4 art directions and fails on the old code. Local: m4a-final, m4a-presentation, m4a-variants, m3-assets-unit, mcp, catalogue pass. `art.smoke` fails one timing check ("entrances: a pop waits its delay") on the review machine, identically on main. Full CI on this commit: not run yet.
+
 ### 2026-12-15 — Claude — M4.A and M4.A-Final (done; CI receipt in STATUS.md)
 M4.A-Final: fixed the 11 review findings (M4A-FINAL-REVIEW.md), ran the two authorised agent runs (FINAL-RUNS.md; Run A used the presentation tools, Run B did not; still more expensive than Canvas/Phaser), phone page prepared in playtests (unpublished). Next, if authorised: reproduce the agents' Lab tap reports; make discovery automatic. Earlier entry:
 Built semantic presentation system (identities, themes, environments, audio identity, agent tools), demos in playtests `claude/m4a-showcase`, one independent trial (no discovery). See `docs/milestones/evidence/m4a/STATUS.md` and `REPORT-FOR-CODEX-M4A.md`. Next: independent review, owner plays showcase/Tide Hopper compare, decide on making CLI `check` nudge presentation.

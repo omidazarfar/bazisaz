@@ -6,7 +6,7 @@
  */
 export type Role = 'hull' | 'hull2' | 'trim' | 'accent' | 'dark' | 'light' | 'glass' | 'skin' | 'glow' | 'shadow' | 'water' | 'leaf' | 'leaf2' | 'stone' | 'stone2' | 'wood' | 'wood2' | 'gold' | 'gold2' | 'cloud';
 export type Part =
-  | { t: 'e'; x: number; y: number; rx: number; ry: number; role: Role; o?: number }
+  | { t: 'e'; x: number; y: number; rx: number; ry: number; role: Role; o?: number; /** a thing of its own (a star), not a highlight: glow styles keep it */ keep?: boolean }
   | { t: 'r'; x: number; y: number; w: number; h: number; role: Role; rad?: number; o?: number }
   | { t: 'p'; pts: number[]; role: Role; o?: number }
   | { t: 'l'; pts: number[]; role: Role; w?: number; o?: number };

@@ -26,6 +26,7 @@ export function rng(seed: number): () => number {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 const E = (x: number, y: number, rx: number, ry: number, role: Part['role'], o?: number): Part => ({ t: 'e', x, y, rx, ry, role, o });
+const star = (x: number, y: number, rx: number, ry: number, o: number): Part => ({ t: 'e', x, y, rx, ry, role: 'light', o, keep: true });
 const R = (x: number, y: number, w: number, h: number, role: Part['role'], rad = 0, o?: number): Part => ({ t: 'r', x, y, w, h, role, rad, o });
 const P = (pts: number[], role: Part['role'], o?: number): Part => ({ t: 'p', pts, role, o });
 const L = (pts: number[], role: Part['role'], w = 2, o?: number): Part => ({ t: 'l', pts, role, w, o });
@@ -92,23 +93,30 @@ export function environment(kind: EnvironmentKind, sceneW: number, sceneH: numbe
   }
   if (kind === 'space') {
     parts.push(R(-ex, -ey, EW, EH, 'dark'), E(sw * 0.3, sh * 0.28, sw * 0.7, sh * 0.18, 'accent', 0.16), E(sw * 0.78, sh * 0.7, sw * 0.6, sh * 0.2, 'trim', 0.16));
-    for (let i = 0; i < 60; i++) parts.push(E(rx(), ry(), 0.25 + rand() * 0.55, 0.25 + rand() * 0.55, 'light', 0.35 + rand() * 0.6));
+    for (let i = 0; i < 60; i++) parts.push(star(rx(), ry(), 0.25 + rand() * 0.55, 0.25 + rand() * 0.55, 0.35 + rand() * 0.6));
     const stars: Part[] = [];
-    for (let i = 0; i < 26; i++) stars.push(E(2 + rand() * (sw - 4), 2 + rand() * 60, 0.3 + rand() * 0.5, 0.3 + rand() * 0.5, 'light', 0.4 + rand() * 0.6));
+    for (let i = 0; i < 26; i++) stars.push(star(2 + rand() * (sw - 4), 2 + rand() * 60, 0.3 + rand() * 0.5, 0.3 + rand() * 0.5, 0.4 + rand() * 0.6));
     parts.push(E(sw * 0.82, sh * 0.16, sw * 0.12, sw * 0.12, 'trim', 0.9), E(sw * 0.79, sh * 0.14, sw * 0.05, sw * 0.04, 'light', 0.35));
     place('rock', 'boulder', sceneW * 0.1, sceneW * 0.09, { ...full, x: -sceneW * EXTENT, width: sceneW * (1 + 2 * EXTENT) }, Math.round(5 * d * more), -50);
     return out({ about: 'Deep-space backdrop: nebula washes, star field (the near stars drift), a distant planet; asteroids only outside the playfield.', flow: { art: { w: sw, h: 64, parts: stars }, vx: 0, vy: 40 } }, parts);
   }
   if (kind === 'city') {
     parts.push(R(-ex, -ey, EW, EH, 'water'), R(-ex, -ey, EW, sh * 0.5 + ey, 'accent', 0, 0.18), E(sw * 0.7, sh * 0.25, 7, 7, 'gold', 0.8));
-    let x = -ex; while (x < sw + ex) { const w = 6 + rand() * 8, h = sh * (0.22 + rand() * 0.3); parts.push(R(x, sh * 0.78 - h, w, h, 'dark', 0.4)); for (let wy = sh * 0.78 - h + 2; wy < sh * 0.76; wy += 3.4) if (rand() > 0.4) parts.push(R(x + 1.2 + rand() * (w - 3.6), wy, 1.4, 1.6, 'glow', 0.9)); x += w + 0.5; }
+    // One picture holds at most 96 shapes and the compiler drops the rest, so the buildings and the street go first, whole, and
+    // the lit windows share what is left evenly along the skyline (dropped from the end, they would cut the city off mid-screen).
+    const windows: Part[] = [];
+    let x = -ex; while (x < sw + ex) { const w = 6 + rand() * 8, h = sh * (0.22 + rand() * 0.3); parts.push(R(x, sh * 0.78 - h, w, h, 'dark', 0.4)); for (let wy = sh * 0.78 - h + 2; wy < sh * 0.76; wy += 3.4) if (rand() > 0.4) windows.push(R(x + 1.2 + rand() * (w - 3.6), wy, 1.4, 1.6, 'glow', 0.9)); x += w + 0.5; }
     parts.push(R(-ex, sh * 0.78, EW, sh * 0.22 + ey, 'stone'), R(-ex, sh * 0.78, EW, 1.6, 'stone2'));
+    const room = Math.max(0, 90 - parts.length), step = Math.max(1, windows.length / Math.max(1, room));
+    for (let i = 0; i < windows.length; i += step) parts.push(windows[Math.floor(i)]);
     place('building', 'house', sceneW * 0.24, sceneW * 0.22, { ...band(0.5, 0.76), x: -sceneW * EXTENT, width: sceneW * (1 + 2 * EXTENT) }, Math.round(4 * d), -60);
     return out({ about: 'City dusk: layered skyline with lit windows, moon, street; houses outside the playfield.' }, parts);
   }
   parts.push(R(-ex, -ey, EW, EH, 'dark'));
-  for (let i = 0; i < 10; i++) { const x = -ex + (i + 0.5) * (EW / 10) + (rand() - 0.5) * 4, w = 4 + rand() * 4, h = 6 + rand() * 10; parts.push(P([x - w, -ey, x + w, -ey, x, -ey + h], 'stone'), P([x - w, sh + ey, x + w, sh + ey, x, sh + ey - h * 0.8], 'stone')); }
-  for (let i = 0; i < 28; i++) parts.push(E(rx(), ry(), 0.7 + rand() * 1.4, 0.7 + rand() * 1.4, 'accent', 0.25 + rand() * 0.45));
+  // Rock hangs from the scene's own top and bottom edge, so it shows on every phone; solid rock fills what a taller screen adds.
+  for (let i = 0; i < 10; i++) { const x = -ex + (i + 0.5) * (EW / 10) + (rand() - 0.5) * 4, w = 4 + rand() * 4, h = 6 + rand() * 10; parts.push(P([x - w, -2, x + w, -2, x, h], 'stone'), P([x - w, sh + 2, x + w, sh + 2, x, sh - h * 0.8], 'stone')); }
+  parts.push(R(-ex, -ey, EW, ey, 'stone'), R(-ex, sh, EW, ey, 'stone'));
+  for (let i = 0; i < 22; i++) parts.push(E(rx(), ry(), 0.7 + rand() * 1.4, 0.7 + rand() * 1.4, 'accent', 0.25 + rand() * 0.45));
   place('rock', 'crystal', sceneW * 0.1, sceneW * 0.13, { ...full, x: -sceneW * EXTENT, width: sceneW * (1 + 2 * EXTENT) }, Math.round(6 * d * more), -50);
   return { ...out({ about: 'Cave: dark rock with stalactites and glowing crystals outside the playfield.' }, parts), kind: 'cave' };
 }
