@@ -6,4 +6,4 @@ Branch `claude/m4a-high-quality-by-default`; playtests `claude/m4a-showcase`. Ev
 - Reduced motion: `ImageVisual.calm` in `Game.ts`. Sound alternatives use `Math.random` (cosmetic).
 - Known weak spots: UI/HUD identities only panel/button; no human acceptance; no perf beyond sizes; research not performed on upstream repos; independent trial (haiku-class agent, 18 tool calls, 113,460 tokens) did not use the presentation path.
 - Not run/claimed: startup/frame-time measurement, phone, economics.
-CI: see STATUS.md.
+CI: run 49423024101 on ec15c6d: 78 success, 2 expected skips, 0 failed.
