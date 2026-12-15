@@ -36,3 +36,4 @@ kenney.nl answered HTTP 403 from the site itself (not the proxy); not worked aro
 ## CI receipts
 - Run 49588994869 (dispatch with `inputs.ref` set = bots only, suites skipped; not a full CI): `bot (tower-levels)` and `bot (physics)` failed. Locally the same bot also loses `tower-levels` on main 0a77f76 (twice), so not caused by M4.B; cause not found. physics passed locally.
 - Run 49594499588 on f514779 (suites, bots off): 80 success, 2 skipped, 1 failure = `catalogue.smoke` — a real defect of mine: `docs/agents/catalogue.{md,json}` not regenerated after adding `grow`/arena. Fixed by `npm run catalogue`; catalogue.smoke 37/37 locally. A new full run is needed on the fixed commit (recorded below when done).
+- Run 49600096402 on 078a31b (suites, bots off): conclusion success; 81 jobs success, 2 expected skips, 0 failed. Bots (tower-levels, physics) were not part of this run; their earlier failures remain unexplained (see above).
