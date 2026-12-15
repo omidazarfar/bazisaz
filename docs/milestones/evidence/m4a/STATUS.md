@@ -4,3 +4,6 @@ Checkpoints: A0 audit+research note (research limited, see RESEARCH.md); A1–A2
 Post-trial fix: CLI `--help` now lists present/environment/inspect-presentation. Not re-run through a trial.
 ## CI receipt
 Source ec15c6d49fc855f8f271967875d5d89d291024ec, run https://github.com/omidazarfar/bazisaz/actions/runs/49423024101: conclusion success (no retries). Jobs: 78 success, 2 expected dispatch-only skips, 0 failed. Later commits, if any, are Markdown-only.
+
+## M4.A-Final (correction pass, 2026-12-15)
+Part 1 (11 findings) fixed: see `M4A-FINAL-REVIEW.md`. Part 2 (two runs): see `FINAL-RUNS.md`. Focused suites on the final source: m4a-presentation 12 groups, m4a-variants 2, m4a-final 5, m3b-design 17 (after fixing a CI regression I introduced: `structure` JSON must stay unchanged; the pointer now goes to stderr). First CI on 15f5822 failed `test (m3b-design.smoke)` for exactly that reason (run 49514326352); fixed in f514fb7. Final CI receipt: see the section below once the run completes.
