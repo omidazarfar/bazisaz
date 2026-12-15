@@ -5,7 +5,7 @@
  * playfield, and is tagged "decor" with no behaviours, so it cannot be mistaken for, or act as, a hazard.
  */
 import type { IdentityArt, Part } from './identities';
-export const ENVIRONMENT_KINDS = ['river', 'meadow', 'space', 'city', 'cave'] as const;
+export const ENVIRONMENT_KINDS = ['river', 'meadow', 'space', 'city', 'cave', 'arena'] as const;
 export type EnvironmentKind = (typeof ENVIRONMENT_KINDS)[number];
 export interface Rect { x: number; y: number; width: number; height: number }
 export interface DecorItem { identity: string; variant: string; x: number; y: number; width: number; height: number; z: number }
@@ -111,6 +111,25 @@ export function environment(kind: EnvironmentKind, sceneW: number, sceneH: numbe
     for (let i = 0; i < windows.length; i += step) parts.push(windows[Math.floor(i)]);
     place('building', 'house', sceneW * 0.24, sceneW * 0.22, { ...band(0.5, 0.76), x: -sceneW * EXTENT, width: sceneW * (1 + 2 * EXTENT) }, Math.round(4 * d), -60);
     return out({ about: 'City dusk: layered skyline with lit windows, moon, street; houses outside the playfield.' }, parts);
+  }
+  if (kind === 'arena') {
+    // Top-down arena floor: dark ash ground with speckle and glowing cracks, a raised stone rim round a lighter fighting disc.
+    // Brightness steps (ground < disc < rim) keep bright characters and shots apart from it. Ember cracks stay thin and dim.
+    const cx = sw / 2, cy = sh * 0.46, rr = sw * 0.44;
+    parts.push(R(-ex, -ey, EW, EH, 'water'));
+    for (let i = 0; i < 26; i++) parts.push(E(rx(), ry(), 2 + rand() * 6, 1.4 + rand() * 4, rand() > 0.5 ? 'dark' : 'stone', 0.13 + rand() * 0.14));
+    for (let i = 0; i < 9; i++) { const x = rx(), y = ry(), n = 4 + Math.floor(rand() * 3), pts: number[] = [x, y]; for (let k = 1; k <= n; k++) pts.push(x + (rand() - 0.5) * 16 * k * 0.5 + k * 2, y + (rand() - 0.2) * 10 * k * 0.6); parts.push(L(pts, 'accent', 0.7, 0.4)); }
+    parts.push(E(cx, cy, rr + 1.8, rr + 1.8, 'stone'), E(cx, cy, rr + 0.2, rr + 0.2, 'accent', 0.55), E(cx, cy, rr - 0.8, rr - 0.8, 'water'));
+    parts.push(E(cx, cy, rr - 0.8, rr - 0.8, 'stone', 0.22));
+    for (let i = 0; i < 12; i++) { const a = rand() * Math.PI * 2, d = Math.sqrt(rand()) * (rr - 3); parts.push(E(cx + Math.cos(a) * d, cy + Math.sin(a) * d, 0.6 + rand() * 1.2, 0.5 + rand() * 0.8, 'stone', 0.28)); }
+    for (let i = 0; i < 6; i++) { const a = rand() * Math.PI * 2, d = rr * (0.3 + rand() * 0.65); parts.push(L([cx + Math.cos(a) * d, cy + Math.sin(a) * d, cx + Math.cos(a) * d + 3 + rand() * 4, cy + Math.sin(a) * d + (rand() - 0.5) * 5], 'accent', 0.5, 0.3)); }
+    for (let i = 0; i < 22; i++) parts.push(star(rx(), ry(), 0.3 + rand() * 0.35, 0.3 + rand() * 0.35, 0.5 + rand() * 0.5));
+    const wideTop: Rect = { x: -sceneW * EXTENT, y: -EX, width: sceneW * (1 + 2 * EXTENT), height: EX + sceneH * 0.2 }, wideBottom: Rect = { x: -sceneW * EXTENT, y: sceneH * 0.74, width: sceneW * (1 + 2 * EXTENT), height: sceneH * 0.26 + EX };
+    place('rock', 'boulder', sceneW * 0.16, sceneW * 0.14, wideTop, Math.round(3 * d * more), -50);
+    place('rock', 'pebbles', sceneW * 0.12, sceneW * 0.07, wideTop, Math.round(3 * d * more), -49);
+    place('rock', 'boulder', sceneW * 0.16, sceneW * 0.14, wideBottom, Math.round(3 * d * more), -50);
+    place('rock', 'pebbles', sceneW * 0.12, sceneW * 0.07, wideBottom, Math.round(3 * d * more), -49);
+    return out({ about: 'Top-down arena: dark ash ground with cracks and embers, a stone-rimmed fighting disc, boulders in the far corners.' }, parts);
   }
   parts.push(R(-ex, -ey, EW, EH, 'dark'));
   // Rock hangs from the scene's own top and bottom edge, so it shows on every phone; solid rock fills what a taller screen adds.

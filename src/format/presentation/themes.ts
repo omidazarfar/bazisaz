@@ -48,6 +48,7 @@ export const THEMES: readonly Theme[] = [
       sunset: P('#ff8a3d', '#ffd23f', '#ef476f', '#3d2b4d', '#fff3d6', '#3fb8d9', '#ffcfa6'),
       lagoon: P('#26c6da', '#ffe066', '#ff6b6b', '#1d4e6b', '#f4ffff', '#2aa6e0', '#ffd8b5'),
       meadow: P('#7ed957', '#ffd23f', '#ff7a5c', '#3b4d2e', '#fffbe0', '#4cc9f0', '#ffd9b0'),
+      ash: P('#ff7a3d', '#ffc857', '#ff4d6d', '#140d10', '#ffeedd', '#2b2126', '#f2c9a5'),
       candy: P('#ff5fa2', '#ffd1e8', '#7c5cff', '#4a2548', '#fff0f8', '#6ec6ff', '#ffd9c7'),
     }, defaultPalette: 'sunset', sky: 'day', background: '#8fd3f4', fontFamily: 'Fredoka',
     ui: { panel: '#fff7e0', panelText: '#3d2b4d', button: '#ff8a3d', buttonText: '#ffffff', accent: '#ef476f', radius: 28, border: 6, hudFont: 'Fredoka', shadow: true },

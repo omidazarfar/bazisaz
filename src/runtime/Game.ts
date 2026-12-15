@@ -2654,8 +2654,10 @@ export class Game {
         // One copy of the picture is as tall as the object (or as wide, when it repeats downward).
         if (repeat) view.tileScale.set(repeat === 'x' ? e.height / view.texture.height : e.width / view.texture.width);
       } else if (view instanceof Sprite) {
-        view.width = e.width;
-        view.height = e.height;
+        // grow (M4.B): the picture only is larger than the object; its box, and so every collision and distance, is unchanged.
+        const grow = e.def.visual.kind === 'image' && Number.isFinite(e.def.visual.grow) ? Math.min(3, Math.max(1, e.def.visual.grow as number)) : 1;
+        view.width = e.width * grow;
+        view.height = e.height * grow;
         // Setting the width keeps the mirror the picture had, so the way it faces is set afresh, not turned
         // again: turned again each time, a hero facing left changed sides at every drawing (the blinking).
         view.scale.set(Math.abs(view.scale.x) * e.scale * e.facing, Math.abs(view.scale.y) * e.scale);

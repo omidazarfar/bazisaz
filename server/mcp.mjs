@@ -805,12 +805,26 @@ tool('apply_presentation', 'ONE call gives the open game a visual direction and 
     return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
   });
 
+tool('dress_game', 'ONE call, no choices needed: gives the whole open game a finished look and sound. It works out who is who from controls, behaviours, rules and size (not just names): player, each kind of enemy (a different silhouette for fast, heavy and shooter), shots, pickups, buttons, upgrade cards, and large plain scenery; picks a theme, palette, scenery and sound set from the game\'s own words and colours; draws them as pictures. Rules, behaviours, hitboxes and difficulty are never changed. Run it twice = same result. Games marked meta.presentation.intent "abstract" are left alone. Atomic, one undo, dryRun supported. Reply is short: what changed, what was left alone and why.',
+  { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id), description: 'Optional: force a theme instead of the automatic choice.' }, palette: { type: 'string' }, seed: { type: 'integer', minimum: 0 }, environment: { type: 'boolean', description: 'false = no new scenery.' }, dryRun: { type: 'boolean' } } },
+  async (request) => {
+    let summary, fault;
+    const reply = await change('dress', async (p) => {
+      const r = await engine.agent('dress', p, request);
+      if (r.error) { fault = r; return { transaction: true, ok: false, applied: 0, errors: [{ code: r.code ?? 'dress.request', path: r.path ?? 'request', message: r.error, suggestion: r.suggestion }] }; }
+      summary = r.summary;
+      if (!summary.dressed) return { transaction: true, ok: true, applied: 0, said: summary.note ?? 'Nothing to dress.' };
+      return { project: r.project, said: `Dressed (${summary.theme}/${summary.palette}, scenery ${summary.environment ?? 'none'}, sound ${summary.sound}): ${summary.cast.length} objects drawn, ${summary.left.length} left alone. Hitboxes unchanged.`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+    });
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary: { ...summary, cast: summary.cast.map((c) => `${c.scene}/${c.id}:${c.as}`) } } } : fault ? { ...reply, structuredContent: fault } : reply;
+  });
+
 tool('inspect_presentation', 'Checks how the game LOOKS and SOUNDS, deterministically: plain shapes standing in for the player, threats or pickups, a flat scene with no backdrop, text off screen, the engine\'s default sound set, mixed art directions. Each finding says whether it is evidence or an artistic hypothesis, its confidence, the cheapest official fix (usually apply_presentation or compose_environment with a ready request) and how to verify. Never edits the game and never scores beauty. A deliberately plain game sets meta.presentation.intent "abstract". Max 12 findings.',
  { properties: {} },
  async () => { const p = (await need()).project, r = await engine.agent('inspectPresentation', p); return { ...text(JSON.stringify(r)), structuredContent: r }; }, READ);
 
 tool('compose_environment', 'ONE call gives a scene a themed environment: a cached backdrop image (river, meadow, space, city or cave) plus deterministic decor (trees, bushes, rocks, clouds, buildings) placed only outside keepClear areas, tagged "decor" with no behaviors so it is never a hazard. Gameplay objects and hitboxes stay untouched; old plain scenery can be hidden by id. Idempotent for the same request. dryRun supported. Returns a small summary.',
-  { properties: { scene: SCENE_ID, kind: { type: 'string', enum: ['river', 'meadow', 'space', 'city', 'cave'] }, theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: {}, seed: { type: 'integer', minimum: 0 }, density: { type: 'number', minimum: 0, maximum: 1 }, keepClear: { type: 'array', maxItems: 16, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] } }, hide: { type: 'array', maxItems: 128, items: { type: 'string' }, description: 'Ids of old scenery objects to hide (they are not deleted).' }, dryRun: { type: 'boolean' } }, required: ['scene', 'kind', 'theme'] },
+  { properties: { scene: SCENE_ID, kind: { type: 'string', enum: ['river', 'meadow', 'space', 'city', 'cave', 'arena'] }, theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: {}, seed: { type: 'integer', minimum: 0 }, density: { type: 'number', minimum: 0, maximum: 1 }, keepClear: { type: 'array', maxItems: 16, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] } }, hide: { type: 'array', maxItems: 128, items: { type: 'string' }, description: 'Ids of old scenery objects to hide (they are not deleted).' }, dryRun: { type: 'boolean' } }, required: ['scene', 'kind', 'theme'] },
   async (request) => {
     let summary, fault;
     const reply = await change('environment', async (p) => {
@@ -1133,15 +1147,21 @@ tool('make_levels', 'Makes harder levels after a level, as the editor\'s level m
     return { project: made.project, said: `Made ${count} level(s) after "${which}": ${made.project.scenes.length} scenes now.\n${made.changes.map((c) => `  ${c}`).join('\n')}` };
   }));
 
-tool('export_web', 'Exports the open game for the web: a .zip with one index.html that plays it (for itch.io or any web server), written to the games folder. recording true: a separate TEST build that asks the player, then records the session for replay_recording (never use it for the public game).', { properties: { recording: { type: 'boolean', description: 'Opt-in recording test build (M3.C). Default false.' } } }, async ({ recording = false } = {}) => {
+tool('export_web', 'Exports the open game for the web: a .zip with one index.html that plays it (for itch.io or any web server), written to the games folder. recording true: a separate TEST build that asks the player, then records the session for replay_recording (never use it for the public game).', { properties: { recording: { type: 'boolean', description: 'Opt-in recording test build (M3.C). Default false.' }, plain: { type: 'boolean', description: 'true = export exactly as it is. By default a game whose objects are all still plain shapes is dressed in a copy for the export.' } } }, async ({ recording = false, plain = false } = {}) => {
   const game = await need();
   const problems = await problemsOf(game);
   if (problems.length) return refused(`It cannot run, so it is not exported:\n${list(problems)}`);
-  const made = await engine.agent('web', game.project, { recording: recording === true });
+  // M4.B: a game nobody dressed is dressed in a COPY for the export; the open game is never changed. plain true turns it off.
+  let toExport = game.project, dressedNote = '';
+  if (recording !== true && plain !== true) {
+    const d = await engine.agent('dress', game.project, { onlyIfPlain: true });
+    if (d.summary?.dressed) { toExport = d.project; dressedNote = ` Export dressed a copy (${d.summary.theme}, ${d.summary.cast.length} objects drawn); the open game is unchanged. Pass plain true to export it as it is.`; }
+  }
+  const made = await engine.agent('web', toExport, { recording: recording === true });
   if (made.error) throw new Error(made.error);
   const bytes = Buffer.from(made.base64, 'base64');
   const path = folder.write(made.name.replace(/\.zip$/i, ''), bytes, '.zip');
-  return text(`Wrote ${made.name} (${Math.round(bytes.length / 1024)} KB) to the games folder: ${path}. On itch.io: "Kind of project" HTML, and tick "This file will be played in the browser".`);
+  return text(`Wrote ${made.name} (${Math.round(bytes.length / 1024)} KB) to the games folder: ${path}. On itch.io: "Kind of project" HTML, and tick "This file will be played in the browser".${dressedNote}`);
 });
 
 tool('search_catalogue', 'The catalogue of everything a game is made of: every trigger, action, condition, behavior, visual and amount, with its fields (type, allowed values, ranges, defaults, required), one JSON example and related blocks. With nothing: every name. `search`: blocks that do something ("follow the player"). `block`: one block in full.',

@@ -796,6 +796,8 @@ export interface ImageVisual {
   calm?: boolean;
   /** Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut. */
   blend?: number;
+  /** Draws the picture this many times larger than the object, around its centre (1 to 3, default 1). Only the picture grows: the collision box, hitboxInset and every distance rule keep the object's own size. Presentation uses it so a 56-unit character still reads on a phone. */
+  grow?: number;
   /**
    * Nine-slice, for panels and buttons: this many pixels of the picture on each side keep their size (the corners
    * never blur or stretch); the edges stretch one way and the middle both ways.

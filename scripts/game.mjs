@@ -41,8 +41,9 @@
 //   node scripts/game.mjs export-web <file.json> --out <game.zip> [--recording]
 //   node scripts/game.mjs present <file.json> [req.json] [--suggest "a boat on a river"] [--dry-run]
 //                                                              M4.A: one call gives the game its look and sound (theme, drawn identities, audio)
-//   node scripts/game.mjs environment <file.json> <req.json> [--dry-run]   (req: {"scene":"Play","kind":"river|meadow|space|city|cave","theme":"candy-cartoon"})
+//   node scripts/game.mjs environment <file.json> <req.json> [--dry-run]   (req: {"scene":"Play","kind":"river|meadow|space|city|cave|arena","theme":"candy-cartoon"})
 //                                                              a drawn background and decor for a scene
+//   node scripts/game.mjs dress <file.json> [--out f.json] [--dry-run] [--theme id]   M4.B: ONE call gives the whole game a finished look (characters, enemies, shots, ground, buttons, cards, sound); never changes rules or hitboxes. export-web does it on a copy when every object is still a plain shape (--plain turns that off)
 //   node scripts/game.mjs inspect-presentation <file.json>     plain stand-ins, flat scenes, default sounds: evidence + cheapest fix
 //                                                               web export; --recording: opt-in recording TEST build (asks first)
 //   node scripts/game.mjs design <file.json> [--plan plan.json] [--save]
@@ -401,6 +402,19 @@ async function cmdEnvironment(){
  if(!request.dryRun)save(flags.out??args[0],r.project);
  console.log(JSON.stringify(r.summary));
 }
+// M4.B: `dress game.json [--out f.json] [--dry-run] [--theme id] [--seed n]` gives the whole game a finished look in one call.
+async function cmdDress(){
+ if(!args[0])usage();
+ const request={...(flags.theme&&flags.theme!==true?{theme:String(flags.theme)}:{}),...(flags.palette&&flags.palette!==true?{palette:String(flags.palette)}:{}),...(flags.seed&&flags.seed!==true?{seed:Number(flags.seed)}:{}),...(flags['no-environment']?{environment:false}:{}),...(flags['dry-run']?{dryRun:true}:{})};
+ const r=await withEngine(e=>e.agent('dress',load(args[0]),request));
+ if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
+ if(!request.dryRun&&r.summary.dressed)save(flags.out??args[0],r.project);
+ console.log(JSON.stringify(shortDress(r.summary,flags.out??args[0],Boolean(request.dryRun))));
+}
+function shortDress(s,file,dry){
+ const groups={};for(const c of s.cast)(groups[c.as.split('/')[0]]??=[]).push(c.id);
+ return {dressed:s.dressed,...(s.theme?{theme:s.theme,palette:s.palette,environment:s.environment,sound:s.sound}:{}),changed:Object.entries(groups).map(([k,v])=>`${k}: ${v.join(', ')}`),hiddenScenery:s.hiddenScenery,leftAlone:s.left.map(l=>`${l.scene}/${l.id}: ${l.reason}`),hitboxesUnchanged:true,...(s.note?{note:s.note}:{}),...(s.dressed&&!dry?{undo:`the old file was changed in place; keep a copy first or use --out. Then: shots ${file} out/ --scene <scene> to see it.`}:{})};
+}
 // M4.A: `inspect-presentation game.json` lists look/sound findings (never edits).
 async function cmdInspectPresentation(){
  if(!args[0])usage();
@@ -501,10 +515,17 @@ async function cmdReplay() {
 
 async function cmdExportWeb() {
   if (!args[0] || !flags.out || flags.out === 'yes') usage();
-  const made = await agentCall('web', load(args[0]), { recording: Boolean(flags.recording) });
+  let project = load(args[0]), dressedLine = '';
+  if (!flags.plain && !flags.recording) {
+    // M4.B: a game nobody dressed is dressed in a COPY for the export; the file on disk is never changed.
+    const d = await withEngine((e) => e.agent('dress', project, { onlyIfPlain: true }));
+    if (d.summary?.dressed) { project = d.project; dressedLine = `Export dressed a copy (${d.summary.theme}/${d.summary.environment ?? 'no scenery'}): ${d.summary.cast.length} objects drawn; ${args[0]} is untouched. Use --plain to export it as it is.`; }
+  }
+  const made = await agentCall('web', project, { recording: Boolean(flags.recording) });
   if (made.error) fail(made.error);
+  if (dressedLine) console.error(dressedLine);
   writeFileSync(resolve(process.cwd(), flags.out), Buffer.from(made.base64, 'base64'));
-  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording) }));
+  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording), ...(dressedLine ? { dressed: true } : {}) }));
 }
 
 async function cmdPlaytest() {
@@ -524,7 +545,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();
