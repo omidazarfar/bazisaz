@@ -71,9 +71,13 @@ node scripts/game.mjs shots my-game.json --out shots # a picture of every scene;
 node scripts/game.mjs levels my-game.json "Level 1" 2    # two more, harder levels after a scene, chained
 ```
 
-**Make it look and sound like its own game (M4.A), a normal step, not polish.** A rectangle for the player and the
-default click/jump/hit/coin sounds read as a prototype. After the gameplay objects exist (size, hitbox, tags set),
-four calls give recognisable pictures, a coherent look, an environment and a sound set, without changing gameplay:
+**Make it look and sound like its own game (M4.A/M4.B), a normal step, not polish.** A rectangle for the player and the
+default click/jump/hit/coin sounds read as a prototype. After the gameplay objects exist (size, hitbox, tags set), ONE call
+dresses the whole game (player, each enemy kind, shots, pickups, buttons, cards, ground, scenery, sound; rules and hitboxes never change):
+```sh
+node scripts/game.mjs dress my-game.json        # M4.B; --dry-run first if unsure; MCP: dress_game
+```
+(`export-web` also dresses a COPY of a game whose objects are all plain shapes; `--plain` turns that off.) For control over each piece, four calls give recognisable pictures, a coherent look, an environment and a sound set, without changing gameplay:
 ```sh
 node scripts/game.mjs present --suggest "player boat on a river, rocks, coins"   # identities + a ready request
 node scripts/game.mjs present my-game.json req.json     # {"theme":"candy-cartoon","palette":"lagoon","audio":"river-adventure","objects":[{"scene":"Play","id":"player","identity":"boat"}, ...]}

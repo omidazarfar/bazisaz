@@ -1,66 +1,66 @@
 {
   "recording": {
-    "frames": 500,
-    "inputs": 40,
+    "frames": 660,
+    "inputs": 44,
     "marks": 1,
-    "checks": 8,
-    "bytes": 4297,
-    "taps": 12,
+    "checks": 11,
+    "bytes": 4903,
+    "taps": 14,
     "drags": 2
   },
   "replays": [
     {
       "status": "matched",
-      "frames": 500,
-      "wallSeconds": 0.102,
+      "frames": 660,
+      "wallSeconds": 0.126,
       "checkpoints": {
-        "compared": 8,
-        "matched": 8
+        "compared": 11,
+        "matched": 11
       }
     },
     {
       "status": "matched",
-      "frames": 500,
-      "wallSeconds": 0.127,
+      "frames": 660,
+      "wallSeconds": 0.125,
       "checkpoints": {
-        "compared": 8,
-        "matched": 8
+        "compared": 11,
+        "matched": 11
       }
     },
     {
       "status": "matched",
-      "frames": 500,
-      "wallSeconds": 0.115,
+      "frames": 660,
+      "wallSeconds": 0.114,
       "checkpoints": {
-        "compared": 8,
-        "matched": 8
+        "compared": 11,
+        "matched": 11
       }
     },
     {
       "status": "matched",
-      "frames": 352,
-      "wallSeconds": 0.168,
+      "frames": 472,
+      "wallSeconds": 0.169,
       "checkpoints": {
-        "compared": 5,
-        "matched": 5
+        "compared": 7,
+        "matched": 7
       }
     },
     {
       "status": "matched",
-      "frames": 352,
-      "wallSeconds": 0.186,
+      "frames": 472,
+      "wallSeconds": 0.163,
       "checkpoints": {
-        "compared": 5,
-        "matched": 5
+        "compared": 7,
+        "matched": 7
       }
     },
     {
       "status": "matched",
-      "frames": 352,
-      "wallSeconds": 0.162,
+      "frames": 472,
+      "wallSeconds": 0.156,
       "checkpoints": {
-        "compared": 5,
-        "matched": 5
+        "compared": 7,
+        "matched": 7
       }
     }
   ]

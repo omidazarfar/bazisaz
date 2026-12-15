@@ -1,17 +1,18 @@
 {
   "format": "bazisaz-regression/1",
   "status": "proposed",
-  "title": "input-problem at frame 295",
+  "title": "input-problem at frame 488",
   "source": {
-    "recording": "44cae29806b13fde",
+    "recording": "bcb40a59b709e209",
     "mark": "m1",
     "markType": "input-problem",
+    "markFrame": 488,
     "project": {
       "algorithm": "sha256",
       "value": "4ed5bf76345323d1b81ab1d6d448c1570b4dade6d6a5f7b4283764673b3b0da5"
     },
     "build": {
-      "playerHash": "1809a76f7948ac",
+      "playerHash": "02183323313d15",
       "engine": "smoke"
     },
     "scene": "s",
@@ -19,9 +20,9 @@
   },
   "reproduction": {
     "replayFrom": 0,
-    "untilFrame": 295,
-    "inputs": 28,
-    "seed": 1029585520
+    "untilFrame": 488,
+    "inputs": 34,
+    "seed": 3000936312
   },
   "expectedBehavior": "the game stays in its scene",
   "failingBehavior": "",
@@ -34,11 +35,24 @@
   ],
   "limitations": [
     "replays from frame 0 (no snapshot restore)",
-    "valid for the recorded project hash in mode exact/compatible; against a changed project only the assertions decide"
+    "a reproduction counts only when the replayed state at the frame is confirmed by a recorded hash (a mark, a checkpoint or the end)",
+    "object.<id> paths need exactly one living object of that id",
+    "against a changed project only the assertions decide (an experimental verification, not a reproduction)"
   ],
   "recordingFile": "session.recording.json",
   "lastRun": {
     "status": "passed",
+    "kind": "original",
+    "identity": {
+      "project": "same",
+      "player": "same"
+    },
+    "reproduced": true,
+    "reproduction": "exact",
+    "execution": {
+      "valid": true,
+      "problems": []
+    },
     "mode": "exact",
     "results": [
       {
@@ -46,6 +60,7 @@
         "op": "==",
         "value": "s",
         "actual": "s",
+        "outcome": "passed",
         "passed": true
       }
     ]
