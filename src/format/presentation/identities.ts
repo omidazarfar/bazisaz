@@ -319,16 +319,16 @@ def({ id: 'shot', family: 'gameplay', about: 'A projectile: a friendly bolt or a
     : { w: 28, h: 28, parts: [E(14, 14, 13, 13, 'glow', 0.3), P([14, 1, 21, 14, 14, 27, 7, 14], 'trim'), P([14, 5, 18, 14, 14, 23, 10, 14], 'light')] } });
 def({ id: 'icon', family: 'gameplay', about: 'Small round icon for upgrade cards and HUD: damage, speed, health, multishot, rate, shield.', variants: ['damage', 'speed', 'health', 'multishot', 'rate', 'shield'], suggested: { width: 64, height: 64 }, animation: 'none', sound: ['powerup'],
   build: (v) => { const base: Part[] = [E(24, 24, 23, 23, 'dark'), E(24, 24, 21, 21, 'hull'), E(24, 20, 17, 12, 'light', 0.2)]; const art = (parts: Part[]) => ({ w: 48, h: 48, parts: [...base, ...parts] });
-    if (v === 'speed') return art([P([10, 14, 22, 24, 10, 34, 14, 34, 26, 24, 14, 14], 'light'), P([24, 14, 36, 24, 24, 34, 28, 34, 40, 24, 28, 14], 'light')]);
-    if (v === 'health') return art([R(20, 10, 8, 28, 'light', 2), R(10, 20, 28, 8, 'light', 2)]);
-    if (v === 'multishot') return art([...[12, 24, 36].map((x) => P([x, 8, x + 5, 16, x + 5, 32, x - 5, 32, x - 5, 16], 'light')), ...[12, 24, 36].map((x) => R(x - 5, 34, 10, 4, 'dark', 1))]);
-    if (v === 'rate') return art([P([27, 6, 12, 26, 22, 26, 18, 42, 36, 20, 26, 20], 'light')]);
-    if (v === 'shield') return art([P([24, 8, 38, 14, 36, 30, 24, 42, 12, 30, 10, 14], 'light'), P([24, 13, 33, 17, 31, 28, 24, 36, 17, 28, 15, 17], 'dark', 0.5)]);
-    return art([P([24, 6, 30, 20, 42, 24, 30, 28, 24, 42, 18, 28, 6, 24, 18, 20], 'light'), E(24, 24, 5, 5, 'accent')]); } });
+    if (v === 'speed') return art([P([10, 14, 22, 24, 10, 34, 14, 34, 26, 24, 14, 14], 'accent'), P([24, 14, 36, 24, 24, 34, 28, 34, 40, 24, 28, 14], 'accent')]);
+    if (v === 'health') return art([R(20, 10, 8, 28, 'accent', 2), R(10, 20, 28, 8, 'accent', 2)]);
+    if (v === 'multishot') return art([...[12, 24, 36].map((x) => P([x, 8, x + 5, 16, x + 5, 32, x - 5, 32, x - 5, 16], 'accent')), ...[12, 24, 36].map((x) => R(x - 5, 34, 10, 4, 'dark', 1))]);
+    if (v === 'rate') return art([P([27, 6, 12, 26, 22, 26, 18, 42, 36, 20, 26, 20], 'accent')]);
+    if (v === 'shield') return art([P([24, 8, 38, 14, 36, 30, 24, 42, 12, 30, 10, 14], 'accent'), P([24, 13, 33, 17, 31, 28, 24, 36, 17, 28, 15, 17], 'dark', 0.5)]);
+    return art([P([24, 6, 30, 20, 42, 24, 30, 28, 24, 42, 18, 28, 6, 24, 18, 20], 'accent'), E(24, 24, 5, 5, 'accent')]); } });
 
 // ---------------------------------------------------------------- interface (nine-slice: stretches to any size)
-def({ id: 'panel', family: 'ui', about: 'Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).', variants: ['plain', 'ribbon'], suggested: { width: 560, height: 360 }, animation: 'none', sound: ['tap'], slice: 9,
-  build: (v) => ({ w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.25), R(0, 0, 38, 37, 'dark', 8), R(1.6, 1.6, 34.8, 33.8, 'hull', 7), R(3, 3, 32, 14, 'light', 6, 0.35), ...(v === 'ribbon' ? [R(0, 0, 38, 6, 'accent', 6)] : [])] }) });
+def({ id: 'panel', family: 'ui', about: 'Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).', variants: ['plain', 'ribbon', 'dark'], suggested: { width: 560, height: 360 }, animation: 'none', sound: ['tap'], slice: 9,
+  build: (v) => v === 'dark' ? { w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.3), R(0, 0, 38, 37, 'accent', 8), R(2.2, 2.2, 33.6, 32.6, 'dark', 6.5), R(2.2, 2.2, 33.6, 32.6, 'hull2', 6.5, 0.1)] } : { w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.25), R(0, 0, 38, 37, 'dark', 8), R(1.6, 1.6, 34.8, 33.8, 'hull', 7), R(3, 3, 32, 14, 'light', 6, 0.35), ...(v === 'ribbon' ? [R(0, 0, 38, 6, 'accent', 6)] : [])] } });
 def({ id: 'button', family: 'ui', about: 'Stretchable button: raised, with a lighter top edge so it reads as pressable (nine-slice).', variants: ['primary', 'soft'], suggested: { width: 360, height: 110 }, animation: 'none', sound: ['tap'], slice: 9,
   build: (v) => v === 'soft' ? { w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.2), R(0, 0, 38, 17, 'hull', 8.5), R(1.6, 1.6, 34.8, 13.8, 'hull2', 7.5), R(1.6, 8, 34.8, 7.4, 'hull', 6, 0.35)] } : ({ w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.3), R(0, 0, 38, 17, 'dark', 8), R(1.4, 1.4, 35.2, 14.2, 'accent', 7), R(3, 2.6, 32, 5.2, 'light', 3, 0.45)] }) });
 

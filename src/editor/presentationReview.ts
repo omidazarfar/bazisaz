@@ -6,6 +6,7 @@
  */
 import type { GameProject, GameObject, Scene, Rule } from '../format/types';
 import { textBox, lum, contrast } from './presentation';
+import { castProject, type CastRole } from '../format/presentation/cast';
 
 export interface PresentationFinding {
   id: string;
@@ -20,11 +21,7 @@ export interface PresentationFinding {
 }
 export interface PresentationReport { intent: 'abstract' | 'normal'; theme: string | null; findings: PresentationFinding[]; scenes: number; note?: string }
 
-const PLAYER = /player|hero|boat|ship|car|robot|drone|bird|character/i;
-const THREAT = /enemy|hazard|obstacle|rock|mine|spike|danger|boss/i;
-const PICKUP = /coin|gem|pickup|collect|star|heart|key/i;
 const plain = (o: GameObject) => o.visual.kind === 'rect' || o.visual.kind === 'ellipse';
-const label = (o: GameObject) => `${o.id} ${o.name ?? ''} ${(o.tags ?? []).join(' ')}`;
 
 const CONTROL = new Set(['steer', 'followFinger', 'jumper', 'walker', 'draggable', 'launch']);
 const AUTONOMOUS = new Set(['patrol', 'chase', 'homing', 'spawner', 'guard', 'route']);
@@ -59,16 +56,6 @@ export function rolesOf(s: Scene): { player: Set<string>; pickup: Set<string>; t
   return { player, pickup, threat };
 }
 function sceneObjects(s: Scene): GameObject[] { return [...s.objects, ...s.prefabs]; }
-function identityGuess(text: string, fallback = 'crate'): string {
-  const t = text.toLowerCase();
-  for (const id of ['boat', 'car', 'spaceship', 'drone', 'robot', 'slime', 'bird', 'boss', 'hero', 'coin', 'gem', 'heart', 'key', 'rock', 'mine', 'spikes', 'crate', 'log', 'tree', 'cloud']) if (t.includes(id)) return id;
-  if (/ship/.test(t)) return 'spaceship';
-  if (/enemy|hazard|obstacle/.test(t)) return 'rock';
-  if (/player|character/.test(t)) return 'hero';
-  if (/pickup|collect/.test(t)) return 'coin';
-  return fallback;
-}
-
 export function inspectPresentation(project: GameProject): PresentationReport {
   const pres = project.meta.presentation;
   const intent = pres?.intent === 'abstract' ? 'abstract' : 'normal';
@@ -77,18 +64,21 @@ export function inspectPresentation(project: GameProject): PresentationReport {
   if (intent === 'abstract') return { intent, theme, findings, scenes: project.scenes.length, note: 'meta.presentation.intent is "abstract": plain shapes are intentional, so visual-identity checks are skipped.' };
   const add = (f: PresentationFinding) => { if (findings.length < 12) findings.push(f); };
   const themeHint = theme ?? 'candy-cartoon';
+  const cast = castProject(project);
+  const unsure = cast.left.slice(0, 6);
   // 1. plain shapes standing in for things that have an identity
   for (const s of project.scenes) {
     const objs = sceneObjects(s).filter((o) => o.visible !== false);
-    const roles = rolesOf(s), named = (re: RegExp) => new Set(objs.filter((o) => re.test(label(o))).map((o) => o.id));
-    const stand = (ids: Set<string>, id: string, why: string, min: number, dflt: string) => {
-      const hit = objs.filter((o) => plain(o) && ids.has(o.id) && !o.tags?.includes('decor') && Math.max(o.width, o.height) >= min);
-      if (hit.length) add({ id, kind: 'evidence', confidence: 'high', scene: s.id, objects: hit.slice(0, 6).map((o) => o.id), reason: `${why}: ${hit.slice(0, 4).map((o) => `${o.id} is a plain ${o.visual.kind}`).join(', ')}.`, fix: { operation: 'apply_presentation', request: { theme: themeHint, objects: hit.slice(0, 6).map((o) => ({ scene: s.id, id: o.id, identity: identityGuess(label(o), dflt) })) } }, verify: 'Run inspect_presentation again; hitboxes are unchanged (the summary says hitboxesUnchanged). Use preview_theme or take_picture to look.' });
+    const here = cast.entries.filter((e) => e.scene === s.id);
+    const stand = (id: string, why: string, roles: CastRole[], min: number) => {
+      const es = here.filter((e) => roles.includes(e.role) && e.identity);
+      const hit = es.map((e) => ({ e, o: objs.find((o) => o.id === e.id) })).filter((x): x is { e: typeof es[number]; o: GameObject } => !!x.o && plain(x.o) && !x.o.tags?.includes('decor') && Math.max(x.o.width, x.o.height) >= min);
+      if (hit.length) add({ id, kind: 'evidence', confidence: hit.some((x) => x.e.confidence === 'high') ? 'high' : 'medium', scene: s.id, objects: hit.slice(0, 6).map((x) => x.o.id), reason: `${why}: ${hit.slice(0, 4).map((x) => `${x.o.id} is a plain ${x.o.visual.kind} (${x.e.reason})`).join('; ')}.`, fix: { operation: 'dress_game', request: { note: 'one call dresses everything it is sure about; or apply_presentation with these objects', objects: hit.slice(0, 6).map((x) => ({ scene: s.id, id: x.o.id, identity: x.e.identity, ...(x.e.variant ? { variant: x.e.variant } : {}) })) } }, verify: 'Run inspect_presentation again; hitboxes are unchanged (the summary says hitboxesUnchanged). Use take_picture to look.' });
     };
-    const union = (a: Set<string>, b: Set<string>) => new Set([...a, ...b]);
-    stand(union(roles.player, named(PLAYER)), 'placeholder-player', 'The player-controlled thing has no picture', 40, 'hero');
-    stand(union(roles.threat, named(THREAT)), 'placeholder-threat', 'Threats are plain shapes, so they read as boxes rather than dangers', 40, 'rock');
-    stand(union(roles.pickup, named(PICKUP)), 'placeholder-pickup', 'Collectibles are plain shapes', 24, 'gem');
+    stand('placeholder-player', 'The player-controlled thing has no picture', ['player', 'lookalike'], 40);
+    stand('placeholder-threat', 'Threats are plain shapes, so they read as boxes rather than dangers', ['enemy', 'projectile'], 16);
+    stand('placeholder-pickup', 'Collectibles are plain shapes', ['pickup'], 24);
+    stand('placeholder-ui', 'Buttons and cards are plain rectangles', ['button', 'card'], 60);
     // 2. no layering: a scene with many things but no backdrop/decor picture
     const hasBackdrop = objs.some((o) => /^env-/.test(o.id) || (o.visual.kind === 'image' && (o.z ?? 0) < 0));
     const gameplay = objs.filter((o) => (o.width >= 30 || o.height >= 30) && o.visual.kind !== 'text');
@@ -133,5 +123,5 @@ export function inspectPresentation(project: GameProject): PresentationReport {
   if (theme && used.size === 1 && !used.has(theme)) add({ id: 'theme-record-mismatch', kind: 'evidence', confidence: 'medium', reason: `meta.presentation says ${theme} but the pictures are ${[...used][0]}.`, fix: { operation: 'apply_presentation', request: { theme } }, verify: 'inspect_presentation shows a matching record.' });
   // 6. feedback: pictures but no sound at all
   if (!project.sound) add({ id: 'silent-game', kind: 'hypothesis', confidence: 'low', reason: 'Sound is off for the whole game, so actions have no audible feedback.', fix: { operation: 'apply_presentation', request: { theme: themeHint, audio: true } }, verify: 'project.sound is true and an audio profile is set.' });
-  return { intent, theme, findings, scenes: project.scenes.length };
+  return { intent, theme, findings, scenes: project.scenes.length, ...(unsure.length ? { note: `Not sure what these are, so they are left alone: ${unsure.map((l) => `${l.scene}/${l.id}`).join(', ')}.` } : {}) };
 }

@@ -64,6 +64,8 @@ export function castProject(project: GameProject): CastResult {
       return [];
     };
     // ---- facts from rules
+    const implied = new Set<string>();
+    const explicitPlayer = objs.some((o) => !o.screen && ((o.behaviors ?? []).some((b) => CONTROL.has(b.type as string)) || (o.tags ?? []).includes('player')));
     const hostile = new Set<string>(), friendlyHit = new Set<string>(), collected = new Set<string>(), spawned = new Set<string>(), shooters = new Set<string>();
     const refIds = new Set<string>();
     for (const r of rules) {
@@ -80,13 +82,14 @@ export function castProject(project: GameProject): CastResult {
         const collects = acts.some((a) => a.type === 'destroy') && acts.some((a) => a.type === 'setVariable' && a.op === 'add');
         const hurts = !collects && acts.some((a) => a.type === 'send' || (a.type === 'setVariable' && a.op === 'subtract') || a.type === 'flash' || a.type === 'shake' || a.type === 'damage');
         const dmgs = acts.some((a) => a.type === 'damage');
-        if (collects) for (const o of B) collected.add(o.id);
+        if (collects) { for (const o of B) collected.add(o.id); if (!explicitPlayer && !A.some((o) => B.includes(o)) && A.length) for (const o of A) implied.add(o.id); }
         if (hurts) {
           // who is hurt: the side that controls (steer etc.) or is tagged player; the other side is hostile
           const ctrlA = A.some((o) => (o.behaviors ?? []).some((b) => CONTROL.has(b.type as string)) || (o.tags ?? []).includes('player'));
           const ctrlB = B.some((o) => (o.behaviors ?? []).some((b) => CONTROL.has(b.type as string)) || (o.tags ?? []).includes('player'));
           if (ctrlA && !ctrlB) for (const o of B) hostile.add(o.id);
           else if (ctrlB && !ctrlA) for (const o of A) hostile.add(o.id);
+          else if (!explicitPlayer && !ctrlA && !ctrlB && A.length && B.length && !B.some((o) => A.includes(o))) { for (const o of A) implied.add(o.id); for (const o of B) hostile.add(o.id); }
           else if (dmgs) { for (const o of A) friendlyHit.add(o.id); }
         }
       }
@@ -94,7 +97,7 @@ export function castProject(project: GameProject): CastResult {
     // ---- spawner behaviour lists
     for (const o of objs) { const sp = bhv(o, 'spawner'); if (sp && Array.isArray(sp.prefabs)) for (const p of sp.prefabs as string[]) spawned.add(p); }
     // ---- roles
-    const isPlayerObj = (o: GameObject) => (o.behaviors ?? []).some((b) => CONTROL.has(b.type as string)) || (o.tags ?? []).includes('player');
+    const isPlayerObj = (o: GameObject) => (o.behaviors ?? []).some((b) => CONTROL.has(b.type as string)) || (o.tags ?? []).includes('player') || (implied.has(o.id) && !hostile.has(o.id) && !collected.has(o.id));
     const players = objs.filter((o) => isPlayerObj(o) && !o.screen);
     const player = players.find((o) => !byId.has(o.id) || true);
     const gravity = !!player && (bhv(player, 'body') as { gravity?: boolean } | undefined)?.gravity === true || (s.gravity ?? 0) > 0 || !!bhv(player ?? ({ behaviors: [] } as unknown as GameObject), 'jumper', 'walker');
@@ -114,7 +117,7 @@ export function castProject(project: GameProject): CastResult {
       const isProjectile = (spawned.has(o.id) && (!!lifetime || small)) || (!isPlayerObj(o) && !!lifetime && small) || (has(NAME_PROJECTILE, toks) && small);
       if (isPlayerObj(o)) {
         if (Math.max(o.width, o.height) < 24) { left.push({ scene: s.id, id: o.id, reason: 'player-controlled but under 24 units: too small to draw anything recognisable' }); continue; }
-        add({ scene: s.id, id: o.id, prefab: s.prefabs.includes(o), role: 'player', identity: sceneTopdown ? 'ranger' : 'hero', variant: sceneTopdown ? 'gunner' : 'adventurer', confidence: 'high', reason: `moved by its ${(o.behaviors ?? []).find((b) => CONTROL.has(b.type as string))?.type ?? 'tag player'} control`, colour: hexOf(o) });
+        add({ scene: s.id, id: o.id, prefab: s.prefabs.includes(o), role: 'player', identity: sceneTopdown ? 'ranger' : 'hero', variant: sceneTopdown ? 'gunner' : 'adventurer', confidence: 'high', reason: (o.behaviors ?? []).some((b) => CONTROL.has(b.type as string)) ? `moved by its ${(o.behaviors ?? []).find((b) => CONTROL.has(b.type as string))?.type} control` : (o.tags ?? []).includes('player') ? 'tagged player' : 'it is the one that touches pickups and hazards in the rules', colour: hexOf(o) });
         continue;
       }
       if (isProjectile) {
@@ -170,18 +173,20 @@ export function castProject(project: GameProject): CastResult {
       const toks = [...tokens(o.id), ...tokens(o.name), ...(o.tags ?? []).flatMap(tokens)];
       if (!inside.length && !has(NAME_BUTTON, toks) && !has(NAME_CARD, toks)) continue;
       const role: CastRole = inside.length >= 2 || o.height >= 160 || has(NAME_CARD, toks) ? 'card' : 'button';
-      add({ scene: s.id, id: o.id, prefab: s.prefabs.includes(o), role, identity: role === 'card' ? 'panel' : 'button', variant: role === 'card' ? 'plain' : 'primary', confidence: inside.length ? 'high' : 'medium', reason: `a box with ${inside.length} text${inside.length === 1 ? '' : 's'} inside${(o.tags ?? []).length ? ` (tag ${(o.tags ?? [])[0]})` : ''}`, colour: hexOf(o) });
+      add({ scene: s.id, id: o.id, prefab: s.prefabs.includes(o), role, identity: role === 'card' ? 'panel' : 'button', variant: role === 'card' ? 'dark' : 'primary', confidence: inside.length ? 'high' : 'medium', reason: `a box with ${inside.length} text${inside.length === 1 ? '' : 's'} inside${(o.tags ?? []).length ? ` (tag ${(o.tags ?? [])[0]})` : ''}`, colour: hexOf(o) });
     }
     // ---- ground: big plain scenery nothing refers to
     for (const o of objs) {
-      if (classified.has(o.id) || o.screen || !plain(o) || s.prefabs.includes(o)) continue;
-      if (o.width * o.height < 0.35 * sceneArea) continue;
+      if (classified.has(o.id) || o.screen || !plain(o) || s.prefabs.includes(o) || o.visible === false) continue;
+      const flush = (o.x <= 1 || o.x + o.width >= s.width - 1) && o.height >= 0.9 * s.height || (o.y <= 1 || o.y + o.height >= s.height - 1) && o.width >= 0.9 * s.width;
+      const area = o.width * o.height / sceneArea;
+      if (!(area >= 0.5 || flush || (o.visual.kind === 'ellipse' && area >= 0.3))) continue;
       if ((o.behaviors ?? []).length || (o.tags ?? []).length || refIds.has(o.id)) { left.push({ scene: s.id, id: o.id, reason: 'large shape that behaves or is referenced by a rule: left alone' }); continue; }
       add({ scene: s.id, id: o.id, prefab: false, role: 'ground', confidence: 'high', reason: 'large plain shape with no behaviour, tag or rule: scenery behind the game', colour: hexOf(o) });
     }
     // ---- everything plain and unclassified: say why it stays
     for (const o of objs) {
-      if (classified.has(o.id) || o.visual.kind === 'text' || !plain(o) || left.some((l) => l.scene === s.id && l.id === o.id)) continue;
+      if (classified.has(o.id) || o.visual.kind === 'text' || !plain(o) || o.visible === false || o.id.startsWith('env-') || left.some((l) => l.scene === s.id && l.id === o.id)) continue;
       if (o.visual.kind === 'ellipse' || o.visual.kind === 'rect') left.push({ scene: s.id, id: o.id, reason: 'no clear role from behaviour, rules or name: left alone' });
     }
     scenes.push({ id: s.id, kind: entries.some((e) => e.scene === s.id && (e.role === 'enemy' || e.role === 'player') && !e.prefab && e.role === 'player' && !scenes.length ? true : e.scene === s.id && (e.role === 'enemy' || (e.role === 'player' && sceneHasRules(s)))) ? 'play' : 'menu' });

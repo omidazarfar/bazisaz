@@ -125,6 +125,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
         v.outline = lum(letters) > 0.5 ? ink : lighten(letters, 0.88);
         changed.push(`${s.id}/${o.id}.outline`);
       }
+      if (v.shadow === true && lum(HEXRE.test(v.color) ? v.color : '#ffffff') <= 0.5) { v.shadow = false; changed.push(`${s.id}/${o.id}.shadow`); }
       if (v.shadow === undefined && th.ui.shadow && lum(HEXRE.test(v.color) ? v.color : '#ffffff') > 0.5) v.shadow = true;
     }
   }
