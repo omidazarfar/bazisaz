@@ -32,3 +32,7 @@ kenney.nl answered HTTP 403 from the site itself (not the proxy); not worked aro
 ## Next
 1. Owner looks at `screenshots/ash-arena/` and answers QUESTIONS-FOR-OWNER.md (which look, good enough?, publish a playable version?).
 2. Only on his yes: Gate 2 — one independent run of brief B3, prompt without any look tool, compare with Run B (215,569 tokens, 91 calls, 1,486 s, no Lab win/loss).
+
+## CI receipts
+- Run 49588994869 (dispatch with `inputs.ref` set = bots only, suites skipped; not a full CI): `bot (tower-levels)` and `bot (physics)` failed. Locally the same bot also loses `tower-levels` on main 0a77f76 (twice), so not caused by M4.B; cause not found. physics passed locally.
+- Run 49594499588 on f514779 (suites, bots off): 80 success, 2 skipped, 1 failure = `catalogue.smoke` — a real defect of mine: `docs/agents/catalogue.{md,json}` not regenerated after adding `grow`/arena. Fixed by `npm run catalogue`; catalogue.smoke 37/37 locally. A new full run is needed on the fixed commit (recorded below when done).

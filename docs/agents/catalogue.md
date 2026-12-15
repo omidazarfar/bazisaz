@@ -3998,6 +3998,7 @@ Example:
 | `repeat` | `'x' \| 'y'` |  | Repeats the picture to fill the object instead of stretching it: sideways (fitted to the height) or downward (fitted to the width). One of: `x`, `y`. |  |
 | `calm` | `boolean` |  | A decorative idle animation: with reduced motion on, only the first picture shows (presentation recipes set this). |  |
 | `blend` | `number` |  | Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut. |  |
+| `grow` | `number` |  | Draws the picture this many times larger than the object, around its centre (1 to 3, default 1). Only the picture grows: the collision box, hitboxInset and every distance rule keep the object's own size. Presentation uses it so a 56-unit character still reads on a phone. |  |
 | `slice` | `{ left: number; top: number; right: number; bottom: number }` |  | Nine-slice, for panels and buttons: this many pixels of the picture on each side keep their size (the corners never blur or stretch); the edges stretch one way and the middle both ways. |  |
 
 Example:

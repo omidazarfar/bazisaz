@@ -10781,6 +10781,12 @@
      "about": "Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut."
     },
     {
+     "name": "grow",
+     "type": "number",
+     "required": false,
+     "about": "Draws the picture this many times larger than the object, around its centre (1 to 3, default 1). Only the picture grows: the collision box, hitboxInset and every distance rule keep the object's own size. Presentation uses it so a 56-unit character still reads on a phone."
+    },
+    {
      "name": "slice",
      "type": "{ left: number; top: number; right: number; bottom: number }",
      "required": false,
