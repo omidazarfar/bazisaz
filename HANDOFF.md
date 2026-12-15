@@ -1612,7 +1612,8 @@ say so in the log.
 
 ## Session log (newest first)
 
-### 2026-12-15 — Claude — M4.A and M4.A-Final (in progress)
+### 2026-12-15 — Claude — M4.A and M4.A-Final (done; CI receipt in STATUS.md)
+M4.A-Final: fixed the 11 review findings (M4A-FINAL-REVIEW.md), ran the two authorised agent runs (FINAL-RUNS.md; Run A used the presentation tools, Run B did not; still more expensive than Canvas/Phaser), phone page prepared in playtests (unpublished). Next, if authorised: reproduce the agents' Lab tap reports; make discovery automatic. Earlier entry:
 Built semantic presentation system (identities, themes, environments, audio identity, agent tools), demos in playtests `claude/m4a-showcase`, one independent trial (no discovery). See `docs/milestones/evidence/m4a/STATUS.md` and `REPORT-FOR-CODEX-M4A.md`. Next: independent review, owner plays showcase/Tide Hopper compare, decide on making CLI `check` nudge presentation.
 
 ### 2026-12-14 — Codex, M3.E final candidate

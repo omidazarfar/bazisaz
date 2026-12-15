@@ -7,3 +7,6 @@ Branch `claude/m4a-high-quality-by-default`; playtests `claude/m4a-showcase`. Ev
 - Known weak spots: UI/HUD identities only panel/button; no human acceptance; no perf beyond sizes; research not performed on upstream repos; independent trial (haiku-class agent, 18 tool calls, 113,460 tokens) did not use the presentation path.
 - Not run/claimed: startup/frame-time measurement, phone, economics.
 CI: run 49423024101 on ec15c6d: 78 success, 2 expected skips, 0 failed.
+
+## M4.A-Final (2026-12-15)
+Finding-by-finding disposition: `docs/milestones/evidence/m4a/M4A-FINAL-REVIEW.md`. Measurement runs: `docs/milestones/evidence/m4a/FINAL-RUNS.md`. Not independently reviewed, not human validated, not merged. Limits: only the river kind was inspected visually at both phone sizes (others by geometry); role detection covers touch-rule designs only; n=1 per brief; Lab tap reports unreproduced.
