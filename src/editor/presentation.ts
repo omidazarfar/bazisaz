@@ -141,7 +141,7 @@ export async function applyPresentation(project: GameProject, request: PresentRe
 const HEXRE = /^#[0-9a-f]{6}$/i;
 const channel = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
 /** WCAG relative luminance, 0–1. */
-const lum = (hex: string): number => { const n = parseInt(hex.slice(1), 16); return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255); };
+export const lum = (hex: string): number => { const n = parseInt(hex.slice(1), 16); return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255); };
 /** WCAG contrast ratio, 1–21. */
 export const contrast = (a: string, b: string): number => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 /** The size a text will take, estimated without a renderer: longest line x 0.6 x size, lines x 1.25 x size. */

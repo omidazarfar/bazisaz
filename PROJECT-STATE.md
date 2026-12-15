@@ -1,6 +1,6 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
@@ -8,6 +8,9 @@ Every agent working on Bazisaz must read this file before starting. Update it at
 
 ## M4.A — high-quality presentation by default, 2026-12-14 (draft, unmerged)
 M3.F merged (engine 1bdeb279, playtests 33547888); M4.A authorised. Branch `claude/m4a-high-quality-by-default`. Implemented and focus-tested: 34 identities, 4 themes, 5 environments, animation frames + reduced motion, 16 sounds + alternatives + 5 audio profiles, `apply_presentation`/`compose_environment`/`inspect_presentation` etc. (MCP, CLI, AgentApi). One independent trial: the agent did not discover or use them (CLI help omission found and fixed after). No human acceptance, no review, no merge. Evidence: `docs/milestones/evidence/m4a/`. M4.B–E not started.
+
+### Owner's B1 blind evaluation (recorded 2026-12-15; relayed in the M4.A brief, not the owner's verbatim words)
+Assignment: A = Phaser, B = Canvas, C = Bazisaz. What the owner said, as relayed: preferred Canvas; considered Bazisaz the worst; all three games too simple, uninteresting and primitive; recognised the Bazisaz game before disclosure by its familiar repetitive sound effects; Bazisaz graphics "extremely poor" (the boat was a plain rectangle, the others had some picture of the player; Canvas slightly better graphics); none created interest in replaying; wants inexpensive agents to be able to make good games. The structured ratings were incomplete: no numbers are recorded or inferred, and the benchmark acceptance system holds no human verdict for these games. The raw ratings file went privately to Codex and is not published. The owner's exact original wording is not in this repository; if it is wanted here, the owner must supply it (it is not reconstructed). n=1 per method; platform tokens Phaser 71,339 / Canvas 72,171 / Bazisaz 109,574.
 
 ## M3.F-Final — correction pass, 2026-12-14
 Review disposition NOT READY TO MERGE addressed: contradictory-acceptance fix, unknown-vs-zero coverage, official-vs-descriptive reports with exit codes, evaluator v2, provenance recovery, blind page v2 + ratings importer (synthetic roundtrip only), owner questions cleaned. No new trials, no M4. PRs #17/#19 open; owner ratings, independent review and merge pending. See `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`.

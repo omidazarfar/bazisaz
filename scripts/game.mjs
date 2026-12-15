@@ -136,12 +136,13 @@ async function cmdNew() {
   if (!kind || !file) usage();
   if (kind === 'blank') {
     save(file, blankGame(basename(file).replace(/\.json$/i, '') || 'Game'));
-    return console.log(`Wrote an empty game to ${file}.`);
+    return console.log(`Wrote an empty game to ${file}. Next: node scripts/game.mjs present ${file} --suggest "<what the game is>" gives it a look and sound with one call.`);
   }
   if (!GENRES.includes(kind)) fail(`No such genre "${kind}". The genres are: ${GENRES.join(', ')} (or "blank").`);
   const project = await withEngine((engine) => engine.genre(kind));
   save(file, project);
   console.log(`Wrote the ${kind} game to ${file}: ${project.scenes.length} scenes (${project.scenes.map((s) => s.name).join(', ')}).`);
+  console.log(`Next, before drawing anything by hand: node scripts/game.mjs present ${file} --suggest "<what the game is>" picks a look and sound with one call.`);
 }
 
 async function cmdCheck() {
@@ -166,6 +167,12 @@ async function cmdCheck() {
   if (result.quality?.length) {
     console.log('Quality notes (not errors; how it will likely feel, with how sure the check is):');
     for (const n of result.quality) console.log(`  - [${n.confidence}] ${n.en} Fix: ${n.fix}`);
+  }
+  // M4.A: one short line when the look or sound is still a placeholder (never an error; silenced by meta.presentation.intent "abstract").
+  const look = await withEngine((engine) => engine.agent('inspectPresentation', project));
+  if (look?.findings?.length) {
+    const ids = [...new Set(look.findings.map((f) => f.id))].slice(0, 4).join(', ');
+    console.log(`Look and sound: ${look.findings.length} finding${look.findings.length > 1 ? 's' : ''} (${ids}). Fix: node scripts/game.mjs present ${args[0]} --suggest "<what the game is>"  (details: node scripts/game.mjs inspect-presentation ${args[0]}).`);
   }
 }
 
@@ -425,7 +432,7 @@ async function cmdRepairs(){
  const checked=await agentCall('check',project);
  console.log(JSON.stringify({problems:checked.problems.length,repairs:checked.problems.slice(0,16).map(message=>({problem:message.slice(0,240),...findRepairs({message,formatVersion:project.formatVersion})})).filter(x=>x.matches.some(m=>m.applicable))}));
 }
-function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));}
+function cmdStructure(){const out=suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective});console.log(JSON.stringify({...out,presentation:'For the look and sound of the game use: node scripts/game.mjs present <file.json> --suggest "<what the game is>" (one call instead of drawing rectangles).'}));}
 
 async function cmdBatch() {
  const [file,operationsFile]=args;if(!file||!operationsFile)usage();

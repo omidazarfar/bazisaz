@@ -24,7 +24,7 @@ assert.deepEqual([...new Set(catalogue.identities.map((i) => i.family))].sort(),
 assert.equal(catalogue.themes.length, 4);
 const sync = spawnSync(process.execPath, ['scripts/m4a-catalogue.mjs', '--check'], { cwd: root, encoding: 'utf8' });
 assert.equal(sync.status, 0, sync.stdout + sync.stderr);
-ok(`catalogue: ${catalogue.identities.length} identities in 4 families, ${catalogue.themes.length} themes, generated file in sync`);
+ok(`catalogue: ${catalogue.identities.length} identities in ${new Set(catalogue.identities.map((i) => i.family)).size} families, ${catalogue.themes.length} themes, generated file in sync`);
 
 const request = { theme: 'candy-cartoon', palette: 'lagoon', objects: [
   { scene: 'play', id: 'o1', identity: 'boat', variant: 'speedboat' }, { scene: 'play', id: 'rock', identity: 'rock' }, { scene: 'play', id: 'log', identity: 'log' },

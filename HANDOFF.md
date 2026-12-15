@@ -13,10 +13,6 @@ other did. **It is the single source of truth for "where are we".**
 3. **At the end of every session, or when the owner says they are switching:**
    - Update "Current state" and "Next steps" below.
    - Add a dated entry at the **top** of "Session log": who you are (Claude or
-
-### 2026-12-14 — Claude — M4.A
-Built semantic presentation system (identities, themes, environments, audio identity, agent tools), demos in playtests `claude/m4a-showcase`, one independent trial (no discovery). See `docs/milestones/evidence/m4a/STATUS.md` and `REPORT-FOR-CODEX-M4A.md`. Next: independent review, owner plays showcase/Tide Hopper compare, decide on making CLI `check` nudge presentation.
-
      Codex), what was asked, what you changed (files), test results, anything
      left half-done or unverified.
    - Keep the entry short and factual. Do not rewrite other agents' entries.
@@ -1615,6 +1611,9 @@ say so in the log.
 ---
 
 ## Session log (newest first)
+
+### 2026-12-15 — Claude — M4.A and M4.A-Final (in progress)
+Built semantic presentation system (identities, themes, environments, audio identity, agent tools), demos in playtests `claude/m4a-showcase`, one independent trial (no discovery). See `docs/milestones/evidence/m4a/STATUS.md` and `REPORT-FOR-CODEX-M4A.md`. Next: independent review, owner plays showcase/Tide Hopper compare, decide on making CLI `check` nudge presentation.
 
 ### 2026-12-14 — Codex, M3.E final candidate
 Completed rendered concern generation, controlled color comparator and portrait evidence; reproduced/corrected stale-frame/run/busy admission. Scoped SDK startup deadline after measured78.35s successful Lab start, assertions unchanged. Final CI49275195408 passed73/2 skips/0 failures on b352c9c. Draft PR16 ready for technical review with explicit perceptual/causal limits and no fabricated original-game repair. No merge or next milestone.
