@@ -1,0 +1,70 @@
+{
+ "schema": "bazisaz-m4b-dress-proof/1",
+ "static": {
+  "scenes": [
+   {
+    "scene": "start",
+    "objects": 7,
+    "prefabs": 0,
+    "rules": 1,
+    "hiddenScenery": [
+     "bg"
+    ],
+    "addedScenery": 13
+   },
+   {
+    "scene": "arena",
+    "objects": 20,
+    "prefabs": 6,
+    "rules": 18,
+    "hiddenScenery": [
+     "floor",
+     "ring"
+    ],
+    "addedScenery": 13
+   },
+   {
+    "scene": "win",
+    "objects": 6,
+    "prefabs": 0,
+    "rules": 1,
+    "hiddenScenery": [
+     "bg"
+    ],
+    "addedScenery": 13
+   },
+   {
+    "scene": "over",
+    "objects": 6,
+    "prefabs": 0,
+    "rules": 1,
+    "hiddenScenery": [
+     "bg"
+    ],
+    "addedScenery": 13
+   }
+  ],
+  "identicalExceptVisuals": true
+ },
+ "dynamic": {
+  "seed": 42,
+  "frames": 2400,
+  "sampleEvery": 60,
+  "samples": 40,
+  "inputs": 64,
+  "identical": true,
+  "scenesVisited": [
+   "start",
+   "arena"
+  ],
+  "entitiesSeenMax": 9,
+  "finalValues": {
+   "hp": 1,
+   "wave": 2,
+   "phase": 1,
+   "left": 0,
+   "kills": 19
+  },
+  "errors": 0
+ }
+}

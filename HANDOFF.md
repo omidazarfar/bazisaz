@@ -43,6 +43,9 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## M4.B (latest log), 2026-12-15 — stopped at Gate 1
+Branch `claude/m4b-looks-finished`. See `docs/milestones/evidence/m4b/STATUS.md` for state, tests and the honest list of weaknesses. Next action: owner answers QUESTIONS-FOR-OWNER.md; only then Gate 2 (one independent B3 run, prompt must not mention dressing). Do not merge without the owner.
+
 ## M3.F-Final — correction pass, 2026-12-14
 Review disposition NOT READY TO MERGE addressed: contradictory-acceptance fix, unknown-vs-zero coverage, official-vs-descriptive reports with exit codes, evaluator v2, provenance recovery, blind page v2 + ratings importer (synthetic roundtrip only), owner questions cleaned. No new trials, no M4. PRs #17/#19 open; owner ratings, independent review and merge pending. See `docs/milestones/evidence/m3f/M3F-FINAL-REVIEW.md`.
 
