@@ -432,7 +432,7 @@ async function cmdRepairs(){
  const checked=await agentCall('check',project);
  console.log(JSON.stringify({problems:checked.problems.length,repairs:checked.problems.slice(0,16).map(message=>({problem:message.slice(0,240),...findRepairs({message,formatVersion:project.formatVersion})})).filter(x=>x.matches.some(m=>m.applicable))}));
 }
-function cmdStructure(){const out=suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective});console.log(JSON.stringify({...out,presentation:'For the look and sound of the game use: node scripts/game.mjs present <file.json> --suggest "<what the game is>" (one call instead of drawing rectangles).'}));}
+function cmdStructure(){console.log(JSON.stringify(suggestStructure({genre:flags.genre,input:flags.input,movement:flags.movement,gravity:flags.gravity,camera:flags.camera,objective:flags.objective})));console.error('Look and sound: node scripts/game.mjs present <file.json> --suggest "<what the game is>" (one call instead of drawing rectangles).');}
 
 async function cmdBatch() {
  const [file,operationsFile]=args;if(!file||!operationsFile)usage();

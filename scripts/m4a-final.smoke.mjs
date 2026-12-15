@@ -72,7 +72,7 @@ assert(line[0].includes('present') && line[0].includes('--suggest') && line[0].i
 const nw = run('new', 'blank', resolve(dir, 'fresh.json'));
 assert(nw.stdout.includes('present') && nw.stdout.includes('--suggest'));
 const st = run('structure', '--genre', 'arena');
-assert(JSON.parse(st.stdout).presentation.includes('present'));
+assert(st.stderr.includes('present --suggest') && !('presentation' in JSON.parse(st.stdout)), 'structure keeps its JSON unchanged and points at present on stderr');
 ok('check prints one Look-and-sound line with the fix command; new and structure point to present --suggest');
 
 // 5. reduced motion: the scrolling layer honours it
