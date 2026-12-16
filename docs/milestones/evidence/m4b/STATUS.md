@@ -3,7 +3,7 @@
 Branch `claude/m4b-looks-finished` (from main 0a77f76). **Stopped at Gate 1** (owner decision). Gate 2 (one independent run) is NOT started and needs the owner's yes.
 States: implemented + focus-tested; not independently reviewed; no human acceptance; not merged.
 
-## M4.B-Final (2026-12-16) — real art kits, roles, check picture. STOPPED AT GATE (owner decides)
+## M4.B-Final (2026-12-16) — real art kits, roles, check picture. GATE ANSWERED: NO («واقعا نه، نیست»); Gate 2 not run
 States: implemented + focus-tested locally; not independently reviewed; no human acceptance; not merged; the independent run (Gate 2) is NOT started.
 - **Art**: three complete pixel kits cut from CC0 art by Pixel-boy (`sparklinlabs/superpowers-asset-packs` e8674a0): ember-dungeon, green-village, pixel-space (`assets/kits/`, 124 files, each kit < 400 KB: ember 216 KB, green 216 KB, space 160 KB on disk). Credits + sha256 in `CREDITS.md`, `assets/kits/SHA256SUMS.txt`; other sources only listed in `docs/roadmap/art-sources.md`.
 - **Roles**: `{"visual":{"role":"enemy.fast"}}` becomes an image visual on load/save in CLI and MCP; unknown role = error with the valid list. `new` picks a kit from a short description and prints name, roles, example (<= 15 lines). `dress` is kit-based (`--drawn` keeps the old look). Kit pictures pass restricted-mode provenance only when byte-identical to the shipped file.

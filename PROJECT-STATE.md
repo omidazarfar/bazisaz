@@ -9,6 +9,9 @@ Every agent working on Bazisaz must read this file before starting. Update it at
 ## M4.B — a game looks finished without the agent asking for it, 2026-12-15 (STOPPED AT GATE 1; not merged, not reviewed)
 Branch `claude/m4b-looks-finished`. Implemented and focus-tested: one casting function (`cast.ts`) for inspect/suggest/dress, `dress` (CLI) / `dress_game` (MCP), auto-dress of a copy on CLI/MCP export (`--plain` off), top-down arena + ash palette + 7 new identities (41 in 5 families), picture-only `grow`, readable-outline fix, Lab tap receipts. Ash Arena mechanics proof passed (static identical, seed 42, 2400 frames identical). The result is only modestly better (see `docs/milestones/evidence/m4b/STATUS.md`, honest list of what still looks wrong). The CC0 second look was not done (kenney.nl 403). Waiting for the owner's look-decision and publish approval; Gate 2 (one independent B3 run) not started.
 
+## Owner's answer at the M4.B-Final gate, 2026-12-16
+Asked whether the look of Ash Arena (ember-dungeon), Ash Arena (pixel-space) and Berry Patch (green-village) is good enough, he answered, exactly: **«واقعا نه، نیست»** ("Really, no, it is not"). Gate answered: NO. Gate 2 (the one independent run) is therefore NOT run and stays blocked. He gave no reason yet; it has to be asked, not guessed.
+
 ## M4.B-Final — art kits and roles, 2026-12-16 (STOPPED AT THE OWNER GATE; not merged, not reviewed)
 Three CC0 pixel kits (Pixel-boy, e8674a0), `{"visual":{"role":…}}`, kit-based `dress`, `check` picture of every scene, export policy that leaves styled games alone, recipes on roles. Same-seed proof on Ash Arena identical for ember-dungeon and pixel-space. Added size per exported game about 320–350 KB. Not cheaper than Canvas/Phaser yet. Gate: owner judges the look; Gate 2 (one independent run) only after his yes. See `docs/milestones/evidence/m4b/STATUS.md`.
 
