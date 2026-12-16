@@ -3,6 +3,7 @@ import {inspectAssets,authorArtPack} from './assetIntelligence';
 import {applyPresentation} from './presentation';
 import {composeEnvironment} from './environment';
 import {dress} from './dress';
+import {castProject} from '../format/presentation/cast';
 import {inspectPresentation} from './presentationReview';
 import {diagnoseProject} from './diagnostics';
 import { reviewDesign } from './designReview';
@@ -41,6 +42,8 @@ export interface AgentApi {
   applyPresentation: typeof applyPresentation;
   composeEnvironment: typeof composeEnvironment;
   dress: typeof dress;
+  /** Who is who in a game (behaviours, rules, size first; names second): the input of every look tool. */
+  cast: (project: GameProject) => ReturnType<typeof castProject>;
   inspectPresentation: typeof inspectPresentation;
   /** One atomic JSON transaction; shared by MCP and CLI. */
   batch: typeof applyBatch;
@@ -93,7 +96,7 @@ export interface AgentApi {
 
 export const agentApi: AgentApi = {
   blank,
-  inspectAssets,authorArtPack,applyPresentation,composeEnvironment,dress,inspectPresentation,
+  inspectAssets,authorArtPack,applyPresentation,composeEnvironment,dress,inspectPresentation,cast:(project)=>castProject(migrate(project)),
   batch: (project,operations,options) => applyBatch(migrate(project),operations,options),
   diagnose: (project,options) => diagnoseProject(migrate(project),options),
   designReview: (project, plan) => reviewDesign(migrate(project), plan),

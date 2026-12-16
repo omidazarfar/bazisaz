@@ -63,7 +63,10 @@
 //                                                               jump buffer, jump cut); `controller --list` explains each
 //
 // Needs `npm install` and `npm run build` first (it plays the built player and editor in headless Chrome).
+import { wantsDress } from '../server/dresspolicy.mjs';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { expandRoles, expandOps, kitIds, kitLines, loadKit, pickKit, roleNames } from '../server/kits.mjs';
+import { kitDress } from '../server/kitdress.mjs';
 import { basename, resolve } from 'node:path';
 import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
 import { soundsText } from '../server/sounds.mjs';
@@ -101,12 +104,22 @@ function load(file) {
   if (!file) usage();
   const path = resolve(process.cwd(), file);
   if (!existsSync(path)) fail(`No file at ${path}`);
+  let parsed;
   try {
-    return JSON.parse(readFileSync(path, 'utf8'));
+    parsed = JSON.parse(readFileSync(path, 'utf8'));
   } catch (error) {
     fail(`${file} is not JSON: ${error.message}`);
   }
+  // M4.B-Final: {"visual":{"role":"enemy.fast"}} becomes a picture from the game's art kit (the file format never changes).
+  if (parsed && typeof parsed === 'object' && Array.isArray(parsed.scenes)) {
+    try {
+      const made = expandRoles(parsed, typeof flags.kit === 'string' ? flags.kit : undefined);
+      if (made.count) { rolesExpanded.set(file, made.count); return made.project; }
+    } catch (error) { fail(`${file}: ${error.message}`); }
+  }
+  return parsed;
 }
+const rolesExpanded = new Map();
 function save(file, project) {
   writeFileSync(resolve(process.cwd(), file), JSON.stringify(project, null, 1));
 }
@@ -132,18 +145,28 @@ async function cmdPreflight() {
   else console.log('The editor and player are ready.');
 }
 
+/** A new game picks an art kit from its short description (or --kit) and prints its name, the roles and one example (<= 15 lines). */
+function chosenKit(description) {
+  const kit = pickKit({ meta: { name: description ?? '' }, scenes: [] }, typeof flags.kit === 'string' ? flags.kit : undefined);
+  return kit;
+}
 async function cmdNew() {
-  const [kind, file] = args;
+  const [kind, file, description] = args;
   if (!kind || !file) usage();
+  const kit = chosenKit(description);
   if (kind === 'blank') {
-    save(file, blankGame(basename(file).replace(/\.json$/i, '') || 'Game'));
-    return console.log(`Wrote an empty game to ${file}. Next: node scripts/game.mjs dress ${file} gives it a look and sound with one call (or present ${file} --suggest "<what the game is>" to choose each piece).`);
+    const project = blankGame(basename(file).replace(/\.json$/i, '') || 'Game');
+    project.meta.kit = kit.id;
+    save(file, project);
+    console.log(`Wrote an empty game to ${file}.`);
+    return console.log(kitLines(kit).join('\n'));
   }
   if (!GENRES.includes(kind)) fail(`No such genre "${kind}". The genres are: ${GENRES.join(', ')} (or "blank").`);
   const project = await withEngine((engine) => engine.genre(kind));
+  project.meta.kit = kit.id;
   save(file, project);
   console.log(`Wrote the ${kind} game to ${file}: ${project.scenes.length} scenes (${project.scenes.map((s) => s.name).join(', ')}).`);
-  console.log(`Next, before drawing anything by hand: node scripts/game.mjs dress ${file} gives the game a look and sound with one call (or present ${file} --suggest "<what the game is>" to choose each piece).`);
+  console.log(`Its pictures are drawn shapes: one call, node scripts/game.mjs dress ${file}, gives every object a picture from the ${kit.id} kit. For new objects write {"visual":{"role":"enemy.fast"}} (roles: ${roleNames(kit).join(' ')}).`);
 }
 
 async function cmdCheck() {
@@ -405,11 +428,21 @@ async function cmdEnvironment(){
 // M4.B: `dress game.json [--out f.json] [--dry-run] [--theme id] [--seed n]` gives the whole game a finished look in one call.
 async function cmdDress(){
  if(!args[0])usage();
- const request={...(flags.theme&&flags.theme!==true?{theme:String(flags.theme)}:{}),...(flags.palette&&flags.palette!==true?{palette:String(flags.palette)}:{}),...(flags.seed&&flags.seed!==true?{seed:Number(flags.seed)}:{}),...(flags['no-environment']?{environment:false}:{}),...(flags['dry-run']?{dryRun:true}:{})};
- const r=await withEngine(e=>e.agent('dress',load(args[0]),request));
- if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
- if(!request.dryRun&&r.summary.dressed)save(flags.out??args[0],r.project);
- console.log(JSON.stringify(shortDress(r.summary,flags.out??args[0],Boolean(request.dryRun))));
+ const dry=Boolean(flags['dry-run']),file=args[0],out=flags.out??file;
+ const source=load(file);
+ if(flags.drawn){ // the older drawn-from-shapes look; kept only so old workflows keep working
+  const request={...(flags.theme&&flags.theme!==true?{theme:String(flags.theme)}:{}),...(flags.palette&&flags.palette!==true?{palette:String(flags.palette)}:{}),...(flags.seed&&flags.seed!==true?{seed:Number(flags.seed)}:{}),...(flags['no-environment']?{environment:false}:{}),...(dry?{dryRun:true}:{})};
+  const r=await withEngine(e=>e.agent('dress',source,request));
+  if(r.error){console.log(JSON.stringify(r));process.exitCode=1;return;}
+  if(!dry&&r.summary.dressed)save(out,r.project);
+  console.log(JSON.stringify(shortDress(r.summary,out,dry)));return;
+ }
+ const cast=await withEngine(e=>e.agent('cast',source));
+ const kit=pickKit(source,typeof flags.kit==='string'?flags.kit:undefined,cast.topdown?'ember-dungeon':'green-village');
+ const r=kitDress(source,cast,kit.id,{dryRun:dry});
+ if(!dry&&r.summary.dressed)save(out,r.project);
+ const s=r.summary;
+ console.log(JSON.stringify({dressed:s.dressed,kit:s.kit,changed:s.changed,hiddenScenery:s.hiddenScenery,leftAlone:s.leftAlone,hitboxesUnchanged:true,assets:s.assets,...(s.note?{note:s.note}:{}),...(s.dressed&&!dry?{undo:`the old file was changed in place; keep a copy first or use --out. See it: node scripts/game.mjs shots ${out} out/`}:{})}));
 }
 function shortDress(s,file,dry){
  const groups={};for(const c of s.cast)(groups[c.as.split('/')[0]]??=[]).push(c.id);
@@ -453,7 +486,8 @@ async function cmdBatch() {
  // The MCP envelope {operations:[...],dryRun?} is accepted too, so one file works for both (M3.B: Petal Afterglow's report).
  let ops=load(operationsFile),dryRun=Boolean(flags['dry-run']);
  if(ops&&!Array.isArray(ops)&&typeof ops==='object'&&Array.isArray(ops.operations)&&Object.keys(ops).every(k=>k==='operations'||k==='dryRun')){dryRun=dryRun||ops.dryRun===true;ops=ops.operations;}
- const made=await agentCall('batch',load(file),ops,{dryRun});
+ const expanded=expandOps(load(file),ops,typeof flags.kit==='string'?flags.kit:undefined);
+ const made=await agentCall('batch',expanded.project,expanded.operations,{dryRun});
  if(made.error)throw new Error(made.error);
  if(made.ok&&!made.dryRun)save(flags.out??file,made.project);
  console.log(JSON.stringify({ok:made.ok,applied:made.applied,dryRun,changed:made.changed??[],errors:made.errors??[],truncated:Boolean(made.truncated)}));
@@ -517,15 +551,20 @@ async function cmdExportWeb() {
   if (!args[0] || !flags.out || flags.out === 'yes') usage();
   let project = load(args[0]), dressedLine = '';
   if (!flags.plain && !flags.recording) {
-    // M4.B: a game nobody dressed is dressed in a COPY for the export; the file on disk is never changed.
-    const d = await withEngine((e) => e.agent('dress', project, { onlyIfPlain: true }));
-    if (d.summary?.dressed) { project = d.project; dressedLine = `Export dressed a copy (${d.summary.theme}/${d.summary.environment ?? 'no scenery'}): ${d.summary.cast.length} objects drawn; ${args[0]} is untouched. Use --plain to export it as it is.`; }
+    // M4.B-Final: dress a COPY for export, only when the game has no look of its own; the file on disk is never changed.
+    const cast = await withEngine((e) => e.agent('cast', project));
+    const verdict = wantsDress(project, cast);
+    if (verdict.dress) {
+      const kit = pickKit(project, flags.kit, cast.topdown ? 'ember-dungeon' : 'green-village');
+      const r = kitDress(project, cast, kit.id);
+      if (r.summary.dressed) { project = r.project; dressedLine = `Export dressed a copy with kit ${kit.id}; ${args[0]} is untouched. Use --plain to export it as it is.`; }
+    } else dressedLine = `Export left the look alone: ${verdict.why}.`;
   }
   const made = await agentCall('web', project, { recording: Boolean(flags.recording) });
   if (made.error) fail(made.error);
   if (dressedLine) console.error(dressedLine);
   writeFileSync(resolve(process.cwd(), flags.out), Buffer.from(made.base64, 'base64'));
-  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording), ...(dressedLine ? { dressed: true } : {}) }));
+  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording), ...(dressedLine.startsWith('Export dressed') ? { dressed: true } : {}) }));
 }
 
 async function cmdPlaytest() {

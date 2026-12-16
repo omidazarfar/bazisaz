@@ -20,6 +20,10 @@ Correction pass on review 0cd9f49: backdrop covers the stretched view (5 kinds),
 کلا گرافیک بازیا خیلی بده و حس میکنم که ایجنت ها هم نمیتونن خوب استفاده کنن ازش، قبل از ورود به مرحله بعدی، ببین ریپویی تو گیت هاب برای بهتر کردن گرافیک بازیا نیست ک بتونیم استفاده کنیم و بعدش کاری کنیم‌ایجنت ها هم بتونن از ابزار کامل استفاده کنن"
 He was shown Ash Arena as before, in the new ash look and in neon. Gate 1 is answered: no. Gate 2 (the independent run) must not start. The M4.B branch (fc1e553) stays unmerged.
 
+### Owner's preference after seeing real art, 2026-12-16 (verbatim, from the chat)
+"پیکسل رو بیشتر دوست داشتم"
+He was shown Ash Arena with CC0 art (Superpowers/Pixel-boy) in pixel and in smooth space art, as playable files. He prefers pixel; he has not said that it is good enough. M4.B-Final (art kits with roles) follows.
+
 ### Owner's evaluation of the M4.A-Final games, 2026-12-15 (verbatim, from the chat)
 "بازیا که همون قبلی بود، یکم گرافیکشون بهتر شده بود، ولی کلا این بازی چون خیلی ساده‌س اصلا جذاب نیست، ولی بهتر شده بود گرافیکش
 بازی بعدی رو تونستم ببرم و تا موج پنجم هم رفتم، بازی جالبی بود، ایده‌ش خوشم اومد، گرافیکش فقط افتضاح بود. واقعا افتضاح"

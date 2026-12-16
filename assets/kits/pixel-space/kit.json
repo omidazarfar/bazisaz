@@ -1,0 +1,211 @@
+{
+ "id": "pixel-space",
+ "name": "Pixel Space",
+ "style": "pixel",
+ "genres": [
+  "shooter",
+  "dodging",
+  "space",
+  "arcade",
+  "survival"
+ ],
+ "words": [
+  "space",
+  "star",
+  "galaxy",
+  "planet",
+  "alien",
+  "rocket",
+  "ship",
+  "shooter",
+  "meteor",
+  "asteroid",
+  "laser",
+  "cosmic",
+  "orbit",
+  "moon",
+  "ufo"
+ ],
+ "source": {
+  "pack": "ninja-adventure",
+  "repository": "sparklinlabs/superpowers-asset-packs",
+  "commit": "e8674a0",
+  "author": "Pixel-boy",
+  "licence": "CC0-1.0"
+ },
+ "look": {
+  "background": "#150f33",
+  "fonts": {
+   "title": "Press Start 2P",
+   "body": "Fredoka"
+  },
+  "text": {
+   "light": "#f3ecff",
+   "dark": "#150f33",
+   "accent": "#7df9ff"
+  },
+  "weather": "none",
+  "vignetteMenus": true,
+  "shadows": false,
+  "audio": "neon-arcade"
+ },
+ "roles": {
+  "hero": {
+   "frames": [
+    "hero-0"
+   ],
+   "picture": 80
+  },
+  "enemy.basic": {
+   "frames": [
+    "enemy-basic-0"
+   ],
+   "picture": 64
+  },
+  "enemy.fast": {
+   "frames": [
+    "enemy-fast-0"
+   ],
+   "picture": 64
+  },
+  "enemy.shooter": {
+   "frames": [
+    "enemy-shooter-0"
+   ],
+   "picture": 80
+  },
+  "enemy.heavy": {
+   "frames": [
+    "enemy-heavy-0"
+   ],
+   "picture": 96
+  },
+  "boss": {
+   "frames": [
+    "boss-0"
+   ],
+   "picture": 170
+  },
+  "shot": {
+   "frames": [
+    "shot-0"
+   ],
+   "picture": 44
+  },
+  "shot.enemy": {
+   "frames": [
+    "shot-enemy-0"
+   ],
+   "picture": 28
+  },
+  "pickup": {
+   "frames": [
+    "pickup-0",
+    "pickup-1",
+    "pickup-2",
+    "pickup-3"
+   ],
+   "fps": 8,
+   "picture": 44
+  },
+  "pickup.heart": {
+   "frames": [
+    "pickup-heart"
+   ],
+   "picture": 40
+  },
+  "hazard": {
+   "frames": [
+    "hazard-0"
+   ],
+   "picture": 64
+  },
+  "obstacle": {
+   "frames": [
+    "obstacle-0"
+   ],
+   "picture": 60
+  },
+  "ground": {
+   "ground": "ground",
+   "wide": "ground-wide",
+   "tile": 16
+  },
+  "panel": {
+   "file": "panel",
+   "slice": 8
+  },
+  "button": {
+   "file": "button",
+   "slice": 8
+  },
+  "card": {
+   "file": "card",
+   "slice": 8
+  },
+  "slot": {
+   "file": "slot",
+   "slice": 8
+  },
+  "prop.planet": {
+   "frames": [
+    "prop-planet-a"
+   ],
+   "picture": 120
+  },
+  "prop.planet2": {
+   "frames": [
+    "prop-planet-b"
+   ],
+   "picture": 110
+  },
+  "prop.moon": {
+   "frames": [
+    "prop-moon"
+   ],
+   "picture": 60
+  },
+  "prop.star": {
+   "frames": [
+    "prop-star"
+   ],
+   "picture": 40
+  },
+  "prop.meteor": {
+   "frames": [
+    "prop-meteor"
+   ],
+   "picture": 40
+  },
+  "icon.1": {
+   "frames": [
+    "icon-1"
+   ],
+   "picture": 56
+  },
+  "icon.2": {
+   "frames": [
+    "icon-2"
+   ],
+   "picture": 56
+  },
+  "icon.3": {
+   "frames": [
+    "icon-3"
+   ],
+   "picture": 56
+  },
+  "icon.4": {
+   "frames": [
+    "icon-4"
+   ],
+   "picture": 56
+  },
+  "icon.5": {
+   "frames": [
+    "icon-5"
+   ],
+   "picture": 56
+  }
+ }
+}

@@ -26,6 +26,9 @@ import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
 import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runRegression, validateRecording } from '../scripts/recording.mjs';
 import { PRESENTATION, previewTheme, suggestVisuals } from './presentation.mjs';
+import { expandValue, kitIds, kitLines, loadKit, pickKit, roleNames } from './kits.mjs';
+import { kitDress } from './kitdress.mjs';
+import { wantsDress } from './dresspolicy.mjs';
 import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
 
 const argv = process.argv.slice(2);
@@ -428,15 +431,17 @@ async function styledAs(project, style) {
 }
 
 tool('create_game', `Makes a new game in the games folder and opens it. \`from\`: "blank" (one empty scene, a score) or a finished game of a genre to change, which is much faster than starting blank: ${GENRES.join(', ')}. Each genre game has a start screen, levels, win and game-over screens, music, a pause menu and on-screen controls, already tested.`,
-  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE }, required: ['name', 'style'] },
-  async ({ name, from = 'blank', title, style }) => {
+  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE, kit: { type: 'string', enum: kitIds(), description: 'Art kit (default: chosen from the title): its name, roles and one example are printed in the reply.' } }, required: ['name', 'style'] },
+  async ({ name, from = 'blank', title, style, kit: kitArg }) => {
     folder.path(name);
     if (folder.exists(name)) throw new Refused(`There is already a game "${name}" in the folder. Open it with open_game, or pick another name.`);
     let project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
     if (style === 'minimal') project = await styledAs(project, 'minimal');
     project.meta.name = title || name.replace(/\.json$/i, '');
+    const kit = pickKit({ meta: { name: project.meta.name }, scenes: [] }, kitArg);
+    project.meta.kit = kit.id;
     await openProject(name.replace(/\.json$/i, ''), project);
-    return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}`);
+    return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}\n\n${kitLines(kit).join('\n')}\nOne call, dress_game, gives every existing object a picture from the kit.`);
   });
 
 tool('change_style', 'Changes the open game\'s look as a whole: every library picture it uses is drawn again in the style, under the same name, so objects, rules and animations stay as they are. Minimal also turns the skies into minimal ones, tile ground and shapes of the ground group into silhouettes lit along the top, and texts into white DM Sans. One undo step.',
@@ -805,18 +810,19 @@ tool('apply_presentation', 'ONE call gives the open game a visual direction and 
     return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
   });
 
-tool('dress_game', 'ONE call, no choices needed: gives the whole open game a finished look and sound. It works out who is who from controls, behaviours, rules and size (not just names): player, each kind of enemy (a different silhouette for fast, heavy and shooter), shots, pickups, buttons, upgrade cards, and large plain scenery; picks a theme, palette, scenery and sound set from the game\'s own words and colours; draws them as pictures. Rules, behaviours, hitboxes and difficulty are never changed. Run it twice = same result. Games marked meta.presentation.intent "abstract" are left alone. Atomic, one undo, dryRun supported. Reply is short: what changed, what was left alone and why.',
-  { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id), description: 'Optional: force a theme instead of the automatic choice.' }, palette: { type: 'string' }, seed: { type: 'integer', minimum: 0 }, environment: { type: 'boolean', description: 'false = no new scenery.' }, dryRun: { type: 'boolean' } } },
+tool('dress_game', 'ONE call, no choices needed: gives the whole open game a finished look from an ART KIT (artist-made pixel art, CC0): a picture for the player, each kind of enemy (different for fast, heavy and shooter), shots, pickups, buttons, upgrade cards, a ground and menu backgrounds, with the kit\'s fonts, weather and sound. It works out who is who from controls, behaviours, rules and size (not just names). Rules, behaviours, hitboxes and difficulty are never changed. Run it twice = same result. Games marked meta.presentation.intent "abstract" are left alone. Atomic, one undo, dryRun supported. Reply is short: what changed, what was left alone and why. For NEW objects write {"visual":{"role":"enemy.fast"}} (roles of the open game\'s kit: call with kit to see).',
+  { properties: { kit: { type: 'string', enum: kitIds(), description: 'Optional: force a kit instead of the automatic choice.' }, dryRun: { type: 'boolean' } } },
   async (request) => {
-    let summary, fault;
+    let summary;
     const reply = await change('dress', async (p) => {
-      const r = await engine.agent('dress', p, request);
-      if (r.error) { fault = r; return { transaction: true, ok: false, applied: 0, errors: [{ code: r.code ?? 'dress.request', path: r.path ?? 'request', message: r.error, suggestion: r.suggestion }] }; }
+      const cast = await engine.agent('cast', p);
+      const kit = pickKit(p, request.kit, cast.topdown ? 'ember-dungeon' : 'green-village');
+      const r = kitDress(p, cast, kit.id, { dryRun: request.dryRun });
       summary = r.summary;
       if (!summary.dressed) return { transaction: true, ok: true, applied: 0, said: summary.note ?? 'Nothing to dress.' };
-      return { project: r.project, said: `Dressed (${summary.theme}/${summary.palette}, scenery ${summary.environment ?? 'none'}, sound ${summary.sound}): ${summary.cast.length} objects drawn, ${summary.left.length} left alone. Hitboxes unchanged.`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+      return { project: r.project, said: `Dressed with the ${summary.kit} kit: ${summary.changed.join('; ')}. ${summary.leftAlone.length} left alone. Hitboxes unchanged. Roles for new objects: ${roleNames(kit).join(' ')}.`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
     });
-    return summary && !reply.isError ? { ...reply, structuredContent: { summary: { ...summary, cast: summary.cast.map((c) => `${c.scene}/${c.id}:${c.as}`) } } } : fault ? { ...reply, structuredContent: fault } : reply;
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : reply;
   });
 
 tool('inspect_presentation', 'Checks how the game LOOKS and SOUNDS, deterministically: plain shapes standing in for the player, threats or pickups, a flat scene with no backdrop, text off screen, the engine\'s default sound set, mixed art directions. Each finding says whether it is evidence or an artistic hypothesis, its confidence, the cheapest official fix (usually apply_presentation or compose_environment with a ready request) and how to verify. Never edits the game and never scores beauty. A deliberately plain game sets meta.presentation.intent "abstract". Max 12 findings.',
@@ -1154,8 +1160,13 @@ tool('export_web', 'Exports the open game for the web: a .zip with one index.htm
   // M4.B: a game nobody dressed is dressed in a COPY for the export; the open game is never changed. plain true turns it off.
   let toExport = game.project, dressedNote = '';
   if (recording !== true && plain !== true) {
-    const d = await engine.agent('dress', game.project, { onlyIfPlain: true });
-    if (d.summary?.dressed) { toExport = d.project; dressedNote = ` Export dressed a copy (${d.summary.theme}, ${d.summary.cast.length} objects drawn); the open game is unchanged. Pass plain true to export it as it is.`; }
+    const cast = await engine.agent('cast', game.project);
+    const verdict = wantsDress(game.project, cast);
+    if (verdict.dress) {
+      const kit = pickKit(game.project, undefined, cast.topdown ? 'ember-dungeon' : 'green-village');
+      const d = kitDress(game.project, cast, kit.id);
+      if (d.summary.dressed) { toExport = d.project; dressedNote = ` Export dressed a copy with the ${kit.id} kit (${Object.keys(d.summary.changed).length} kinds of object); the open game is unchanged. Pass plain true to export it as it is.`; }
+    } else dressedNote = ` Not dressed: ${verdict.why}`;
   }
   const made = await engine.agent('web', toExport, { recording: recording === true });
   if (made.error) throw new Error(made.error);
@@ -1293,6 +1304,12 @@ server.setRequestHandler(CallToolRequestSchema, (request) => {
       return refused(`${t.name} ${missing.length ? `needs ${missing.map((k) => `"${k}"`).join(' and ')}` : ''}${missing.length && unknown.length ? '; ' : ''}${unknown.length ? `has no argument ${unknown.map((k) => `"${k}"`).join(' or ')}` : ''}. Its arguments:\n${Object.keys(props).map((k) => `- ${say(k)}`).join('\n')}`);
     }
     try {
+      // M4.B-Final: {"visual":{"role":"enemy.fast"}} anywhere in the arguments becomes the open game's kit picture (and its pictures are stored in the game).
+      if (open && JSON.stringify(args).includes('"role"')) {
+        const kit = pickKit(open.project, undefined, 'ember-dungeon');
+        const found = expandValue(args, kit);
+        if (found.count) open.project = { ...open.project, assets: { ...(open.project.assets ?? {}), ...found.assets }, meta: { ...open.project.meta, kit: kit.id } };
+      }
       return await t.run(args);
     } catch (error) {
       if (error instanceof Refused) return refused(error.message);
