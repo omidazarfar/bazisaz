@@ -26,7 +26,7 @@ import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
 import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runRegression, validateRecording } from '../scripts/recording.mjs';
 import { PRESENTATION, previewTheme, suggestVisuals } from './presentation.mjs';
-import { expandValue, kitIds, kitLines, loadKit, pickKit, roleNames } from './kits.mjs';
+import { expandValue, isKitAsset, kitIds, kitLines, loadKit, pickKit, roleNames } from './kits.mjs';
 import { kitDress } from './kitdress.mjs';
 import { wantsDress } from './dresspolicy.mjs';
 import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
@@ -791,7 +791,7 @@ tool('author_art_pack', 'Create1–16 original cohesive assets atomically using 
 
 tool('suggest_visuals', 'Says which ready-made semantic visual identities (boat, coin, tree, hero, robot, crate, spikes ... '+PRESENTATION.identities.length+' of them) and art direction fit a need. Returns at most 6 compact suggestions with a ready request for apply_presentation. Use it instead of drawing shapes by hand.',
   { properties: { need: { type: 'string', description: 'In words, for example "player boat on a river, coins, rocks".' } }, required: ['need'] },
-  async ({ need }) => { const r = suggestVisuals(need); return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
+  async ({ need }) => { const r = suggestVisuals(need); if (!r.error) r.legacy = 'Drawn identities are the old look. New games: give objects {"visual":{"role":"enemy.fast"}} from the art kit (create_game prints the roles) or run dress_game.'; return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
 
 tool('preview_theme', 'Describes one art direction (candy-cartoon, pixel-retro, neon-grid, storybook): palettes, font, sky, UI look, audio profile, motion character. Small reply; no game needed.',
   { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) } }, required: ['theme'] },
@@ -820,7 +820,8 @@ tool('dress_game', 'ONE call, no choices needed: gives the whole open game a fin
       const r = kitDress(p, cast, kit.id, { dryRun: request.dryRun });
       summary = r.summary;
       if (!summary.dressed) return { transaction: true, ok: true, applied: 0, said: summary.note ?? 'Nothing to dress.' };
-      return { project: r.project, said: `Dressed with the ${summary.kit} kit: ${summary.changed.join('; ')}. ${summary.leftAlone.length} left alone. Hitboxes unchanged. Roles for new objects: ${roleNames(kit).join(' ')}.`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+      const au = request.dryRun ? null : await engine.agent('audioProfile', r.project, loadKit(kit.id).look.audio, {}, false);
+      return { project: au?.project ?? r.project, said: `Dressed with the ${summary.kit} kit: ${summary.changed.join('; ')}. ${summary.leftAlone.length} left alone. Hitboxes unchanged. Roles for new objects: ${roleNames(kit).join(' ')}.`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
     });
     return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : reply;
   });
@@ -888,7 +889,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
   if (result.problems.length) { const known = repairHints(result.problems, undefined, game.project.formatVersion); return refused(`It cannot run:\n${list(result.problems, 30)}${known.length ? `\nKnown repairs: ${known.join(', ')} (known_repairs {message: <a line above>}).` : ''}`); }
   // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
   if (RESTRICTED) {
-    const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
+    const foreign = (await engine.agent('provenance', game.project)).filter((a) => (a.origin === 'foreign' || a.origin === 'changed') && !isKitAsset(a.key, game.project.assets[a.key]));
     if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must have approved provenance: library, Kenney pack or verified original declarative art (author_art_pack). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
   }
   if(structured||codes){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,...(!view.valid?{isError:true}:{})};}
@@ -1165,7 +1166,7 @@ tool('export_web', 'Exports the open game for the web: a .zip with one index.htm
     if (verdict.dress) {
       const kit = pickKit(game.project, undefined, cast.topdown ? 'ember-dungeon' : 'green-village');
       const d = kitDress(game.project, cast, kit.id);
-      if (d.summary.dressed) { toExport = d.project; dressedNote = ` Export dressed a copy with the ${kit.id} kit (${Object.keys(d.summary.changed).length} kinds of object); the open game is unchanged. Pass plain true to export it as it is.`; }
+      if (d.summary.dressed) { const au = await engine.agent('audioProfile', d.project, loadKit(kit.id).look.audio, {}, false); toExport = au?.project ?? d.project; dressedNote = ` Export dressed a copy with the ${kit.id} kit (${Object.keys(d.summary.changed).length} kinds of object); the open game is unchanged. Pass plain true to export it as it is.`; }
     } else dressedNote = ` Not dressed: ${verdict.why}`;
   }
   const made = await engine.agent('web', toExport, { recording: recording === true });

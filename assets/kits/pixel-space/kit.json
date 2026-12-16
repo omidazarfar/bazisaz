@@ -27,7 +27,7 @@
   "ufo"
  ],
  "source": {
-  "pack": "ninja-adventure",
+  "pack": "space-shooter (ships, shots, items, backgrounds)",
   "repository": "sparklinlabs/superpowers-asset-packs",
   "commit": "e8674a0",
   "author": "Pixel-boy",

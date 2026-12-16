@@ -478,6 +478,22 @@ export class Engine {
     return out;
   }
 
+  /** One picture with the given pngs side by side (a contact sheet for `check`). */
+  async sheet(pngs, { height = 844, gap = 12 } = {}) {
+    const browser = await this.#start();
+    const context = await browser.createBrowserContext();
+    try {
+      const page = await context.newPage();
+      const imgs = pngs.map((p) => `<img style="height:${height}px;margin-right:${gap}px;vertical-align:top" src="data:image/png;base64,${p.toString('base64')}">`).join('');
+      await page.setViewport({ width: Math.max(400, pngs.length * (Math.round(height * 0.5) + gap)), height: height + 8 });
+      await page.setContent(`<body style="margin:0;background:#222;white-space:nowrap;overflow:hidden">${imgs}</body>`);
+      await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+      const w = await page.evaluate(() => document.body.scrollWidth);
+      await page.setViewport({ width: w, height: height + 8 });
+      return Buffer.from(await page.screenshot());
+    } finally { await context.close(); }
+  }
+
   async close() {
     this.#explorationAbort?.abort();
     this.#cleanupPending = true;

@@ -154,7 +154,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 
 ```
 add_object {"scene":"level-1","object":{"id":"ground","name":"Ground","x":0,"y":1000,"width":720,"height":280,"visual":{"kind":"rect","color":"#6d4c41"},"tags":["زمین"]}}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":60,"y":900,"width":80,"height":100,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":60,"y":900,"width":80,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
 use_picture {"picture":"coin"}
 add_object {"scene":"level-1","object":{"id":"coin-1","name":"Coin","x":240,"y":920,"width":60,"height":60,"visual":{"$picture":"coin"},"tags":["سکه"],"behaviors":[{"type":"pulse","amount":0.08,"seconds":1.1}]}}
 add_object {"scene":"level-1","object":{"id":"coin-2","name":"Coin","x":380,"y":920,"width":60,"height":60,"visual":{"$picture":"coin"},"tags":["سکه"],"behaviors":[{"type":"pulse","amount":0.08,"seconds":1.1}]}}
@@ -189,7 +189,7 @@ add_value {"name":"hurt","initial":0}
 add_scene {"scene":{"id":"game-over","name":"Game over","background":"#1d1d2b"}}
 add_object {"scene":"game-over","object":{"id":"over-title","name":"Title","x":360,"y":500,"width":0,"height":0,"visual":{"kind":"text","text":"GAME OVER","color":"#ffd23f","size":88,"weight":"bold","align":"center","outline":"#5a2a00"},"fixed":true}}
 add_object {"scene":"level-1","object":{"id":"ground","name":"Ground","x":0,"y":1000,"width":720,"height":280,"visual":{"kind":"rect","color":"#6d4c41"},"tags":["زمین"]}}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":300,"y":900,"width":80,"height":100,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":300,"y":900,"width":80,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false}]}}
 use_picture {"picture":"slime"}
 add_object {"scene":"level-1","object":{"id":"slime","name":"Slime","x":120,"y":928,"width":100,"height":72,"visual":{"$picture":"slime"},"tags":["دشمن","خطر"],"behaviors":[{"type":"patrol","axis":"x","distance":300,"speed":160}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"خطر"}},"then":[{"type":"send","name":"آسیب"}],"group":"Lives"}}
@@ -221,7 +221,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#263238"}}
 add_value {"name":"lives","initial":3}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":900,"width":80,"height":90,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":900,"width":80,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"]}}
 use_picture {"picture":"ghost"}
 add_object {"scene":"level-1","object":{"id":"ghost","name":"Ghost","x":320,"y":250,"width":100,"height":110,"visual":{"$picture":"ghost"},"tags":["دشمن","خطر"],"health":2,"healthBar":true,"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":180,"avoidTag":"زمین"}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"دشمن"}},"then":[{"type":"setVariable","name":"lives","op":"subtract","amount":1},{"type":"burst","target":"second","color":"#b388ff","count":20},{"type":"playSound","sound":"boom"},{"type":"shake","strength":10},{"type":"destroy","target":"second"}]}}
@@ -251,11 +251,11 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1c2833"}}
 add_value {"name":"lives","initial":3}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":300,"y":1100,"width":80,"height":80,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":300,"y":1100,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"]}}
 add_object {"scene":"level-1","object":{"id":"wall1","name":"Wall 1","x":0,"y":600,"width":250,"height":40,"visual":{"kind":"rect","color":"#546e7a","radius":4},"tags":["زمین"]}}
 add_object {"scene":"level-1","object":{"id":"wall2","name":"Wall 2","x":330,"y":600,"width":230,"height":40,"visual":{"kind":"rect","color":"#546e7a","radius":4},"tags":["زمین"]}}
-add_object {"scene":"level-1","object":{"id":"imp","name":"Imp","x":260,"y":200,"width":44,"height":44,"visual":{"kind":"rect","color":"#ef5350","radius":12},"tags":["دشمن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":200,"avoidTag":"زمین","fit":true}]}}
-add_object {"scene":"level-1","object":{"id":"brute","name":"Brute","x":100,"y":120,"width":110,"height":110,"visual":{"kind":"rect","color":"#ab47bc","radius":12},"tags":["دشمن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":150,"avoidTag":"زمین","fit":true}]}}
+add_object {"scene":"level-1","object":{"id":"imp","name":"Imp","x":260,"y":200,"width":44,"height":44,"visual":{"role":"enemy.basic"},"tags":["دشمن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":200,"avoidTag":"زمین","fit":true}]}}
+add_object {"scene":"level-1","object":{"id":"brute","name":"Brute","x":100,"y":120,"width":110,"height":110,"visual":{"role":"enemy.heavy"},"tags":["دشمن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":150,"avoidTag":"زمین","fit":true}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"دشمن"}},"then":[{"type":"setVariable","name":"lives","op":"subtract","amount":1},{"type":"burst","target":"second","color":"#ffca28","count":16},{"type":"destroy","target":"second"}]}}
 ```
 
@@ -283,7 +283,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":"night"}}
 use_picture {"picture":"space-ship"}
 add_object {"scene":"level-1","object":{"id":"ship","name":"Ship","x":308,"y":940,"width":104,"height":110,"visual":{"$picture":"space-ship"},"tags":["بازیکن"],"behaviors":[{"type":"followFinger","speed":1300,"axis":"both"}]}}
-add_prefab {"scene":"level-1","prefab":{"id":"bolt","name":"Bolt","x":0,"y":0,"width":14,"height":46,"visual":{"kind":"ellipse","color":"#6cf2ff","shade":true},"tags":["تیر"],"glow":"#6cf2ff","behaviors":[{"type":"launch","vx":0,"vy":-950},{"type":"homing","targetTag":"دشمن","turn":90},{"type":"lifetime","seconds":1.4}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bolt","name":"Bolt","x":0,"y":0,"width":14,"height":46,"visual":{"role":"shot"},"tags":["تیر"],"glow":"#6cf2ff","behaviors":[{"type":"launch","vx":0,"vy":-950},{"type":"homing","targetTag":"دشمن","turn":90},{"type":"lifetime","seconds":1.4}]}}
 use_picture {"picture":"asteroid"}
 add_prefab {"scene":"level-1","prefab":{"id":"asteroid","name":"Asteroid","x":0,"y":0,"width":84,"height":84,"visual":{"$picture":"asteroid"},"tags":["دشمن"],"health":1,"behaviors":[{"type":"mover","vx":0,"vy":260,"speedVariable":"","atEdge":"remove"},{"type":"rotate","speed":70}]}}
 add_object {"scene":"level-1","object":{"id":"rocks","name":"Asteroid spawner","x":100,"y":-40,"width":40,"height":40,"visual":{"kind":"rect","color":"#000000"},"visible":false,"behaviors":[{"type":"spawner","prefabs":["asteroid"],"minInterval":0.5,"maxInterval":1,"spreadX":480,"spreadY":0}]}}
@@ -314,7 +314,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 
 ```
 add_object {"scene":"level-1","object":{"id":"ground","name":"Ground","x":0,"y":1000,"width":720,"height":280,"visual":{"kind":"rect","color":"#6d4c41"},"tags":["زمین"]}}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":60,"y":900,"width":80,"height":100,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":60,"y":900,"width":80,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
 use_picture {"picture":"flag"}
 add_object {"scene":"level-1","object":{"id":"goal","name":"Goal","x":560,"y":870,"width":90,"height":130,"visual":{"$picture":"flag"},"tags":["پایان"]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"پایان"}},"then":[{"type":"burst","target":"second","color":"#ffd23f","count":40},{"type":"playSound","sound":"win"},{"type":"wait","seconds":1},{"type":"nextScene"}],"note":"Reach the flag: next level"}}
@@ -346,7 +346,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 add_scene {"scene":{"id":"start","name":"Start","background":"#16213e","music":"music:happy"}}
 change_settings {"startScene":"start"}
 add_object {"scene":"start","object":{"id":"title","name":"Title","x":360,"y":300,"width":0,"height":0,"visual":{"kind":"text","text":"SKY CATCH","color":"#ffd23f","size":96,"weight":"bold","align":"center","outline":"#5a2a00"},"fixed":true,"enter":{"kind":"from-top"}}}
-add_object {"scene":"start","object":{"id":"play","name":"Play button","x":210,"y":640,"width":300,"height":120,"visual":{"kind":"rect","color":"#43a047","radius":30,"shade":true},"tags":["btn-play"],"fixed":true,"enter":{"kind":"pop","delay":0.1}}}
+add_object {"scene":"start","object":{"id":"play","name":"Play button","x":210,"y":640,"width":300,"height":120,"visual":{"role":"button"},"tags":["btn-play"],"fixed":true,"enter":{"kind":"pop","delay":0.1}}}
 add_object {"scene":"start","object":{"id":"play-word","name":"Play word","x":360,"y":670,"width":0,"height":0,"visual":{"kind":"text","text":"PLAY","color":"#ffffff","size":56,"weight":"bold","align":"center"},"tags":["btn-play"],"fixed":true,"enter":{"kind":"pop","delay":0.1}}}
 add_rule {"scene":"start","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"btn-play"}},"then":[{"type":"playSound","sound":"click"},{"type":"resetVariables"},{"type":"goToScene","scene":"level-1"}]}}
 ```
@@ -378,7 +378,7 @@ add_scene {"scene":{"id":"game-over","name":"Game over","background":"#1d1d2b"}}
 add_object {"scene":"game-over","object":{"id":"over-title","name":"Title","x":360,"y":200,"width":0,"height":0,"visual":{"kind":"text","text":"GAME OVER","color":"#ffd23f","size":88,"weight":"bold","align":"center","outline":"#5a2a00"},"fixed":true}}
 add_object {"scene":"game-over","object":{"id":"over-score","name":"Score","x":360,"y":420,"width":0,"height":0,"visual":{"kind":"text","text":"Score: {score}","color":"#ffffff","size":52,"weight":"bold","align":"center"},"fixed":true}}
 add_object {"scene":"game-over","object":{"id":"over-best","name":"Best","x":360,"y":510,"width":0,"height":0,"visual":{"kind":"text","text":"Best: {best}","color":"#cfd8dc","size":38,"align":"center"},"fixed":true}}
-add_object {"scene":"game-over","object":{"id":"retry","name":"Try again","x":210,"y":700,"width":300,"height":110,"visual":{"kind":"rect","color":"#ffb300","radius":30,"shade":true},"tags":["btn-retry"],"fixed":true}}
+add_object {"scene":"game-over","object":{"id":"retry","name":"Try again","x":210,"y":700,"width":300,"height":110,"visual":{"role":"button"},"tags":["btn-retry"],"fixed":true}}
 add_object {"scene":"game-over","object":{"id":"retry-word","name":"Try again word","x":360,"y":728,"width":0,"height":0,"visual":{"kind":"text","text":"TRY AGAIN","color":"#4a3300","size":46,"weight":"bold","align":"center"},"tags":["btn-retry"],"fixed":true}}
 add_rule {"scene":"game-over","rule":{"when":{"type":"start"},"then":[{"type":"setVariable","name":"best","op":"max","amount":{"variable":"score"}}]}}
 add_rule {"scene":"game-over","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"btn-retry"}},"then":[{"type":"playSound","sound":"click"},{"type":"resetVariables"},{"type":"goToScene","scene":"level-1"}]}}
@@ -474,7 +474,7 @@ change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"
 use_picture {"picture":"key"}
 add_value {"name":"Key","initial":0,"item":{"asset":{"$asset":"key"}}}
 add_object {"scene":"level-1","object":{"id":"bag","name":"Bag","x":260,"y":125,"width":150,"height":70,"visual":{"kind":"bag","slots":2},"fixed":true}}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":80,"y":600,"width":80,"height":90,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":80,"y":600,"width":80,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"key","name":"Key","x":240,"y":620,"width":100,"height":46,"visual":{"$picture":"key"},"tags":["کلید"],"glow":"#ffd23f"}}
 use_picture {"picture":"door"}
 add_object {"scene":"level-1","object":{"id":"door","name":"Door","x":480,"y":560,"width":80,"height":160,"visual":{"$picture":"door"},"tags":["زمین","در قفل"]}}
@@ -532,9 +532,9 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":"night"}}
 add_scene {"scene":{"id":"win","name":"You win","background":"#1b5e20"}}
 add_object {"scene":"win","object":{"id":"win-title","name":"Title","x":360,"y":500,"width":0,"height":0,"visual":{"kind":"text","text":"YOU WIN!","color":"#ffd23f","size":88,"weight":"bold","align":"center"},"fixed":true}}
-add_object {"scene":"level-1","object":{"id":"ship","name":"Ship","x":310,"y":1000,"width":100,"height":100,"visual":{"kind":"rect","color":"#42a5f5","radius":20},"tags":["بازیکن"]}}
-add_prefab {"scene":"level-1","prefab":{"id":"bolt","name":"Bolt","x":0,"y":0,"width":14,"height":46,"visual":{"kind":"ellipse","color":"#6cf2ff"},"tags":["تیر"],"behaviors":[{"type":"launch","vx":0,"vy":-950},{"type":"homing","targetTag":"غول","turn":120},{"type":"lifetime","seconds":1.6}]}}
-add_prefab {"scene":"level-1","prefab":{"id":"orb","name":"Boss orb","x":0,"y":0,"width":26,"height":26,"visual":{"kind":"ellipse","color":"#c77dff"},"tags":["تیر دشمن"],"glow":"#c77dff","behaviors":[{"type":"lifetime","seconds":5}]}}
+add_object {"scene":"level-1","object":{"id":"ship","name":"Ship","x":310,"y":1000,"width":100,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bolt","name":"Bolt","x":0,"y":0,"width":14,"height":46,"visual":{"role":"shot"},"tags":["تیر"],"behaviors":[{"type":"launch","vx":0,"vy":-950},{"type":"homing","targetTag":"غول","turn":120},{"type":"lifetime","seconds":1.6}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"orb","name":"Boss orb","x":0,"y":0,"width":26,"height":26,"visual":{"role":"shot.enemy"},"tags":["تیر دشمن"],"glow":"#c77dff","behaviors":[{"type":"lifetime","seconds":5}]}}
 use_picture {"picture":"ufo"}
 add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":220,"y":200,"width":280,"height":180,"visual":{"$picture":"ufo"},"tags":["دشمن","غول"],"health":12,"healthBar":true,"glow":"#b07cff","behaviors":[{"type":"patrol","axis":"x","distance":300,"speed":170},{"type":"wave","axis":"y","distance":40,"seconds":2}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"eachEvery","target":{"by":"tag","tag":"بازیکن"},"seconds":0.3},"then":[{"type":"spawn","prefab":"bolt","at":"first"}],"group":"Player"}}
@@ -568,7 +568,7 @@ add_value {"name":"gold","initial":100,"saved":true}
 add_value {"name":"power","initial":0,"saved":true}
 add_value {"name":"price","initial":0}
 add_object {"scene":"level-1","object":{"id":"gold-text","name":"Gold","x":360,"y":200,"width":0,"height":0,"visual":{"kind":"text","text":"Gold {gold}","color":"#ffd54a","size":52,"weight":"bold","align":"center","outline":"#000000"},"fixed":true}}
-add_object {"scene":"level-1","object":{"id":"buy","name":"Buy button","x":110,"y":500,"width":500,"height":160,"visual":{"kind":"rect","color":"#263055","radius":26,"outline":"#ffd54a"},"tags":["buy-power"],"fixed":true}}
+add_object {"scene":"level-1","object":{"id":"buy","name":"Buy button","x":110,"y":500,"width":500,"height":160,"visual":{"role":"button"},"tags":["buy-power"],"fixed":true}}
 add_object {"scene":"level-1","object":{"id":"buy-word","name":"Buy word","x":360,"y":540,"width":0,"height":0,"visual":{"kind":"text","text":"Power Lv {power} — {price} g","color":"#ffffff","size":40,"weight":"bold","align":"center"},"tags":["buy-power"],"fixed":true}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"called","name":"prices"},"then":[{"type":"setVariable","name":"price","op":"set","amount":{"formula":"20 + 15 * power"}}],"group":"Shop","note":"The price grows with each level"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"start"},"then":[{"type":"call","name":"prices"}],"group":"Shop"}}
@@ -601,14 +601,14 @@ add_value {"name":"xpNeed","initial":3}
 add_value {"name":"level","initial":1}
 add_value {"name":"might","initial":0}
 add_object {"scene":"level-1","object":{"id":"ground","name":"Ground","x":0,"y":1000,"width":720,"height":280,"visual":{"kind":"rect","color":"#6d4c41"},"tags":["زمین"]}}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":40,"y":900,"width":80,"height":100,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":40,"y":900,"width":80,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
 use_picture {"picture":"gem"}
 add_object {"scene":"level-1","object":{"id":"gem-1","name":"Gem","x":180,"y":930,"width":56,"height":56,"visual":{"$picture":"gem"},"tags":["الماس"]}}
 add_object {"scene":"level-1","object":{"id":"gem-2","name":"Gem","x":280,"y":930,"width":56,"height":56,"visual":{"$picture":"gem"},"tags":["الماس"]}}
 add_object {"scene":"level-1","object":{"id":"gem-3","name":"Gem","x":380,"y":930,"width":56,"height":56,"visual":{"$picture":"gem"},"tags":["الماس"]}}
 add_object {"scene":"level-1","object":{"id":"lv-dim","name":"Level up curtain","x":0,"y":0,"width":720,"height":1280,"visual":{"kind":"rect","color":"#05070f"},"opacity":0.78,"fixed":true,"screen":"levelup"}}
 add_object {"scene":"level-1","object":{"id":"lv-title","name":"Level up title","x":360,"y":300,"width":0,"height":0,"visual":{"kind":"text","text":"LEVEL UP!","color":"#ffd54a","size":76,"weight":"bold","align":"center"},"fixed":true,"screen":"levelup"}}
-add_object {"scene":"level-1","object":{"id":"card-might","name":"Card: might","x":110,"y":520,"width":500,"height":200,"visual":{"kind":"rect","color":"#263055","radius":28,"outline":"#ffd54a"},"tags":["card-might"],"fixed":true,"screen":"levelup"}}
+add_object {"scene":"level-1","object":{"id":"card-might","name":"Card: might","x":110,"y":520,"width":500,"height":200,"visual":{"role":"card"},"tags":["card-might"],"fixed":true,"screen":"levelup"}}
 add_object {"scene":"level-1","object":{"id":"card-might-word","name":"Card word","x":360,"y":590,"width":0,"height":0,"visual":{"kind":"text","text":"Might +1","color":"#ffffff","size":48,"weight":"bold","align":"center"},"tags":["card-might"],"fixed":true,"screen":"levelup"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"الماس"}},"then":[{"type":"setVariable","name":"xp","op":"add","amount":1},{"type":"destroy","target":"second"},{"type":"playSound","sound":"coin","volume":30}],"group":"Level up"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.1},"condition":{"name":"xp","op":">=","value":{"variable":"xpNeed"}},"then":[{"type":"setVariable","name":"level","op":"add","amount":1},{"type":"setVariable","name":"xp","op":"subtract","amount":{"variable":"xpNeed"}},{"type":"setVariable","name":"xpNeed","op":"set","amount":{"formula":"xpNeed * 1.5 + 1"}},{"type":"playSound","sound":"powerup"},{"type":"openScreen","screen":"levelup","pause":true}],"group":"Level up"}}
@@ -637,9 +637,9 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 add_value {"name":"points","initial":0}
 add_object {"scene":"level-1","object":{"id":"ground","name":"Ground","x":0,"y":1000,"width":720,"height":280,"visual":{"kind":"rect","color":"#6d4c41"},"tags":["زمین"]}}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":40,"y":900,"width":80,"height":100,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
-add_object {"scene":"level-1","object":{"id":"coin","name":"Coin","x":220,"y":930,"width":56,"height":56,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["سکه"]}}
-add_object {"scene":"level-1","object":{"id":"gem","name":"Gem","x":420,"y":930,"width":56,"height":56,"visual":{"kind":"rect","color":"#7fe8ff","radius":10},"tags":["الماس"]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":40,"y":900,"width":80,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false},{"type":"walker","speed":320,"control":"halves","leftTag":"","rightTag":""}]}}
+add_object {"scene":"level-1","object":{"id":"coin","name":"Coin","x":220,"y":930,"width":56,"height":56,"visual":{"role":"pickup"},"tags":["سکه"]}}
+add_object {"scene":"level-1","object":{"id":"gem","name":"Gem","x":420,"y":930,"width":56,"height":56,"visual":{"role":"pickup"},"tags":["الماس"]}}
 add_rule {"scene":"level-1","rule":{"id":"reward","when":{"type":"called","name":"reward","in1":"points"},"then":[{"type":"floatText","target":"second","text":"+{points}","color":"#ffe066","size":42},{"type":"setVariable","name":"score","op":"add","amount":{"variable":"points"}}],"note":"Give points: shows +N where it happened"}}
 add_rule {"scene":"level-1","rule":{"id":"coin-taken","when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"سکه"}},"then":[{"type":"call","name":"reward","a1":1},{"type":"destroy","target":"second"}]}}
 add_rule {"scene":"level-1","rule":{"id":"gem-taken","when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"الماس"}},"then":[{"type":"call","name":"reward","a1":10},{"type":"destroy","target":"second"}]}}
@@ -669,8 +669,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1b1b2f","attackSlots":{"melee":1}}}
 add_value {"name":"lives","initial":3}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#42a5f5","radius":16},"tags":["بازیکن"]}}
-add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":70,"height":50,"visual":{"kind":"ellipse","color":"#ab47bc"},"tags":["دشمن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":160,"space":16},{"type":"attack","targetTag":"بازیکن","reach":20,"slot":"melee","telegraph":0.6,"active":0.3,"recover":0.4,"cooldown":1.2,"lunge":360,"waitAt":140,"warnColor":"#ff3b30"}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":600,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":70,"height":50,"visual":{"role":"enemy.fast"},"tags":["دشمن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"chase","targetTag":"بازیکن","speed":160,"space":16},{"type":"attack","targetTag":"بازیکن","reach":20,"slot":"melee","telegraph":0.6,"active":0.3,"recover":0.4,"cooldown":1.2,"lunge":360,"waitAt":140,"warnColor":"#ff3b30"}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.5},"then":[{"type":"spawn","prefab":"bat","at":"inView","margin":20,"awayFrom":"بازیکن","minDistance":220,"apart":16,"maxAlive":6}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"دشمن"}},"condition":{"name":"attacking","op":"==","value":1,"of":"second"},"then":[{"type":"setVariable","name":"lives","op":"subtract","amount":1},{"type":"burst","target":"second","color":"#ff3b30","count":16},{"type":"destroy","target":"second"}]}}
 ```
@@ -700,7 +700,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"ready","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"flag","name":"Flag","x":560,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#7cfc8a","radius":16},"tags":["goal"]}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"first-run","finish":[{"type":"setVariable","name":"ready","op":"set","amount":1}],"steps":[{"id":"hello","text":"Welcome! Let's learn to move."},{"id":"move","text":"Hold → (or drag) to reach the flag","target":{"by":"id","id":"flag"},"gesture":"swipeRight","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"flag"}}}]}]}}
 ```
@@ -727,8 +727,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"ready","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
-add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"kind":"rect","color":"#ef5350","radius":16},"tags":["enemy"],"health":2}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"role":"enemy.basic"},"tags":["enemy"],"health":2}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"attack","finish":[{"type":"setVariable","name":"ready","op":"set","amount":1}],"steps":[{"id":"tap","text":"Tap the enemy to attack!","target":{"by":"id","id":"enemy"},"gesture":"tap","block":["tap","move"],"when":{"type":"tapObject","target":{"by":"id","id":"enemy"}},"done":[{"type":"floatText","text":"Nice!","target":{"by":"id","id":"enemy"},"color":"#ffd23f","size":44}]}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"}},"then":[{"type":"damage","target":"first","amount":1},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
 ```
@@ -756,8 +756,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"ready","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
-add_objects {"scene":"level-1","copies":{"object":{"name":"Coin","width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd54a"},"tags":["coin"]},"at":[{"x":260,"y":580},{"x":360,"y":580},{"x":460,"y":580}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_objects {"scene":"level-1","copies":{"object":{"name":"Coin","width":50,"height":50,"visual":{"role":"pickup"},"tags":["coin"]},"at":[{"x":260,"y":580},{"x":360,"y":580},{"x":460,"y":580}]}}
 add_object {"scene":"level-1","object":{"id":"door","name":"Door","x":600,"y":540,"width":80,"height":130,"visual":{"kind":"rect","color":"#8d6e63","radius":16},"tags":["door"],"visible":false}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"collect","finish":[{"type":"show","target":{"by":"id","id":"door"}},{"type":"setVariable","name":"ready","op":"set","amount":1}],"steps":[{"id":"coins","text":"Collect all 3 coins","target":{"by":"tag","tag":"coin"},"gesture":"arrow","condition":{"name":"score","op":">=","value":3}},{"id":"door","text":"The door is open: go in!","do":[{"type":"show","target":{"by":"id","id":"door"}}],"target":{"by":"id","id":"door"},"gesture":"arrow","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"door"}}}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"tag","tag":"coin"}},"then":[{"type":"destroy","target":"second"},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
@@ -785,7 +785,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"power","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"dash","start":"action","steps":[{"id":"new","text":"New power! Tap the screen to dash.","gesture":"tap","when":{"type":"tap"},"done":[{"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}]}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.5},"then":[{"type":"setVariable","name":"score","op":"add","amount":1}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"score","op":">=","value":2},"then":[{"type":"tutorial","name":"dash","op":"start"}]}}
@@ -815,8 +815,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"waves","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
-add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":60,"height":60,"visual":{"kind":"rect","color":"#ab47bc","radius":16},"tags":["bat"]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":60,"height":60,"visual":{"role":"enemy.fast"},"tags":["bat"]}}
 change_scene {"scene":"level-1","changes":{"sequences":[{"id":"wave","steps":[{"do":[{"type":"floatText","text":"Wave!","target":{"by":"id","id":"player"},"color":"#ffd23f","size":44}]},{"wait":0.6},{"do":[{"type":"spawn","prefab":"bat","at":"inView"}]},{"wait":0.4},{"do":[{"type":"spawn","prefab":"bat","at":"inView"}]},{"wait":0.4},{"do":[{"type":"spawn","prefab":"bat","at":"inView"},{"type":"setVariable","name":"waves","op":"add","amount":1}]}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":2},"then":[{"type":"sequence","name":"wave","op":"start"}]}}
 ```
@@ -843,8 +843,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"fight","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
-add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":270,"y":180,"width":180,"height":180,"visual":{"kind":"rect","color":"#d32f2f","radius":16},"tags":["boss"],"health":10}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":270,"y":180,"width":180,"height":180,"visual":{"role":"boss"},"tags":["boss"],"health":10}}
 change_scene {"scene":"level-1","changes":{"sequences":[{"id":"boss-intro","autoStart":true,"block":["move","tap","jump"],"steps":[{"wait":0.4},{"do":[{"type":"shake","strength":14},{"type":"floatText","text":"THE WARDEN","target":{"by":"id","id":"boss"},"color":"#ff5252","size":64}]},{"wait":1.2},{"do":[{"type":"flash","target":{"by":"id","id":"boss"},"color":"#ffffff","seconds":0.3}]},{"wait":0.4}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"sequenceDone","name":"boss-intro","how":"finished"},"then":[{"type":"setVariable","name":"fight","op":"set","amount":1}]}}
 ```
@@ -872,7 +872,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"skipped","initial":0}
 add_value {"name":"replays","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"help","name":"Help","x":600,"y":1120,"width":90,"height":90,"visual":{"kind":"rect","color":"#ffd23f","radius":16},"tags":["help"],"fixed":true}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"basics","steps":[{"id":"move","text":"Drag anywhere to move","gesture":"drag","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"help"}}}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"id","id":"help"}},"then":[{"type":"tutorial","name":"basics","op":"replay"},{"type":"setVariable","name":"replays","op":"add","amount":1}]}}
@@ -902,7 +902,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"sparks","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"spark1","name":"Spark 1","x":260,"y":580,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["spark"]}}
 add_object {"scene":"level-1","object":{"id":"spark2","name":"Spark 2","x":380,"y":580,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["spark"]}}
 add_object {"scene":"level-1","object":{"id":"spark3","name":"Spark 3","x":500,"y":580,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["spark"]}}
@@ -935,9 +935,9 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"learned","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"nest","name":"Nest","x":520,"y":300,"width":70,"height":70,"visual":{"kind":"rect","color":"#3a3f6b","radius":12},"tags":["nest"]}}
-add_prefab {"scene":"level-1","prefab":{"id":"drone","name":"Drone","x":0,"y":0,"width":70,"height":70,"visual":{"kind":"ellipse","color":"#ef5350"},"tags":["drone"]}}
+add_prefab {"scene":"level-1","prefab":{"id":"drone","name":"Drone","x":0,"y":0,"width":70,"height":70,"visual":{"role":"enemy.fast"},"tags":["drone"]}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"arrive-1","steps":[{"id":"here","text":"Level 1: find the exit","why":"Each level has a new danger","wait":1}]},{"id":"drones","start":"action","steps":[{"id":"zap","text":"New: drones! Tap one to zap it","why":"They steal your sparks","target":{"by":"tag","tag":"drone"},"gesture":"tap","when":{"type":"tapObject","target":{"by":"tag","tag":"drone"}},"ifGone":"next"}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"after","seconds":1.5},"then":[{"type":"spawn","prefab":"drone","at":{"by":"id","id":"nest"}},{"type":"tutorial","name":"drones","op":"start"}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"drone"}},"then":[{"type":"destroy","target":"first"}]}}
@@ -967,7 +967,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1d2340"}}
 add_value {"name":"moved","initial":0}
 add_value {"name":"hinted","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":120,"y":560,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"flag","name":"Flag","x":560,"y":560,"width":90,"height":90,"visual":{"kind":"rect","color":"#7cfc8a","radius":16},"tags":["goal"]}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"nudge","start":"action","style":"hint","steps":[{"id":"go","text":"Drag toward the flag","target":{"by":"id","id":"flag"},"gesture":"drag","when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"flag"}},"timeout":8}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"id","id":"flag"}},"then":[{"type":"setVariable","name":"moved","op":"set","amount":1}]}}
@@ -998,9 +998,9 @@ change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"
 add_value {"name":"danger","initial":0}
 add_value {"name":"lives","initial":3}
 add_value {"name":"spawned","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":315,"y":1000,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":315,"y":1000,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"portal","name":"Portal","x":315,"y":80,"width":90,"height":90,"visual":{"kind":"ellipse","color":"#7e57c2"},"tags":["portal"]}}
-add_prefab {"scene":"level-1","prefab":{"id":"rock","name":"Rock","x":0,"y":0,"width":60,"height":60,"visual":{"kind":"rect","color":"#ef5350","radius":12},"tags":["دشمن"],"behaviors":[{"type":"mover","vx":0,"vy":120,"speedVariable":"","atEdge":"remove"}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"rock","name":"Rock","x":0,"y":0,"width":60,"height":60,"visual":{"role":"enemy.basic"},"tags":["دشمن"],"behaviors":[{"type":"mover","vx":0,"vy":120,"speedVariable":"","atEdge":"remove"}]}}
 change_scene {"scene":"level-1","changes":{"tutorials":[{"id":"rocks","finish":[{"type":"setVariable","name":"danger","op":"set","amount":1}],"steps":[{"id":"warn","text":"Rocks fall from the portal. Move aside!","why":"A rock takes a life","target":{"by":"id","id":"portal"}}]}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.8},"condition":{"name":"danger","op":"==","value":1},"then":[{"type":"spawn","prefab":"rock","at":{"by":"id","id":"portal"}},{"type":"setVariable","name":"spawned","op":"add","amount":1}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"tag","tag":"دشمن"}},"then":[{"type":"destroy","target":"second"},{"type":"setVariable","name":"lives","op":"add","amount":-1}]}}
@@ -1039,7 +1039,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"dashes","initial":0}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":100,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"mover","vx":420,"vy":0,"speedVariable":"","atEdge":"wrap"},{"type":"streak","color":"#7fe7ff","endColor":"#2a6cff","width":22,"seconds":0.25,"when":"moving","blend":"add"}]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":100,"y":600,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"mover","vx":420,"vy":0,"speedVariable":"","atEdge":"wrap"},{"type":"streak","color":"#7fe7ff","endColor":"#2a6cff","width":22,"seconds":0.25,"when":"moving","blend":"add"}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":1},"then":[{"type":"vfx","effect":"dash","at":{"by":"id","id":"hero"},"angle":180},{"type":"setVariable","name":"dashes","op":"add","amount":1}]}}
 ```
 
@@ -1074,7 +1074,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"blinks","initial":0}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":100,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"afterimage","every":0.03,"fade":0.25,"count":6,"color":"#7fe7ff","alpha":0.5,"when":"fast","speed":900}]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":100,"y":600,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"afterimage","every":0.03,"fade":0.25,"count":6,"color":"#7fe7ff","alpha":0.5,"when":"fast","speed":900}]}}
 add_object {"scene":"level-1","object":{"id":"spot","name":"Spot","x":500,"y":600,"width":40,"height":40,"visual":{"kind":"rect","color":"#2a3350","radius":14},"tags":[],"behaviors":[]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":1},"then":[{"type":"vfx","effect":"blink","at":{"by":"id","id":"hero"},"toward":{"by":"id","id":"spot"}},{"type":"glide","target":{"by":"id","id":"hero"},"x":480,"y":580,"seconds":0.12,"ease":"smooth"},{"type":"setVariable","name":"blinks","op":"add","amount":1}]}}
 ```
@@ -1105,8 +1105,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"swings","initial":0}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":300,"y":700,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
-add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":420,"y":560,"width":80,"height":80,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":300,"y":700,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":420,"y":560,"width":80,"height":80,"visual":{"role":"enemy.basic"},"tags":["enemy"],"behaviors":[]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.8},"then":[{"type":"vfx","effect":"slash","at":{"by":"id","id":"hero"},"toward":{"by":"id","id":"enemy"},"scale":1.3},{"type":"setVariable","name":"swings","op":"add","amount":1}]}}
 ```
 
@@ -1133,8 +1133,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 set_effect {"effect":{"id":"enemyHit","preset":"hitHeavy","color":"#ff5a5f","parts":[{"kind":"sound","sound":"hit"}],"about":"Every hit on an enemy."}}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":900,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
-add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[],"health":50}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":900,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"role":"enemy.basic"},"tags":["enemy"],"behaviors":[],"health":50}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"}},"then":[{"type":"damage","target":"first","amount":1},{"type":"vfx","effect":"enemyHit","at":"first","from":{"by":"id","id":"hero"}},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
 ```
 
@@ -1154,9 +1154,9 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"impacts","initial":0}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[]}}
 add_object {"scene":"level-1","object":{"id":"wall","name":"Wall","x":160,"y":200,"width":400,"height":60,"visual":{"kind":"rect","color":"#5c6bc0","radius":14},"tags":["wall"],"behaviors":[]}}
-add_prefab {"scene":"level-1","prefab":{"id":"shot","name":"Shot","x":0,"y":0,"width":20,"height":40,"visual":{"kind":"rect","color":"#ffe27a","radius":14},"tags":["shot"],"behaviors":[{"type":"mover","vx":0,"vy":-900,"speedVariable":"","atEdge":"remove"}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"shot","name":"Shot","x":0,"y":0,"width":20,"height":40,"visual":{"role":"shot"},"tags":["shot"],"behaviors":[{"type":"mover","vx":0,"vy":-900,"speedVariable":"","atEdge":"remove"}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.4},"then":[{"type":"spawn","prefab":"shot","at":{"by":"id","id":"hero"}}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"shot"},"b":{"by":"tag","tag":"wall"}},"then":[{"type":"vfx","effect":"impact","at":"second","from":"first","place":"contact"},{"type":"destroy","target":"first"},{"type":"setVariable","name":"impacts","op":"add","amount":1}]}}
 ```
@@ -1176,8 +1176,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":90,"height":90,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[]}}
-add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":90,"height":90,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"enemy","name":"Enemy","x":315,"y":300,"width":90,"height":90,"visual":{"role":"enemy.basic"},"tags":["enemy"],"behaviors":[]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"}},"then":[{"type":"vfx","effect":"defeat","at":"first","color":"#ef5350"},{"type":"destroy","target":"first"}]}}
 ```
 
@@ -1205,7 +1205,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"slams","initial":0}
-add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":260,"y":300,"width":200,"height":200,"visual":{"kind":"rect","color":"#8e24aa","radius":14},"tags":["boss"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"boss","name":"Boss","x":260,"y":300,"width":200,"height":200,"visual":{"role":"boss"},"tags":["boss"],"behaviors":[]}}
 set_effect {"effect":{"id":"slamWarning","warning":true,"color":"#ff3b30","parts":[{"kind":"ring","seconds":0.6,"radius":100,"width":{"from":3,"to":6},"color":"main","alpha":1}]}}
 change_scene {"scene":"level-1","changes":{"sequences":[{"id":"slam","autoStart":true,"steps":[{"do":[{"type":"vfx","effect":"slamWarning","at":{"by":"id","id":"boss"}}]},{"wait":0.6},{"do":[{"type":"vfx","effect":"bigImpact","at":{"by":"id","id":"boss"},"outlive":true},{"type":"setVariable","name":"slams","op":"add","amount":1}]}]}]}}
 ```
@@ -1250,8 +1250,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 change_settings {"meta":{"vfx":"neon"}}
 set_effect {"effect":{"id":"pickup","preset":"reward","color":"#ffd54a","parts":[{"kind":"sound","sound":"coin"}]}}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":60,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"mover","vx":300,"vy":0,"speedVariable":"","atEdge":"wrap"}]}}
-add_prefab {"scene":"level-1","prefab":{"id":"coin","name":"Coin","x":0,"y":0,"width":40,"height":40,"visual":{"kind":"rect","color":"#ffd54a","radius":14},"tags":["coin"],"behaviors":[]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":60,"y":600,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"mover","vx":300,"vy":0,"speedVariable":"","atEdge":"wrap"}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"coin","name":"Coin","x":0,"y":0,"width":40,"height":40,"visual":{"role":"pickup"},"tags":["coin"],"behaviors":[]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"start"},"then":[{"type":"spawn","prefab":"coin","at":"inView","count":6}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"coin"}},"then":[{"type":"vfx","effect":"pickup","at":"second"},{"type":"destroy","target":"second"},{"type":"setVariable","name":"score","op":"add","amount":1}]}}
 ```
@@ -1274,8 +1274,8 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#141826"}}
 add_value {"name":"kills","initial":0}
-add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":14},"tags":["بازیکن"],"behaviors":[{"type":"streak","color":"#7fe7ff","width":14,"seconds":0.2,"when":"moving"}]}}
-add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":50,"height":50,"visual":{"kind":"rect","color":"#ef5350","radius":14},"tags":["enemy"],"behaviors":[{"type":"lifetime","seconds":0.6}]}}
+add_object {"scene":"level-1","object":{"id":"hero","name":"Hero","x":315,"y":1000,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"streak","color":"#7fe7ff","width":14,"seconds":0.2,"when":"moving"}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"bat","name":"Bat","x":0,"y":0,"width":50,"height":50,"visual":{"role":"enemy.fast"},"tags":["enemy"],"behaviors":[{"type":"lifetime","seconds":0.6}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.1},"then":[{"type":"spawn","prefab":"bat","at":"inView"}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":0.1},"then":[{"type":"vfx","effect":"spark","at":{"by":"tag","tag":"enemy"}},{"type":"setVariable","name":"kills","op":"add","amount":1}]}}
 ```
@@ -1300,7 +1300,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 batch_edit {"operations":[{"op":"updateScene","scene":"level-1","changes":{"gravity":0,"sky":null}}]}
 add_value {"name":"selected","initial":0}
-batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"enemy","name":"enemy","x":300,"y":300,"width":20,"height":20,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"touch":{"padding":8,"minSize":44}}},{"op":"addObject","scene":"level-1","value":{"id":"player","name":"player","x":100,"y":700,"width":40,"height":40,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["player"]}},{"op":"addRule","scene":"level-1","value":{"id":"e-mobile-selection-rule-4","when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"},"assist":28},"then":[{"type":"setVariable","name":"selected","op":"add","amount":1}]}},{"op":"addRule","scene":"level-1","value":{"id":"e-mobile-selection-rule-5","when":{"type":"tap"},"then":[{"type":"glide","target":{"by":"id","id":"player"},"x":{"formula":"tap.x-20"},"y":{"formula":"tap.y-20"},"seconds":0.12}]}}]}
+batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"enemy","name":"enemy","x":300,"y":300,"width":20,"height":20,"visual":{"role":"enemy.basic"},"tags":["enemy"],"touch":{"padding":8,"minSize":44}}},{"op":"addObject","scene":"level-1","value":{"id":"player","name":"player","x":100,"y":700,"width":40,"height":40,"visual":{"role":"hero"},"tags":["player"]}},{"op":"addRule","scene":"level-1","value":{"id":"e-mobile-selection-rule-4","when":{"type":"tapObject","target":{"by":"tag","tag":"enemy"},"assist":28},"then":[{"type":"setVariable","name":"selected","op":"add","amount":1}]}},{"op":"addRule","scene":"level-1","value":{"id":"e-mobile-selection-rule-5","when":{"type":"tap"},"then":[{"type":"glide","target":{"by":"id","id":"player"},"x":{"formula":"tap.x-20"},"y":{"formula":"tap.y-20"},"seconds":0.12}]}}]}
 ```
 
 Tips:
@@ -1329,7 +1329,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_settings {"meta":{"feedback":null}}
 batch_edit {"operations":[{"op":"updateScene","scene":"level-1","changes":{"gravity":0,"sky":null}}]}
 add_value {"name":"hits","initial":0}
-batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"projectile","name":"projectile","x":20,"y":500,"width":12,"height":12,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"mover","vx":2000,"vy":0,"speedVariable":"","atEdge":"nothing","sweep":{"blockTag":"wall","hitTag":"enemy","pierce":true,"onHit":"strike"}}]}},{"op":"addObject","scene":"level-1","value":{"id":"enemy","name":"enemy","x":100,"y":495,"width":20,"height":30,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["enemy"],"health":3}},{"op":"addObject","scene":"level-1","value":{"id":"wall","name":"wall","x":200,"y":450,"width":20,"height":120,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["wall"]}},{"op":"addRule","scene":"level-1","value":{"id":"e-swept-projectile-rule-6","when":{"type":"called","name":"strike"},"then":[{"type":"setVariable","name":"hits","op":"add","amount":1},{"type":"damage","target":"second","amount":1}]}}]}
+batch_edit {"operations":[{"op":"addObject","scene":"level-1","value":{"id":"projectile","name":"projectile","x":20,"y":500,"width":12,"height":12,"visual":{"kind":"rect","color":"#70d6ff"},"behaviors":[{"type":"mover","vx":2000,"vy":0,"speedVariable":"","atEdge":"nothing","sweep":{"blockTag":"wall","hitTag":"enemy","pierce":true,"onHit":"strike"}}]}},{"op":"addObject","scene":"level-1","value":{"id":"enemy","name":"enemy","x":100,"y":495,"width":20,"height":30,"visual":{"role":"enemy.basic"},"tags":["enemy"],"health":3}},{"op":"addObject","scene":"level-1","value":{"id":"wall","name":"wall","x":200,"y":450,"width":20,"height":120,"visual":{"kind":"rect","color":"#70d6ff"},"tags":["wall"]}},{"op":"addRule","scene":"level-1","value":{"id":"e-swept-projectile-rule-6","when":{"type":"called","name":"strike"},"then":[{"type":"setVariable","name":"hits","op":"add","amount":1},{"type":"damage","target":"second","amount":1}]}}]}
 ```
 
 Tips:
@@ -1425,9 +1425,9 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1b2238"}}
 add_value {"name":"mult","initial":1}
 add_value {"name":"lives","initial":3}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":80,"y":600,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
-add_object {"scene":"level-1","object":{"id":"thorn","name":"Thorn","x":290,"y":380,"width":60,"height":60,"visual":{"kind":"rect","color":"#e5484d","radius":10},"tags":["hazard"],"behaviors":[{"type":"patrol","axis":"y","distance":520,"speed":170}]}}
-add_object {"scene":"level-1","object":{"id":"gold","name":"Gold bloom","x":330,"y":610,"width":56,"height":56,"visual":{"kind":"ellipse","color":"#ffd23f"},"tags":["bonus"]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":80,"y":600,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"thorn","name":"Thorn","x":290,"y":380,"width":60,"height":60,"visual":{"role":"hazard"},"tags":["hazard"],"behaviors":[{"type":"patrol","axis":"y","distance":520,"speed":170}]}}
+add_object {"scene":"level-1","object":{"id":"gold","name":"Gold bloom","x":330,"y":610,"width":56,"height":56,"visual":{"role":"pickup"},"tags":["bonus"]}}
 add_object {"scene":"level-1","object":{"id":"flower","name":"Flower","x":560,"y":610,"width":56,"height":56,"visual":{"kind":"ellipse","color":"#ff8fab"},"tags":["flower"]}}
 add_object {"scene":"level-1","object":{"id":"rim-flower","name":"Rim flower","x":80,"y":1100,"width":56,"height":56,"visual":{"kind":"ellipse","color":"#ff8fab"},"tags":["flower"]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"id","id":"player"},"b":{"by":"tag","tag":"bonus"}},"then":[{"type":"setVariable","name":"mult","op":"set","amount":2},{"type":"floatText","target":"second","text":"x2","color":"#ffd23f","size":44},{"type":"destroy","target":"second"}],"group":"Risk and reward"}}
@@ -1476,7 +1476,7 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#14213d"}}
 add_value {"name":"charges","initial":2}
 add_value {"name":"dashes","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":1000,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":1000,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
 add_object {"scene":"level-1","object":{"id":"charges-text","name":"Charges","x":40,"y":40,"width":0,"height":0,"visual":{"kind":"text","text":"Dash {charges}/3","color":"#ffffff","size":44,"weight":"bold","align":"left","outline":"#000000"},"fixed":true,"anchor":"top-left"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"tap"},"condition":{"name":"charges","op":">","value":0},"then":[{"type":"moveBy","target":{"by":"id","id":"player"},"dx":0,"dy":-120},{"type":"setVariable","name":"charges","op":"subtract","amount":1},{"type":"setVariable","name":"dashes","op":"add","amount":1},{"type":"feedback","event":"dash","target":{"by":"id","id":"player"}}],"otherwise":[{"type":"floatText","target":{"by":"id","id":"player"},"text":"Recharging","color":"#90caf9","size":32}],"group":"Ability"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":2.5},"condition":{"name":"charges","op":"<","value":3},"then":[{"type":"setVariable","name":"charges","op":"add","amount":1}],"group":"Ability"}}
@@ -1522,10 +1522,10 @@ With the tools, on a blank game (`create_game` from "blank"), in this order:
 ```
 change_scene {"scene":"level-1","changes":{"gravity":0,"sky":null,"background":"#1c1b2e"}}
 add_value {"name":"stage","initial":0}
-add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":1050,"width":80,"height":80,"visual":{"kind":"rect","color":"#4fc3f7","radius":16},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
-add_object {"scene":"level-1","object":{"id":"thorn","name":"Thorn","x":60,"y":600,"width":60,"height":60,"visual":{"kind":"rect","color":"#e5484d","radius":10},"tags":["hazard"],"behaviors":[{"type":"patrol","axis":"x","distance":540,"speed":150}]}}
+add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":320,"y":1050,"width":80,"height":80,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":false,"solidTag":"","bounce":0,"edges":"stop","oneWay":false},{"type":"steer","speed":330,"control":"stick","upTag":"","downTag":"","leftTag":"","rightTag":"","face":false}]}}
+add_object {"scene":"level-1","object":{"id":"thorn","name":"Thorn","x":60,"y":600,"width":60,"height":60,"visual":{"role":"hazard"},"tags":["hazard"],"behaviors":[{"type":"patrol","axis":"x","distance":540,"speed":150}]}}
 add_object {"scene":"level-1","object":{"id":"gate","name":"Gate","x":330,"y":80,"width":60,"height":60,"visual":{"kind":"ellipse","color":"#7e57c2"},"tags":["gate"]}}
-add_prefab {"scene":"level-1","prefab":{"id":"chaser","name":"Chaser","x":0,"y":0,"width":50,"height":50,"visual":{"kind":"ellipse","color":"#ff7043"},"tags":["hazard"],"behaviors":[{"type":"chase","targetTag":"بازیکن","speed":60,"spread":60}]}}
+add_prefab {"scene":"level-1","prefab":{"id":"chaser","name":"Chaser","x":0,"y":0,"width":50,"height":50,"visual":{"role":"enemy.basic"},"tags":["hazard"],"behaviors":[{"type":"chase","targetTag":"بازیکن","speed":60,"spread":60}]}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"every","seconds":3},"condition":{"name":"stage","op":"<","value":3},"then":[{"type":"setVariable","name":"stage","op":"add","amount":1}],"group":"Escalation"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"stage","op":"==","value":1},"then":[{"type":"floatText","target":{"by":"id","id":"gate"},"text":"A chaser!","color":"#ff7043","size":40},{"type":"spawn","prefab":"chaser","at":{"by":"id","id":"gate"}}],"group":"Escalation"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"stage","op":"==","value":2},"then":[{"type":"floatText","target":{"by":"id","id":"thorn"},"text":"Faster!","color":"#e5484d","size":40},{"type":"setBehavior","target":{"by":"id","id":"thorn"},"behavior":"patrol","setting":"speed","op":"multiply","amount":1.6}],"group":"Escalation"}}

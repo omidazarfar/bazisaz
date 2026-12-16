@@ -3,6 +3,18 @@
 Branch `claude/m4b-looks-finished` (from main 0a77f76). **Stopped at Gate 1** (owner decision). Gate 2 (one independent run) is NOT started and needs the owner's yes.
 States: implemented + focus-tested; not independently reviewed; no human acceptance; not merged.
 
+## M4.B-Final (2026-12-16) — real art kits, roles, check picture. STOPPED AT GATE (owner decides)
+States: implemented + focus-tested locally; not independently reviewed; no human acceptance; not merged; the independent run (Gate 2) is NOT started.
+- **Art**: three complete pixel kits cut from CC0 art by Pixel-boy (`sparklinlabs/superpowers-asset-packs` e8674a0): ember-dungeon, green-village, pixel-space (`assets/kits/`, 124 files, each kit < 400 KB: ember 216 KB, green 216 KB, space 160 KB on disk). Credits + sha256 in `CREDITS.md`, `assets/kits/SHA256SUMS.txt`; other sources only listed in `docs/roadmap/art-sources.md`.
+- **Roles**: `{"visual":{"role":"enemy.fast"}}` becomes an image visual on load/save in CLI and MCP; unknown role = error with the valid list. `new` picks a kit from a short description and prints name, roles, example (<= 15 lines). `dress` is kit-based (`--drawn` keeps the old look). Kit pictures pass restricted-mode provenance only when byte-identical to the shipped file.
+- **Check**: `check` saves `<game>-check.png` (every scene, tall phone), prints its path and asks the agent to look; names every gameplay object that is still a plain shape with the exact role. Recipes use roles (test fails otherwise). One-page start `docs/agents/quick-start.md` (4.5 KB; AGENTS-GAMES.md is reference).
+- **Export policy**: auto-dress only when no kit, no art direction, no deliberate style (`meta.style/vfx`), no sky/weather/vignette/bloom/darkness/look, no pictures, no assets. Still Line, d/independent-agent and pulse-harbor-baseline are left alone with one line; Ash Arena is dressed. (`server/dresspolicy.mjs`, test in m4b-kits.)
+- **Same seed**: Ash Arena original vs ember-dungeon and vs pixel-space: rules, objects (apart from visual/visible/z), prefabs, variables identical; 2400 frames, 64 inputs, positions/health/waves/outcomes identical at 40 samples (`same-seed-ash-ember.json`, `same-seed-ash-space.json`).
+- **Pictures** (360x640, 390x844, 412x880; `screenshots/final/`): Ash Arena in ember-dungeon and pixel-space, Berry Patch (made with roles) in green-village.
+- **Size per exported game**: Ash Arena plain 2,046,901 B zip; ember-dungeon 2,393,817 (+347 KB); pixel-space 2,368,537 (+322 KB); one kit-dressed small game about 2.07 MB.
+- **Still wrong (honest)**: heroes and enemies are small on a phone (grow helps a little); ground props can clutter; green-village pickup looks like an orange box, not a berry; upgrade cards in the runtime level-up screen got no icons (their text is filled at runtime; not touched, to keep rules identical); no measurement on a real phone; the kit audio profile is applied but not listened to; only three kits and no platformer kit.
+- **Not done / limits**: Bazisaz is still NOT cheaper than plain Canvas/Phaser (Run B 215,569 tokens, 91 calls, 1,486 s; Gate 2 not run). Owner has not said the look is good enough.
+
 ## The five facts from the brief, and what was done
 | # | Fact | Fix | Test |
 |---|------|-----|------|

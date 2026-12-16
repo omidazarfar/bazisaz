@@ -14,12 +14,12 @@ const tags = opt('tags', 'player,enemy').split(','), vars = opt('vars', '').spli
 const FRAMES = Number(opt('frames', 2400)), STEP = 60, [sx, sy] = opt('start', '360,855').split(',').map(Number);
 const evidence = { schema: 'bazisaz-m4b-dress-proof/1', static: {}, dynamic: {} };
 
-const strip = ({ visual, visible, ...rest }) => rest;
+const strip = ({ visual, visible, z, ...rest }) => rest;
 const scenes = [];
 for (const [i, s] of original.scenes.entries()) {
   const t = dressed.scenes[i]; assert.equal(t.id, s.id);
   for (const k of ['width', 'height', 'gravity', 'music', 'rules', 'camera']) assert.deepEqual(t[k], s[k], `scene ${s.id}.${k} unchanged`);
-  const added = t.objects.filter((o) => /^env-/.test(o.id)), kept = t.objects.filter((o) => !/^env-/.test(o.id));
+  const added = t.objects.filter((o) => /^(env|kit)-/.test(o.id)), kept = t.objects.filter((o) => !/^(env|kit)-/.test(o.id));
   assert.deepEqual(kept.map(strip), s.objects.map(strip), `scene ${s.id}: objects identical apart from visual/visible`);
   const hidden = kept.filter((o, k) => o.visible !== s.objects[k].visible);
   assert(hidden.every((o) => !(o.behaviors ?? []).length && !(o.tags ?? []).length), 'only behaviour-free, tag-free scenery was hidden');

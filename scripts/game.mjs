@@ -65,7 +65,7 @@
 // Needs `npm install` and `npm run build` first (it plays the built player and editor in headless Chrome).
 import { wantsDress } from '../server/dresspolicy.mjs';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { expandRoles, expandOps, kitIds, kitLines, loadKit, pickKit, roleNames } from '../server/kits.mjs';
+import { isKitAsset, expandRoles, expandOps, kitIds, kitLines, loadKit, pickKit, roleNames } from '../server/kits.mjs';
 import { kitDress } from '../server/kitdress.mjs';
 import { basename, resolve } from 'node:path';
 import { CONTROLLER_PROFILES, controllerProfilesText, withControllerProfile } from '../server/authoring.mjs';
@@ -173,7 +173,7 @@ async function cmdCheck() {
   const project = load(args[0]);
   const restricted = Boolean(flags.restricted);
   const [result, origins] = await withEngine(async (engine) => [await engine.agent('check', project), restricted ? await engine.agent('provenance', project) : []]);
-  const foreign = origins.filter((a) => a.origin === 'foreign' || a.origin === 'changed');
+  const foreign = origins.filter((a) => (a.origin === 'foreign' || a.origin === 'changed') && !isKitAsset(a.key, project.assets?.[a.key]));
   if (foreign.length) {
     console.log('Restricted mode: these pictures or sounds are not from the library or Kenney\'s pack (use `picture` instead):');
     for (const a of foreign) console.log(`  - ${a.key}: ${a.note}`);
@@ -184,20 +184,55 @@ async function cmdCheck() {
     for (const p of result.problems) console.log(`  - ${p}`);
     process.exit(1);
   }
+  // M4.B-Final: roles written in the file become real pictures here, so what the agent sees is what runs.
+  if (rolesExpanded.has(args[0])) { save(args[0], project); console.log(`Saved ${rolesExpanded.get(args[0])} role picture${rolesExpanded.get(args[0]) > 1 ? 's' : ''} as normal image visuals in ${args[0]}.`); }
+  const plain = await plainGameplay(project);
   if (result.warnings.length) {
     console.log('It runs. The editor warns (the owner sees the same in Persian):');
     for (const w of result.warnings) console.log(`  - [${w.scene}] ${w.text}`);
-  } else console.log('It runs, and the editor has no warnings.');
+  } else console.log(plain.length ? 'It runs. The editor has no warnings.' : 'It runs, and the editor has no warnings.');
+  if (plain.length) {
+    console.log(`Still a plain shape (it looks unfinished on a phone): ${plain.length}`);
+    for (const p of plain.slice(0, 8)) console.log(`  - [${p.scene}] ${p.id}: use {"visual":{"role":"${p.role}"}}`);
+    console.log(`Fix in one call: node scripts/game.mjs dress ${args[0]}  (kit: ${project.meta?.kit ?? 'chosen from the game'})`);
+  }
+  await checkPicture(project);
   if (result.quality?.length) {
     console.log('Quality notes (not errors; how it will likely feel, with how sure the check is):');
     for (const n of result.quality) console.log(`  - [${n.confidence}] ${n.en} Fix: ${n.fix}`);
   }
   // M4.A: one short line when the look or sound is still a placeholder (never an error; silenced by meta.presentation.intent "abstract").
   const look = await withEngine((engine) => engine.agent('inspectPresentation', project));
-  if (look?.findings?.length) {
+  if (look?.findings?.length && !project.meta?.kit) {
     const ids = [...new Set(look.findings.map((f) => f.id))].slice(0, 4).join(', ');
     console.log(`Look and sound: ${look.findings.length} finding${look.findings.length > 1 ? 's' : ''} (${ids}). Fix: node scripts/game.mjs dress ${args[0]}  (or present ${args[0]} --suggest "<what the game is>"; details: node scripts/game.mjs inspect-presentation ${args[0]}).`);
   }
+}
+
+const ENEMY_ROLE = { grunt: 'enemy.basic', swarmer: 'enemy.fast', brute: 'enemy.heavy', spitter: 'enemy.shooter' };
+async function plainGameplay(project) {
+  const cast = await withEngine((e) => e.agent('cast', project));
+  const out = [];
+  for (const e of cast.entries) {
+    const role = e.role === 'player' ? 'hero' : e.role === 'enemy' && e.identity !== 'lookalike' ? (ENEMY_ROLE[e.identity] ?? 'enemy.basic') : e.role === 'projectile' ? 'shot' : e.role === 'pickup' ? 'pickup' : null;
+    if (!role) continue;
+    const sc = project.scenes.find((s) => s.id === e.scene);
+    const o = sc && [...sc.objects, ...sc.prefabs].find((x) => x.id === e.id);
+    if (o && o.visual.kind !== 'image') out.push({ scene: e.scene, id: e.id, role });
+  }
+  return out;
+}
+/** One picture of every scene on a tall phone, so the agent can look at what the player will see. */
+async function checkPicture(project) {
+  try {
+    const shots = await withEngine((e) => e.shots(project, { seconds: 1, shapes: ['tall'] }));
+    const ok = shots.filter((s) => s.png);
+    if (!ok.length) return;
+    const sheet = await withEngine((e) => e.sheet(ok.map((s) => s.png), { height: 640 }));
+    const path = resolve(process.cwd(), args[0].replace(/\.json$/i, '') + '-check.png');
+    writeFileSync(path, sheet);
+    console.log(`LOOK AT THIS PICTURE before you finish: ${path}  (every scene on a tall phone: ${ok.map((s) => s.name).join(', ')}). Does the player stay visible, does the text fit, do the pictures match the game?`);
+  } catch (error) { console.log(`(no check picture: ${String(error.message ?? error).slice(0, 120)})`); }
 }
 
 async function cmdShots() {
@@ -406,7 +441,7 @@ async function cmdArt(){if(!args[0]||!args[1])usage();const r=await withEngine(e
 // `present --suggest "player boat on a river"` and `present --theme neon-grid` are browser-free lookups.
 async function cmdPresent(){
  const {suggestVisuals,previewTheme}=await import('../server/presentation.mjs');
- if(flags.suggest){console.log(JSON.stringify(suggestVisuals(flags.suggest===true?'':String(flags.suggest))));return;}
+ if(flags.suggest){{const r=suggestVisuals(flags.suggest===true?'':String(flags.suggest));if(!r.error)r.legacy='Drawn identities are the old look. New games: give objects {"visual":{"role":"enemy.fast"}} from the art kit (new prints the roles) or run dress.';console.log(JSON.stringify(r));return;}}
  if(flags.theme&&!args[0]){console.log(JSON.stringify(previewTheme(String(flags.theme))));return;}
  if(!args[0]||!args[1])usage();
  const request={...load(args[1]),...(flags['dry-run']?{dryRun:true}:{})};
@@ -440,7 +475,7 @@ async function cmdDress(){
  const cast=await withEngine(e=>e.agent('cast',source));
  const kit=pickKit(source,typeof flags.kit==='string'?flags.kit:undefined,cast.topdown?'ember-dungeon':'green-village');
  const r=kitDress(source,cast,kit.id,{dryRun:dry});
- if(!dry&&r.summary.dressed)save(out,r.project);
+ if(!dry&&r.summary.dressed){const au=await agentCall('audioProfile',r.project,loadKit(kit.id).look.audio,{},false);if(!au.error)r.project=au.project;save(out,r.project);}
  const s=r.summary;
  console.log(JSON.stringify({dressed:s.dressed,kit:s.kit,changed:s.changed,hiddenScenery:s.hiddenScenery,leftAlone:s.leftAlone,hitboxesUnchanged:true,assets:s.assets,...(s.note?{note:s.note}:{}),...(s.dressed&&!dry?{undo:`the old file was changed in place; keep a copy first or use --out. See it: node scripts/game.mjs shots ${out} out/`}:{})}));
 }
@@ -557,7 +592,7 @@ async function cmdExportWeb() {
     if (verdict.dress) {
       const kit = pickKit(project, flags.kit, cast.topdown ? 'ember-dungeon' : 'green-village');
       const r = kitDress(project, cast, kit.id);
-      if (r.summary.dressed) { project = r.project; dressedLine = `Export dressed a copy with kit ${kit.id}; ${args[0]} is untouched. Use --plain to export it as it is.`; }
+      if (r.summary.dressed) { const au = await agentCall('audioProfile', r.project, loadKit(kit.id).look.audio, {}, false); project = au.error ? r.project : au.project; dressedLine = `Export dressed a copy with kit ${kit.id}; ${args[0]} is untouched. Use --plain to export it as it is.`; }
     } else dressedLine = `Export left the look alone: ${verdict.why}.`;
   }
   const made = await agentCall('web', project, { recording: Boolean(flags.recording) });

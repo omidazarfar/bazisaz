@@ -42,7 +42,7 @@ ok('inspect: cards are interface, every enemy found, unsure objects listed');
 
 // 3. dress: one call, short reply, rules/behaviours/hitboxes identical, four enemy silhouettes
 const file = put('a.json', ash);
-const r1 = run('dress', file, '--out', resolve(dir, 'd1.json'));
+const r1 = run('dress', file, '--drawn', '--out', resolve(dir, 'd1.json'));
 const sum = json(r1);
 assert(sum.dressed === true && sum.hitboxesUnchanged === true);
 assert(r1.stdout.length < 2500, `reply is short (${r1.stdout.length} bytes)`);
@@ -71,15 +71,15 @@ for (const id of ['floor', 'ring']) assert.equal(arena.objects.find((o) => o.id 
 ok(`dress: ${r1.stdout.length} byte reply; rules, sizes, hitboxes, behaviours identical; 4 enemy silhouettes; shots, cards, ground drawn`);
 
 // 4. idempotent, dry-run, abstract, theme override
-const again = json(run('dress', resolve(dir, 'd1.json'), '--out', resolve(dir, 'd2.json')));
+const again = json(run('dress', resolve(dir, 'd1.json'), '--drawn', '--out', resolve(dir, 'd2.json')));
 assert.equal(again.dressed, false, 'a second run finds nothing left to dress'); assert.deepEqual(again.changed, []);
 const before = readFileSync(file, 'utf8');
-const dry = json(run('dress', file, '--dry-run'));
+const dry = json(run('dress', file, '--drawn', '--dry-run'));
 assert.equal(readFileSync(file, 'utf8'), before, 'dry-run stores nothing'); assert(dry.note.includes('dryRun'));
 const abs = structuredClone(ash); abs.meta.presentation = { theme: 'none', palette: 'x', seed: 0, version: 1, intent: 'abstract' };
-const af = put('abs.json', abs); const absum = json(run('dress', af, '--out', resolve(dir, 'abs-out.json')));
+const af = put('abs.json', abs); const absum = json(run('dress', af, '--drawn', '--out', resolve(dir, 'abs-out.json')));
 assert.equal(absum.dressed, false); assert.equal(readFileSync(af, 'utf8'), JSON.stringify(abs), 'abstract game left exactly alone');
-const neon = json(run('dress', file, '--theme', 'neon-grid', '--out', resolve(dir, 'n.json')));
+const neon = json(run('dress', file, '--drawn', '--theme', 'neon-grid', '--out', resolve(dir, 'n.json')));
 assert.equal(neon.theme, 'neon-grid');
 ok('dress: idempotent, dry-run read-only, abstract left alone, theme can be forced');
 

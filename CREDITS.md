@@ -12,3 +12,13 @@ is in the repository and what uses it.
 | DM Sans (font; like Fredoka, Bangers and Press Start 2P, from an npm package) | Colophon Foundry, Google Fonts | SIL Open Font License 1.1 (may be bundled and shipped in games) | npm `@fontsource/dm-sans` | `node_modules`, bundled into the player by `src/runtime/fonts.ts` | the minimal style's letters |
 
 Kenney asks for nothing in return; crediting 'Kenney' or 'www.kenney.nl' is welcome and is done here.
+
+## Art kits (M4.B-Final): `assets/kits/`
+
+| What | Author | Licence | Source | Where |
+|---|---|---|---|---|
+| Kit **ember-dungeon** (characters, monsters, shots, items, dungeon floor, window pieces recoloured), pack `ninja-adventure` | Pixel-boy | CC0 1.0 | github.com/sparklinlabs/superpowers-asset-packs, commit `e8674a0` | `assets/kits/ember-dungeon/` |
+| Kit **green-village** (same artist and pack; grass and flowers cut from the same tileset, windows recoloured) | Pixel-boy | CC0 1.0 | same, commit `e8674a0` | `assets/kits/green-village/` |
+| Kit **pixel-space** (pack `space-shooter`: ships, shots, items, planets, star background) | Pixel-boy | CC0 1.0 | same, commit `e8674a0` | `assets/kits/pixel-space/` |
+
+The licence text (`assets/kits/LICENSE-CC0.txt`) is the repository's `LICENSE.txt` at that commit and covers every pack in it. Each picture is cut or recoloured by `scripts/kits/*.py` from the original files (native 16 px, never smoothed; one artist and one pixel scale per kit); the sha256 of every shipped file is in `assets/kits/SHA256SUMS.txt`, and each picture put into a game records it in its `sourceInfo`. Pixel-boy asks for nothing in return; naming him here is welcome. Other art sources that were checked but are not used yet: `docs/roadmap/art-sources.md`.

@@ -70,7 +70,7 @@ const line = chk.stdout.split('\n').filter((l) => l.startsWith('Look and sound:'
 assert.equal(line.length, 1);
 assert(line[0].includes('present') && line[0].includes('--suggest') && line[0].includes('inspect-presentation'), line[0]);
 const nw = run('new', 'blank', resolve(dir, 'fresh.json'));
-assert(nw.stdout.includes('present') && nw.stdout.includes('--suggest'));
+assert(nw.stdout.includes('Roles:') && nw.stdout.includes('role'));
 const st = run('structure', '--genre', 'arena');
 assert(st.stderr.includes('present') && st.stderr.includes('--suggest') && !('presentation' in JSON.parse(st.stdout)), 'structure keeps its JSON unchanged and points at present on stderr');
 ok('check prints one Look-and-sound line with the fix command; new and structure point to present --suggest');

@@ -90,3 +90,10 @@ export function kitLines(kit) {
     `Other kits: ${kitIds().filter((k) => k !== kit.id).join(', ')} (--kit <id>). The picture may be bigger than the hitbox; the hitbox is the width/height you give.`,
   ];
 }
+/** True when an asset is, byte for byte, a file the kit ships (so restricted mode may trust it: artist-made, CC0, credited). */
+export function isKitAsset(key, a) {
+  const m = /^kit-([a-z-]+?)-(.+)$/.exec(key);
+  if (!m || !a || a.type !== 'image' || !String(a.src).startsWith('data:image/png;base64,')) return false;
+  const id = kitIds().find((k) => key.startsWith(`kit-${k}-`)); if (!id) return false;
+  try { return readFileSync(resolve(KITS, id, key.slice(`kit-${id}-`.length) + '.png')).toString('base64') === a.src.slice('data:image/png;base64,'.length); } catch { return false; }
+}
