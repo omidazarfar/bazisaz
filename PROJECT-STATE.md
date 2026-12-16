@@ -1,10 +1,14 @@
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
+
+## Real-look proof and the new direction, 2026-12-16 (branch `claude/real-look-proof`, on top of `claude/m4b-looks-finished`; not merged)
+Details: the top log entry of `HANDOFF.md`. What it showed: the same engine, with three small additions, shows a game the M4.B machinery never produced, because the art was cut to a quarter, no place was planned, and agents started from an empty page. Since 1 December, 238 of 386 commits touched `docs/` and one touched `examples/`.
+**NEXT (proposed, waits for the owner's answer on Village Survivors):** finished base games that agents change, instead of more kits, checklists or milestones. First base: Village Survivors. The work order: `docs/roadmap/NEXT-M5-BASE-GAME.md`.
 
 ## M4.B — a game looks finished without the agent asking for it, 2026-12-15 (STOPPED AT GATE 1; not merged, not reviewed)
 Branch `claude/m4b-looks-finished`. Implemented and focus-tested: one casting function (`cast.ts`) for inspect/suggest/dress, `dress` (CLI) / `dress_game` (MCP), auto-dress of a copy on CLI/MCP export (`--plain` off), top-down arena + ash palette + 7 new identities (41 in 5 families), picture-only `grow`, readable-outline fix, Lab tap receipts. Ash Arena mechanics proof passed (static identical, seed 42, 2400 frames identical). The result is only modestly better (see `docs/milestones/evidence/m4b/STATUS.md`, honest list of what still looks wrong). The CC0 second look was not done (kenney.nl 403). Waiting for the owner's look-decision and publish approval; Gate 2 (one independent B3 run) not started.

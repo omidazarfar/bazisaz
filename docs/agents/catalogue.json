@@ -520,6 +520,12 @@
      "about": "Drawing order (asked for by AI agents, 2026-11-30): an object with a higher number is drawn in front of one with a lower number; the same number (0 when left out), in the order of the list, the later in front. Objects of a screen over the game are drawn in front of everything else on the screen (the score, the buttons) whatever their number. The action layer still brings one to the front or the back during play."
     },
     {
+     "name": "stands",
+     "type": "boolean",
+     "required": false,
+     "about": "Seen from above: it stands on the ground, so it is drawn in front of what stands further up the screen and behind what stands lower down (by the bottom edge of its box), anew each moment. People, enemies, trees, houses; not the ground itself. Only among objects of the same `z` that stand too."
+    },
+    {
      "name": "opacity",
      "type": "number",
      "required": false,
@@ -10733,6 +10739,12 @@
      "type": "string[]",
      "required": false,
      "about": "Shown briefly after damage, before movement poses."
+    },
+    {
+     "name": "faces",
+     "type": "{ down: string[]; up: string[]; left: string[]; right: string[] }",
+     "required": false,
+     "about": "Seen from above (no gravity): one set of pictures for each way it can face. The first of a set is it standing, the whole set is it walking that way; it keeps facing the way it last went. Used instead of `frames`, `moveFrames` and `flip`. Character sheets seen from above come with these four columns."
     },
     {
      "name": "flip",

@@ -319,7 +319,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
         }
       }
       if (obj.visual.kind === 'image') {
-        for (const asset of [...(obj.visual.moveFrames ?? []), ...(obj.visual.airFrames ?? []), ...(obj.visual.hurtFrames ?? [])]) {
+        for (const asset of [...(obj.visual.moveFrames ?? []), ...(obj.visual.airFrames ?? []), ...(obj.visual.hurtFrames ?? []), ...Object.values(obj.visual.faces ?? {}).flat()]) {
           if (project.assets[asset]?.type !== 'image') say(missingImage(asset, it));
         }
       }

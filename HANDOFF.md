@@ -43,10 +43,19 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
-## M4.B-Final (latest log), 2026-12-16 — kits, roles, check picture; stopped at the owner gate
+## Real-look proof (latest log), 2026-12-16 — Claude (the owner's reviewing chat), branch `claude/real-look-proof`, not merged
+Asked: review M4.B-Final and https://github.com/pixel-boy/NinjaAdventure, find out whether weak games come from the agents, the engine or how the engine is used, and say the way out. Owner's words on the previous demo (Night Survivors in pixel art): not bad, graphics still not very good, clearly better. He dropped the no-template rule.
+- **Engine, three small gaps found and closed** (`src/runtime/Game.ts`, `types.ts`, `validate.ts`): `faces` (a character seen from above faces four ways), `stands` (drawn in front or behind by its feet), and a `frameBy` picture now follows its value on a paused screen. Test: `scripts/topdown.smoke.mjs` (13 checks; in `npm test` and CI). Found, NOT fixed: on tall phones the fixed parts of one card or panel drift apart unless every part has the same `anchor`.
+- **Use:** the M4.B kits cut only the first column of each character sheet (`scripts/kits/build-ember-dungeon.py`, "first column of each sheet"), so every character faced one way; scenery was scattered, with no place planned.
+- **Game:** `examples/village-survivors.json`, rebuilt byte for byte by `examples/village-survivors/build.py` from `art/`. It is Night Survivors' rules with a five-minute run (bosses at 2:30 and 5:00, more enemies), a planned village, four-way characters, one window style and one letter. Three simulated players (scratch script, not in the repo) played it without page errors: one won at 5:21, two were still fighting the last boss when the script stopped at 5:25; one that stands still dies near 2:40. It may be too easy for a careful player. No person has played it on a phone yet.
+- **Tests** (local, slow machine without a graphics card): build OK; topdown, catalogue, m4b-dress, m4b-kits, m4a-final, m4a-presentation, vfx, agent, mcp, m3c-replay, f-layout, contact pass. `smoke`: 3 timing checks fail here on 6263493 as well; 2 to 3 more fail now and then (the timer one was repeated alone and gives the same wrong count on 6263493: it depends on how fast the page loads). `art`: the known entrance-timing check. `editor`: 1 of 374 failed ("applied particles survive reopening the editor", a reload right after an edit), NOT compared with 6263493. GitHub CI not run.
+- **Not done:** sound is unchanged, the hero walks through houses, bosses are small sprites enlarged, the automatic standard still gives this game 5 of 7 while it gave plain circles 8 of 9. No independent agent run, no cost measured.
+- Next: the owner's answer on this game; then `NEXT` in `PROJECT-STATE.md`.
+
+## M4.B-Final, 2026-12-16 — kits, roles, check picture; stopped at the owner gate
 Done on `claude/m4b-looks-finished`: 3 CC0 pixel kits, role visuals, kit-based `dress`, `check` picture, export policy, role recipes, one-page start. Details and honest list: `docs/milestones/evidence/m4b/STATUS.md`. Owner answered the gate: NO («واقعا نه، نیست»). Gate 2 NOT run. Owner's reason: «1,3» = the art itself and simple gameplay (not phone size/layout). CI green on ae2cf75 (82 success, 2 skips). Owner then said: find the standards yourself, automatically. Added server/standard.mjs + docs/agents/quality-standard.md (run by check). Next: mine more standards (asset manifest/art brief templates, game-visuals), then fix failures on Ash Arena/Berry; owner decides direction; do not start more kits or Gate 2 unasked. No merge.
 
-## M4.B (latest log), 2026-12-15 — stopped at Gate 1
+## M4.B, 2026-12-15 — stopped at Gate 1
 Branch `claude/m4b-looks-finished`. See `docs/milestones/evidence/m4b/STATUS.md` for state, tests and the honest list of weaknesses. Next action: owner answers QUESTIONS-FOR-OWNER.md; only then Gate 2 (one independent B3 run, prompt must not mention dressing). Do not merge without the owner.
 
 ## M3.F-Final — correction pass, 2026-12-14
@@ -894,8 +903,8 @@ To see them: `node scripts/look/gameplay.mjs <genre>` and `node scripts/look/pla
 ## Rules from CLAUDE.md (apply to Codex too)
 
 - Games are in **English**; the editor is in **Persian** (right to left).
-- **No templates or starter games.** Ready-made *roles* and *parts* (pieces a
-  user adds to their own game) are fine and wanted.
+- **Finished base games to start from are wanted** (owner, 2026-12-16; this replaces the old "no templates or starter
+  games" rule). Ready-made *roles* and *parts* (pieces a user adds to their own game) are fine and wanted too.
 - Ads accounts, user sign-up and hosting are **set aside** for now.
 - Keep **`GUIDE-fa.md`** (the user guide, Persian) in step with every change a
   user would notice. Keep `README.md` "Where the project stands" up to date.

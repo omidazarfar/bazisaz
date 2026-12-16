@@ -580,6 +580,13 @@ export interface GameObject {
    * @example 5
    */
   z?: number;
+  /**
+   * Seen from above: it stands on the ground, so it is drawn in front of what stands further up the screen and behind
+   * what stands lower down (by the bottom edge of its box), anew each moment. People, enemies, trees, houses; not the
+   * ground itself. Only among objects of the same `z` that stand too.
+   * @example true
+   */
+  stands?: boolean;
   /** 1 is solid, 0 invisible. */
   opacity?: number;
   /**
@@ -782,6 +789,12 @@ export interface ImageVisual {
   airFrames?: string[];
   /** Shown briefly after damage, before movement poses. */
   hurtFrames?: string[];
+  /**
+   * Seen from above (no gravity): one set of pictures for each way it can face. The first of a set is it standing, the
+   * whole set is it walking that way; it keeps facing the way it last went. Used instead of `frames`, `moveFrames` and
+   * `flip`. Character sheets seen from above come with these four columns.
+   */
+  faces?: { down: string[]; up: string[]; left: string[]; right: string[] };
   /** Mirrors the picture when the object moves left, so a character drawn facing right always faces where it is going. */
   flip?: boolean;
   /** Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. */

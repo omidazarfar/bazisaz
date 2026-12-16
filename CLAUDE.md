@@ -20,7 +20,7 @@
   the section "Where the project stands" in `README.md`.
 - How the editor is used, in Persian: `GUIDE-fa.md`. Keep it in step with any
   change a user would notice.
-- Games are in English; the editor is in Persian. No templates or starter games.
+- Games are in English; the editor is in Persian. Finished base games to start from are wanted (owner, 2026-12-16: «قانون بدون تمپلیت رو رها کن», drop the no-template rule).
   Ads, sign-up and hosting are set aside for now.
 - Before saying a change is done: `npm run build`, then `npm test` (needs Chrome;
   set `CHROME_PATH` if it is not in the usual place).

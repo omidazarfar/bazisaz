@@ -289,9 +289,10 @@ several objects, snapping to other objects or a grid, and locked objects.
 
 - The goal is a tool for building any simple 2D game, for players in Iran,
   with a Persian editor and English games aimed at Google Play. The editor
-  runs on a desktop browser only. There is no template or starter game to
-  choose from: ready-made roles and parts add ordinary objects and rules to
-  the user's own game.
+  runs on a desktop browser only. The editor has no template to
+  choose from yet: ready-made roles and parts add ordinary objects and rules to
+  the user's own game. Since 2026-12-16 the owner wants finished base games that AI
+  agents start from; the first is `examples/village-survivors.json`.
 - Everything here was written and tested on Linux in headless Chrome
   (`npm test`, three suites). On Windows the tests look for Chrome at its
   usual place; set `CHROME_PATH` if it is elsewhere. Nothing has been run on

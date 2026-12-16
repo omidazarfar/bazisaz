@@ -19,7 +19,7 @@ This project is worked on by two agents in turn, Claude Code and Codex.
    only Claude. In short:
    - Reply in Finglish, simply and step by step.
    - Games are in English and the editor in Persian.
-   - No templates or starter games.
+   - Finished base games to start from are wanted (owner, 2026-12-16: «قانون بدون تمپلیت رو رها کن», drop the no-template rule).
    - Keep `GUIDE-fa.md` up to date.
    - Run `npm run build`, then `npm test`, before calling anything done.
 3. **At the end of your session, or when the owner says they are switching

@@ -243,6 +243,9 @@ export interface Entity extends Box {
   moveFrames: Texture[] | null;
   airFrames: Texture[] | null;
   hurtFrames: Texture[] | null;
+  /** Seen from above: the walking pictures of each way it can face (`faces`), and the way it faces now. */
+  faces: Record<'down' | 'up' | 'left' | 'right', Texture[]> | null;
+  faceWay: 'down' | 'up' | 'left' | 'right';
   hurtPoseUntil?: number;
   /** Which set is showing, for tests. */
   anim: 'idle' | 'move' | 'air' | 'hurt';
@@ -2126,11 +2129,12 @@ export class Game {
     const v = def.visual;
     const textures = (ids?: string[]) =>
       ids?.length ? ids.map((id) => this.textures.get(id)?.texture ?? Texture.EMPTY) : null;
-    const animated = v.kind === 'image' && Boolean(v.frames?.length || v.moveFrames?.length || v.airFrames?.length || v.hurtFrames?.length);
+    const animated = v.kind === 'image' && Boolean(v.frames?.length || v.moveFrames?.length || v.airFrames?.length || v.hurtFrames?.length || v.faces);
     const byValue = v.kind === 'image' ? v.frameBy : undefined;
     const view = this.createView(def);
     // A repeated picture cannot also be an animation.
     const frames = v.kind === 'image' && animated && !(view instanceof TilingSprite) && !(view instanceof NineSliceSprite) ? textures([v.asset, ...(v.frames ?? [])]) : null;
+    const faces = frames && !byValue && v.kind === 'image' && v.faces ? v.faces : null;
     let [vx, vy] = launch?.type === 'launch' ? [launch.vx, launch.vy] : [0, 0];
     if (launch?.type === 'launch' && launch.toward && launch.toward !== 'fixed') {
       // Aimed: toward where the screen was last touched, or toward the nearest object of a group.
@@ -2177,6 +2181,8 @@ export class Game {
       moveFrames: frames && !byValue && v.kind === 'image' ? textures(v.moveFrames) : null,
       airFrames: frames && !byValue && v.kind === 'image' ? textures(v.airFrames) : null,
       hurtFrames: frames && !byValue && v.kind === 'image' ? textures(v.hurtFrames) : null,
+      faces: faces && { down: textures(faces.down) ?? frames!, up: textures(faces.up) ?? frames!, left: textures(faces.left) ?? frames!, right: textures(faces.right) ?? frames! },
+      faceWay: 'down',
       anim: 'idle',
       grounded: false,
       scale: 1,
@@ -2441,7 +2447,7 @@ export class Game {
     e.view = this.createView(e.def, e);
     if (e.image) {
       // A new picture replaces the animation, which was made of the old ones.
-      e.frames = e.moveFrames = e.airFrames = e.hurtFrames = null;
+      e.frames = e.moveFrames = e.airFrames = e.hurtFrames = e.faces = null;
     }
     if (this.mode.kind === 'play' && !e.def.fixed) e.view.cullable = true;
     if (layer) layer.addChildAt(e.view, layer.getChildIndex(old));
@@ -3008,7 +3014,18 @@ export class Game {
       const moving = this.time - (e.movedAt ?? -1) < 0.12;
       e.anim = e.airFrames && (body?.gravity || this.physics?.moves(e)) && !e.grounded ? 'air' : e.moveFrames && moving ? 'move' : 'idle';
       if (e.hurtFrames && this.time < (e.hurtPoseUntil ?? 0)) e.anim = 'hurt';
-      const set = e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
+      if (e.faces) {
+        // It faces the way it mostly goes; a path close to a diagonal keeps the way it faces, so it does not flicker.
+        const [dx, dy] = [Math.abs(e.x - e.lastX), Math.abs(e.y - e.lastY)];
+        const along = e.faceWay === 'left' || e.faceWay === 'right';
+        if (Math.max(dx, dy) > 12 * dt) {
+          const sideways = along ? dx > dy * 0.75 : dx > dy * 1.35;
+          const way = sideways ? (e.x < e.lastX ? 'left' : 'right') : e.y < e.lastY ? 'up' : 'down';
+          if (way !== e.faceWay && this.time - (e.turnedAt ?? -1) > 0.1) [e.faceWay, e.turnedAt] = [way, this.time];
+        }
+        if (e.anim !== 'hurt') e.anim = moving ? 'move' : 'idle';
+      }
+      const set = e.faces && e.anim !== 'hurt' ? e.faces[e.faceWay] : e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
       // A new animation fades in over the old one, rather than a hard cut (flagship Phase C).
       const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
       if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
@@ -3016,7 +3033,7 @@ export class Game {
       const shown = visual.kind === 'image' && visual.calm && this.reducedMotion() ? 0 : Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
       // A picture chosen by one of the object's values does not animate: the value says which one shows.
       const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
-      e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
+      e.frame = e.faces && e.anim === 'idle' ? 0 : chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
       const sprite = e.view as Sprite;
       if (sprite.texture !== set[e.frame]) {
         sprite.texture = set[e.frame];
@@ -3297,6 +3314,7 @@ export class Game {
     }
     this.entities = this.entities.filter((e) => e.alive);
     this.listChanged();
+    this.sortStanding();
     this.refreshTexts(spawned.length > 0 || this.valuesChanged);
     this.valuesChanged = false;
     if (this.profile) t = this.lap('pictures and texts', t);
@@ -3380,6 +3398,46 @@ export class Game {
     this.changeScene();
   }
 
+  /** While paused no animation runs, yet a picture chosen by a value (`frameBy`) follows it: the icons of the upgrade cards just dealt. */
+  private showChosenPicture(e: Entity): void {
+    const visual = e.def.visual;
+    if (!e.frames || visual.kind !== 'image' || !visual.frameBy) return;
+    const texture = e.frames[clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, e.frames.length - 1)];
+    const sprite = e.view as Sprite;
+    if (!texture || sprite.texture === texture) return;
+    sprite.texture = texture;
+    sprite.pivot.set(texture.width / 2, texture.height / 2);
+  }
+
+  /**
+   * Objects that stand on the ground (`stands`) swap places among themselves, so that the lower one on the screen is
+   * drawn in front. Everything else keeps its place in the drawing order; nothing is moved when the order is right.
+   */
+  private sortStanding(): void {
+    const standing = this.entities.filter((e) => e.alive && e.def.stands && !e.def.fixed && e.view.parent === this.world);
+    if (standing.length < 2) return;
+    const children = this.world.children;
+    const placeOf = new Map(children.map((c, i) => [c as Container, i]));
+    const groups = new Map<number, Entity[]>();
+    for (const e of standing) {
+      const z = drawingZ(e.def);
+      const group = groups.get(z);
+      if (group) group.push(e);
+      else groups.set(z, [e]);
+    }
+    let moved = false;
+    for (const group of groups.values()) {
+      const places = group.map((e) => placeOf.get(e.view)!).sort((a, b) => a - b);
+      // The same height: the one drawn first stays behind.
+      group.sort((a, b) => a.y + a.height - (b.y + b.height) || placeOf.get(a.view)! - placeOf.get(b.view)!);
+      group.forEach((e, i) => {
+        if (children[places[i]] !== e.view) [children[places[i]], moved] = [e.view, true];
+      });
+    }
+    const group = this.world.renderGroup ?? this.world.parentRenderGroup;
+    if (moved && group) group.structureDidChange = true;
+  }
+
   /** While paused nothing moves and no clock runs; only rules about taps act, so that one of them can resume the game. */
   private updatePaused(dt: number): void {
     // A screen over the paused game is alive: its objects' entrances, and the give of a tapped button, play on.
@@ -3405,6 +3463,7 @@ export class Game {
     this.runBehaviorRules({ dt: 0, screenTapped: tapped, left: [] }, (rule) => rule.when.type === 'tap' || rule.when.type === 'tapObject');
     for (const e of this.entities) {
       e.tappable = e.visible;
+      this.showChosenPicture(e);
       this.syncView(e);
     }
     this.flushPointerEvents();

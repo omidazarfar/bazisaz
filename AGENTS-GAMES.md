@@ -153,7 +153,8 @@ by name), `visible`, and `behaviors`. Optional: `fixed` (stays on the screen lik
 `parallax`, `hitboxInset`.
 
 **Visuals**: `rect`, `ellipse` (a colour, optional `shade`, `outline`, `radius`), `image` (an asset id;
-characters also get `frames`/`moveFrames`/`airFrames`/`hurtFrames`, `fps` and `flip` — use exactly what
+characters seen from above can face four ways with `faces` (`{"down":[…],"up":[…],"left":[…],"right":[…]}`, first picture = standing; whole sheets of this kind come in four columns, so never cut only the first), and whatever stands on the ground (people, enemies, trees, houses) gets `"stands": true` so the lower one on the screen is drawn in front;
+  characters also get `frames`/`moveFrames`/`airFrames`/`hurtFrames`, `fps` and `flip` — use exactly what
 `picture` prints), `text` (`text` with `{variable}`s, `color`, `size`, `weight`, `align`, `outline`,
 `shadow`), `tiles` (a grid map), `terrain`, `bar`, `bag` (the carried things).
 
