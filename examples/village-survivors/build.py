@@ -339,6 +339,48 @@ for s in p['scenes']:
 for o in pl['prefabs']+pl['objects']:
   if o.get('stands'): print(o['id'],'z',o.pop('z')) if 'z' in o else None
 P['wshot']['z']=P['knife']['z']=2;P['zap']['z']=3
+# ---------- the game grows: after 1:40 and 3:20 the same creatures come back bigger and in new colours, shots change colour
+# with the weapon's level, and the light of the day changes (day, sunset, night, cold dawn).
+import colorsys,tempfile
+TMP=tempfile.mkdtemp()
+def tint(path,name,shift,sat=0.0,mul=1.0):
+  im=op(path);px=im.load()
+  for y in range(im.height):
+    for x in range(im.width):
+      r,g,b,a=px[x,y]
+      if a==0: continue
+      h,sa,va=colorsys.rgb_to_hsv(r/255,g/255,b/255)
+      if sa<0.25 and va>0.2: sa=min(1,sa+sat)
+      r,g,b=colorsys.hsv_to_rgb((h+shift)%1,sa,min(1,va*mul));px[x,y]=(round(r*255),round(g*255),round(b*255),a)
+  f=f'{TMP}/{name}.png';im.save(f);return f
+def kin(base,new,path,shift,grow,hpx,spx,glow,sat=0.0,mul=1.0):
+  q=copy.deepcopy(P[base]);q['id']=new;q['name']=new;q['width']=round(q['width']*grow);q['height']=round(q['height']*grow)
+  q['values']['hp']=round(q['values']['hp']*hpx)
+  for b in q['behaviors']:
+    if b['type']=='chase': b['speed']=round(b['speed']*spx)
+  q['glow']=glow;pl['prefabs'].append(q);P[new]=q
+  q['visual']=person(new,tint(path,new,shift,sat,mul),q['width'],P[base]['visual'].get('fps',8),P[base]['visual'].get('grow',1.0))
+  q['stands']=True
+for base,path,(s2,s3) in (('en-bat',S+'firebird.png',(.58,.78)),('en-slime',S+'slime.png',(.45,.8)),('en-skel',S+'skeleton.png',(.3,.62)),('en-ghost',S+'red-skull.png',(.75,.14))):
+  kin(base,base+'-2',path,s2,1.22,1.5,1.05,'#6fb7ff' if base!='en-slime' else '#ff6f6f',sat=.45)
+  kin(base,base+'-3',path,s3,1.45,2.6,1.1,'#d06fff',sat=.45,mul=.95)
+def stage(t): return '' if t<100 else '-2' if t<200 else '-3'
+for sub in R['r-30']['sub']:
+  t=next((c['value'] for c in [sub['condition']] if c and c.get('name')=='time' and c.get('op')=='>='),0)
+  for a in sub['then']:
+    if a.get('type')=='spawn' and a['prefab'] in('en-bat','en-slime','en-skel','en-ghost'): a['prefab']+=stage(t)
+# weapon shots take a colour from the weapon's level (frameBy): level 1-3 first colour, 4-6 second, 7+ third
+def tiers(prefab,vid,path,tag,lvl,shifts,sat=0.0):
+  fr=[vid]
+  for k,sh in enumerate(shifts):
+    n=f'{vid}{k+2}';im=op(tint(path,n,sh,sat));add(n,im.crop(im.getbbox()),4);fr.append(n)
+  v=P[prefab]['visual'];v['frames']=fr[1:];v['frameBy']='tier';P[prefab].setdefault('values',{})['tier']=0
+  return {'type':'setValue','target':{'by':'tag','tag':tag},'name':'tier','op':'set','amount':{'formula':f'floor(({lvl} - 1) / 3)'}}
+R['r-12']['then'].append(tiers('wshot','bolt',S+'fireball.png','wshot','lvl.1',(.55,.78)))
+R['r-13']['then'].append(tiers('knife','kunai',S+'kunai.png','kshot','lvl.2',(.12,.55),sat=.5))
+# the light of the day
+R['r-4']['then'].append({'type':'setLook','look':'none'})
+R['r-7']['sub']+=[{'id':'look-1','condition':{'name':'time','op':'==','value':100},'then':[{'type':'setLook','look':'warm'},{'type':'floatText','text':'Sunset','at':{'by':'tag','tag':'player'}}] if False else [{'type':'setLook','look':'warm'}]},{'id':'look-2','condition':{'name':'time','op':'==','value':200},'then':[{'type':'setLook','look':'night'}]},{'id':'look-3','condition':{'name':'time','op':'==','value':300},'then':[{'type':'setLook','look':'cold'}]}]
 used=json.dumps([p['scenes'],p['lists']])
 for a in [a for a in A if f'"{a}"' not in used]: del A[a]
 left=sorted({o['visual'].get('asset') for s in p['scenes'] for o in s['objects']+s['prefabs'] if o['visual']['kind']=='image'}-set(A));print('missing',left)
