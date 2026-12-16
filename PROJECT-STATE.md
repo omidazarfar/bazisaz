@@ -1,3 +1,7 @@
+## M5 gate 1 (2026-12-16)
+Owner's answer at M5 gate 1 (2026-12-16, Persian, paraphrased here): the game is interesting for about one stage, but overall not a very good game; much better than the first version. He also said I must check CI myself without being told. Gate 1 is therefore NOT a clear yes: step 2 and the independent trial do not start. Exact Persian words are in the chat log of that session.
+CI: run 49877981114 on 9752a61 failed in `smoke` on one unrelated random spawn check ("made just off the view", sides 3 of 4); it passed locally; rerun 49899919694 on 9cdcfc1.
+
 # Bazisaz — living project state and recovery checkpoint
 
 Last updated: 2026-12-16
