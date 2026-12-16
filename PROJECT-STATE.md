@@ -12,6 +12,9 @@ Branch `claude/m4b-looks-finished`. Implemented and focus-tested: one casting fu
 ## Owner's answer at the M4.B-Final gate, 2026-12-16
 Asked whether the look of Ash Arena (ember-dungeon), Ash Arena (pixel-space) and Berry Patch (green-village) is good enough, he answered, exactly: **«واقعا نه، نیست»** ("Really, no, it is not"). Gate answered: NO. Gate 2 (the one independent run) is therefore NOT run and stays blocked. He gave no reason yet; it has to be asked, not guessed.
 
+### Owner's reason, 2026-12-16
+Asked which part is worse (1 art, 2 size/layout on phone, 3 simple gameplay, 4 other), he answered exactly: **«1,3»** — the art itself and simple gameplay. Not size/layout. No further detail given. Consequence: more kit polish or kits of the same kind is unlikely to fix it; the art direction and game depth need a different approach, to be decided with the owner. No work started on either.
+
 ## M4.B-Final — art kits and roles, 2026-12-16 (STOPPED AT THE OWNER GATE; not merged, not reviewed)
 Three CC0 pixel kits (Pixel-boy, e8674a0), `{"visual":{"role":…}}`, kit-based `dress`, `check` picture of every scene, export policy that leaves styled games alone, recipes on roles. Same-seed proof on Ash Arena identical for ember-dungeon and pixel-space. Added size per exported game about 320–350 KB. Not cheaper than Canvas/Phaser yet. Gate: owner judges the look; Gate 2 (one independent run) only after his yes. See `docs/milestones/evidence/m4b/STATUS.md`.
 
