@@ -15,6 +15,11 @@ M3.F merged (engine 1bdeb279, playtests 33547888); M4.A authorised. Branch `clau
 ### M4.A-Final, 2026-12-15 (merged; a pre-merge review fixed three environment regressions, see HANDOFF.md; the owner's evaluation is below; M4.B starts when the owner gives its prompt)
 Correction pass on review 0cd9f49: backdrop covers the stretched view (5 kinds), flowing water, readable labels, text-aware decor, 15 variants redrawn + identical-variant test, behaviour/rule-based role detection, new layout diagnostics, `check` one-line hint, counts and HANDOFF fixed. Details: `docs/milestones/evidence/m4a/M4A-FINAL-REVIEW.md`. Two authorised runs (fresh agents, prompt without presentation tools): Run A (B1) 122,388 tokens / 32 calls / 634 s, used the tools, win+loss claimed in Lab; Run B (B3) 215,569 tokens / 91 calls / 1,486 s, did not use the tools, no Lab win or loss. Bazisaz is still more expensive than Canvas/Phaser on B1 (72,171 / 71,339). n=1, no human rating yet. See `FINAL-RUNS.md`. Unreproduced agent reports of Lab tap problems are open.
 
+### Owner's answer at M4.B Gate 1, 2026-12-16 (verbatim, from the chat)
+"هیچکدومو دوست نداشتم
+کلا گرافیک بازیا خیلی بده و حس میکنم که ایجنت ها هم نمیتونن خوب استفاده کنن ازش، قبل از ورود به مرحله بعدی، ببین ریپویی تو گیت هاب برای بهتر کردن گرافیک بازیا نیست ک بتونیم استفاده کنیم و بعدش کاری کنیم‌ایجنت ها هم بتونن از ابزار کامل استفاده کنن"
+He was shown Ash Arena as before, in the new ash look and in neon. Gate 1 is answered: no. Gate 2 (the independent run) must not start. The M4.B branch (fc1e553) stays unmerged.
+
 ### Owner's evaluation of the M4.A-Final games, 2026-12-15 (verbatim, from the chat)
 "بازیا که همون قبلی بود، یکم گرافیکشون بهتر شده بود، ولی کلا این بازی چون خیلی ساده‌س اصلا جذاب نیست، ولی بهتر شده بود گرافیکش
 بازی بعدی رو تونستم ببرم و تا موج پنجم هم رفتم، بازی جالبی بود، ایده‌ش خوشم اومد، گرافیکش فقط افتضاح بود. واقعا افتضاح"

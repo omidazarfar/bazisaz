@@ -1615,6 +1615,12 @@ say so in the log.
 
 ## Session log (newest first)
 
+### 2026-12-16 — Claude — M4.B Gate 1 refused by the owner; real art tried instead
+The owner liked none of the M4.B looks (verbatim in PROJECT-STATE.md) and asked for GitHub art repositories and for agents that can use the tools fully. No engine code changed; nothing merged. Reviewed `claude/m4b-looks-finished` at fc1e553: casting, `grow`, `dress` and tap receipts work and its CI (078a31b) is green, but automatic dressing on export damages games that already have a look (Still Line loses its sunset; Ember Blink and the Pulse Harbor baseline too), and the upgrade cards got worse.
+Tried outside the repository: Ash Arena with CC0 art from `sparklinlabs/superpowers-asset-packs` (e8674a0) and from `ETdoFresh/kenney.nl` (45df48c, a third-party mirror of Kenney). Both needed only existing engine features (image frames, `grow`, nine-slice, `frameBy`, weather, shadows) and about 190 and 115 KB of pictures. Same seed and inputs ended with the same health and wave as the original in the runs made. The owner has not judged these two yet.
+Counted: `docs/agents/recipes.json` has 99 rect/ellipse visuals and 1 image; agents most likely copy that (inferred).
+Next, if the owner gives its prompt: M4.B-Final (art kits with roles, agents write roles instead of shapes), on the same branch.
+
 ### 2026-12-15 — Claude — owner's evaluation recorded, Ash Arena examined, next step proposed
 The owner played the M4.A-Final games (verbatim in PROJECT-STATE.md): likes Ash Arena's idea and won it, its graphics are terrible; Tide Hopper is too simple to be interesting. Asked to choose the next step: M4.B, "a game looks finished without the agent asking", prompt handed to the owner. This replaces the cost-only suggestion in the entry below. No code changed. Reproduced on main:
 - `inspect-presentation` recommends `car` for Ash Arena's upgrade cards (`identityGuess` uses `includes('car')`) and `rock` for its enemies, and does not see `swarmer`.
