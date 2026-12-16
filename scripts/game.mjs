@@ -218,7 +218,7 @@ async function plainGameplay(project) {
     if (!role) continue;
     const sc = project.scenes.find((s) => s.id === e.scene);
     const o = sc && [...sc.objects, ...sc.prefabs].find((x) => x.id === e.id);
-    if (o && o.visual.kind !== 'image') out.push({ scene: e.scene, id: e.id, role });
+    if (o && o.visual.kind !== 'image' && o.visible !== false && !(o.behaviors ?? []).some((b) => b.type === 'spawner')) out.push({ scene: e.scene, id: e.id, role });
   }
   return out;
 }

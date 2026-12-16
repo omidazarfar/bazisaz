@@ -21,7 +21,7 @@ check('blank project preflight, style, check, run, shots and help', cloudSmoke.s
 copyFileSync(resolve(root, 'examples/star-catch.json'), resolve(work, 'star.json'));
 
 let r = game('check', 'star.json');
-check('the example game runs, with no warnings', r.ok && r.out.includes('It runs, and the editor has no warnings'), r.out);
+check('the example game runs, with no warnings', r.ok && /It runs[.,] (and )?[Tt]he editor has no warnings/.test(r.out), r.out);
 r = game('run', 'star.json', '--seconds', '25');
 check('the unmodified random example runs without input', r.ok && r.out.includes('End:'), r.out.slice(-800));
 // Isolated CLI loss-path fixture: the real example chooses random prefabs/positions, so 25 seconds
