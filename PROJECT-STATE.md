@@ -12,6 +12,9 @@ Branch `claude/m4b-looks-finished`. Implemented and focus-tested: one casting fu
 ## Owner's answer at the M4.B-Final gate, 2026-12-16
 Asked whether the look of Ash Arena (ember-dungeon), Ash Arena (pixel-space) and Berry Patch (green-village) is good enough, he answered, exactly: **«واقعا نه، نیست»** ("Really, no, it is not"). Gate answered: NO. Gate 2 (the one independent run) is therefore NOT run and stays blocked. He gave no reason yet; it has to be asked, not guessed.
 
+### Automatic quality standard, 2026-12-16 (owner: find the standards yourself, no repeated asking)
+Owner said (2026-12-16): standards for good games must be found by the agent from GitHub, automatically, "not that I have to come and say it every time; a month has passed and you still cannot deliver what I want". Done: `docs/agents/quality-standard.md` (sources: gamedev-skills/awesome-gamedev-agent-skills, Apache-2.0, plus lists to mine later) and `server/standard.mjs`, run by `check` / `check_game` (feedback, touch-target, text-size, variety, choice, one-style, retry, stakes, progression). Honest: Berry Patch fails stakes and progression (that is the "simple gameplay" complaint); Ash Arena fails feedback on one rule. Not solved: art taste. Tests in m4b-kits (group 8).
+
 ### Owner's reason, 2026-12-16
 Asked which part is worse (1 art, 2 size/layout on phone, 3 simple gameplay, 4 other), he answered exactly: **«1,3»** — the art itself and simple gameplay. Not size/layout. No further detail given. Consequence: more kit polish or kits of the same kind is unlikely to fix it; the art direction and game depth need a different approach, to be decided with the owner. No work started on either.
 

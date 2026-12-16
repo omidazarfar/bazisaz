@@ -28,6 +28,7 @@ import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runR
 import { PRESENTATION, previewTheme, suggestVisuals } from './presentation.mjs';
 import { expandValue, isKitAsset, kitIds, kitLines, loadKit, pickKit, roleNames } from './kits.mjs';
 import { kitDress } from './kitdress.mjs';
+import { standardAudit } from './standard.mjs';
 import { wantsDress } from './dresspolicy.mjs';
 import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
 
@@ -897,6 +898,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
   const notes = result.quality ?? [];
   // M4.A: a one-line nudge toward the cheap path when the game still looks like a prototype (never an error).
   let look = '';
+  try { const sa = standardAudit(game.project, await engine.agent('cast', game.project)); look += `\n\nStandard (automatic): ${sa.met} of ${sa.total} met.${sa.failed.length ? '\n' + sa.failed.map((f) => `- ${f.id}: ${f.fix}${f.detail ? ` [${f.detail}]` : ''}`).join('\n') : ''}`; } catch {}
   try { const pr = await engine.agent('inspectPresentation', game.project); if (pr.findings?.length) look = `\n\nPresentation (advisory): ${pr.findings.slice(0, 4).map((f) => f.id).join(', ')}${pr.findings.length > 4 ? ' …' : ''}. One call each: inspect_presentation lists the cheapest fix; read_guide "presentation".`; } catch { /* advisory only */ }
   return text((notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said) + look);
 }, READ);

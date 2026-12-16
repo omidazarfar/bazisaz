@@ -44,7 +44,7 @@ other did. **It is the single source of truth for "where are we".**
 ---
 
 ## M4.B-Final (latest log), 2026-12-16 — kits, roles, check picture; stopped at the owner gate
-Done on `claude/m4b-looks-finished`: 3 CC0 pixel kits, role visuals, kit-based `dress`, `check` picture, export policy, role recipes, one-page start. Details and honest list: `docs/milestones/evidence/m4b/STATUS.md`. Owner answered the gate: NO («واقعا نه، نیست»). Gate 2 NOT run. Owner's reason: «1,3» = the art itself and simple gameplay (not phone size/layout). CI green on ae2cf75 (82 success, 2 skips). Next: owner decides direction; do not start more kits or Gate 2 unasked. No merge.
+Done on `claude/m4b-looks-finished`: 3 CC0 pixel kits, role visuals, kit-based `dress`, `check` picture, export policy, role recipes, one-page start. Details and honest list: `docs/milestones/evidence/m4b/STATUS.md`. Owner answered the gate: NO («واقعا نه، نیست»). Gate 2 NOT run. Owner's reason: «1,3» = the art itself and simple gameplay (not phone size/layout). CI green on ae2cf75 (82 success, 2 skips). Owner then said: find the standards yourself, automatically. Added server/standard.mjs + docs/agents/quality-standard.md (run by check). Next: mine more standards (asset manifest/art brief templates, game-visuals), then fix failures on Ash Arena/Berry; owner decides direction; do not start more kits or Gate 2 unasked. No merge.
 
 ## M4.B (latest log), 2026-12-15 — stopped at Gate 1
 Branch `claude/m4b-looks-finished`. See `docs/milestones/evidence/m4b/STATUS.md` for state, tests and the honest list of weaknesses. Next action: owner answers QUESTIONS-FOR-OWNER.md; only then Gate 2 (one independent B3 run, prompt must not mention dressing). Do not merge without the owner.

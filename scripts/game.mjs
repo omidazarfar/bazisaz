@@ -63,6 +63,7 @@
 //                                                               jump buffer, jump cut); `controller --list` explains each
 //
 // Needs `npm install` and `npm run build` first (it plays the built player and editor in headless Chrome).
+import { standardAudit } from '../server/standard.mjs';
 import { wantsDress } from '../server/dresspolicy.mjs';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { isKitAsset, expandRoles, expandOps, kitIds, kitLines, loadKit, pickKit, roleNames } from '../server/kits.mjs';
@@ -196,6 +197,9 @@ async function cmdCheck() {
     for (const p of plain.slice(0, 8)) console.log(`  - [${p.scene}] ${p.id}: use {"visual":{"role":"${p.role}"}}`);
     console.log(`Fix in one call: node scripts/game.mjs dress ${args[0]}  (kit: ${project.meta?.kit ?? 'chosen from the game'})`);
   }
+  const std = standardAudit(project, await withEngine((e) => e.agent('cast', project)));
+  console.log(`Standard (automatic): ${std.met} of ${std.total} met.`);
+  for (const f of std.failed) console.log(`  - ${f.id}: ${f.fix}${f.detail ? ` [${f.detail}]` : ''}  (from: ${f.source})`);
   await checkPicture(project);
   if (result.quality?.length) {
     console.log('Quality notes (not errors; how it will likely feel, with how sure the check is):');

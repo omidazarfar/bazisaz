@@ -113,4 +113,13 @@ for (const kit of ['ember-dungeon', 'pixel-space', 'green-village']) {
 assert(fitChecked >= 6, `text-fit actually compared ${fitChecked} texts`);
 ok('dress --kit with all three kits: rules, hitboxes, behaviours and tags identical; text fits its panel');
 
+// 8. the automatic standard: a one-scene collecting game without stakes or progression fails them; Ash Arena has 4 enemy kinds and 3 cards
+import { standardAudit } from '../server/standard.mjs';
+const mkProject = (over) => ({ meta: { width: 720, height: 1280 }, assets: {}, scenes: [], ...over });
+const thin = standardAudit(mkProject({ scenes: [{ id: 'play', name: 'Play', objects: [{ id: 'p', width: 80, height: 80, visual: { kind: 'rect' }, behaviors: [{ type: 'steer' }], tags: [] }], prefabs: [], rules: [] }] }), { entries: [] });
+assert(thin.failed.some((f) => f.id === 'stakes') && thin.failed.some((f) => f.id === 'progression'), 'no way to lose and no progression is flagged');
+const smallBtn = standardAudit(mkProject({ scenes: [{ id: 's', name: 's', objects: [{ id: 'b', width: 40, height: 40, visual: { kind: 'rect' }, behaviors: [], tags: ['btn-go'] }], prefabs: [], rules: [] }] }), { entries: [] });
+assert(smallBtn.failed.some((f) => f.id === 'touch-target'), 'a 40-unit button is too small for a thumb');
+ok('automatic standard flags missing stakes/progression and tiny touch targets');
+
 console.log(`\nm4b-kits.smoke.mjs: ${n} groups passed`);
