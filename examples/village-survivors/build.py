@@ -117,7 +117,19 @@ while len(fl_)<46:
 things.sort(key=lambda a:a[2]+a[4])
 scen=[]
 for i,(n,x,y,w,h,_) in enumerate(things): scen.append(obj(f'th{i}',round(x*U,1),round(y*U,1),w*U,h*U,img('v-'+n),name=n,stands=True))
-pl['objects']=floor+fl_+scen+[o for o in pl['objects'] if not o['id'].startswith('decor')]
+# what the hero cannot walk through: a house, a ruin, a big stump. Only the foot of it is solid (an invisible box
+# at the bottom, a little narrower than the picture), so the hero still goes behind the roof.
+FOOT={'house':.42,'round':.42,'hut':.45,'kiln':.45,'ruin':.4,'cabin':.45,'cabin2':.45,'tower':.34,'statue':.4,'pillar':.3,'cart':.5,'trunk':.28,'stumpB':.55,'boulder':.55}
+walls=[]
+for i,(n,x,y,w,h,_) in enumerate(things):
+  if n in FOOT:
+    fh=h*FOOT[n];walls.append(obj(f'wall{len(walls)}',round((x+w*.08)*U,1),round((y+h-fh)*U,1),round(w*.84*U,1),round(fh*U,1),{'kind':'rect','color':'#000000'},name='Wall',tags=['wall'],opacity=0))
+pl['objects']=floor+fl_+scen+walls+[o for o in pl['objects'] if not o['id'].startswith('decor')]
+# the hero stops at walls; walkers go round them (bats and ghosts fly over)
+for k in ('pl-c1','pl-c2'): P[k]['behaviors'].insert(1,{'type':'body','gravity':False,'solidTag':'wall','bounce':0,'edges':'none','oneWay':False})
+for k in ('en-slime','en-skel','boss1','boss2'):
+  for b in P[k]['behaviors']:
+    if b['type']=='chase': b['avoidTag']='wall';b['fit']=True
 pl['background']='#8fa32f'
 # ---------- people: four ways, four steps
 def sheet(i,path,rows=4):
@@ -135,6 +147,42 @@ cast('en-bat',S+'firebird.png',50,44,12,1.5);cast('en-slime',S+'slime.png',56,48
 cast('boss1',SG,150,150,6,1.45);cast('boss2',S+'blue-dragon.png',170,170,6,1.5)
 P['boss2']['behaviors']=[b for b in P['boss2']['behaviors'] if b['type']!='rotate']
 for b,c in(('boss1','#ff5a3c'),('boss2','#4fd2ff')): P[b]['glow']=c
+# ---------- every weapon hits and sounds its own way; every boss has one attack the player sees coming
+R={r['id']:r for r in pl['rules']}
+def hit(r,effect,color,scale,sound,vol,flash,keep=()):
+  r['then']=[a for a in r['then'] if a['type'] not in('flash',) and not(a['type']=='spawn' and a.get('prefab')=='spark')]
+  head=[{'type':'vfx','effect':effect,'at':'second','from':'first','color':color,'scale':scale},{'type':'playSound','sound':sound,'volume':vol}]
+  tail=[{'type':'flash','target':'second','color':flash,'seconds':0.1}]
+  r['then']=head+r['then']+tail
+hit(R['r-16'],'impact','#7fe0ff',1.0,'pop',22,'#9be8ff')          # wand: a cyan pop
+hit(R['r-17'],'hit','#f2f6ff',0.8,'knock',14,'#ffffff')            # knives: a steel tick
+hit(R['r-18'],'hit','#ffe14d',1.4,'zap',24,'#fff3a0')              # lightning: a big yellow crackle
+hit(R['r-19'],'hit','#ff9a3c',0.9,'clang',12,'#ffd08a')            # holy stars: an orange clang
+R['r-15']['then']+=[{'type':'flash','target':{'by':'tag','tag':'enemy','spot':{'is':'on','tag':'aura'}},'color':'#7dff9a','seconds':0.15},{'type':'vfx','effect':'shockwave','at':{'by':'tag','tag':'player'},'color':'#7dff9a','scale':1.3},{'type':'playSound','sound':'bubble','volume':8}]
+R['r-13']['then'].append({'type':'playSound','sound':'slash','volume':14})
+R['r-14']['then']=[a if a.get('sound')!='boom' else {**a,'sound':'zap','volume':30} for a in R['r-14']['then']]
+import copy
+def prefab(id,w,h,vis,**k):
+  q=copy.deepcopy(P['gem']);q.update(id=id,name=id,width=w,height=h,visual=vis,tags=k.pop('tags',[]),behaviors=k.pop('behaviors',[]),**k);[q.pop(k_,None) for k_ in ('stands','shadow','glow','values')];pl['prefabs'].append(q);P[id]=q
+# boss 1, the brute: stops, shows a red line to the hero for a second, then charges along it
+P['boss1']['behaviors'].append({'type':'attack','targetTag':'player','reach':220,'slot':'boss','prepare':0.1,'telegraph':1.0,'indicator':'direction','active':0.5,'recover':0.8,'cooldown':2.2,'lunge':800,'warnColor':'#ff3b30'})
+pl['rules']+=[
+ {'id':'boss1-warn','when':{'type':'attackPhase','target':{'by':'id','id':'boss1'},'phase':'telegraph'},'condition':None,'then':[{'type':'vfx','effect':'warning','at':'first','scale':1.4},{'type':'playSound','sound':'servo','volume':45}],'group':'Boss','note':'The brute shows where it will charge'},
+ {'id':'boss1-go','when':{'type':'attackPhase','target':{'by':'id','id':'boss1'},'phase':'active'},'condition':None,'then':[{'type':'playSound','sound':'whoosh','volume':60},{'type':'shake','strength':6}],'group':'Boss'},
+ {'id':'boss1-hurt','when':{'type':'touch','phase':'stay','every':0.3,'a':{'by':'tag','tag':'player'},'b':{'by':'tag','tag':'boss1'}},'condition':{'of':{'by':'tag','tag':'boss1'},'name':'attacking','op':'==','value':1},'then':[{'type':'setVariable','name':'hp','op':'subtract','amount':18},{'type':'vfx','effect':'damage','at':'first'},{'type':'playSound','sound':'thud','volume':55}],'group':'Boss','note':'Only the charge itself hurts this much'},
+]
+P['boss1']['tags']=['enemy','boss','boss1']
+# boss 2, the dragon: roars and a red ring shows how far its stomp reaches, then the ring turns blue and hurts
+RING=560
+prefab('stomp-warn',RING,RING,{'kind':'ellipse','color':'#ff3b30'},opacity=0.28,behaviors=[{'type':'attach','targetTag':'boss2','offsetX':-(RING-170)/2,'offsetY':-(RING-170)/2},{'type':'lifetime','seconds':1.3}],z=-1)
+prefab('stomp',RING,RING,{'kind':'ellipse','color':'#4fd2ff'},opacity=0.55,tags=['stomp'],behaviors=[{'type':'attach','targetTag':'boss2','offsetX':-(RING-170)/2,'offsetY':-(RING-170)/2},{'type':'lifetime','seconds':0.3}],z=-1)
+P['boss2']['tags']=['enemy','boss','boss2']
+P['boss2']['behaviors'].append({'type':'attack','targetTag':'player','reach':140,'slot':'boss','prepare':0.1,'telegraph':1.3,'indicator':'none','active':0.3,'recover':1.0,'cooldown':2.8,'lunge':0,'warnColor':'#4fd2ff'})
+pl['rules']+=[
+ {'id':'boss2-warn','when':{'type':'attackPhase','target':{'by':'id','id':'boss2'},'phase':'telegraph'},'condition':None,'then':[{'type':'spawn','prefab':'stomp-warn','at':'first'},{'type':'vfx','effect':'warning','at':'first','scale':1.6},{'type':'playSound','sound':'servo','volume':45}],'group':'Boss','note':'A red ring shows the stomp'},
+ {'id':'boss2-stomp','when':{'type':'attackPhase','target':{'by':'id','id':'boss2'},'phase':'active'},'condition':None,'then':[{'type':'spawn','prefab':'stomp','at':'first'},{'type':'vfx','effect':'bigImpact','at':'first','scale':1.2},{'type':'playSound','sound':'boom','volume':65}],'group':'Boss'},
+ {'id':'boss2-hurt','when':{'type':'touch','a':{'by':'tag','tag':'player'},'b':{'by':'tag','tag':'stomp'}},'condition':None,'then':[{'type':'setVariable','name':'hp','op':'subtract','amount':24},{'type':'vfx','effect':'damage','at':'first'}],'group':'Boss','note':'Inside the ring when it turns blue'},
+]
 # ---------- things that fly
 def piece(i,path,up=4): im=op(path);return add(i,im.crop(im.getbbox()),up)
 P['gem'].update(width=30,height=30,stands=True);cr=Image.new('RGBA',(9,10));d=ImageDraw.Draw(cr)
