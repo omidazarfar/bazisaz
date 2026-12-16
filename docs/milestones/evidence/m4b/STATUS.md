@@ -14,6 +14,7 @@ States: implemented + focus-tested locally; not independently reviewed; no human
 - **Size per exported game**: Ash Arena plain 2,046,901 B zip; ember-dungeon 2,393,817 (+347 KB); pixel-space 2,368,537 (+322 KB); one kit-dressed small game about 2.07 MB.
 - **Still wrong (honest)**: heroes and enemies are small on a phone (grow helps a little); ground props can clutter; green-village pickup looks like an orange box, not a berry; upgrade cards in the runtime level-up screen got no icons (their text is filled at runtime; not touched, to keep rules identical); no measurement on a real phone; the kit audio profile is applied but not listened to; only three kits and no platformer kit.
 - **CI**: run 49781292736 on ae2cf75 (workflow_dispatch, bots none): success (first run 49775937223 on aed4714 failed one job, agent.smoke, fixed: check ignored spawners; wording test).
+- **CI (standard added)**: run 49807471198 on 23e7148: success.
 - **Not done / limits**: Bazisaz is still NOT cheaper than plain Canvas/Phaser (Run B 215,569 tokens, 91 calls, 1,486 s; Gate 2 not run). Owner has not said the look is good enough.
 
 ## The five facts from the brief, and what was done
