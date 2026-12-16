@@ -6801,6 +6801,18 @@ export class Game {
       const area = b.width * b.height;
       if (!cover(b) && area > largest && contains(b, centre)) { outer = o; holder = b; largest = area; }
     }
+    // A title, badge or tab just outside a panel belongs to it too: a panel at least four times as large, within 80 design pixels.
+    if (!outer && !e.def.anchor) {
+      const NEAR = 80; let best = Infinity;
+      for (const o of this.entities) {
+        if (o === e || !o.def.fixed || !o.visible) continue;
+        const stored = this.hudBase.get(o); if (!stored) continue;
+        const b = { x: stored.spaceX === 'runtime' ? o.def.x : stored.x, y: stored.spaceY === 'runtime' ? o.def.y : stored.y, width: stored.width, height: stored.height };
+        const area = b.width * b.height;
+        if (cover(b) || area < base.width * base.height * 4 || !contains({ x: b.x - NEAR, y: b.y - NEAR, width: b.width + NEAR * 2, height: b.height + NEAR * 2 }, centre)) continue;
+        if (area < best) { best = area; outer = o; holder = b; }
+      }
+    }
     const anchor = (outer ?? e).def.anchor ?? e.def.anchor;
     const share = (at: number, size: number) => at < size / 3 ? 0 : at > size * 2 / 3 ? 1 : .5;
     const [sx, sy] = anchor ? ANCHORS[anchor] : [share(holder.x + holder.width / 2, W), share(holder.y + holder.height / 2, H)];
