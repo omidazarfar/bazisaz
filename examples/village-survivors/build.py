@@ -381,6 +381,44 @@ R['r-13']['then'].append(tiers('knife','kunai',S+'kunai.png','kshot','lvl.2',(.1
 # the light of the day
 R['r-4']['then'].append({'type':'setLook','look':'none'})
 R['r-7']['sub']+=[{'id':'look-1','condition':{'name':'time','op':'==','value':100},'then':[{'type':'setLook','look':'warm'},{'type':'floatText','text':'Sunset','at':{'by':'tag','tag':'player'}}] if False else [{'type':'setLook','look':'warm'}]},{'id':'look-2','condition':{'name':'time','op':'==','value':200},'then':[{'type':'setLook','look':'night'}]},{'id':'look-3','condition':{'name':'time','op':'==','value':300},'then':[{'type':'setLook','look':'cold'}]}]
+# ---------- combos, boss rewards, and power that shows
+for nm,ini in (('combo',0),('comboT',0),('nextNova',40)): p['variables'].append({'name':nm,'initial':ini,'saved':False})
+bt=copy.deepcopy([o for o in pl['objects'] if o['id']=='bosstext'][0])
+bt.update(id='combotext',name='combotext',y=216,tags=['comboui'],visible=False);bt['visual'].update(text='COMBO x{combo}',size=26,color='#ff9a3c')
+pl['objects'].append(bt)
+prefab('nova',760,760,{'kind':'ellipse','color':'#ffd45e'},opacity=0.35,tags=['nova'],behaviors=[{'type':'attach','targetTag':'player','offsetX':-352,'offsetY':-352},{'type':'lifetime','seconds':0.4}],z=-1)
+R['r-33']['then']=[a for a in R['r-33']['then'] if a['type']!='destroy']+[{'type':'setVariable','name':'combo','op':'add','amount':1},{'type':'setVariable','name':'comboT','op':'set','amount':1.3}]+[a for a in R['r-33']['then'] if a['type']=='destroy']
+R['r-33']['sub']=[
+ {'id':'combo-show','condition':{'name':'combo','op':'>=','value':3},'then':[{'type':'show','target':{'by':'tag','tag':'comboui'}}]},
+ {'id':'combo-nova','condition':{'name':'combo','op':'>=','value':{'variable':'nextNova'}},'then':[
+   {'type':'spawn','prefab':'nova','at':{'by':'tag','tag':'player'}},{'type':'vfx','effect':'combo','at':{'by':'tag','tag':'player'},'scale':2.0},
+   {'type':'vfx','effect':'shockwave','at':{'by':'tag','tag':'player'},'color':'#ffd45e','scale':3.0},
+   {'type':'floatText','target':{'by':'tag','tag':'player'},'text':'COMBO!','color':'#ffd45e','size':30},
+   {'type':'playSound','sound':'powerup','volume':45},{'type':'shake','strength':8},{'type':'setVariable','name':'nextNova','op':'add','amount':60}]}]
+pl['rules']+=[
+ {'id':'combo-tick','when':{'type':'every','seconds':0.25},'condition':{'name':'combo','op':'>','value':0},'then':[{'type':'setVariable','name':'comboT','op':'subtract','amount':0.25}],
+  'sub':[{'id':'combo-end','condition':{'name':'comboT','op':'<=','value':0},'then':[{'type':'setVariable','name':'combo','op':'set','amount':0},{'type':'setVariable','name':'nextNova','op':'set','amount':40},{'type':'hide','target':{'by':'tag','tag':'comboui'}}]}],'group':'Combo','note':'A streak ends after 1.3 s without a kill; at 40 kills, then every 60, in a streak sets off a gold nova'},
+ {'id':'nova-hit','when':{'type':'touch','a':{'by':'tag','tag':'nova'},'b':{'by':'tag','tag':'enemy'}},'condition':None,'then':[{'type':'setValue','target':'second','name':'hp','op':'subtract','amount':22},{'type':'flash','target':'second','color':'#fff3a0','seconds':0.1}],'group':'Combo'}]
+R['r-4']['then']+=[{'type':'setVariable','name':'combo','op':'set','amount':0},{'type':'hide','target':{'by':'tag','tag':'comboui'}},{'type':'setOpacity','target':{'by':'id','id':'halo'},'opacity':0}]
+# a boss falling: the first gives a gold shower, full health and a nova; the last one's fall plays before the win screen
+R['r-32']['sub'].append({'id':'boss-reward','condition':{'name':'time','op':'<','value':300},'then':[
+  {'type':'vfx','effect':'bigImpact','at':'first','scale':1.8},{'type':'vfx','effect':'defeat','at':'first','color':'#ffd45e','scale':2.5},
+  {'type':'spawn','prefab':'gem','at':'first','count':40,'limit':190},{'type':'spawn','prefab':'nova','at':{'by':'tag','tag':'player'}},
+  {'type':'setVariable','name':'hp','op':'add','amount':35},{'type':'floatText','target':{'by':'tag','tag':'player'},'text':'BOSS DOWN! +HP','color':'#ffd45e','size':28},
+  {'type':'slowMotion','amount':0.3,'seconds':1.2},{'type':'zoomPunch','amount':0.12,'seconds':0.4},{'type':'playSound','sound':'powerup','volume':70}]})
+for sub in R['r-32']['sub']:
+  if sub['id']=='s-31': sub['then']=[{'type':'vfx','effect':'bigImpact','at':'first','scale':2.2},{'type':'vfx','effect':'defeat','at':'first','color':'#4fd2ff','scale':3.0},{'type':'slowMotion','amount':0.25,'seconds':1.6},{'type':'wait','seconds':1.4}]+sub['then']
+# the hero's power shows: a halo that changes colour with the hero's level, bigger lightning, a bigger garlic aura
+halo=copy.deepcopy(P['nova']);halo.update(id='halo',name='halo',x=0,y=0,width=190,height=190,opacity=0,tags=[],visible=True,z=-1)
+halo['behaviors']=[{'type':'attach','targetTag':'player','offsetX':-67,'offsetY':-67}];halo['visual']={'kind':'ellipse','color':'#8fd6ff'}
+pl['objects'].append(halo)
+for lv,col,op in ((4,'#8fd6ff',0.16),(9,'#ffd45e',0.24),(14,'#ff9ae6',0.32),(19,'#ffffff',0.4)):
+  pl['rules'].append({'id':f'halo-{lv}','when':{'type':'variable','name':'level','op':'>=','value':lv},'condition':None,'then':[{'type':'setColor','target':{'by':'id','id':'halo'},'color':col},{'type':'setOpacity','target':{'by':'id','id':'halo'},'opacity':op},{'type':'vfx','effect':'powerUp','at':{'by':'tag','tag':'player'},'color':col,'scale':1.3}],'group':'Power'})
+R['r-14']['then'].append({'type':'resize','target':{'by':'tag','tag':'zap'},'width':{'formula':'150 + 24 * lvl.5'},'height':{'formula':'150 + 24 * lvl.5'}})
+pl['rules'].append({'id':'aura-grows','when':{'type':'called','name':'apply','in1':'pick'},'condition':{'name':'lvl.3','op':'>=','value':1},'then':[
+  {'type':'resize','target':{'by':'tag','tag':'aura'},'width':{'formula':'245 + 30 * lvl.3'},'height':{'formula':'245 + 30 * lvl.3'}},
+  {'type':'setBehavior','target':{'by':'tag','tag':'aura'},'behavior':'attach','setting':'offsetX','op':'set','amount':{'formula':'28 - (245 + 30 * lvl.3) / 2'}},
+  {'type':'setBehavior','target':{'by':'tag','tag':'aura'},'behavior':'attach','setting':'offsetY','op':'set','amount':{'formula':'28 - (245 + 30 * lvl.3) / 2'}}],'group':'Power'})
 used=json.dumps([p['scenes'],p['lists']])
 for a in [a for a in A if f'"{a}"' not in used]: del A[a]
 left=sorted({o['visual'].get('asset') for s in p['scenes'] for o in s['objects']+s['prefabs'] if o['visual']['kind']=='image'}-set(A));print('missing',left)
