@@ -369,42 +369,78 @@ for sub in R['r-30']['sub']:
   t=next((c['value'] for c in [sub['condition']] if c and c.get('name')=='time' and c.get('op')=='>='),0)
   for a in sub['then']:
     if a.get('type')=='spawn' and a['prefab'] in('en-bat','en-slime','en-skel','en-ghost'): a['prefab']+=stage(t)
-# weapon shots take a colour from the weapon's level (frameBy): level 1-3 first colour, 4-6 second, 7+ third
-def tiers(prefab,vid,path,tag,lvl,shifts,sat=0.0):
-  fr=[vid]
-  for k,sh in enumerate(shifts):
-    n=f'{vid}{k+2}';im=op(tint(path,n,sh,sat));add(n,im.crop(im.getbbox()),4);fr.append(n)
+# weapon shots change SHAPE with the weapon's level: level 1-3 the plain shot, 4-6 a comet with embers, 7+ a bigger, hotter comet / a fan of blades
+def shape(vid,path,tint_shift,sat,make):
+  fr=[vid];base=op(path)
+  for k in (1,2):
+    im=make(base,k,tint_shift[k-1],sat);n=f'{vid}{k+1}';add(n,im.crop(im.getbbox()),4);fr.append(n)
+  return fr
+def hue(im,shift,sat=0.0,mul=1.0):
+  im=im.copy();px=im.load()
+  for y in range(im.height):
+    for x in range(im.width):
+      r,g,b,a=px[x,y]
+      if a==0: continue
+      h,sa,va=colorsys.rgb_to_hsv(r/255,g/255,b/255)
+      if sa<0.25 and va>0.2: sa=min(1,sa+sat)
+      r,g,b=colorsys.hsv_to_rgb((h+shift)%1,sa,min(1,va*mul));px[x,y]=(round(r*255),round(g*255),round(b*255),a)
+  return im
+def comet(base,k,sh,sat):
+  big=base.resize((round(base.width*(1+0.6*(k-1))),round(base.height*(1+0.6*(k-1)))),0) if k>1 else base
+  big=hue(big,sh,sat,1.0)
+  W=big.width+(8 if k==1 else 18);H=big.height+(4 if k==1 else 8);C=Image.new('RGBA',(W,H))
+  C.alpha_composite(big,(W-big.width,(H-big.height)//2))
+  for i in range(2 if k==1 else 4):                       # embers trailing behind the head
+    e=hue(base.resize((max(2,round(base.width*(0.55-0.1*i))),max(2,round(base.height*(0.55-0.1*i)))),0),sh+0.04*i,sat,1.0)
+    C.alpha_composite(e,(max(0,W-big.width-3-i*(4 if k==1 else 4)-e.width),(H-e.height)//2+(1 if i%2 else -1)*(1 if k==1 else 2)))
+  return C
+def blades(base,k,sh,sat):
+  one=hue(base,sh,sat,1.0);n=2 if k==1 else 3;H=base.height*n+(n-1)*(2 if k==1 else 1);C=Image.new('RGBA',(base.width+(4 if k==2 else 0),H))
+  for i in range(n): C.alpha_composite(one,(2*i if k==2 and i==1 else 0,i*(base.height+(2 if k==1 else 1))))
+  return C
+def tiers(prefab,vid,path,tag,lvl,fr):
   v=P[prefab]['visual'];v['frames']=fr[1:];v['frameBy']='tier';P[prefab].setdefault('values',{})['tier']=0
   return {'type':'setValue','target':{'by':'tag','tag':tag},'name':'tier','op':'set','amount':{'formula':f'floor(({lvl} - 1) / 3)'}}
-R['r-12']['then'].append(tiers('wshot','bolt',S+'fireball.png','wshot','lvl.1',(.55,.78)))
-R['r-13']['then'].append(tiers('knife','kunai',S+'kunai.png','kshot','lvl.2',(.12,.55),sat=.5))
+R['r-12']['then'].append(tiers('wshot','bolt',S+'fireball.png','wshot','lvl.1',shape('bolt',S+'fireball.png',(.0,.55),.0,comet)))
+R['r-13']['then'].append(tiers('knife','kunai',S+'kunai.png','kshot','lvl.2',shape('kunai',S+'kunai.png',(.0,.5),.0,blades)))
+# and the shot itself grows with its tier
+R['r-12']['then'].append({'type':'resize','target':{'by':'tag','tag':'wshot'},'width':{'formula':'30 + 22 * floor((lvl.1 - 1) / 3)'},'height':{'formula':'30 + 4 * floor((lvl.1 - 1) / 3)'}})
+R['r-13']['then'].append({'type':'resize','target':{'by':'tag','tag':'kshot'},'width':{'formula':'44 + 6 * floor((lvl.2 - 1) / 3)'},'height':{'formula':'20 + 16 * floor((lvl.2 - 1) / 3)'}})
+# higher weapon levels also hit harder to look at: an extra burst when the wand / knives are at tier 2+
+for rid,lv,col in (('r-16','lvl.1','#ffb0ff'),('r-17','lvl.2','#fff3a0')):
+  R[rid].setdefault('sub',[]).append({'id':rid+'-t2','condition':{'name':lv,'op':'>=','value':7},'then':[{'type':'vfx','effect':'shockwave','at':'second','from':'first','color':col,'scale':1.1},{'type':'playSound','sound':'boom','volume':10}]})
 # the light of the day
 R['r-4']['then'].append({'type':'setLook','look':'none'})
 R['r-7']['sub']+=[{'id':'look-1','condition':{'name':'time','op':'==','value':100},'then':[{'type':'setLook','look':'warm'},{'type':'floatText','text':'Sunset','at':{'by':'tag','tag':'player'}}] if False else [{'type':'setLook','look':'warm'}]},{'id':'look-2','condition':{'name':'time','op':'==','value':200},'then':[{'type':'setLook','look':'night'}]},{'id':'look-3','condition':{'name':'time','op':'==','value':300},'then':[{'type':'setLook','look':'cold'}]}]
 # ---------- combos, boss rewards, and power that shows
-for nm,ini in (('combo',0),('comboT',0),('nextNova',40)): p['variables'].append({'name':nm,'initial':ini,'saved':False})
+for nm,ini in (('combo',0),('frenzy',0)): p['variables'].append({'name':nm,'initial':ini,'saved':False})
 bt=copy.deepcopy([o for o in pl['objects'] if o['id']=='bosstext'][0])
-bt.update(id='combotext',name='combotext',y=216,tags=['comboui'],visible=False);bt['visual'].update(text='COMBO x{combo}',size=26,color='#ff9a3c')
-pl['objects'].append(bt)
+bt.update(id='combotext',name='combotext',y=216,tags=['comboui'],visible=False);bt['visual'].update(text='COMBO {combo} / 40',size=24,color='#ff9a3c')
+ft=copy.deepcopy(bt);ft.update(id='frenzytext',name='frenzytext',tags=['frenzyui'],visible=False);ft['visual'].update(text='FRENZY  {frenzy}s',size=30,color='#ffd45e')
+pl['objects']+=[bt,ft]
 prefab('nova',760,760,{'kind':'ellipse','color':'#ffd45e'},opacity=0.35,tags=['nova'],behaviors=[{'type':'attach','targetTag':'player','offsetX':-352,'offsetY':-352},{'type':'lifetime','seconds':0.4}],z=-1)
-R['r-33']['then']=[a for a in R['r-33']['then'] if a['type']!='destroy']+[{'type':'setVariable','name':'combo','op':'add','amount':1},{'type':'setVariable','name':'comboT','op':'set','amount':1.3}]+[a for a in R['r-33']['then'] if a['type']=='destroy']
+# a combo METER: every kill adds one, it leaks one every half second, a crowd fills it; full = FRENZY for 8 s (a gold nova each second)
+R['r-33']['then']=[a for a in R['r-33']['then'] if a['type']!='destroy']+[{'type':'setVariable','name':'combo','op':'add','amount':1}]+[a for a in R['r-33']['then'] if a['type']=='destroy']
 R['r-33']['sub']=[
- {'id':'combo-show','condition':{'name':'combo','op':'>=','value':3},'then':[{'type':'show','target':{'by':'tag','tag':'comboui'}}]},
- {'id':'combo-nova','condition':{'name':'combo','op':'>=','value':{'variable':'nextNova'}},'then':[
-   {'type':'spawn','prefab':'nova','at':{'by':'tag','tag':'player'}},{'type':'vfx','effect':'combo','at':{'by':'tag','tag':'player'},'scale':2.0},
-   {'type':'vfx','effect':'shockwave','at':{'by':'tag','tag':'player'},'color':'#ffd45e','scale':3.0},
-   {'type':'floatText','target':{'by':'tag','tag':'player'},'text':'COMBO!','color':'#ffd45e','size':30},
-   {'type':'playSound','sound':'powerup','volume':45},{'type':'shake','strength':8},{'type':'setVariable','name':'nextNova','op':'add','amount':60}]}]
+ {'id':'combo-show','condition':{'name':'combo','op':'>=','value':3},'also':[{'name':'frenzy','op':'==','value':0}],'then':[{'type':'show','target':{'by':'tag','tag':'comboui'}}]},
+ {'id':'combo-full','condition':{'name':'combo','op':'>=','value':40},'also':[{'name':'frenzy','op':'==','value':0}],'then':[
+   {'type':'setVariable','name':'frenzy','op':'set','amount':8},{'type':'hide','target':{'by':'tag','tag':'comboui'}},{'type':'show','target':{'by':'tag','tag':'frenzyui'}},
+   {'type':'spawn','prefab':'nova','at':{'by':'tag','tag':'player'}},{'type':'vfx','effect':'combo','at':{'by':'tag','tag':'player'},'scale':2.2},
+   {'type':'floatText','target':{'by':'tag','tag':'player'},'text':'FRENZY!','color':'#ffd45e','size':34},
+   {'type':'playSound','sound':'powerup','volume':60},{'type':'shake','strength':10},{'type':'setOpacity','target':{'by':'id','id':'halo'},'opacity':0.5},{'type':'setColor','target':{'by':'id','id':'halo'},'color':'#ffd45e'}]}]
 pl['rules']+=[
- {'id':'combo-tick','when':{'type':'every','seconds':0.25},'condition':{'name':'combo','op':'>','value':0},'then':[{'type':'setVariable','name':'comboT','op':'subtract','amount':0.25}],
-  'sub':[{'id':'combo-end','condition':{'name':'comboT','op':'<=','value':0},'then':[{'type':'setVariable','name':'combo','op':'set','amount':0},{'type':'setVariable','name':'nextNova','op':'set','amount':40},{'type':'hide','target':{'by':'tag','tag':'comboui'}}]}],'group':'Combo','note':'A streak ends after 1.3 s without a kill; at 40 kills, then every 60, in a streak sets off a gold nova'},
+ {'id':'combo-leak','when':{'type':'every','seconds':0.5},'condition':{'name':'combo','op':'>','value':0},'also':[{'name':'frenzy','op':'==','value':0}],'then':[{'type':'setVariable','name':'combo','op':'subtract','amount':1}],
+  'sub':[{'id':'combo-hide','condition':{'name':'combo','op':'<','value':3},'then':[{'type':'hide','target':{'by':'tag','tag':'comboui'}}]}],'group':'Combo','note':'The meter leaks one every half second; only a crowd of kills keeps it climbing'},
+ {'id':'frenzy-tick','when':{'type':'every','seconds':1},'condition':{'name':'frenzy','op':'>','value':0},'then':[{'type':'setVariable','name':'frenzy','op':'subtract','amount':1},
+   {'type':'spawn','prefab':'nova','at':{'by':'tag','tag':'player'}},{'type':'vfx','effect':'shockwave','at':{'by':'tag','tag':'player'},'color':'#ffd45e','scale':2.6},{'type':'playSound','sound':'zap','volume':25}],
+  'sub':[{'id':'frenzy-end','condition':{'name':'frenzy','op':'<=','value':0},'then':[{'type':'setVariable','name':'combo','op':'set','amount':0},{'type':'hide','target':{'by':'tag','tag':'frenzyui'}},{'type':'setOpacity','target':{'by':'id','id':'halo'},'opacity':0.1}]}],'group':'Combo','note':'Frenzy: a gold nova every second for 8 seconds'},
  {'id':'nova-hit','when':{'type':'touch','a':{'by':'tag','tag':'nova'},'b':{'by':'tag','tag':'enemy'}},'condition':None,'then':[{'type':'setValue','target':'second','name':'hp','op':'subtract','amount':22},{'type':'flash','target':'second','color':'#fff3a0','seconds':0.1}],'group':'Combo'}]
-R['r-4']['then']+=[{'type':'setVariable','name':'combo','op':'set','amount':0},{'type':'hide','target':{'by':'tag','tag':'comboui'}},{'type':'setOpacity','target':{'by':'id','id':'halo'},'opacity':0}]
+R['r-4']['then']+=[{'type':'setVariable','name':'combo','op':'set','amount':0},{'type':'setVariable','name':'frenzy','op':'set','amount':0},{'type':'hide','target':{'by':'tag','tag':'comboui'}},{'type':'hide','target':{'by':'tag','tag':'frenzyui'}},{'type':'setOpacity','target':{'by':'id','id':'halo'},'opacity':0}]
 # a boss falling: the first gives a gold shower, full health and a nova; the last one's fall plays before the win screen
 R['r-32']['sub'].append({'id':'boss-reward','condition':{'name':'time','op':'<','value':300},'then':[
   {'type':'vfx','effect':'bigImpact','at':'first','scale':1.8},{'type':'vfx','effect':'defeat','at':'first','color':'#ffd45e','scale':2.5},
   {'type':'spawn','prefab':'gem','at':'first','count':40,'limit':190},{'type':'spawn','prefab':'nova','at':{'by':'tag','tag':'player'}},
-  {'type':'setVariable','name':'hp','op':'add','amount':35},{'type':'floatText','target':{'by':'tag','tag':'player'},'text':'BOSS DOWN! +HP','color':'#ffd45e','size':28},
+  {'type':'setVariable','name':'hp','op':'add','amount':15},{'type':'floatText','target':{'by':'tag','tag':'player'},'text':'BOSS DOWN! +HP','color':'#ffd45e','size':28},
   {'type':'slowMotion','amount':0.3,'seconds':1.2},{'type':'zoomPunch','amount':0.12,'seconds':0.4},{'type':'playSound','sound':'powerup','volume':70}]})
 for sub in R['r-32']['sub']:
   if sub['id']=='s-31': sub['then']=[{'type':'vfx','effect':'bigImpact','at':'first','scale':2.2},{'type':'vfx','effect':'defeat','at':'first','color':'#4fd2ff','scale':3.0},{'type':'slowMotion','amount':0.25,'seconds':1.6},{'type':'wait','seconds':1.4}]+sub['then']
@@ -419,6 +455,9 @@ pl['rules'].append({'id':'aura-grows','when':{'type':'called','name':'apply','in
   {'type':'resize','target':{'by':'tag','tag':'aura'},'width':{'formula':'245 + 30 * lvl.3'},'height':{'formula':'245 + 30 * lvl.3'}},
   {'type':'setBehavior','target':{'by':'tag','tag':'aura'},'behavior':'attach','setting':'offsetX','op':'set','amount':{'formula':'28 - (245 + 30 * lvl.3) / 2'}},
   {'type':'setBehavior','target':{'by':'tag','tag':'aura'},'behavior':'attach','setting':'offsetY','op':'set','amount':{'formula':'28 - (245 + 30 * lvl.3) / 2'}}],'group':'Power'})
+# the longer the run, the harder a touch hurts: 3 at the start, 17 at five minutes. Standing still in a corner stops working.
+for a in R['r-8']['then']:
+  if a.get('type')=='setVariable' and a.get('name')=='hp': a['amount']={'formula':'3 + time / 22'}
 used=json.dumps([p['scenes'],p['lists']])
 for a in [a for a in A if f'"{a}"' not in used]: del A[a]
 left=sorted({o['visual'].get('asset') for s in p['scenes'] for o in s['objects']+s['prefabs'] if o['visual']['kind']=='image'}-set(A));print('missing',left)
