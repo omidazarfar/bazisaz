@@ -373,43 +373,32 @@ for sub in R['r-30']['sub']:
   t=next((c['value'] for c in [sub['condition']] if c and c.get('name')=='time' and c.get('op')=='>='),0)
   for a in sub['then']:
     if a.get('type')=='spawn' and a['prefab'] in('en-bat','en-slime','en-skel','en-ghost'): a['prefab']+=stage(t)
-# weapon shots change SHAPE with the weapon's level: level 1-3 the plain shot, 4-6 a comet with embers, 7+ a bigger, hotter comet / a fan of blades
-def shape(vid,path,tint_shift,sat,make):
-  fr=[vid];base=op(path)
-  for k in (1,2):
-    im=make(base,k,tint_shift[k-1],sat);n=f'{vid}{k+1}';add(n,im.crop(im.getbbox()),4);fr.append(n)
-  return fr
-def hue(im,shift,sat=0.0,mul=1.0):
-  im=im.copy();px=im.load()
-  for y in range(im.height):
-    for x in range(im.width):
-      r,g,b,a=px[x,y]
-      if a==0: continue
-      h,sa,va=colorsys.rgb_to_hsv(r/255,g/255,b/255)
-      if sa<0.25 and va>0.2: sa=min(1,sa+sat)
-      r,g,b=colorsys.hsv_to_rgb((h+shift)%1,sa,min(1,va*mul));px[x,y]=(round(r*255),round(g*255),round(b*255),a)
-  return im
-def comet(base,k,sh,sat):
-  big=base.resize((round(base.width*(1+0.6*(k-1))),round(base.height*(1+0.6*(k-1)))),0) if k>1 else base
-  big=hue(big,sh,sat,1.0)
-  W=big.width+(8 if k==1 else 18);H=big.height+(4 if k==1 else 8);C=Image.new('RGBA',(W,H))
-  C.alpha_composite(big,(W-big.width,(H-big.height)//2))
-  for i in range(2 if k==1 else 4):                       # embers trailing behind the head
-    e=hue(base.resize((max(2,round(base.width*(0.55-0.1*i))),max(2,round(base.height*(0.55-0.1*i)))),0),sh+0.04*i,sat,1.0)
-    C.alpha_composite(e,(max(0,W-big.width-3-i*(4 if k==1 else 4)-e.width),(H-e.height)//2+(1 if i%2 else -1)*(1 if k==1 else 2)))
-  return C
-def blades(base,k,sh,sat):
-  one=hue(base,sh,sat,1.0);n=2 if k==1 else 3;H=base.height*n+(n-1)*(2 if k==1 else 1);C=Image.new('RGBA',(base.width+(4 if k==2 else 0),H))
-  for i in range(n): C.alpha_composite(one,(2*i if k==2 and i==1 else 0,i*(base.height+(2 if k==1 else 1))))
-  return C
-def tiers(prefab,vid,path,tag,lvl,fr):
-  v=P[prefab]['visual'];v['frames']=fr[1:];v['frameBy']='tier';P[prefab].setdefault('values',{})['tier']=0
-  return {'type':'setValue','target':{'by':'tag','tag':tag},'name':'tier','op':'set','amount':{'formula':f'floor(({lvl} - 1) / 3)'}}
-R['r-12']['then'].append(tiers('wshot','bolt',S+'fireball.png','wshot','lvl.1',shape('bolt',S+'fireball.png',(.0,.55),.0,comet)))
-R['r-13']['then'].append(tiers('knife','kunai',S+'kunai.png','kshot','lvl.2',shape('kunai',S+'kunai.png',(.0,.5),.0,blades)))
-# and the shot itself grows with its tier
-R['r-12']['then'].append({'type':'resize','target':{'by':'tag','tag':'wshot'},'width':{'formula':'30 + 22 * floor((lvl.1 - 1) / 3)'},'height':{'formula':'30 + 4 * floor((lvl.1 - 1) / 3)'}})
-R['r-13']['then'].append({'type':'resize','target':{'by':'tag','tag':'kshot'},'width':{'formula':'44 + 6 * floor((lvl.2 - 1) / 3)'},'height':{'formula':'20 + 16 * floor((lvl.2 - 1) / 3)'}})
+# every weapon level fires a DIFFERENT shot in a DIFFERENT pattern (real projectile art from the pack):
+#   wand   1-3 one fireball (two at 3)  |  4-6 a fan of three long ice spikes  |  7+ two big energy balls and a ring of eight sparks
+#   knives 1-3 a ring of kunai          |  4-6 a ring of spinning magic shuriken  |  7+ a ring of big shuriken and a wider ring of long kunai
+def frames(name,path,n):
+  im=op(path);w=im.width//n;return [add(f'{name}{k}',im.crop((k*w,0,(k+1)*w,im.height))) for k in range(n)]
+def anim(fr,fps,g=1.0): return img(fr[0],frames=fr[1:]+[fr[0]],fps=fps,grow=g)
+P['wshot'].update(width=30,height=30);P['wshot']['visual']=anim(frames('fb',S+'fx-Fireball.png',4),14,1.7);P['wshot']['glow']='#ff8a2a'
+life=lambda s:[{'type':'lifetime','seconds':s}]
+prefab('wice',70,24,anim(frames('ice',S+'fx-IceSpike.png',8),20),tags=['wshot'],behaviors=life(1.2),z=2);P['wice']['glow']='#7fe0ff'
+prefab('wbig',64,64,anim(frames('bge',S+'fx-BigEnergyBall.png',4),12,1.2),tags=['wshot'],behaviors=life(1.6),z=2);P['wbig']['glow']='#58c8ff'
+prefab('wspark',30,30,anim(frames('eb',S+'fx-EnergyBall.png',4),14,1.3),tags=['wshot'],behaviors=life(0.8),z=2);P['wspark']['glow']='#9be8ff'
+prefab('kstar',40,40,anim(frames('sm',S+'fx-ShurikenMagic.png',2),16,1.2),tags=['kshot'],behaviors=life(1.0),z=2)
+prefab('kbig',56,56,anim(frames('bs',S+'fx-BigShuriken.png',2),14,1.1),tags=['kshot'],behaviors=life(1.1),z=2)
+prefab('kkunai',74,18,img(add('bk',op(S+'fx-BigKunai.png'))),tags=['kshot'],behaviors=life(1.0),z=2)
+def shoot(prefab,pattern,count,speed,spread=0,direction=0,aim=''): return {'type':'shoot','from':{'by':'tag','tag':'player'},'prefab':prefab,'pattern':pattern,'count':count,'direction':direction,'spread':spread,'speed':speed,'aimTag':aim}
+def tierrule(base,rid,lo,hi,var,acts,every,note):
+  r=copy.deepcopy(base);r.pop('also',None);r.update(id=rid,note=note);r['when']={'type':'every','seconds':{'formula':every}}
+  r['condition']={'name':var,'op':'>=','value':lo}
+  if hi: r['also']=[{'name':var,'op':'<=','value':hi}]
+  r['then']=acts;pl['rules'].append(r);R[rid]=r
+R['r-12']['also']=[{'name':'lvl.1','op':'<=','value':3}];R['r-13']['also']=[{'name':'lvl.2','op':'<=','value':3}]
+snd=lambda n,v:{'type':'playSound','sound':n,'volume':v}
+tierrule(R['r-12'],'r-12b',4,6,'lvl.1',[shoot('wice','aimed',3,900,26,0,'enemy'),snd('laser',20)],'(1.0 - 0.08 * lvl.1) * haste','Magic Wand, level 4-6: a fan of three ice spikes')
+tierrule(R['r-12'],'r-12c',7,0,'lvl.1',[shoot('wbig','aimed',2,640,12,0,'enemy'),shoot('wspark','ring',8,520),snd('laser',24),snd('powerup',10)],'(1.35 - 0.05 * lvl.1) * haste','Magic Wand, level 7+: two big energy balls and a ring of sparks')
+tierrule(R['r-13'],'r-13b',4,6,'lvl.2',[shoot('kstar','ring',{'formula':'4 + lvl.2'},560),snd('slash',16)],'(2.0 - 0.12 * lvl.2) * haste','Knife Ring, level 4-6: spinning magic shuriken')
+tierrule(R['r-13'],'r-13c',7,0,'lvl.2',[shoot('kbig','ring',8,480),shoot('kkunai','ring',12,700,0,15),snd('slash',22),snd('thud',12)],'(2.3 - 0.08 * lvl.2) * haste','Knife Ring, level 7+: big shuriken and a wider ring of long kunai')
 # higher weapon levels also hit harder to look at: an extra burst when the wand / knives are at tier 2+
 for rid,lv,col in (('r-16','lvl.1','#ffb0ff'),('r-17','lvl.2','#fff3a0')):
   R[rid].setdefault('sub',[]).append({'id':rid+'-t2','condition':{'name':lv,'op':'>=','value':7},'then':[{'type':'vfx','effect':'shockwave','at':'second','from':'first','color':col,'scale':1.1},{'type':'playSound','sound':'boom','volume':10}]})
