@@ -11,3 +11,7 @@ Artist: Pixel-boy (with AAA). Licence: CC0 1.0 (free for any use, no credit need
 
 Character sheets: 4 columns = facing down, up, left, right; rows 1-4 = walking (row 1 also standing), 5 attack, 6 jump,
 7 lying / holding up an item.
+
+- **Full pack, 2026-12-17:** the owner downloaded "Ninja Adventure - Asset Pack" from itch.io; its own `LICENSE.txt` (CC0 1.0, copy in
+  `LICENSE-ninja-adventure-pack.txt`) and README name Pixel-boy and AAA. From it: `m-*.png` (Actor/Monster sheets: BlueBat, YellowsBat, Owl, Slime,
+  Slime2, Mole, Skull, SkullBlue, Beast2, Spirit, Spirit2, Flam) and `boss-samurai-walk.png`, `boss-tengu-walk.png` (Actor/Boss GiantRedSamurai, TenguRed, Walk).

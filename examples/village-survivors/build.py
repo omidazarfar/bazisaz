@@ -143,8 +143,11 @@ def person(i,path,w,fps=8,g=1.0,rows=4):
 def cast(i,path,w,h,fps,g): o=P[i];o.update(width=w,height=h);o['visual']=person(i,path,w,fps,g);o['stands']=True;o['shadow']=False
 NB=S+'silver-ninja.png';SG=S+'samurai-green.png'
 cast('pl-c1',NB,56,56,9,1.5);cast('pl-c2',S+'crimson-ninja.png',56,56,9,1.5)
-cast('en-bat',S+'firebird.png',50,44,12,1.5);cast('en-slime',S+'slime.png',56,48,8,1.6);cast('en-skel',S+'skeleton.png',56,60,8,1.5);cast('en-ghost',S+'red-skull.png',54,54,8,1.5)
-cast('boss1',SG,150,150,6,1.45);cast('boss2',S+'blue-dragon.png',170,170,6,1.5)
+cast('en-bat',S+'m-bluebat.png',50,44,12,1.5);cast('en-slime',S+'m-slime.png',56,48,8,1.6);cast('en-skel',S+'m-skull.png',56,60,8,1.5);cast('en-ghost',S+'m-spirit.png',54,54,8,1.5)
+def strip(i,path,n,fps,w,h,g=1.0):
+  im=op(path);cw=im.width//n;fr=[add(f'{i}-f{k}',im.crop((k*cw,0,(k+1)*cw,im.height))) for k in range(n)]
+  P[i].update(width=w,height=h);P[i]['visual']=img(fr[0],frames=fr[1:]+[fr[0]],fps=fps,**({'grow':g} if g!=1 else {}));P[i]['stands']=True;P[i]['shadow']=False
+strip('boss1',S+'boss-samurai-walk.png',6,6,190,95,1.15);strip('boss2',S+'boss-tengu-walk.png',10,8,190,190,1.15)
 P['boss2']['behaviors']=[b for b in P['boss2']['behaviors'] if b['type']!='rotate']
 for b,c in(('boss1','#ff5a3c'),('boss2','#4fd2ff')): P[b]['glow']=c
 # ---------- every weapon hits and sounds its own way; every boss has one attack the player sees coming
@@ -361,9 +364,10 @@ def kin(base,new,path,shift,grow,hpx,spx,glow,sat=0.0,mul=1.0):
   q['glow']=glow;pl['prefabs'].append(q);P[new]=q
   q['visual']=person(new,tint(path,new,shift,sat,mul),q['width'],P[base]['visual'].get('fps',8),P[base]['visual'].get('grow',1.0))
   q['stands']=True
-for base,path,(s2,s3) in (('en-bat',S+'firebird.png',(.58,.78)),('en-slime',S+'slime.png',(.45,.8)),('en-skel',S+'skeleton.png',(.3,.62)),('en-ghost',S+'red-skull.png',(.75,.14))):
-  kin(base,base+'-2',path,s2,1.22,1.5,1.05,'#6fb7ff' if base!='en-slime' else '#ff6f6f',sat=.45)
-  kin(base,base+'-3',path,s3,1.45,2.6,1.1,'#d06fff',sat=.45,mul=.95)
+# each tier is a different real creature, not a recolour
+for base,(p2,p3) in (('en-bat',('m-yellowbat','m-owl')),('en-slime',('m-slime2','m-mole')),('en-skel',('m-skullblue','m-beast2')),('en-ghost',('m-spirit2','m-flam'))):
+  kin(base,base+'-2',S+p2+'.png',0,1.22,1.5,1.05,'#6fb7ff' if base!='en-slime' else '#ff6f6f')
+  kin(base,base+'-3',S+p3+'.png',0,1.45,2.6,1.1,'#d06fff')
 def stage(t): return '' if t<100 else '-2' if t<200 else '-3'
 for sub in R['r-30']['sub']:
   t=next((c['value'] for c in [sub['condition']] if c and c.get('name')=='time' and c.get('op')=='>='),0)
