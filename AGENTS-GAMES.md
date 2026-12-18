@@ -702,4 +702,6 @@ careful input script). When a check fails, `known_repairs` / CLI `repairs` retur
 Tool choice and context layers: `read_guide` `workflow`.
 
 
+Ready-made player: `node scripts/game.mjs autoplay game.json plan.json` (read_guide `autoplay`, docs/agents/autoplay.md) plays an action game from a few-line plan and reports won/lost, when, and what took the health. Use it instead of writing a bot for each game.
+
 Algorithmic exploration (M3.D): read_guide `exploration`, then `explore_game` / `inspect_exploration` (CLI `game.mjs explore`). Explicit objectives/action space/seed/budget; only independently replayed witnesses count, exhaustion is not unwinnability, a failed policy is not automatically a bug.

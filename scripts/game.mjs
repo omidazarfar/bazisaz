@@ -35,6 +35,9 @@
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
+//   node scripts/game.mjs autoplay <file.json> [plan.json] [--seconds 300] [--seed 7] [--skill 0.8] [--set a=1,b=2] [--scene id] [--pictures dir] [--json]
+//                                                               a ready-made player plays it from a few-line plan (docs/agents/autoplay.md)
+//                                                               and says how it went: won/lost when, what took the health, values over time
 //   node scripts/game.mjs replay <file.json> <recording.json> [--mode exact|compatible|experimental] [--mark m1 [--window 180]]
 //                                                               M3.C: play a human recording again; with --mark, the state there
 //        [--propose out.regression.json --assert '[{"path":"variables.oil","op":">","value":0}]' --expected .. --failing ..]
@@ -533,6 +536,19 @@ async function cmdBatch() {
  if(!made.ok)process.exitCode=1;
 }
 
+async function cmdAutoplay() {
+  const [file, planFile] = args;
+  if (!file) usage();
+  const { autoplay } = await import('./autoplay.mjs');
+  const plan = planFile ? JSON.parse(readFileSync(resolve(planFile), 'utf8')) : {};
+  for (const k of ['seconds', 'seed', 'skill']) if (flags[k] !== undefined) plan[k] = Number(flags[k]);
+  if (flags.scene) plan.scene = flags.scene;
+  if (flags.set) plan.set = { ...(plan.set ?? {}), ...Object.fromEntries(String(flags.set).split(',').map((kv) => kv.split('=')).map(([k, v]) => [k, Number(v)])) };
+  const r = await autoplay(load(file), plan, { pictures: flags.pictures ? resolve(flags.pictures) : null });
+  console.log(flags.json ? JSON.stringify(r) : r.text);
+  if (r.status !== 'ok' || r.result === 'error') process.exitCode = 1;
+}
+
 async function cmdExplore() {
   const [file, requestFile] = args;
   if (!file || !requestFile) usage();
@@ -623,7 +639,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();
