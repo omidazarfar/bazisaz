@@ -274,7 +274,9 @@ The editor, file by file:
 In edit mode the runtime also handles zoom, sliding the view, selecting
 several objects, snapping to other objects or a grid, and locked objects.
 
-## Where the project stands (22 November 2026)
+## Where the project stands (22 November 2026; goal changed 18 December 2026)
+
+- **18 December 2026, the goal now:** a platform on which AI agents make good games (the owner's decision). The Persian editor for people and its guide are cancelled; their code stays until the owner says otherwise. Cost is set aside for now. The first finished base game is `examples/base-games/village-survivors/`; an agent tests a game with `autoplay` (`docs/agents/autoplay.md`). The bullets below are older and describe the editor-for-people period.
 
 - The particle workshop previews all 30 streams live. Apply saves an editable object behavior in one undo step. Rescue Relay uses movement-triggered dust on the trail bike’s rear wheel.
 
@@ -287,7 +289,7 @@ several objects, snapping to other objects or a grid, and locked objects.
 - Placing roles now considers their bounds. A newly added patrol and player
   previously started overlapping and repeatedly restarted the try-out.
 
-- The goal is a tool for building any simple 2D game, for players in Iran,
+- (Until 2026-12-18; replaced by the bullet at the top.) The goal was a tool for building any simple 2D game, for players in Iran,
   with a Persian editor and English games aimed at Google Play. The editor
   runs on a desktop browser only. The editor has no template to
   choose from yet: ready-made roles and parts add ordinary objects and rules to

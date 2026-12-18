@@ -1,10 +1,14 @@
+## The goal changes; the first base game is in the repository, 2026-12-18 (branch `claude/agent-platform`; not merged)
+Owner's decisions (2026-12-18): Bazisaz is a platform for AI agents that make games, not a Persian game maker for people; the Persian editor for people and `GUIDE-fa.md` are cancelled. Cost (tokens, money; the M3.F line of work) is set aside for now; the tester and simulated players are kept and wanted. He called Village Survivors "good enough as a first base game" after playing it on his Android phone ("fun", "runs smoothly"; stage 3 felt a little hard before the last round).
+Done: `examples/base-games/village-survivors/` (game, builder that rebuilds it byte for byte, CC0 art used, autoplay plan); six engine gaps that game met, each with a test that fails without the fix (`scripts/agent-gaps.smoke.mjs`); `autoplay`, a ready-made player from a short plan (`scripts/autoplay.mjs`, `docs/agents/autoplay.md`, CLI `autoplay`) that won the whole game from a 20-line plan. Not done: autoplay as an MCP tool; a trial in which a fresh agent changes the base game; any cost measurement. Details: top entry of `HANDOFF.md`.
+
 ## M5 gate 1 (2026-12-16)
 Owner's answer at M5 gate 1 (2026-12-16, Persian, paraphrased here): the game is interesting for about one stage, but overall not a very good game; much better than the first version. He also said I must check CI myself without being told. Gate 1 is therefore NOT a clear yes: step 2 and the independent trial do not start. Exact Persian words are in the chat log of that session.
 CI: run 49877981114 on 9752a61 failed in `smoke` on one unrelated random spawn check ("made just off the view", sides 3 of 4); it passed locally; rerun 49899919694 on 9cdcfc1.
 
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-16
+Last updated: 2026-12-18
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
