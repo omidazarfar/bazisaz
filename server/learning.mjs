@@ -87,7 +87,9 @@ export function guide(topic) {
   if (topic === 'diagnostics') return read('diagnostics.md');
   if (topic === 'playtest') return read('playtest.md');
   if (topic === 'quality-review') return read('quality-review.md');
+  if (topic === 'quality-standard') return read('quality-standard.md');
   if (topic === 'exploration') return read('exploration.md');
+  if (topic === 'autoplay') return read('autoplay.md');
   if (topic === 'replay') return read('replay.md');
   if (topic === 'vfx') return read('vfx.md');
   if (topic === 'input') return read('input.md');
@@ -106,7 +108,7 @@ export function guide(topic) {
   if (recipe) return `${recipeMarkdown(recipe)}\n${PLACEHOLDERS}`;
   return null;
 }
-export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'level-design', 'game-design', 'compose', 'workflow', 'presentation', 'repairs', ...GENRES.map((g) => `genre-${g}`), 'playtest', 'replay', 'exploration', 'quality-review', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
+export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'quality-standard', 'level-design', 'game-design', 'compose', 'workflow', 'presentation', 'repairs', ...GENRES.map((g) => `genre-${g}`), 'playtest', 'replay', 'exploration', 'autoplay', 'quality-review', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
 
 // ── M3.B: design guides, genre skills and starting structures ──
 const GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival'];

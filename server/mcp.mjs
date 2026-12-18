@@ -26,6 +26,10 @@ import { soundsText } from './sounds.mjs';
 import { guide, qualityBar, recipeBook, startHere, suggestStructure, topics } from './learning.mjs';
 import { markContext, proposeRegression, RECORDING_LIMITS, replayRecording, runRegression, validateRecording } from '../scripts/recording.mjs';
 import { PRESENTATION, previewTheme, suggestVisuals } from './presentation.mjs';
+import { expandValue, isKitAsset, kitIds, kitLines, loadKit, pickKit, roleNames } from './kits.mjs';
+import { kitDress } from './kitdress.mjs';
+import { standardAudit } from './standard.mjs';
+import { wantsDress } from './dresspolicy.mjs';
 import { findRepairs, proposalFrom, repairHints, REPAIR_LIMITS } from './repairs.mjs';
 
 const argv = process.argv.slice(2);
@@ -428,15 +432,17 @@ async function styledAs(project, style) {
 }
 
 tool('create_game', `Makes a new game in the games folder and opens it. \`from\`: "blank" (one empty scene, a score) or a finished game of a genre to change, which is much faster than starting blank: ${GENRES.join(', ')}. Each genre game has a start screen, levels, win and game-over screens, music, a pause menu and on-screen controls, already tested.`,
-  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE }, required: ['name', 'style'] },
-  async ({ name, from = 'blank', title, style }) => {
+  { properties: { name: { type: 'string', description: 'The file name, such as "space-run" (letters, digits, spaces, - and _).' }, from: { type: 'string', enum: ['blank', ...GENRES], description: 'Default blank.' }, title: { type: 'string', description: 'The game\'s name shown to players (default: from the file name).' }, style: STYLE, kit: { type: 'string', enum: kitIds(), description: 'Art kit (default: chosen from the title): its name, roles and one example are printed in the reply.' } }, required: ['name', 'style'] },
+  async ({ name, from = 'blank', title, style, kit: kitArg }) => {
     folder.path(name);
     if (folder.exists(name)) throw new Refused(`There is already a game "${name}" in the folder. Open it with open_game, or pick another name.`);
     let project = from === 'blank' ? blankGame(title || name.replace(/\.json$/i, '')) : await engine.genre(from);
     if (style === 'minimal') project = await styledAs(project, 'minimal');
     project.meta.name = title || name.replace(/\.json$/i, '');
+    const kit = pickKit({ meta: { name: project.meta.name }, scenes: [] }, kitArg);
+    project.meta.kit = kit.id;
     await openProject(name.replace(/\.json$/i, ''), project);
-    return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}`);
+    return text(`Made "${open.name}" from ${from} and opened it.\n\n${summary(project)}\n\n${kitLines(kit).join('\n')}\nOne call, dress_game, gives every existing object a picture from the kit.`);
   });
 
 tool('change_style', 'Changes the open game\'s look as a whole: every library picture it uses is drawn again in the style, under the same name, so objects, rules and animations stay as they are. Minimal also turns the skies into minimal ones, tile ground and shapes of the ground group into silhouettes lit along the top, and texts into white DM Sans. One undo step.',
@@ -786,7 +792,7 @@ tool('author_art_pack', 'Create1–16 original cohesive assets atomically using 
 
 tool('suggest_visuals', 'Says which ready-made semantic visual identities (boat, coin, tree, hero, robot, crate, spikes ... '+PRESENTATION.identities.length+' of them) and art direction fit a need. Returns at most 6 compact suggestions with a ready request for apply_presentation. Use it instead of drawing shapes by hand.',
   { properties: { need: { type: 'string', description: 'In words, for example "player boat on a river, coins, rocks".' } }, required: ['need'] },
-  async ({ need }) => { const r = suggestVisuals(need); return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
+  async ({ need }) => { const r = suggestVisuals(need); if (!r.error) r.legacy = 'Drawn identities are the old look. New games: give objects {"visual":{"role":"enemy.fast"}} from the art kit (create_game prints the roles) or run dress_game.'; return r.error ? { isError: true, content: [{ type: 'text', text: r.error }] } : { content: [{ type: 'text', text: JSON.stringify(r) }], structuredContent: r }; }, { readOnlyHint: true });
 
 tool('preview_theme', 'Describes one art direction (candy-cartoon, pixel-retro, neon-grid, storybook): palettes, font, sky, UI look, audio profile, motion character. Small reply; no game needed.',
   { properties: { theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) } }, required: ['theme'] },
@@ -805,12 +811,28 @@ tool('apply_presentation', 'ONE call gives the open game a visual direction and 
     return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : fault ? { ...reply, structuredContent: fault } : reply;
   });
 
+tool('dress_game', 'ONE call, no choices needed: gives the whole open game a finished look from an ART KIT (artist-made pixel art, CC0): a picture for the player, each kind of enemy (different for fast, heavy and shooter), shots, pickups, buttons, upgrade cards, a ground and menu backgrounds, with the kit\'s fonts, weather and sound. It works out who is who from controls, behaviours, rules and size (not just names). Rules, behaviours, hitboxes and difficulty are never changed. Run it twice = same result. Games marked meta.presentation.intent "abstract" are left alone. Atomic, one undo, dryRun supported. Reply is short: what changed, what was left alone and why. For NEW objects write {"visual":{"role":"enemy.fast"}} (roles of the open game\'s kit: call with kit to see).',
+  { properties: { kit: { type: 'string', enum: kitIds(), description: 'Optional: force a kit instead of the automatic choice.' }, dryRun: { type: 'boolean' } } },
+  async (request) => {
+    let summary;
+    const reply = await change('dress', async (p) => {
+      const cast = await engine.agent('cast', p);
+      const kit = pickKit(p, request.kit, cast.topdown ? 'ember-dungeon' : 'green-village');
+      const r = kitDress(p, cast, kit.id, { dryRun: request.dryRun });
+      summary = r.summary;
+      if (!summary.dressed) return { transaction: true, ok: true, applied: 0, said: summary.note ?? 'Nothing to dress.' };
+      const au = request.dryRun ? null : await engine.agent('audioProfile', r.project, loadKit(kit.id).look.audio, {}, false);
+      return { project: au?.project ?? r.project, said: `Dressed with the ${summary.kit} kit: ${summary.changed.join('; ')}. ${summary.leftAlone.length} left alone. Hitboxes unchanged. Roles for new objects: ${roleNames(kit).join(' ')}.`, ...(request.dryRun ? { transaction: true, ok: true, dryRun: true, applied: 0 } : {}) };
+    });
+    return summary && !reply.isError ? { ...reply, structuredContent: { summary } } : reply;
+  });
+
 tool('inspect_presentation', 'Checks how the game LOOKS and SOUNDS, deterministically: plain shapes standing in for the player, threats or pickups, a flat scene with no backdrop, text off screen, the engine\'s default sound set, mixed art directions. Each finding says whether it is evidence or an artistic hypothesis, its confidence, the cheapest official fix (usually apply_presentation or compose_environment with a ready request) and how to verify. Never edits the game and never scores beauty. A deliberately plain game sets meta.presentation.intent "abstract". Max 12 findings.',
  { properties: {} },
  async () => { const p = (await need()).project, r = await engine.agent('inspectPresentation', p); return { ...text(JSON.stringify(r)), structuredContent: r }; }, READ);
 
 tool('compose_environment', 'ONE call gives a scene a themed environment: a cached backdrop image (river, meadow, space, city or cave) plus deterministic decor (trees, bushes, rocks, clouds, buildings) placed only outside keepClear areas, tagged "decor" with no behaviors so it is never a hazard. Gameplay objects and hitboxes stay untouched; old plain scenery can be hidden by id. Idempotent for the same request. dryRun supported. Returns a small summary.',
-  { properties: { scene: SCENE_ID, kind: { type: 'string', enum: ['river', 'meadow', 'space', 'city', 'cave'] }, theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: {}, seed: { type: 'integer', minimum: 0 }, density: { type: 'number', minimum: 0, maximum: 1 }, keepClear: { type: 'array', maxItems: 16, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] } }, hide: { type: 'array', maxItems: 128, items: { type: 'string' }, description: 'Ids of old scenery objects to hide (they are not deleted).' }, dryRun: { type: 'boolean' } }, required: ['scene', 'kind', 'theme'] },
+  { properties: { scene: SCENE_ID, kind: { type: 'string', enum: ['river', 'meadow', 'space', 'city', 'cave', 'arena'] }, theme: { type: 'string', enum: PRESENTATION.themes.map((t) => t.id) }, palette: {}, seed: { type: 'integer', minimum: 0 }, density: { type: 'number', minimum: 0, maximum: 1 }, keepClear: { type: 'array', maxItems: 16, items: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, width: { type: 'number' }, height: { type: 'number' } }, required: ['x', 'y', 'width', 'height'] } }, hide: { type: 'array', maxItems: 128, items: { type: 'string' }, description: 'Ids of old scenery objects to hide (they are not deleted).' }, dryRun: { type: 'boolean' } }, required: ['scene', 'kind', 'theme'] },
   async (request) => {
     let summary, fault;
     const reply = await change('environment', async (p) => {
@@ -868,7 +890,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
   if (result.problems.length) { const known = repairHints(result.problems, undefined, game.project.formatVersion); return refused(`It cannot run:\n${list(result.problems, 30)}${known.length ? `\nKnown repairs: ${known.join(', ')} (known_repairs {message: <a line above>}).` : ''}`); }
   // Restricted authoring: every picture and sound must come from the library or Kenney's pack (server/README).
   if (RESTRICTED) {
-    const foreign = (await engine.agent('provenance', game.project)).filter((a) => a.origin === 'foreign' || a.origin === 'changed');
+    const foreign = (await engine.agent('provenance', game.project)).filter((a) => (a.origin === 'foreign' || a.origin === 'changed') && !isKitAsset(a.key, game.project.assets[a.key]));
     if (foreign.length) return refused(`It runs, but in restricted mode every picture and sound must have approved provenance: library, Kenney pack or verified original declarative art (author_art_pack). Not from there:\n${list(foreign.map((a) => `${a.key}: ${a.note}`), 30)}\nReplace each with a library picture (library with search) or a shape visual, then remove the asset from the objects that use it.`);
   }
   if(structured||codes){const view=await engine.agent('diagnose',game.project,{codes,limit});return{...text(JSON.stringify(view)),structuredContent:view,...(!view.valid?{isError:true}:{})};}
@@ -876,6 +898,7 @@ tool('check_game', 'What would stop the open game from running (each says where,
   const notes = result.quality ?? [];
   // M4.A: a one-line nudge toward the cheap path when the game still looks like a prototype (never an error).
   let look = '';
+  try { const sa = standardAudit(game.project, await engine.agent('cast', game.project)); look += `\n\nStandard (automatic): ${sa.met} of ${sa.total} met.${sa.failed.length ? '\n' + sa.failed.map((f) => `- ${f.id}: ${f.fix}${f.detail ? ` [${f.detail}]` : ''}`).join('\n') : ''}`; } catch {}
   try { const pr = await engine.agent('inspectPresentation', game.project); if (pr.findings?.length) look = `\n\nPresentation (advisory): ${pr.findings.slice(0, 4).map((f) => f.id).join(', ')}${pr.findings.length > 4 ? ' …' : ''}. One call each: inspect_presentation lists the cheapest fix; read_guide "presentation".`; } catch { /* advisory only */ }
   return text((notes.length ? `${said}\n\nQuality notes (not errors; how it will likely feel to a player, with how sure the check is):\n${list(notes.map((n) => `[${n.confidence}] ${n.en} Fix: ${n.fix}`), 20)}` : said) + look);
 }, READ);
@@ -1133,15 +1156,26 @@ tool('make_levels', 'Makes harder levels after a level, as the editor\'s level m
     return { project: made.project, said: `Made ${count} level(s) after "${which}": ${made.project.scenes.length} scenes now.\n${made.changes.map((c) => `  ${c}`).join('\n')}` };
   }));
 
-tool('export_web', 'Exports the open game for the web: a .zip with one index.html that plays it (for itch.io or any web server), written to the games folder. recording true: a separate TEST build that asks the player, then records the session for replay_recording (never use it for the public game).', { properties: { recording: { type: 'boolean', description: 'Opt-in recording test build (M3.C). Default false.' } } }, async ({ recording = false } = {}) => {
+tool('export_web', 'Exports the open game for the web: a .zip with one index.html that plays it (for itch.io or any web server), written to the games folder. recording true: a separate TEST build that asks the player, then records the session for replay_recording (never use it for the public game).', { properties: { recording: { type: 'boolean', description: 'Opt-in recording test build (M3.C). Default false.' }, plain: { type: 'boolean', description: 'true = export exactly as it is. By default a game whose objects are all still plain shapes is dressed in a copy for the export.' } } }, async ({ recording = false, plain = false } = {}) => {
   const game = await need();
   const problems = await problemsOf(game);
   if (problems.length) return refused(`It cannot run, so it is not exported:\n${list(problems)}`);
-  const made = await engine.agent('web', game.project, { recording: recording === true });
+  // M4.B: a game nobody dressed is dressed in a COPY for the export; the open game is never changed. plain true turns it off.
+  let toExport = game.project, dressedNote = '';
+  if (recording !== true && plain !== true) {
+    const cast = await engine.agent('cast', game.project);
+    const verdict = wantsDress(game.project, cast);
+    if (verdict.dress) {
+      const kit = pickKit(game.project, undefined, cast.topdown ? 'ember-dungeon' : 'green-village');
+      const d = kitDress(game.project, cast, kit.id);
+      if (d.summary.dressed) { const au = await engine.agent('audioProfile', d.project, loadKit(kit.id).look.audio, {}, false); toExport = au?.project ?? d.project; dressedNote = ` Export dressed a copy with the ${kit.id} kit (${Object.keys(d.summary.changed).length} kinds of object); the open game is unchanged. Pass plain true to export it as it is.`; }
+    } else dressedNote = ` Not dressed: ${verdict.why}`;
+  }
+  const made = await engine.agent('web', toExport, { recording: recording === true });
   if (made.error) throw new Error(made.error);
   const bytes = Buffer.from(made.base64, 'base64');
   const path = folder.write(made.name.replace(/\.zip$/i, ''), bytes, '.zip');
-  return text(`Wrote ${made.name} (${Math.round(bytes.length / 1024)} KB) to the games folder: ${path}. On itch.io: "Kind of project" HTML, and tick "This file will be played in the browser".`);
+  return text(`Wrote ${made.name} (${Math.round(bytes.length / 1024)} KB) to the games folder: ${path}. On itch.io: "Kind of project" HTML, and tick "This file will be played in the browser".${dressedNote}`);
 });
 
 tool('search_catalogue', 'The catalogue of everything a game is made of: every trigger, action, condition, behavior, visual and amount, with its fields (type, allowed values, ranges, defaults, required), one JSON example and related blocks. With nothing: every name. `search`: blocks that do something ("follow the player"). `block`: one block in full.',
@@ -1273,6 +1307,12 @@ server.setRequestHandler(CallToolRequestSchema, (request) => {
       return refused(`${t.name} ${missing.length ? `needs ${missing.map((k) => `"${k}"`).join(' and ')}` : ''}${missing.length && unknown.length ? '; ' : ''}${unknown.length ? `has no argument ${unknown.map((k) => `"${k}"`).join(' or ')}` : ''}. Its arguments:\n${Object.keys(props).map((k) => `- ${say(k)}`).join('\n')}`);
     }
     try {
+      // M4.B-Final: {"visual":{"role":"enemy.fast"}} anywhere in the arguments becomes the open game's kit picture (and its pictures are stored in the game).
+      if (open && JSON.stringify(args).includes('"role"')) {
+        const kit = pickKit(open.project, undefined, 'ember-dungeon');
+        const found = expandValue(args, kit);
+        if (found.count) open.project = { ...open.project, assets: { ...(open.project.assets ?? {}), ...found.assets }, meta: { ...open.project.meta, kit: kit.id } };
+      }
       return await t.run(args);
     } catch (error) {
       if (error instanceof Refused) return refused(error.message);

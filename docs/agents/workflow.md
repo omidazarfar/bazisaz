@@ -15,6 +15,7 @@ Pick the smallest tool that does the job, then prove it worked. Fewer calls are 
 | why it cannot run | `check_game` (structured:true for codes and paths) → `known_repairs {message}` | guessing, or editing until the error count falls |
 | whether the design works | `design_review`, then the Lab | adding objects until it feels bigger |
 | declare a game-wide number value (score, oil…) | MCP `add_value`; CLI: batch `{"op":"addVariable","value":{"name":"oil","initial":6}}` | reusing a stock part only for its value |
+| whether it can be won and lost, what hurts the player | `game.mjs autoplay game.json plan.json` with a few-line plan (topic autoplay) | writing a bot for the game |
 | a value or position in play | Lab `observe_playtest {mode:"state", fields…}` | a screenshot |
 | how it looks | Lab screenshot or `take_pictures` | state dumps |
 | to hand it over | verified export (`export_web` / benchmarks/export-game.mjs) | a hand-made page |

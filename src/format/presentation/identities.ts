@@ -269,9 +269,66 @@ def({ id: 'mine', family: 'gameplay', about: 'Floating spiked mine: an unmistaka
 def({ id: 'ripple', family: 'environment', about: 'Short water streak / foam dash for scrolling water or lane markers (decorative).', variants: ['streak', 'foam'], suggested: { width: 20, height: 60 }, animation: 'none', sound: [],
   build: (v) => v === 'foam' ? { w: 20, h: 60, parts: [E(10, 14, 6, 10, 'cloud', 0.85), E(10, 32, 8, 12, 'cloud', 0.9), E(10, 50, 5, 8, 'cloud', 0.8)] } : { w: 20, h: 60, parts: [L([10, 2, 7, 16, 13, 30, 7, 44, 10, 58], 'light', 3.4, 0.9), E(10, 30, 2.4, 2.4, 'cloud', 0.9)] } });
 
+// ---------------------------------------------------------------- top-down (M4.B): seen from above, drawn to read at 36-100 px
+def({ id: 'ranger', family: 'character', about: 'Top-down hero seen from above: hood, shoulders and a weapon pointing up (arena shooters, survival, twin-stick).', variants: ['gunner', 'mage'], suggested: { width: 56, height: 56 }, animation: 'hover', sound: ['step', 'hurt'],
+  build: (v) => ({ w: 64, h: 64, parts: [
+    E(32, 40, 25, 22, 'shadow'),
+    E(32, 38, 24, 20, 'dark'), E(32, 37, 22, 18, 'hull'), E(32, 40, 15, 9, 'hull2', 0.7),
+    E(11, 38, 8, 11, 'hull2'), E(53, 38, 8, 11, 'hull2'),
+    ...(v === 'mage'
+      ? [R(46, 4, 4, 44, 'wood', 2), E(48, 6, 7, 7, 'glow'), E(48, 6, 3.5, 3.5, 'light'), E(48, 30, 5, 5, 'skin')]
+      : [R(36, 3, 10, 30, 'dark', 3), R(38, 5, 6, 24, 'stone', 2), E(41, 4, 5, 3, 'glow'), E(41, 33, 6, 6, 'skin'), R(37, 26, 8, 4, 'trim', 1)]),
+    E(23, 36, 5, 5, 'skin'),
+    E(32, 31, 13, 13, 'accent'), E(32, 29, 10, 9, 'hull2', 0.6), R(21, 24, 22, 6, 'dark', 3), R(23, 25, 18, 3, 'glow', 1.5), E(32, 44, 8, 4, 'trim')] }) });
+def({ id: 'grunt', family: 'character', about: 'Top-down basic enemy: a hunched shambler with long reaching arms and glowing eyes.', variants: ['ghoul', 'zombie'], suggested: { width: 54, height: 54 }, animation: 'menace', sound: ['growl', 'hit'],
+  build: (v) => ({ w: 64, h: 64, parts: [
+    E(32, 38, 26, 22, 'shadow'),
+    P([16, 34, 4, 16, 2, 6, 10, 3, 14, 14, 22, 28], 'hull2'), P([48, 34, 60, 16, 62, 6, 54, 3, 50, 14, 42, 28], 'hull2'),
+    P([8, 6, 10, 0, 13, 7], 'light'), P([56, 6, 54, 0, 51, 7], 'light'),
+    E(32, 38, 20, 19, 'dark'), E(32, 37, 18, 17, 'hull'),
+    ...(v === 'zombie' ? [L([18, 34, 46, 40], 'light', 2.2, 0.8), L([20, 44, 44, 32], 'light', 2.2, 0.8)] : [E(32, 42, 11, 6, 'hull2', 0.8), L([24, 30, 24, 46], 'dark', 1.6, 0.5), L([40, 30, 40, 46], 'dark', 1.6, 0.5)]),
+    E(32, 24, 11, 10, 'hull2'), E(27, 23, 3.4, 3.4, 'glow'), E(37, 23, 3.4, 3.4, 'glow'), L([27, 30, 30, 32, 34, 32, 37, 30], 'dark', 1.6)] }) });
+def({ id: 'swarmer', family: 'character', about: 'Top-down small fast enemy: a beetle with a pointed shell, legs and feelers.', variants: ['beetle', 'wasp'], suggested: { width: 36, height: 36 }, animation: 'hover', sound: ['skitter', 'hit'],
+  build: (v) => ({ w: 40, h: 44, parts: [
+    E(20, 26, 14, 16, 'shadow'),
+    ...[10, 20, 30].flatMap((y) => [L([10, y, 2, y - 4], 'dark', 2.2), L([30, y, 38, y - 4], 'dark', 2.2)]),
+    L([16, 8, 11, 1], 'dark', 1.6), L([24, 8, 29, 1], 'dark', 1.6),
+    P([20, 6, 31, 14, 33, 28, 26, 40, 20, 43, 14, 40, 7, 28, 9, 14], 'dark'), P([20, 9, 29, 16, 30, 28, 24, 38, 20, 40, 16, 38, 10, 28, 11, 16], 'hull'),
+    ...(v === 'wasp' ? [R(10, 20, 20, 4, 'dark', 1), R(11, 28, 18, 4, 'dark', 1), R(13, 35, 14, 3, 'dark', 1)] : [L([20, 12, 20, 40], 'dark', 1.4), E(14, 22, 3, 5, 'light', 0.7), E(26, 22, 3, 5, 'light', 0.7)]),
+    E(20, 12, 6.5, 5.5, 'hull2'), E(17, 11, 1.8, 1.8, 'glow'), E(23, 11, 1.8, 1.8, 'glow')] }) });
+def({ id: 'brute', family: 'character', about: 'Top-down heavy enemy: a wide armoured hulk with spiked shoulders and a small head.', variants: ['ogre', 'golem'], suggested: { width: 100, height: 100 }, animation: 'menace', sound: ['growl', 'thud'],
+  build: (v) => ({ w: 88, h: 88, parts: [
+    E(44, 50, 38, 32, 'shadow'),
+    E(44, 48, 34, 30, 'dark'),
+    ...(v === 'golem'
+      ? [P([10, 40, 18, 22, 34, 18, 44, 24, 54, 18, 70, 22, 78, 40, 72, 62, 56, 70, 32, 70, 16, 62], 'stone'), P([20, 40, 28, 28, 44, 30, 60, 28, 68, 40, 62, 58, 44, 62, 26, 58], 'stone2'), L([24, 36, 36, 46, 30, 56], 'dark', 2), L([64, 34, 54, 44, 60, 56], 'dark', 2), E(44, 24, 10, 8, 'stone2'), E(40, 23, 2.4, 2.4, 'glow'), E(48, 23, 2.4, 2.4, 'glow')]
+      : [E(44, 47, 31, 27, 'hull'), E(44, 52, 20, 14, 'hull2', 0.7), R(28, 36, 32, 24, 'stone', 6), R(30, 38, 28, 7, 'stone2', 3, 0.8), ...[33, 44, 55].map((x) => E(x, 54, 1.8, 1.8, 'dark')),
+         E(44, 24, 12, 11, 'skin'), P([34, 20, 30, 8, 38, 16], 'light'), P([54, 20, 58, 8, 50, 16], 'light'), E(40, 24, 2.6, 2.6, 'glow'), E(48, 24, 2.6, 2.6, 'glow'), R(38, 30, 12, 3, 'dark', 1)]),
+    E(10, 40, 11, 13, 'stone'), E(78, 40, 11, 13, 'stone'), P([2, 34, 6, 22, 10, 33], 'light'), P([86, 34, 82, 22, 78, 33], 'light'), P([4, 46, 0, 40, 6, 41], 'light'), P([84, 46, 88, 40, 82, 41], 'light'),
+    E(14, 66, 9, 9, 'skin'), E(74, 66, 9, 9, 'skin')] }) });
+def({ id: 'spitter', family: 'character', about: 'Top-down ranged enemy: a squat toad-like thing with a glowing, open maw it spits from.', variants: ['toad', 'cultist'], suggested: { width: 62, height: 62 }, animation: 'squash', sound: ['spit', 'hit'],
+  build: (v) => ({ w: 64, h: 64, parts: [
+    E(32, 38, 27, 23, 'shadow'),
+    ...(v === 'cultist'
+      ? [P([32, 6, 50, 26, 58, 56, 32, 60, 6, 56, 14, 26], 'dark'), P([32, 10, 46, 28, 52, 52, 32, 55, 12, 52, 18, 28], 'hull'), E(32, 24, 11, 11, 'dark'), E(32, 26, 8, 7, 'hull2'), E(28, 25, 2, 2, 'glow'), E(36, 25, 2, 2, 'glow'), E(32, 40, 7, 7, 'glow'), E(32, 40, 3.5, 3.5, 'light')]
+      : [E(32, 40, 26, 20, 'dark'), E(32, 39, 24, 18, 'hull'), E(32, 44, 16, 9, 'hull2', 0.7), ...[[16, 36], [48, 36], [22, 52], [42, 52]].map(([x, y]) => E(x, y, 3.2, 3.2, 'hull2')),
+         E(32, 22, 17, 11, 'dark'), E(32, 22, 14, 8, 'accent'), E(32, 21, 8, 6, 'glow'), E(32, 21, 4, 3, 'light'), E(18, 12, 6, 6, 'hull2'), E(46, 12, 6, 6, 'hull2'), E(18, 12, 3, 3, 'light'), E(46, 12, 3, 3, 'light'), E(18, 12, 1.4, 1.4, 'dark'), E(46, 12, 1.4, 1.4, 'dark')])] }) });
+def({ id: 'shot', family: 'gameplay', about: 'A projectile: a friendly bolt or a hostile glob, bright against dark ground.', variants: ['bolt', 'spit', 'orb'], suggested: { width: 20, height: 20 }, animation: 'pulse', sound: ['shoot'],
+  build: (v) => v === 'spit' ? { w: 28, h: 28, parts: [E(14, 14, 13, 13, 'accent', 0.35), E(14, 15, 9, 10, 'accent'), E(12, 12, 4, 4, 'light', 0.85), E(19, 8, 2.4, 2.4, 'accent'), E(7, 20, 2, 2, 'accent')] }
+    : v === 'orb' ? { w: 28, h: 28, parts: [E(14, 14, 13, 13, 'glow', 0.3), E(14, 14, 9, 9, 'trim'), E(14, 14, 6, 6, 'glow'), E(14, 14, 3, 3, 'light')] }
+    : { w: 28, h: 28, parts: [E(14, 14, 13, 13, 'glow', 0.3), P([14, 1, 21, 14, 14, 27, 7, 14], 'trim'), P([14, 5, 18, 14, 14, 23, 10, 14], 'light')] } });
+def({ id: 'icon', family: 'gameplay', about: 'Small round icon for upgrade cards and HUD: damage, speed, health, multishot, rate, shield.', variants: ['damage', 'speed', 'health', 'multishot', 'rate', 'shield'], suggested: { width: 64, height: 64 }, animation: 'none', sound: ['powerup'],
+  build: (v) => { const base: Part[] = [E(24, 24, 23, 23, 'dark'), E(24, 24, 21, 21, 'hull'), E(24, 20, 17, 12, 'light', 0.2)]; const art = (parts: Part[]) => ({ w: 48, h: 48, parts: [...base, ...parts] });
+    if (v === 'speed') return art([P([10, 14, 22, 24, 10, 34, 14, 34, 26, 24, 14, 14], 'accent'), P([24, 14, 36, 24, 24, 34, 28, 34, 40, 24, 28, 14], 'accent')]);
+    if (v === 'health') return art([R(20, 10, 8, 28, 'accent', 2), R(10, 20, 28, 8, 'accent', 2)]);
+    if (v === 'multishot') return art([...[12, 24, 36].map((x) => P([x, 8, x + 5, 16, x + 5, 32, x - 5, 32, x - 5, 16], 'accent')), ...[12, 24, 36].map((x) => R(x - 5, 34, 10, 4, 'dark', 1))]);
+    if (v === 'rate') return art([P([27, 6, 12, 26, 22, 26, 18, 42, 36, 20, 26, 20], 'accent')]);
+    if (v === 'shield') return art([P([24, 8, 38, 14, 36, 30, 24, 42, 12, 30, 10, 14], 'accent'), P([24, 13, 33, 17, 31, 28, 24, 36, 17, 28, 15, 17], 'dark', 0.5)]);
+    return art([P([24, 6, 30, 20, 42, 24, 30, 28, 24, 42, 18, 28, 6, 24, 18, 20], 'accent'), E(24, 24, 5, 5, 'accent')]); } });
+
 // ---------------------------------------------------------------- interface (nine-slice: stretches to any size)
-def({ id: 'panel', family: 'ui', about: 'Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).', variants: ['plain', 'ribbon'], suggested: { width: 560, height: 360 }, animation: 'none', sound: ['tap'], slice: 9,
-  build: (v) => ({ w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.25), R(0, 0, 38, 37, 'dark', 8), R(1.6, 1.6, 34.8, 33.8, 'hull', 7), R(3, 3, 32, 14, 'light', 6, 0.35), ...(v === 'ribbon' ? [R(0, 0, 38, 6, 'accent', 6)] : [])] }) });
+def({ id: 'panel', family: 'ui', about: 'Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).', variants: ['plain', 'ribbon', 'dark'], suggested: { width: 560, height: 360 }, animation: 'none', sound: ['tap'], slice: 9,
+  build: (v) => v === 'dark' ? { w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.3), R(0, 0, 38, 37, 'accent', 8), R(2.2, 2.2, 33.6, 32.6, 'dark', 6.5), R(2.2, 2.2, 33.6, 32.6, 'hull2', 6.5, 0.1)] } : { w: 40, h: 40, parts: [R(1, 2, 38, 37, 'shadow', 8, 0.25), R(0, 0, 38, 37, 'dark', 8), R(1.6, 1.6, 34.8, 33.8, 'hull', 7), R(3, 3, 32, 14, 'light', 6, 0.35), ...(v === 'ribbon' ? [R(0, 0, 38, 6, 'accent', 6)] : [])] } });
 def({ id: 'button', family: 'ui', about: 'Stretchable button: raised, with a lighter top edge so it reads as pressable (nine-slice).', variants: ['primary', 'soft'], suggested: { width: 360, height: 110 }, animation: 'none', sound: ['tap'], slice: 9,
   build: (v) => v === 'soft' ? { w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.2), R(0, 0, 38, 17, 'hull', 8.5), R(1.6, 1.6, 34.8, 13.8, 'hull2', 7.5), R(1.6, 8, 34.8, 7.4, 'hull', 6, 0.35)] } : ({ w: 40, h: 20, parts: [R(1, 3, 38, 16, 'shadow', 8, 0.3), R(0, 0, 38, 17, 'dark', 8), R(1.4, 1.4, 35.2, 14.2, 'accent', 7), R(3, 2.6, 32, 5.2, 'light', 3, 0.45)] }) });
 

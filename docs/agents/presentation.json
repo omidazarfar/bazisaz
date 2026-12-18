@@ -9,6 +9,7 @@
     "sunset",
     "lagoon",
     "meadow",
+    "ash",
     "candy"
    ],
    "defaultPalette": "sunset",
@@ -721,12 +722,142 @@
    "sound": []
   },
   {
+   "id": "ranger",
+   "family": "character",
+   "about": "Top-down hero seen from above: hood, shoulders and a weapon pointing up (arena shooters, survival, twin-stick).",
+   "variants": [
+    "gunner",
+    "mage"
+   ],
+   "suggested": {
+    "width": 56,
+    "height": 56
+   },
+   "animation": "hover",
+   "sound": [
+    "step",
+    "hurt"
+   ]
+  },
+  {
+   "id": "grunt",
+   "family": "character",
+   "about": "Top-down basic enemy: a hunched shambler with long reaching arms and glowing eyes.",
+   "variants": [
+    "ghoul",
+    "zombie"
+   ],
+   "suggested": {
+    "width": 54,
+    "height": 54
+   },
+   "animation": "menace",
+   "sound": [
+    "growl",
+    "hit"
+   ]
+  },
+  {
+   "id": "swarmer",
+   "family": "character",
+   "about": "Top-down small fast enemy: a beetle with a pointed shell, legs and feelers.",
+   "variants": [
+    "beetle",
+    "wasp"
+   ],
+   "suggested": {
+    "width": 36,
+    "height": 36
+   },
+   "animation": "hover",
+   "sound": [
+    "skitter",
+    "hit"
+   ]
+  },
+  {
+   "id": "brute",
+   "family": "character",
+   "about": "Top-down heavy enemy: a wide armoured hulk with spiked shoulders and a small head.",
+   "variants": [
+    "ogre",
+    "golem"
+   ],
+   "suggested": {
+    "width": 100,
+    "height": 100
+   },
+   "animation": "menace",
+   "sound": [
+    "growl",
+    "thud"
+   ]
+  },
+  {
+   "id": "spitter",
+   "family": "character",
+   "about": "Top-down ranged enemy: a squat toad-like thing with a glowing, open maw it spits from.",
+   "variants": [
+    "toad",
+    "cultist"
+   ],
+   "suggested": {
+    "width": 62,
+    "height": 62
+   },
+   "animation": "squash",
+   "sound": [
+    "spit",
+    "hit"
+   ]
+  },
+  {
+   "id": "shot",
+   "family": "gameplay",
+   "about": "A projectile: a friendly bolt or a hostile glob, bright against dark ground.",
+   "variants": [
+    "bolt",
+    "spit",
+    "orb"
+   ],
+   "suggested": {
+    "width": 20,
+    "height": 20
+   },
+   "animation": "pulse",
+   "sound": [
+    "shoot"
+   ]
+  },
+  {
+   "id": "icon",
+   "family": "gameplay",
+   "about": "Small round icon for upgrade cards and HUD: damage, speed, health, multishot, rate, shield.",
+   "variants": [
+    "damage",
+    "speed",
+    "health",
+    "multishot",
+    "rate",
+    "shield"
+   ],
+   "suggested": {
+    "width": 64,
+    "height": 64
+   },
+   "animation": "none",
+   "sound": [
+    "powerup"
+   ]
+  },
+  {
    "id": "panel",
    "family": "ui",
    "about": "Stretchable panel/card for menus, dialogs and HUD backplates (nine-slice; any size keeps crisp corners).",
    "variants": [
     "plain",
-    "ribbon"
+    "ribbon",
+    "dark"
    ],
    "suggested": {
     "width": 560,

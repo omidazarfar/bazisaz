@@ -1,10 +1,37 @@
+## The goal changes; the first base game is in the repository, 2026-12-18 (branch `claude/agent-platform`; not merged)
+Owner's decisions (2026-12-18): Bazisaz is a platform for AI agents that make games, not a Persian game maker for people; the Persian editor for people and `GUIDE-fa.md` are cancelled. Cost (tokens, money; the M3.F line of work) is set aside for now; the tester and simulated players are kept and wanted. He called Village Survivors "good enough as a first base game" after playing it on his Android phone ("fun", "runs smoothly"; stage 3 felt a little hard before the last round).
+Done: `examples/base-games/village-survivors/` (game, builder that rebuilds it byte for byte, CC0 art used, autoplay plan); six engine gaps that game met, each with a test that fails without the fix (`scripts/agent-gaps.smoke.mjs`); `autoplay`, a ready-made player from a short plan (`scripts/autoplay.mjs`, `docs/agents/autoplay.md`, CLI `autoplay`) that won the whole game from a 20-line plan. Not done: autoplay as an MCP tool; a trial in which a fresh agent changes the base game; any cost measurement. Details: top entry of `HANDOFF.md`.
+
+## M5 gate 1 (2026-12-16)
+Owner's answer at M5 gate 1 (2026-12-16, Persian, paraphrased here): the game is interesting for about one stage, but overall not a very good game; much better than the first version. He also said I must check CI myself without being told. Gate 1 is therefore NOT a clear yes: step 2 and the independent trial do not start. Exact Persian words are in the chat log of that session.
+CI: run 49877981114 on 9752a61 failed in `smoke` on one unrelated random spawn check ("made just off the view", sides 3 of 4); it passed locally; rerun 49899919694 on 9cdcfc1.
+
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-15
+Last updated: 2026-12-18
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol
 Every agent working on Bazisaz must read this file before starting. Update it at every completed increment, human evaluation, material decision, PR/merge, blocker or handoff, before ending the session. Keep it on main, coordinate concurrent edits, and preserve the decision history. Record exact commit/PR links, evidence, unverified claims, owner scores verbatim, next action and acceptance gate. Never infer approval from a score or claim a merge/test without verification. If a chat is lost, start here, then read the linked milestone and current PR. This file is a checkpoint, not a substitute for detailed milestone reports.
+
+## Real-look proof and the new direction, 2026-12-16 (branch `claude/real-look-proof`, on top of `claude/m4b-looks-finished`; not merged)
+Details: the top log entry of `HANDOFF.md`. What it showed: the same engine, with three small additions, shows a game the M4.B machinery never produced, because the art was cut to a quarter, no place was planned, and agents started from an empty page. Since 1 December, 238 of 386 commits touched `docs/` and one touched `examples/`.
+**NEXT (proposed, waits for the owner's answer on Village Survivors):** finished base games that agents change, instead of more kits, checklists or milestones. First base: Village Survivors. The work order: `docs/roadmap/NEXT-M5-BASE-GAME.md`.
+
+## M4.B — a game looks finished without the agent asking for it, 2026-12-15 (STOPPED AT GATE 1; not merged, not reviewed)
+Branch `claude/m4b-looks-finished`. Implemented and focus-tested: one casting function (`cast.ts`) for inspect/suggest/dress, `dress` (CLI) / `dress_game` (MCP), auto-dress of a copy on CLI/MCP export (`--plain` off), top-down arena + ash palette + 7 new identities (41 in 5 families), picture-only `grow`, readable-outline fix, Lab tap receipts. Ash Arena mechanics proof passed (static identical, seed 42, 2400 frames identical). The result is only modestly better (see `docs/milestones/evidence/m4b/STATUS.md`, honest list of what still looks wrong). The CC0 second look was not done (kenney.nl 403). Waiting for the owner's look-decision and publish approval; Gate 2 (one independent B3 run) not started.
+
+## Owner's answer at the M4.B-Final gate, 2026-12-16
+Asked whether the look of Ash Arena (ember-dungeon), Ash Arena (pixel-space) and Berry Patch (green-village) is good enough, he answered, exactly: **«واقعا نه، نیست»** ("Really, no, it is not"). Gate answered: NO. Gate 2 (the one independent run) is therefore NOT run and stays blocked. He gave no reason yet; it has to be asked, not guessed.
+
+### Automatic quality standard, 2026-12-16 (owner: find the standards yourself, no repeated asking)
+Owner said (2026-12-16): standards for good games must be found by the agent from GitHub, automatically, "not that I have to come and say it every time; a month has passed and you still cannot deliver what I want". Done: `docs/agents/quality-standard.md` (sources: gamedev-skills/awesome-gamedev-agent-skills, Apache-2.0, plus lists to mine later) and `server/standard.mjs`, run by `check` / `check_game` (feedback, touch-target, text-size, variety, choice, one-style, retry, stakes, progression). Honest: Berry Patch fails stakes and progression (that is the "simple gameplay" complaint); Ash Arena fails feedback on one rule. Not solved: art taste. Tests in m4b-kits (group 8).
+
+### Owner's reason, 2026-12-16
+Asked which part is worse (1 art, 2 size/layout on phone, 3 simple gameplay, 4 other), he answered exactly: **«1,3»** — the art itself and simple gameplay. Not size/layout. No further detail given. Consequence: more kit polish or kits of the same kind is unlikely to fix it; the art direction and game depth need a different approach, to be decided with the owner. No work started on either.
+
+## M4.B-Final — art kits and roles, 2026-12-16 (STOPPED AT THE OWNER GATE; not merged, not reviewed)
+Three CC0 pixel kits (Pixel-boy, e8674a0), `{"visual":{"role":…}}`, kit-based `dress`, `check` picture of every scene, export policy that leaves styled games alone, recipes on roles. Same-seed proof on Ash Arena identical for ember-dungeon and pixel-space. Added size per exported game about 320–350 KB. Not cheaper than Canvas/Phaser yet. Gate: owner judges the look; Gate 2 (one independent run) only after his yes. See `docs/milestones/evidence/m4b/STATUS.md`.
 
 ## M4.A — high-quality presentation by default, 2026-12-14 (MERGED 2026-12-15: engine ddff19b, playtests 67b9c2b)
 M3.F merged (engine 1bdeb279, playtests 33547888); M4.A authorised. Branch `claude/m4a-high-quality-by-default`. Implemented and focus-tested: 34 identities, 4 themes, 5 environments, animation frames + reduced motion, 16 sounds + alternatives + 5 audio profiles, `apply_presentation`/`compose_environment`/`inspect_presentation` etc. (MCP, CLI, AgentApi). One independent trial: the agent did not discover or use them (CLI help omission found and fixed after). No human acceptance, no review, no merge. Evidence: `docs/milestones/evidence/m4a/`. M4.B–E not started.
@@ -16,6 +43,10 @@ Correction pass on review 0cd9f49: backdrop covers the stretched view (5 kinds),
 "هیچکدومو دوست نداشتم
 کلا گرافیک بازیا خیلی بده و حس میکنم که ایجنت ها هم نمیتونن خوب استفاده کنن ازش، قبل از ورود به مرحله بعدی، ببین ریپویی تو گیت هاب برای بهتر کردن گرافیک بازیا نیست ک بتونیم استفاده کنیم و بعدش کاری کنیم‌ایجنت ها هم بتونن از ابزار کامل استفاده کنن"
 He was shown Ash Arena as before, in the new ash look and in neon. Gate 1 is answered: no. Gate 2 (the independent run) must not start. The M4.B branch (fc1e553) stays unmerged.
+
+### Owner's preference after seeing real art, 2026-12-16 (verbatim, from the chat)
+"پیکسل رو بیشتر دوست داشتم"
+He was shown Ash Arena with CC0 art (Superpowers/Pixel-boy) in pixel and in smooth space art, as playable files. He prefers pixel; he has not said that it is good enough. M4.B-Final (art kits with roles) follows.
 
 ### Owner's evaluation of the M4.A-Final games, 2026-12-15 (verbatim, from the chat)
 "بازیا که همون قبلی بود، یکم گرافیکشون بهتر شده بود، ولی کلا این بازی چون خیلی ساده‌س اصلا جذاب نیست، ولی بهتر شده بود گرافیکش

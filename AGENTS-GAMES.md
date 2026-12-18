@@ -1,5 +1,7 @@
 # Making a game for Bazisaz — a guide for AI agents
 
+> **Start with `docs/agents/quick-start.md` (one page).** This file is the long reference: read a section only when the one page points here. Looks come from art kits and `{"visual":{"role":"enemy.fast"}}`; never draw characters from rectangles.
+
 You are asked to make a mobile game. Bazisaz plays games written as **one JSON file**: no code, just
 data — scenes, objects with ready-made behaviors, and rules of the form "when this happens, do that".
 You write (or start from) that file, check it, play it headlessly, look at pictures of it, and hand it
@@ -71,9 +73,13 @@ node scripts/game.mjs shots my-game.json --out shots # a picture of every scene;
 node scripts/game.mjs levels my-game.json "Level 1" 2    # two more, harder levels after a scene, chained
 ```
 
-**Make it look and sound like its own game (M4.A), a normal step, not polish.** A rectangle for the player and the
-default click/jump/hit/coin sounds read as a prototype. After the gameplay objects exist (size, hitbox, tags set),
-four calls give recognisable pictures, a coherent look, an environment and a sound set, without changing gameplay:
+**Make it look and sound like its own game (M4.A/M4.B), a normal step, not polish.** A rectangle for the player and the
+default click/jump/hit/coin sounds read as a prototype. After the gameplay objects exist (size, hitbox, tags set), ONE call
+dresses the whole game (player, each enemy kind, shots, pickups, buttons, cards, ground, scenery, sound; rules and hitboxes never change):
+```sh
+node scripts/game.mjs dress my-game.json        # M4.B; --dry-run first if unsure; MCP: dress_game
+```
+(`export-web` also dresses a COPY of a game whose objects are all plain shapes; `--plain` turns that off.) For control over each piece, four calls give recognisable pictures, a coherent look, an environment and a sound set, without changing gameplay:
 ```sh
 node scripts/game.mjs present --suggest "player boat on a river, rocks, coins"   # identities + a ready request
 node scripts/game.mjs present my-game.json req.json     # {"theme":"candy-cartoon","palette":"lagoon","audio":"river-adventure","objects":[{"scene":"Play","id":"player","identity":"boat"}, ...]}
@@ -147,7 +153,8 @@ by name), `visible`, and `behaviors`. Optional: `fixed` (stays on the screen lik
 `parallax`, `hitboxInset`.
 
 **Visuals**: `rect`, `ellipse` (a colour, optional `shade`, `outline`, `radius`), `image` (an asset id;
-characters also get `frames`/`moveFrames`/`airFrames`/`hurtFrames`, `fps` and `flip` — use exactly what
+characters seen from above can face four ways with `faces` (`{"down":[…],"up":[…],"left":[…],"right":[…]}`, first picture = standing; whole sheets of this kind come in four columns, so never cut only the first), and whatever stands on the ground (people, enemies, trees, houses) gets `"stands": true` so the lower one on the screen is drawn in front;
+  characters also get `frames`/`moveFrames`/`airFrames`/`hurtFrames`, `fps` and `flip` — use exactly what
 `picture` prints), `text` (`text` with `{variable}`s, `color`, `size`, `weight`, `align`, `outline`,
 `shadow`), `tiles` (a grid map), `terrain`, `bar`, `bag` (the carried things).
 
@@ -694,5 +701,7 @@ questions, not a score. Verify in the Lab that different choices lead to differe
 careful input script). When a check fails, `known_repairs` / CLI `repairs` returns verified repairs for known mistakes.
 Tool choice and context layers: `read_guide` `workflow`.
 
+
+Ready-made player: `node scripts/game.mjs autoplay game.json plan.json` (read_guide `autoplay`, docs/agents/autoplay.md) plays an action game from a few-line plan and reports won/lost, when, and what took the health. Use it instead of writing a bot for each game.
 
 Algorithmic exploration (M3.D): read_guide `exploration`, then `explore_game` / `inspect_exploration` (CLI `game.mjs explore`). Explicit objectives/action space/seed/budget; only independently replayed witnesses count, exhaustion is not unwinnability, a failed policy is not automatically a bug.

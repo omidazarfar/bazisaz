@@ -243,6 +243,9 @@ export interface Entity extends Box {
   moveFrames: Texture[] | null;
   airFrames: Texture[] | null;
   hurtFrames: Texture[] | null;
+  /** Seen from above: the walking pictures of each way it can face (`faces`), and the way it faces now. */
+  faces: Record<'down' | 'up' | 'left' | 'right', Texture[]> | null;
+  faceWay: 'down' | 'up' | 'left' | 'right';
   hurtPoseUntil?: number;
   /** Which set is showing, for tests. */
   anim: 'idle' | 'move' | 'air' | 'hurt';
@@ -423,6 +426,8 @@ function softSpot(size: number, inner: string, outer: string, from = 0): Texture
 interface Pointer extends Point {
   /** Whether this finger began on an interactive control; stable until release. */
   control?:boolean;
+  /** This finger was found on the open screen once: it steers until it is lifted, whatever walks or pops up there. */
+  open?: boolean;
   pressWorld?: Point;
   startX: number;
   startY: number;
@@ -744,6 +749,8 @@ export class Game {
   private editView: { scene: string; x: number; y: number } | null = null;
 
   entities: Entity[] = [];
+  /** Objects taken away at the end of the last frame (see goneMatching). */
+  gone: Entity[] = [];
   readonly textVariables = new Map<string, string>();
   /** The game's lists of numbers or text (Phase 4); they start again with the game, never kept on the device. */
   readonly lists = new Map<string, (number | string)[]>();
@@ -1995,6 +2002,7 @@ export class Game {
     this.ruleDone.clear();
     this.ruleTruth.clear();
     this.ruleHeld.clear();
+    this.gone = [];
     this.touching.clear();
     this.editDrag = null;
 
@@ -2126,11 +2134,12 @@ export class Game {
     const v = def.visual;
     const textures = (ids?: string[]) =>
       ids?.length ? ids.map((id) => this.textures.get(id)?.texture ?? Texture.EMPTY) : null;
-    const animated = v.kind === 'image' && Boolean(v.frames?.length || v.moveFrames?.length || v.airFrames?.length || v.hurtFrames?.length);
+    const animated = v.kind === 'image' && Boolean(v.frames?.length || v.moveFrames?.length || v.airFrames?.length || v.hurtFrames?.length || v.faces);
     const byValue = v.kind === 'image' ? v.frameBy : undefined;
     const view = this.createView(def);
     // A repeated picture cannot also be an animation.
     const frames = v.kind === 'image' && animated && !(view instanceof TilingSprite) && !(view instanceof NineSliceSprite) ? textures([v.asset, ...(v.frames ?? [])]) : null;
+    const faces = frames && !byValue && v.kind === 'image' && v.faces ? v.faces : null;
     let [vx, vy] = launch?.type === 'launch' ? [launch.vx, launch.vy] : [0, 0];
     if (launch?.type === 'launch' && launch.toward && launch.toward !== 'fixed') {
       // Aimed: toward where the screen was last touched, or toward the nearest object of a group.
@@ -2177,6 +2186,8 @@ export class Game {
       moveFrames: frames && !byValue && v.kind === 'image' ? textures(v.moveFrames) : null,
       airFrames: frames && !byValue && v.kind === 'image' ? textures(v.airFrames) : null,
       hurtFrames: frames && !byValue && v.kind === 'image' ? textures(v.hurtFrames) : null,
+      faces: faces && { down: textures(faces.down) ?? frames!, up: textures(faces.up) ?? frames!, left: textures(faces.left) ?? frames!, right: textures(faces.right) ?? frames! },
+      faceWay: 'down',
       anim: 'idle',
       grounded: false,
       scale: 1,
@@ -2441,7 +2452,7 @@ export class Game {
     e.view = this.createView(e.def, e);
     if (e.image) {
       // A new picture replaces the animation, which was made of the old ones.
-      e.frames = e.moveFrames = e.airFrames = e.hurtFrames = null;
+      e.frames = e.moveFrames = e.airFrames = e.hurtFrames = e.faces = null;
     }
     if (this.mode.kind === 'play' && !e.def.fixed) e.view.cullable = true;
     if (layer) layer.addChildAt(e.view, layer.getChildIndex(old));
@@ -2654,8 +2665,10 @@ export class Game {
         // One copy of the picture is as tall as the object (or as wide, when it repeats downward).
         if (repeat) view.tileScale.set(repeat === 'x' ? e.height / view.texture.height : e.width / view.texture.width);
       } else if (view instanceof Sprite) {
-        view.width = e.width;
-        view.height = e.height;
+        // grow (M4.B): the picture only is larger than the object; its box, and so every collision and distance, is unchanged.
+        const grow = e.def.visual.kind === 'image' && Number.isFinite(e.def.visual.grow) ? Math.min(3, Math.max(1, e.def.visual.grow as number)) : 1;
+        view.width = e.width * grow;
+        view.height = e.height * grow;
         // Setting the width keeps the mirror the picture had, so the way it faces is set afresh, not turned
         // again: turned again each time, a hero facing left changed sides at every drawing (the blinking).
         view.scale.set(Math.abs(view.scale.x) * e.scale * e.facing, Math.abs(view.scale.y) * e.scale);
@@ -2866,9 +2879,10 @@ export class Game {
     g.clear();
     if (this.mode.kind !== 'play') return;
     for (const e of this.entities) {
-      const full = e.def.health;
-      if (!e.def.healthBar || !full || !e.alive || !e.visible || e.def.fixed) continue;
-      const share = clamp(e.health / full, 0, 1);
+      const own = e.def.barOf;
+      const full = own ? (e.def.barMax ?? e.def.values?.[own] ?? 0) : e.def.health;
+      if ((!e.def.healthBar && !own) || !full || !e.alive || !e.visible || e.def.fixed) continue;
+      const share = clamp((own ? (e.values.get(own) ?? 0) : e.health) / full, 0, 1);
       const w = Math.max(40, e.width);
       const [x, y] = [e.x + (e.width - w) / 2, e.y - 18];
       g.roundRect(x - 2, y - 2, w + 4, 14, 7).fill({ color: '#0d1330', alpha: 0.85 });
@@ -3006,7 +3020,18 @@ export class Game {
       const moving = this.time - (e.movedAt ?? -1) < 0.12;
       e.anim = e.airFrames && (body?.gravity || this.physics?.moves(e)) && !e.grounded ? 'air' : e.moveFrames && moving ? 'move' : 'idle';
       if (e.hurtFrames && this.time < (e.hurtPoseUntil ?? 0)) e.anim = 'hurt';
-      const set = e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
+      if (e.faces) {
+        // It faces the way it mostly goes; a path close to a diagonal keeps the way it faces, so it does not flicker.
+        const [dx, dy] = [Math.abs(e.x - e.lastX), Math.abs(e.y - e.lastY)];
+        const along = e.faceWay === 'left' || e.faceWay === 'right';
+        if (Math.max(dx, dy) > 12 * dt) {
+          const sideways = along ? dx > dy * 0.75 : dx > dy * 1.35;
+          const way = sideways ? (e.x < e.lastX ? 'left' : 'right') : e.y < e.lastY ? 'up' : 'down';
+          if (way !== e.faceWay && this.time - (e.turnedAt ?? -1) > 0.1) [e.faceWay, e.turnedAt] = [way, this.time];
+        }
+        if (e.anim !== 'hurt') e.anim = moving ? 'move' : 'idle';
+      }
+      const set = e.faces && e.anim !== 'hurt' ? e.faces[e.faceWay] : e.anim === 'hurt' ? e.hurtFrames! : e.anim === 'air' ? e.airFrames! : e.anim === 'move' ? e.moveFrames! : e.frames;
       // A new animation fades in over the old one, rather than a hard cut (flagship Phase C).
       const blend = visual.kind === 'image' ? visual.blend ?? 0 : 0;
       if (blend > 0 && e.animShown !== undefined && e.animShown !== e.anim) this.fadeFrom(e, blend);
@@ -3014,7 +3039,7 @@ export class Game {
       const shown = visual.kind === 'image' && visual.calm && this.reducedMotion() ? 0 : Math.floor(e.age * ((visual.kind === 'image' && visual.fps) || 8));
       // A picture chosen by one of the object's values does not animate: the value says which one shows.
       const chosen = visual.kind === 'image' && visual.frameBy ? clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, set.length - 1) : null;
-      e.frame = chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
+      e.frame = e.faces && e.anim === 'idle' ? 0 : chosen ?? (visual.kind === 'image' && visual.once ? Math.min(shown, set.length - 1) : shown % set.length);
       const sprite = e.view as Sprite;
       if (sprite.texture !== set[e.frame]) {
         sprite.texture = set[e.frame];
@@ -3293,15 +3318,17 @@ export class Game {
         destroyTree(e.view);
       }
     }
+    this.gone = this.entities.filter((e) => !e.alive);
     this.entities = this.entities.filter((e) => e.alive);
     this.listChanged();
+    this.sortStanding();
     this.refreshTexts(spawned.length > 0 || this.valuesChanged);
     this.valuesChanged = false;
     if (this.profile) t = this.lap('pictures and texts', t);
     this.watchStuck();
 
     if (this.hasStick) {
-      const finger = [...this.pointers.values()].find((p) => !p.drag && !this.onControl({ x: p.startX, y: p.startY }));
+      const finger = [...this.pointers.values()].find((p) => this.steers(p));
       this.stick.clear();
       if (finger) {
         const pull = Math.hypot(finger.x - finger.startX, finger.y - finger.startY);
@@ -3378,6 +3405,46 @@ export class Game {
     this.changeScene();
   }
 
+  /** While paused no animation runs, yet a picture chosen by a value (`frameBy`) follows it: the icons of the upgrade cards just dealt. */
+  private showChosenPicture(e: Entity): void {
+    const visual = e.def.visual;
+    if (!e.frames || visual.kind !== 'image' || !visual.frameBy) return;
+    const texture = e.frames[clamp(Math.round(e.values.get(visual.frameBy) ?? 0), 0, e.frames.length - 1)];
+    const sprite = e.view as Sprite;
+    if (!texture || sprite.texture === texture) return;
+    sprite.texture = texture;
+    sprite.pivot.set(texture.width / 2, texture.height / 2);
+  }
+
+  /**
+   * Objects that stand on the ground (`stands`) swap places among themselves, so that the lower one on the screen is
+   * drawn in front. Everything else keeps its place in the drawing order; nothing is moved when the order is right.
+   */
+  private sortStanding(): void {
+    const standing = this.entities.filter((e) => e.alive && e.def.stands && !e.def.fixed && e.view.parent === this.world);
+    if (standing.length < 2) return;
+    const children = this.world.children;
+    const placeOf = new Map(children.map((c, i) => [c as Container, i]));
+    const groups = new Map<number, Entity[]>();
+    for (const e of standing) {
+      const z = drawingZ(e.def);
+      const group = groups.get(z);
+      if (group) group.push(e);
+      else groups.set(z, [e]);
+    }
+    let moved = false;
+    for (const group of groups.values()) {
+      const places = group.map((e) => placeOf.get(e.view)!).sort((a, b) => a - b);
+      // The same height: the one drawn first stays behind.
+      group.sort((a, b) => a.y + a.height - (b.y + b.height) || placeOf.get(a.view)! - placeOf.get(b.view)!);
+      group.forEach((e, i) => {
+        if (children[places[i]] !== e.view) [children[places[i]], moved] = [e.view, true];
+      });
+    }
+    const group = this.world.renderGroup ?? this.world.parentRenderGroup;
+    if (moved && group) group.structureDidChange = true;
+  }
+
   /** While paused nothing moves and no clock runs; only rules about taps act, so that one of them can resume the game. */
   private updatePaused(dt: number): void {
     // A screen over the paused game is alive: its objects' entrances, and the give of a tapped button, play on.
@@ -3403,6 +3470,7 @@ export class Game {
     this.runBehaviorRules({ dt: 0, screenTapped: tapped, left: [] }, (rule) => rule.when.type === 'tap' || rule.when.type === 'tapObject');
     for (const e of this.entities) {
       e.tappable = e.visible;
+      this.showChosenPicture(e);
       this.syncView(e);
     }
     this.flushPointerEvents();
@@ -3791,7 +3859,7 @@ export class Game {
     }
     // The pedal of anything the player drives: the right arrow or a touch on the right half of the screen is forward, the left backward.
     let pedal = (this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0);
-    for (const p of this.pointers.values()) if (!p.drag && !this.onControl({ x: p.startX, y: p.startY })) pedal += p.x > this.view.width / 2 ? 1 : -1;
+    for (const p of this.pointers.values()) if (this.steers(p)) pedal += p.x > this.view.width / 2 ? 1 : -1;
     physics.throttle = Math.sign(pedal);
     const falling = new Map(this.entities.map((e) => [e, e.vy]));
     physics.step(this.entities, dt, this.gravity);
@@ -5202,6 +5270,18 @@ export class Game {
     return found;
   }
 
+  /**
+   * The objects of a group that were taken away in the last frame, with their last values. A `value` trigger looks
+   * at them too: an enemy whose life a shot took to 0 is counted even when another rule removed it in the same frame,
+   * so the order of the rules does not decide whether "when its life reaches 0" happens.
+   */
+  goneMatching(ref: Ref): Entity[] {
+    if (ref.by === 'self' || (ref.by !== 'id' && ref.spot)) return [];
+    if (ref.by === 'id') return this.gone.filter((e) => e.def.id === ref.id);
+    const where = ref.where;
+    return this.gone.filter((e) => e.def.tags.includes(ref.tag) && (!where || test(e.values.get(where.name) ?? 0, where.op, where.value)));
+  }
+
   /** The objects a per-object test holds for now but did not hold for when the rule was last looked at. */
   newlyHeld(ruleId: string, now: Set<Entity>): Entity[] {
     const before = this.ruleHeld.get(ruleId) ?? new Set<Entity>();
@@ -5940,7 +6020,7 @@ export class Game {
     }
     if (k.has('move') || k.has('drag')) {
       // A free finger (not on a button, not dragging) steers (stick, halves, follow-finger): "move". A drag: "drag".
-      this.pointers = new Map([...raw.pointers].filter(([, p]) => (p.drag ? !k.has('drag') : this.onControl({ x: p.startX, y: p.startY }) || !k.has('move'))));
+      this.pointers = new Map([...raw.pointers].filter(([, p]) => (p.drag ? !k.has('drag') : !this.steers(p) || !k.has('move'))));
     }
     if (k.has('move')) this.tilt = { x: 0, y: 0 };
     return raw;
@@ -6042,6 +6122,16 @@ export class Game {
    * is waiting for. Such a touch does not also make the player jump.
    */
   private pointerControl(screen:Point):boolean {return this.pointerControls.some(rule=>rule.when.type==='pointer'&&rule.when.target&&this.matching(rule.when.target).some(e=>this.touchHit(e,screen)));}
+
+  /**
+   * Whether a finger steers (stick, pedals): it landed on the open screen, not on a button. Asked once per finger: a
+   * button that pops up, or a tappable object that walks, under where the thumb landed does not take the steering away.
+   * A finger that landed on a button starts to steer when that button is gone.
+   */
+  steers(p: Pointer): boolean {
+    if (p.drag || p.control) return false;
+    return (p.open ||= !this.onControl({ x: p.startX, y: p.startY }));
+  }
 
   onControl(screen: Point): boolean {
     if ([...this.controlTags].some((tag) => this.hitsTag(screen, tag))) return true;
@@ -6739,6 +6829,18 @@ export class Game {
       const b = { x: stored.spaceX === 'runtime' ? o.def.x : stored.x, y: stored.spaceY === 'runtime' ? o.def.y : stored.y, width: stored.width, height: stored.height };
       const area = b.width * b.height;
       if (!cover(b) && area > largest && contains(b, centre)) { outer = o; holder = b; largest = area; }
+    }
+    // A title, badge or tab just outside a panel belongs to it too: a panel at least four times as large, within 80 design pixels.
+    if (!outer && !e.def.anchor) {
+      const NEAR = 80; let best = Infinity;
+      for (const o of this.entities) {
+        if (o === e || !o.def.fixed || !o.visible) continue;
+        const stored = this.hudBase.get(o); if (!stored) continue;
+        const b = { x: stored.spaceX === 'runtime' ? o.def.x : stored.x, y: stored.spaceY === 'runtime' ? o.def.y : stored.y, width: stored.width, height: stored.height };
+        const area = b.width * b.height;
+        if (cover(b) || area < base.width * base.height * 4 || !contains({ x: b.x - NEAR, y: b.y - NEAR, width: b.width + NEAR * 2, height: b.height + NEAR * 2 }, centre)) continue;
+        if (area < best) { best = area; outer = o; holder = b; }
+      }
     }
     const anchor = (outer ?? e).def.anchor ?? e.def.anchor;
     const share = (at: number, size: number) => at < size / 3 ? 0 : at > size * 2 / 3 ? 1 : .5;

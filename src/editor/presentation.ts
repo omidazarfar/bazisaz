@@ -115,11 +115,17 @@ export async function applyPresentation(project: GameProject, request: PresentRe
           if (best !== v.color) { v.color = best; changed.push(`${s.id}/${o.id}.color`); }
         }
         const lettersNow = HEXRE.test(v.color) ? v.color : '#ffffff';
+        // M4.B: an outline the author chose for the old letters must not swallow the new ones (dark letters on a dark outline)
+        if (typeof v.outline === 'string' && HEXRE.test(v.outline) && contrast(v.outline, lettersNow) < 2) {
+          if (lum(lettersNow) > 0.5) v.outline = darken(behind, 0.6); else delete (v as { outline?: string }).outline;
+          changed.push(`${s.id}/${o.id}.outline`);
+        }
         if (v.outline == null && lum(lettersNow) > 0.5 && th.ui.shadow !== false) { v.outline = darken(behind, 0.6); changed.push(`${s.id}/${o.id}.outline`); }
-      } else if (v.outline == null) {
+      } else if (v.outline == null || (typeof v.outline === 'string' && HEXRE.test(v.outline) && contrast(v.outline, letters) < 2)) {
         v.outline = lum(letters) > 0.5 ? ink : lighten(letters, 0.88);
         changed.push(`${s.id}/${o.id}.outline`);
       }
+      if (v.shadow === true && lum(HEXRE.test(v.color) ? v.color : '#ffffff') <= 0.5) { v.shadow = false; changed.push(`${s.id}/${o.id}.shadow`); }
       if (v.shadow === undefined && th.ui.shadow && lum(HEXRE.test(v.color) ? v.color : '#ffffff') > 0.5) v.shadow = true;
     }
   }

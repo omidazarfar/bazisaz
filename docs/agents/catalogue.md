@@ -4,7 +4,7 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 36 triggers, 88 actions, 37 behaviors, 9 visuals, 9 kinds of amount.
+Format version 3: 36 triggers, 88 actions, 38 behaviors, 9 visuals, 9 kinds of amount.
 
 ## Contents
 
@@ -12,7 +12,7 @@ Format version 3: 36 triggers, 88 actions, 37 behaviors, 9 visuals, 9 kinds of a
 - [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [pointer](#trigger-pointer) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
 - [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [cast](#action-cast) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
-- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [streak](#behavior-streak) · [afterimage](#behavior-afterimage) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
+- [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [signpost](#behavior-signpost) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [streak](#behavior-streak) · [afterimage](#behavior-afterimage) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
 
@@ -113,11 +113,14 @@ A thing in a scene, or a prefab to copy during play: where it is, its size, how 
 | `template` | `string` |  | A live copy of a template: the id of one of the scene's prefabs. Everything but its place, size and name is the template's; the editor keeps them in step, so changing one copy changes them all. The game itself ignores it. |  |
 | `invincible` | `number` |  | After losing health, this many seconds in which it cannot lose more; it blinks meanwhile. |  |
 | `healthBar` | `boolean` |  | Shows a small health bar above it. |  |
+| `barOf` | `string` |  | Shows a small bar above it for one of its own values instead, such as a life kept in a value `hp` that rules lower: full at `barMax`, or at the value it started with. One bar per object, so every enemy shows its own. |  |
+| `barMax` | `number` |  | The value of `barOf` at which the bar is full; by default the object's starting value. |  |
 | `round` | `boolean` |  | Treats the object as a circle when testing what it touches. Solid walls still stop it as a box. |  |
 | `rotation` | `number` |  | Turn, in degrees clockwise. What the object touches is tested against the turned shape; solid walls still stop it as an unturned box. |  |
 | `locked` | `boolean` |  | Editor only: the object cannot be picked or moved by clicking in the scene, like a background that should stay put. |  |
 | `screen` | `string` |  | The screen over the game this object belongs to (gap 9 of Night Survivors), such as "levelup": hidden until the action openScreen shows that screen, and in the editor drawn only while that screen is being edited. |  |
 | `z` | `number` |  | Drawing order (asked for by AI agents, 2026-11-30): an object with a higher number is drawn in front of one with a lower number; the same number (0 when left out), in the order of the list, the later in front. Objects of a screen over the game are drawn in front of everything else on the screen (the score, the buttons) whatever their number. The action layer still brings one to the front or the back during play. |  |
+| `stands` | `boolean` |  | Seen from above: it stands on the ground, so it is drawn in front of what stands further up the screen and behind what stands lower down (by the bottom edge of its box), anew each moment. People, enemies, trees, houses; not the ground itself. Only among objects of the same `z` that stand too. |  |
 | `opacity` | `number` |  | 1 is solid, 0 invisible. |  |
 | `fixed` | `boolean` |  | Stays in place on the screen while the camera moves, like a score or an on-screen button. Its x and y are screen positions, not world positions. |  |
 | `anchor` | `'top-left' \| 'top' \| 'top-right' \| 'left' \| 'center' \| 'right' \| 'bottom-left' \| 'bottom' \| 'bottom-right'` |  | For something fixed to the screen (flagship Phase D): which edge or corner it keeps its distance to when the phone's screen is taller or wider than the game's design, e.g. a pause button "top-right", a menu "center". Without it, it goes by which third of the screen it is in. Things inside it move with it. One of: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`. |  |
@@ -2097,6 +2100,7 @@ In the editor: «تغییر تنظیم یک رفتار» (group «اشیا»).
 | `setting` | `string` | yes | Is one of the number settings of the behavior named by `behavior`. | کدام تنظیمش |
 | `op` | `'set' \| 'add' \| 'multiply'` | yes | One of: `set`, `add`, `multiply`. | چه کار |
 | `amount` | `Amount` | yes | Is an Amount: a number, {"variable":…}, {"formula":…}, …. | چقدر |
+| `group` | `string` |  |  |  |
 
 Example:
 
@@ -3150,7 +3154,7 @@ Example:
 {"type":"interactable","prompt":"Open","distance":140,"by":"player"}
 ```
 
-Related: [interact](#trigger-interact), [attack](#behavior-attack), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
+Related: [interact](#trigger-interact), [attack](#behavior-attack), [signpost](#behavior-signpost), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
 
 ### mover
 <a id="behavior-mover"></a>
@@ -3305,7 +3309,7 @@ Example:
 {"type":"attack","targetTag":"player","reach":40,"slot":"melee","prepare":0.15,"telegraph":0.6,"active":0.25,"recover":0.4,"cooldown":1.2,"lunge":320,"waitAt":180,"warnColor":"#ff3b30"}
 ```
 
-Related: [attackPhase](#trigger-attackphase), [interactable](#behavior-interactable), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
+Related: [attackPhase](#trigger-attackphase), [interactable](#behavior-interactable), [signpost](#behavior-signpost), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
 
 ### guard
 <a id="behavior-guard"></a>
@@ -3426,6 +3430,30 @@ Example:
 ```
 
 Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [route](#behavior-route), [chase](#behavior-chase), [guard](#behavior-guard).
+
+### signpost
+<a id="behavior-signpost"></a>
+
+**A sign beside the player showing the way to the nearest object of a group (a goal off the screen).** Hidden while that object is within `hideWithin`, or when there is none.
+
+In the editor: «نشانه‌ی راه» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `fromTag` | `string` | yes | Is the name of a group (tag). | کنار کدام گروه |
+| `toTag` | `string` | yes | Is the name of a group (tag). | راهِ کدام گروه را نشان دهد |
+| `distance` | `number` | yes | How far from the `fromTag` object it stays, in the direction of the goal. | فاصله از آن |
+| `hideWithin` | `number` | yes | Hidden while the goal is at most this far away. | وقتی این‌قدر نزدیک است پنهان شود |
+| `turn` | `boolean` |  | Turns towards the goal (for an arrow picture that looks right). When absent: `false`. | به آن طرف بچرخد |
+| `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
+
+Example:
+
+```json
+{"type":"signpost","fromTag":"player","toTag":"totem","distance":230,"hideWithin":520}
+```
+
+Related: [interactable](#behavior-interactable), [attack](#behavior-attack), [streak](#behavior-streak), [afterimage](#behavior-afterimage).
 
 ### body
 <a id="behavior-body"></a>
@@ -3808,7 +3836,7 @@ Example:
 {"type":"streak","color":"#7fe7ff","endColor":"#2a6cff","width":18,"seconds":0.25,"when":"moving","blend":"add"}
 ```
 
-Related: [interactable](#behavior-interactable), [attack](#behavior-attack), [afterimage](#behavior-afterimage).
+Related: [interactable](#behavior-interactable), [attack](#behavior-attack), [signpost](#behavior-signpost), [afterimage](#behavior-afterimage).
 
 ### afterimage
 <a id="behavior-afterimage"></a>
@@ -3834,7 +3862,7 @@ Example:
 {"type":"afterimage","every":0.04,"fade":0.25,"count":6,"color":"#7fe7ff","alpha":0.5,"when":"dashing"}
 ```
 
-Related: [every](#trigger-every), [interactable](#behavior-interactable), [attack](#behavior-attack), [streak](#behavior-streak).
+Related: [every](#trigger-every), [interactable](#behavior-interactable), [attack](#behavior-attack), [signpost](#behavior-signpost), [streak](#behavior-streak).
 
 ### scrollImage
 <a id="behavior-scrollimage"></a>
@@ -3991,6 +4019,7 @@ Example:
 | `moveFrames` | `string[]` |  | Pictures shown instead while the object is moving sideways, such as a run cycle. |  |
 | `airFrames` | `string[]` |  | Pictures shown instead while an object with a body is off the ground, such as a jump pose. |  |
 | `hurtFrames` | `string[]` |  | Shown briefly after damage, before movement poses. |  |
+| `faces` | `{ down: string[]; up: string[]; left: string[]; right: string[] }` |  | Seen from above (no gravity): one set of pictures for each way it can face. The first of a set is it standing, the whole set is it walking that way; it keeps facing the way it last went. Used instead of `frames`, `moveFrames` and `flip`. Character sheets seen from above come with these four columns. |  |
 | `flip` | `boolean` |  | Mirrors the picture when the object moves left, so a character drawn facing right always faces where it is going. |  |
 | `frameBy` | `string` |  | Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. |  |
 | `once` | `boolean` |  | Plays the animation through once and holds its last picture, like an explosion. |  |
@@ -3998,6 +4027,7 @@ Example:
 | `repeat` | `'x' \| 'y'` |  | Repeats the picture to fill the object instead of stretching it: sideways (fitted to the height) or downward (fitted to the width). One of: `x`, `y`. |  |
 | `calm` | `boolean` |  | A decorative idle animation: with reduced motion on, only the first picture shows (presentation recipes set this). |  |
 | `blend` | `number` |  | Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut. |  |
+| `grow` | `number` |  | Draws the picture this many times larger than the object, around its centre (1 to 3, default 1). Only the picture grows: the collision box, hitboxInset and every distance rule keep the object's own size. Presentation uses it so a 56-unit character still reads on a phone. |  |
 | `slice` | `{ left: number; top: number; right: number; bottom: number }` |  | Nine-slice, for panels and buttons: this many pixels of the picture on each side keep their size (the corners never blur or stretch); the edges stretch one way and the middle both ways. |  |
 
 Example:
@@ -4115,7 +4145,7 @@ Wherever a field takes an Amount, any of these may go:
 | hit | `{ hit: HitField }` | Numeric contact data in a sweep callback; no current hit gives0. | `{"hit":"fraction"}` |
 | formula | `{ formula: string }` | Worked out from values, e.g. "(6 + 3 * up.wand) * might": the names of the game's values, `first.`/`second.`/`self.` values of the rule's objects, numbers, + - * / %, comparisons (1 or 0) and functions such as min, max, round and random (src/runtime/formula.ts). | `{"formula":"score * 2 + lives"}` |
 
-Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=` `==` `!=`; functions `min`, `max`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `clamp`, `random`, `pick`. Names are the game's values; `first.hp`, `second.x` and `self.speed` read objects of the rule; `lvl[pick]` is `lvl.3` when pick is 3.
+Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=` `==` `!=`; functions `min`, `max`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `sin`, `cos`, `angle`, `dist`, `clamp`, `random`, `pick`. Names are the game's values; `first.hp`, `second.x` and `self.speed` read objects of the rule; `lvl[pick]` is `lvl.3` when pick is 3.
 
 ## Names the engine knows
 

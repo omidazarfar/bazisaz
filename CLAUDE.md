@@ -18,9 +18,8 @@
   first (upstream study of Phaser, Godot, Nez, Defold, Box2D, Effekseer, Bevy, HaxeFlixel; licences; backlog).
 - What the product is, the decisions made so far and what is still unverified:
   the section "Where the project stands" in `README.md`.
-- How the editor is used, in Persian: `GUIDE-fa.md`. Keep it in step with any
-  change a user would notice.
-- Games are in English; the editor is in Persian. No templates or starter games.
+- **The goal since 2026-12-18 (owner):** a platform on which AI agents make games, not a Persian game maker for people («هدفمون… ساخت یک پلتفرم برای ایجنت هاست نه یه پلتفرم فارسی سازنده بازی توسط ادم ها… اون قسمتش رو میتونیم کنسل کنیم»). The Persian editor for people and `GUIDE-fa.md` are cancelled: do not build on them or keep them in step (their code stays until the owner says to remove it). Making a game cheaply (tokens, money) is set aside for now; the tester and the simulated players stay and are wanted.
+- Games are in English. Finished base games to start from are wanted (owner, 2026-12-16: «قانون بدون تمپلیت رو رها کن», drop the no-template rule).
   Ads, sign-up and hosting are set aside for now.
 - Before saying a change is done: `npm run build`, then `npm test` (needs Chrome;
   set `CHROME_PATH` if it is not in the usual place).
@@ -48,3 +47,7 @@ M3.B merged 235b182 (playtests b1012dc) and was closed by the owner's decision; 
 ## Current M3.D boundary (authorization f1cbb32, 2026-12-12)
 
 M3.C merged3eeb2f8 (playtests24b8d68); older no-M3.D statements are historical. Resume `docs/milestones/evidence/m3d/STATUS.md` on `codex/m3d-bounded-exploration`. Authorized: bounded solver/fuzzing/timing/strategy/regression evidence, actual runtime and replay prefixes first. Human replay requires the original explicitly supplied file; never fabricate it or publish raw private recording. Projected hashes are not full-state identities. No new game/independent agent, M3.E/F, general restore, Audio A3 or automatic merge.
+
+## Current agent-platform boundary (2026-12-18)
+
+Branch `claude/agent-platform` (from `claude/real-look-proof`, not merged). The first base game is `examples/base-games/village-survivors/` (the version the owner played and called good enough; `examples/village-survivors*` is the earlier attempt). Done there: six engine gaps the game met (`sin`/`cos`/`angle`/`dist` in formulas, value triggers see objects destroyed this frame, `barOf`/`barMax` bars, `signpost` behavior, `setBehavior` group, a steering thumb is not taken by an object walking under it) and `autoplay`, a ready-made player driven by a short plan (`docs/agents/autoplay.md`). Cost/economic work (M3.F follow-ups, token trials) waits for the owner. No merge without the owner's yes.

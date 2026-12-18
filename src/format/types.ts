@@ -561,6 +561,14 @@ export interface GameObject {
   invincible?: number;
   /** Shows a small health bar above it. */
   healthBar?: boolean;
+  /**
+   * Shows a small bar above it for one of its own values instead, such as a life kept in a value `hp` that rules
+   * lower: full at `barMax`, or at the value it started with. One bar per object, so every enemy shows its own.
+   * @example "hp"
+   */
+  barOf?: string;
+  /** The value of `barOf` at which the bar is full; by default the object's starting value. */
+  barMax?: number;
   /** Treats the object as a circle when testing what it touches. Solid walls still stop it as a box. */
   round?: boolean;
   /** Turn, in degrees clockwise. What the object touches is tested against the turned shape; solid walls still stop it as an unturned box. */
@@ -580,6 +588,13 @@ export interface GameObject {
    * @example 5
    */
   z?: number;
+  /**
+   * Seen from above: it stands on the ground, so it is drawn in front of what stands further up the screen and behind
+   * what stands lower down (by the bottom edge of its box), anew each moment. People, enemies, trees, houses; not the
+   * ground itself. Only among objects of the same `z` that stand too.
+   * @example true
+   */
+  stands?: boolean;
   /** 1 is solid, 0 invisible. */
   opacity?: number;
   /**
@@ -782,6 +797,12 @@ export interface ImageVisual {
   airFrames?: string[];
   /** Shown briefly after damage, before movement poses. */
   hurtFrames?: string[];
+  /**
+   * Seen from above (no gravity): one set of pictures for each way it can face. The first of a set is it standing, the
+   * whole set is it walking that way; it keeps facing the way it last went. Used instead of `frames`, `moveFrames` and
+   * `flip`. Character sheets seen from above come with these four columns.
+   */
+  faces?: { down: string[]; up: string[]; left: string[]; right: string[] };
   /** Mirrors the picture when the object moves left, so a character drawn facing right always faces where it is going. */
   flip?: boolean;
   /** Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. */
@@ -796,6 +817,8 @@ export interface ImageVisual {
   calm?: boolean;
   /** Seconds over which one animation fades into the next (resting → running → jumping) instead of a hard cut. */
   blend?: number;
+  /** Draws the picture this many times larger than the object, around its centre (1 to 3, default 1). Only the picture grows: the collision box, hitboxInset and every distance rule keep the object's own size. Presentation uses it so a 56-unit character still reads on a phone. */
+  grow?: number;
   /**
    * Nine-slice, for panels and buttons: this many pixels of the picture on each side keep their size (the corners
    * never blur or stretch); the edges stretch one way and the middle both ways.
@@ -873,6 +896,7 @@ export type Behavior = StateGate & (
   | LaunchBehavior
   | WaveBehavior
   | AttachBehavior
+  | SignpostBehavior
   | BlinkBehavior
   | ScrollImageBehavior
   | PulseBehavior
@@ -1518,6 +1542,24 @@ export interface AttachBehavior {
    * turns, so parts nest (shoulder → upper arm → forearm), each one's own turn (its animation) on top.
    */
   followAngle?: boolean;
+}
+
+/**
+ * A sign beside the player showing the way to the nearest object of a group (a goal off the screen). Hidden while that
+ * object is within `hideWithin`, or when there is none.
+ * @example
+ * {"type":"signpost","fromTag":"player","toTag":"totem","distance":230,"hideWithin":520}
+ */
+export interface SignpostBehavior {
+  type: 'signpost';
+  fromTag: string;
+  toTag: string;
+  /** How far from the `fromTag` object it stays, in the direction of the goal. */
+  distance: number;
+  /** Hidden while the goal is at most this far away. */
+  hideWithin: number;
+  /** Turns towards the goal (for an arrow picture that looks right). */
+  turn?: boolean;
 }
 
 /** Fades in and out. */

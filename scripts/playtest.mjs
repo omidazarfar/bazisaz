@@ -170,6 +170,7 @@ export class PlaytestLab {
     s.inputs.push(...added);
     s.pending.push(...added);
     s.pending.sort((a, b) => a.frame - b.frame || a.sequence - b.sequence);
+      const tapReceipts = [];
       for (let done = 0; done < count; ) {
         if (s.status !== 'active') throw new Error('Playtest cancelled.');
         const n = Math.min(30, count - done);
@@ -181,13 +182,39 @@ export class PlaytestLab {
           const fingers=new Map(pointers.map(p=>[p.pointerId,p]));
           // One dispatcher for the lab, the recording player and replay (src/runtime/replay.ts, M3.C).
           const dispatch = window.__bazisazReplay.dispatch;
+          // M4.B tap receipts: what a tap did, worked out BEFORE it is delivered and without changing anything. Input handling is untouched.
+          const receipts = [];
+          const receipt = (e) => {
+            const r = { frame: e.frame, input: e.type, at: [Math.round(e.x), Math.round(e.y)] };
+            try {
+              const rect = g.app.canvas.getBoundingClientRect();
+              const p = e.space === 'world' ? g.worldToScreen(e) : e.space === 'css' ? { x: e.x / rect.width * g.view.width, y: e.y / rect.height * g.view.height } : { x: e.x, y: e.y };
+              r.view = [Math.round(p.x), Math.round(p.y)];
+              const rules = (g.scene?.rules ?? []).filter((q) => q.when?.type === 'tapObject');
+              const tappable = [...new Set(rules.flatMap((q) => g.matching(q.when.target)))].filter((x) => x.alive && x.visible);
+              const hit = tappable.filter((x) => g.touchHit(x, p));
+              const gate = g.frozen ? 'the game is frozen (reading or pause)' : g.blocked?.('tap') ? 'an input gate blocks taps' : null;
+              if (g.age <= 0.35) { r.result = 'ignored'; r.why = `the scene opened ${g.age.toFixed(2)} s ago; taps in its first 0.35 s are ignored`; }
+              else if (gate) { r.result = 'ignored'; r.why = gate; }
+              else if (hit.length) { r.result = 'accepted'; r.hit = hit.map((x) => x.def.id).slice(0, 4); }
+              else if (rules.length === 0 && (g.scene?.rules ?? []).some((q) => q.when?.type === 'tap')) { r.result = 'accepted'; r.why = 'a tap-anywhere rule is waiting'; }
+              else {
+                r.result = 'hit nothing';
+                let best = null;
+                for (const x of tappable) { const b = g.boxOf(x), c = x.def.fixed ? { x: b.x + b.width / 2, y: b.y + b.height / 2 } : g.worldToScreen({ x: b.x + b.width / 2, y: b.y + b.height / 2 }), d = Math.hypot(c.x - p.x, c.y - p.y); if (!best || d < best.d) best = { id: x.def.id, at: [Math.round(c.x), Math.round(c.y)], d: Math.round(d) }; }
+                if (best) r.nearest = { id: best.id, centre: best.at, distance: best.d };
+                else r.why = 'nothing in this scene reacts to taps on an object';
+              }
+            } catch (err) { r.result = 'unknown'; r.why = 'could not inspect: ' + String(err && err.message || err).slice(0, 80); }
+            return r;
+          };
           for (let frame = start; frame < start + n; frame++) {
-            for (const e of due.filter((e) => e.frame === frame)) dispatch(g, e, fingers, keys);
+            for (const e of due.filter((e) => e.frame === frame)) { if ((e.type === 'tap' || e.type === 'pointerDown') && receipts.length < 16) receipts.push(receipt(e)); dispatch(g, e, fingers, keys); }
             if (explicitStep) g.stepFrame();
             g.stepManualFrame(frameTime);
           }
           const state = g.getState();
-          return { held: [...keys], pointers:[...fingers.values()], scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: g.getDebug().paused };
+          return { held: [...keys], pointers:[...fingers.values()], scene: state.scene, sceneTime: state.time, gamePaused: state.paused, debugPaused: g.getDebug().paused, receipts };
         }, { start: s.frame, n, due, held: [...s.held], pointers:[...s.pointers.values()], explicitStep, frameTime: s.settings.frameTime });
         if (s.status !== 'active') throw new Error('Playtest cancelled.');
         s.inFlight = null;
@@ -197,6 +224,7 @@ export class PlaytestLab {
         s.held = new Set(end.held);
         s.pointers=new Map(end.pointers.map(p=>[p.pointerId,p]));
         s.end = end;
+        if (end.receipts?.length) tapReceipts.push(...end.receipts.slice(0, 16 - tapReceipts.length));
         await new Promise((resolve) => setTimeout(resolve, 0));
       }
       // The lab's manual clock draws nothing, and PixiJS 8 keeps every object changed since the last drawn frame in
@@ -206,7 +234,8 @@ export class PlaytestLab {
       // Bounded Lab-only trace: comparison must not equate different render/advance schedules.
       if(s.qualityAdvances.length<256)s.qualityAdvances.push({start:s.frame-count,frames:count,explicitStep});
       else s.qualityTraceTruncated=true;
-      return { ...this.summary(s), ...s.end };
+      const { receipts: _kept, ...endState } = s.end ?? {};
+      return { ...this.summary(s), ...endState, ...(tapReceipts.length ? { taps: tapReceipts } : {}) };
   }
 
   async #observeOwned({ session, mode='screenshot', entityIds, instances, tags, variables, fields:requestedFields, diagnostics, ruleIds, limit = 12 }) {

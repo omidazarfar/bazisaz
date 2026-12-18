@@ -71,7 +71,7 @@ export function compile(req: VisualRequest): Compiled {
   const art = compileParts(def.build(variant), th, palette, req.seed ?? 0, CRISP.has(def.id));
   const margin = th.kit.glow ? 5 : th.kit.outline ? Math.ceil(th.kit.outline) + 1 : 2;
   // For interface identities (button, panel): the colour of the face that text will sit on, so labels can be made readable against it.
-  const face = def.family === 'ui' ? ramp(palette, req.seed ?? 0, th.naturals).hull : undefined;
+  const face = def.family === 'ui' ? ramp(palette, req.seed ?? 0, th.naturals)[variant === 'dark' ? 'dark' : 'hull'] : undefined;
   const surface = face ? (th.kit.darkFill ? mix(face, palette.dark, th.kit.darkFill) : face) : undefined;
   return { ...(surface ? { surface } : {}), ...(def.slice ? { slice: Math.round((def.slice + margin) * th.kit.scale) } : {}), art, id: visualId(req, variant, palName), width: art.width, height: art.height, shapes: art.shapes.length, theme: th.id, palette: palName, variant };
 }

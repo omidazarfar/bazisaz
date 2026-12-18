@@ -18,9 +18,8 @@ This project is worked on by two agents in turn, Claude Code and Codex.
 2. Follow the owner's rules in `CLAUDE.md`. They apply to every agent, not
    only Claude. In short:
    - Reply in Finglish, simply and step by step.
-   - Games are in English and the editor in Persian.
-   - No templates or starter games.
-   - Keep `GUIDE-fa.md` up to date.
+   - Games are in English. The goal since 2026-12-18 (owner): a platform on which AI agents make games, not a Persian game maker for people («هدفمون… ساخت یک پلتفرم برای ایجنت هاست نه یه پلتفرم فارسی سازنده بازی توسط ادم ها… اون قسمتش رو میتونیم کنسل کنیم»). The Persian editor for people and `GUIDE-fa.md` are cancelled: do not build on them or keep them in step (their code stays until the owner says to remove it). Making a game cheaply (tokens, money) is set aside for now; the tester and the simulated players stay and are wanted.
+   - Finished base games to start from are wanted (owner, 2026-12-16: «قانون بدون تمپلیت رو رها کن», drop the no-template rule).
    - Run `npm run build`, then `npm test`, before calling anything done.
 3. **At the end of your session, or when the owner says they are switching
    back,** update `HANDOFF.md`:

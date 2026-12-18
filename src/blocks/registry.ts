@@ -132,6 +132,7 @@ import { guard } from './behaviors/guard';
 import { launch } from './behaviors/launch';
 import { wave } from './behaviors/wave';
 import { attach } from './behaviors/attach';
+import { signpost } from './behaviors/signpost';
 import { jumper } from './behaviors/jumper';
 import { walker } from './behaviors/walker';
 import { moves } from './behaviors/moves';
@@ -247,7 +248,7 @@ const behaviors = [
   // Finger control.
   jumper, walker, moves, steer, followFinger, draggable, interactable,
   // Moving by itself.
-  mover, homing, patrol, route, chase, attack, guard, launch, wave, attach,
+  mover, homing, patrol, route, chase, attack, guard, launch, wave, attach, signpost,
   // Physics and camera.
   body, physics, joint, field, camera,
   // Making and ending.
