@@ -1,0 +1,11 @@
+Won at 2:08 (scene win), in scene You win.
+Health lost: Stage 4: enemy 70, ehit 54, tshadow 44, mmark 42.
+Buttons pressed 12 times.
+  0:15 Stage 4 level 20 kills 44 wcount 0 carry 1 bossHp 0 hp 140
+  0:30 Stage 4 level 21 kills 103 wcount 1 carry 0 bossHp 0 hp 152
+  0:45 Stage 4 level 23 kills 183 wcount 1 carry 1 bossHp 0 hp 160
+  1:00 Stage 4 level 24 kills 292 wcount 2 carry 0 bossHp 0 hp 160
+  1:15 Stage 4 level 25 kills 391 wcount 2 carry 1 bossHp 0 hp 160
+  1:30 Stage 4 level 26 kills 483 wcount 3 carry 0 bossHp 0 hp 135
+  1:45 Stage 4 level 27 kills 608 wcount 3 carry 0 bossHp 15203.13 hp 133
+  2:00 Stage 4 level 28 kills 708 wcount 3 carry 0 bossHp 4032.62 hp 99

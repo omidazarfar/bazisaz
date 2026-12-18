@@ -1,6 +1,6 @@
 # Village Survivors — the first base game
 
-A finished action game that agents start from (owner, 2026-12-18: "good enough as a first base game"). Three
+A finished action game that agents start from (owner, 2026-12-18: "good enough as a first base game"). Four
 stages with their own map, enemies, boss and goal; three ninjas with their own special attack; five weapons in three
 forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a joystick wherever the thumb lands.
 
@@ -18,6 +18,13 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
   makes shadow copies that dash.
 - **Stage 3, burnt lands:** break three fire totems (a sign beside the hero shows the way; each one makes the dragon
   12% weaker); Sky Dragon shows red dots, then breathes a line of fire (three lines when angry).
+- **Stage 4, sun desert** (added 2026-12-19 by a trial agent): bring three waters to the dry oasis in the middle, one
+  at a time from the ends of three roads (the sign shows the way; the ring around the oasis shows while you carry).
+  Carrying slows you 15% and brings gold racoons that knock the water out of your hands; each water heals 25 and makes
+  the tengu 12% weaker; the full oasis heals you in its ring. New foes: snakes, blue lizards, a grey rex that charges,
+  red eyes that throw fans of three, moles that dig in, mark where you stand and burst out there a second later.
+  Storm Tengu flies up; its shadow hunts you, stops and turns red, and it falls there with a ring of feathers (a second
+  ring and four whirlwinds when angry). Winning it ends the game.
 - Every boss gets angry at half its life: faster, bigger attacks.
 - **Special attack:** kills fill a meter; full, a button shows (only then, so it never sits under the moving thumb).
   Time nearly stops, the player taps a target, the ninja strikes and comes back. Blue: one hard blow. Crimson: a line
@@ -32,6 +39,7 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
   2026-12-18 every one of the last six runs won, so it may now be on the easy side.
 - Played by the owner on his phone (Android): "runs smoothly", "fun". Not tried on an iPhone or a weak phone.
 - Music is picked by name from the pack; no one has judged how it sounds.
+- Stage 4 has been played only by `autoplay` and in the playtest lab, not by a person, and not on a phone.
 
 ## Credits
 

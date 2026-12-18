@@ -123,5 +123,5 @@ for r in sc['over']['rules']:
   if r['id']=='r-68': r['sub']=[{'id':'ov-a','condition':C('stage','>=',2),'then':[{'type':'setText','target':ID('over-retry-word'),'text':'RETRY STAGE {stage}'}]}]
   if r['id']=='r-69':
     r['condition']=C('stage','>=',2);r['otherwise']=r['then'];r['then']=[snd('s-click',60),setv('hp',{'variable':'maxHp'}),setv('runGold',0),setv('sp',0)]
-    r['sub']=[{'id':'ov-b','condition':C('stage','==',2),'then':[{'type':'goToScene','scene':'play2'}]},{'id':'ov-c','condition':C('stage','==',3),'then':[{'type':'goToScene','scene':'play3'}]}]
+    r['sub']=[{'id':'ov-b','condition':C('stage','==',2),'then':[{'type':'goToScene','scene':'play2'}]},{'id':'ov-c','condition':C('stage','==',3),'then':[{'type':'goToScene','scene':'play3'}]},{'id':'ov-d','condition':C('stage','==',4),'then':[{'type':'goToScene','scene':'play4'}]}]
 O['over-retry-word']['visual']['size']=min(O['over-retry-word']['visual']['size'],22)

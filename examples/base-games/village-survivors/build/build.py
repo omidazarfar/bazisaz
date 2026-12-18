@@ -1,7 +1,7 @@
 import sys,os
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from lib import *
-from maps import S1,S2,S3
+from maps import S1,S2,S3,S4
 ROOT=os.path.abspath(os.path.join(HERE,'..','..','..','..'))+'/';OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,'..','game.json')
 p=json.load(open(ROOT+'examples/night-survivors.json'));p['assets']=A
 sc={s['id']:s for s in p['scenes']};base=sc['play'];O={o['id']:o for s in p['scenes'] for o in s['objects']}
@@ -20,11 +20,12 @@ def rule(id,when,then,cond=None,also=None,sub=None,group='Run',note=None,otherwi
 every=lambda s:{'type':'every','seconds':s if isinstance(s,(int,float)) else fm(s)}
 # ================= sounds and music of the pack
 AU='Audio/';SO=AU+'Sounds/'
-for i,f in {'s-fire':'Elemental/Fireball.wav','s-ice':'Magic & Skill/Magic1.wav','s-orb':'Magic & Skill/Magic3.wav','s-boom':'Elemental/Explosion2.wav','s-kunai':'Whoosh & Slash/Slash.wav','s-star':'Whoosh & Slash/Slash3.wav','s-giant':'Whoosh & Slash/Slash5.wav','s-zap':'Magic & Skill/Magic2.wav','s-water':'Elemental/Water5.wav','s-meteor':'Elemental/Explosion4.wav','s-hurt':'Hit & Impact/Impact.wav','s-kill':'Hit & Impact/Hit3.wav','s-gem':'Bonus/Coin.wav','s-alert':'Alert/Alert3.wav','s-bossdie':'Elemental/Explosion6.wav','s-click':'Menu/Accept.wav','s-no':'Menu/Cancel.wav','s-power':'Bonus/PowerUp1.wav','s-jump':'Jump & Bounce/Bounce.wav','s-heal':'Magic & Skill/Heal.wav','s-whirl':'Whoosh & Slash/Whoosh.wav','s-dash':'Whoosh & Slash/Launch.wav','s-perfect':'Bonus/Bonus2.wav','s-ready':'Magic & Skill/Spirit.wav','s-aim':'Magic & Skill/Strange.wav','s-lock':'Menu/Accept5.wav','s-strike':'Whoosh & Slash/Sword2.wav','s-clang':'Hit & Impact/Hit6.wav','s-fuse':'Alert/Alert5.wav','s-run':'Alert/Alert2.wav'}.items(): sound(i,SO+f,'32k',22050)
+for i,f in {'s-fire':'Elemental/Fireball.wav','s-ice':'Magic & Skill/Magic1.wav','s-orb':'Magic & Skill/Magic3.wav','s-boom':'Elemental/Explosion2.wav','s-kunai':'Whoosh & Slash/Slash.wav','s-star':'Whoosh & Slash/Slash3.wav','s-giant':'Whoosh & Slash/Slash5.wav','s-zap':'Magic & Skill/Magic2.wav','s-water':'Elemental/Water5.wav','s-meteor':'Elemental/Explosion4.wav','s-hurt':'Hit & Impact/Impact.wav','s-kill':'Hit & Impact/Hit3.wav','s-gem':'Bonus/Coin.wav','s-alert':'Alert/Alert3.wav','s-bossdie':'Elemental/Explosion6.wav','s-click':'Menu/Accept.wav','s-no':'Menu/Cancel.wav','s-power':'Bonus/PowerUp1.wav','s-jump':'Jump & Bounce/Bounce.wav','s-heal':'Magic & Skill/Heal.wav','s-whirl':'Whoosh & Slash/Whoosh.wav','s-dash':'Whoosh & Slash/Launch.wav','s-perfect':'Bonus/Bonus2.wav','s-ready':'Magic & Skill/Spirit.wav','s-aim':'Magic & Skill/Strange.wav','s-lock':'Menu/Accept5.wav','s-strike':'Whoosh & Slash/Sword2.wav','s-clang':'Hit & Impact/Hit6.wav','s-fuse':'Alert/Alert5.wav','s-run':'Alert/Alert2.wav',
+  's-wings':'Creature/Wings2.wav','s-pour':'Elemental/Water3.wav','s-jar':'Bonus/Bonus.wav','s-dig':'Jump & Bounce/Bounce3.wav','s-erupt':'Hit & Impact/Impact4.wav','s-steal':'Hit & Impact/Hit2.wav','s-dive':'Elemental/Explosion3.wav'}.items(): sound(i,SO+f,'32k',22050)
 for i,f in {'j-level':'LevelUp1','j-evolve':'Success2','j-clear':'Secret1','j-over':'GameOver','j-win':'Success1'}.items(): sound(i,AU+f'Jingles/{f}.wav','40k')
-for i,f in {'m-title':'4 - Village','m-1':'1 - Adventure Begin','m-2':'19 - Ascension','m-3':'24 - Final Area','m-boss':'17 - Fight'}.items(): sound(i,AU+f'Musics/{f}.ogg','48k',32000)
+for i,f in {'m-title':'4 - Village','m-1':'1 - Adventure Begin','m-2':'19 - Ascension','m-3':'24 - Final Area','m-boss':'17 - Fight','m-4':'13 - Mystical','m-boss4':'34  - Fight'}.items(): sound(i,AU+f'Musics/{f}.ogg','48k',32000)
 # ================= variables, lists
-for v in('tk','st','bt','bc','wt1','wt2','wt3','wt4','wt5','ok','evo','clear','n','c1Idx','c2Idx','c3Idx','homeX','homeY','inv','perf','hits','gap','side','told','pts','rk','hh','sp','aim','aimT','aimLeft','picks','picksMax','ready','used','fus','hc','pa','pb','qa','qb','hi','fa','fb','sk','dx','dy','dl','ux','uy','ext','ex.1','ex.2','ex.3','ey.1','ey.2','ey.3','kl','pn',*[f'lvl.{i}' for i in range(11,19)],'tx.1','tx.2','tx.3','ty.1','ty.2','ty.3','rage','rageStart','bossHalf','bossX','bossY','bdx','bdy','bdl','l1x','l1y','l2x','l2y','l3x','l3y','kb','tcount','goalOn','gx','gy','gd','shrineHp','shrineOk','totemHp','qinv','wcool','gi','price.spirit'): p['variables'].append({'name':v,'initial':0,'saved':False})
+for v in('tk','st','bt','bc','wt1','wt2','wt3','wt4','wt5','ok','evo','clear','n','c1Idx','c2Idx','c3Idx','homeX','homeY','inv','perf','hits','gap','side','told','pts','rk','hh','sp','aim','aimT','aimLeft','picks','picksMax','ready','used','fus','hc','pa','pb','qa','qb','hi','fa','fb','sk','dx','dy','dl','ux','uy','ext','ex.1','ex.2','ex.3','ey.1','ey.2','ey.3','kl','pn',*[f'lvl.{i}' for i in range(11,19)],'tx.1','tx.2','tx.3','ty.1','ty.2','ty.3','rage','rageStart','bossHalf','bossX','bossY','bdx','bdy','bdl','l1x','l1y','l2x','l2y','l3x','l3y','kb','tcount','goalOn','gx','gy','gd','shrineHp','shrineOk','totemHp','qinv','wcool','gi','price.spirit','wcount','carry','jcool','oasisOk','sx','sy','tdx','tdy','tdl','told4','toldj'): p['variables'].append({'name':v,'initial':0,'saved':False})
 p['variables']+=[{'name':'owned3','initial':0,'saved':True},{'name':'shop.spirit','initial':0,'saved':True},{'name':'stage','initial':1,'saved':False},{'name':'spNeed','initial':38,'saved':False}]
 for v in p['variables']:
   if v['name']=='cap': v['initial']=48
@@ -39,7 +40,7 @@ names=[WEAP[w][(0,0,1,1,2)[l]] for w in range(5) for l in range(5)]+[n for n,_ i
 descs=[WD[w][l] for w in range(5) for l in range(5)]+[d for _,d in PASS+FUSE+GIFT for _ in range(5)]
 tags=[('NEW!','LEVEL 2','NEW FORM!','LEVEL 4','FINAL FORM!')[l] for w in range(5) for l in range(5)]+[('NEW!' if l==0 else f'LEVEL {l+1}') for _ in PASS for l in range(5)]+['FUSION!']*25+['GIFT']*15
 assert max(map(len,descs))<=19,max(descs,key=len)
-p['lists']=[{'name':'upName','kind':'text','initial':names},{'name':'upDesc','kind':'text','initial':descs},{'name':'upTag','kind':'text','initial':tags},{'name':'pool','kind':'number','initial':[]},{'name':'fuseHint','kind':'text','initial':[' ']+[f'+ {WEAP[w][(0,0,1,1,2)[l]]} = FUSION' for w in range(5) for l in range(5)]+[f'{WEAP[w][2]} + {WEAP[(w+1)%5][2]}' for w in range(5)]},{'name':'goalWords','kind':'text','initial':[' ','SHRINE SAVED! +15','THE SHRINE FELL']+[f'TOTEMS BROKEN {k}/3' for k in range(4)]},{'name':'rankList','kind':'text','initial':['C','B','A','S']},{'name':'rankGift','kind':'text','initial':['KEEP TRYING!','+40 GOLD','+80 GOLD, HALF HEAL','+150 GOLD, FULL HEAL']}]
+p['lists']=[{'name':'upName','kind':'text','initial':names},{'name':'upDesc','kind':'text','initial':descs},{'name':'upTag','kind':'text','initial':tags},{'name':'pool','kind':'number','initial':[]},{'name':'fuseHint','kind':'text','initial':[' ']+[f'+ {WEAP[w][(0,0,1,1,2)[l]]} = FUSION' for w in range(5) for l in range(5)]+[f'{WEAP[w][2]} + {WEAP[(w+1)%5][2]}' for w in range(5)]},{'name':'goalWords','kind':'text','initial':[' ','SHRINE SAVED! +15','THE SHRINE FELL']+[f'TOTEMS BROKEN {k}/3' for k in range(4)]+[f'WATER BROUGHT {k}/3' for k in range(4)]},{'name':'rankList','kind':'text','initial':['C','B','A','S']},{'name':'rankGift','kind':'text','initial':['KEEP TRYING!','+40 GOLD','+80 GOLD, HALF HEAL','+150 GOLD, FULL HEAL']}]
 # ================= people
 hero={'pl-c1':'Actor/CharacterAnimated/NinjaBlue/Separate/Walk.png','pl-c2':'Actor/CharacterAnimated/NinjaRed2/Separate/Walk.png','pl-c3':'Actor/CharacterAnimated/NinjaGreen/Separate/Walk.png'}
 def monster(id,name,w,h,spd,hp,tags=(),fps=8,g=1.5,**k):
@@ -54,7 +55,14 @@ STG={
    runs=(22,52,80),waves=[(0,15,(2.2,.7,.05,0,.06)),(15,35,(2.7,1.2,.1,.14,.06)),(35,60,(3.0,1.6,.15,.2,.07)),(60,999,(3.2,1.8,.2,.25,.08))]),
  3:dict(name='BURNT LANDS',land=S3,weather='embers',bg='#b08e7c',music='m-3',bt=105,hurt=6,boss=('SKY DRAGON',12500),
    foes=[monster('e3-a','Skull',54,54,162,62,fps=10),monster('e3-b','Flam',58,58,118,130,('split',)),monster('e3-c','Cyclope2',92,88,92,520,('big',),g=1.45,take=.3),monster('e3-d','DragonYellow',62,62,85,160,('shooter',)),monster('e3-e','Larva',60,58,86,190,('bomber',))],
-   runs=(24,52,82),waves=[(0,15,(2.4,.6,.06,.06,.05)),(15,40,(2.9,1.1,.11,.14,.06)),(40,70,(3.2,1.4,.16,.2,.07)),(70,999,(3.4,1.6,.2,.24,.08))])}
+   runs=(24,52,82),waves=[(0,15,(2.4,.6,.06,.06,.05)),(15,40,(2.9,1.1,.11,.14,.06)),(40,70,(3.2,1.4,.16,.2,.07)),(70,999,(3.4,1.6,.2,.24,.08))]),
+ # stage 4: bring water to the dry oasis. Snakes swarm, lizards press, the grey rex charges, red eyes throw fans of three, moles dig under you
+ 4:dict(name='SUN DESERT',land=S4,weather='none',bg='#ffad5d',music='m-4',bt=110,hurt=8,boss=('STORM TENGU',28000),
+   foes=[monster('e4-a','Snake3',50,48,172,100,fps=10),monster('e4-b','Reptile',58,56,122,210,fps=9),monster('e4-c','Grey Trex',94,88,96,860,('big',),g=1.45,take=.3),monster('e4-d','Eye2',54,58,82,240,('shooter',)),monster('e4-e','Mole2',60,56,98,280,('burrow',))],
+   runs=(28,60,88),waves=[(0,15,(2.6,.9,.07,.07,.09)),(15,40,(3.2,1.4,.12,.16,.13)),(40,75,(3.5,1.7,.18,.22,.15)),(75,999,(3.8,1.9,.22,.26,.17))])}
+STG[4]['foes'][4]['values'].update(mt=0,mr=0)
+# gold racoons come only for the water you carry: quick, weak, they knock it out of your hands
+THIEF=monster('thief','GoldRacoon',58,56,275,150,('thief',));THIEF['glow']='#fff3a0'
 food=obj('food',0,0,56,56,img(add('food',op('Items/Food/Sushi.png'))),tags=['food'],stands=True,behaviors=[{'type':'lifetime','seconds':20},{'type':'pulse','amount':.12,'seconds':.8}])
 mini=monster('mini','Flam',34,34,150,22);mini['values']['hp']=50
 for s_ in STG.values():
@@ -134,7 +142,7 @@ bm=op('Items/Projectile/Bomb.png');wc=cut(op(FX+'Magic/Circle/SpriteSheetOrange.
 for k in range(6):
   q=Image.new('RGBA',(64,64));d=ImageDraw.Draw(q);d.ellipse((2,2,61,61),fill=(226,50,40,(70,110)[k%2]),outline=(255,230,160,255));rr=30-k*5;d.ellipse((32-rr,32-rr,32+rr,32+rr),outline=(255,255,255,255));q.alpha_composite(bm,(26,25));mk.append(add(f'mark{k}',q))
 MARK=obj('mark',0,0,220,220,img(mk[0],frames=mk[1:],fps=5,once=True),tags=['mark'],behaviors=[{'type':'lifetime','seconds':1.35}],z=0)
-RUN={1:('WildBoar/SpriteSheet.png',92,86,470),2:('Horse/SpriteSheetBlackSide.png',126,88,560),3:('Lion/SpriteSheetRedSide.png',150,80,640)}
+RUN={1:('WildBoar/SpriteSheet.png',92,86,470),2:('Horse/SpriteSheetBlackSide.png',126,88,560),3:('Lion/SpriteSheetRedSide.png',150,80,640),4:('Hyena/SpriteSheet.png',100,92,690)}
 def runner(n,side):
   f,w,h,spd=RUN[n];ids=[]
   for k,c in enumerate(cut(op('Actor/Animal/'+f),2)):
@@ -254,6 +262,12 @@ def boss(n):
       q.alpha_composite(L,(max(0,cx-8-L.width),max(0,cy-34)));q.alpha_composite(R,(min(150-R.width,cx+8),max(0,cy-34)))
       q.alpha_composite(hd,(cx-hd.width//2,max(0,cy-22+mouth)));return q
     walk=[dragon(s,round(14*math.sin(s/6*2*math.pi)),round(3*math.sin(s/6*2*math.pi))) for s in range(6)];ch=[dragon(s,24,-2-s,2) for s in range(3)];at=[dragon(s,-20,6,4) for s in range(3)];fr=walk+ch+at;w,h,g=230,190,1.75;spd=115
+  if n==4:
+    # the three sheets put the feet at different heights: line them up, then one box for all (76x60)
+    d='TenguRed/'
+    def al(c,dy): q=Image.new('RGBA',(82,82));q.paste(c,(0,dy));return q.crop((3,22,79,82))
+    walk=[al(c,23) for c in cut(op(BD+d+'Walk.png'),10)];ch=[al(c,0) for c in cut(op(BD+d+'Attack.png'),15)[:6]];at=[al(c,10) for c in cut(op(BD+d+'Trans.png'),11)[:9]]
+    walk=shadowed(walk,(20,53,56,60));ch=shadowed(ch,(20,53,56,60));fr=walk+ch+at;w,h,g=228,180,1;spd=125
   ids=[add(f'boss{n}-{i}',c) for i,c in enumerate(fr)];nw,nc,na=len(walk),len(ch),len(at);BOX[n]=(w,h)
   if n==2:
     global CLONE
@@ -362,10 +376,87 @@ def comppic(icon):
   q=Image.new('RGBA',(26,26));d=ImageDraw.Draw(q);d.ellipse((0,0,25,25),fill='#141b1b');d.ellipse((1,1,24,24),fill='#ffd45e');d.ellipse((3,3,22,22),fill='#2a1a10')
   i=icon.crop(icon.getbbox());k=16/max(i.size);i=i.resize((max(1,round(i.width*k)),max(1,round(i.height*k))),0);q.alpha_composite(i,(13-i.width//2,13-i.height//2));return q
 add('comp2',comppic(st(*STAMP['monk'][:5])),3);add('comp3',comppic(cut(op(FX+'Elemental/Flam/SpriteSheet.png'),8)[3]),3)
+# ================= stage 4: the dry oasis, the water to bring, the tengu's shadow, the moles' marks
+WATER='Items/Object/Water.png';add('comp4',comppic(op(WATER)),3)
+OASIS=(2000,1730);JSPOTS=[(3550,1900),(520,2120),(2150,3550)]  # the oasis is in the middle; the waters at the ends of three roads
+def blob(W_,H_,s,seed=3):
+  cx,cy=W_/2,H_/2;rx,ry=W_/2*s,H_/2*s;m=set()
+  for y in range(H_):
+    for x in range(W_):
+      a=math.atan2((y+.5-cy)/ry,(x+.5-cx)/rx);r=math.hypot((x+.5-cx)/rx,(y+.5-cy)/ry)
+      if r<.97*(1+.06*math.sin(3*a+seed)+.04*math.sin(5*a+2*seed)): m.add((x,y))
+  return m
+def oasispics():
+  # drawn in the pack's colours at the map's own pixel size (96x76 art pixels = 300x238): a stone rim, cracked mud, then water at 1/3, 2/3, full
+  W_,H_=96,76;rim=blob(W_,H_,1.0);mud=blob(W_,H_,.82);rr=random.Random(8);cracks=[];o=[]
+  for _ in range(10):
+    x,y=rr.uniform(24,72),rr.uniform(18,58);pts=[(x,y)]
+    for _ in range(3): x+=rr.uniform(-7,7);y+=rr.uniform(-4,4);pts.append((x,y))
+    cracks.append(pts)
+  edge=lambda m,x,y:any((x+a,y+b) not in m for a,b in((1,0),(-1,0),(0,1),(0,-1)))
+  for k in range(4):
+    q=Image.new('RGBA',(W_,H_));px=q.load()
+    for (x,y) in rim: px[x,y]=(20,27,27,255) if edge(rim,x,y) else (210,179,125,255) if (x,y+3) not in rim else (236,213,173,255)
+    for (x,y) in mud: px[x,y]=(150,96,58,255) if edge(mud,x,y) else (201,140,86,255)
+    d=ImageDraw.Draw(q)
+    for c in cracks: d.line(c,fill=(150,96,58,255))
+    if k:
+      wat=blob(W_,H_,.82*(.52,.76,1.0)[k-1],seed=3+k)
+      for (x,y) in wat: px[x,y]=(242,234,241,255) if (x,y-1) not in wat else (61,166,189,255) if ((x,y+1) not in wat or (x,y+2) not in wat) else (95,205,228,255)
+      if k==3:
+        for x,y in((30,30),(58,26),(44,44),(66,40)): px[x,y]=(255,255,255,255);px[x+1,y]=(242,234,241,255)
+    o.append(add(f'oasis{k}',q))
+  return o
+OP=oasispics()
+def jarpic(k):
+  q=Image.new('RGBA',(28,30));d=ImageDraw.Draw(q);d.ellipse((1,19,26,29),fill=(120,220,255,60+50*k));d.ellipse((5,21,22,28),fill=(190,245,255,90+50*k));q.alpha_composite(op(WATER),(2,0));return q
+def shadowpic(lock):
+  q=Image.new('RGBA',(84,56));d=ImageDraw.Draw(q);c=(255,59,48,255) if lock else (255,138,60,230)
+  d.ellipse((2,2,81,53),fill=(40,16,30,105));d.ellipse((16,12,67,43),fill=(40,16,30,70));d.ellipse((2,2,81,53),outline=c,width=2 if lock else 1)
+  if lock:
+    for a,b,e,f in((42,4,42,14),(42,42,42,52),(4,28,16,28),(68,28,80,28)): d.line((a,b,e,f),fill=c,width=2)
+  return q
+def markpic(k):
+  q=Image.new('RGBA',(40,26));d=ImageDraw.Draw(q);d.ellipse((1,1,38,24),fill=(110,62,30,70+50*k),outline=(120,58,24,255));d.ellipse((8,6,31,19),outline=(255,220,150,160+60*k))
+  for a,b,e,f in((20,4,18,11),(20,22,23,15),(6,13,13,12),(34,13,27,14)): d.line((a,b,e,f),fill=(90,40,16,255))
+  return q
+def sandy(im,light=(255,226,170),dark=(196,128,62)):
+  q=im.copy();px=q.load()
+  for y in range(q.height):
+    for x in range(q.width):
+      a,b,c,t=px[x,y]
+      if t: px[x,y]=(light if a+b+c>500 else dark)+(t,)
+  return q
+def whirlpics():
+  sp=[sandy(c) for c in cut(op(FX+'Magic/Spirit/SpriteSheet.png'),5)];o=[]
+  for k in range(5):
+    q=Image.new('RGBA',(40,40))
+    for j in range(3): w_=sp[(k+2*j)%5].rotate(120*j+k*24,expand=True);q.alpha_composite(w_,(20-w_.width//2,20-w_.height//2))
+    o.append(add(f'whirl{k}',q))
+  return o
+def featherpic():
+  q=op('Items/Resource/feather.png').rotate(45,expand=True,resample=0);px=q.load()
+  for y in range(q.height):
+    for x in range(q.width):
+      a,b,c,t=px[x,y]
+      if t: v=(a+b+c)//3;px[x,y]=((70,24,40,255) if v<120 else (200,40,52,255) if v<200 else (255,120,110,255))
+  return q.crop(q.getbbox())
+TSHADOW=obj('tshadow',0,0,260,173,img(add('tsh0',shadowpic(0)),frames=[add('tsh1',shadowpic(1))],frameBy='pic'),values={'pic':0},tags=['tshadow'],z=0,behaviors=[{'type':'chase','targetTag':'player','speed':200},{'type':'pulse','amount':.06,'seconds':.3},{'type':'lifetime','seconds':4}])
+D4=[obj('jar',0,0,88,94,anim([add(f'jar{k}',jarpic(k)) for k in range(2)],3),tags=['jar'],stands=True,behaviors=[{'type':'pulse','amount':.1,'seconds':.6}]),THIEF,TSHADOW,
+  obj('tblast',0,0,216,136,{'kind':'rect','color':'#000000'},opacity=0,tags=['tblast'],behaviors=[{'type':'lifetime','seconds':.3}]),
+  fx('dustring','Smoke/SmokeCircular/SpriteSheet.png',8,400,16,.47),dict(copy.deepcopy(next(e for e in E if e['id']=='quake')),id='quakefx',name='quakefx',tags=[],width=230,height=205),fx('digfx','Smoke/SmokeCircular/SpriteSheet.png',8,160,18,.47),fx('splash','Elemental/Water/SpriteSheet.png',11,300,16,.82),
+  obj('whirl',0,0,130,130,anim(whirlpics(),12),tags=['whirl'],z=2,hitboxInset=22,behaviors=[{'type':'lifetime','seconds':3.2}]),
+  shot('e-feather',[featherpic()],40,56,3.0,['ehit'],hitboxInset=6),shot('e-sand',[tint(c,(236,170,255),(120,46,190)) for c in eb],50,50,3.0,['ehit']),
+  obj('mmark',0,0,132,86,anim([add(f'mmark{k}',markpic(k)) for k in range(2)],6),tags=['mmark'],z=0,behaviors=[{'type':'lifetime','seconds':1.15}])]
 def goalbits(n):
   if n==1: return []
   return [obj('compass',0,0,88,88,img(f'comp{n}'),visible=False,z=6,tags=['compass'],behaviors=[{'type':'pulse','amount':.12,'seconds':.4}]),
-    T('goal-t',360,206,('GUARD THE SHRINE {shrineHp:int}%' if n==2 else 'BREAK THE TOTEMS {tcount}/3'),18,'#8ff2f5',fixed=True)]+[obj(f'tspot{k}',x-5,y-5,10,10,{'kind':'rect','color':'#000000'},opacity=0) for k,(x,y) in enumerate(SPOTS,1) if n==3]
+    T('goal-t',360,206,{2:'GUARD THE SHRINE {shrineHp:int}%',3:'BREAK THE TOTEMS {tcount}/3',4:'WATER FOR THE OASIS {wcount}/3'}[n],18,'#8ff2f5',fixed=True)]+[obj(f'tspot{k}',x-5,y-5,10,10,{'kind':'rect','color':'#000000'},opacity=0) for k,(x,y) in enumerate(SPOTS,1) if n==3]+\
+    ([obj(f'jspot{k}',x-5,y-5,10,10,{'kind':'rect','color':'#000000'},opacity=0) for k,(x,y) in enumerate(JSPOTS,1)]+[obj('janchor',0,0,10,10,{'kind':'rect','color':'#000000'},opacity=0)] if n==4 else [])
+def oasisbits():
+  # under everything: the oasis and its ring (shown while you carry water, and for good once it is full: then it heals)
+  x,y=OASIS;return [obj('oasis',x-150,y-119,300,238,img(OP[0],frames=OP[1:],frameBy='pic'),values={'pic':0},tags=['oasis']),obj('ozone',x-220,y-165,440,330,img('szone'),tags=['ozone'],visible=False,opacity=.85,behaviors=[{'type':'pulse','amount':.05,'seconds':.7}])]
+CARRY=obj('carried',0,0,50,50,img(add('carried',(lambda q:q.crop(q.getbbox()))(op(WATER)))),tags=['carried'],visible=False,z=6,behaviors=[{'type':'attach','targetTag':'player','offsetX':3,'offsetY':-58}])
 # ================= rules
 BASE={r['id']:r for r in base['rules']}
 hurt=lambda f:{'type':'setValue','target':'second','name':'hp','op':'subtract','amount':fm(f'{f} * second.take')}
@@ -375,6 +466,7 @@ shoot=lambda q,pat,n,spd,spread=0,dir=0,aim='enemy',frm=HERO:{'type':'shoot','fr
 beh=lambda t,b,s,a:{'type':'setBehavior','target':t,'behavior':b,'setting':s,'op':'set','amount':a if not isinstance(a,str) else fm(a)}
 show=lambda t:{'type':'show','target':TAG(t)};hide=lambda t:{'type':'hide','target':TAG(t)};call=lambda n,**k:{'type':'call','name':n,**k}
 words=lambda small,big:[{'type':'setText','target':ID('bn-small'),'text':small},{'type':'setText','target':ID('bn-big'),'text':big},show('banner'),{'type':'effect','target':ID('bn-box'),'kind':'pop','seconds':.3}]
+SPD='(250 + 35 * lvl.6) * (1 - 0.15 * carry)'
 def skill_rules(R,n,s,ouch):
   # the strike: kills fill a meter; full, a button appears. Time nearly stops, you tap a foe, the hero cuts it down and is back
   free=[C('clear','==',0)];SEEN=dict(spot={'is':'on','tag':'view'})
@@ -407,7 +499,7 @@ def skill_rules(R,n,s,ouch):
   R.append(rule('strike3-0',{'type':'called','name':'strike3'},[call('home')],C('picks','<',3),group='Strike'))
   R.append(rule('home',{'type':'called','name':'home'},[{'type':'moveTo','target':ID('anchor'),'x':fm('homeX + 23'),'y':fm('homeY + 23')},{'type':'glide','target':TAG('shade'),'x':fm('homeX - 17'),'y':fm('homeY - 17'),'seconds':.14,'ease':'out'},{'type':'wait','seconds':.15},die(TAG('shade')),hide('dark'),{'type':'setOpacity','target':HERO,'opacity':1},{'type':'setOpacity','target':TAG('through'),'opacity':.4},put('landing',HERO),snd('s-perfect',40),setv('hp',fm('min(maxHp, hp + 8)')),{'type':'floatText','target':HERO,'text':'+8','color':'#8dff6a','size':28},setv('aim',0),{'type':'wait','seconds':.5},setv('inv',0)],group='Strike',note='Back where it stood; half a second more of safety'))
   R.append(rule('where',{'type':'eachEvery','target':HERO,'seconds':.05},[setv('homeX',fm('first.x')),setv('homeY',fm('first.y'))],C('aim','==',0),group='Strike'))
-  R.append(rule('hero-waits',{'type':'called','name':'strike'},[beh(HERO,'steer','speed',50),{'type':'wait','seconds':.9},beh(HERO,'steer','speed','250 + 35 * lvl.6')],group='Strike'))
+  R.append(rule('hero-waits',{'type':'called','name':'strike'},[beh(HERO,'steer','speed',50),{'type':'wait','seconds':.9},beh(HERO,'steer','speed',SPD)],group='Strike'))
   R.append(rule('strike-cuts',touch('strike'),[{'type':'setValue','target':'second','name':'hp','op':'subtract','amount':fm('second.isb * bossMax * (0.04 + 0.07 * second.take) + (1 - second.isb) * (130 + 42 * level) * might * max(0.55, second.take)')},white,put('h-claw','second',20)],group='Strike',note='A boss loses 8% of its life, 21% when it is dizzy'))
   # the big ones: armour, a warned charge, then dizzy and soft
   big=TAG('big')
@@ -417,10 +509,10 @@ def skill_rules(R,n,s,ouch):
   R.append(rule('big-armour',{'type':'attackPhase','target':big,'phase':'cooldown'},[{'type':'setValue','target':'first','name':'take','op':'set','amount':.3}],group='Skill'))
   R.append(rule('big-hits',{'type':'touch','phase':'stay','every':.4,'a':HERO,'b':big},ouch(round(s['hurt']*2.5))+[{'type':'shake','strength':8}],C('inv','==',0),[{'of':'second','name':'attacking','op':'==','value':1},C('clear','==',0)],group='Skill'))
   # bombs: land where you stand; they hurt the crowd as well
-  R.append(rule('bomb-throw',{'type':'eachEvery','target':TAG('bomber'),'seconds':3.8},[put('mark',HERO,n),snd('s-fuse',20)],C('clear','==',0),[C('st','>',3)],group='Skill'))
-  R.append(rule('bomb-bursts',{'type':'eachEvery','target':TAG('mark'),'seconds':1.25},[put('eboom','first'),snd('s-boom',45),{'type':'shake','strength':5}],group='Skill'))
-  R.append(rule('bomb-hits-hero',{'type':'touch','a':HERO,'b':TAG('eboom')},ouch(round(s['hurt']*2.4)),C('inv','==',0),[C('clear','==',0)],group='Skill'))
-  R.append(rule('bomb-hits-crowd',{'type':'touch','a':TAG('eboom'),'b':TAG('enemy')},[{'type':'setValue','target':'second','name':'hp','op':'subtract','amount':60*n*n},white],group='Skill'))
+  if n!=4: R.append(rule('bomb-throw',{'type':'eachEvery','target':TAG('bomber'),'seconds':3.8},[put('mark',HERO,n),snd('s-fuse',20)],C('clear','==',0),[C('st','>',3)],group='Skill'))
+  if n!=4: R.append(rule('bomb-bursts',{'type':'eachEvery','target':TAG('mark'),'seconds':1.25},[put('eboom','first'),snd('s-boom',45),{'type':'shake','strength':5}],group='Skill'))
+  if n!=4: R.append(rule('bomb-hits-hero',{'type':'touch','a':HERO,'b':TAG('eboom')},ouch(round(s['hurt']*2.4)),C('inv','==',0),[C('clear','==',0)],group='Skill'))
+  if n!=4: R.append(rule('bomb-hits-crowd',{'type':'touch','a':TAG('eboom'),'b':TAG('enemy')},[{'type':'setValue','target':'second','name':'hp','op':'subtract','amount':60*n*n},white],group='Skill'))
   # stampede: nine lanes, two of them free
   lanes=range(9)
   for k,t in enumerate(s['runs']):
@@ -445,16 +537,47 @@ def goal_rules(R,n,s,ouch):
     R.append(rule('totem-calls',{'type':'eachEvery','target':TAG('totem'),'seconds':3.0},[put('e3-b','first'),put('e3-a','first')],C('clear','==',0),[C('cap','>',{'count':'enemy'})],group='Goal'))
     R.append(rule('totem-falls',{'type':'value','target':TAG('totem'),'name':'hp','op':'<=','value':0},[setv('tcount',1,'add'),setv('goalOn',0),die(TAG('tbar')),put('blastfx','first'),put('food','first'),setv('sp',fm('min(spNeed, sp + spNeed * 0.3)')),setv('runGold',20,'add'),{'type':'shake','strength':14},snd('s-bossdie',70),{'type':'slowMotion','amount':.4,'seconds':.5},*words('TOTEM BROKEN','{tcount} OF 3'),{'type':'wait','seconds':2.0},hide('banner')],group='Goal',note='Each totem broken: the dragon will be 12% weaker',
       sub=[{'id':'tf-a','condition':C('tcount','<',3),'then':[{'type':'wait','seconds':.6},call('nexttotem')]},{'id':'tf-b','condition':C('tcount','>=',3),'then':[*words('ALL TOTEMS BROKEN!','THE DRAGON COMES'),setv('st',fm(f"max(st, {s['bt']} - 6)")),{'type':'wait','seconds':2.4},hide('banner')]}]))
+  if n==4:
+    # bring three waters, one at a time, from far out to the dry oasis. Carrying is slower and draws thieves
+    OX,OY=OASIS;ON={'of':HERO,'touching':'ozone','name':'','op':'==','value':1}
+    R.append(rule('goal-start',{'type':'start'},[{'type':'wait','seconds':3.2},call('nextjar')],group='Goal'))
+    R.append(rule('nextjar',{'type':'called','name':'nextjar'},[setv('goalOn',1),snd('s-alert',60)],C('bossAlive','==',0),group='Goal',sub=[{'id':f'nj-{k}','condition':C('wcount','==',k-1),'then':[put('jar',ID(f'jspot{k}')),setv('gx',x),setv('gy',y)]} for k,(x,y) in enumerate(JSPOTS,1)]+[{'id':'nj-w','condition':C('wcount','==',0),'then':words('THE OASIS IS DRY','BRING IT 3 WATERS')+[{'type':'wait','seconds':2.6},hide('banner')]}]))
+    R.append(rule('jar-take',{'type':'touch','phase':'stay','every':.1,'a':HERO,'b':TAG('jar')},[setv('carry',1),die('second'),show('carried'),show('ozone'),setv('gx',OX),setv('gy',OY),beh(HERO,'steer','speed',SPD),put('healfx',HERO),snd('s-jar',60),{'type':'floatText','target':HERO,'text':'WATER!','color':'#8ff2f5','size':30},put('thief','offscreen',count=fm('3 + wcount'))],C('carry','==',0),[C('jcool','<=',0),C('clear','==',0)],group='Goal',note='Carrying water: 15% slower, and thieves come for it',
+      sub=[{'id':'jt-w','condition':C('toldj','==',0),'then':[setv('toldj',1),*words('TAKE IT TO THE OASIS','WATCH FOR THIEVES!'),{'type':'wait','seconds':2.4},hide('banner')]}]))
+    R.append(rule('thieves',every(3.5),[put('thief','offscreen')],C('carry','==',1),[C('clear','==',0),C('cap','>',{'count':'enemy'})],group='Goal',note='Gold racoons keep coming while you carry'))
+    R.append(rule('steal',{'type':'touch','a':HERO,'b':TAG('thief')},[setv('carry',0),hide('carried'),hide('ozone'),beh(HERO,'steer','speed',SPD),setv('tdx',fm('first.x - second.x')),setv('tdy',fm('first.y - second.y')),setv('tdl',fm('max(1, sqrt(tdx * tdx + tdy * tdy))')),
+      setv('gx',fm('clamp(first.x + 28 + tdx / tdl * 230, 300, 3700)')),setv('gy',fm('clamp(first.y + 28 + tdy / tdl * 230, 300, 3700)')),{'type':'moveTo','target':ID('janchor'),'x':fm('gx - 5'),'y':fm('gy - 5')},put('jar',ID('janchor')),setv('jcool',.8),put('splash',ID('janchor')),put('puff','second'),die('second'),
+      snd('s-steal',70),snd('s-pour',40),{'type':'shake','strength':6},{'type':'floatText','target':HERO,'text':'THIEF!','color':'#ffd45e','size':32}],C('carry','==',1),[C('clear','==',0)],group='Goal',note='A thief knocks the water out of your hands and runs: it lands away from it'))
+    R.append(rule('jar-unstick',every(.5),[{'type':'moveTo','target':TAG('jar'),'x':fm('homeX - 16'),'y':fm('homeY - 30')},setv('gx',fm('homeX + 28')),setv('gy',fm('homeY + 16'))],{'of':TAG('jar'),'touching':'wall','name':'','op':'==','value':1},group='Goal',note='Water that fell into a house comes back to your feet'))
+    R.append(rule('jar-cool',every(.1),[setv('jcool',fm('max(0, jcool - 0.1)'))],C('jcool','>',0),group='Goal'))
+    R.append(rule('water-in',every(.1),[setv('carry',0),setv('wcount',1,'add'),setv('goalOn',0),hide('carried'),hide('ozone'),beh(HERO,'steer','speed',SPD),{'type':'setValue','target':ID('oasis'),'name':'pic','op':'set','amount':{'variable':'wcount'}},put('splash',ID('oasis')),put('healfx',HERO),
+      setv('hp',fm('min(maxHp, hp + 25)')),setv('sp',fm('min(spNeed, sp + spNeed * 0.3)')),setv('runGold',20,'add'),{'type':'shake','strength':10},snd('s-pour',80),snd('j-clear',50),{'type':'slowMotion','amount':.4,'seconds':.5},{'type':'floatText','target':HERO,'text':'+25','color':'#8dff6a','size':28},*words('WATER BROUGHT','{wcount} OF 3'),{'type':'wait','seconds':2.0},hide('banner')],ON,[C('carry','==',1),C('clear','==',0)],group='Goal',note='Each water heals 25, and the tengu will be 12% weaker',
+      sub=[{'id':'wi-a','condition':C('wcount','<',3),'then':[{'type':'wait','seconds':.6},call('nextjar')]},{'id':'wi-b','condition':C('wcount','>=',3),'then':[setv('oasisOk',1),show('ozone'),*words('THE OASIS LIVES!','ITS WATER HEALS YOU'),setv('st',fm(f"max(st, {s['bt']} - 6)")),{'type':'wait','seconds':2.4},hide('banner')]}]))
+    R.append(rule('oasis-heals',every(1),[setv('hp',fm('min(maxHp, hp + 3)')),put('healfx',HERO,1)],ON,[C('oasisOk','==',1),C('hp','<',{'variable':'maxHp'})],group='Goal',note='The full oasis heals you in its ring'))
+def stage4_rules(R,s,ouch):
+  # the tengu's fall and its whirlwinds hurt once each (a short guard after, like the quake)
+  guard=[{'type':'shake','strength':10},setv('qinv',1),{'type':'wait','seconds':.7},setv('qinv',0)]
+  R.append(rule('dive-hits-hero',{'type':'touch','a':HERO,'b':TAG('tblast')},ouch(round(s['hurt']*3.2))+guard,C('clear','==',0),[C('inv','==',0),C('qinv','==',0)],group='Boss',note='Standing in the red shadow when the tengu lands'))
+  R.append(rule('whirl-hits-hero',{'type':'touch','a':HERO,'b':TAG('whirl')},ouch(round(s['hurt']*2))+guard,C('clear','==',0),[C('inv','==',0),C('qinv','==',0)],group='Boss'))
+  R.append(rule('shadow-where',{'type':'eachEvery','target':TAG('tshadow'),'seconds':.05},[setv('sx',fm('first.x + first.width / 2')),setv('sy',fm('first.y + first.height / 2'))],group='Boss',note='Where the tengu will fall'))
+  # moles: every few seconds one dives, marks where you stand, slides there under the sand and bursts out a second later
+  MS=next(b_ for b_ in s['foes'][4]['behaviors'] if b_['type']=='chase')['speed']
+  me=lambda nm,a:{'type':'setValue','target':'first','name':nm,'op':'set','amount':a};mt=lambda op,v:{'of':'first','name':'mt','op':op,'value':v}
+  R.append(rule('burrow',{'type':'eachEvery','target':TAG('burrow'),'seconds':.1},[{'type':'setValue','target':'first','name':'mt','op':'add','amount':1}],C('clear','==',0),group='Enemies',note='Moles dig in, mark where you stand, and burst out there a second later',
+    sub=[{'id':'bu-0','condition':{'of':'first','name':'mr','op':'==','value':0},'then':[me('mr',1),me('mt',fm('random(-14, 6)'))]},
+         {'id':'bu-a','condition':mt('==',30),'then':[beh('first','chase','speed',0),{'type':'setOpacity','target':'first','opacity':.3},me('take',.2),me('mx',fm('homeX + 28 - first.width / 2')),me('my',fm('homeY + 28 - first.height / 2')),put('digfx','first'),put('mmark',HERO),snd('s-dig',35)]},
+         {'id':'bu-b','condition':mt('==',31),'then':[{'type':'glide','target':'first','x':fm('first.mx'),'y':fm('first.my'),'seconds':.9,'ease':'smooth'}]},
+         {'id':'bu-c','condition':mt('>=',41),'then':[{'type':'setOpacity','target':'first','opacity':1},me('take',1),beh('first','chase','speed',MS),put('quake','first'),put('digfx','first'),snd('s-erupt',40),me('mt',fm('random(-12, 0)'))]}]))
 def rules(n,s,nw,nc,na,spd):
   bname,bhp=s['boss'];R=[]
   first=[{'type':'resetVariables'},setv('maxHp',fm('100 + 25 * shop.vital')),setv('hp',{'variable':'maxHp'}),setv('spNeed',fm('38 * (1 - 0.08 * shop.spirit)'))] if n==1 else [setv('maxHp',fm('max(100, maxHp)')),setv('hp',fm('min(maxHp, max(60, hp + 40))'))]
-  start=first+[setv('stage',n),setv('st',0),setv('bossAlive',0),setv('clear',0),setv('bt',0),setv('inv',0),setv('aim',0),setv('ready',0),setv('hits',0),setv('perf',0),setv('tcount',0),setv('goalOn',0),setv('rage',0),setv('rageStart',0),setv('shrineOk',0),setv('qinv',0)]
+  start=first+([setv('cap',56)] if n==4 else [])+[setv('stage',n),setv('st',0),setv('bossAlive',0),setv('clear',0),setv('bt',0),setv('inv',0),setv('aim',0),setv('ready',0),setv('hits',0),setv('perf',0),setv('tcount',0),setv('goalOn',0),setv('rage',0),setv('rageStart',0),setv('shrineOk',0),setv('qinv',0),setv('wcount',0),setv('carry',0),setv('jcool',0),setv('oasisOk',0)]
   sub=[]
   for c in(1,2,3): sub.append({'id':f'born{c}','condition':C('char','==',c),'then':([setv(f'lvl.{c}',1)] if n==1 else [])+[put(f'pl-c{c}',ID('home')),put(f'through-c{c}',ID('home'))]+([{'type':'setValue','target':ID('sp-btn'),'name':'pic','op':'set','amount':1},{'type':'setText','target':ID('sp-word'),'text':'FIRE CUT!'}] if c==2 else [])+([{'type':'setValue','target':ID('sp-btn'),'name':'pic','op':'set','amount':2},{'type':'setText','target':ID('sp-word'),'text':'LEAF STORM!'}] if c==3 else [])})
-  sub+=[{'id':'born-go','condition':None,'then':[call('recompute'),beh(HERO,'steer','speed','250 + 35 * lvl.6')]+words(f'STAGE {n}',s['name'])+[snd('j-evolve' if n>1 else 'j-clear',60),{'type':'wait','seconds':2.2},hide('banner')]}]
+  sub+=[{'id':'born-go','condition':None,'then':[call('recompute'),beh(HERO,'steer','speed',SPD)]+words(f'STAGE {n}',s['name'])+[snd('j-evolve' if n>1 else 'j-clear',60),{'type':'wait','seconds':2.2},hide('banner')]}]
   R.append(rule('start',{'type':'start'},start,sub=sub))
   R.append(rule('clock',every(1),[setv('time',1,'add'),setv('st',1,'add')],C('clear','==',0)))
-  R.append(rule('boss-comes',every(.5),[setv('bossAlive',1),setv('bossMax',fm(f'{bhp} * (1 - 0.12 * tcount)')),setv('bossHp',{'variable':'bossMax'}),setv('bossHalf',fm('bossMax / 2')),setv('rage',0),setv('bt',0),put('boss','offscreen'),{'type':'setValue','target':TAG('boss'),'name':'hp','op':'set','amount':{'variable':'bossMax'}},show('bossui'),snd('s-alert',80),{'type':'shake','strength':14},{'type':'playMusic','music':'m-boss','fade':.6},call('bosswords')],C('st','>=',s['bt']),[C('bossAlive','==',0),C('clear','==',0),C('aim','==',0)],group='Boss',sub=[{'id':'bc-t','condition':C('stage','==',3),'then':[die(TAG('totem')),die(TAG('tbar')),setv('goalOn',0)]},{'id':'bc-z','condition':C('stage','==',3),'also':[C('tcount','==',0)],'then':[setv('rageStart',1)]},{'id':'bc-r','condition':C('rageStart','==',1),'then':[{'type':'wait','seconds':2.2},call('enrage')]}]))
+  R.append(rule('boss-comes',every(.5),[setv('bossAlive',1),setv('bossMax',fm(f'{bhp} * (1 - 0.12 * (tcount + wcount))')),setv('bossHp',{'variable':'bossMax'}),setv('bossHalf',fm('bossMax / 2')),setv('rage',0),setv('bt',0),put('boss','offscreen'),{'type':'setValue','target':TAG('boss'),'name':'hp','op':'set','amount':{'variable':'bossMax'}},show('bossui'),snd('s-alert',80),{'type':'shake','strength':14},{'type':'playMusic','music':'m-boss4' if n==4 else 'm-boss','fade':.6},call('bosswords')],C('st','>=',s['bt']),[C('bossAlive','==',0),C('clear','==',0),C('aim','==',0)],group='Boss',sub=([{'id':'bc-t','condition':C('stage','==',3),'then':[die(TAG('totem')),die(TAG('tbar')),setv('goalOn',0)]},{'id':'bc-z','condition':C('stage','==',3),'also':[C('tcount','==',0)],'then':[setv('rageStart',1)]}] if n!=4 else [])+([{'id':'bc-w','condition':C('stage','==',4),'then':[die(TAG('jar')),setv('carry',0),setv('goalOn',0),hide('carried'),beh(HERO,'steer','speed',SPD)]},{'id':'bc-w2','condition':C('stage','==',4),'also':[C('oasisOk','==',0)],'then':[hide('ozone')]},{'id':'bc-z4','condition':C('stage','==',4),'also':[C('wcount','==',0)],'then':[setv('rageStart',1)]}] if n==4 else [])+[{'id':'bc-r','condition':C('rageStart','==',1),'then':[{'type':'wait','seconds':2.2},call('enrage')]}]))
   R.append(rule('boss-angry',every(.2),[call('enrage')],C('bossAlive','==',1),[C('rage','==',0),C('bossHp','<=',{'variable':'bossHalf'}),C('clear','==',0)],group='Boss',note='Half its life gone: it gets angry'))
   R.append(rule('enrage',{'type':'called','name':'enrage'},[setv('rage',1),put('ragefx',TAG('boss')),{'type':'flash','target':TAG('boss'),'color':'#ff3b30','seconds':.5},{'type':'shake','strength':16},snd('s-alert',80),snd('s-bossdie',40),{'type':'zoomPunch','amount':1.1,'seconds':.4},*words(bname,'IS ANGRY!'),{'type':'wait','seconds':1.8},hide('banner')],C('rage','==',0),group='Boss',note='Faster, and every attack grows'))
   R.append(rule('boss-where',{'type':'eachEvery','target':TAG('boss'),'seconds':.05},[setv('bossX',fm('first.x + first.width / 2')),setv('bossY',fm('first.y + first.height / 2'))],group='Boss'))
@@ -462,8 +585,9 @@ def rules(n,s,nw,nc,na,spd):
   ouch=lambda a:[setv('hp',a,'subtract'),setv('hits',1,'add'),{'type':'flash','target':HERO,'color':'#ff1744','seconds':.15},snd('s-hurt',45)]
   R.append(rule('contact',every(.5),ouch(s['hurt']),{'of':HERO,'touching':'enemy','name':'','op':'==','value':1},[C('clear','==',0),C('inv','==',0)]))
   R.append(rule('shot-hits-hero',{'type':'touch','a':HERO,'b':TAG('ehit')},ouch(round(s['hurt']*2.2))+[die('second'),{'type':'shake','strength':6}],C('clear','==',0),[C('inv','==',0)]))
-  R.append(rule('fire-hits-hero',{'type':'touch','a':HERO,'b':TAG('bfire')},ouch(round(s['hurt']*1.8))+[{'type':'shake','strength':6},setv('qinv',1),{'type':'wait','seconds':.7},setv('qinv',0)],C('clear','==',0),[C('inv','==',0),C('qinv','==',0)]))
+  if n!=4: R.append(rule('fire-hits-hero',{'type':'touch','a':HERO,'b':TAG('bfire')},ouch(round(s['hurt']*1.8))+[{'type':'shake','strength':6},setv('qinv',1),{'type':'wait','seconds':.7},setv('qinv',0)],C('clear','==',0),[C('inv','==',0),C('qinv','==',0)]))
   R.append(rule('quake-hits-hero',{'type':'touch','a':HERO,'b':TAG('quake')},ouch(round(s['hurt']*2.5))+[{'type':'shake','strength':8},setv('qinv',1),{'type':'wait','seconds':.7},setv('qinv',0)],C('clear','==',0),[C('inv','==',0),C('qinv','==',0)]))
+  if n==4: stage4_rules(R,s,ouch)
   skill_rules(R,n,s,ouch);goal_rules(R,n,s,ouch)
   R.append(rule('dead',{'type':'variable','name':'hp','op':'<=','value':0},[call('endRun'),{'type':'goToScene','scene':'over'}]))
   for k in('r-10','r-11'): R.append(copy.deepcopy(BASE[k]))
@@ -503,18 +627,27 @@ def rules(n,s,nw,nc,na,spd):
     for q,r in zip(s['foes'],m):
       if r: acts.append(put(q['id'],'offscreen',count=fm(f"{int(r)} + (random(1, 100) <= {round((r%1)*100)})")))
     R.append(rule(f'wave-{a+1}',every(.5),acts,C('cap','>',{'count':'enemy'}),[C('st','>=',t0),C('st','<',t1),C('clear','==',0)],group='Enemies'))
-  if n>1: R.append(rule('spit',{'type':'eachEvery','target':TAG('shooter'),'seconds':2.6},[shoot('e-ice' if n==2 else 'e-spit','aimed',1,250 if n==2 else 290,0,0,'player','first')],C('clear','==',0),group='Enemies'))
+  if n in(2,3): R.append(rule('spit',{'type':'eachEvery','target':TAG('shooter'),'seconds':2.6},[shoot('e-ice' if n==2 else 'e-spit','aimed',1,250 if n==2 else 290,0,0,'player','first')],C('clear','==',0),group='Enemies'))
+  if n==4: R.append(rule('spit',{'type':'eachEvery','target':TAG('shooter'),'seconds':3.2},[shoot('e-sand','aimed',3,235,30,0,'player','first'),snd('s-orb',14)],C('clear','==',0),group='Enemies',note='Red eyes: a fan of three'))
   R.append(rule('big-drops-food',{'type':'value','target':TAG('big'),'name':'hp','op':'<=','value':0},[put('food','first',3)],group='Enemies'));R.append(rule('boss-food',every(11),[put('food',TAG('enemy',pick='random'),3)],C('bossAlive','==',1),group='Boss',note='Something to eat during a boss'));R.append(rule('eat',{'type':'touch','a':HERO,'b':TAG('food')},[setv('hp',fm('min(maxHp, hp + 20)')),put('healfx',HERO),die('second'),snd('s-heal',50),{'type':'floatText','target':HERO,'text':'+20','color':'#b6f06a','size':30}],group='Enemies',note='A sushi heals 20'))
   if n==3: R.append(rule('split',{'type':'value','target':TAG('split'),'name':'hp','op':'<=','value':0},[put('mini','first',count=2)],group='Enemies'))
   # boss: 2.6 s after you, 1 s winding up, 0.9 s striking
-  c1,c2,c3,c4=26,36,45,60;bo=TAG('boss')
+  c1,c2,c3,c4=(20,38,47,62) if n==4 else (26,36,45,60);bo=TAG('boss')
   pose=f'(bc < {c1}) * (bc % {nw}) + (bc >= {c1}) * (bc < {c2}) * ({nw} + min({nc-1}, floor((bc - {c1}) * {nc} / {c2-c1}))) + (bc >= {c2}) * (bc < {c3}) * ({nw+nc} + min({na-1}, floor((bc - {c2}) * {na} / {c3-c2}))) + (bc >= {c3}) * (floor(bc / 4) % 2)'
+  if n==4: pose=f'(bc < {c1}) * (bc % {nw}) + (bc >= {c1}) * (bc < {c2}) * ({nw} + min({nc-1}, bc - {c1})) + (bc >= {c2}) * (bc < {c3}) * ({nw+nc} + min({na-1}, bc - {c2})) + (bc >= {c3}) * (floor(bc / 4) % 2)'
   at=lambda k,acts,i:{'id':f'b-{i}','condition':C('bc','==',k),'then':acts}
   strike={1:[at(c2,[beh(bo,'chase','speed',560),snd('s-jump',60)],'go'),at(c2+6,[beh(bo,'chase','speed',0),put('quake',bo),shoot('quakeshot','ring','8 + 2 * rage',230,aim='',frm=bo),snd('s-meteor',60),{'type':'shake','strength':12}],'land')],
           2:[at(8,[put('clone',bo,count=fm('1 + rage')),put('puff',bo),snd('s-dash',60),{'type':'floatText','target':bo,'text':'SHADOW COPY!','color':'#9fc8ff','size':28}],'clone'),at(c2,[beh(bo,'chase','speed',430),snd('s-giant',60),shoot('e-ice','ring','12 + 2 * rage',300,aim='',frm=bo)],'go'),at(c2+4,[snd('s-giant',60),shoot('e-ice','ring','12 + 2 * rage',300,0,15,'',bo)],'two'),at(c2+6,[beh(bo,'chase','speed',0)],'stop')],
           3:[at(c1,[setv('bdx',fm('homeX + 28 - bossX')),setv('bdy',fm('homeY + 28 - bossY')),setv('bdl',fm('max(1, sqrt(bdx * bdx + bdy * bdy))')),setv('l1x',fm('bdx / bdl')),setv('l1y',fm('bdy / bdl')),setv('l2x',fm('l1x * 0.88 - l1y * 0.47')),setv('l2y',fm('l1x * 0.47 + l1y * 0.88')),setv('l3x',fm('l1x * 0.88 + l1y * 0.47')),setv('l3y',fm('l1y * 0.88 - l1x * 0.47')),{'type':'repeat','times':8,'into':'kb','name':'bdots'}],'aim'),
      {'id':'b-breath','condition':C('bc','>=',c2),'also':[C('bc','<=',c2+7)],'then':[setv('kb',fm(f'bc - {c2} + 1')),call('bflames')]},at(c2,[snd('s-fire',80),snd('s-meteor',50),{'type':'shake','strength':8}],'roar'),
-     at(c2+8,[snd('s-fire',60),shoot('e-fire','ring','10 + 4 * rage',290,0,8,'',bo),{'type':'shake','strength':8}],'three')]}[n]
+     at(c2+8,[snd('s-fire',60),shoot('e-fire','ring','10 + 4 * rage',290,0,8,'',bo),{'type':'shake','strength':8}],'three')],
+          4:[at(c1+1,[put('tshadow',HERO),beh(TAG('tshadow'),'chase','speed','(250 + 35 * lvl.6) * (0.72 + 0.2 * rage)'),snd('s-wings',70)],'shadow'),
+     {'id':'b-tell','condition':C('bc','==',c1+1),'also':[C('told4','==',0)],'then':[setv('told4',1),*words('THE TENGU DIVES','RUN FROM ITS SHADOW'),{'type':'wait','seconds':2.4},hide('banner')]},
+     at(c1+6,[{'type':'setValue','target':bo,'name':'take','op':'set','amount':0},put('dustring',bo),{'type':'glide','target':bo,'x':fm('bossX - 114'),'y':fm('bossY - 1500'),'seconds':.45,'ease':'in'},snd('s-wings',70)],'up'),
+     at(c1+12,[beh(TAG('tshadow'),'chase','speed',0),{'type':'setValue','target':TAG('tshadow'),'name':'pic','op':'set','amount':1},{'type':'flash','target':TAG('tshadow'),'color':'#ff3b30','seconds':.3},snd('s-alert',60)],'lock'),
+     at(c2,[{'type':'moveTo','target':bo,'x':fm('sx - 114'),'y':fm('sy - 1340')},{'type':'glide','target':bo,'x':fm('sx - 114'),'y':fm('sy - 172'),'seconds':.36,'ease':'in'},snd('s-dash',70)],'dive'),
+     at(c2+4,[put('tblast',TAG('tshadow')),put('dustring',TAG('tshadow')),put('puff',TAG('tshadow')),put('quakefx',TAG('tshadow')),shoot('e-feather','ring','8 + 4 * rage',270,0,0,'',bo),die(TAG('tshadow')),{'type':'setValue','target':bo,'name':'take','op':'set','amount':.55},{'type':'shake','strength':14},snd('s-dive',70),snd('s-boom',40)],'land'),
+     {'id':'b-whirl','condition':C('bc','==',c2+4),'also':[C('rage','==',1)],'then':[shoot('whirl','ring',4,170,0,45,'',bo),{'type':'wait','seconds':.3},shoot('e-feather','ring',12,240,0,15,'',bo),snd('s-wings',50)]}]}[n]
   if n==3:
     pt=lambda j:{'type':'moveTo','target':ID('banchor'),'x':fm(f'bossX + l{j}x * (80 + 112 * kb) - 5'),'y':fm(f'bossY + l{j}y * (80 + 112 * kb) - 5')}
     R.append(rule('bdots',{'type':'called','name':'bdots'},[pt(1),put('bdot',ID('banchor'))],group='Boss',note='Where the fire will run: red dots first',sub=[{'id':'bdr','condition':C('rage','==',1),'then':[pt(2),put('bdot',ID('banchor')),pt(3),put('bdot',ID('banchor'))]}]))
@@ -524,9 +657,9 @@ def rules(n,s,nw,nc,na,spd):
   R.append(rule('boss-acts-r',every(.085),[setv('bt',1,'add'),setv('bc',fm(f'bt % {c4}')),{'type':'setValue','target':bo,'name':'pose','op':'set','amount':fm(pose)},setv('bossHp',{'value':'hp','of':bo})],C('bossAlive','==',1),[C('rage','==',1)],group='Boss',
     sub=[at(0,[beh(bo,'chase','speed',f'{spd} * (1 + 0.15 * rage)'),{'type':'setValue','target':bo,'name':'take','op':'set','amount':.55}],'walk'),at(c3,[beh(bo,'chase','speed',0),{'type':'setValue','target':bo,'name':'take','op':'set','amount':2.4},put('dizzy',bo),{'type':'floatText','target':bo,'text':'HIT IT NOW!','color':'#ffd45e','size':32},{'type':'flash','target':bo,'color':'#ffd45e','seconds':.4}],'tired'),at(c1,[beh(bo,'chase','speed',0),put('warn',bo),snd('s-alert',30)],'warn')]+strike))
   if n==1: R.append(rule('quake-grows',{'type':'eachEvery','target':TAG('quakeshot'),'seconds':.3},[put('quake','first',30)],group='Boss'))
-  nxt=[call('endRun'),{'type':'goToScene','scene':'win'}] if n==3 else [{'type':'goToScene','scene':f'play{n+1}'}]
-  R.append(rule('boss-falls',{'type':'value','target':bo,'name':'hp','op':'<=','value':0},[setv('clear',1),setv('bossAlive',0),hide('bossui'),setv('runGold',60*n,'add'),setv('kills',1,'add'),put('blastfx','first'),put('gem','first',count=30),die('first'),die(TAG('ragefx')),setv('rage',0),snd('s-bossdie',80),{'type':'shake','strength':20},{'type':'slowMotion','amount':.3,'seconds':.8},{'type':'zoomPunch','amount':1.15,'seconds':.5},put('puff',TAG('enemy',each=True) if False else 'first'),die(TAG('enemy')),die(TAG('ehit')),call('stageclear')],group='Boss'))
-  R.append(rule('stage-clear',{'type':'called','name':'stageclear'},[{'type':'wait','seconds':.6},beh(TAG('gem'),'chase','range',4000),*words('BOSS DEFEATED','STAGE CLEAR!' if n<3 else 'YOU SAVED US!'),snd('j-clear',70),put('sparks',HERO),{'type':'wait','seconds':3.0},hide('banner'),setv('gi',fm('1 + (stage == 2) * (1 + (shrineOk == 0)) + (stage == 3) * (3 + tcount)')),{'type':'listGet','list':'goalWords','at':{'variable':'gi'},'into':'goalWord'},setv('pts',fm('100 - 3 * hits + 3 * min(perf, 10) + 15 * shrineOk * (stage == 2) + 5 * tcount * (stage == 3)')),setv('rk',fm('1 + (pts >= 45) + (pts >= 75) + (pts >= 100)')),{'type':'listGet','list':'rankList','at':{'variable':'rk'},'into':'rank'},{'type':'listGet','list':'rankGift','at':{'variable':'rk'},'into':'rankWord'},setv('runGold',fm('(rk == 2) * 40 + (rk == 3) * 80 + (rk == 4) * 150'),'add'),setv('hp',fm('max(hp, (rk == 4) * maxHp)')),setv('hp',fm('min(maxHp, hp + (rk == 3) * maxHp / 2)')),{'type':'openScreen','screen':'result','pause':True},snd('j-evolve',60)],group='Boss'))
+  nxt=[call('endRun'),{'type':'goToScene','scene':'win'}] if n==max(STG) else [{'type':'goToScene','scene':f'play{n+1}'}]
+  R.append(rule('boss-falls',{'type':'value','target':bo,'name':'hp','op':'<=','value':0},[setv('clear',1),setv('bossAlive',0),hide('bossui'),setv('runGold',60*n,'add'),setv('kills',1,'add'),put('blastfx','first'),put('gem','first',count=30),die('first'),die(TAG('ragefx')),setv('rage',0),snd('s-bossdie',80),{'type':'shake','strength':20},{'type':'slowMotion','amount':.3,'seconds':.8},{'type':'zoomPunch','amount':1.15,'seconds':.5},put('puff',TAG('enemy',each=True) if False else 'first'),die(TAG('enemy')),die(TAG('ehit'))]+([die(TAG('whirl')),die(TAG('tshadow')),die(TAG('mmark'))] if n==4 else [])+[call('stageclear')],group='Boss'))
+  R.append(rule('stage-clear',{'type':'called','name':'stageclear'},[{'type':'wait','seconds':.6},beh(TAG('gem'),'chase','range',4000),*words('BOSS DEFEATED','STAGE CLEAR!' if n<max(STG) else 'YOU SAVED US!'),snd('j-clear',70),put('sparks',HERO),{'type':'wait','seconds':3.0},hide('banner'),setv('gi',fm('1 + (stage == 2) * (1 + (shrineOk == 0)) + (stage == 3) * (3 + tcount) + (stage == 4) * (7 + wcount)')),{'type':'listGet','list':'goalWords','at':{'variable':'gi'},'into':'goalWord'},setv('pts',fm('100 - 3 * hits + 3 * min(perf, 10) + 15 * shrineOk * (stage == 2) + 5 * tcount * (stage == 3) + 5 * wcount * (stage == 4)')),setv('rk',fm('1 + (pts >= 45) + (pts >= 75) + (pts >= 100)')),{'type':'listGet','list':'rankList','at':{'variable':'rk'},'into':'rank'},{'type':'listGet','list':'rankGift','at':{'variable':'rk'},'into':'rankWord'},setv('runGold',fm('(rk == 2) * 40 + (rk == 3) * 80 + (rk == 4) * 150'),'add'),setv('hp',fm('max(hp, (rk == 4) * maxHp)')),setv('hp',fm('min(maxHp, hp + (rk == 3) * maxHp / 2)')),{'type':'openScreen','screen':'result','pause':True},snd('j-evolve',60)],group='Boss'))
   R.append(rule('go-on',{'type':'tapObject','target':TAG('rs-go')},[snd('s-click',60),{'type':'closeScreen','screen':'result'},*nxt],group='Boss',note='Between two lands: the natural place for a break (later, an advertisement)'));R.append(rule('kill',{'type':'value','target':TAG('enemy'),'name':'hp','op':'<=','value':0},[setv('kills',1,'add'),setv('runGold',{'random':[0,2]},'add'),setv('sp',fm('min(spNeed, sp + 1.7 * (aim == 0))')),put('puff','first',20),put('gem','first',90),snd('s-kill',10),beh(TAG('gem'),'chase','range','150 + 60 * lvl.8'),die('first')],C('clear','==',0),group='Enemies'))
   R.append(rule('take-gem',{'type':'touch','a':HERO,'b':TAG('gem')},[setv('xp',fm('stage * 1.75'),'add'),die('second'),snd('s-gem',9)],group='Enemies'))
   # level up
@@ -541,7 +674,7 @@ def rules(n,s,nw,nc,na,spd):
   R.append(rule('pool-low',{'type':'called','name':'offer'},[{'type':'listAdd','list':'pool','value':v,'text':''} for v in(7,9,10)],C('n','<',3),group='Level up') if False else rule('pool-note',{'type':'called','name':'never'},[],group='Level up'))
   for k in(1,2,3): R.append(rule(f'pick{k}',{'type':'tapObject','target':TAG(f'card{k}')},[call('apply',a1={'variable':f'card{k}'}),{'type':'closeScreen','screen':'levelup'}],group='Level up'))
   R.append(rule('apply',{'type':'called','name':'apply','in1':'pick'},[setv('lvl[pick]',1,'add'),setv('evo',fm('(pick <= 5) * ((lvl[pick] == 3) + (lvl[pick] == 5)) * ((pick - 1) * 5 + lvl[pick])'))],group='Level up',sub=[
-    {'id':'ap-a','condition':C('pick','==',6),'then':[beh(HERO,'steer','speed','250 + 35 * lvl.6')]},{'id':'ap-b','condition':C('pick','==',7),'then':[setv('maxHp',20,'add'),setv('hp',20,'add'),put('healfx',HERO),snd('s-heal',50)]},
+    {'id':'ap-a','condition':C('pick','==',6),'then':[beh(HERO,'steer','speed',SPD)]},{'id':'ap-b','condition':C('pick','==',7),'then':[setv('maxHp',20,'add'),setv('hp',20,'add'),put('healfx',HERO),snd('s-heal',50)]},
     {'id':'ap-f','condition':C('pick','>=',11),'also':[C('pick','<=',15)],'then':[setv('fa',fm('pick - 10')),setv('fb',fm('fa % 5 + 1')),setv('lvl[fa]',6),setv('lvl[fb]',6),call('fused')]},
     {'id':'ap-g','condition':C('pick','==',16),'then':[setv('hp',fm('min(maxHp, hp + 40)')),put('healfx',HERO),snd('s-heal',50)]},{'id':'ap-h','condition':C('pick','==',17),'then':[setv('runGold',50,'add'),snd('s-gem',40)]},{'id':'ap-i','condition':C('pick','==',18),'then':[setv('sp',{'variable':'spNeed'})]},
     {'id':'ap-c','condition':None,'then':[call('recompute'),snd('s-power',40)]},{'id':'ap-d','condition':C('evo','>',0),'then':[call('evolve')]}]))
@@ -608,13 +741,28 @@ scenes=[];MAP={}
 for n,s in STG.items():
   G,t,dirt=make_map(n,**s['land']);MAP[n]=(G,t);b,nw,nc,na,spd=boss(n)
   clouds=[obj(f'cloud{i}{j}',i*1500-300,j*900-200,1400,770,img('cloud'),opacity=.09,parallax=1.25,z=2,name='Cloud shadow') for i in range(3) for j in range(5)]
-  K=copy.deepcopy(keep);hud0=next(i for i,o in enumerate(K) if o.get('fixed'));face=obj('boss-face',92,128,82,82,img(add(f'face{n}',op(BD+('GiantFrog2','GiantBlueSamurai','DragonBlue')[n-1]+'/Faceset.png'))),fixed=True,tags=['bossui'],visible=False)
+  K=copy.deepcopy(keep);hud0=next(i for i,o in enumerate(K) if o.get('fixed'));face=obj('boss-face',92,128,82,82,img(add(f'face{n}',op(BD+('GiantFrog2','GiantBlueSamurai','DragonBlue','TenguRed')[n-1]+'/Faceset.png'))),fixed=True,tags=['bossui'],visible=False)
   next(o for o in K if o['id']=='bosstext')['visual']['text']=s['boss'][0]
   lv=next(i for i,o in enumerate(K) if o.get('screen')=='levelup')
   sce=scenery(n,G,t);au_=[o for o in K if o['id']=='aura'];K=[o for o in K if o['id']!='aura'];lv-=1
-  objs=sce[:16]+(copy.deepcopy(SHRINE[:1]) if n==2 else [])+au_+[copy.deepcopy(WHEEL)]+sce[16:]+(copy.deepcopy(SHRINE[1:]) if n==2 else [])+clouds+copy.deepcopy(LANE+VIEW)+[copy.deepcopy(FLM)]+K[:lv]+copy.deepcopy(DASH)+copy.deepcopy(HUD+BADGES)+goalbits(n)+[face]+K[lv:]+copy.deepcopy(FU+BOOK)+copy.deepcopy(RESULT)
+  if n==4:
+    for x,y in JSPOTS+[OASIS]: assert (x//U,y//U) in dirt and (x//U,(y+40)//U) in dirt,('not on a road',x,y)
+  objs=sce[:16]+(copy.deepcopy(SHRINE[:1]) if n==2 else [])+(oasisbits() if n==4 else [])+au_+[copy.deepcopy(WHEEL)]+sce[16:]+(copy.deepcopy(SHRINE[1:]) if n==2 else [])+clouds+copy.deepcopy(LANE+VIEW)+[copy.deepcopy(FLM)]+([copy.deepcopy(CARRY)] if n==4 else [])+K[:lv]+copy.deepcopy(DASH)+copy.deepcopy(HUD+BADGES)+goalbits(n)+[face]+K[lv:]+copy.deepcopy(FU+BOOK)+copy.deepcopy(RESULT)
   sid='play' if n==1 else f'play{n}'
-  scenes.append({**{k:v for k,v in base.items() if k not in('objects','prefabs','rules','id','name','background','music')},'id':sid,'name':f'Stage {n}','background':s['bg'],'music':s['music'],'weather':s['weather'],'vignette':False,'objects':objs,'prefabs':copy.deepcopy(HR+TH+s['foes']+([mini] if n==3 else [])+[b,gem,food,MARK,*SHADE,runner(n,1),runner(n,-1),rage_fx(n)]+([CLONE] if n==2 else [])+([RAID] if n==2 else [])+E+SH),'rules':rules(n,s,nw,nc,na,spd)})
+  scenes.append({**{k:v for k,v in base.items() if k not in('objects','prefabs','rules','id','name','background','music')},'id':sid,'name':f'Stage {n}','background':s['bg'],'music':s['music'],'weather':s['weather'],**({'look':s['look']} if 'look' in s else {}),'vignette':False,'objects':objs,'prefabs':copy.deepcopy(HR+TH+s['foes']+([mini] if n==3 else [])+[b,gem,food,MARK,*SHADE,runner(n,1),runner(n,-1),rage_fx(n)]+([CLONE] if n==2 else [])+([RAID] if n==2 else [])+(D4 if n==4 else [])+E+SH),'rules':rules(n,s,nw,nc,na,spd)})
+for s_ in scenes:
+  if s_['id']=='play4':
+    made=set()
+    def refs(x):
+      if isinstance(x,dict):
+        for k_,v_ in x.items():
+          if k_=='prefab': made.add(v_)
+          elif k_=='prefabs' and isinstance(v_,list): made.update(v_)
+          else: refs(v_)
+      elif isinstance(x,list):
+        for q in x: refs(q)
+    refs([s_['rules'],s_['objects'],s_['prefabs']])
+    s_['prefabs']=[q for q in s_['prefabs'] if q['id'] in made]
 ix=p['scenes'].index(base);p['scenes'][ix:ix+1]=scenes
 for s in scenes:
   for o in s['objects']:
@@ -622,7 +770,9 @@ for s in scenes:
 exec(open(os.path.join(HERE,'menus.py')).read())
 used=json.dumps([p['scenes'],p['lists']])
 for a in [a for a in A if f'"{a}"' not in used]: del A[a]
-p['meta'].update(name='Village Survivors',background='#3c5a2a');p['app']['appId']='com.example.villagesurvivors'
+# the design plan (meta.design: read by `game.mjs design`, never by the game)
+DESIGN={"genre": "arena", "action": "steer a ninja with one thumb; weapons fire by themselves", "objective": "survive four lands and beat each boss; in the last one, bring three waters to the dry oasis", "loop": ["move through the crowd", "collect gems", "pick an upgrade", "do the stage goal", "read and dodge the boss"], "decisions": [{"choice": "which upgrade or fusion to take", "consequence": "a different weapon set and playstyle for the rest of the run"}, {"choice": "carry the water now or clear the gold racoons first", "consequence": "carrying is 15% slower and a thief knocks the water away; each water makes the tengu 12% weaker"}, {"choice": "spend the special on the crowd or save it for the boss", "consequence": "a full meter at the boss fight takes a large part of its life"}], "riskReward": "the stage goals pull you away from safe ground for a weaker boss and healing (shrine ring, full oasis)", "progression": "four lands, each with new foes, a new goal and a boss with its own warned attack; bosses get angry at half life", "difficulty": "waves grow each stage; stage 4 allows more foes at once", "variety": ["survive", "guard the shrine", "break the totems", "carry water to the oasis"], "lose": "health reaches 0; retry the same stage with the weapons you had", "onboarding": "a banner names the goal at the start of each stage and the first time each new danger appears", "identity": "Ninja Adventure pixel art (CC0), Press Start 2P text"}
+p['meta'].update(name='Village Survivors',background='#3c5a2a');p['meta']['design']=DESIGN;p['app']['appId']='com.example.villagesurvivors'
 json.dump(p,open(OUT,'w'),ensure_ascii=False)
 im=sum(len(a['src']) for a in A.values() if a['type']=='image')*3//4096;au=sum(len(a['src']) for a in A.values() if a['type']=='sound')*3//4096
 print('objects',[len(s['objects']) for s in scenes],'assets',len(A),'pictures',im,'KB sounds',au,'KB, files used',len(USED))
