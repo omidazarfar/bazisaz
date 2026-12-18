@@ -17,3 +17,7 @@ scripts/bots/out/
 ci-output/
 examples/night-survivors/v1.json
 games/
+
+# Python bytecode (base-game builders)
+__pycache__/
+*.pyc
