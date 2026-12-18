@@ -19,7 +19,8 @@ export const value = triggerBlock({
   sentence: (w, { scene }) => `وقتی ${w.name} در ${describeRef(scene, w.target)} ${OP_WORD[w.op]} ${fa(w.value)} می‌شود`,
   subjects: () => ({ first: 'همان که مقدارش عوض شد' }),
   fired: (game, w, rule) => {
-    const now = new Set(game.matching(w.target).filter((e) => test(e.values.get(w.name) ?? 0, w.op, w.value)));
+    // Also those removed in the last frame (by another rule, say): their value got there before they went.
+    const now = new Set([...game.matching(w.target), ...game.goneMatching(w.target)].filter((e) => test(e.values.get(w.name) ?? 0, w.op, w.value)));
     return game.newlyHeld(rule.id, now).map((first) => ({ first }));
   },
 });

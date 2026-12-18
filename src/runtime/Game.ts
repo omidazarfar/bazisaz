@@ -426,6 +426,8 @@ function softSpot(size: number, inner: string, outer: string, from = 0): Texture
 interface Pointer extends Point {
   /** Whether this finger began on an interactive control; stable until release. */
   control?:boolean;
+  /** This finger was found on the open screen once: it steers until it is lifted, whatever walks or pops up there. */
+  open?: boolean;
   pressWorld?: Point;
   startX: number;
   startY: number;
@@ -747,6 +749,8 @@ export class Game {
   private editView: { scene: string; x: number; y: number } | null = null;
 
   entities: Entity[] = [];
+  /** Objects taken away at the end of the last frame (see goneMatching). */
+  gone: Entity[] = [];
   readonly textVariables = new Map<string, string>();
   /** The game's lists of numbers or text (Phase 4); they start again with the game, never kept on the device. */
   readonly lists = new Map<string, (number | string)[]>();
@@ -1998,6 +2002,7 @@ export class Game {
     this.ruleDone.clear();
     this.ruleTruth.clear();
     this.ruleHeld.clear();
+    this.gone = [];
     this.touching.clear();
     this.editDrag = null;
 
@@ -2874,9 +2879,10 @@ export class Game {
     g.clear();
     if (this.mode.kind !== 'play') return;
     for (const e of this.entities) {
-      const full = e.def.health;
-      if (!e.def.healthBar || !full || !e.alive || !e.visible || e.def.fixed) continue;
-      const share = clamp(e.health / full, 0, 1);
+      const own = e.def.barOf;
+      const full = own ? (e.def.barMax ?? e.def.values?.[own] ?? 0) : e.def.health;
+      if ((!e.def.healthBar && !own) || !full || !e.alive || !e.visible || e.def.fixed) continue;
+      const share = clamp((own ? (e.values.get(own) ?? 0) : e.health) / full, 0, 1);
       const w = Math.max(40, e.width);
       const [x, y] = [e.x + (e.width - w) / 2, e.y - 18];
       g.roundRect(x - 2, y - 2, w + 4, 14, 7).fill({ color: '#0d1330', alpha: 0.85 });
@@ -3312,6 +3318,7 @@ export class Game {
         destroyTree(e.view);
       }
     }
+    this.gone = this.entities.filter((e) => !e.alive);
     this.entities = this.entities.filter((e) => e.alive);
     this.listChanged();
     this.sortStanding();
@@ -3321,7 +3328,7 @@ export class Game {
     this.watchStuck();
 
     if (this.hasStick) {
-      const finger = [...this.pointers.values()].find((p) => !p.drag && !this.onControl({ x: p.startX, y: p.startY }));
+      const finger = [...this.pointers.values()].find((p) => this.steers(p));
       this.stick.clear();
       if (finger) {
         const pull = Math.hypot(finger.x - finger.startX, finger.y - finger.startY);
@@ -3852,7 +3859,7 @@ export class Game {
     }
     // The pedal of anything the player drives: the right arrow or a touch on the right half of the screen is forward, the left backward.
     let pedal = (this.keys.has('ArrowRight') ? 1 : 0) - (this.keys.has('ArrowLeft') ? 1 : 0);
-    for (const p of this.pointers.values()) if (!p.drag && !this.onControl({ x: p.startX, y: p.startY })) pedal += p.x > this.view.width / 2 ? 1 : -1;
+    for (const p of this.pointers.values()) if (this.steers(p)) pedal += p.x > this.view.width / 2 ? 1 : -1;
     physics.throttle = Math.sign(pedal);
     const falling = new Map(this.entities.map((e) => [e, e.vy]));
     physics.step(this.entities, dt, this.gravity);
@@ -5263,6 +5270,18 @@ export class Game {
     return found;
   }
 
+  /**
+   * The objects of a group that were taken away in the last frame, with their last values. A `value` trigger looks
+   * at them too: an enemy whose life a shot took to 0 is counted even when another rule removed it in the same frame,
+   * so the order of the rules does not decide whether "when its life reaches 0" happens.
+   */
+  goneMatching(ref: Ref): Entity[] {
+    if (ref.by === 'self' || (ref.by !== 'id' && ref.spot)) return [];
+    if (ref.by === 'id') return this.gone.filter((e) => e.def.id === ref.id);
+    const where = ref.where;
+    return this.gone.filter((e) => e.def.tags.includes(ref.tag) && (!where || test(e.values.get(where.name) ?? 0, where.op, where.value)));
+  }
+
   /** The objects a per-object test holds for now but did not hold for when the rule was last looked at. */
   newlyHeld(ruleId: string, now: Set<Entity>): Entity[] {
     const before = this.ruleHeld.get(ruleId) ?? new Set<Entity>();
@@ -6001,7 +6020,7 @@ export class Game {
     }
     if (k.has('move') || k.has('drag')) {
       // A free finger (not on a button, not dragging) steers (stick, halves, follow-finger): "move". A drag: "drag".
-      this.pointers = new Map([...raw.pointers].filter(([, p]) => (p.drag ? !k.has('drag') : this.onControl({ x: p.startX, y: p.startY }) || !k.has('move'))));
+      this.pointers = new Map([...raw.pointers].filter(([, p]) => (p.drag ? !k.has('drag') : !this.steers(p) || !k.has('move'))));
     }
     if (k.has('move')) this.tilt = { x: 0, y: 0 };
     return raw;
@@ -6103,6 +6122,16 @@ export class Game {
    * is waiting for. Such a touch does not also make the player jump.
    */
   private pointerControl(screen:Point):boolean {return this.pointerControls.some(rule=>rule.when.type==='pointer'&&rule.when.target&&this.matching(rule.when.target).some(e=>this.touchHit(e,screen)));}
+
+  /**
+   * Whether a finger steers (stick, pedals): it landed on the open screen, not on a button. Asked once per finger: a
+   * button that pops up, or a tappable object that walks, under where the thumb landed does not take the steering away.
+   * A finger that landed on a button starts to steer when that button is gone.
+   */
+  steers(p: Pointer): boolean {
+    if (p.drag || p.control) return false;
+    return (p.open ||= !this.onControl({ x: p.startX, y: p.startY }));
+  }
 
   onControl(screen: Point): boolean {
     if ([...this.controlTags].some((tag) => this.hitsTag(screen, tag))) return true;

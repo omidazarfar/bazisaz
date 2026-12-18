@@ -21,6 +21,12 @@ declare module '../../format/types' {
       setting: string;
       op: 'set' | 'add' | 'multiply';
       amount: Amount;
+      /**
+       * For a group setting (such as chase's `targetTag`): the group to use from now on, with `op` "set"; `amount`
+       * is then not used. An enemy can go after a shrine and, once it falls, after the player.
+       * @example {"type":"setBehavior","target":{"by":"tag","tag":"raider"},"behavior":"chase","setting":"targetTag","op":"set","amount":0,"group":"player"}
+       */
+      group?: string;
     };
   }
 }
@@ -28,6 +34,11 @@ declare module '../../format/types' {
 /** The settings of a behavior that a number can be: numbers, sliders, and yes/no as 1 and 0. */
 export function behaviorNumberSettings(type: string): Field[] {
   return (behaviorBlocks.get(type as never)?.editor.fields ?? []).filter((f) => f.kind === 'number' || f.kind === 'slider' || f.kind === 'bool');
+}
+
+/** The settings of a behavior that name a group (`targetTag`, `avoidTag`, …): `setBehavior` with `group` changes them. */
+export function behaviorGroupSettings(type: string): Field[] {
+  return (behaviorBlocks.get(type as never)?.editor.fields ?? []).filter((f) => f.kind === 'tag');
 }
 
 const title = (type: string) => behaviorBlocks.get(type as never)?.editor.title ?? type;
@@ -58,9 +69,19 @@ export const setBehavior = actionBlock({
   },
   check: (a, { say, hint }) => {
     if (!behaviorBlocks.has(a.behavior as never)) say(`changes behavior "${a.behavior}", which there is no such behavior.${hint('behavior', a.behavior)} Fix: use one of these types.`);
-    else if (!behaviorNumberSettings(a.behavior).some((f) => f.key === a.setting)) say(`changes "${a.setting}" of behavior "${a.behavior}", which is not one of its number settings.${namesHint('Its number settings', a.setting, behaviorNumberSettings(a.behavior).map((f) => f.key))} Fix: use one of these.`);
+    else if (behaviorGroupSettings(a.behavior).some((f) => f.key === a.setting)) {
+      if (typeof a.group !== 'string') say(`changes "${a.setting}" of behavior "${a.behavior}", a group setting, without "group". Fix: add "group": the group's name.`);
+    } else if (!behaviorNumberSettings(a.behavior).some((f) => f.key === a.setting)) say(`changes "${a.setting}" of behavior "${a.behavior}", which is not one of its number settings.${namesHint('Its number settings', a.setting, behaviorNumberSettings(a.behavior).map((f) => f.key))} Fix: use one of these.`);
   },
   run: (game, a, context) => {
+    if (typeof a.group === 'string' && behaviorGroupSettings(a.behavior).some((f) => f.key === a.setting)) {
+      for (const e of game.targets(a.target, context)) {
+        const index = e.def.behaviors.findIndex((b) => b.type === a.behavior);
+        if (index < 0) continue;
+        e.def = { ...e.def, behaviors: e.def.behaviors.map((b, i) => (i === index ? { ...b, [a.setting]: a.group } : b)) as typeof e.def.behaviors };
+      }
+      return;
+    }
     const field = behaviorNumberSettings(a.behavior).find((f) => f.key === a.setting);
     if (!field) return;
     for (const e of game.targets(a.target, context)) {

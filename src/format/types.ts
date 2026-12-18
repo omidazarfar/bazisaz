@@ -561,6 +561,14 @@ export interface GameObject {
   invincible?: number;
   /** Shows a small health bar above it. */
   healthBar?: boolean;
+  /**
+   * Shows a small bar above it for one of its own values instead, such as a life kept in a value `hp` that rules
+   * lower: full at `barMax`, or at the value it started with. One bar per object, so every enemy shows its own.
+   * @example "hp"
+   */
+  barOf?: string;
+  /** The value of `barOf` at which the bar is full; by default the object's starting value. */
+  barMax?: number;
   /** Treats the object as a circle when testing what it touches. Solid walls still stop it as a box. */
   round?: boolean;
   /** Turn, in degrees clockwise. What the object touches is tested against the turned shape; solid walls still stop it as an unturned box. */
@@ -888,6 +896,7 @@ export type Behavior = StateGate & (
   | LaunchBehavior
   | WaveBehavior
   | AttachBehavior
+  | SignpostBehavior
   | BlinkBehavior
   | ScrollImageBehavior
   | PulseBehavior
@@ -1533,6 +1542,24 @@ export interface AttachBehavior {
    * turns, so parts nest (shoulder → upper arm → forearm), each one's own turn (its animation) on top.
    */
   followAngle?: boolean;
+}
+
+/**
+ * A sign beside the player showing the way to the nearest object of a group (a goal off the screen). Hidden while that
+ * object is within `hideWithin`, or when there is none.
+ * @example
+ * {"type":"signpost","fromTag":"player","toTag":"totem","distance":230,"hideWithin":520}
+ */
+export interface SignpostBehavior {
+  type: 'signpost';
+  fromTag: string;
+  toTag: string;
+  /** How far from the `fromTag` object it stays, in the direction of the goal. */
+  distance: number;
+  /** Hidden while the goal is at most this far away. */
+  hideWithin: number;
+  /** Turns towards the goal (for an arrow picture that looks right). */
+  turn?: boolean;
 }
 
 /** Fades in and out. */

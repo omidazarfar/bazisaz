@@ -12,7 +12,7 @@ import { pointerName } from '../format/input';
  *   own numbers: `x`, `y`, `width`, `height`, `angle` (degrees), `opacity`, `scale`;
  * - `self.<name>`, the same for the object a custom behavior runs for;
  * - `name[n]`: the part numbered n of a value with parts (gap 7): `lvl[pick]` is `lvl.3` when pick is 3;
- * - functions: `min(a, b, …)`, `max(a, b, …)`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `random(a, b)` (a whole
+ * - functions: `min(a, b, …)`, `max(a, b, …)`, `abs`, `round`, `floor`, `ceil`, `sqrt`, `sin(degrees)`, `cos(degrees)`, `angle(dx, dy)` (degrees, 0 right, 90 down), `dist(dx, dy)`, `random(a, b)` (a whole
  *   number from a to b, both included), `pick(a, b, …)` (one of them at random), `clamp(x, low, high)`.
  * A value the game does not have counts as 0; dividing by 0 gives 0.
  */
@@ -44,6 +44,13 @@ const FUNCTIONS: Record<string, { min: number; max: number; run: (args: number[]
   floor: { min: 1, max: 1, run: ([a]) => Math.floor(a) },
   ceil: { min: 1, max: 1, run: ([a]) => Math.ceil(a) },
   sqrt: { min: 1, max: 1, run: ([a]) => (a > 0 ? Math.sqrt(a) : 0) },
+  // Angles in degrees, as `shoot`'s direction and an object's turn: 0 points right, 90 down (the screen's y grows downwards).
+  sin: { min: 1, max: 1, run: ([a]) => Math.sin((a * Math.PI) / 180) },
+  cos: { min: 1, max: 1, run: ([a]) => Math.cos((a * Math.PI) / 180) },
+  /** The direction of a step (dx, dy), 0 to 360: `angle(gx - x, gy - y)` points from x,y at gx,gy. 0 for no step. */
+  angle: { min: 2, max: 2, run: ([dx, dy]) => (dx === 0 && dy === 0 ? 0 : (((Math.atan2(dy, dx) * 180) / Math.PI) + 360) % 360) },
+  /** The length of a step (dx, dy): the distance between two places. */
+  dist: { min: 2, max: 2, run: ([dx, dy]) => Math.hypot(dx, dy) },
   clamp: { min: 3, max: 3, run: ([x, lo, hi]) => Math.min(Math.max(x, Math.min(lo, hi)), Math.max(lo, hi)) },
   random: {
     min: 2, max: 2, run: ([a, b], random) => {

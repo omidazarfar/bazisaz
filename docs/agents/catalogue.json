@@ -4,7 +4,7 @@
  "counts": {
   "triggers": 36,
   "actions": 88,
-  "behaviors": 37,
+  "behaviors": 38,
   "visuals": 9,
   "amounts": 9
  },
@@ -488,6 +488,18 @@
      "type": "boolean",
      "required": false,
      "about": "Shows a small health bar above it."
+    },
+    {
+     "name": "barOf",
+     "type": "string",
+     "required": false,
+     "about": "Shows a small bar above it for one of its own values instead, such as a life kept in a value `hp` that rules lower: full at `barMax`, or at the value it started with. One bar per object, so every enemy shows its own."
+    },
+    {
+     "name": "barMax",
+     "type": "number",
+     "required": false,
+     "about": "The value of `barOf` at which the bar is full; by default the object's starting value."
     },
     {
      "name": "round",
@@ -5229,6 +5241,12 @@
      "names": "an Amount: a number, {\"variable\":…}, {\"formula\":…}, …",
      "amount": true,
      "label": "چقدر"
+    },
+    {
+     "name": "group",
+     "type": "string",
+     "required": false,
+     "notInEditor": true
     }
    ],
    "example": {
@@ -7617,6 +7635,7 @@
    "related": [
     "trigger interact",
     "behavior attack",
+    "behavior signpost",
     "behavior streak",
     "behavior afterimage"
    ]
@@ -8242,6 +8261,7 @@
    "related": [
     "trigger attackPhase",
     "behavior interactable",
+    "behavior signpost",
     "behavior streak",
     "behavior afterimage"
    ]
@@ -8727,6 +8747,72 @@
     "behavior route",
     "behavior chase",
     "behavior guard"
+   ]
+  },
+  {
+   "type": "signpost",
+   "title": "نشانه‌ی راه",
+   "purpose": "A sign beside the player showing the way to the nearest object of a group (a goal off the screen).",
+   "about": "A sign beside the player showing the way to the nearest object of a group (a goal off the screen). Hidden while that object is within `hideWithin`, or when there is none.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "fromTag",
+     "type": "string",
+     "required": true,
+     "names": "the name of a group (tag)",
+     "label": "کنار کدام گروه"
+    },
+    {
+     "name": "toTag",
+     "type": "string",
+     "required": true,
+     "names": "the name of a group (tag)",
+     "label": "راهِ کدام گروه را نشان دهد"
+    },
+    {
+     "name": "distance",
+     "type": "number",
+     "required": true,
+     "about": "How far from the `fromTag` object it stays, in the direction of the goal.",
+     "label": "فاصله از آن"
+    },
+    {
+     "name": "hideWithin",
+     "type": "number",
+     "required": true,
+     "about": "Hidden while the goal is at most this far away.",
+     "label": "وقتی این‌قدر نزدیک است پنهان شود"
+    },
+    {
+     "name": "turn",
+     "type": "boolean",
+     "required": false,
+     "about": "Turns towards the goal (for an arrow picture that looks right).",
+     "whenAbsent": false,
+     "label": "به آن طرف بچرخد",
+     "advanced": true
+    },
+    {
+     "name": "onlyIn",
+     "type": "number[]",
+     "required": false,
+     "about": "Works only while the object's own value `state` is one of these numbers; absent: always.",
+     "notInEditor": true
+    }
+   ],
+   "example": {
+    "type": "signpost",
+    "fromTag": "player",
+    "toTag": "totem",
+    "distance": 230,
+    "hideWithin": 520
+   },
+   "related": [
+    "behavior interactable",
+    "behavior attack",
+    "behavior streak",
+    "behavior afterimage"
    ]
   },
   {
@@ -10292,6 +10378,7 @@
    "related": [
     "behavior interactable",
     "behavior attack",
+    "behavior signpost",
     "behavior afterimage"
    ]
   },
@@ -10403,6 +10490,7 @@
     "trigger every",
     "behavior interactable",
     "behavior attack",
+    "behavior signpost",
     "behavior streak"
    ]
   },
@@ -11125,6 +11213,10 @@
    "floor",
    "ceil",
    "sqrt",
+   "sin",
+   "cos",
+   "angle",
+   "dist",
    "clamp",
    "random",
    "pick"
