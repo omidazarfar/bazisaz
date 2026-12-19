@@ -120,8 +120,14 @@ export function findIssues(project: GameProject): Issue[] {
       const biggest = Math.max(0, ...prefabs.map((id) => scene.prefabs.find((p) => p.id === id)).map((p) => (p ? Math.max(p.width, p.height) : 0)));
       if ((rules.minDistance ?? 0) > Math.max(scene.width, scene.height) - biggest) say('«دست‌کم چند پیکسل دور» از کل صحنه بزرگ‌تر است، پس هیچ جایی پیدا نمی‌شود.', `${who}: "minDistance" ${rules.minDistance} px is more than the scene allows (${Math.max(scene.width, scene.height)} px), so no place can pass and nothing is made. Fix: a smaller distance.`, where);
     }
-    for (const p of scene.prefabs) {
-      if (!spawned.has(p.id)) say(`«${p.name}» هیچ‌وقت ساخته نمی‌شود. به یک شیء رفتار «ساخت خودکار» بده یا در یک قانون کار «ساختن یک شیء» را بگذار.`, `Prefab "${p.id}" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "${p.id}".`, { object: p.id });
+    // Prefabs nothing makes: one line each, or one line for the lot when a scene keeps several (a base game often gives
+    // every stage the same list, so most of them are unused in any one stage: one line, not twenty).
+    const unused = scene.prefabs.filter((p) => !spawned.has(p.id));
+    if (unused.length <= 2) {
+      for (const p of unused) say(`«${p.name}» هیچ‌وقت ساخته نمی‌شود. به یک شیء رفتار «ساخت خودکار» بده یا در یک قانون کار «ساختن یک شیء» را بگذار.`, `Prefab "${p.id}" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "${p.id}".`, { object: p.id });
+    } else {
+      const ids = unused.map((p) => p.id);
+      say(`${unused.length} پیش‌ساخته هیچ‌وقت ساخته نمی‌شوند: ${unused.map((p) => `«${p.name}»`).join('، ')}.`, `${unused.length} prefabs are never made in this scene: ${ids.map((id) => `"${id}"`).join(', ')}. Fix: spawn the ones this scene needs (spawner behavior, or the action spawn/shoot), and remove the rest from this scene's "prefabs" (a list shared by several scenes keeps unused ones).`, { object: ids[0] });
     }
 
     // Values an object starts with, and values some rule gives to objects as the game goes.
@@ -132,7 +138,7 @@ export function findIssues(project: GameProject): Issue[] {
       const title = triggerSentence(scene, r.when);
       if (r.then.length === 0 && !r.sub?.length && r.when.type !== 'asked') say(`قانون «${title}» هنوز هیچ کاری انجام نمی‌دهد.`, `Rule "${r.id}" (when ${r.when.type}) does nothing yet. Fix: give it actions in "then", or remove it.`, where);
       // Sub-rules follow "then" only: under a rule with "otherwise" they never run when its condition fails.
-      for (const s of ruleTree(r)) if (s.otherwise?.length && s.sub?.length && (s.condition || s.also?.length)) say(`زیرقانون‌های «${title}» فقط وقتی اجرا می‌شوند که شرطش درست باشد، نه در «وگرنه».`, `Rule "${s.id}" has "otherwise" and sub-rules: its sub-rules run only when its condition holds, never with "otherwise". Fix: if a sub-rule is meant for the "otherwise" case, give it the opposite condition and move it out of this rule, or into a rule of its own.`, { rule: s.id });
+      for (const s of ruleTree(r)) if (s.otherwise?.length && s.sub?.length && (s.condition || s.also?.length)) say(`زیرقانون‌های «${title}» فقط وقتی اجرا می‌شوند که شرطش درست باشد، نه در «وگرنه».`, `Rule "${s.id}" has "otherwise" and sub-rules: its sub-rules run only when its condition holds, never with "otherwise". Fine if they belong to the condition; if one is meant for the "otherwise" case, give it the opposite condition in a rule of its own.`, { rule: s.id });
       for (const s of ruleTree(r).slice(1)) if (s.then.length === 0 && !s.sub?.length) say(`یک زیرقانونِ قانون «${title}» هنوز هیچ کاری انجام نمی‌دهد.`, `Sub-rule "${s.id}" of rule "${r.id}" does nothing yet. Fix: give it actions in "then", or remove it.`, { rule: s.id });
       const read = new Set<string>();
       valuesRead(r, read);

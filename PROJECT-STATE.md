@@ -1,3 +1,6 @@
+## Agent gaps 2 and a softer stage 4, 2026-12-19 (branch `claude/agent-gaps-2`; not merged)
+A fresh agent added stage 4 to the base game using only the guides (`docs/trials/2026-12-19-stage4/`). Its gaps are closed: autoplay never taps through on-screen buttons, Lab starts in a chosen scene/values (recorded as a fixture), quieter `check`, a guide for changing base games, a command-line table, undocumented rules written down, weather `sand`. The owner lost stage 4 repeatedly: the test file started him far weaker than a real arrival; test builds now use a captured arrival, and the stage is softer. Details: top entry of `HANDOFF.md`.
+
 ## The goal changes; the first base game is in the repository, 2026-12-18 (branch `claude/agent-platform`; not merged)
 Owner's decisions (2026-12-18): Bazisaz is a platform for AI agents that make games, not a Persian game maker for people; the Persian editor for people and `GUIDE-fa.md` are cancelled. Cost (tokens, money; the M3.F line of work) is set aside for now; the tester and simulated players are kept and wanted. He called Village Survivors "good enough as a first base game" after playing it on his Android phone ("fun", "runs smoothly"; stage 3 felt a little hard before the last round).
 Done: `examples/base-games/village-survivors/` (game, builder that rebuilds it byte for byte, CC0 art used, autoplay plan); six engine gaps that game met, each with a test that fails without the fix (`scripts/agent-gaps.smoke.mjs`); `autoplay`, a ready-made player from a short plan (`scripts/autoplay.mjs`, `docs/agents/autoplay.md`, CLI `autoplay`) that won the whole game from a 20-line plan. Not done: autoplay as an MCP tool; a trial in which a fresh agent changes the base game; any cost measurement. Details: top entry of `HANDOFF.md`.
@@ -8,7 +11,7 @@ CI: run 49877981114 on 9752a61 failed in `smoke` on one unrelated random spawn c
 
 # Bazisaz — living project state and recovery checkpoint
 
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 Owner: project owner; ChatGPT: architecture, planning, critical review; Claude Code: implementation and test evidence; independent game-making agents: benchmark creation. Owner makes final product and merge decisions.
 
 ## Mandatory continuity protocol

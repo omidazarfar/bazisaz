@@ -1,0 +1,41 @@
+It runs. The editor warns (the owner sees the same in Persian):
+  - [Stage 1] Prefab "gshock" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "gshock".
+  - [Stage 1] Prefab "leafs" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "leafs".
+  - [Stage 1] Prefab "bdot" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "bdot".
+  - [Stage 1] Prefab "bflame" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "bflame".
+  - [Stage 1] Prefab "totem" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "totem".
+  - [Stage 1] Prefab "tbar" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "tbar".
+  - [Stage 1] Prefab "e-spit" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "e-spit".
+  - [Stage 1] Prefab "e-ice" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "e-ice".
+  - [Stage 1] Prefab "e-fire" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "e-fire".
+  - [Stage 2] Prefab "quake" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "quake".
+  - [Stage 2] Prefab "gshock" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "gshock".
+  - [Stage 2] Prefab "leafs" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "leafs".
+  - [Stage 2] Prefab "bdot" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "bdot".
+  - [Stage 2] Prefab "bflame" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "bflame".
+  - [Stage 2] Prefab "totem" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "totem".
+  - [Stage 2] Prefab "tbar" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "tbar".
+  - [Stage 2] Prefab "e-spit" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "e-spit".
+  - [Stage 2] Prefab "e-fire" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "e-fire".
+  - [Stage 2] Prefab "quakeshot" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "quakeshot".
+  - [Stage 3] Prefab "quake" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "quake".
+  - [Stage 3] Prefab "gshock" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "gshock".
+  - [Stage 3] Prefab "leafs" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "leafs".
+  - [Stage 3] Prefab "e-ice" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "e-ice".
+  - [Stage 3] Prefab "quakeshot" is never made. Fix: give an object the behavior spawner with it in "prefabs", or a rule the action spawn (or shoot) with "prefab": "quakeshot".
+  - [Game over] Rule "r-69" has "otherwise" and sub-rules: its sub-rules run only when its condition holds, never with "otherwise". Fix: if a sub-rule is meant for the "otherwise" case, give it the opposite condition and move it out of this rule, or into a rule of its own.
+Still a plain shape (it looks unfinished on a phone): 26
+  - [play] pivot: use {"visual":{"role":"pickup"}}
+  - [play] strike: use {"visual":{"role":"shot"}}
+  - [play] slice: use {"visual":{"role":"shot"}}
+  - [play] ldot: use {"visual":{"role":"shot"}}
+  - [play] bloom: use {"visual":{"role":"shot"}}
+  - [play] autospot: use {"visual":{"role":"shot"}}
+  - [play2] pivot: use {"visual":{"role":"pickup"}}
+  - [play2] strike: use {"visual":{"role":"shot"}}
+Fix in one call: node scripts/game.mjs dress examples/base-games/village-survivors/game.json  (kit: chosen from the game)
+Standard (automatic): 5 of 7 met.
+  - feedback: give each hit/kill/pickup rule a burst or flash plus a sound or shake (apply_vfx_style / effect profiles do this in one call) [play:hit-w-fire, play:hit-w-orb, play:take-gem, play2:raid, play2:hit-w-fire]  (from: game-feel: medium events need 2-3 channels (shake, flash, particles, sound))
+  - text-size: raise text size to at least 23 [t-gold, c-d1, c-w1, c-s1a]  (from: game-ui-ux: accessibility minimums for text)
+LOOK AT THIS PICTURE before you finish: /home/claude/trial/examples/base-games/village-survivors/game-check.png  (every scene on a tall phone: Title, Choose, Stage 1, Stage 2, Stage 3, Stage 4, Game over, You win, Shop). Does the player stay visible, does the text fit, do the pictures match the game?
+Look and sound: 9 findings (placeholder-threat, placeholder-ui, generic-audio). Fix: node scripts/game.mjs dress examples/base-games/village-survivors/game.json  (or present examples/base-games/village-survivors/game.json --suggest "<what the game is>"; details: node scripts/game.mjs inspect-presentation examples/base-games/village-survivors/game.json).

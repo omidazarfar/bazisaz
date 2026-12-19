@@ -23,18 +23,27 @@ Every field may be left out. Unknown fields and missing group names are refused 
 | Field | Meaning | Default |
 |---|---|---|
 | `player` | the hero's group; it is steered with the arrow keys (a `steer` hero follows them, stick or not) | `"player"` |
-| `avoid` | `[{tag, radius, weight}]`: runs from objects of these groups nearer than `radius` | `[{"tag":"enemy","radius":240}]` |
+| `avoid` | `[{tag, radius, weight}]`: runs from visible objects of these groups nearer than `radius` | `[{"tag":"enemy","radius":240}]` |
 | `seek` | `[{tag, radius, weight}]`: goes to the nearest of these within `radius` (gems, food) | none |
 | `goal` | `[{tag, radius, weight}]`: walks towards the nearest of these while it is farther than `radius` (a shrine to guard, a totem to break) | none |
 | `buttons` | `[{id or tag, after, when, then}]`: taps a visible button `after` frames after it shows (sooner with more skill), if `when` (`{variable, op, value}`) holds; `then: {tag, prefer, times, wait, every, while}` taps that many targets of a group after it (e.g. choosing who a special attack hits), preferring groups in `prefer` (boss first), nearest next, never the same one twice in a row | none |
 | `screens` | `[{ids or tag, pick, wait}]`: when the game is paused, taps one of these when shown: `first` or `random` (cards on a level-up screen, a continue button) | none |
-| `health` | the value it watches; each loss is put on the nearest `avoid` group within 220 px, else `other`, per scene | none |
+| `health` | the value it watches; each loss is put, per scene, on what touches the hero at that frame (or was destroyed touching it): an `avoid` group first, else a made thing (shot, blast) by its first tag or its prefab id, else `other` (a rule, poison, a blast with nothing left on the hero) | none |
 | `watch` | values printed every `every` seconds | none |
 | `end` | `[{scene, result}]` or `[{variable, op, value, result}]`: when the run ends | runs to `seconds` |
 | `seconds`, `seed`, `skill` | length, the game's random seed, 0–1 (1: sees farther and reacts sooner) | 300, 7, 0.8 |
 | `scene`, `set` | start in this scene; start values (`{"char":2}` picks a hero) | the game's own |
 
 If the game stays paused for 10 s with nothing the plan can tap, the run ends as `stuck` and says so.
+
+How it sees:
+- Distances (`radius`) are from the hero's centre to the object's centre.
+- Hidden objects (`visible` false, `hide`) are not seen: not avoided, not sought, not walked to, not tapped. An object
+  with opacity 0 is not hidden: it is seen. So showing a goal only when it matters (an oasis ring shown while the hero
+  carries water) makes "walk to the nearest goal" switch by itself.
+- A tap on a target (`then`) aims at a point of the target that no on-screen button covers (pause, the special
+  attack, any fixed object a tap rule answers to), as a person would. A target that such a button covers completely
+  is skipped for the next one; the result says how many taps were skipped.
 
 ## Example (Village Survivors, the whole game)
 

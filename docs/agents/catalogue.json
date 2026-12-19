@@ -321,7 +321,7 @@
      "name": "weather",
      "type": "Weather",
      "required": false,
-     "about": "Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers or drifting fog. 'none' or absent for clear.",
+     "about": "Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers, drifting fog or blowing sand (a desert wind: streaks of sand and a warm haze). 'none' or absent for clear.",
      "values": [
       "none",
       "rain",
@@ -329,7 +329,8 @@
       "snow",
       "leaves",
       "embers",
-      "fog"
+      "fog",
+      "sand"
      ]
     },
     {
@@ -439,7 +440,7 @@
      "name": "visible",
      "type": "boolean",
      "required": true,
-     "about": "False for objects that start hidden until a rule shows them. Hidden objects touch nothing."
+     "about": "False for objects that start hidden until a rule shows them. Hidden objects are not drawn and touch nothing (no touch, hit or tap), but they still exist: rules still find them by group, read and set their values (a boss's \"hp\" read by a bar), and their timers and `eachEvery` keep running. To take an object out of the game, destroy it."
     },
     {
      "name": "hitboxInset",
@@ -2202,6 +2203,7 @@
     "seconds": 2
    },
    "related": [
+    "action wait",
     "trigger start",
     "trigger every",
     "trigger after"
@@ -5614,7 +5616,7 @@
   {
    "type": "hide",
    "title": "پنهان کردن شیء",
-   "purpose": "Hides objects; a hidden object touches nothing until it is shown.",
+   "purpose": "Hides objects: not drawn, and touches nothing until it is shown; its values, timers and group stay (rules still read and set them).",
    "group": "اشیا",
    "fields": [
     {
@@ -6090,8 +6092,8 @@
   {
    "type": "spawn",
    "title": "ساختن یک شیء",
-   "purpose": "Creates a prefab at the position of another object.",
-   "about": "Creates a prefab at the position of another object. With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot.",
+   "purpose": "Creates a prefab at the position of another object: its centre on that object's centre (a prefab 88 wide made at an object 100 wide at x 2200 gets x 2206).",
+   "about": "Creates a prefab at the position of another object: its centre on that object's centre (a prefab 88 wide made at an object 100 wide at x 2200 gets x 2206). With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot.",
    "group": "اشیا",
    "fields": [
     {
@@ -6481,6 +6483,7 @@
    "type": "wait",
    "title": "کمی صبر کن",
    "purpose": "Pauses this rule: the actions after it run `seconds` later.",
+   "about": "Pauses this rule: the actions after it run `seconds` later. `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing.",
    "group": "صحنه و جریان بازی",
    "fields": [
     {
@@ -6496,6 +6499,7 @@
     "seconds": 1
    },
    "related": [
+    "trigger eachEvery",
     "action goToScene",
     "action nextScene",
     "action restartScene",
@@ -11309,7 +11313,8 @@
    "snow",
    "leaves",
    "embers",
-   "fog"
+   "fog",
+   "sand"
   ],
   "looks": [
    "none",

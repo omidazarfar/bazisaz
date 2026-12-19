@@ -305,7 +305,7 @@ export interface Scene {
   sky?: Sky;
   /** Bright things (fire, lights, sparkles, the sun) give off a soft glow over what is around them. Costs a little speed on a weak phone. */
   bloom?: boolean;
-  /** Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers or drifting fog. 'none' or absent for clear. */
+  /** Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers, drifting fog or blowing sand (a desert wind: streaks of sand and a warm haze). 'none' or absent for clear. */
   weather?: Weather;
   /** An old-screen look over the whole game: big pixels, a curved arcade screen with lines, or a scratched old film. */
   retro?: Retro;
@@ -504,7 +504,7 @@ export type Sky = (typeof SKIES)[number];
 export const RETROS = ['none', 'pixel', 'crt', 'film'] as const;
 export type Retro = (typeof RETROS)[number];
 
-export const WEATHERS = ['none', 'rain', 'storm', 'snow', 'leaves', 'embers', 'fog'] as const;
+export const WEATHERS = ['none', 'rain', 'storm', 'snow', 'leaves', 'embers', 'fog', 'sand'] as const;
 export type Weather = (typeof WEATHERS)[number];
 
 /** How the cells of a tile map are drawn: a plain colour, or a material with its own look (grass grows on cells with nothing above them). */
@@ -536,7 +536,7 @@ export interface GameObject {
   visual: Visual;
   /** Groups the object belongs to. Rules and behaviors refer to groups by name. */
   tags: string[];
-  /** False for objects that start hidden until a rule shows them. Hidden objects touch nothing. */
+  /** False for objects that start hidden until a rule shows them. Hidden objects are not drawn and touch nothing (no touch, hit or tap), but they still exist: rules still find them by group, read and set their values (a boss's "hp" read by a bar), and their timers and `eachEvery` keep running. To take an object out of the game, destroy it. */
   visible: boolean;
   /** Shrinks the collision box on every side, to make hits feel fair. */
   hitboxInset?: number;
@@ -1953,7 +1953,7 @@ export type Action =
    * {"type":"destroy","target":"second"}
    */
   | { type: 'destroy'; target: Target }
-  /** Creates a prefab at the position of another object. */
+  /** Creates a prefab at the position of another object: its centre on that object's centre (a prefab 88 wide made at an object 100 wide at x 2200 gets x 2206). */
   /** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot. */
   | {
       type: 'spawn'; prefab: string; at: Place; ahead?: boolean; count?: Amount; limit?: number;
@@ -1981,7 +1981,7 @@ export type Action =
     }
   /** Shows objects that were hidden; they touch things again. */
   | { type: 'show'; target: Target }
-  /** Hides objects; a hidden object touches nothing until it is shown. */
+  /** Hides objects: not drawn, and touches nothing until it is shown; its values, timers and group stay (rules still read and set them). */
   | { type: 'hide'; target: Target }
   /** Puts an object at a point at once: top-left (text anchor) coordinates. Default runtime space uses world units or current HUD/view units for fixed objects; space:"design" maps a fixed endpoint through its responsive anchor/third-shift. Runtime repositioning persists on resize; scene restart restores declarations. */
   | { type: 'moveTo'; target: Target; x: Amount; y: Amount; space?: 'runtime' | 'design' }
@@ -1989,7 +1989,7 @@ export type Action =
   | { type: 'moveBy'; target: Target; dx: Amount; dy: Amount }
   /** Moves an object to a random place on the screen. */
   | { type: 'moveRandom'; target: Target }
-  /** Pauses this rule: the actions after it run `seconds` later. */
+  /** Pauses this rule: the actions after it run `seconds` later. `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing. */
   | { type: 'wait'; seconds: Amount }
   /** Gives a push: sets the speed of an object with a body, in pixels per second. */
   | { type: 'push'; target: Target; vx: Amount; vy: Amount }

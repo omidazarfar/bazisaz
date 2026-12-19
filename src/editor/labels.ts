@@ -27,6 +27,7 @@ export const WEATHER_OPTIONS: Option[] = [
   { value: 'leaves', label: 'برگ‌ریزان' },
   { value: 'embers', label: 'جرقه‌های آتش' },
   { value: 'fog', label: 'مه' },
+  { value: 'sand', label: 'طوفان شن' },
 ];
 
 export const SKY_OPTIONS: Option[] = [

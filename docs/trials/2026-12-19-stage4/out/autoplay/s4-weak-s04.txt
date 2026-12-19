@@ -1,0 +1,5 @@
+Lost at 0:39 (scene over), in scene Game over.
+Health lost: Stage 4: enemy 146.
+Buttons pressed 2 times.
+  0:15 Stage 4 level 10 kills 14 wcount 0 carry 1 bossHp 0 hp 36
+  0:30 Stage 4 level 10 kills 62 wcount 1 carry 0 bossHp 0 hp 45

@@ -90,8 +90,10 @@ export class PlaytestLab {
   async qualityAttribution(args){const s=this.require(args.session);return this.own(s,()=>this.#attributionOwned(args));}
 
   /** Checks start options; unknown ones are refused, not ignored. */
-  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, seed, deterministic = false, reducedMotion, ...extra } = {}) {
-    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling, seed, deterministic, reducedMotion.`);
+  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, seed, deterministic = false, reducedMotion, scene, values, ...extra } = {}) {
+    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling, seed, deterministic, reducedMotion, scene, values.`);
+    if (scene !== undefined && (typeof scene !== 'string' || !scene)) throw new Error('scene must be a scene id or name.');
+    if (values !== undefined && (typeof values !== 'object' || values === null || Array.isArray(values) || Object.values(values).some((v) => typeof v !== 'number' && typeof v !== 'string'))) throw new Error('values must be an object of value names to numbers (or texts for text values), e.g. {"level":20}.');
     if (seed !== undefined && (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)) throw new Error('seed must be an integer from 0 to 4294967295.');
     if (typeof deterministic !== 'boolean') throw new Error('deterministic must be true or false.');
     if (reducedMotion !== undefined && typeof reducedMotion !== 'boolean') throw new Error('reducedMotion must be true or false.');
@@ -101,19 +103,40 @@ export class PlaytestLab {
     if (typeof adaptiveGraphics !== 'boolean') throw new Error('adaptiveGraphics must be true or false.');
     if(typeof profiling!=='boolean')throw new Error('profiling must be true or false.');
     // A seed is always chosen, and recorded, so any lab run can be played again (M3.C).
-    return { layout, fps, frameTime, adaptiveGraphics, profiling, seed: seed ?? randomBytes(4).readUInt32LE(0), deterministic, ...(reducedMotion === undefined ? {} : { reducedMotion }) };
+    return { layout, fps, frameTime, adaptiveGraphics, profiling, seed: seed ?? randomBytes(4).readUInt32LE(0), deterministic, ...(reducedMotion === undefined ? {} : { reducedMotion }), ...(scene === undefined ? {} : { scene }), ...(values === undefined ? {} : { values }) };
+  }
+
+  /**
+   * A chosen start (a scene, start values) for a close look at a late part of a game: applied to the pinned copy, and
+   * recorded as a fixture start, so a recording never passes for a playthrough from the game's own start.
+   */
+  static fixtureStart(snapshot, { scene, values }) {
+    if (scene === undefined && values === undefined) return null;
+    const source = sha256(JSON.stringify(snapshot));
+    if (scene !== undefined) {
+      const found = snapshot.scenes.find((x) => x.id === scene || x.name === scene);
+      if (!found) throw new Error(`scene "${scene}" is not in the game. Its scenes: ${snapshot.scenes.map((x) => x.id).join(', ')}.`);
+      snapshot.startScene = found.id;
+    }
+    for (const [name, value] of Object.entries(values ?? {})) {
+      const v = (typeof value === 'number' ? snapshot.variables : snapshot.textVariables ?? []).find((x) => x.name === name);
+      if (!v) throw new Error(`values: the game has no ${typeof value === 'number' ? '' : 'text '}value "${name}".`);
+      v.initial = value;
+    }
+    return { scene: snapshot.startScene, values: values ?? {}, sourceRevision: source, note: 'a fixture start (chosen scene and/or start values), not a playthrough from the game\'s own start' };
   }
 
   async start(project, options = {}) {
     if (this.active) throw new Error('One playtest at a time: close or cancel the current session first.');
     const settings = PlaytestLab.options(options);
     const snapshot = structuredClone(project);
+    const fixture = PlaytestLab.fixtureStart(snapshot, settings);
     const s = { id: randomUUID(), status: 'starting', project: snapshot, settings, page: null, frame: 0, run: 0, totalFrames: 0, sequence: 0, pending: [], held: new Set(), pointers: new Map(), observationCount:0, screenshotCount:0, screenshotBytes:0, recordingBytes:0, errors: [], observations: [], inputs: [], runs: [], realStart: performance.now(), busy: false };
     this.active = s;
     return this.own(s,async()=>{
     try {
       const projectText=JSON.stringify(snapshot);
-      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(projectText), projectBytes:Buffer.byteLength(projectText), engine: null, initialization: { startScene: snapshot.startScene, storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, profiling:settings.profiling, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'seeded gameplay random stream (seed below; effects keep their own); same seed, project, build, layout and inputs replay the same gameplay in the same browser engine (docs/agents/replay.md)', seed: null, deterministic: settings.deterministic }, createdAt: new Date().toISOString() };
+      s.manifest = { contract: 'bazisaz-playtest/2', inputVersions:[1,2], limits:{...LAB_LIMITS}, session: s.id, projectRevision: sha256(projectText), projectBytes:Buffer.byteLength(projectText), engine: null, initialization: { startScene: snapshot.startScene, ...(fixture ? { fixtureStart: fixture } : {}), storage: 'isolated browser context per run; fresh on start and explicit lab restart; retained during normal gameplay retries', layout: settings.layout, viewport: settings.layout === 'design' ? 'design aspect, 360 CSS pixels on shorter side' : `${settings.layout}: 844x390 or 390x844 CSS pixels, game filled to the edges as exported`, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, profiling:settings.profiling, manualClock: true, firstFrame: 0, fps: settings.fps, frameSeconds: settings.frameTime, inputCoordinates: 'view pixels (observe reports view.width/height), top-left origin; in the design layout these are the design pixels; camera applied by runtime', timing: 'events at N precede advancement N to N+1, array/call order breaks ties', randomness: 'seeded gameplay random stream (seed below; effects keep their own); same seed, project, build, layout and inputs replay the same gameplay in the same browser engine (docs/agents/replay.md)', seed: null, deterministic: settings.deterministic }, createdAt: new Date().toISOString() };
       s.manifest.engine = await this.buildIdentity();
       if (s.status !== 'starting') throw new Error('Playtest cancelled during startup.');
       await this.openRun(s);
@@ -151,7 +174,7 @@ export class PlaytestLab {
   }
 
   summary(s) {
-    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics, profiling:s.settings.profiling, seed: s.manifest?.initialization?.seed ?? s.settings.seed, deterministic: s.settings.deterministic }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
+    return { session: s.id, status: s.status, run: s.run, frame: s.frame, labSeconds: s.frame * s.settings.frameTime, settings: { layout: s.settings.layout, fps: s.settings.fps, adaptiveGraphics: s.settings.adaptiveGraphics, profiling:s.settings.profiling, seed: s.manifest?.initialization?.seed ?? s.settings.seed, deterministic: s.settings.deterministic }, realElapsedSeconds: (performance.now() - s.realStart) / 1000, projectRevision: s.manifest.projectRevision, ...(s.manifest.initialization.fixtureStart ? { fixtureStart: s.manifest.initialization.fixtureStart } : {}), heldKeys: [...s.held], heldPointers:[...s.pointers.values()], observations:s.observationCount, screenshots:s.screenshotCount, screenshotBytes:s.screenshotBytes, pendingInputs: s.pending.length, errors: s.errors.slice(-12) };
   }
 
   async #advanceOwned({ session, frames, seconds, inputs = [] }, explicitStep = false) {

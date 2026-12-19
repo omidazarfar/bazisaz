@@ -107,7 +107,9 @@ export function particle(b: ParticlesBehavior): ParticleSpec {
     case 'splash':
       return { ...base, at: { x: between(0.3, 0.7), y: 0.9 }, ...fly(aim(-90, 50), between(200, 380)), gravity: 1200, life: between(0.5, 0.8), grow: 0.5, shape: 'dot', width: s * 0.45, height: s * 0.45, alpha: 0.85 };
     case 'sand':
-      return { ...base, at: { x: 0, y: Math.random() }, ...fly(aim(5, 6), between(220, 380)), gravity: 30, life: between(1.2, 1.8), shape: 'streak', width: Math.max(1.5, s * 0.12), height: s * 0.6, alpha: 0.55 };
+      // Blown in at the object's left edge, flying right about 300-700 px: an object as wide as the stretch to cover. Grains
+      // thick enough to see; on sand-coloured ground give a darker or lighter colour, or use the scene weather "sand".
+      return { ...base, at: { x: 0, y: Math.random() }, ...fly(aim(5, 6), between(220, 380)), gravity: 30, life: between(1.2, 1.8), shape: 'streak', width: Math.max(2, s * 0.18), height: s * 1.1, alpha: 0.7 };
     case 'drip':
       return { ...base, at: { x: between(0.1, 0.9), y: 1 }, ...fly(aim(90, 0), 10), gravity: 1100, life: 1.2, shape: 'dot', width: s * 0.45, height: s * 0.45, alpha: 0.85 };
   }

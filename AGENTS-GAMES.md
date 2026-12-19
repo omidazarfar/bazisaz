@@ -1,6 +1,6 @@
 # Making a game for Bazisaz — a guide for AI agents
 
-> **Start with `docs/agents/quick-start.md` (one page).** This file is the long reference: read a section only when the one page points here. Looks come from art kits and `{"visual":{"role":"enemy.fast"}}`; never draw characters from rectangles.
+> **Start with `docs/agents/quick-start.md` (one page).** Changing a finished base game (`examples/base-games/`)? Read `docs/agents/base-games.md` and the game's README instead. This file is the long reference (about 60 KB: do not read it whole): read a section only when the one page points here. Looks come from art kits and `{"visual":{"role":"enemy.fast"}}`; never draw characters from rectangles.
 
 You are asked to make a mobile game. Bazisaz plays games written as **one JSON file**: no code, just
 data — scenes, objects with ready-made behaviors, and rules of the form "when this happens, do that".

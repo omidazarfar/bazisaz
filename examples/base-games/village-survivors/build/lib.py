@@ -41,7 +41,7 @@ def fat(d):
   o=set(d)
   for x,y in d: o|={(x+1,y),(x,y+1),(x+1,y+1)}
   return o
-TS={'H':op('Backgrounds/Tilesets/TilesetHouse.png'),'N':op('Backgrounds/Tilesets/TilesetNature.png'),'V':op('Backgrounds/Tilesets/TilesetVillageAbandoned.png')}
+TS={'H':op('Backgrounds/Tilesets/TilesetHouse.png'),'N':op('Backgrounds/Tilesets/TilesetNature.png'),'V':op('Backgrounds/Tilesets/TilesetVillageAbandoned.png'),'D':op('Backgrounds/Tilesets/TilesetDesert.png')}
 def st(s,x,y,w,h): return TS[s].crop((int(x*16),int(y*16),int((x+w)*16),int((y+h)*16)))
 STAMP={ # sheet, x, y, w, h, how much of its foot is solid (0: walk through)
  'roof':('H',0,0,4,3,.45),'cream':('H',4,0,4,3,.45),'red':('H',12,0,4,3,.45),'shop':('H',16,0,3,3,.45),'inn':('H',19,0,4,3,.45),'oven':('H',23,0,3,3,.45),'bright':('H',26,0,3,3,.45),
@@ -56,8 +56,14 @@ STAMP={ # sheet, x, y, w, h, how much of its foot is solid (0: walk through)
  'stump':('N',2,8,2,2,.5),'dstump':('N',0,8,2,2,.5),'teal':('N',0,12,2,2,.5),'tealsnow':('N',2,12,2,2,.5),'gboulder':('N',15,14,2,2,.5),'gboulder2':('N',17,14,4,3,.4),'gboulder3':('N',21,14,2,3,.4),'cryst1':('N',7,14,2,2,.5),'cryst2':('N',7,16,2,2,.5),'cryst3':('N',9,16,2,2,.5),
  'bamboo':('N',11,8,1,3,0),'log':('N',12,14,1,2,0),'c1':('N',0,14,1,1,0),'c2':('N',1,14,1,1,0),'c3':('N',2,14,1,1,0),
  'oldhouse':('V',12,6,4,5,.42),'oldround':('V',16,5,4,5,.42),'grave':('V',4,0,4,3,.4)}
-DECO={'bush':[('N',x,10) for x in(0,1,3,4,5,8)],'flower':[('N',0,11),('N',1,11),('N',3,11),('N',6,11),('N',2,11)],'fern':[('N',4,11),('N',5,11)],'snowbit':[('N',5,12),('N',10,12),('N',10,13),('N',4,12),('N',8,13),('N',9,13)],'grock':[('N',17,17),('N',18,17),('N',19,17),('N',6,14)],'crystal':[('N',0,14),('N',3,14),('N',2,14)],'pebble':[('N',15,18),('N',16,18),('N',17,18),('N',11,12)],'ice':[('N',1,14),('N',2,14)]}
-def make_map(n,land,seed,marks,trees,deco,tuft=.3,W=80,H=80,paths=True):
+# stage 4, the desert (TilesetDesert): domed houses, palms, lion statues, market stalls
+STAMP.update({'dome':('D',0,0,3,3,.45),'dtower':('D',3,0,3,5,.3),'dhouse':('D',6,0,4,3,.45),'dlong':('D',10,0,6,4,.45),'dhouse2':('D',16,0,4,4,.45),'dwell':('D',0,3,2,2,.5),'lamp':('D',2,3,1,2,0),
+ 'dmanor':('D',6,3,4,4,.45),'palms':('D',10,4,4,3,0),'palms2':('D',10,7,4,3,0),'palm':('D',10,10,2,2,0),'palmb':('D',12,10,2,2,0),'fort':('D',14,4,3,6,.3),'dwall':('D',17,4,3,3,.4),
+ 'lionf':('D',0,6,2,3,.45),'lions':('D',0,9,2,3,.45),'awnb':('D',6,7,2,2,.4),'basin':('D',8,7,2,2,.5),'awng':('D',6,9,2,2,.4),'stallr':('D',2,10,2,2,.4),'stally':('D',4,10,2,2,.4),
+ 'potr':('D',6,11,1,1,.5),'potg':('D',7,11,1,1,.5),'vines':('D',8,10,2,2,0),'sap':('D',14,10,1,1,0)})
+DECO={'bush':[('N',x,10) for x in(0,1,3,4,5,8)],'flower':[('N',0,11),('N',1,11),('N',3,11),('N',6,11),('N',2,11)],'fern':[('N',4,11),('N',5,11)],'snowbit':[('N',5,12),('N',10,12),('N',10,13),('N',4,12),('N',8,13),('N',9,13)],'grock':[('N',17,17),('N',18,17),('N',19,17),('N',6,14)],'crystal':[('N',0,14),('N',3,14),('N',2,14)],'pebble':[('N',15,18),('N',16,18),('N',17,18),('N',11,12)],'ice':[('N',1,14),('N',2,14)],
+ 'bones':[('D',16,11),('D',17,11),('D',18,11),('D',19,11)],'dry':[('D',8,9),('D',9,9),('D',14,10),('D',14,11)]}
+def make_map(n,land,seed,marks,trees,deco,tuft=.3,W=80,H=80,paths=True,keep=()):
   rnd=random.Random(seed);C=40;dirt=set()
   for y in range(H):
     for x in range(W):
@@ -77,6 +83,7 @@ def make_map(n,land,seed,marks,trees,deco,tuft=.3,W=80,H=80,paths=True):
   dirt={(x,y) for x,y in fat(dirt) if 3<x<W-4 and 3<y<H-4};G=paint(W,H,dirt,rnd,land,tuft)
   things=[];busy=set();near=lambda x,y,w,h,m=0:{(a,b) for a in range(int(x)-m,int(x+w)+m+1) for b in range(int(y)-m,int(y+h)+m+1)}
   def put(k,x,y,m=1): s=STAMP[k];things.append((k,x,y,s[3],s[4]));busy.update(near(x,y,s[3]-1,s[4]-1,m))
+  for x,y,w,h in keep: busy.update(near(x,y,w,h))  # room left free for a goal (the oasis of stage 4)
   for k,x,y in marks: put(k,x,y)
   small=deco.get('props',[])
   for _ in range(deco.get('n',60)):

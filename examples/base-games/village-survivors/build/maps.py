@@ -21,10 +21,18 @@ S3=dict(land='burnt',seed=23,tuft=.3,marks=[('grave',32.4,32),('oldround',44.6,2
   ('gboulder2',32,60),('gfrog',43,62),('oldhouse',45,65.6),('cryst3',34.6,66),('grave',52.4,51),('gboulder3',26,53),('flag3',31,66)],
   trees=[('dead4',.5),('dead2',.2),('grocks',.14),('big-gold',.16)],
   deco=dict(props=['gboulder','dstump','cryst1','cryst3','gpillar','dstump'],n=64,floor=[('grock',150),('crystal',60),('pebble',120)]))
+# stage 4: the sun desert. The middle (tiles 36-44 x 31-38) stays free for the dry oasis
+S4=dict(land='sand',seed=31,tuft=.18,keep=[(36,29,8,10)],marks=[('dome',30.6,31.2),('dhouse',45.4,30.2),('palm',35.2,32.4),('palmb',43.8,32.6),('palm',34.6,36.6),('palmb',44.2,36.8),('lionf',32.4,43.2),('lions',45.8,43.2),('stallr',35.8,44.8),('stally',42.4,44.8),('potr',35.2,39.8),('potg',44.6,39.6),('dtower',49.4,32.8),('awnb',28.6,38.6),
+  ('dwall',36.2,21),('dwall',41.8,21),('dlong',29.4,13.6),('dome',44,14.2),('palms',47,19.4),('lionf',37.2,10.8),('dhouse2',52,10.4),('stally',57,17.8),('palm',33.8,19.6),
+  ('dmanor',12,32.6),('lions',18,34),('palm',17,43.4),('potr',24,42.6),('dwell',22,36.6),('palmb',13.4,42.4),
+  ('fort',61.6,30.6),('dhouse',65,35.2),('dome',68.4,31.2),('lionf',63.4,43.6),('palms2',67.6,42.2),('awng',71.4,38.4),
+  ('dlong',30,58.4),('lions',43,62),('dtower',46.2,63.2),('palms2',34,65.6),('dhouse2',52.4,50.4),('dome',25,52.6),('stallr',31,66.4),('dwell',37.4,62.6)],
+  trees=[('palm',.28),('palmb',.26),('palms',.14),('palms2',.12),('rocks',.12),('dead2',.08)],
+  deco=dict(props=['potr','potg','lamp','sap','vines','dstump','potr'],n=58,floor=[('dry',150),('bones',45),('pebble',90)]))
 if __name__=='__main__':
-  for n,s in((1,S1),(2,S2),(3,S3)):
+  for n,s in((1,S1),(2,S2),(3,S3),(4,S4)):
     G,t,d=make_map(n,**s);composite(G,t).convert('RGB').save(os.path.join(tempfile.gettempdir(),f'map{n}.png'));print(n,len(t))
   from PIL import Image
-  W=Image.new('RGB',(1920,900))
-  for i in(1,2,3): W.paste(Image.open(os.path.join(tempfile.gettempdir(),f'map{i}.png')).crop((330,290,330+630,290+890)),((i-1)*640,0))
+  W=Image.new('RGB',(2560,900))
+  for i in(1,2,3,4): W.paste(Image.open(os.path.join(tempfile.gettempdir(),f'map{i}.png')).crop((330,290,330+630,290+890)),((i-1)*640,0))
   W.save(os.path.join(tempfile.gettempdir(),'maps.png'))
