@@ -43,6 +43,14 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## Stage 4 trial, 2026-12-19 — Claude (the owner's reviewing chat), branch `claude/stage4-trial`, not merged
+
+- **Asked:** after the merge of PR #19, the owner said «به ایجنت بگو»: give the base game to a fresh agent. One fresh agent (only the guides and the base game; no `src/`, no project history; a separate copy of main e80f7a7) added a fourth stage.
+- **Result:** "Sun Desert": desert map, six new enemies (snake, lizard, charging rex, eye with a fan of orbs, mole that bursts where you stood, thief), a new goal (carry three waters to the oasis; thieves knock the water away; each water heals and weakens the boss), Storm Tengu (shadow follows, locks red, dive with a feather ring; tired afterwards; angry at half life). Builder changed; rebuilds byte for byte; `check` runs; autoplay won the whole game with all three ninjas; a weak hero loses stage 4. No person has played it.
+- **Its top gaps** (`docs/trials/2026-12-19-stage4/TRIAL-REPORT.md`): (1) no guide for extending a multi-stage base game (half of its reading went into the 630-line builder); (2) the playtest Lab cannot start in a chosen scene or with chosen values (`run` and `autoplay` can); (3) undocumented rules (hidden objects readable? `spawn` centres? `first` after `wait`? what each particle preset looks like; no sand weather); (4) autoplay's strike taps can land on the fixed pause button and end the run "stuck"; damage blames the nearest avoided tag; (5) `check` noise (plain-shape counts invisible helpers, a deliberate pattern flagged, 24 "never made" from the shared prefab list) and it missed a real mistake (reusing the bomb picture). Also: `quick-start.md`/`workflow.md` name MCP tools only.
+- **Found by me while checking:** `export-web` without `--out` prints "Needs npm install and npm run build first", which is wrong and misleading.
+- **Next steps:** fix gaps 2, 4 and the export message in the engine; write a guide for extending a base game (and a short stage table in the base game's README); then fix `check` noise; then the owner plays stage 4.
+
 ## Agent platform, 2026-12-18 — Claude (the owner's reviewing chat), branch `claude/agent-platform`, merged (PR #19)
 
 - **Owner's decisions (2026-12-18):** the goal is a platform for AI agents that make games, not a Persian game maker for people; the Persian editor for people and `GUIDE-fa.md` are cancelled (code kept). Cost (tokens, money) is set aside for now; the tester and simulated players stay ("I did not say put the tester aside; I said put the cheap part aside"). Village Survivors is "good enough as a first base game" (played on his Android phone: "fun", runs smoothly). Ads: later, not now (idea: watch an ad to continue where you died). All three ninjas stay unlocked for now (`UNLOCK_ALL` in `menus.py`); lock again later.
@@ -51,7 +59,7 @@ other did. **It is the single source of truth for "where are we".**
 - **autoplay (commit d0d0dca):** `node scripts/game.mjs autoplay game.json plan.json` plays a game from a short plan (what to avoid, seek, which buttons and cards to press, when to stop) and reports won/lost/stuck, time, damage by cause, presses, pictures. Guide `docs/agents/autoplay.md`, `read_guide autoplay`. Test `scripts/autoplay.smoke.mjs`; `scripts/base-village.smoke.mjs` plays a minute of the base game. A 20-line plan won the whole base game (6:32).
 - **Docs:** goal and cancellations in `CLAUDE.md` (+ boundary section), `AGENTS.md`, `README.md`, `PROJECT-STATE.md`, a note on top of `GUIDE-fa.md`.
 - **Current state:** merged into main on 2026-12-18 with the owner's yes («اره مرج کن»): PR #19, merge e80f7a7. It also brought in the unmerged work under this branch (M4.B, M4.B-Final, M5 step 1). CI on main: run 50401072591 passed, 88 jobs. Afterwards: two compiled Python files committed by mistake were removed and `__pycache__/` ignored.
-- **Running:** at the owner's request («به ایجنت بگو»), one fresh agent, in a separate copy of main, adds a fourth stage to the base game using only the guides, and writes where it got stuck (see the next log entry when it is done).
+- **Then:** the stage 4 trial (entry above).
 - **Next steps (proposed):** autoplay as an MCP tool; a fresh agent changes the base game (a new boss or a fourth stage) using only the guides, to find the next engine gaps; more base games of other genres; cost later, when the owner asks.
 
 ## M5 step 1, 2026-12-16 — Claude, branch `claude/real-look-proof`, not merged; stopped at owner gate 1
