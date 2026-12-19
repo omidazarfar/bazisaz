@@ -19,7 +19,7 @@
             {"tag": "jar", "radius": 10, "weight": 1.4},
             {"tag": "ozone", "radius": 90, "weight": 1.4}],
  "buttons": [{"id": "sp-btn", "after": 40, "then": {"tag": "enemy", "prefer": ["boss", "big"], "times": 3, "wait": 40, "every": 20, "while": {"variable": "aim", "op": "==", "value": 1}}}],
- "screens": [{"ids": ["rs-btn"]}, {"ids": ["obj-t1qpzp"]}, {"ids": ["card1-box", "card2-box", "card3-box"], "pick": "random"}],
+ "screens": [{"ids": ["rs-btn"]}, {"ids": ["card1-box", "card2-box", "card3-box"], "pick": "random"}],
  "health": "hp",
  "watch": ["stage", "level", "kills", "wcount", "carry"],
  "every": 30,

@@ -3,7 +3,7 @@ import type { Weather } from '../format/types';
 
 /**
  * Weather over the whole screen: rain, a storm with lightning, snow, falling
- * leaves, rising embers, drifting fog. It is drawn in screen space, and shifts
+ * leaves, rising embers, drifting fog, blowing sand. It is drawn in screen space, and shifts
  * as the camera moves so it seems to be out there in the world. Only for
  * looking at; it touches nothing.
  */
@@ -64,18 +64,20 @@ export class WeatherView {
     this.drawn.clear();
     this.glowing.clear();
     this.flash.clear();
-    const count = { none: 0, rain: 130, storm: 220, snow: 120, leaves: 26, embers: 60, fog: 0 }[kind];
+    const count = { none: 0, rain: 130, storm: 220, snow: 120, leaves: 26, embers: 60, fog: 0, sand: 170 }[kind];
     this.drops = Array.from({ length: this.thinned ? Math.ceil(count / 2) : count }, () => this.drop(true));
-    if (kind === 'fog') {
-      for (let i = 0; i < 5; i++) {
+    if (kind === 'fog' || kind === 'sand') {
+      // Fog: pale drifting banks. Sand: a few low, warm, faster banks of dust blown across, under the streaks.
+      const sand = kind === 'sand';
+      for (let i = 0; i < (sand ? 4 : 5); i++) {
         const s = new Sprite(this.softTexture());
         s.anchor.set(0.5);
         s.width = width * between(1.2, 1.8);
         s.height = height * between(0.35, 0.55);
         s.position.set(Math.random() * width, height * (0.3 + 0.17 * i));
-        s.tint = 0xdfe6ee;
-        s.alpha = between(0.16, 0.26);
-        (s as Sprite & { drift?: number }).drift = between(10, 28) * (i % 2 ? -1 : 1);
+        s.tint = sand ? 0xd9a15a : 0xdfe6ee;
+        s.alpha = sand ? between(0.16, 0.26) : between(0.16, 0.26);
+        (s as Sprite & { drift?: number }).drift = sand ? between(70, 130) : between(10, 28) * (i % 2 ? -1 : 1);
         this.fog.push(s);
         this.view.addChild(s);
       }
@@ -118,6 +120,15 @@ export class WeatherView {
         d.y = anywhere ? Math.random() * H : H + 10;
         d.colour = Math.random() < 0.5 ? 0xffb347 : 0xff7043;
         break;
+      case 'sand':
+        // Blown in from the left, low and fast, a little downwards; light and dark grains so it shows on any ground.
+        d.vx = between(520, 820);
+        d.vy = between(20, 70);
+        d.size = between(24, 56);
+        d.x = anywhere ? Math.random() * W : -between(20, 200);
+        d.y = Math.random() * H;
+        d.colour = Math.random() < 0.55 ? 0xfff1cf : 0x8a5a2b;
+        break;
     }
     return d;
   }
@@ -141,7 +152,7 @@ export class WeatherView {
       d.x += (d.vx + sway) * dt - shift.x;
       d.y += d.vy * dt - shift.y;
       d.phase += d.turn * dt * (this.kind === 'leaves' ? 1 : 0);
-      const gone = d.vy > 0 ? d.y > H + 40 : d.y < -20;
+      const gone = this.kind === 'sand' ? d.x > W + 60 || d.y > H + 40 : d.vy > 0 ? d.y > H + 40 : d.y < -20;
       if (gone) this.drops[i] = this.drop(false);
       else if (d.x < -260) d.x += W + 260;
       else if (d.x > W + 260) d.x -= W + 260;
@@ -176,6 +187,12 @@ export class WeatherView {
             g.poly([d.x + c * r, d.y + s * r, d.x - s * w, d.y + c * w, d.x - c * r, d.y - s * r, d.x + s * w, d.y - c * w]);
           }
           g.fill({ color: colour, alpha: 0.95 });
+        }
+        break;
+      case 'sand':
+        for (const colour of [0xfff1cf, 0x8a5a2b]) {
+          for (const d of this.drops) if (d.colour === colour) g.moveTo(d.x, d.y).lineTo(d.x - d.size, d.y - d.size * 0.08);
+          g.stroke({ width: 5, color: colour, alpha: colour === 0x8a5a2b ? 0.5 : 0.75 });
         }
         break;
       case 'embers':

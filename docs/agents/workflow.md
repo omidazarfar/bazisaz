@@ -2,6 +2,9 @@
 
 Pick the smallest tool that does the job, then prove it worked. Fewer calls are not the goal; fewer wasted calls are.
 
+The tools are named as MCP tools; with only a command line, `docs/agents/cli.md` gives each one's
+`node scripts/game.mjs` command. Changing a finished base game: `docs/agents/base-games.md`.
+
 | You want to… | Use | Not |
 |---|---|---|
 | change one thing | the single tool (`change_object`, `add_rule`…) | a 1-operation batch file |

@@ -1,0 +1,23 @@
+# The same tools from a command line
+
+With no MCP, every tool has a command: `node scripts/game.mjs <command>` (alone, it prints all of them; a command
+used wrongly prints its own usage). A guide topic is the file `docs/agents/<topic>.md` (`reference` is
+`start-here.md`, `genre-x` is `genres/x.md`).
+
+| MCP tool | Command line |
+|---|---|
+| `create_game` | `new <genre or blank> file.json` |
+| `read_guide {topic}` | read `docs/agents/<topic>.md` |
+| `search_catalogue` | search `docs/agents/catalogue.md` |
+| `check_game` | `check file.json` |
+| `batch_edit` | `batch file.json ops.json` |
+| `dress_game` | `dress file.json` |
+| `design_review` | `design file.json [--plan plan.json]` |
+| `suggest_structure` | `structure --genre .. --objective ..` |
+| `known_repairs` | `repairs file.json --message "<a check line>"` |
+| `run_game` | `run file.json` |
+| `take_pictures` | `shots file.json` |
+| `start_playtest`, `advance_playtest`, `observe_playtest` | `playtest file.json --out dir` (JSON lines on stdin) |
+| `explore_game` | `explore file.json request.json` |
+| (ready-made player) | `autoplay file.json plan.json` |
+| export | `export-web file.json --out game.zip` |

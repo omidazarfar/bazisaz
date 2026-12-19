@@ -79,7 +79,22 @@ function playFrames(plan, frames) {
   const test = (c) => { const a = V(c.variable), b = Number(c.value); return c.op === '>=' ? a >= b : c.op === '<=' ? a <= b : c.op === '>' ? a > b : c.op === '<' ? a < b : c.op === '!=' ? a !== b : a === b; };
   const key = (code, down) => { if (down === s.keys.has(code)) return; dispatch(g, { type: down ? 'keyDown' : 'keyUp', code, frame: s.n }, s.fingers, s.keys); };
   const box = (e) => (e.def.fixed ? g.boxOf(e) : g.screenBoxOf(e));
-  const tap = (e) => { const q = box(e); dispatch(g, { type: 'tap', x: q.x + q.width / 2, y: q.y + q.height / 2, frame: s.n }, s.fingers, s.keys); s.taps++; };
+  // Buttons on the screen (pause, the special attack…): anything fixed that a tap rule or a control answers to.
+  const buttonsOver = (target) => {
+    const tapRules = g.scene.rules.filter((r) => r.when.type === 'tapObject');
+    return g.entities.filter((e) => e !== target && e.alive && e.visible && e.def.fixed && (e.def.tags.some((t) => g.controlTags?.has?.(t)) || tapRules.some((r) => g.matching(r.when.target).includes(e))));
+  };
+  // A point inside the target that no other on-screen button covers (a person aims beside the pause button, too).
+  const aim = (e) => {
+    const q = box(e); const over = e.def.fixed ? [] : buttonsOver(e).map(box);
+    for (const [fx, fy] of [[0.5, 0.5], [0.3, 0.5], [0.7, 0.5], [0.5, 0.3], [0.5, 0.7], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+      const x = q.x + q.width * fx, y = q.y + q.height * fy;
+      if (x < 0 || y < 0 || x > g.view.width || y > g.view.height) continue;
+      if (!over.some((b) => x >= b.x && x <= b.x + b.width && y >= b.y && y <= b.y + b.height)) return { x, y };
+    }
+    return null;
+  };
+  const tap = (e, at = aim(e)) => { if (!at) return false; dispatch(g, { type: 'tap', x: at.x, y: at.y, frame: s.n }, s.fingers, s.keys); s.taps++; return true; };
   const seen = (e) => { const q = box(e); return e.alive && e.visible && q.x + q.width > 0 && q.y + q.height > 0 && q.x < g.view.width && q.y < g.view.height; };
   const of = (sel) => g.entities.filter((e) => e.alive && e.visible && (sel.ids ? sel.ids.includes(e.def.id) : sel.id ? e.def.id === sel.id : e.def.tags.includes(sel.tag)));
   const centre = (e) => [e.x + e.width / 2, e.y + e.height / 2];
@@ -114,7 +129,7 @@ function playFrames(plan, frames) {
     for (const a of plan.avoid) {
       const R = a.radius * fold();
       for (const e of g.tagged(a.tag)) {
-        if (!e.alive || e === h) continue;
+        if (!e.alive || !e.visible || e === h) continue;
         const [ex, ey] = centre(e); const dx = ex - hx, dy = ey - hy, d = Math.hypot(dx, dy) || 1;
         if (d < R) { const w = ((R - d) / R) * a.weight * 2.4; fx -= (dx / d) * w; fy -= (dy / d) * w; }
       }
@@ -151,7 +166,9 @@ function playFrames(plan, frames) {
     const [hx, hy] = h ? centre(h) : [0, 0];
     const score = (e) => { const p = then.prefer.findIndex((t) => e.def.tags.includes(t)); const [ex, ey] = centre(e); return (p < 0 ? 0 : (then.prefer.length - p) * 10000) - Math.hypot(ex - hx, ey - hy) - (s.last === e ? 50000 : 0); };
     const list = g.tagged(then.tag).filter((e) => e.alive && seen(e)).sort((a, b) => score(b) - score(a));
-    if (list[0]) { s.last = list[0]; tap(list[0]); }
+    // The best target that can be tapped without touching a button on the screen.
+    for (const e of list) { const at = aim(e); if (at) { s.last = e; tap(e, at); return; } }
+    if (list.length) s.covered = (s.covered ?? 0) + 1;
   };
 
   for (let i = 0; i < frames; i++) {
@@ -163,9 +180,18 @@ function playFrames(plan, frames) {
     if (plan.health) {
       const now = V(plan.health);
       if (before !== null && now < before && g.scene) {
-        // What took it: the nearest of the groups it runs from, within 220 px; else "other".
-        const h = hero(); let cause = 'other', bd = 220;
-        if (h) { const [hx, hy] = centre(h); for (const a of plan.avoid) for (const e of g.tagged(a.tag)) { if (!e.alive || e === h) continue; const [ex, ey] = centre(e); const d = Math.hypot(ex - hx, ey - hy) - Math.max(e.width, e.height) / 2; if (d < bd) [cause, bd] = [a.tag, d]; } }
+        // What took it: what touches the hero now or was destroyed touching it this frame: a group it runs from first,
+        // else a made thing (a shot, a blast) by its first tag or prefab, else "other" (a rule, poison, a fall…).
+        const h = hero(); let cause = 'other';
+        if (h) {
+          const hb = { x: h.x - 12, y: h.y - 12, w: h.width + 24, h: h.height + 24 };
+          const touches = (e) => e !== h && e.x < hb.x + hb.w && e.x + e.width > hb.x && e.y < hb.y + hb.h && e.y + e.height > hb.y;
+          const name = (e) => e.def.tags.find((t) => t !== plan.player) ?? e.def.id;
+          const avoided = (e) => plan.avoid.some((a) => e.def.tags.includes(a.tag));
+          const near = [...g.entities.filter((e) => e.alive && touches(e)), ...(g.gone ?? []).filter(touches)].filter((e) => !e.def.fixed && e.visible !== false);
+          const pick = near.find(avoided) ?? near.find((e) => e.spawned && (e.def.opacity ?? 1) > 0);
+          if (pick) cause = avoided(pick) ? plan.avoid.find((a) => pick.def.tags.includes(a.tag)).tag : name(pick);
+        }
         const where = g.scene.name || g.scene.id;
         s.dmg[where] ??= {}; s.dmg[where][cause] = Math.round(((s.dmg[where][cause] ?? 0) + (before - now)) * 10) / 10;
       }
@@ -206,7 +232,7 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
       // (Pictures are of the moment each slice ends: the page draws when asked, in manual stepping.)
       if (errors.length) break;
     }
-    const state = await page.evaluate(() => { const s = window.__auto; return { dmg: s.dmg, events: s.events, taps: s.taps, pressed: s.pressed }; });
+    const state = await page.evaluate(() => { const s = window.__auto; return { dmg: s.dmg, events: s.events, taps: s.taps, pressed: s.pressed, covered: s.covered ?? 0 }; });
     if (pictures) { await page.evaluate(() => { window.__game.app.render(); window.__game.app.render(); }); await page.screenshot({ path: resolve(pictures, 'end.png') }); }
     const seconds = Math.round(done / 60);
     const result = errors.length ? 'error' : end ? end.result : 'time';
@@ -216,6 +242,7 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
       `${result === 'time' ? 'Still playing after' : result === 'error' ? 'Page error after' : `${result[0].toUpperCase() + result.slice(1)} at`} ${mmss}${end ? ` (${end.why})` : ''}, in scene ${scene}.`,
       plan.health ? `Health lost: ${lost || 'none'}.` : null,
       state.pressed ? `Buttons pressed ${state.pressed} times.` : null,
+      state.covered ? `${state.covered} target taps skipped: every target was under a button on the screen.` : null,
       ...state.events.filter((e) => e.scene).map((e) => `  ${Math.floor(e.t / 60)}:${String(e.t % 60).padStart(2, '0')} ${e.scene}` + plan.watch.map((w) => ` ${w} ${e[w]}`).join('')),
       errors.length ? `Errors: ${errors.slice(0, 3).join(' | ')}` : null,
     ].filter(Boolean).join('\n');

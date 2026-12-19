@@ -80,7 +80,7 @@ A level or a screen of the game (title, play, game over): its world's size, look
 | `vignette` | `boolean` |  | Darkens the corners of the screen, drawing the eye to the middle. |  |
 | `sky` | `Sky` |  | A painted backdrop behind the game, in layers that move with depth as the camera moves; 'none' or absent for the plain background colour. One of: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`, `dusk`, `dawn`, `mist`, `twilight`. |  |
 | `bloom` | `boolean` |  | Bright things (fire, lights, sparkles, the sun) give off a soft glow over what is around them. Costs a little speed on a weak phone. |  |
-| `weather` | `Weather` |  | Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers or drifting fog. 'none' or absent for clear. One of: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`. |  |
+| `weather` | `Weather` |  | Weather over the whole screen: rain, a storm with lightning, snow, falling leaves, rising embers, drifting fog or blowing sand (a desert wind: streaks of sand and a warm haze). 'none' or absent for clear. One of: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`, `sand`. |  |
 | `retro` | `Retro` |  | An old-screen look over the whole game: big pixels, a curved arcade screen with lines, or a scratched old film. One of: `none`, `pixel`, `crt`, `film`. |  |
 | `dayLength` | `number` |  | Seconds for a whole day and night; the scene darkens to night and lightens to day again, over and over. 0 or absent for none. |  |
 | `effects` | `Partial<Record<EffectPlace, VisualEffect[]>>` |  | Visual effects (item 4 of the 2026-11-27 roadmap) on everything the player sees ("all") or on one layer of it: the painted sky, the world that moves with the camera, or the screen (what is fixed to it). |  |
@@ -104,7 +104,7 @@ A thing in a scene, or a prefab to copy during play: where it is, its size, how 
 | `height` | `number` | yes |  |  |
 | `visual` | `Visual` | yes |  |  |
 | `tags` | `string[]` | yes | Groups the object belongs to. Rules and behaviors refer to groups by name. |  |
-| `visible` | `boolean` | yes | False for objects that start hidden until a rule shows them. Hidden objects touch nothing. |  |
+| `visible` | `boolean` | yes | False for objects that start hidden until a rule shows them. Hidden objects are not drawn and touch nothing (no touch, hit or tap), but they still exist: rules still find them by group, read and set their values (a boss's "hp" read by a bar), and their timers and `eachEvery` keep running. To take an object out of the game, destroy it. |  |
 | `hitboxInset` | `number` |  | Shrinks the collision box on every side, to make hits feel fair. |  |
 | `touch` | `TouchSettings` |  | Optional touch-only CSS hit area; never enlarges a collider. |  |
 | `queryLayer` | `number` |  | E spatial-query category bits,0–65535 (default1). Does not change Planck or body collision filtering. |  |
@@ -797,7 +797,7 @@ Example:
 {"type":"eachEvery","target":{"by":"id","id":"player"},"seconds":2}
 ```
 
-Related: [start](#trigger-start), [every](#trigger-every), [after](#trigger-after).
+Related: [wait](#action-wait), [start](#trigger-start), [every](#trigger-every), [after](#trigger-after).
 
 ### after
 <a id="trigger-after"></a>
@@ -2325,7 +2325,7 @@ Related: [destroy](#action-destroy), [spawn](#action-spawn), [shoot](#action-sho
 ### hide
 <a id="action-hide"></a>
 
-**Hides objects; a hidden object touches nothing until it is shown.**
+**Hides objects: not drawn, and touches nothing until it is shown; its values, timers and group stay (rules still read and set them).**
 
 In the editor: «پنهان کردن شیء» (group «اشیا»).
 
@@ -2575,7 +2575,7 @@ Related: [setVariable](#action-setvariable), [resetVariables](#action-resetvaria
 ### spawn
 <a id="action-spawn"></a>
 
-**Creates a prefab at the position of another object.** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot.
+**Creates a prefab at the position of another object: its centre on that object's centre (a prefab 88 wide made at an object 100 wide at x 2200 gets x 2206).** With `ahead`, it appears just in front of the object, on the side it faces, and faces the same way: a sword's swing, a shot.
 
 In the editor: «ساختن یک شیء» (group «اشیا»).
 
@@ -2732,7 +2732,7 @@ Example:
 ### wait
 <a id="action-wait"></a>
 
-**Pauses this rule: the actions after it run `seconds` later.**
+**Pauses this rule: the actions after it run `seconds` later.** `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing.
 
 In the editor: «کمی صبر کن» (group «صحنه و جریان بازی»).
 
@@ -2746,7 +2746,7 @@ Example:
 {"type":"wait","seconds":1}
 ```
 
-Related: [goToScene](#action-gotoscene), [nextScene](#action-nextscene), [restartScene](#action-restartscene), [saveGame](#action-savegame), [loadGame](#action-loadgame), [send](#action-send).
+Related: [eachEvery](#trigger-eachevery), [goToScene](#action-gotoscene), [nextScene](#action-nextscene), [restartScene](#action-restartscene), [saveGame](#action-savegame), [loadGame](#action-loadgame), [send](#action-send).
 
 ### call
 <a id="action-call"></a>
@@ -4152,7 +4152,7 @@ Formulas (`{"formula": "…"}`): operators `+` `-` `*` `/` `%` `<` `<=` `>` `>=`
 - **sounds**: `jump`, `coin`, `hit`, `win`, `lose`, `click`, `pop`, `laser`, `boom`, `powerup`, `bounce`, `tick`, `knock`, `clang`, `thud`, `shatter`, `squeak`, `slash`, `whoosh`, `puff`, `splash`, `ripple`, `drip`, `bubble`, `chime`, `sparkle`, `bell`, `tap`, `pluck`, `bonk`, `servo`, `beep`, `zap`, `rustle`, `crunch`, `magic`
 - **music**: `music:happy`, `music:adventure`, `music:calm`, `music:tense`, `music:mystery`, `music:dungeon`, `music:orbit`, `music:forest`
 - **skies**: `none`, `day`, `sunset`, `night`, `space`, `underwater`, `forest`, `desert`, `city`, `cave`, `snow`, `dusk`, `dawn`, `mist`, `twilight`
-- **weathers**: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`
+- **weathers**: `none`, `rain`, `storm`, `snow`, `leaves`, `embers`, `fog`, `sand`
 - **looks**: `none`, `warm`, `cold`, `gray`, `old`, `night`, `dream`, `vivid`
 - **retros**: `none`, `pixel`, `crt`, `film`
 - **tileStyles**: `flat`, `grass`, `dirt`, `stone`, `brick`, `wood`, `ice`, `metal`, `sand`, `snow`, `water`, `lava`, `shade`

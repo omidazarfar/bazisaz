@@ -10,6 +10,7 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
 | `build/build.py`, `menus.py`, `maps.py`, `lib.py` | what makes `game.json`: `python3 build/build.py [out.json]` (Pillow and ffmpeg) |
 | `art/` | only the used files of the Ninja Adventure pack, with its licence |
 | `autoplay-plan.json` | the plan with which `node scripts/game.mjs autoplay` plays the whole game |
+| `build/start_at.py`, `build/arrival-stage4.json` | a test build for a person that starts at a later stage (title and ninja choice kept), with the hero as a player really arrives there: `python3 build/start_at.py 4 build/arrival-stage4.json game.json test.json` |
 
 ## What is in it
 
@@ -33,13 +34,34 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
   stays). The pause menu has a fusion book.
 - Each stage ends on a result screen (rank S/A/B/C); a death retries that stage with the weapons you had.
 
+## Map of the builder (read `docs/agents/base-games.md` first)
+
+| What | Where |
+|---|---|
+| The stages | `build.py`, `STG = {1: …, 4: …}`: name, map (`land`, made in `maps.py` as `S1`–`S4`), weather, ground colour, music, `bt` (second the boss comes), `hurt` (contact damage), `boss` (name, life), `foes` (five per stage: swarm, fast, big, shooter, special), `runs` (stampede seconds), `waves` (from, to, spawn rates) |
+| Foe numbers by stage | the loop right after `STG`, which scales every foe's life and speed |
+| A stage's rules | `rules(n, …)`; goals in `goal_rules` (2 shrine, 3 totems, 4 water), stage 4 extras in `stage4_rules`, stampede and other skill tests in `skill_rules` |
+| Bosses | pictures in `boss(n)`; behaviour in `rules()`: a clock `bt` (+1 every 0.1 s, 0.085 s when angry), `bc = bt % c4`; walk until `c1`, wind up to `c2`, strike to `c3`, tired to `c4`; `at(k, …)` sub-rules act on one tick; the `pose` formula picks the frame; `rage` at half life |
+| Shared by every stage | the effects and prefab list `E` (stage 4 keeps only its own; stages 1–3 keep all: that is the three "prefabs are never made" warnings) |
+| Places that count the stages (change all when adding one) | the retry rule `r-69` in `menus.py` (one sub-rule per stage from 2), the boss face tuple near `boss-face` in `build.py`, the stampede animals `RUN`, the goal line `goal-t`, the maps preview loop in `maps.py`. `nxt` (win after the last stage) and the "YOU SAVED US!" words follow `max(STG)` by themselves |
+
+`check` warnings that belong to the game as it is: three "prefabs are never made" lines (stages 1–3) and `r-69`
+(sub-rules under a condition with "otherwise", on purpose); five small plain dots (`ldot`, `bdot`: warning dots).
+
 ## Checked, and not
 
 - Simulated players (`autoplay`, and earlier per-game bots): skilled and average players win; with all changes of
   2026-12-18 every one of the last six runs won, so it may now be on the easy side.
 - Played by the owner on his phone (Android): "runs smoothly", "fun". Not tried on an iPhone or a weak phone.
 - Music is picked by name from the pack; no one has judged how it sounds.
-- Stage 4 has been played only by `autoplay` and in the playtest lab, not by a person, and not on a phone.
+- Stage 4: the owner lost it again and again (2026-12-19). The test file he had started him at level 12 with three
+  weapons, much weaker than a player arrives (level 27, six weapons and a fusion for a weak `autoplay` player): that
+  file lost even for an average simulated player in 33 s. Now the test build uses the real arrival
+  (`arrival-stage4.json`), and the stage itself is softer: contact damage 8 to 7, the tengu 28,000 to 23,000 life,
+  foes about 12% less life, a smaller crowd (cap 56 to 52, waves about 10% fewer), thieves every 4.5 s instead of
+  3.5 and two to four per water instead of three to five, the dive 26 to 20 and the whirlwinds 16 to 11. Simulated
+  weak players starting from the real arrival lost 34 to 108 health in stage 4 instead of 141 to 201, and won.
+  Whether a person finds it fair is for the owner to say.
 
 ## Credits
 

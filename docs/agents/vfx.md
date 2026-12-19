@@ -151,3 +151,25 @@ For timer-driven shooting, warn for the actual wait before the shot. Use a custo
 Reduced motion suppresses legacy and D camera shake/punch and VFX hit-stop. D screen tints and viewport-covering legacy flashes share a minimum 0.34 s admission window, extended through a longer flash's duration. Alpha is capped at 0.06 for these full-screen cues. Local object flashes coalesce within 0.34 s and tint alpha is at most 0.25; encounter warning tint is applied once per phase. These tested constraints are not a broad photosensitivity certification. Authored gameplay `slowMotion` still changes game timing.
 
 Camera punch and shake act on the scenery container. World/HUD pointer projection and lab screen boxes use its real transform, while tutorial/dialogue/stick viewport overlays remain stable. Camera feedback never changes collision positions.
+
+## The `particles` behavior: where each stream comes from
+
+A stream is drawn inside its object: the object's size is the area particles start in. A whole-screen effect is the
+scene's `weather` (`rain`, `storm`, `snow`, `leaves`, `embers`, `fog`, `sand`), not a screen-sized particles object.
+`size` 2–60 is the grain size, `rate` per second, `speed` multiplies the preset's own speed.
+
+| Presets | Start in the object | Then | Good for |
+|---|---|---|---|
+| `fire`, `embers`, `rainbow`, `poison`, `bubbles` | lower middle | rise, fade within 1–3 s | a torch, a cauldron, a sick enemy |
+| `smoke`, `steam`, `hearts` | middle | rise slowly, grow | a chimney, a kettle, a happy friend |
+| `dust` | bottom edge | low puffs, fade in about 1 s | feet on a dirt road (with `onGroundMove`) |
+| `rain`, `snow`, `leaves`, `petals`, `ash`, `waterfall` | top edge, across the width | fall through the object's height and beyond | weather over one place (a wide object) |
+| `drip` | bottom edge | fall | a leaking pipe, a wet cave roof |
+| `sparkle`, `fireflies`, `frost`, `magic`, `glitter` | anywhere inside | stay near, twinkle | treasure, a magic spot, ice |
+| `confetti`, `stars`, `coins`, `sparks`, `splash` | middle (bottom for `splash`) | thrown up, fall back in arcs | a win, a coin burst, welding, water |
+| `electric`, `portal` | middle | crackle out / swirl in, short | a charged trap, a door between worlds |
+| `feathers` | middle | burst up, drift down | a bird hit |
+| `sand` | left edge, anywhere down it | blown right about 300–700 px in 1–2 s | a sand jet past a doorway; for a sandstorm use weather `sand` |
+
+The default colours are pale: on ground of the same colour (sand on sand, snow on snow) give a darker or lighter
+`color`, and look at a picture before you keep it.

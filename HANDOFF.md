@@ -43,6 +43,16 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## Agent gaps 2 and a softer stage 4, 2026-12-19 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-2`, not merged
+
+- **Asked:** «انجین رو درست کن، بازیم یکم سخت بود این مرحله‌ش، باختم همش» (fix the engine; stage 4 was a bit hard, I kept losing). Branch from `claude/stage4-trial` (it has stage 4), with main merged in.
+- **Why he lost:** the stage-4 test file I sent started him at level 12 with three weapons (the trial agent's fixture); a weak `autoplay` player really arrives at level 27 with six weapons and a fusion. That file lost even for an average simulated player in 33 s. Now `build/start_at.py` makes test builds from a captured real arrival (`build/arrival-stage4.json`), keeping title and ninja choice.
+- **Stage 4 softer** (`build.py`): contact 8→7, tengu 28,000→23,000, foes ~12% less life, cap 56→52, waves ~10% fewer, thieves every 4.5 s and 2–4 per water, dive 26→20, whirl 16→11. From the real arrival, weak players lost 34–108 health instead of 141–201; whole game skill 0.4: stage 4 155 instead of 246. Rebuilds byte for byte.
+- **Engine and tools** (trial gaps): autoplay taps aim beside on-screen buttons (the trial's "stuck in the pause menu" reproduced without the fix, passes with it; the plan's Resume workaround removed), damage is put on what touches the hero, hidden things are not avoided; Lab `--scene/--set` (MCP `scene`, `values`), recorded as `fixtureStart`; `check`: invisible helpers are not plain shapes (base game 26→5), unused prefabs one line per scene, gentler `otherwise`+sub-rules note; a command used wrongly prints its own usage (export-web without --out said "npm install"); weather `sand`; `sand` particles thicker.
+- **Docs:** `docs/agents/base-games.md` (new; `read_guide base-games`), builder map in the base game README, MCP→CLI table in `quick-start.md`, hidden objects / spawn centring / `first` after `wait` in the catalogue, particle preset table in `vfx.md`, autoplay rules in `autoplay.md`, Lab fixture start in `playtest.md`; CLAUDE.md first bullet points game makers to quick-start, not HANDOFF.
+- **Tests:** `scripts/agent-gaps-2.smoke.mjs` (new, in npm test and CI), `autoplay.smoke.mjs` (pause-button cases).
+- **Not done:** `check` cannot see a game-specific misuse (the trial's bomb picture); the sand weather is not used in stage 4 (subtle on the busy map; left to the owner).
+
 ## Stage 4 trial, 2026-12-19 — Claude (the owner's reviewing chat), branch `claude/stage4-trial`, not merged
 
 - **Asked:** after the merge of PR #19, the owner said «به ایجنت بگو»: give the base game to a fresh agent. One fresh agent (only the guides and the base game; no `src/`, no project history; a separate copy of main e80f7a7) added a fourth stage.

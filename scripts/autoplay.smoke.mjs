@@ -1,6 +1,7 @@
 // The ready-made player (scripts/autoplay.mjs, `game.mjs autoplay`): a small game it must win from a plan of a few
 // lines (run from enemies, pick up gems, choose a card on a paused screen, press a button and tap an enemy), a
-// plan with a mistake it must refuse in plain words, and a lost run whose health loss it puts on the right group.
+// plan with a mistake it must refuse in plain words, a lost run whose health loss it puts on the right group, and a
+// target under the pause button, which it taps beside the button (never opening the pause menu by accident).
 // Run `npm run build` first.   node scripts/autoplay.smoke.mjs
 import { autoplay, normalizePlan } from './autoplay.mjs';
 import { launch } from './lib.mjs';
@@ -60,6 +61,22 @@ try {
   check('no page errors while it plays', won.errors.length === 0, won.errors.join(' | '));
   const lost = await autoplay(game(420), { ...plan, seek: [], buttons: [], seconds: 40 }, { browser });
   check('fast enemies beat it: lost, and the health went to "enemy"', lost.result === 'lost' && (lost.damage.Play?.enemy ?? 0) >= 90, lost.text);
+  // A pause button on the screen over the middle of the only target: a person taps the target beside it.
+  const covered = game(0);
+  const sc = covered.scenes[0];
+  sc.objects = sc.objects.filter((o) => !/^foe[12]$/.test(o.id) && !o.id.startsWith('gem'));
+  sc.objects.find((o) => o.id === 'hero').behaviors[0] = { ...steer, speed: 0 };
+  Object.assign(sc.objects.find((o) => o.id === 'foe0'), { x: 1000, y: 900, width: 160, height: 160 });
+  sc.objects.find((o) => o.id === 'zap').visible = true;
+  sc.objects.push(thing('pause', 610, 790, 60, 60, { fixed: true, visual: { kind: 'rect', color: '#ffffff' } }), thing('menu-box', 160, 400, 400, 200, { fixed: true, screen: 'menu' }));
+  sc.rules.push({ id: 'pause', when: { type: 'tapObject', target: { by: 'id', id: 'pause' } }, condition: null, then: [{ type: 'openScreen', screen: 'menu', pause: true }] });
+  sc.rules.find((r) => r.id === 'won').also = [];
+  const aimed = await autoplay(covered, { ...plan, seek: [], screens: [], seconds: 30 }, { browser });
+  check('a target under the pause button is tapped beside the button, not through it', aimed.result === 'won' && aimed.pressed >= 1, aimed.text);
+  sc.objects.find((o) => o.id === 'pause').width = sc.objects.find((o) => o.id === 'pause').height = 400;
+  Object.assign(sc.objects.find((o) => o.id === 'pause'), { x: 400, y: 600 });
+  const hidden = await autoplay(covered, { ...plan, seek: [], screens: [], seconds: 8 }, { browser });
+  check('a target the button hides completely is not tapped at all (and the run says so)', hidden.result === 'time' && hidden.text.includes('target taps skipped'), hidden.text);
   const tooFew = await autoplay(game(60), { ...plan, screens: [] , seconds: 40 }, { browser });
   check('a paused screen the plan cannot answer is reported as stuck, not waited on for ever', tooFew.result === 'stuck' && tooFew.text.includes('paused screen'), tooFew.text);
 } finally {

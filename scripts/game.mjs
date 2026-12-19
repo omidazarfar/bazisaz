@@ -2,7 +2,7 @@
 // Tools for an agent (or a person) making a game for Bazisaz as a project file. See AGENTS-GAMES.md.
 //
 //   node scripts/game.mjs preflight                              verify that the built editor and player really work
-//   node scripts/game.mjs playtest <file.json> --out <folder>     persistent lab: JSON-line operations on stdin; records and screenshots in folder
+//   node scripts/game.mjs playtest <file.json> --out <folder> [--scene play4] [--set level=20,char=2] [--seed 7]     persistent lab: JSON-line operations on stdin; records and screenshots in folder; --scene/--set start there (a fixture start, recorded as such)
 //        [--script <data-only-test.json>] [--layout design|phone-landscape|phone-portrait] [--fps 60|30|20|15] [--adaptive-graphics]
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
 //   node scripts/game.mjs check <file.json> [--restricted]      what stops it from running; what the editor warns about;
@@ -96,7 +96,14 @@ function fail(message) {
 function usage(code = 1) {
   const lines = readFileSync(new URL(import.meta.url), 'utf8').split(/\r?\n/).slice(1);
   const end = lines.findIndex((line) => !line.startsWith('//'));
-  const message = lines.slice(0, end).map((line) => line.replace(/^\/\/ ?/, '')).join('\n');
+  const all = lines.slice(0, end).map((line) => line.replace(/^\/\/ ?/, ''));
+  // A known command used wrongly: only its own lines, saying what it needs (not the whole help, whose last line is
+  // about building and misled an agent who had only left out --out).
+  let known = false;
+  try { known = Boolean(command && Object.hasOwn(commands, command)); } catch { /* called before the command list exists */ }
+  const own = code !== 0 && known ? all.filter((line) => line.includes(`game.mjs ${command} `)) : [];
+  if (own.length) { console.error(`${command}: a file or a flag is missing or wrong. It is used like this:\n${own.join('\n')}`); process.exit(code); }
+  const message = all.join('\n');
   if (code === 0) console.log(message);
   else console.error(message);
   process.exit(code);
@@ -192,7 +199,7 @@ async function cmdCheck() {
   if (rolesExpanded.has(args[0])) { save(args[0], project); console.log(`Saved ${rolesExpanded.get(args[0])} role picture${rolesExpanded.get(args[0]) > 1 ? 's' : ''} as normal image visuals in ${args[0]}.`); }
   const plain = await plainGameplay(project);
   if (result.warnings.length) {
-    console.log('It runs. The editor warns (the owner sees the same in Persian):');
+    console.log('It runs. The editor warns:');
     for (const w of result.warnings) console.log(`  - [${w.scene}] ${w.text}`);
   } else console.log(plain.length ? 'It runs. The editor has no warnings.' : 'It runs, and the editor has no warnings.');
   if (plain.length) {
@@ -225,7 +232,8 @@ async function plainGameplay(project) {
     if (!role) continue;
     const sc = project.scenes.find((s) => s.id === e.scene);
     const o = sc && [...sc.objects, ...sc.prefabs].find((x) => x.id === e.id);
-    if (o && o.visual.kind !== 'image' && o.visible !== false && !(o.behaviors ?? []).some((b) => b.type === 'spawner')) out.push({ scene: e.scene, id: e.id, role });
+    // Invisible helpers (a hit area, an anchor, a wall foot: opacity 0 or hidden) are not unfinished art.
+    if (o && o.visual.kind !== 'image' && o.visible !== false && (o.opacity ?? 1) > 0 && o.visual.color !== 'transparent' && !(o.behaviors ?? []).some((b) => b.type === 'spawner')) out.push({ scene: e.scene, id: e.id, role });
   }
   return out;
 }
@@ -629,6 +637,10 @@ async function cmdPlaytest() {
   const options = {};
   if (flags.layout) options.layout = flags.layout;
   if (flags.fps) options.fps = Number(flags.fps);
+  if (flags.seed && flags.seed !== true) options.seed = Number(flags.seed);
+  // A close look at a late part of a game: start there, with start values (recorded as a fixture start).
+  if (flags.scene && flags.scene !== true) options.scene = String(flags.scene);
+  if (flags.set && flags.set !== true) options.values = Object.fromEntries(String(flags.set).split(',').filter(Boolean).map((kv) => kv.split('=')).map(([k, v]) => [k, v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v]));
   if (flags['adaptive-graphics']) options.adaptiveGraphics = true;
   if(flags['no-profiling'])options.profiling=false;
   if(flags.script){

@@ -2,6 +2,11 @@
 
 A mobile game is one JSON project: scenes contain objects/prefabs with visuals, tags and behaviors; rules declare when/if/then. Games are English; editor UI is Persian. No runtime JavaScript is needed.
 
+**Starting from a finished base game** (`examples/base-games/`; wanted over an empty page): read_guide `base-games`
+(`docs/agents/base-games.md`), then the game's own README. Change its builder, not its JSON.
+
+**Only a command line, no MCP?** `docs/agents/cli.md` gives each tool's command (`node scripts/game.mjs …`).
+
 ## The loop
 
 1. Plan the player's action, goal, the decision that changes outcomes, how the challenge changes, failure and retry: `read_guide {topic:"game-design"}` once, then only your genre skill (`suggest_structure` names it); store a few lines with `design_review {plan, save:true}`. A working, good-looking game can still be boring. Confirm a requested visual style; available styles are classic/minimal. Use an existing genre when appropriate, or blank for a distinct mechanic.

@@ -5,7 +5,13 @@ Version2 accepts historical bazisaz-playtest/1 key/tap inputs unchanged; recordi
 Use this loop to assess actual play: start → observe → advance with normal inputs → observe → decide again.
 The CLI and MCP share `PlaytestLab` and the existing authoritative `Game`; there is no second simulator.
 Use `run_game` for independent quick probes and `take_pictures` for scene surveys. Their `values`/`move` overrides
-are isolated fixtures, not proof of a real playthrough. Persistent playtests accept no such overrides.
+are isolated fixtures, not proof of a real playthrough.
+
+**A close look at a late part of a game** (stage 4 of 4, a boss): start the lab there with `scene` and `values`
+(CLI `--scene play4 --set level=20,char=2`; MCP `start_playtest` `{"scene":"play4","values":{"level":20}}`).
+The pinned copy is changed before frame zero, nothing changes during play, and the recording says
+`initialization.fixtureStart` (scene, values, the unchanged game's revision): a fixture start, never evidence of a
+playthrough from the game's own start. Lab restart starts the same fixture again.
 
 ## MCP
 

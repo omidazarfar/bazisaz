@@ -57,9 +57,10 @@ STG={
    foes=[monster('e3-a','Skull',54,54,162,62,fps=10),monster('e3-b','Flam',58,58,118,130,('split',)),monster('e3-c','Cyclope2',92,88,92,520,('big',),g=1.45,take=.3),monster('e3-d','DragonYellow',62,62,85,160,('shooter',)),monster('e3-e','Larva',60,58,86,190,('bomber',))],
    runs=(24,52,82),waves=[(0,15,(2.4,.6,.06,.06,.05)),(15,40,(2.9,1.1,.11,.14,.06)),(40,70,(3.2,1.4,.16,.2,.07)),(70,999,(3.4,1.6,.2,.24,.08))]),
  # stage 4: bring water to the dry oasis. Snakes swarm, lizards press, the grey rex charges, red eyes throw fans of three, moles dig under you
- 4:dict(name='SUN DESERT',land=S4,weather='none',bg='#ffad5d',music='m-4',bt=110,hurt=8,boss=('STORM TENGU',28000),
-   foes=[monster('e4-a','Snake3',50,48,172,100,fps=10),monster('e4-b','Reptile',58,56,122,210,fps=9),monster('e4-c','Grey Trex',94,88,96,860,('big',),g=1.45,take=.3),monster('e4-d','Eye2',54,58,82,240,('shooter',)),monster('e4-e','Mole2',60,56,98,280,('burrow',))],
-   runs=(28,60,88),waves=[(0,15,(2.6,.9,.07,.07,.09)),(15,40,(3.2,1.4,.12,.16,.13)),(40,75,(3.5,1.7,.18,.22,.15)),(75,999,(3.8,1.9,.22,.26,.17))])}
+ 4:dict(name='SUN DESERT',land=S4,weather='none',bg='#ffad5d',music='m-4',bt=110,hurt=7,boss=('STORM TENGU',23000),
+   foes=[monster('e4-a','Snake3',50,48,172,90,fps=10),monster('e4-b','Reptile',58,56,122,180,fps=9),monster('e4-c','Grey Trex',94,88,96,740,('big',),g=1.45,take=.3),monster('e4-d','Eye2',54,58,82,210,('shooter',)),monster('e4-e','Mole2',60,56,98,240,('burrow',))],
+   runs=(28,60,88),waves=[(0,15,(2.5,.8,.06,.06,.07)),(15,40,(3.0,1.2,.1,.14,.1)),(40,75,(3.3,1.5,.15,.2,.12)),(75,999,(3.5,1.7,.19,.23,.14))])}
+# (2026-12-19: the owner lost stage 4 again and again: contact damage, boss life, foe life, crowd and thieves lowered)
 STG[4]['foes'][4]['values'].update(mt=0,mr=0)
 # gold racoons come only for the water you carry: quick, weak, they knock it out of your hands
 THIEF=monster('thief','GoldRacoon',58,56,275,150,('thief',));THIEF['glow']='#fff3a0'
@@ -542,9 +543,9 @@ def goal_rules(R,n,s,ouch):
     OX,OY=OASIS;ON={'of':HERO,'touching':'ozone','name':'','op':'==','value':1}
     R.append(rule('goal-start',{'type':'start'},[{'type':'wait','seconds':3.2},call('nextjar')],group='Goal'))
     R.append(rule('nextjar',{'type':'called','name':'nextjar'},[setv('goalOn',1),snd('s-alert',60)],C('bossAlive','==',0),group='Goal',sub=[{'id':f'nj-{k}','condition':C('wcount','==',k-1),'then':[put('jar',ID(f'jspot{k}')),setv('gx',x),setv('gy',y)]} for k,(x,y) in enumerate(JSPOTS,1)]+[{'id':'nj-w','condition':C('wcount','==',0),'then':words('THE OASIS IS DRY','BRING IT 3 WATERS')+[{'type':'wait','seconds':2.6},hide('banner')]}]))
-    R.append(rule('jar-take',{'type':'touch','phase':'stay','every':.1,'a':HERO,'b':TAG('jar')},[setv('carry',1),die('second'),show('carried'),show('ozone'),setv('gx',OX),setv('gy',OY),beh(HERO,'steer','speed',SPD),put('healfx',HERO),snd('s-jar',60),{'type':'floatText','target':HERO,'text':'WATER!','color':'#8ff2f5','size':30},put('thief','offscreen',count=fm('3 + wcount'))],C('carry','==',0),[C('jcool','<=',0),C('clear','==',0)],group='Goal',note='Carrying water: 15% slower, and thieves come for it',
+    R.append(rule('jar-take',{'type':'touch','phase':'stay','every':.1,'a':HERO,'b':TAG('jar')},[setv('carry',1),die('second'),show('carried'),show('ozone'),setv('gx',OX),setv('gy',OY),beh(HERO,'steer','speed',SPD),put('healfx',HERO),snd('s-jar',60),{'type':'floatText','target':HERO,'text':'WATER!','color':'#8ff2f5','size':30},put('thief','offscreen',count=fm('2 + wcount'))],C('carry','==',0),[C('jcool','<=',0),C('clear','==',0)],group='Goal',note='Carrying water: 15% slower, and thieves come for it',
       sub=[{'id':'jt-w','condition':C('toldj','==',0),'then':[setv('toldj',1),*words('TAKE IT TO THE OASIS','WATCH FOR THIEVES!'),{'type':'wait','seconds':2.4},hide('banner')]}]))
-    R.append(rule('thieves',every(3.5),[put('thief','offscreen')],C('carry','==',1),[C('clear','==',0),C('cap','>',{'count':'enemy'})],group='Goal',note='Gold racoons keep coming while you carry'))
+    R.append(rule('thieves',every(4.5),[put('thief','offscreen')],C('carry','==',1),[C('clear','==',0),C('cap','>',{'count':'enemy'})],group='Goal',note='Gold racoons keep coming while you carry'))
     R.append(rule('steal',{'type':'touch','a':HERO,'b':TAG('thief')},[setv('carry',0),hide('carried'),hide('ozone'),beh(HERO,'steer','speed',SPD),setv('tdx',fm('first.x - second.x')),setv('tdy',fm('first.y - second.y')),setv('tdl',fm('max(1, sqrt(tdx * tdx + tdy * tdy))')),
       setv('gx',fm('clamp(first.x + 28 + tdx / tdl * 230, 300, 3700)')),setv('gy',fm('clamp(first.y + 28 + tdy / tdl * 230, 300, 3700)')),{'type':'moveTo','target':ID('janchor'),'x':fm('gx - 5'),'y':fm('gy - 5')},put('jar',ID('janchor')),setv('jcool',.8),put('splash',ID('janchor')),put('puff','second'),die('second'),
       snd('s-steal',70),snd('s-pour',40),{'type':'shake','strength':6},{'type':'floatText','target':HERO,'text':'THIEF!','color':'#ffd45e','size':32}],C('carry','==',1),[C('clear','==',0)],group='Goal',note='A thief knocks the water out of your hands and runs: it lands away from it'))
@@ -557,8 +558,8 @@ def goal_rules(R,n,s,ouch):
 def stage4_rules(R,s,ouch):
   # the tengu's fall and its whirlwinds hurt once each (a short guard after, like the quake)
   guard=[{'type':'shake','strength':10},setv('qinv',1),{'type':'wait','seconds':.7},setv('qinv',0)]
-  R.append(rule('dive-hits-hero',{'type':'touch','a':HERO,'b':TAG('tblast')},ouch(round(s['hurt']*3.2))+guard,C('clear','==',0),[C('inv','==',0),C('qinv','==',0)],group='Boss',note='Standing in the red shadow when the tengu lands'))
-  R.append(rule('whirl-hits-hero',{'type':'touch','a':HERO,'b':TAG('whirl')},ouch(round(s['hurt']*2))+guard,C('clear','==',0),[C('inv','==',0),C('qinv','==',0)],group='Boss'))
+  R.append(rule('dive-hits-hero',{'type':'touch','a':HERO,'b':TAG('tblast')},ouch(round(s['hurt']*2.8))+guard,C('clear','==',0),[C('inv','==',0),C('qinv','==',0)],group='Boss',note='Standing in the red shadow when the tengu lands'))
+  R.append(rule('whirl-hits-hero',{'type':'touch','a':HERO,'b':TAG('whirl')},ouch(round(s['hurt']*1.6))+guard,C('clear','==',0),[C('inv','==',0),C('qinv','==',0)],group='Boss'))
   R.append(rule('shadow-where',{'type':'eachEvery','target':TAG('tshadow'),'seconds':.05},[setv('sx',fm('first.x + first.width / 2')),setv('sy',fm('first.y + first.height / 2'))],group='Boss',note='Where the tengu will fall'))
   # moles: every few seconds one dives, marks where you stand, slides there under the sand and bursts out a second later
   MS=next(b_ for b_ in s['foes'][4]['behaviors'] if b_['type']=='chase')['speed']
@@ -571,7 +572,7 @@ def stage4_rules(R,s,ouch):
 def rules(n,s,nw,nc,na,spd):
   bname,bhp=s['boss'];R=[]
   first=[{'type':'resetVariables'},setv('maxHp',fm('100 + 25 * shop.vital')),setv('hp',{'variable':'maxHp'}),setv('spNeed',fm('38 * (1 - 0.08 * shop.spirit)'))] if n==1 else [setv('maxHp',fm('max(100, maxHp)')),setv('hp',fm('min(maxHp, max(60, hp + 40))'))]
-  start=first+([setv('cap',56)] if n==4 else [])+[setv('stage',n),setv('st',0),setv('bossAlive',0),setv('clear',0),setv('bt',0),setv('inv',0),setv('aim',0),setv('ready',0),setv('hits',0),setv('perf',0),setv('tcount',0),setv('goalOn',0),setv('rage',0),setv('rageStart',0),setv('shrineOk',0),setv('qinv',0),setv('wcount',0),setv('carry',0),setv('jcool',0),setv('oasisOk',0)]
+  start=first+([setv('cap',52)] if n==4 else [])+[setv('stage',n),setv('st',0),setv('bossAlive',0),setv('clear',0),setv('bt',0),setv('inv',0),setv('aim',0),setv('ready',0),setv('hits',0),setv('perf',0),setv('tcount',0),setv('goalOn',0),setv('rage',0),setv('rageStart',0),setv('shrineOk',0),setv('qinv',0),setv('wcount',0),setv('carry',0),setv('jcool',0),setv('oasisOk',0)]
   sub=[]
   for c in(1,2,3): sub.append({'id':f'born{c}','condition':C('char','==',c),'then':([setv(f'lvl.{c}',1)] if n==1 else [])+[put(f'pl-c{c}',ID('home')),put(f'through-c{c}',ID('home'))]+([{'type':'setValue','target':ID('sp-btn'),'name':'pic','op':'set','amount':1},{'type':'setText','target':ID('sp-word'),'text':'FIRE CUT!'}] if c==2 else [])+([{'type':'setValue','target':ID('sp-btn'),'name':'pic','op':'set','amount':2},{'type':'setText','target':ID('sp-word'),'text':'LEAF STORM!'}] if c==3 else [])})
   sub+=[{'id':'born-go','condition':None,'then':[call('recompute'),beh(HERO,'steer','speed',SPD)]+words(f'STAGE {n}',s['name'])+[snd('j-evolve' if n>1 else 'j-clear',60),{'type':'wait','seconds':2.2},hide('banner')]}]

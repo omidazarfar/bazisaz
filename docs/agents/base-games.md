@@ -1,0 +1,36 @@
+# Changing a finished base game
+
+A base game (`examples/base-games/<name>/`) is a finished game made by a builder script. Change the **builder**, not
+`game.json`: the JSON is one long line of rules, pictures and sounds that the builder writes, so a hand edit is lost
+at the next build.
+
+## The loop
+
+1. Read the game's `README.md`: what is in it, and its **map of the builder** (where each stage, enemy, boss and goal
+   is made, and every place outside a stage that counts the stages).
+2. Change the builder. Rebuild: `python3 build/build.py` (writes `game.json`; needs Pillow).
+3. `node scripts/game.mjs check game.json`: it must say "It runs". The base game's own warnings are listed in its
+   README; a new one is yours.
+4. Play the part you changed, without playing the whole game first:
+   - `node scripts/game.mjs autoplay game.json autoplay-plan.json --scene play4 --set level=20,char=2 --seconds 180`
+     (a mid-game hero in stage 4; `docs/agents/autoplay.md`). Run a weak hero too (`--skill 0.4`, a lower level):
+     a stage only the strong can live through is too hard for most people.
+   - For a close look (one attack, one goal), the lab: `node scripts/game.mjs playtest game.json --out lab --scene play4
+     --set level=20` (`docs/agents/playtest.md`). It is recorded as a fixture start.
+5. Then the whole game once with `autoplay` (the plan in the folder plays it from the title), with all heroes if there
+   are several.
+6. Look at the pictures (`--pictures dir`): is the new part as readable on a phone as the old ones?
+
+## Traps that cost the last agent time
+
+- **Shared lists.** A base game often gives every stage the same effects, prefabs and rules, switched by the stage
+  number. A new stage must not reuse a picture or tag that a shared rule treats specially (in Village Survivors the
+  explosion `eboom` is a bomb: it hurts the hero and every enemy touching it, the boss too). Search the builder for a
+  tag before you give it to something new.
+- **Places that count the stages.** Adding a stage means more than its table entry: the retry after a death, the
+  last stage's "you win", the result words, the boss's face. The README lists them.
+- **Hidden is not gone.** A hidden object is not drawn and touches nothing, but rules still read its values (a boss's
+  life read by its bar) and its timers run. To take a boss "off the ground", move it away; to remove it, destroy it.
+- **Spawned things are centred** on the object they are made at.
+- **Invisible helpers** (walls under houses, hit areas, anchors) have opacity 0. Lab and autoplay pictures do not show
+  them: a test item put on a wall may be pushed out at once.
