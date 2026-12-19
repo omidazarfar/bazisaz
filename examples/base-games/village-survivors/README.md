@@ -54,14 +54,15 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
   2026-12-18 every one of the last six runs won, so it may now be on the easy side.
 - Played by the owner on his phone (Android): "runs smoothly", "fun". Not tried on an iPhone or a weak phone.
 - Music is picked by name from the pack; no one has judged how it sounds.
-- Stage 4: the owner lost it again and again (2026-12-19). The test file he had started him at level 12 with three
-  weapons, much weaker than a player arrives (level 27, six weapons and a fusion for a weak `autoplay` player): that
-  file lost even for an average simulated player in 33 s. Now the test build uses the real arrival
-  (`arrival-stage4.json`), and the stage itself is softer: contact damage 8 to 7, the tengu 28,000 to 23,000 life,
-  foes about 12% less life, a smaller crowd (cap 56 to 52, waves about 10% fewer), thieves every 4.5 s instead of
-  3.5 and two to four per water instead of three to five, the dive 26 to 20 and the whirlwinds 16 to 11. Simulated
-  weak players starting from the real arrival lost 34 to 108 health in stage 4 instead of 141 to 201, and won.
-  Whether a person finds it fair is for the owner to say.
+- Stage 4 (2026-12-19). The owner lost the trial's stage 4 again and again: the test file started him at level 12
+  with three weapons, far weaker than a player arrives (level 27, six weapons and a fusion for a weak `autoplay`
+  player); that file lost even for an average simulated player in 33 s. A softened stage with a real-arrival hero he
+  found too easy ("between this and that"). Now: the trial's crowd, foe life and contact damage (8), the tengu at
+  27,000 instead of 28,000, the dive 22 instead of 26, the whirlwinds 13 instead of 16, thieves every 4 s and two to
+  four per water instead of every 3.5 s and three to five. From the real arrival, weak and average simulated players
+  lost 92 to 154 health and won (the trial's stage: 141 to 201; the softened one: 34 to 108). Test builds use the
+  real arrival (`arrival-stage4.json`). The fusion matters most: the same hero without its fusion lost in under a
+  minute. Whether a person finds it fair is for the owner to say.
 
 ## Credits
 
