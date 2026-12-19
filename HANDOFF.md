@@ -52,6 +52,8 @@ other did. **It is the single source of truth for "where are we".**
 - **Docs:** `docs/agents/base-games.md` (new; `read_guide base-games`), builder map in the base game README, MCP→CLI table in `quick-start.md`, hidden objects / spawn centring / `first` after `wait` in the catalogue, particle preset table in `vfx.md`, autoplay rules in `autoplay.md`, Lab fixture start in `playtest.md`; CLAUDE.md first bullet points game makers to quick-start, not HANDOFF.
 - **Tests:** `scripts/agent-gaps-2.smoke.mjs` (new, in npm test and CI), `autoplay.smoke.mjs` (pause-button cases).
 - **Not done:** `check` cannot see a game-specific misuse (the trial's bomb picture); the sand weather is not used in stage 4 (subtle on the busy map; left to the owner).
+- **Checks:** CI run 50502197009 on this branch (by hand, bots none): 89 jobs passed. Locally every test part was run on its own: all pass but `smoke.mjs` and `art.smoke.mjs` real-time checks (different ones each run, on this GPU-less machine; they pass on CI), one `editor.smoke` reload check, and `server.smoke` (needs the Android build's assets). The main rerun 50406856842 (one flaky sling check) passed.
+- **Current state:** pushed, not merged (needs the owner's yes).
 
 ## Stage 4 trial, 2026-12-19 — Claude (the owner's reviewing chat), branch `claude/stage4-trial`, not merged
 
