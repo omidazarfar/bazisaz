@@ -45,13 +45,14 @@ other did. **It is the single source of truth for "where are we".**
 
 ## Agent gaps 4, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-4`, not merged
 
-- **Asked:** «بازی بد نیست، اشکالات رو برطرف کن فعلا تا بعدا نظرمو درباره بازی میگم» (the game is not bad; fix the gaps for now; my opinion on the game later). Branch from `claude/stone-temple-trial` (it has Stone Temple), with main merged in.
+- **Asked:** «بازی بد نیست، اشکالات رو برطرف کن فعلا تا بعدا نظرنو دریاره بازی میگم» (the game is not bad; fix the gaps for now; my opinion on the game later). Branch from `claude/stone-temple-trial` (it has Stone Temple), with main merged in.
 - **solve** (new, `scripts/solve.mjs`, CLI `solve`, `docs/agents/solve.md`, `read_guide solve`): breadth-first search over a puzzle's positions by the game's own rules in one page (snapshot, move as a player, settle, read), equal positions merged, every answer played again from a fresh start; fewest moves, positions, dead ends, clocks left out, and the part that keeps equal positions apart (a counter or history). On Stone Temple it matched the trial's Python search in all ten rooms tried (1–4, 7, 10, 13, 16, 19, 22), each checked; it counts more positions than a hand model (room 10: 92,482 positions, 8 min).
 - **Engine:** actions `remember`/`undo` (values, text values, lists not saved, and objects of named groups; `count`; `undo clear`; cleared on scene start) on `Game.takeSnapshot`/`restoreSnapshot`; `GameOptions.noTutorials` (tools); `tapObject.key` offers arrows and WASD (it always took any key at runtime; the list misled); `listGet`/`forEach` into a numbered value (`T[i]`); `glide.seconds` and a group's `where.value` take a value or formula; 16 tutorials a scene (was 8).
 - **Checks:** `check`'s standard counts a level value set by rules (lv, room, stage…) as progression and a game with `undo` as having stakes; the quality note "one playable scene" too; `inspect-presentation` does not call audio generic when the game has 3+ sounds of its own.
 - **Docs:** `genres/puzzle.md` rewritten (how a grid puzzle is built here, undo, input, solve, a level-design method; under the 6,500-character limit), `solve.md`, `cli.md`, quick-start line, playtest.md (scene-change grace and fade, swipe also fires `tap`, lessons in fresh storage), Stone Temple README (a second proof by the solver; `build/solve-plan.json`).
 - **Tests:** `scripts/agent-gaps-4.smoke.mjs` (new; in npm test and CI). Locally passed: catalogue, learning, m3b-design, m4a-presentation, autoplay, agent-gaps-2/3/4, base-village, village-survivors, playtest, e-playtest, e-controls.
 - **Not done:** an MCP tool for `solve` and `autoplay` (command line only); Stone Temple still uses its hand-built undo; `step`/`slideAll` unchanged.
+- **CI:** run 50646036015 on 9ef6b15: 90 of 91 passed; `onboarding-checks` failed because it assumed no shipped game has lessons (Stone Temple has its own); fixed to check that migration adds none. Rerun below.
 
 ## Stone Temple trial, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/stone-temple-trial`, not merged
 
