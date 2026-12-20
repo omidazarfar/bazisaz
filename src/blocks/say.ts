@@ -11,7 +11,7 @@ export const OP_WORD: Record<Comparison, string> = { '>=': 'دست‌کم', '<='
 export function describeRef(scene: Scene, ref: Ref): string {
   if (ref.by === 'tag') {
     if (!ref.tag) return 'گروهی که هنوز انتخاب نشده';
-    const narrowed = ref.where ? ` که ${ref.where.name} آن ${OP_WORD[ref.where.op]} ${fa(ref.where.value)} است` : '';
+    const narrowed = ref.where ? ` که ${ref.where.name} آن ${OP_WORD[ref.where.op]} ${typeof ref.where.value === 'number' ? fa(ref.where.value) : 'variable' in ref.where.value ? ref.where.value.variable : 'formula' in ref.where.value ? ref.where.value.formula : '…'} است` : '';
     const spots = { home: ' که سر جای اولش است', away: ' که از جای اولش رفته', on: ` که روی گروه «${ref.spot?.tag ?? ''}» است`, off: ` که روی گروه «${ref.spot?.tag ?? ''}» نیست` };
     return `${ref.pick === 'random' ? 'یکی تصادفی' : 'چیزی'} از گروه «${ref.tag}»${narrowed}${ref.spot ? spots[ref.spot.is] : ''}`;
   }

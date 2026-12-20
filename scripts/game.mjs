@@ -35,6 +35,7 @@
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
+//   node scripts/game.mjs solve <file.json> <plan.json> [--set room=3] [--seconds 300] [--max-states 100000] [--no-dead-ends] [--json]   a puzzle's fewest moves, by the game's own rules (docs/agents/solve.md)
 //   node scripts/game.mjs autoplay <file.json> [plan.json] [--seconds 300] [--seed 7] [--skill 0.8] [--set a=1,b=2] [--scene id] [--pictures dir] [--values-out end.json] [--json]
 //                                                               a ready-made player plays it from a few-line plan (docs/agents/autoplay.md)
 //                                                               and says how it went: won/lost when, what took the health, values over time
@@ -562,6 +563,21 @@ async function cmdAutoplay() {
   if (r.status !== 'ok' || r.result === 'error') process.exitCode = 1;
 }
 
+async function cmdSolve() {
+  const [file, planFile] = args;
+  if (!file || !planFile) usage();
+  built();
+  const { solve } = await import('./solve.mjs');
+  const plan = JSON.parse(readFileSync(resolve(planFile), 'utf8'));
+  for (const [k, f] of [['seconds', 'seconds'], ['maxStates', 'max-states'], ['frames', 'frames']]) if (flags[f] !== undefined && flags[f] !== true) plan[k] = Number(flags[f]);
+  if (flags.scene && flags.scene !== true) plan.scene = flags.scene;
+  if (flags.set && flags.set !== true) plan.set = { ...(plan.set ?? {}), ...Object.fromEntries(String(flags.set).split(',').map((kv) => kv.split('=')).map(([k, v]) => [k, Number(v)])) };
+  if (flags['no-dead-ends']) plan.deadEnds = false;
+  const r = await solve(load(file), plan);
+  console.log(flags.json ? JSON.stringify(r) : r.text);
+  if (r.status !== 'ok' || !r.solution || !r.checked) process.exitCode = 1;
+}
+
 async function cmdExplore() {
   const [file, requestFile] = args;
   if (!file || !requestFile) usage();
@@ -696,7 +712,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { solve: cmdSolve, autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

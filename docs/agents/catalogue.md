@@ -4,14 +4,14 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 36 triggers, 88 actions, 38 behaviors, 9 visuals, 9 kinds of amount.
+Format version 3: 36 triggers, 90 actions, 38 behaviors, 9 visuals, 9 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
 - [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [pointer](#trigger-pointer) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
-- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [cast](#action-cast) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
+- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [cast](#action-cast) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [remember](#action-remember) · [undo](#action-undo) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
 - [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [signpost](#behavior-signpost) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [streak](#behavior-streak) · [afterimage](#behavior-afterimage) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
@@ -88,7 +88,7 @@ A level or a screen of the game (title, play, game over): its world's size, look
 | `prefabs` | `GameObject[]` | yes | Objects that are not placed but can be created during play, by a spawner or a rule. |  |
 | `rules` | `Rule[]` | yes |  |  |
 | `sequences` | `Sequence[]` |  | Sequences (milestone 2, C1): named lists of steps that run one after another over time — actions, waits, waits for an event or a condition, and groups of other sequences run together. Started by the action `sequence` (or `autoStart`); each runs at most once at a time; all stop when the scene ends. Absent: none. |  |
-| `tutorials` | `Tutorial[]` |  | Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one. |  |
+| `tutorials` | `Tutorial[]` |  | Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one. At most 16 in a scene (a game of many levels in one scene: one tutorial can hold several steps, each a card). |  |
 
 ### GameObject
 
@@ -337,7 +337,7 @@ A test on one of an object's own values, e.g. "open is 1". A value the object do
 |---|---|---|---|---|
 | `name` | `string` | yes |  |  |
 | `op` | `Comparison` | yes | One of: `>=`, `<=`, `==`, `!=`, `>`, `<`. |  |
-| `value` | `number` | yes |  |  |
+| `value` | `Amount` | yes | A number, or a game value or formula of game values worked out when the group is looked at ({"variable":"c"}: "the lock whose cell is c"). Not the object's own values: those are what is tested. |  |
 
 ### Spot
 
@@ -413,14 +413,14 @@ Related: [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [swipe](#
 ### tapObject
 <a id="trigger-tapobject"></a>
 
-**Fires each time the player taps an object of `target`, like a button.** That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that key does the same, so an on-screen button also works from a keyboard.
+**Fires each time the player taps an object of `target`, like a button.** That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that key does the same, so an on-screen button also works from a keyboard: "ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight" (or WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.)
 
 In the editor: «روی یک شیء زده می‌شود» (group «لمس صفحه و دسته‌ی بازی»).
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
 | `target` | `Ref` | yes | Is one object or a group: {"by":"id","id":…} or {"by":"tag","tag":…}. | کدام شیء |
-| `key` | `string` |  | One of: ``, `Escape`, `KeyP`, `Enter`, `Space`, `KeyE`, `KeyR`, `KeyM`, `Digit1`, `Digit2`, `Digit3`. When absent: `""`. | دکمه‌ی صفحه‌کلید هم همین کار را بکند |
+| `key` | `string` |  | One of: ``, `Escape`, `KeyP`, `Enter`, `Space`, `KeyE`, `KeyR`, `KeyM`, `Digit1`, `Digit2`, `Digit3`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `KeyW`, `KeyA`, `KeyS`, `KeyD`, `KeyZ`, `KeyU`. When absent: `""`. | دکمه‌ی صفحه‌کلید هم همین کار را بکند |
 | `assist` | `number` |  |  | کمک انتخاب نزدیک (پیکسل واقعی صفحه) |
 
 Example:
@@ -429,7 +429,7 @@ Example:
 {"type":"tapObject","target":{"by":"id","id":"player"}}
 ```
 
-Related: [tap](#trigger-tap), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding), [padButton](#trigger-padbutton).
+Related: [padButton](#trigger-padbutton), [tap](#trigger-tap), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding).
 
 ### pointer
 <a id="trigger-pointer"></a>
@@ -504,7 +504,7 @@ Example:
 {"type":"padButton","button":"start"}
 ```
 
-Related: [tap](#trigger-tap), [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding).
+Related: [tapObject](#trigger-tapobject), [tap](#trigger-tap), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding).
 
 ### inputDone
 <a id="trigger-inputdone"></a>
@@ -1217,7 +1217,7 @@ Example:
 {"type":"musicIntensity","level":100,"seconds":1}
 ```
 
-Related: [vfx](#action-vfx), [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
+Related: [vfx](#action-vfx), [feedback](#action-feedback), [remember](#action-remember), [undo](#action-undo), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### effect
 <a id="action-effect"></a>
@@ -1397,7 +1397,7 @@ Example:
 {"type":"vfx","effect":"slash","at":"first","toward":"second","color":"#bdf3ff"}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
+Related: [musicIntensity](#action-musicintensity), [feedback](#action-feedback), [remember](#action-remember), [undo](#action-undo), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### slowMotion
 <a id="action-slowmotion"></a>
@@ -1458,7 +1458,7 @@ Example:
 {"type":"feedback","event":"collect","target":{"by":"id","id":"player"}}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [sequence](#action-sequence), [tutorial](#action-tutorial).
+Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [remember](#action-remember), [undo](#action-undo), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### setSound
 <a id="action-setsound"></a>
@@ -1918,7 +1918,7 @@ In the editor: «حرکت نرم به یک نقطه» (group «حرکت دادن
 | `target` | `Target` | yes | Is a Target: "first", "second", or a Ref. | کدام شیء |
 | `x` | `Amount` | yes |  | فاصله از چپ |
 | `y` | `Amount` | yes |  | فاصله از بالا |
-| `seconds` | `number` | yes | Editor range 0.1 to 5, step 0.1. | چقدر طول بکشد |
+| `seconds` | `Amount` | yes | Editor range 0.1 to 5, step 0.1. | چقدر طول بکشد |
 | `ease` | `Ease` |  | One of: `smooth`, `linear`, `in`, `out`, `bounce`, `elastic`, `back`. When absent: `"smooth"`. | چطور حرکت کند |
 | `sweep` | `SweepSettings` |  |  | برخورد پیوسته (اختیاری) |
 | `space` | `'runtime' \| 'design'` |  | One of: `runtime`, `design`. When absent: `"runtime"`. | فضای مختصات |
@@ -2109,6 +2109,47 @@ Example:
 ```
 
 Related: [steer](#behavior-steer), [destroy](#action-destroy), [spawn](#action-spawn), [shoot](#action-shoot), [show](#action-show), [hide](#action-hide), [damage](#action-damage).
+
+### remember
+<a id="action-remember"></a>
+
+**Remembers the game as it is now, as one step `undo` can go back to: do it just before a move changes anything.** Kept: every value, text value and list that is not saved on the device (a best score stays), and, of the objects in `groups`, each one's place, shown or hidden, own values and frame. A new scene starts with nothing remembered.
+
+In the editor: «به خاطر سپردن برای برگشت» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `groups` | `string[]` |  |  |  |
+| `keep` | `number` |  |  |  |
+| `count` | `string` |  | Is the name of one of the game's number values (project.variables). | تعداد قدم‌ها در این مقدار |
+
+Example:
+
+```json
+{"type":"remember","groups":["stone","key"],"count":"undos"}
+```
+
+Related: [undo](#action-undo), [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
+
+### undo
+<a id="action-undo"></a>
+
+**Goes back one step remembered by `remember` (nothing if there is none), or with `clear` forgets them all (a restart).** The values, lists and objects are put back in that moment; the moves counter is a value too, so it goes back with them.
+
+In the editor: «برگشت یک قدم» (group «بقیه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `clear` | `boolean` |  |  | همه را فراموش کن |
+| `count` | `string` |  | Is the name of one of the game's number values (project.variables). | تعداد قدم‌ها در این مقدار |
+
+Example:
+
+```json
+{"type":"undo","count":"undos"}
+```
+
+Related: [remember](#action-remember), [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [sequence](#action-sequence), [tutorial](#action-tutorial).
 
 ### openScreen
 <a id="action-openscreen"></a>
@@ -2955,7 +2996,7 @@ Example:
 {"type":"sequence","name":"boss-intro","op":"start"}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [tutorial](#action-tutorial).
+Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [remember](#action-remember), [undo](#action-undo), [tutorial](#action-tutorial).
 
 ### tutorial
 <a id="action-tutorial"></a>
@@ -2975,7 +3016,7 @@ Example:
 {"type":"tutorial","name":"basics","op":"replay"}
 ```
 
-Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [sequence](#action-sequence).
+Related: [musicIntensity](#action-musicintensity), [vfx](#action-vfx), [feedback](#action-feedback), [remember](#action-remember), [undo](#action-undo), [sequence](#action-sequence).
 
 ## Behaviors
 

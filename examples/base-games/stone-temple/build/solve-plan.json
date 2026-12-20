@@ -1,0 +1,33 @@
+{
+ "scene": "play",
+ "set": {
+  "lv": 1
+ },
+ "moves": [
+  {
+   "name": "U",
+   "swipe": "up"
+  },
+  {
+   "name": "D",
+   "swipe": "down"
+  },
+  {
+   "name": "L",
+   "swipe": "left"
+  },
+  {
+   "name": "R",
+   "swipe": "right"
+  }
+ ],
+ "ignore": [
+  "moves",
+  "H"
+ ],
+ "goal": {
+  "variable": "won",
+  "op": "==",
+  "value": 1
+ }
+}

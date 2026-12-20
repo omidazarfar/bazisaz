@@ -119,9 +119,11 @@ export const listGet = actionBlock({
     fields: [LIST, { key: 'at', label: 'شماره‌ی چندم', hint: 'از ۱ شمرده می‌شود. شماره‌ای که در فهرست نیست صفر (یا متن خالی) می‌دهد.', kind: 'amount' }, INTO],
   },
   sentence: (a, { who }) => `چیز شماره‌ی ${amountText(a.at, who)} فهرست ${a.list || '؟'} را در ${a.into || '؟'} بگذار`,
-  check: (a, { needList, say, project, hint }) => {
+  check: (a, { needList, needVariable, say, project, hint }) => {
     needList(a.list);
-    if (!isValue(project, a.into)) say(`puts a list item into "${a.into}", which is not one of the game's values.${hint('value', a.into)} Fix: add a value of that name (a text value for a list of text), or use one of these.`);
+    // A numbered value of a group ("T[i]", gap 5 of the Stone Temple trial) works as AGENTS-GAMES.md says.
+    if (typeof a.into === 'string' && a.into.includes('[')) needVariable(a.into);
+    else if (!isValue(project, a.into)) say(`puts a list item into "${a.into}", which is not one of the game's values.${hint('value', a.into)} Fix: add a value of that name (a text value for a list of text), or use one of these.`);
   },
   run: (game, action, context) => {
     const i = Math.round(game.amount(action.at, context)) - 1;
@@ -160,9 +162,10 @@ export const forEach = actionBlock({
     fields: [LIST, INTO, { key: 'name', label: 'کدام تابع را اجرا کند', kind: 'function' }],
   },
   sentence: (a) => `برای هر چیزِ فهرست ${a.list || '؟'}: آن را در ${a.into || '؟'} بگذار و تابع «${a.name || '؟'}» را اجرا کن`,
-  check: (a, { needList, say, project, scene, hint }) => {
+  check: (a, { needList, needVariable, say, project, scene, hint }) => {
     needList(a.list);
-    if (!isValue(project, a.into)) say(`puts each list item into "${a.into}", which is not one of the game's values.${hint('value', a.into)} Fix: add a value of that name (a text value for a list of text), or use one of these.`);
+    if (typeof a.into === 'string' && a.into.includes('[')) needVariable(a.into);
+    else if (!isValue(project, a.into)) say(`puts each list item into "${a.into}", which is not one of the game's values.${hint('value', a.into)} Fix: add a value of that name (a text value for a list of text), or use one of these.`);
     if (!scene.rules.some((r) => r.when.type === 'called' && r.when.name === a.name)) say(`calls function "${a.name}", which no rule of the scene is.${hint('function', a.name)} Fix: add a rule {"when": {"type": "called", "name": "${a.name}"}, ...}, or use one of these.`);
   },
   run: (game, action, context) => {

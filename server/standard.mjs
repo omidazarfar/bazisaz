@@ -52,9 +52,14 @@ export function standardAudit(project, cast) {
   // S8 stakes: the player can lose (a lose scene is reachable) or races a clock; S9 progression: challenge changes over time
   const targets = new Set(); walk(scenes.map((x) => x.rules), (o) => { if (o.type === 'goToScene' && o.scene) targets.add(o.scene); });
   const loseScene = scenes.some((x) => /over|lose|fail|dead/i.test(`${x.id} ${x.name}`) && targets.has(x.id));
-  add('stakes', 'game design: a goal, a way to fail and a reason to retry', loseScene, 'add a way to lose (hp, timer or hazard) that leads to a Game over screen with Retry', '');
+  // A puzzle with undo (gap 8 of the Stone Temple trial): its failure is getting stuck, its retry is undo and restart.
+  let undoes = false; walk(scenes.map((x) => x.rules), (o) => { if (o.type === 'undo') undoes = true; });
+  add('stakes', 'game design: a goal, a way to fail and a reason to retry', loseScene || undoes, 'add a way to lose (hp, timer or hazard) that leads to a Game over screen with Retry, or, for a puzzle, undo and restart (actions remember/undo)', undoes && !loseScene ? 'a puzzle: getting stuck, with undo' : '');
   const playScenes = scenes.filter((x) => (x.objects ?? []).some((o) => (o.behaviors ?? []).some((b) => ['steer', 'walker', 'body'].includes(b.type))));
-  const varies = playScenes.length >= 2 || JSON.stringify(scenes.map((x) => x.rules)).match(/wave|level|difficulty/i);
+  // Levels as data in one scene count too: a value naming the level (lv, level, room, stage…) that rules change.
+  const levelValue = (project.variables ?? []).map((v) => v.name).filter((n) => /^(lv|lvl|level|room|stage|wave|round|puzzle|board)s?$/i.test(n));
+  let levelSet = false; walk(scenes.map((x) => x.rules), (o) => { if (o.type === 'setVariable' && levelValue.includes(o.name)) levelSet = true; });
+  const varies = playScenes.length >= 2 || levelSet || JSON.stringify(scenes.map((x) => x.rules)).match(/wave|level|difficulty/i);
   add('progression', 'game design: challenge changes (waves, levels, new threats) so the second minute differs from the first', Boolean(varies), 'add waves or levels that introduce one new idea each', '');
 
   const failed = items.filter((i) => !i.ok);

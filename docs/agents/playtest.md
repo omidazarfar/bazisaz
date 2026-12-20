@@ -225,7 +225,7 @@ record metadata (`sequence`, `run`, `dispatched`). The scripted regression demon
 
 ## E pointer gestures and observation recipes
 
-All gestures dispatch synthetic browser PointerEvents through the real player's handlers. This tests browser semantics, **not physical touch latency/device hardware**. No gameplay time passes while tools or screenshots wait. Absolute frames refer to the current run. A duration ending at frame40 releases only when frame40 advances. Normal0.35s entry grace applies; advance24 frames before testing a title tap.
+All gestures dispatch synthetic browser PointerEvents through the real player's handlers. This tests browser semantics, **not physical touch latency/device hardware**. No gameplay time passes while tools or screenshots wait. Absolute frames refer to the current run. A duration ending at frame40 releases only when frame40 advances. Normal0.35s entry grace applies; advance24 frames before testing a title tap. After a scene change the grace starts again, and the change itself fades out and in (0.14 s + 0.2 s): wait about 40 frames after a `goToScene` before a tap. A card or screen that has just opened may ignore a tap for a moment too. A swipe also fires the `tap` trigger (a rule on `tap` runs on every swipe). With fresh storage every lab run shows the game's lessons again: tap their Continue (or Skip) before scripted moves.
 
 ```json
 {"operation":"advance","frames":32,"inputs":[

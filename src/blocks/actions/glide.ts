@@ -27,20 +27,21 @@ export const glide = actionBlock({
       {key:'sweep',label:'برخورد پیوسته (اختیاری)',kind:'sweep',advanced:true},
       { key: 'x', label: 'فاصله از چپ', kind: 'number', amount: true },
       { key: 'y', label: 'فاصله از بالا', kind: 'number', amount: true },
-      slider('seconds', 'چقدر طول بکشد', 0.1, 5, 0.1, undefined, 'ثانیه'),
+      { ...slider('seconds', 'چقدر طول بکشد', 0.1, 5, 0.1, undefined, 'ثانیه'), amount: true },
       { key: 'ease', label: 'چطور حرکت کند', kind: 'choice', fallback: 'smooth', options: EASE_OPTIONS },
     ],
   },
   sentence: (a, { who }) => `${who(a.target)} را نرم به نقطه‌ی (${amountText(a.x, who)}، ${amountText(a.y, who)}) ببر`,
   check: (a, { say }) => {
     if (a.sweep !== undefined) { const problem = sweepProblem(a.sweep); if (problem) say(problem); }
-    if (!(a.seconds > 0)) say('has a glide that takes no time. Fix: give it "seconds" above 0, e.g. 0.5 (or use moveTo to move at once).');
+    // A number, or a value or formula (a slide's time can follow its length: {"formula":"0.06 * cells"}).
+    if (typeof a.seconds === 'number' && !(a.seconds > 0)) say('has a glide that takes no time. Fix: give it "seconds" above 0, e.g. 0.5 (or use moveTo to move at once).');
   },
   run: (game, action, context) => {
     for (const e of game.targets(action.target, context)) {
       // Opting in starts a fresh owned path. An old action may supersede an earlier swept path too.
       game.tweens = game.tweens.filter(t => t.entity !== e || t.kind !== 'glide' || (!action.sweep && !t.sweep));
-      game.tweens.push({ space: action.space, sweep: action.sweep, motion: action.sweep ? motionRun(context) : undefined, entity: e, kind: 'glide', elapsed: 0, seconds: action.seconds, from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
+      game.tweens.push({ space: action.space, sweep: action.sweep, motion: action.sweep ? motionRun(context) : undefined, entity: e, kind: 'glide', elapsed: 0, seconds: Math.max(0.01, game.amount(action.seconds, { ...context, self: e })), from: { x: e.x, y: e.y }, to: { x: game.amount(action.x, context), y: game.amount(action.y, context) }, ease: action.ease });
     }
   },
 });

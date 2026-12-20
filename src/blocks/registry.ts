@@ -40,6 +40,7 @@ import { cast } from './actions/cast';
 import { tween } from './actions/tween';
 import { setEffect } from './actions/setEffect';
 import { setBehavior } from './actions/setBehavior';
+import { remember, undo } from './actions/remember';
 import { closeScreen, openScreen } from './actions/screens';
 import { moveBy } from './actions/moveBy';
 import { moveRandom } from './actions/moveRandom';
@@ -171,6 +172,8 @@ const blocks = [
   // Visual effects on anything (item 4).
   setEffect,
   setBehavior,
+  remember,
+  undo,
   // Screens over the game (gap 9).
   openScreen, closeScreen,
   // Real physics.

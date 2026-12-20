@@ -23,7 +23,7 @@ declare global {
     __BAZISAZ_MANUAL_CLOCK__?: boolean;
     __game?: Game;
     /** Laboratory and replay only (M3.C): the gameplay seed and the settings a recording was made with. */
-    __BAZISAZ_PLAY_OPTIONS__?: { seed?: number; deterministic?: boolean; reducedMotion?: boolean; startValues?: Record<string, number | string> };
+    __BAZISAZ_PLAY_OPTIONS__?: { seed?: number; deterministic?: boolean; reducedMotion?: boolean; startValues?: Record<string, number | string>; noTutorials?: boolean };
     /** M3.C: the input dispatcher and state hash the laboratory, recorder and replay share. */
     __bazisazReplay?: { dispatch: typeof dispatchReplayInput; stateHash: typeof stateHash; boundedState: typeof boundedState };
     /** The game being played, so tests can hand an example to the editor. */
@@ -59,6 +59,7 @@ async function main(): Promise<void> {
       ...(play.deterministic ? { deterministic: true } : {}),
       ...(typeof play.reducedMotion === 'boolean' ? { reducedMotion: play.reducedMotion } : {}),
       ...(play.startValues && typeof play.startValues === 'object' ? { startValues: play.startValues } : {}),
+      ...(play.noTutorials === true ? { noTutorials: true } : {}),
       // The tests turn this off: headless Chrome is slow, and they check the full look.
       lighten: window.__LIGHTEN__ !== false,
       // A phone taller or wider than the game is filled to its edges, with no strips.

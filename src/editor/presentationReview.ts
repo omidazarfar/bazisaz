@@ -112,7 +112,9 @@ export function inspectPresentation(project: GameProject): PresentationReport {
   }
   // 4. default sound identity
   const audio = project.meta.audio;
-  if (project.sound && !audio?.profile && !Object.keys(audio?.sounds ?? {}).length)
+  // Sounds of its own played by rules (a pack's, gap 9 of the Stone Temple trial) are an identity too.
+  const ownSounds = Object.values(project.assets ?? {}).filter((a) => (a as { type?: string }).type === 'sound').length;
+  if (project.sound && !audio?.profile && !Object.keys(audio?.sounds ?? {}).length && ownSounds < 3)
     add({ id: 'generic-audio', kind: 'evidence', confidence: 'high', reason: 'Every event uses the engine\'s default built-in sounds (the set every Bazisaz game shares); nothing gives this game its own sound identity.', fix: { operation: 'apply_presentation', request: { theme: themeHint, audio: true } }, verify: 'meta.audio.profile is set and meta.audio.sounds has several moments; audition with the sound audition page.' });
   // 5. mixed art directions
   const themes = new Set<string>();

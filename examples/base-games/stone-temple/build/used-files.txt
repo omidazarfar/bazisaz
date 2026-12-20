@@ -1,0 +1,42 @@
+Actor/Character/NinjaGreen/SpriteSheet.png
+Audio/Jingles/Success1.wav
+Audio/Jingles/Success2.wav
+Audio/Musics/12 - Temple.ogg
+Audio/Musics/18 - Aquatic.ogg
+Audio/Musics/30 - Ruins.ogg
+Audio/Musics/33 - Calm Village.ogg
+Audio/Musics/40 - Crypt.ogg
+Audio/Sounds/Bonus/Coin.wav
+Audio/Sounds/Hit & Impact/Hit1.wav
+Audio/Sounds/Hit & Impact/Hit6.wav
+Audio/Sounds/Hit & Impact/Impact2.wav
+Audio/Sounds/Hit & Impact/Impact3.wav
+Audio/Sounds/Hit & Impact/Impact5.wav
+Audio/Sounds/Magic & Skill/Spirit.wav
+Audio/Sounds/Menu/Accept.wav
+Audio/Sounds/Menu/Accept5.wav
+Audio/Sounds/Menu/Cancel.wav
+Audio/Sounds/Menu/Cancel2.wav
+Audio/Sounds/Menu/Move1.wav
+Audio/Sounds/Whoosh & Slash/Whoosh.wav
+Backgrounds/Tilesets/Interior/TilesetInteriorFloor.png
+Backgrounds/Tilesets/TilesetDungeon.png
+Backgrounds/Tilesets/TilesetElement.png
+Backgrounds/Tilesets/TilesetFloor.png
+Backgrounds/Tilesets/TilesetHole.png
+Backgrounds/Tilesets/TilesetNature.png
+Backgrounds/Tilesets/TilesetRelief.png
+Backgrounds/Tilesets/TilesetTemple.png
+FX/Magic/Circle/SpriteSheetWhite.png
+FX/Magic/Spark/SpriteSheet.png
+FX/Smoke/Smoke/SpriteSheet.png
+Items/Symbol/Sun.png
+Items/Treasure/GoldKey.png
+Ui/Input/Keyboard/KeyDown.png
+Ui/Input/Keyboard/KeyLeft.png
+Ui/Input/Keyboard/KeyRight.png
+Ui/Input/Keyboard/KeyUp.png
+Ui/Theme/Theme Wood/arrow_left.png
+Ui/Theme/Theme Wood/nine_path_bg.png
+Ui/Theme/Theme Wood/nine_path_panel.png
+Ui/Theme/Theme Wood/nine_path_panel_2.png

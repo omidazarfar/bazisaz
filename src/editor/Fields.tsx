@@ -109,7 +109,7 @@ function GroupFilter({ value, names, tags, onChange, onlyValues }: { value: Grou
           <TextField label="کدام مقدار" value={where.name} list={names} onChange={(name) => onChange({ ...value, where: { ...where, name: name.trim() } })} />
           <div className="pair">
             <Select label="مقایسه" value={where.op} options={OPS} onChange={(op) => onChange({ ...value, where: { ...where, op: op as Comparison } })} />
-            <NumberField label="با عدد" value={where.value} onChange={(n) => onChange({ ...value, where: { ...where, value: n } })} />
+            <NumberField label="با عدد" value={typeof where.value === 'number' ? where.value : 0} onChange={(n) => onChange({ ...value, where: { ...where, value: n } })} />
           </div>
         </>
       )}

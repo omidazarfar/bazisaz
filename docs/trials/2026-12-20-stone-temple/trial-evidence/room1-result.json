@@ -1,0 +1,6918 @@
+{
+  "summary": {
+    "run": "257493c229bc7a03d56b45b7",
+    "format": "bazisaz-exploration-result/1",
+    "operation": "solve",
+    "identity": {
+      "project": {
+        "algorithm": "sha256",
+        "value": "17f84ce36422410f4a82d70085e741a7518be1d55949ec024fc5ae5a09320503"
+      },
+      "player": "05c9b22a1eaca3"
+    },
+    "seed": 7,
+    "information": {
+      "declared": "diagnostic",
+      "actual": "diagnostic",
+      "note": "Objectives/progress/probes use internal runtime evidence; no human discoverability claim."
+    },
+    "objective": {
+      "all": [
+        {
+          "path": "variables.won",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    "method": "fresh-prefix-replay",
+    "search": {
+      "algorithm": "heuristic-beam",
+      "complete": false,
+      "projectedHashPruning": false
+    },
+    "limitations": [
+      "Finite tested action space and budgets only; exhaustion is not proof of impossibility.",
+      "Beam retention is heuristic; projected gameplay hashes are never used to merge branches.",
+      "Actual official player, fresh frame-zero replay per candidate; no snapshot/restore.",
+      "Chromium evidence only. Successful strategies do not establish discoverability, fairness, accessibility or enjoyment.",
+      "Cooperative wall/cancellation checks between <=60 candidate frames (600 during official verification); browser startup/IPC may exceed the deadline."
+    ],
+    "status": "interrupted",
+    "termination": "wall-clock-budget",
+    "work": {
+      "frames": 26724,
+      "chargedFrames": 27094,
+      "executions": 122,
+      "expanded": 122,
+      "prefixFrames": 21780,
+      "verificationFrames": 0,
+      "cleanupErrors": 0,
+      "contextAttempts": 122,
+      "contextsOpened": 122,
+      "contextsClosed": 122,
+      "activeContexts": 0,
+      "peakContexts": 1,
+      "peakRetained": 20,
+      "rejectedPaths": 0,
+      "verificationRuns": 0,
+      "wallSeconds": 180.26574044400002
+    },
+    "budget": {
+      "candidates": 256,
+      "frames": 60000,
+      "depth": 13,
+      "beam": 4,
+      "pathFrames": 600,
+      "wallSeconds": 180,
+      "runs": 1
+    },
+    "progress": [
+      {
+        "path": "variables.moves",
+        "target": 12,
+        "scale": 12,
+        "weight": 1
+      }
+    ],
+    "witness": null,
+    "verifiedWitness": false,
+    "qualityNotes": [
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "open"
+        ],
+        "frame": 150,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "open",
+          "open"
+        ],
+        "frame": 300,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "open",
+          "up"
+        ],
+        "frame": 164,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "open",
+          "down"
+        ],
+        "frame": 164,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "open",
+          "left"
+        ],
+        "frame": 164,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "up",
+          "open"
+        ],
+        "frame": 164,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "right",
+          "open"
+        ],
+        "frame": 164,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      },
+      {
+        "code": "exploration.no-progress",
+        "classification": "suspected-no-progress",
+        "actions": [
+          "down",
+          "open"
+        ],
+        "frame": 164,
+        "observedScore": -1,
+        "next": "Investigate with recover: waits/regeneration, alternate actions, retry and an established successful baseline. No softlock proof."
+      }
+    ],
+    "pathRejections": [],
+    "findings": [],
+    "best": {
+      "score": -0.5,
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open",
+        "down"
+      ],
+      "frame": 370
+    },
+    "policies": [
+      {
+        "policy": "random",
+        "kind": "random",
+        "runs": 0,
+        "verifiedSuccesses": 0,
+        "observedSuccesses": 0,
+        "findings": 0,
+        "finalProbes": []
+      }
+    ],
+    "nextInspection": "runs (selected samples; heuristic evidence only)",
+    "outputBytes": 4288
+  },
+  "config": {
+    "format": "bazisaz-exploration/1",
+    "operation": "solve",
+    "initial": {
+      "seed": 7,
+      "viewport": {
+        "width": 360,
+        "height": 640
+      }
+    },
+    "objective": {
+      "all": [
+        {
+          "path": "variables.won",
+          "op": "==",
+          "value": 1
+        }
+      ]
+    },
+    "actions": [
+      {
+        "id": "open",
+        "frames": 150,
+        "inputs": [
+          {
+            "frame": 30,
+            "type": "tap",
+            "x": 360,
+            "y": 1035
+          },
+          {
+            "frame": 75,
+            "type": "tap",
+            "x": 70,
+            "y": 246
+          },
+          {
+            "frame": 140,
+            "type": "tap",
+            "x": 360,
+            "y": 640
+          }
+        ]
+      },
+      {
+        "id": "up",
+        "frames": 14,
+        "inputs": [
+          {
+            "version": 2,
+            "frame": 0,
+            "type": "swipe",
+            "x": 360,
+            "y": 560,
+            "toX": 360,
+            "toY": 340,
+            "frames": 6
+          }
+        ]
+      },
+      {
+        "id": "right",
+        "frames": 14,
+        "inputs": [
+          {
+            "version": 2,
+            "frame": 0,
+            "type": "swipe",
+            "x": 360,
+            "y": 560,
+            "toX": 580,
+            "toY": 560,
+            "frames": 6
+          }
+        ]
+      },
+      {
+        "id": "down",
+        "frames": 14,
+        "inputs": [
+          {
+            "version": 2,
+            "frame": 0,
+            "type": "swipe",
+            "x": 360,
+            "y": 560,
+            "toX": 360,
+            "toY": 780,
+            "frames": 6
+          }
+        ]
+      },
+      {
+        "id": "left",
+        "frames": 14,
+        "inputs": [
+          {
+            "version": 2,
+            "frame": 0,
+            "type": "swipe",
+            "x": 360,
+            "y": 560,
+            "toX": 140,
+            "toY": 560,
+            "frames": 6
+          }
+        ]
+      }
+    ],
+    "progress": [
+      {
+        "path": "variables.moves",
+        "target": 12,
+        "scale": 12
+      }
+    ],
+    "probes": [
+      "variables.moves",
+      "variables.pc",
+      "variables.won"
+    ],
+    "budget": {
+      "candidates": 256,
+      "frames": 60000,
+      "depth": 13,
+      "beam": 4,
+      "pathFrames": 600,
+      "wallSeconds": 180,
+      "runs": 1
+    }
+  },
+  "runs": [
+    {
+      "id": "b3bd6b7779af9da3b89d5837",
+      "actions": [],
+      "frame": 0,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 887.356927,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "dd76e5c0db0c1e9b0f626317",
+      "actions": [
+        "open"
+      ],
+      "frame": 150,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1341.964266,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.4666666666666673,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 1
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "0797e757d72f8c1d1990bdd4",
+      "actions": [
+        "up"
+      ],
+      "frame": 14,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 946.1471130000004,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d868307d94a096979acc7df5",
+      "actions": [
+        "right"
+      ],
+      "frame": 14,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 889.3703459999997,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "aacd542cf20ee63666e35fae",
+      "actions": [
+        "down"
+      ],
+      "frame": 14,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 932.190904,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d477bc0877032174aa486b82",
+      "actions": [
+        "left"
+      ],
+      "frame": 14,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 977.5574700000006,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d6412b6a2a42f220a8a056ae",
+      "actions": [
+        "open",
+        "open"
+      ],
+      "frame": 300,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1549.880209,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 2.966666666666659,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 30
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "24395a01de75ccc692b9ed3c",
+      "actions": [
+        "open",
+        "up"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1345.305330000001,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.7,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 11
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "8bc1eb5a3df08f65d37a73f0",
+      "actions": [
+        "open",
+        "right"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1357.2851339999997,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.7,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 11
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "78816b5e907fd4b2d9828e49",
+      "actions": [
+        "open",
+        "down"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1361.8873779999994,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.7,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 11
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "41a9408b68c1822af203af8c",
+      "actions": [
+        "open",
+        "left"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1296.3711139999996,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.7,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 11
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "e88a8989f3ede18e6a47cc04",
+      "actions": [
+        "up",
+        "open"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1313.025592,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.4666666666666673,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 1
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "06081ed39f7d7a165f2cc6fd",
+      "actions": [
+        "up",
+        "up"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 968.6808149999979,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "ea989290213f7f5ebc9deb95",
+      "actions": [
+        "up",
+        "right"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 841.0852039999991,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "7921c5338d8c922afb6a8079",
+      "actions": [
+        "up",
+        "down"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 876.4261650000008,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "903388f0920d7e01dd1970ed",
+      "actions": [
+        "up",
+        "left"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 880.2751349999999,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "e566612b394c7943a514a1fd",
+      "actions": [
+        "right",
+        "open"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1297.9795510000004,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.4666666666666673,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 1
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "ca0ab608f3e655f0ead47eb8",
+      "actions": [
+        "right",
+        "up"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1033.822505,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "5de4f2bc568d4935f90c0c86",
+      "actions": [
+        "right",
+        "right"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 946.1835339999998,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "a39602efdbb06743de73b772",
+      "actions": [
+        "right",
+        "down"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1007.3232739999985,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "68e842346bc0a98448d41c43",
+      "actions": [
+        "right",
+        "left"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1173.5910980000008,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "e747d448cfae274e023cbe56",
+      "actions": [
+        "down",
+        "open"
+      ],
+      "frame": 164,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1329.7893580000018,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.4666666666666673,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 1
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "601edcadb1ea2767308e008f",
+      "actions": [
+        "down",
+        "up"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 893.1182279999994,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "5fa790b44adfec495c1f9b5d",
+      "actions": [
+        "down",
+        "right"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 883.9877909999996,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "6ce83f324be88fe45ba32737",
+      "actions": [
+        "down",
+        "down"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 967.7885480000004,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "321a3abc1f318234d99365b6",
+      "actions": [
+        "down",
+        "left"
+      ],
+      "frame": 28,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 952.7377579999993,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 0,
+          "padded": 0,
+          "rejectedTargets": 0
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "0b90588d4cfa020268de4d46",
+      "actions": [
+        "open",
+        "right",
+        "open"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1695.6917719999983,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "17a1f1c00e853a39301d5f65",
+      "actions": [
+        "open",
+        "right",
+        "up"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1324.7648969999973,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "41d97d10bb9a5e5f37f06c54",
+      "actions": [
+        "open",
+        "right",
+        "right"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1368.1529819999996,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "24b0ffc14ab305e7d0b917eb",
+      "actions": [
+        "open",
+        "right",
+        "down"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1376.529168000001,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "30fbd5c990afb6b2c37ce54b",
+      "actions": [
+        "open",
+        "right",
+        "left"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1363.6885679999978,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "c1be74ab49c8ae93423df3fb",
+      "actions": [
+        "open",
+        "open",
+        "open"
+      ],
+      "frame": 450,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1930.1004199999952,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 5.466666666666728,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 4,
+          "padded": 0,
+          "rejectedTargets": 59
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "532946466a31ec6594133bcd",
+      "actions": [
+        "open",
+        "open",
+        "up"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1657.693812999998,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "dfa3b800ff8ce6c4a5233d65",
+      "actions": [
+        "open",
+        "open",
+        "right"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1727.5418979999959,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d27568ce1d460b60ed123c06",
+      "actions": [
+        "open",
+        "open",
+        "down"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1640.4586460000064,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "5434b4ec06b6422dc62462dd",
+      "actions": [
+        "open",
+        "open",
+        "left"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1699.4159050000017,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "202f4380a64fbc294d7d88fb",
+      "actions": [
+        "open",
+        "up",
+        "open"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1646.2242350000015,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "f57a9f2cbed0501c654c7981",
+      "actions": [
+        "open",
+        "up",
+        "up"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1465.4145869999993,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "9f09e62cb575885f316e8667",
+      "actions": [
+        "open",
+        "up",
+        "right"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1526.3227439999973,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "c2e3da993e1a80f09675f69f",
+      "actions": [
+        "open",
+        "up",
+        "down"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1582.721955000001,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "39e188ba39c52ef747a71b95",
+      "actions": [
+        "open",
+        "up",
+        "left"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1420.1441309999936,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "7b3b0f1d391cfe89912f2a6b",
+      "actions": [
+        "open",
+        "down",
+        "open"
+      ],
+      "frame": 314,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1811.1449579999971,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.1999999999999913,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 40
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "1df75e9a7c5bf7915fadbe54",
+      "actions": [
+        "open",
+        "down",
+        "up"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1346.3659379999954,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "edfb92d37afc7f4514dda557",
+      "actions": [
+        "open",
+        "down",
+        "right"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1338.7657739999995,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "573431808ec29abb0118895e",
+      "actions": [
+        "open",
+        "down",
+        "down"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1351.4058510000032,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "2d218e0f2769c2bcd3be829a",
+      "actions": [
+        "open",
+        "down",
+        "left"
+      ],
+      "frame": 178,
+      "status": "completed",
+      "score": -1,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 0,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1337.3194189999995,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 0.9333333333333325,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 21
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "87151ad4713e3ed75754bda8",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "open"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1666.1596040000004,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "a501f6e51af5c814880e7e1c",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "up"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1550.3036390000052,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "646159c6fc6fd1362fde6d74",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1446.6670349999986,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "6cf1a75c6bcd38baa3d7b9e9",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "down"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1411.5427389999968,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "120b7608aac4abe2d8839db2",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1473.7787610000087,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "4c39bd66e8c2c3b1d7ae0dfa",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "open"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1645.1115779999964,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "b5020b2b20ca3fd19ab56182",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "up"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1418.0298110000003,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "8cb60ddb1675c835f76f97d7",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "right"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1469.865479,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "700e9983e168da43413bae48",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "down"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1439.1117139999988,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "e0476224077c1904cfe38193",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "left"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1444.4421500000026,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "2ebf43b8f0c13d6ccd80739f",
+      "actions": [
+        "open",
+        "right",
+        "open",
+        "open"
+      ],
+      "frame": 464,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1919.5337160000054,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 5.700000000000073,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 4,
+          "padded": 0,
+          "rejectedTargets": 69
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "db53d65d419680e67a71c3bb",
+      "actions": [
+        "open",
+        "right",
+        "open",
+        "up"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1897.1688329999888,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "7f1a7dd98a57ede455e38fff",
+      "actions": [
+        "open",
+        "right",
+        "open",
+        "right"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1674.3377080000064,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "f53d123026769fc5049cae49",
+      "actions": [
+        "open",
+        "right",
+        "open",
+        "down"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1603.3306860000012,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "666065b4f654bbe6bac90489",
+      "actions": [
+        "open",
+        "right",
+        "open",
+        "left"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1562.0191300000006,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "0aa30b1ce219ccfeff79d1e9",
+      "actions": [
+        "open",
+        "right",
+        "up",
+        "open"
+      ],
+      "frame": 328,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1642.8135900000052,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.433333333333324,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 50
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "8918bf5ffd3e7768c28e519f",
+      "actions": [
+        "open",
+        "right",
+        "up",
+        "up"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1389.5884269999951,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "a50e264bb3582daa15ac3ea0",
+      "actions": [
+        "open",
+        "right",
+        "up",
+        "right"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1422.3105510000023,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "954be492a388310f8be557a7",
+      "actions": [
+        "open",
+        "right",
+        "up",
+        "down"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.9166666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 1,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1414.7759789999982,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "706b87d186f7738da18e7e73",
+      "actions": [
+        "open",
+        "right",
+        "up",
+        "left"
+      ],
+      "frame": 192,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1461.8665929999988,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.166666666666665,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 31
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "79cfcd6473850309205c659d",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "open"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1639.3229460000002,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "98b7e18f4f993c518f5720c7",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "up"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1519.4896020000015,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "6792dd0dd18fb9a6c6c94962",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "right"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1540.3425699999934,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "98172dd9ec049ad0524f8c8a",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1446.3451559999958,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "535113d08a7ad2e1f4be278a",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1358.7115880000056,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "c6d9b1e8e820314329a7e37e",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "open"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1803.5112440000084,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "e24f6e0175f6f0b2a2a76962",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "up"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1499.9308149999997,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "8936871cf01f5c7cf1ed6b29",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "right"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1446.594723999995,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "07120590bf6983e9fe1dffc5",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "down"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1746.4885859999922,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "a0d64af120f6c31638446840",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "left"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1504.2238119999965,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d8a8915a2f1985bcf11ce9cf",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "right",
+        "open"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1903.3144500000053,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "b38070aa761faeaf52d71a27",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "right",
+        "up"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1668.31762300001,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "4eb8a91fa15ee650d891558e",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "right",
+        "right"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1661.2926920000027,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "869276fe4f02c16d45197258",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "right",
+        "down"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1609.3401900000026,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "88dd708333db71cd56aae1cd",
+      "actions": [
+        "open",
+        "right",
+        "left",
+        "right",
+        "left"
+      ],
+      "frame": 206,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1558.7932030000084,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.3999999999999975,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 41
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d7eaecea5fd9a8412dfe102d",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "open",
+        "open"
+      ],
+      "frame": 478,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 2084.116022999995,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 5.933333333333418,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 4,
+          "padded": 0,
+          "rejectedTargets": 79
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "2c7a96d4feb43cec158b16a9",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "open",
+        "up"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 2057.4892560000008,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "fb2091b14fb756519930f882",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "open",
+        "right"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1905.0060490000033,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "6c28f905ae46f7adac11c7a0",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "open",
+        "down"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.8333333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 2,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1729.52937199999,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "2e4ebf71320b8a45326f5a24",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "open",
+        "left"
+      ],
+      "frame": 342,
+      "status": "completed",
+      "score": -0.75,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 3,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1795.7482670000027,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.6666666666666563,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 60
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "455fac311348e838649e179f",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open"
+      ],
+      "frame": 356,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1727.3561729999929,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.899999999999989,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 70
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "717567c2a2be18fe97f6b28b",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "up"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1394.1096459999972,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "0ea72df82e2002bcf97a466a",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "right"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1373.1944899999944,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "637d984e32e188e49b7e13c5",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "down"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 51,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1437.0017659999867,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "02d770c514e0ecd971ef6b56",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "left"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1501.8019039999926,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "1c4151d4ee73ecbe735ee62b",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left",
+        "open"
+      ],
+      "frame": 356,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1687.4937970000028,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.899999999999989,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 70
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "357e0bd027d3bfa6ea479b58",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left",
+        "up"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1471.8140549999953,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "e27eaf4591072c16a6ad6fd7",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left",
+        "right"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1478.6324349999777,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "c4bee111caad39cff0f3a44c",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left",
+        "down"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1460.3004749999964,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "5affd7ef00b966a7cbbbb7bb",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left",
+        "left"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1518.8813470000168,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "f1a4ef10fbe05f5b95c21837",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "right",
+        "open"
+      ],
+      "frame": 356,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1883.7938140000042,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.899999999999989,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 70
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "14b1823620df29f653e60871",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "right",
+        "up"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1511.6132869999856,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "c67c1e68e355532269fe6cb6",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "right",
+        "right"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1493.4055799999915,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "f3d4dabec2195aee7b9011c6",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "right",
+        "down"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1425.4817310000071,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "4a44cebe5272109749b53f96",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "right",
+        "left"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1492.129717999982,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "7e7f135422fece28b8f01e72",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "left",
+        "open"
+      ],
+      "frame": 356,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1794.8564950000145,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 3.899999999999989,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 70
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "993c4687ce4127d289768032",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "left",
+        "up"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1497.6243979999854,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "155ccb7b9ef0e508dd6c910c",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "left",
+        "right"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 31,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1408.88150399999,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "68cc96b35f2eb80e0409ad2c",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "left",
+        "down"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1398.4153349999979,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "90777e8c5586b45491e0087c",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "left",
+        "left",
+        "left"
+      ],
+      "frame": 220,
+      "status": "completed",
+      "score": -0.6666666666666666,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 4,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 30,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1472.471858999983,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.63333333333333,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 51
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "f4b96832722bb527d0ca6ac5",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open",
+        "open"
+      ],
+      "frame": 506,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1955.8019920000224,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 6.400000000000108,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 4,
+          "padded": 0,
+          "rejectedTargets": 99
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "d3a3a47cb5a0a0b9f766f8bd",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open",
+        "up"
+      ],
+      "frame": 370,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 2004.0790679999918,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 4.133333333333328,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 80
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "33b0e1d4c5106057961feb33",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open",
+        "right"
+      ],
+      "frame": 370,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1968.8897590000124,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 4.133333333333328,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 80
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "78c0a412f674c0ffcc354d0d",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open",
+        "down"
+      ],
+      "frame": 370,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1905.1246719999763,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 4.133333333333328,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 80
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "c87cd3276e35682f1ebb2456",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "open",
+        "left"
+      ],
+      "frame": 370,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1700.7790460000106,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 4.133333333333328,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 80
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "820153d96fe49c7e61caadf3",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "up",
+        "open"
+      ],
+      "frame": 370,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1752.5762849999883,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 4.133333333333328,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 80
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "200563082f2aa650f436137f",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "up",
+        "up"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1523.4859390000056,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "0281fdddc3c75aa217811f71",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "up",
+        "right"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 33,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1373.8527530000138,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "9f959676f129d1ce067b9729",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "up",
+        "down"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1453.85035600001,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "3112ecb16281e323bc169800",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "up",
+        "left"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 32,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1507.5623139999807,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "5a706b361b54f544fbcf5ff9",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "down",
+        "open"
+      ],
+      "frame": 370,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1713.9276029999892,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 4.133333333333328,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 3,
+          "padded": 0,
+          "rejectedTargets": 80
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "79d145974f5b790bf6fb6ba9",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "down",
+        "up"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 42,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1516.8748999999953,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "909d1d1960388b7e932fe090",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "down",
+        "right"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 51,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1468.479572000011,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "f5f313e8f56997accb8c3e18",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "down",
+        "down"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5833333333333334,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 5,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 51,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1448.860217999987,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": "9ce596a97c191f5f8bd86e2e",
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "down",
+        "down",
+        "left"
+      ],
+      "frame": 234,
+      "status": "completed",
+      "score": -0.5,
+      "probes": [
+        {
+          "path": "variables.moves",
+          "value": 6,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.pc",
+          "value": 50,
+          "available": true,
+          "reason": null
+        },
+        {
+          "path": "variables.won",
+          "value": 0,
+          "available": true,
+          "reason": null
+        }
+      ],
+      "samples": [],
+      "wallMilliseconds": 1406.959205000021,
+      "telemetry": {
+        "damageAttempts": 0,
+        "confirmedDamage": 0,
+        "playerDamageEvents": 0,
+        "playerDamage": 0,
+        "idleSeconds": 1.8666666666666625,
+        "enemies": 0,
+        "densityTruncated": false,
+        "hitAttempts": 0,
+        "hitCallbacks": 0,
+        "input": {
+          "rejectedPointers": 0,
+          "eventsDropped": 0,
+          "assisted": 0,
+          "exact": 2,
+          "padded": 0,
+          "rejectedTargets": 61
+        }
+      },
+      "reason": null
+    },
+    {
+      "id": null,
+      "actions": [
+        "open",
+        "right",
+        "right",
+        "right",
+        "left",
+        "right",
+        "open"
+      ],
+      "frame": 0,
+      "status": "interrupted",
+      "score": null,
+      "probes": [],
+      "samples": [],
+      "wallMilliseconds": null,
+      "telemetry": null,
+      "reason": "wall-clock-budget"
+    }
+  ],
+  "witness": null,
+  "failure": null,
+  "suspectedFailure": null,
+  "minimized": null,
+  "regression": null,
+  "softlock": null,
+  "findings": [],
+  "episodes": []
+}

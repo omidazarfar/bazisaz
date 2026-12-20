@@ -131,10 +131,13 @@ try {
     try { p = JSON.parse(readFileSync(f, 'utf8')); } catch { continue; }
     if (!p || !Array.isArray(p.scenes)) continue;
     games++;
-    const migrated = engine.migrate.migrate(p);
+    // A game may have lessons of its own (Stone Temple, 2026-12-20): what must not happen is gaining any by migration.
+    const own = (q) => q.scenes.map((s) => `${s.sequences?.length ?? 0}/${s.tutorials?.length ?? 0}`).join(',');
+    const before = own(p);
+    const migrated = engine.migrate.migrate(structuredClone(p));
     const said_ = validateProject(migrated).filter((m) => /sequence|tutorial/i.test(m));
     if (said_.length) newly.push(`${f}: ${said_[0]}`);
-    if (migrated.scenes.some((s) => s.sequences?.length || s.tutorials?.length)) gained.push(f);
+    if (own(migrated) !== before) gained.push(f);
   }
   check(`Q: the project's own games (${games}) have no sequence or tutorial problems`, games > 0 && newly.length === 0, newly.join('\n'));
   check('Q: migrating an old game adds no sequence or tutorial (never silently enabled)', gained.length === 0, gained.join(', '));

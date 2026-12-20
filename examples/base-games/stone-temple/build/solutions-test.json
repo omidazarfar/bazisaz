@@ -1,0 +1,23 @@
+{
+ "1": {
+  "key": "55d8418b9787",
+  "name": "Ice and Pits",
+  "par": 6,
+  "solution": "RDRDDR",
+  "states": 86
+ },
+ "2": {
+  "key": "4330775dd627",
+  "name": "Gates and Keys",
+  "par": 9,
+  "solution": "RRRDRDDDD",
+  "states": 293
+ },
+ "3": {
+  "key": "1d476c1c9527",
+  "name": "Pillars",
+  "par": 11,
+  "solution": "DRDRDLDLRRR",
+  "states": 104
+ }
+}

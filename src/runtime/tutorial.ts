@@ -32,6 +32,8 @@ export interface TutorialHost extends SequenceHost {
   screenBoxOf(e: Entity): Box;
   setGate(owner: string, kinds: readonly InputKind[], allow?: Ref | null): void;
   savedKey(name: string): string;
+  /** Tools (the solver): every tutorial counts as already seen, so none covers the board. */
+  readonly noTutorials?: boolean;
   font(): string[];
   reducedMotion(): boolean;
   /** View pixels per CSS pixel: buttons are at least 44 CSS px, a finger's size, on any screen. */
@@ -187,6 +189,7 @@ export class TutorialRunner {
   }
 
   private seen(t: Tutorial): boolean {
+    if (this.host.noTutorials) return true;
     return this.seenVersion(t.id) >= (t.version ?? 1);
   }
 

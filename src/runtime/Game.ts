@@ -166,10 +166,21 @@ export interface GameOptions {
    * had set. Later frames are the game's own.
    */
   startValues?: Record<string, number | string>;
+  /** Tools only (the solver, an autoplay that asks for it): no tutorial is shown, as if each had been seen. */
+  noTutorials?: boolean;
   /** Called by the "show ad" action. */
   onShowAd?: () => void;
   /** Called by the "show rewarded ad" action. Resolves true if the player watched it through. */
   onShowRewardedAd?: () => Promise<boolean>;
+}
+
+/** What `remember` keeps and `undo` puts back (Game.takeSnapshot). */
+export interface GameSnapshot {
+  values: [string, number][];
+  texts: [string, string][];
+  lists: [string, (number | string)[]][];
+  groups: string[];
+  objects: { e: Entity; x: number; y: number; visible: boolean; values: Map<string, number>; frame: number }[];
 }
 
 export interface Box {
@@ -2012,6 +2023,7 @@ export class Game {
     this.ruleTruth.clear();
     this.ruleHeld.clear();
     this.gone = [];
+    this.undoSteps.length = 0;
     this.touching.clear();
     this.editDrag = null;
 
@@ -5215,6 +5227,11 @@ export class Game {
     return subject !== undefined && test(subject.values.get(condition.name) ?? 0, condition.op, than);
   }
 
+  /** The number a group's `where` compares with: a number, or game values worked out now (no object's own values). */
+  private whereValue(where: { value: Amount }): number {
+    return typeof where.value === 'number' ? where.value : this.amount(where.value, {});
+  }
+
   matching(ref: Ref): Entity[] {
     if (ref.by === 'id') return this.entities.filter((e) => e.alive && e.def.id === ref.id);
     // "This object", in a custom behavior's rules: the object whose turn it is (item 3).
@@ -5226,7 +5243,8 @@ export class Game {
       if (spot.is === 'home' || spot.is === 'away') return (Math.abs(e.x - e.homeX) < 1 && Math.abs(e.y - e.homeY) < 1) === (spot.is === 'home');
       return this.occupants(spot.tag ?? '', { x: e.x, y: e.y, width: e.width, height: e.height }, e).length > 0 === (spot.is === 'on');
     };
-    const found = this.tagged(ref.tag).filter((e) => e.alive && (!where || test(e.values.get(where.name) ?? 0, where.op, where.value)) && inSpot(e));
+    const than = where ? this.whereValue(where) : 0;
+    const found = this.tagged(ref.tag).filter((e) => e.alive && (!where || test(e.values.get(where.name) ?? 0, where.op, than)) && inSpot(e));
     return ref.pick === 'random' && found.length > 1 ? [found[Math.floor(this.random() * found.length)]] : found;
   }
 
@@ -5287,6 +5305,54 @@ export class Game {
    * at them too: an enemy whose life a shot took to 0 is counted even when another rule removed it in the same frame,
    * so the order of the rules does not decide whether "when its life reaches 0" happens.
    */
+  /**
+   * The state a puzzle move changes, for the actions `remember`/`undo` and for the solver: every value and text value
+   * not kept on the device, every list, and, of the objects in `groups`, each one's place, shown or hidden, own values
+   * and picture frame. Taken and put back in a moment (no frame passes).
+   */
+  takeSnapshot(groups: string[] = []): GameSnapshot {
+    const saved = new Set([...this.project.variables, ...(this.project.textVariables ?? [])].filter((v) => v.saved).map((v) => v.name));
+    const objects: GameSnapshot['objects'] = [];
+    if (groups.length) for (const e of this.entities) if (e.alive && groups.some((t) => e.def.tags.includes(t))) objects.push({ e, x: e.x, y: e.y, visible: e.visible, values: new Map(e.values), frame: e.frame });
+    return {
+      values: [...this.variables].filter(([k]) => !saved.has(k)),
+      texts: [...this.textVariables].filter(([k]) => !saved.has(k)),
+      lists: [...this.lists].map(([k, items]) => [k, [...items]] as [string, (number | string)[]]),
+      groups: [...groups],
+      objects,
+    };
+  }
+
+  /**
+   * Puts a snapshot back. Objects of its groups made after it are removed; one destroyed since cannot come back (so a
+   * puzzle hides what it takes away). Says how many could not come back.
+   */
+  restoreSnapshot(snap: GameSnapshot): { lost: number } {
+    for (const [k, v] of snap.values) this.variables.set(k, v);
+    for (const [k, v] of snap.texts) this.textVariables.set(k, v);
+    for (const [k, items] of snap.lists) this.lists.set(k, [...items]);
+    let lost = 0;
+    if (snap.groups.length) {
+      const kept = new Set(snap.objects.map((o) => o.e));
+      for (const e of this.entities) if (e.alive && !kept.has(e) && snap.groups.some((t) => e.def.tags.includes(t))) e.alive = false;
+      for (const o of snap.objects) {
+        if (!o.e.alive) { lost++; continue; }
+        o.e.x = o.x; o.e.y = o.y; o.e.visible = o.visible;
+        o.e.values.clear();
+        for (const [k, v] of o.values) o.e.values.set(k, v);
+        o.e.frame = o.frame;
+      }
+    }
+    return { lost };
+  }
+
+  /** The steps `undo` can take back (the action `remember` puts one on; a new scene starts empty). */
+  readonly undoSteps: GameSnapshot[] = [];
+
+  get noTutorials(): boolean {
+    return this.options.noTutorials === true;
+  }
+
   /** Puts back the start values (GameOptions.startValues) that the first frame's rules changed, once. */
   private keepStartValues(values: Record<string, number | string>): void {
     const kept: [string, number | string][] = [];
@@ -5307,7 +5373,8 @@ export class Game {
     if (ref.by === 'self' || (ref.by !== 'id' && ref.spot)) return [];
     if (ref.by === 'id') return this.gone.filter((e) => e.def.id === ref.id);
     const where = ref.where;
-    return this.gone.filter((e) => e.def.tags.includes(ref.tag) && (!where || test(e.values.get(where.name) ?? 0, where.op, where.value)));
+    const than = where ? this.whereValue(where) : 0;
+    return this.gone.filter((e) => e.def.tags.includes(ref.tag) && (!where || test(e.values.get(where.name) ?? 0, where.op, than)));
   }
 
   /** The objects a per-object test holds for now but did not hold for when the rule was last looked at. */
