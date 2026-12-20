@@ -1,0 +1,11 @@
+import sys; sys.path.insert(0, 'examples/base-games/shrine-guard/build')
+from lab import Lab
+L = Lab('examples/base-games/shrine-guard/game.json', 'scratch/phonetap', scene='play1', extra=['--layout', 'phone-portrait'])
+L.adv(30)
+L.tap(565, 1212, 10); print('design START', L.vars(['wave']))
+L.tap(565, 1212 - 139, 10); print('design START -139', L.vars(['wave']))
+L.tap(581, 62, 10); print('speed (top)', L.vars(['spd']))
+r = L.obs(ids=['m1-sp3','m1-call','m1-spd'], fields=('x','y'))['result']; print([(e['definition'], e['x'], e['y']) for e in r['entities']], r['view'], r['camera'])
+L.tap(336, 376, 10); print('spot 3 design centre', L.vars(['sel','pan']))
+L.tap(336, 376 - 139, 10); print('spot 3 -139', L.vars(['sel','pan']))
+L.close()
