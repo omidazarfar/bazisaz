@@ -1,0 +1,602 @@
+{
+ "1": {
+  "name": "The Antechamber",
+  "par": 12,
+  "solution": "RRRDDLLDDRRR",
+  "lab": {
+   "won_after_moves": 12,
+   "moves_counter": 12,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRRDLLDRDRRR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DRDRRDLRRLRD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "2": {
+  "name": "A Stone in the Way",
+  "par": 10,
+  "solution": "RRRDDRDLDD",
+  "lab": {
+   "won_after_moves": 10,
+   "moves_counter": 10,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "RDDDDLRDRR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DRDLDRDRRD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "3": {
+  "name": "Mind the Corners",
+  "par": 15,
+  "solution": "DDLLDDRRRDDLDLL",
+  "lab": {
+   "won_after_moves": 15,
+   "moves_counter": 15,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DDRLLDDDRLDLRDL",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DDDLDDDLRDLRRLL",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "4": {
+  "name": "The Heavy Plate",
+  "par": 18,
+  "solution": "UUUUUURRRDDDRDLDDR",
+  "lab": {
+   "won_after_moves": 18,
+   "moves_counter": 18,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "RDUDRLUDUDUURRDUDR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RUDRDRRUDDLDUDUUUR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "5": {
+  "name": "Two Plates",
+  "par": 24,
+  "solution": "ULLLUUURRDRRURDDRDLLLDDD",
+  "lab": {
+   "won_after_moves": 24,
+   "moves_counter": 24,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRDDLRUUULDUDLDLRDURLRRL",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RLDRURLDRRLDLDRUDLDULDUU",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "6": {
+  "name": "The Sun Court",
+  "par": 33,
+  "solution": "UUUURRRDDLDRRRURUULLULDDDLDRRDLDD",
+  "lab": {
+   "won_after_moves": 33,
+   "moves_counter": 33,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DLRUDUUURUDDLLLURRDDRDRRLLRUUDDDR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "UUUDDDLDRRRRLRDLUDUDRRDDLUULLUDRR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "7": {
+  "name": "The Pit",
+  "par": 17,
+  "solution": "LULULDLDRRURDDDDD",
+  "lab": {
+   "won_after_moves": 17,
+   "moves_counter": 17,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "ULDDDRDDDRRULDLLU",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "UDDDDDLRUDRLLRUDL",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "8": {
+  "name": "Bridge or Plate",
+  "par": 25,
+  "solution": "DDLLURRRURDDRRULLULDDDDDD",
+  "lab": {
+   "won_after_moves": 25,
+   "moves_counter": 25,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "LURDLDURURDLDDLDDDLDRURDR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RUDDRLLDUDRRUDDDLRLRLUDDD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "9": {
+  "name": "Sinkholes",
+  "par": 27,
+  "solution": "RDDRRUDLLUUURRRDLLULDDDDDDD",
+  "lab": {
+   "won_after_moves": 27,
+   "moves_counter": 27,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRRRDLDDLUDDDUDDDDLURURLULR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DDUUDDDDLRURLDRLDRLDURRDDUL",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "10": {
+  "name": "The Key",
+  "par": 20,
+  "solution": "DDDDLLUUULUDRRRDDDDD",
+  "lab": {
+   "won_after_moves": 20,
+   "moves_counter": 20,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "RDLUDULRDDULDUDDDRDD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "UDDDUDDRLDDUDUDLRRDL",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "11": {
+  "name": "Keys Beyond the Pits",
+  "par": 28,
+  "solution": "DDRRUDLLUUURRRDLLULDDDDDDRDR",
+  "lab": {
+   "won_after_moves": 28,
+   "moves_counter": 28,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DURRRUDDDDUDRULRDLDDLLLRRDUD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RRLURRDRDDDUURUDLUDDDLLDDRLD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "12": {
+  "name": "Hall of Locks",
+  "par": 36,
+  "solution": "DDRLDULLLUURDLDRRDRRULLLULDRRRDDDDDR",
+  "lab": {
+   "won_after_moves": 36,
+   "moves_counter": 36,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "RRLRRULLDDLDLLRURUDRDLRDDULRRDDULDDD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DDRLRUDDLLDDLLUURLDRRLDDLRRRUDDDLRRU",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "13": {
+  "name": "Slippery Floor",
+  "par": 11,
+  "solution": "DRURURDLDRD",
+  "lab": {
+   "won_after_moves": 11,
+   "moves_counter": 11,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "LDDRDRRRUDU",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "UDRLDRRDURD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "14": {
+  "name": "A Stone to Stop On",
+  "par": 14,
+  "solution": "DDRDRUURULDRDR",
+  "lab": {
+   "won_after_moves": 14,
+   "moves_counter": 14,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRRDURURDUDRLD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DDLDURURDRUDRR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "15": {
+  "name": "Sliding Stones",
+  "par": 22,
+  "solution": "DURRDLLLLDRRDRULLLLRDD",
+  "lab": {
+   "won_after_moves": 22,
+   "moves_counter": 22,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "UDLDRRDRLRLRRDLDLLULDL",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "LDURDDLRLLRRLLUDDRDLLR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "16": {
+  "name": "One-Way Tiles",
+  "par": 13,
+  "solution": "DDDRDRRRRRDDD",
+  "lab": {
+   "won_after_moves": 13,
+   "moves_counter": 13,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRDDRDDRRDDRR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RRRRRDDDDRDDD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "17": {
+  "name": "The Arrow Hall",
+  "par": 29,
+  "solution": "UURRDRUUURRUULLDDDDUULLDDRDDD",
+  "lab": {
+   "won_after_moves": 29,
+   "moves_counter": 29,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DLULDDUDRURLUDDDUUURUDRDURRLD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "UDURUDDUDULDRUURLDDUDDRLRRULD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "18": {
+  "name": "Frozen Hall",
+  "par": 26,
+  "solution": "RRRURDDRDLURRDLDDURULLDLDD",
+  "lab": {
+   "won_after_moves": 26,
+   "moves_counter": 26,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRRLDLURDRRDDLRUDRDDRULLUD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RULURRDRDDDLRDURURDLLDLDDR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "19": {
+  "name": "The Orb",
+  "par": 16,
+  "solution": "RRRRDRDDDDLLLRDD",
+  "lab": {
+   "won_after_moves": 16,
+   "moves_counter": 16,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "LLRRDDDDRDRRDDLR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RLDDLDDLRRDDRDRR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "20": {
+  "name": "Raised Stones",
+  "par": 23,
+  "solution": "LRDDRLLUURRUULLDDDDRDDD",
+  "lab": {
+   "won_after_moves": 23,
+   "moves_counter": 23,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DRDDUDULRUDDDRLLLLRDURD",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "DRRLUDLURRLDRDLULDUDDDD",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "21": {
+  "name": "Twin Orbs",
+  "par": 38,
+  "solution": "ULLLDLLURRRRDRRULLLULDDDDRRLDRLDLURRDD",
+  "lab": {
+   "won_after_moves": 38,
+   "moves_counter": 38,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "UDLURLDDDRRRDDLLLDDLLRRDUULRLLRURLLDRR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "UURRLRRDRRLRUDLDDLLDLDLLDLRLDDURDRRLUL",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "22": {
+  "name": "Orbs on the Ice",
+  "par": 14,
+  "solution": "RDRRLDRURDRDRD",
+  "lab": {
+   "won_after_moves": 14,
+   "moves_counter": 14,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "LRRDRRDDDUDRRR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RRDRDULDRRRDDR",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "23": {
+  "name": "The Inner Shrine",
+  "par": 40,
+  "solution": "URRDULLDRRDDRUURRDRRUULDDDUULLLDDRDDDRDR",
+  "lab": {
+   "won_after_moves": 40,
+   "moves_counter": 40,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "DLDLDRUULRDUDRDRRDURRDUDDDUUDLDRLRDURRLR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RRDRUUURDDRDULDURRRULRDRLRUDDRDDDLDDLLDU",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ },
+ "24": {
+  "name": "The Heart of the Temple",
+  "par": 45,
+  "solution": "RULLLDDDLLLDDRUURRUUULRURRRDDDLLDLLUUUDDRRDDR",
+  "lab": {
+   "won_after_moves": 45,
+   "moves_counter": 45,
+   "state_diffs": 0,
+   "error": null
+  },
+  "proved": true,
+  "wrong": [
+   {
+    "moves": "ULDDRDLRDLLRURURRDLULLDULUUUDRLDDDRULDRDLRDUR",
+    "lab_won": false,
+    "state_diffs": 0
+   },
+   {
+    "moves": "RRDLDDUDRUUDULDLLRDLRRDDLRULRULDLURLRUDDDURUL",
+    "lab_won": false,
+    "state_diffs": 0
+   }
+  ],
+  "wrong_all_failed": true
+ }
+}

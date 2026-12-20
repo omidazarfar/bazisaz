@@ -1,0 +1,170 @@
+{
+ "1": {
+  "key": "3413b02ac23c",
+  "name": "The Antechamber",
+  "par": 12,
+  "solution": "RRRDDLLDDRRR",
+  "states": 13
+ },
+ "2": {
+  "key": "42cb20c9ff9d",
+  "name": "A Stone in the Way",
+  "par": 10,
+  "solution": "RRRDDRDLDD",
+  "states": 36
+ },
+ "3": {
+  "key": "b8789550825a",
+  "name": "Mind the Corners",
+  "par": 15,
+  "solution": "DDLLDDRRRDDLDLL",
+  "states": 335
+ },
+ "4": {
+  "key": "890315b9b4d6",
+  "name": "The Heavy Plate",
+  "par": 18,
+  "solution": "UUUUUURRRDDDRDLDDR",
+  "states": 207
+ },
+ "5": {
+  "key": "fddf6db47926",
+  "name": "Two Plates",
+  "par": 24,
+  "solution": "ULLLUUURRDRRURDDRDLLLDDD",
+  "states": 6367
+ },
+ "6": {
+  "key": "66614d0e9643",
+  "name": "The Sun Court",
+  "par": 33,
+  "solution": "UUUURRRDDLDRRRURUULLULDDDLDRRDLDD",
+  "states": 15492
+ },
+ "7": {
+  "key": "eed03ef3612e",
+  "name": "The Pit",
+  "par": 17,
+  "solution": "LULULDLDRRURDDDDD",
+  "states": 497
+ },
+ "8": {
+  "key": "f17290b2b0ed",
+  "name": "Bridge or Plate",
+  "par": 25,
+  "solution": "DDLLURRRURDDRRULLULDDDDDD",
+  "states": 7792
+ },
+ "9": {
+  "key": "0b9a7fb99ce1",
+  "name": "Sinkholes",
+  "par": 27,
+  "solution": "RDDRRUDLLUUURRRDLLULDDDDDDD",
+  "states": 3853
+ },
+ "10": {
+  "key": "86dafa389566",
+  "name": "The Key",
+  "par": 20,
+  "solution": "DDDDLLUUULUDRRRDDDDD",
+  "states": 738
+ },
+ "11": {
+  "key": "36ea27ab45ae",
+  "name": "Keys Beyond the Pits",
+  "par": 28,
+  "solution": "DDRRUDLLUUURRRDLLULDDDDDDRDR",
+  "states": 1149
+ },
+ "12": {
+  "key": "d27eb22a34ef",
+  "name": "Hall of Locks",
+  "par": 36,
+  "solution": "DDRLDULLLUURDLDRRDRRULLLULDRRRDDDDDR",
+  "states": 12411
+ },
+ "13": {
+  "key": "ee1edfff5b7f",
+  "name": "Slippery Floor",
+  "par": 11,
+  "solution": "DRURURDLDRD",
+  "states": 21
+ },
+ "14": {
+  "key": "a01180e65a5f",
+  "name": "A Stone to Stop On",
+  "par": 14,
+  "solution": "DDRDRUURULDRDR",
+  "states": 73
+ },
+ "15": {
+  "key": "6fb069238840",
+  "name": "Sliding Stones",
+  "par": 22,
+  "solution": "DURRDLLLLDRRDRULLLLRDD",
+  "states": 6924
+ },
+ "16": {
+  "key": "a30d25aa11c9",
+  "name": "One-Way Tiles",
+  "par": 13,
+  "solution": "DDDRDRRRRRDDD",
+  "states": 28
+ },
+ "17": {
+  "key": "35165f112fc5",
+  "name": "The Arrow Hall",
+  "par": 29,
+  "solution": "UURRDRUUURRUULLDDDDUULLDDRDDD",
+  "states": 3298
+ },
+ "18": {
+  "key": "fb224cf6b5bb",
+  "name": "Frozen Hall",
+  "par": 26,
+  "solution": "RRRURDDRDLURRDLDDURULLDLDD",
+  "states": 478
+ },
+ "19": {
+  "key": "6b3c93f15168",
+  "name": "The Orb",
+  "par": 16,
+  "solution": "RRRRDRDDDDLLLRDD",
+  "states": 83
+ },
+ "20": {
+  "key": "7f28ca449140",
+  "name": "Raised Stones",
+  "par": 23,
+  "solution": "LRDDRLLUURRUULLDDDDRDDD",
+  "states": 1208
+ },
+ "21": {
+  "key": "f0716555b657",
+  "name": "Twin Orbs",
+  "par": 38,
+  "solution": "ULLLDLLURRRRDRRULLLULDDDDRRLDRLDLURRDD",
+  "states": 20071
+ },
+ "22": {
+  "key": "5a62c800601e",
+  "name": "Orbs on the Ice",
+  "par": 14,
+  "solution": "RDRRLDRURDRDRD",
+  "states": 58
+ },
+ "23": {
+  "key": "f92b147d91ba",
+  "name": "The Inner Shrine",
+  "par": 40,
+  "solution": "URRDULLDRRDDRUURRDRRUULDDDUULLLDDRDDDRDR",
+  "states": 12837
+ },
+ "24": {
+  "key": "f40cf28759a9",
+  "name": "The Heart of the Temple",
+  "par": 45,
+  "solution": "RULLLDDDLLLDDRUURRUUULRURRRDDDLLDLLUUUDDRRDDR",
+  "states": 42710
+ }
+}

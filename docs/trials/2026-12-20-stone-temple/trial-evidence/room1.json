@@ -1,0 +1,15 @@
+{
+  "format":"bazisaz-exploration/1", "operation":"solve",
+  "initial":{"seed":7,"viewport":{"width":360,"height":640}},
+  "objective":{"all":[{"path":"variables.won","op":"==","value":1}]},
+  "actions":[
+    {"id":"open","frames":150,"inputs":[{"frame":30,"type":"tap","x":360,"y":1035},{"frame":75,"type":"tap","x":70,"y":246},{"frame":140,"type":"tap","x":360,"y":640}]},
+    {"id":"up","frames":14,"inputs":[{"version":2,"frame":0,"type":"swipe","x":360,"y":560,"toX":360,"toY":340,"frames":6}]},
+    {"id":"right","frames":14,"inputs":[{"version":2,"frame":0,"type":"swipe","x":360,"y":560,"toX":580,"toY":560,"frames":6}]},
+    {"id":"down","frames":14,"inputs":[{"version":2,"frame":0,"type":"swipe","x":360,"y":560,"toX":360,"toY":780,"frames":6}]},
+    {"id":"left","frames":14,"inputs":[{"version":2,"frame":0,"type":"swipe","x":360,"y":560,"toX":140,"toY":560,"frames":6}]}
+  ],
+  "progress":[{"path":"variables.moves","target":12,"scale":12}],
+  "probes":["variables.moves","variables.pc","variables.won"],
+  "budget":{"candidates":256,"frames":60000,"depth":13,"beam":4,"pathFrames":600,"wallSeconds":180,"runs":1}
+}
