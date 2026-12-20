@@ -43,6 +43,13 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## Night Ninja trial, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/night-ninja-trial`, not merged
+
+- **Asked:** after the merge of PR #20 I proposed another fresh-agent trial; the owner said «Ok». One fresh agent (only the guides and the base game; a separate copy of main 49ab3b1) added a fourth ninja.
+- **Result:** Night Ninja (NinjaDark): laid weapon Caltrops → Dynamite → Blast Crates, fusion Cluster Mines (with the Kunai Ring; purple blasts, not mistaken for enemy bombs), special Smoke Clones (three clones hunt at each pick for 5.5 s). Choice screen, shop, fusion book, retry all work in the lab; whole-game autoplay won every run with all four ninjas, Night in the middle (mean health lost 445; blue 434, crimson 530, green 454). Rebuilds byte for byte; `check` unchanged. No person has played it.
+- **Its top gaps** (`docs/trials/2026-12-20-night-ninja/TRIAL-REPORT.md`): (1) no list of the places that count weapons, fusions and ninjas (about 12 formulas; ninja N starts with weapon N by itself); it added both lists to the README; (2) Lab `--set` values are overwritten by a stage's own start rule (the stage clock; in stage 1 everything), and a high level opens the level-up screen unless XP needed is raised; (3) autoplay cannot press RETRY on the game-over scene, and the guide does not say so; (4) autoplay blames damage on harmless things lying on the hero (its own caltrops, a see-through copy); (5) no documented way to check an export runs, to get full-size lab pictures, or to capture a real arrival; a lab assertion cannot name values with a dot (`lvl.19`).
+- **Next steps:** the owner plays the Night Ninja; then fix these gaps (the same way as after the stage 4 trial).
+
 ## Agent gaps 2 and stage 4 balance, 2026-12-19 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-2`, merged (PR #20)
 
 - **Asked:** «انجین رو درست کن، بازیم یکم سخت بود این مرحله‌ش، باختم همش» (fix the engine; stage 4 was a bit hard, I kept losing). Branch from `claude/stage4-trial` (it has stage 4), with main merged in.
