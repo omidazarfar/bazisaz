@@ -5,7 +5,7 @@ A mobile game is one JSON project: scenes contain objects/prefabs with visuals, 
 **Starting from a finished base game** (`examples/base-games/`; wanted over an empty page): read_guide `base-games`
 (`docs/agents/base-games.md`), then the game's own README. Change its builder, not its JSON.
 
-**A puzzle?** read_guide `genre-puzzle`; `solve` (MCP `solve_puzzle`) proves each level's fewest moves by the game's own rules.
+**A tower defense?** Start from `shrine-guard`; read_guide `genre-tower-defense`. **A puzzle?** read_guide `genre-puzzle`; `solve` (MCP `solve_puzzle`) proves each level's fewest moves by the game's own rules.
 
 **Only a command line, no MCP?** `docs/agents/cli.md` gives each tool's command (`node scripts/game.mjs …`).
 

@@ -173,11 +173,13 @@ async function cmdNew() {
     console.log(`Wrote an empty game to ${file}.`);
     return console.log(kitLines(kit).join('\n'));
   }
-  if (!GENRES.includes(kind)) fail(`No such genre "${kind}". The genres are: ${GENRES.join(', ')} (or "blank").`);
+  // "tower" is a tower-climbing platformer; a tower defense starts from its base game (gap 1 of the Shrine Guard trial).
+  if (/defen[cs]e|^td$/i.test(kind)) fail(`"new" has no tower defense. Start from the base game examples/base-games/shrine-guard/ (docs/agents/base-games.md) and read_guide genre-tower-defense.`);
+  if (!GENRES.includes(kind)) fail(`No such genre "${kind}". The genres are: ${GENRES.join(', ')} ("tower" is a tower-climbing platformer) (or "blank"). Base games to start from: docs/agents/base-games.md.`);
   const project = await withEngine((engine) => engine.genre(kind));
   project.meta.kit = kit.id;
   save(file, project);
-  console.log(`Wrote the ${kind} game to ${file}: ${project.scenes.length} scenes (${project.scenes.map((s) => s.name).join(', ')}).`);
+  console.log(`Wrote the ${kind} game to ${file}: ${project.scenes.length} scenes (${project.scenes.map((s) => s.name).join(', ')}).${kind === 'tower' ? ' (A tower-climbing platformer; for a tower defense start from examples/base-games/shrine-guard/.)' : ''}`);
   console.log(`Its pictures are drawn shapes: one call, node scripts/game.mjs dress ${file}, gives every object a picture from the ${kit.id} kit. For new objects write {"visual":{"role":"enemy.fast"}} (roles: ${roleNames(kit).join(' ')}).`);
 }
 

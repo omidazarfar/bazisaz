@@ -16,6 +16,9 @@
     "compose": ["Puzzle rule + escalating constraint", "Limited moves + scarce lights (Firefly Post)"] },
   { "id": "survival", "skill": "genre-survival", "gravity": "none", "camera": "top-down", "movement": ["steer", "tap-move"], "input": ["stick", "tap", "drag"], "objectives": ["survive", "collect", "manage"],
     "start": ["top-down-player", "collectible-score", "timer"], "add": ["scarce-ability-recharge", "escalating-threat", "enemy-crowd", "shop-and-saving", "level-up-choice"],
-    "compose": ["Collection + capacity", "Scarce ability + recovery", "Escalation by kind", "Limited moves + scarce lights (Firefly Post)"] }
+    "compose": ["Collection + capacity", "Scarce ability + recovery", "Escalation by kind", "Limited moves + scarce lights (Firefly Post)"] },
+  { "id": "tower-defense", "skill": "genre-tower-defense", "gravity": "none", "camera": "top-down", "movement": ["route", "tap"], "input": ["tap"], "objectives": ["defend", "waves", "survive"],
+    "start": ["levels", "objective-line", "pause-menu"], "add": ["boss", "boss-intro", "escalating-threat", "shop-and-saving", "lesson-per-level"],
+    "compose": ["Waves + upgrade choice", "Escalation by kind"] }
  ]
 }

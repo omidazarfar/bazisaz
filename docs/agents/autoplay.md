@@ -83,4 +83,7 @@ Output:
   the start values of a test build of that stage (see `docs/agents/base-games.md`).
 - It plays in the browser without a GPU, so a long run takes about a third of its game time.
 - Compared with `explore` (blind input sequences searched for an objective), it reacts to what it sees each sixth
-  of a second. Use `explore` for puzzles and timing; use `autoplay` for action games with enemies and pickups.
+  of a second. Use `explore` for puzzles and timing; use `autoplay` for action games with enemies and pickups. It steers one hero, so a
+  game played by placing and building (tower defense, strategy) is played by a lab script instead: taps on its own
+  pads and buttons, a build order, values read after each wave (read_guide `genre-tower-defense`; Shrine Guard's
+  `build/bot.py`). For a puzzle's fewest moves use `solve`.

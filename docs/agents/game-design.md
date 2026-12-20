@@ -10,8 +10,10 @@ are separate: only a person playing can judge enjoyment.
 Write a short plan first and store it with `design_review {plan, save:true}` (CLI: `game.mjs design game.json
 --plan plan.json --save`); it lives in `meta.design` and never changes how the game runs. Required: `action`,
 `objective`, `loop` (2–6 steps). Useful: `decisions` (choice + consequence), `riskReward`, `progression`,
-`difficulty`, `variety`, `lose`, `onboarding`, `identity`. `genre`: arena, platformer, one-touch, puzzle, survival or
-other. If the game is deliberately tiny, say why in `minimal`. A small arcade game needs five lines, not a document.
+`difficulty`, `variety`, `lose`, `onboarding`, `identity`. `genre`: arena, platformer, one-touch, puzzle, survival,
+tower-defense or other. If the game is deliberately tiny, say why in `minimal`. A small arcade game needs five lines,
+not a document. Each text is one line of at most 240 characters (`loop` and `decisions` at most 6 items, `variety` 8);
+a longer one is refused, by `design` and by the lab, which reads the plan too.
 
 ```json
 {"genre":"one-touch","action":"hold to glide the moth","objective":"bank four blossoms before dusk",

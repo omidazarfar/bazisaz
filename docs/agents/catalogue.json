@@ -3,7 +3,7 @@
  "formatVersion": 3,
  "counts": {
   "triggers": 36,
-  "actions": 90,
+  "actions": 91,
   "behaviors": 38,
   "visuals": 9,
   "amounts": 9
@@ -501,6 +501,12 @@
      "type": "number",
      "required": false,
      "about": "The value of `barOf` at which the bar is full; by default the object's starting value."
+    },
+    {
+     "name": "barMaxOf",
+     "type": "string",
+     "required": false,
+     "about": "Another of its own values that holds the full point, for a life raised by rules (a stronger wave, an elite): set both `hp` and `mhp` when it is made and the bar starts full. Wins over `barMax`."
     },
     {
      "name": "round",
@@ -1481,7 +1487,8 @@
   {
    "type": "tap",
    "title": "صفحه لمس می‌شود",
-   "purpose": "Fires each time the player taps the screen, anywhere but on an on-screen button.",
+   "purpose": "Fires each time the player taps the screen, anywhere but on a button: an object that some `tapObject` rule of the scene names, on the screen or in the world (a tap on a map pad that has its own tapObject rule does not fire this), a joystick, or a usable thing in the bag.",
+   "about": "Fires each time the player taps the screen, anywhere but on a button: an object that some `tapObject` rule of the scene names, on the screen or in the world (a tap on a map pad that has its own tapObject rule does not fire this), a joystick, or a usable thing in the bag. A panel's own background is not a button unless a tapObject rule names it.",
    "group": "لمس صفحه و دسته‌ی بازی",
    "fields": [],
    "example": {
@@ -1499,7 +1506,7 @@
    "type": "tapObject",
    "title": "روی یک شیء زده می‌شود",
    "purpose": "Fires each time the player taps an object of `target`, like a button.",
-   "about": "Fires each time the player taps an object of `target`, like a button. That object is \"first\". With `key` (a KeyboardEvent code such as \"KeyP\" or \"Escape\"), pressing that key does the same, so an on-screen button also works from a keyboard: \"ArrowUp\"/\"ArrowDown\"/\"ArrowLeft\"/\"ArrowRight\" (or WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.)",
+   "about": "Fires each time the player taps an object of `target`, like a button. That object is \"first\". With `key` (a KeyboardEvent code such as \"KeyP\" or \"Escape\"), pressing that key does the same, so an on-screen button also works from a keyboard: \"ArrowUp\"/\"ArrowDown\"/\"ArrowLeft\"/\"ArrowRight\" (or WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.) One tap goes to one object per rule (the top one), but to every rule whose target is under the finger; except that an object over the game that a tapObject rule names (`fixed`, or part of a `screen` that is open) takes the tap from everything of the world under it (a build card over a map pad does not also tap the pad). A button's text or icon with the button's tag is safe: still one tap per rule.",
    "group": "لمس صفحه و دسته‌ی بازی",
    "fields": [
     {
@@ -1556,8 +1563,8 @@
     }
    },
    "related": [
-    "trigger padButton",
     "trigger tap",
+    "trigger padButton",
     "trigger pointer",
     "trigger swipe",
     "trigger holding"
@@ -2177,6 +2184,7 @@
     "seconds": 1
    },
    "related": [
+    "action gameSpeed",
     "behavior afterimage",
     "trigger start",
     "trigger eachEvery",
@@ -2214,6 +2222,7 @@
     "seconds": 2
    },
    "related": [
+    "action gameSpeed",
     "action wait",
     "trigger start",
     "trigger every",
@@ -3608,6 +3617,42 @@
     "seconds": 1
    },
    "related": [
+    "action playSound",
+    "action playMusic",
+    "action effect",
+    "action burst",
+    "action floatText",
+    "action shake"
+   ]
+  },
+  {
+   "type": "gameSpeed",
+   "title": "سرعت بازی",
+   "purpose": "The whole game runs `speed` times as fast (0.25–4) until this is done again or a scene starts: 2 for a \"2x\" button, 1 back to normal.",
+   "about": "The whole game runs `speed` times as fast (0.25–4) until this is done again or a scene starts: 2 for a \"2x\" button, 1 back to normal. Everything the game counts in time speeds up: walkers and routes, timers (`every`, `eachEvery`, `wait`), glides, shots, animations, particles, lifetimes. Taps, swipes, words and a scene change's fade stay at real time; slow motion and hit stops work on top of it. A formula may give the speed: {\"formula\":\"spd\"}.",
+   "group": "صدا و جلوه",
+   "fields": [
+    {
+     "name": "speed",
+     "type": "Amount",
+     "required": true,
+     "range": {
+      "min": 0.25,
+      "max": 4,
+      "step": 0.25
+     },
+     "amount": true,
+     "label": "چند برابر"
+    }
+   ],
+   "example": {
+    "type": "gameSpeed",
+    "speed": 2
+   },
+   "related": [
+    "trigger every",
+    "trigger eachEvery",
+    "action wait",
     "action playSound",
     "action playMusic",
     "action effect",
@@ -5795,7 +5840,7 @@
    "type": "shoot",
    "title": "شلیک با الگو",
    "purpose": "Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right). spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the nearest object of `aimTag`.",
-   "about": "Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right). spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the nearest object of `aimTag`. The prefab's picture should point up; it is turned to fly the way it goes.",
+   "about": "Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right). spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the nearest object of `aimTag`. The prefab's picture should point up; it is turned to fly the way it goes. Aimed only, for towers: `range` (pixels between centres) fires only at an object that near, and not at all when none is; `aimAt` \"first\" picks, of those, the one farthest along its `route` (nearest the end of the road), \"last\" the one least far, \"nearest\" (default) the nearest.",
    "group": "اشیا",
    "fields": [
     {
@@ -5883,23 +5928,49 @@
      "whenAbsent": "",
      "label": "هدف از این گروه",
      "onlySometimes": true
+    },
+    {
+     "name": "range",
+     "type": "Amount",
+     "required": false,
+     "amount": true,
+     "label": "برد (اختیاری)",
+     "advanced": true,
+     "onlySometimes": true
+    },
+    {
+     "name": "aimAt",
+     "type": "'nearest' | 'first' | 'last'",
+     "required": false,
+     "values": [
+      "nearest",
+      "first",
+      "last"
+     ],
+     "whenAbsent": "nearest",
+     "label": "کدام هدف",
+     "advanced": true,
+     "onlySometimes": true
     }
    ],
    "example": {
     "type": "shoot",
     "from": {
      "by": "id",
-     "id": "player"
+     "id": "tower"
     },
-    "prefab": "bullet",
-    "pattern": "spread",
-    "count": 3,
-    "direction": -90,
-    "spread": 40,
-    "speed": 700,
-    "aimTag": ""
+    "prefab": "arrow",
+    "pattern": "aimed",
+    "count": 1,
+    "direction": 0,
+    "spread": 10,
+    "speed": 600,
+    "aimTag": "foe",
+    "range": 220,
+    "aimAt": "first"
    },
    "related": [
+    "behavior route",
     "action destroy",
     "action spawn",
     "action show",
@@ -6588,7 +6659,7 @@
    "type": "wait",
    "title": "کمی صبر کن",
    "purpose": "Pauses this rule: the actions after it run `seconds` later.",
-   "about": "Pauses this rule: the actions after it run `seconds` later. `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing.",
+   "about": "Pauses this rule: the actions after it run `seconds` later. `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing. Only the actions after it in the same list wait: the rule's sub-rules, and the rules after it, run at once.",
    "group": "صحنه و جریان بازی",
    "fields": [
     {
@@ -6604,6 +6675,7 @@
     "seconds": 1
    },
    "related": [
+    "action gameSpeed",
     "trigger eachEvery",
     "action goToScene",
     "action nextScene",
@@ -7980,6 +8052,18 @@
      "label": "در آخر مسیر"
     },
     {
+     "name": "start",
+     "type": "'first' | 'nearest'",
+     "required": false,
+     "about": "Where a walker begins: at the first marker (the default), or `nearest`: on the stretch of road nearest to where it is, heading for the marker after it (a monster made in the middle of the road, such as a boss's child, walks on instead of going back to the start). Only when it starts; a route changed later keeps its progress.",
+     "values": [
+      "first",
+      "nearest"
+     ],
+     "whenAbsent": "first",
+     "label": "از کجا شروع کند"
+    },
+    {
      "name": "onlyIn",
      "type": "number[]",
      "required": false,
@@ -7994,6 +8078,7 @@
     "end": "loop"
    },
    "related": [
+    "action shoot",
     "behavior mover",
     "behavior homing",
     "behavior patrol",
@@ -10957,7 +11042,7 @@
      "name": "frameBy",
      "type": "string",
      "required": false,
-     "about": "Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1."
+     "about": "Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. The pictures are `asset` then `frames`: with {\"asset\":\"back\",\"frames\":[\"face\"]}, 0 is \"back\" and 1 is \"face\" (do not repeat `asset` in `frames`)."
     },
     {
      "name": "once",

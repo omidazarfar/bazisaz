@@ -1,0 +1,76 @@
+Actor/Boss/DemonCyclop/Faceset.png
+Actor/Boss/DemonCyclop/Walk.png
+Actor/Boss/GiantBlueSamurai/Faceset.png
+Actor/Boss/GiantBlueSamurai/Walk.png
+Actor/Boss/GiantSlime/Faceset.png
+Actor/Boss/GiantSlime/Idle.png
+Actor/Character/CamouflageGreen/SpriteSheet.png
+Actor/Character/CamouflageRed/SpriteSheet.png
+Actor/Character/Master/SpriteSheet.png
+Actor/Character/Monk/SpriteSheet.png
+Actor/Character/NinjaBlue/SpriteSheet.png
+Actor/Character/NinjaDark/SpriteSheet.png
+Actor/Character/NinjaMageBlack/SpriteSheet.png
+Actor/Character/NinjaMageOrange/SpriteSheet.png
+Actor/Monster/BlueBat/SpriteSheet.png
+Actor/Monster/Mollusc/Mollusc.png
+Actor/Monster/Racoon/SpriteSheet.png
+Actor/Monster/Slime2/Slime2.png
+Actor/Monster/SpiderRed/SpriteSheet.png
+Actor/Monster/Spirit/SpriteSheet.png
+Audio/Jingles/GameOver.wav
+Audio/Jingles/Success1.wav
+Audio/Jingles/Success3.wav
+Audio/Musics/1 - Adventure Begin.ogg
+Audio/Musics/17 - Fight.ogg
+Audio/Musics/18 - Aquatic.ogg
+Audio/Musics/24 - Final Area.ogg
+Audio/Musics/4 - Village.ogg
+Audio/Sounds/Alert/Alert2.wav
+Audio/Sounds/Alert/Alert6.wav
+Audio/Sounds/Bonus/Bonus.wav
+Audio/Sounds/Bonus/Coin.wav
+Audio/Sounds/Bonus/Coin3.wav
+Audio/Sounds/Bonus/PowerUp1.wav
+Audio/Sounds/Elemental/Bubble2.wav
+Audio/Sounds/Elemental/Explosion2.wav
+Audio/Sounds/Hit & Impact/Hit1.wav
+Audio/Sounds/Hit & Impact/Hit5.wav
+Audio/Sounds/Hit & Impact/Impact3.wav
+Audio/Sounds/Hit & Impact/Impact5.wav
+Audio/Sounds/Magic & Skill/Heal.wav
+Audio/Sounds/Magic & Skill/Magic1.wav
+Audio/Sounds/Magic & Skill/Spirit.wav
+Audio/Sounds/Magic & Skill/Strange.wav
+Audio/Sounds/Menu/Accept.wav
+Audio/Sounds/Menu/Cancel2.wav
+Audio/Sounds/Menu/Move1.wav
+Audio/Sounds/Whoosh & Slash/Launch.wav
+Audio/Sounds/Whoosh & Slash/Slash.wav
+Audio/Sounds/Whoosh & Slash/Slash4.wav
+Backgrounds/Tilesets/TilesetDungeon.png
+Backgrounds/Tilesets/TilesetFloor.png
+Backgrounds/Tilesets/TilesetHouse.png
+Backgrounds/Tilesets/TilesetNature.png
+Backgrounds/Tilesets/TilesetTemple.png
+Backgrounds/Tilesets/TilesetTowers.png
+Backgrounds/Tilesets/TilesetVillageAbandoned.png
+FX/Attack/Cut/SpriteSheet.png
+FX/Elemental/Explosion/SpriteSheet.png
+FX/Magic/Circle/SpriteSheetWhite.png
+FX/Magic/Spark/SpriteSheet.png
+FX/Projectile/Arrow.png
+FX/Projectile/EnergyBall.png
+FX/Projectile/Shuriken.png
+FX/Smoke/Smoke/SpriteSheet.png
+Items/Symbol/Sun.png
+Items/Symbol/Upgrade.png
+Items/Treasure/Coin2.png
+Items/Treasure/GoldCoin.png
+Ui/Receptacle/IconHeart.png
+Ui/Theme/Theme Wood/button_disabled.png
+Ui/Theme/Theme Wood/button_hover.png
+Ui/Theme/Theme Wood/button_normal.png
+Ui/Theme/Theme Wood/nine_path_bg.png
+Ui/Theme/Theme Wood/nine_path_panel.png
+Ui/Theme/Theme Wood/nine_path_panel_2.png

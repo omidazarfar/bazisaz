@@ -338,6 +338,8 @@ export interface Entity extends Box {
   heading: Point | null;
   /** Which marker of its route it is making for, and whether it is going forward (1) or back (-1). */
   routeAt: number;
+  /** Whether its route has taken its first step (where it begins is settled then: route `start`). */
+  routeBegun?: boolean;
   routeWay: 1 | -1;
   /** Its own values, by name. */
   values: Map<string, number>;
@@ -900,6 +902,8 @@ export class Game {
   /** Slow motion: how fast time runs, and for how many more real seconds. */
   slowScale = 1;
   slowLeft = 0;
+  /** How many times as fast the whole game runs (action gameSpeed): 1 is normal; back to 1 when a scene starts. */
+  gameSpeed = 1;
   /** When each object last made its material's sound, so a rattling pile does not buzz. */
   private lastKnock = new WeakMap<Entity, number>();
   private knocksThisStep = 0;
@@ -1128,6 +1132,9 @@ export class Game {
       total = 1 / 60;
     }
     if (this.fade) this.stepFade(total);
+    // A screen over the game (paused) keeps real time: its buttons and entrances are not hurried by a "2x".
+    const real = total;
+    if (this.gameSpeed !== 1 && !this.paused) total *= this.gameSpeed;
     if (this.slowLeft > 0 && !this.paused && !this.freezes.size) {
       // Counted in real time, so a freeze (0) still ends.
       const slowed = Math.min(elapsed, this.slowLeft);
@@ -1170,7 +1177,7 @@ export class Game {
     this.drawShade();
     if (profile) t = this.lap('frame: darkness and lights', t);
     this.tutorials.draw(Math.min(elapsed, MAX_FRAME));
-    if(this.paused || this.frozen){if(this.toast)this.toast.view.visible=false;}else this.stepToast(total);
+    if(this.paused || this.frozen){if(this.toast)this.toast.view.visible=false;}else this.stepToast(Math.min(total, real));
     this.drawDebug();
     if (profile) profile.frames += 1;
   }
@@ -1986,6 +1993,7 @@ export class Game {
     this.scenery.pivot.set(this.view.width / 2, this.view.height / 2);
     this.scenery.position.copyFrom(this.scenery.pivot);
     this.slowScale = 1;
+    this.gameSpeed = 1;
     this.app.stage.position.set(0, 0);
     // The game's own mix (none for games made before it), and intensity back to the whole piece.
     configureAudio(this.project.meta.audio);
@@ -2903,7 +2911,7 @@ export class Game {
     if (this.mode.kind !== 'play') return;
     for (const e of this.entities) {
       const own = e.def.barOf;
-      const full = own ? (e.def.barMax ?? e.def.values?.[own] ?? 0) : e.def.health;
+      const full = own ? ((e.def.barMaxOf ? e.values.get(e.def.barMaxOf) : undefined) || e.def.barMax || e.def.values?.[own] || 0) : e.def.health;
       if ((!e.def.healthBar && !own) || !full || !e.alive || !e.visible || e.def.fixed) continue;
       const share = clamp((own ? (e.values.get(own) ?? 0) : e.health) / full, 0, 1);
       const w = Math.max(40, e.width);
@@ -5874,14 +5882,18 @@ export class Game {
 
   /** Geometric hits first (legacy visual order), then padding and bounded CSS-pixel assistance. */
   pickTap(target: Ref, tap: Tap, assist = 0, record = true): Entity | undefined {
-    const candidates = this.matching(target).filter(e => e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)));
+    // A button over the game (fixed on the screen, or part of an open screen: openScreen) that a tapObject rule names
+    // takes the tap: nothing of the world under it gets it too (a build card over a map pad does not also select the
+    // pad: gap 4 of the Shrine Guard trial). Without one, every tier is open to the world.
+    const over = (e: Entity) => Boolean(e.def.fixed || e.def.screen);
+    const hud = this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => over(e) && e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)) && this.touchHit(e, tap)));
+    const candidates = this.matching(target).filter(e => e.alive && e.visible && e.tappable && e.def.touch?.enabled !== false && (!tap.only || tap.only.includes(e)) && (!hud || over(e)));
     const exact = [...candidates].reverse().find(e => contains(this.boxOf(e), this.inSpaceOf(e, tap)));
     if (exact) { if (record) {this.inputStats.exact++;this.gameplayIntelligence.note({kind:'target',policy:'exact',target:this.uids.get(exact)!,time:this.time});} return exact; }
     const rejected=(reason:string)=>{if(record){this.inputStats.rejectedTargets++;this.gameplayIntelligence.note({kind:'target',policy:'rejected',reason,time:this.time});}return undefined;};
     const r = this.app.canvas.getBoundingClientRect(), sx = (r.width || this.view.width) / this.view.width, sy = (r.height || this.view.height) / this.view.height;
     const distance = (e: Entity) => { const b = this.screenBoxOf(e); return Math.hypot(Math.max(b.x - tap.x, 0, tap.x - b.x - b.width) * sx, Math.max(b.y - tap.y, 0, tap.y - b.y - b.height) * sy); };
-    const hud = this.scene.rules.some(r => r.when.type === 'tapObject' && this.matching(r.when.target).some(e => e.def.fixed && (!tap.only || tap.only.includes(e)) && this.touchHit(e, tap)));
-    const ranked = candidates.map((e, order) => ({ e, order, d: distance(e) })).filter(x => !hud || x.e.def.fixed);
+    const ranked = candidates.map((e, order) => ({ e, order, d: distance(e) }));
     ranked.sort((a,b) => (b.e.def.touch?.priority ?? 0) - (a.e.def.touch?.priority ?? 0) || a.d - b.d || b.order - a.order);
     const padded = ranked.find(x => this.touchHit(x.e, tap));
     if (padded) { if(record){this.inputStats.padded++;this.gameplayIntelligence.note({kind:'target',policy:'padded',target:this.uids.get(padded.e)!,distance:padded.d,time:this.time});}return padded.e; }

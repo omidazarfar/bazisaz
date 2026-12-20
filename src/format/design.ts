@@ -4,7 +4,7 @@
  * Only `action`, `objective` and `loop` are required, so a small arcade game needs a few lines; `minimal` lets an
  * author say why something (levels, upgrades, a fail state) is deliberately absent.
  */
-export const DESIGN_GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival', 'other'] as const;
+export const DESIGN_GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival', 'tower-defense', 'other'] as const;
 export type DesignGenre = (typeof DESIGN_GENRES)[number];
 
 export interface DesignDecision {

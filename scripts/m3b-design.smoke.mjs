@@ -160,7 +160,7 @@ try {
 
   // ── Progressive guides and starting structures ──
   await ok('read_guide topics: game-design, compose and one topic per genre skill; each small', () => {
-    for (const t of ['game-design', 'compose', 'genre-arena', 'genre-platformer', 'genre-one-touch', 'genre-puzzle', 'genre-survival']) {
+    for (const t of ['game-design', 'compose', 'genre-arena', 'genre-platformer', 'genre-one-touch', 'genre-puzzle', 'genre-survival', 'genre-tower-defense']) {
       assert(topics().includes(t), t);
       const text = guide(t); assert(text && text.length < 6500, `${t}: ${text?.length}`);
     }
@@ -168,7 +168,7 @@ try {
   });
   await ok('every recipe id named by the genre skills, compose and structures exists', () => {
     const named = new Set();
-    for (const t of ['compose', 'genre-arena', 'genre-platformer', 'genre-one-touch', 'genre-puzzle', 'genre-survival']) for (const m of guide(t).matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/g)) named.add(m[1]);
+    for (const t of ['compose', 'genre-arena', 'genre-platformer', 'genre-one-touch', 'genre-puzzle', 'genre-survival', 'genre-tower-defense']) for (const m of guide(t).matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)+)`/g)) named.add(m[1]);
     const notRecipes = new Set(['batch-edit', 'game-design', 'design-review', 'suggest-structure', 'on-screen']);
     const qualityIds = new Set([...readFileSync(resolve(root, 'src/editor/quality.ts'), 'utf8').matchAll(/id: '([a-z-]+)'/g)].map((m) => m[1]));
     const missing = [...named].filter((id) => !recipeIds.has(id) && !notRecipes.has(id) && !topics().includes(id) && !qualityIds.has(id));
