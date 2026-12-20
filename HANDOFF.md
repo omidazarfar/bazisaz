@@ -52,7 +52,8 @@ other did. **It is the single source of truth for "where are we".**
 - **Docs:** `genres/puzzle.md` rewritten (how a grid puzzle is built here, undo, input, solve, a level-design method; under the 6,500-character limit), `solve.md`, `cli.md`, quick-start line, playtest.md (scene-change grace and fade, swipe also fires `tap`, lessons in fresh storage), Stone Temple README (a second proof by the solver; `build/solve-plan.json`).
 - **Tests:** `scripts/agent-gaps-4.smoke.mjs` (new; in npm test and CI). Locally passed: catalogue, learning, m3b-design, m4a-presentation, autoplay, agent-gaps-2/3/4, base-village, village-survivors, playtest, e-playtest, e-controls.
 - **Not done:** an MCP tool for `solve` and `autoplay` (command line only); Stone Temple still uses its hand-built undo; `step`/`slideAll` unchanged.
-- **CI:** run 50646036015 on 9ef6b15: 90 of 91 passed; `onboarding-checks` failed because it assumed no shipped game has lessons (Stone Temple has its own); fixed to check that migration adds none. Rerun below.
+- **CI:** run 50646036015 on 9ef6b15: 90 of 91 passed; `onboarding-checks` failed because it assumed no shipped game has lessons (Stone Temple has its own); fixed to check that migration adds none. Then run 50648382222 on 0f0e9be: 91 jobs passed.
+- **Current state:** pushed, not merged (needs the owner's yes). The branch also carries Stone Temple (`claude/stone-temple-trial`).
 
 ## Stone Temple trial, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/stone-temple-trial`, not merged
 
