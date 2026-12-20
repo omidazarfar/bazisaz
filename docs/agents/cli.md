@@ -20,4 +20,4 @@ used wrongly prints its own usage). A guide topic is the file `docs/agents/<topi
 | `start_playtest`, `advance_playtest`, `observe_playtest` | `playtest file.json --out dir` (JSON lines on stdin) |
 | `explore_game` | `explore file.json request.json` |
 | (ready-made player) | `autoplay file.json plan.json` |
-| export | `export-web file.json --out game.zip` |
+| export | `export-web file.json --out game.zip [--check]` (`--check` opens the export like a phone and pictures it) |

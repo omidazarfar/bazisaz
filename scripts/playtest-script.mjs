@@ -80,12 +80,24 @@ export function validateScript(script) {
   return script;
 }
 export function evaluateAssertion(observation, { path, op, value }) {
+  // A key may itself hold dots (a value named "lvl.19"): at each level the longest key that exists is taken, so
+  // "variables.lvl.19" reads variables["lvl.19"].
   let actual = observation;
-  for (const part of pathParts(path)) {
-    actual =
-      actual && typeof actual === "object" && Object.hasOwn(actual, part)
-        ? actual[part]
-        : undefined;
+  const parts = pathParts(path);
+  for (let i = 0; i < parts.length; ) {
+    let next = -1;
+    if (actual && typeof actual === "object")
+      for (let j = parts.length; j > i; j--)
+        if (Object.hasOwn(actual, parts.slice(i, j).join("."))) {
+          next = j;
+          break;
+        }
+    if (next < 0) {
+      actual = undefined;
+      break;
+    }
+    actual = actual[parts.slice(i, next).join(".")];
+    i = next;
   }
   const pass =
     op === "exists"

@@ -1,8 +1,9 @@
 # Village Survivors — the first base game
 
 A finished action game that agents start from (owner, 2026-12-18: "good enough as a first base game"). Four
-stages with their own map, enemies, boss and goal; three ninjas with their own special attack; five weapons in three
-forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a joystick wherever the thumb lands.
+stages with their own map, enemies, boss and goal; four ninjas with their own special attack; five shared weapons in
+three forms each and five fusions, plus the Night Ninja's own weapon and fusion; a shop with lasting upgrades.
+Portrait, touch: a joystick wherever the thumb lands.
 
 | File | What |
 |---|---|
@@ -11,6 +12,8 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
 | `art/` | only the used files of the Ninja Adventure pack, with its licence |
 | `autoplay-plan.json` | the plan with which `node scripts/game.mjs autoplay` plays the whole game |
 | `build/start_at.py`, `build/arrival-stage4.json` | a test build for a person that starts at a later stage (title and ninja choice kept), with the hero as a player really arrives there: `python3 build/start_at.py 4 build/arrival-stage4.json game.json test.json` |
+| Making a new arrival file | `node scripts/game.mjs autoplay game.json plan.json --set char=2 --skill 0.4 --values-out arrival.json`, with a plan whose `end` is `{"variable":"stage","op":">=","value":4,"result":"arrived"}`: every value the moment stage 4 starts. `start_at.py` takes that file as it is (it skips saved values and sets `stage` itself) |
+| `build/arrival-stage4-night.json` | the same for the Night Ninja (level 26, Cluster Mines): captured 2026-12-20 from an autoplay run whose plan ends when `stage` is 4 and watches every value (`every` 5), so it is the last sample, a few seconds before the arrival |
 
 ## What is in it
 
@@ -29,7 +32,13 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
 - Every boss gets angry at half its life: faster, bigger attacks.
 - **Special attack:** kills fill a meter; full, a button shows (only then, so it never sits under the moving thumb).
   Time nearly stops, the player taps a target, the ninja strikes and comes back. Blue: one hard blow. Crimson: a line
-  of fire across the screen. Green: a storm around the target.
+  of fire across the screen. Green: a storm around the target. Night: three smoke clones step out where it lands and
+  hunt on their own for 5.5 s (they go for the boss if the boss was picked).
+- **The Night Ninja** (added 2026-12-20 by a trial agent; the pack's NinjaDark): starts with **Caltrops**, a weapon
+  only he is offered (card 19, `lvl.19`): spikes laid where he stands (levels 1-2), dynamite that blows a second
+  later (3-4), crates with a big blast (5); the crowd that follows him walks into them. Fused with the kunai ring
+  (card 20, `lvl.20`): **Cluster Mines**, a crate that bursts into a ring of kunai. His blasts are purple so they
+  never look like the bombers' orange ones that hurt you.
 - **Fusion:** two weapons at level 3 give a gold card; taken, they become one (a short slow-motion scene, a badge that
   stays). The pause menu has a fusion book.
 - Each stage ends on a result screen (rank S/A/B/C); a death retries that stage with the weapons you had.
@@ -43,6 +52,8 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
 | A stage's rules | `rules(n, …)`; goals in `goal_rules` (2 shrine, 3 totems, 4 water), stage 4 extras in `stage4_rules`, stampede and other skill tests in `skill_rules` |
 | Bosses | pictures in `boss(n)`; behaviour in `rules()`: a clock `bt` (+1 every 0.1 s, 0.085 s when angry), `bc = bt % c4`; walk until `c1`, wind up to `c2`, strike to `c3`, tired to `c4`; `at(k, …)` sub-rules act on one tick; the `pose` formula picks the frame; `rage` at half life |
 | Shared by every stage | the effects and prefab list `E` (stage 4 keeps only its own; stages 1–3 keep all: that is the three "prefabs are never made" warnings) |
+| Places that count the ninjas (change all when adding one) | `hero` (walk sheet per `pl-cN`), `HR` (hero prefabs), `SHADE`/`GL` (the dash shade), `bigbtn`/`sp-btn` frames, the `born` sub-rules in `rules()` (starting weapon, button picture, button word), `aim` sub-rules (the words while picking), `strike`/`strike2-`/`strike3-` (one blow function per ninja), `menus.py`: the choose cards (`SPC`, the card loop), `pick-N`, `all-open`, the shop cards and `buy-*` rules |
+| Cards and fusions (change all when adding a weapon) | `names`/`descs`/`tags` (card c, level l at `(c - 1) * 5 + l`; 1-5 weapons, 6-10 boosts, 11-15 fusions, 16-18 gifts, 19-20 the Night Ninja's), `fuseHint` and the `hint` rule, the pictures `up-N` and the `pic` formula in `offer`, `UPF` and the card icons' frames, `fus` and `card1` in `offer`, `consider`/`consider19`, `apply` (`evo`, `ap-f`, `ap-m`), `fused` (reads `fpa`..`fpn`), `BADGES` and `FV` in `recompute`, the `BOOK` rows |
 | Places that count the stages (change all when adding one) | the retry rule `r-69` in `menus.py` (one sub-rule per stage from 2), the boss face tuple near `boss-face` in `build.py`, the stampede animals `RUN`, the goal line `goal-t`, the maps preview loop in `maps.py`. `nxt` (win after the last stage) and the "YOU SAVED US!" words follow `max(STG)` by themselves |
 
 `check` warnings that belong to the game as it is: three "prefabs are never made" lines (stages 1–3) and `r-69`
@@ -63,6 +74,13 @@ forms each and five fusions; a shop with lasting upgrades. Portrait, touch: a jo
   lost 92 to 154 health and won (the trial's stage: 141 to 201; the softened one: 34 to 108). Test builds use the
   real arrival (`arrival-stage4.json`). The fusion matters most: the same hero without its fusion lost in under a
   minute. Whether a person finds it fair is for the owner to say.
+- The Night Ninja (2026-12-20, `autoplay` only, never by a person): the whole game won in 3 of 3 runs (skill 0.8
+  seed 7, 0.4 seed 3, 0.6 seed 11), 7:00 to 7:58, losing 309 to 525 health (mean 7:32, 445); the other three ninjas on
+  the same skills and seeds: 6:34 to 8:37, 206 to 807 (means: blue 7:00 434, crimson 7:42 530, green 7:35 454). Stage
+  4 from his own real arrival (`arrival-stage4-night.json`, a weaker hero than the crimson one: level 26, three
+  weapons at level 2): won by weak players losing 226 and 86, an average one 204, a skilled one 126 (the crimson
+  arrival: 130 to 140 weak, 36 average, 36 skilled). The crimson arrival with his special instead of the fire cut lost
+  82 and 134 (weak); with his fusion instead of the blizzard 51 and 116.
 
 ## Credits
 

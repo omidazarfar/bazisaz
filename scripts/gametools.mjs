@@ -92,9 +92,11 @@ export class Engine {
     const viewport = settings.layout === 'phone-landscape' ? { width: 844, height: 390 }
       : settings.layout === 'phone-portrait' ? { width: 390, height: 844 }
         : portrait ? { width: 360, height: Math.round(360 * project.meta.height / project.meta.width) } : { width: Math.round(360 * project.meta.width / project.meta.height), height: 360 };
+    // Pictures at 2x or 3x for a close look at small pixel art: the same layout, drawn and captured at more pixels.
+    viewport.deviceScaleFactor = settings.pictureScale ?? 1;
     const context = await browser.createBrowserContext();
     try {
-      const played = await openPage(context, this.#pages.player, { project, viewport, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, freshStorage: true, manual: true, watermark: false, networkDiagnostics: true, playOptions: { seed: settings.seed, deterministic: settings.deterministic, ...(settings.reducedMotion === undefined ? {} : { reducedMotion: settings.reducedMotion }) } });
+      const played = await openPage(context, this.#pages.player, { project, viewport, fill: settings.layout !== 'design', adaptiveGraphics: settings.adaptiveGraphics, freshStorage: true, manual: true, watermark: false, networkDiagnostics: true, playOptions: { seed: settings.seed, deterministic: settings.deterministic, ...(settings.reducedMotion === undefined ? {} : { reducedMotion: settings.reducedMotion }), ...(settings.values ? { startValues: settings.values } : {}) } });
       await played.page.waitForFunction(() => window.__game || document.querySelector('.load-error'), { timeout: 240000 });
       const error = await played.page.evaluate(() => document.querySelector('.load-error')?.textContent);
       if (error) throw new Error(error);

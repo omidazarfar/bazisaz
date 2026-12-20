@@ -99,13 +99,34 @@ function playFrames(plan, frames) {
   const of = (sel) => g.entities.filter((e) => e.alive && e.visible && (sel.ids ? sel.ids.includes(e.def.id) : sel.id ? e.def.id === sel.id : e.def.tags.includes(sel.tag)));
   const centre = (e) => [e.x + e.width / 2, e.y + e.height / 2];
   const hero = () => g.entities.find((e) => e.alive && e.def.tags.includes(plan.player));
+  // The groups a rule of this scene names while it takes the health value (subtracts it, or adds less than 0): what can
+  // hurt the hero. Worked out once per scene, from the rules' own words.
+  const hurtCache = new Map();
+  const hurting = () => {
+    if (hurtCache.has(g.scene.id)) return hurtCache.get(g.scene.id);
+    const found = new Set();
+    const takes = (a) => a && typeof a === 'object' && a.type === 'setVariable' && a.name === plan.health && (a.op === 'subtract' || (a.op === 'add' && typeof a.amount === 'number' && a.amount < 0));
+    const deep = (x, test) => Array.isArray(x) ? x.some((y) => deep(y, test)) : x && typeof x === 'object' ? test(x) || Object.values(x).some((y) => deep(y, test)) : false;
+    const names = (x) => { if (Array.isArray(x)) x.forEach(names); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if ((k === 'tag' || k === 'touching' || k === 'tagged') && typeof v === 'string') found.add(v); else names(v); } };
+    const walk = (r, inherited) => {
+      const own = [inherited, r.when, r.condition, r.also];
+      if (deep(r.then ?? [], takes) || deep(r.otherwise ?? [], takes)) names(own);
+      for (const sub of r.sub ?? []) walk(sub, own);
+    };
+    for (const r of g.scene.rules) walk(r, null);
+    found.delete(plan.player);
+    hurtCache.set(g.scene.id, found);
+    return found;
+  };
   const fold = (r) => 0.5 + 0.5 * plan.skill;
   const out = { end: null, shots: [] };
 
   const think = () => {
     const scene = g.scene;
     for (const e of plan.end) if ((e.scene && (scene.id === e.scene || scene.name === e.scene)) || (e.variable && test(e))) return { result: e.result ?? 'ended', why: e.scene ? `scene ${e.scene}` : `${e.variable} ${e.op} ${e.value}` };
-    if (g.paused) {
+    // A paused screen (cards, pause menu) or a scene with no hero (title, hero choice, game over with RETRY): the
+    // plan's "screens" answer it.
+    if (g.paused || !hero()) {
       for (const k of [...s.keys]) key(k, false);
       s.pausedFor += plan.think;
       for (const sc of plan.screens) {
@@ -114,16 +135,15 @@ function playFrames(plan, frames) {
         if (s.pausedFor < sc.wait) return null;
         const pick = sc.pick === 'random' ? found[Math.floor(rnd() * found.length)] : found[0];
         tap(pick);
-        s.events.push({ t: V('time') || +(s.n / 60).toFixed(1), tapped: pick.def.id });
+        s.events.push({ t: +(s.n / 60).toFixed(1), tapped: pick.def.id });
         s.pausedFor = -plan.think * 2;
         return null;
       }
-      if (s.pausedFor > 600) return { result: 'stuck', why: `a paused screen for 10 s with nothing the plan can tap (scene ${scene.id})` };
+      if (s.pausedFor > 600) return { result: 'stuck', why: `${g.paused ? 'a paused screen' : 'a scene with no hero'} for 10 s with nothing the plan can tap (scene ${scene.id})` };
       return null;
     }
     s.pausedFor = 0;
     const h = hero();
-    if (!h) { for (const k of [...s.keys]) key(k, false); return null; }
     const [hx, hy] = centre(h);
     let fx = 0, fy = 0;
     for (const a of plan.avoid) {
@@ -151,7 +171,7 @@ function playFrames(plan, frames) {
       if (!s.wait || s.wait.i !== i) { s.wait = { i, at: s.n + Math.round(b.after * (1.5 - plan.skill)) }; continue; }
       if (s.n < s.wait.at) continue;
       tap(btn); s.pressed++; s.wait = null;
-      s.events.push({ t: V('time') || +(s.n / 60).toFixed(1), pressed: btn.def.id });
+      s.events.push({ t: +(s.n / 60).toFixed(1), pressed: btn.def.id });
       if (b.then) for (let t = 0; t < b.then.times; t++) s.pending.push({ at: s.n + b.then.wait + t * b.then.every, then: b.then });
       break;
     }
@@ -180,17 +200,20 @@ function playFrames(plan, frames) {
     if (plan.health) {
       const now = V(plan.health);
       if (before !== null && now < before && g.scene) {
-        // What took it: what touches the hero now or was destroyed touching it this frame: a group it runs from first,
-        // else a made thing (a shot, a blast) by its first tag or prefab, else "other" (a rule, poison, a fall…).
+        // What took it: what touches the hero now or was destroyed touching it this frame, and only a thing that can
+        // hurt: of a group the plan runs from, or of a group some rule of this scene names while it takes this health
+        // (so the hero's own caltrops, or its see-through copy, are never blamed). By that group; else "other" (a
+        // rule on a timer, poison, a blast with nothing left on the hero).
         const h = hero(); let cause = 'other';
         if (h) {
+          const hurts = hurting();
           const hb = { x: h.x - 12, y: h.y - 12, w: h.width + 24, h: h.height + 24 };
           const touches = (e) => e !== h && e.x < hb.x + hb.w && e.x + e.width > hb.x && e.y < hb.y + hb.h && e.y + e.height > hb.y;
-          const name = (e) => e.def.tags.find((t) => t !== plan.player) ?? e.def.id;
-          const avoided = (e) => plan.avoid.some((a) => e.def.tags.includes(a.tag));
+          const avoided = (e) => plan.avoid.find((a) => e.def.tags.includes(a.tag))?.tag;
+          const harmful = (e) => e.def.tags.find((t) => t !== plan.player && hurts.has(t));
           const near = [...g.entities.filter((e) => e.alive && touches(e)), ...(g.gone ?? []).filter(touches)].filter((e) => !e.def.fixed && e.visible !== false);
-          const pick = near.find(avoided) ?? near.find((e) => e.spawned && (e.def.opacity ?? 1) > 0);
-          if (pick) cause = avoided(pick) ? plan.avoid.find((a) => pick.def.tags.includes(a.tag)).tag : name(pick);
+          const pick = near.find(avoided) ?? near.find(harmful);
+          if (pick) cause = avoided(pick) ?? harmful(pick);
         }
         const where = g.scene.name || g.scene.id;
         s.dmg[where] ??= {}; s.dmg[where][cause] = Math.round(((s.dmg[where][cause] ?? 0) + (before - now)) * 10) / 10;
@@ -219,7 +242,7 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
   const b = browser ?? await launch();
   const started = Date.now();
   try {
-    const { page, errors } = await openPage(b, pathToFileURL(resolve(root, 'dist/index.html')).href, { project: game, viewport: plan.viewport, fill: true, freshStorage: true, manual: true, watermark: false, playOptions: { seed: plan.seed } });
+    const { page, errors } = await openPage(b, pathToFileURL(resolve(root, 'dist/index.html')).href, { project: game, viewport: plan.viewport, fill: true, freshStorage: true, manual: true, watermark: false, playOptions: { seed: plan.seed, ...(Object.keys(plan.set).length ? { startValues: plan.set } : {}) } });
     await page.waitForFunction(() => window.__game && window.__bazisazReplay, { timeout: 60000 });
     if (pictures) mkdirSync(pictures, { recursive: true });
     const total = Math.round(plan.seconds * 60);
@@ -232,7 +255,7 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
       // (Pictures are of the moment each slice ends: the page draws when asked, in manual stepping.)
       if (errors.length) break;
     }
-    const state = await page.evaluate(() => { const s = window.__auto; return { dmg: s.dmg, events: s.events, taps: s.taps, pressed: s.pressed, covered: s.covered ?? 0 }; });
+    const state = await page.evaluate(() => { const s = window.__auto, g = window.__game; return { dmg: s.dmg, events: s.events, taps: s.taps, pressed: s.pressed, covered: s.covered ?? 0, kept: g.startValuesKept, values: Object.fromEntries([...g.variables, ...g.textVariables]) }; });
     if (pictures) { await page.evaluate(() => { window.__game.app.render(); window.__game.app.render(); }); await page.screenshot({ path: resolve(pictures, 'end.png') }); }
     const seconds = Math.round(done / 60);
     const result = errors.length ? 'error' : end ? end.result : 'time';
@@ -243,10 +266,11 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
       plan.health ? `Health lost: ${lost || 'none'}.` : null,
       state.pressed ? `Buttons pressed ${state.pressed} times.` : null,
       state.covered ? `${state.covered} target taps skipped: every target was under a button on the screen.` : null,
+      state.kept?.length ? `The first scene's start rules changed ${state.kept.map(([n, v]) => `${n} (to ${JSON.stringify(v)})`).join(', ')}; your start values were put back after them.` : null,
       ...state.events.filter((e) => e.scene).map((e) => `  ${Math.floor(e.t / 60)}:${String(e.t % 60).padStart(2, '0')} ${e.scene}` + plan.watch.map((w) => ` ${w} ${e[w]}`).join('')),
       errors.length ? `Errors: ${errors.slice(0, 3).join(' | ')}` : null,
     ].filter(Boolean).join('\n');
-    return { status: 'ok', result, seconds, scene, end, damage: state.dmg, events: state.events, taps: state.taps, pressed: state.pressed, errors, wallSeconds: Math.round((Date.now() - started) / 1000), text };
+    return { status: 'ok', result, seconds, scene, end, damage: state.dmg, events: state.events, taps: state.taps, pressed: state.pressed, kept: state.kept ?? [], values: state.values, errors, wallSeconds: Math.round((Date.now() - started) / 1000), text };
   } finally {
     if (own) await b.close();
   }

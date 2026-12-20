@@ -12,6 +12,15 @@ are isolated fixtures, not proof of a real playthrough.
 The pinned copy is changed before frame zero, nothing changes during play, and the recording says
 `initialization.fixtureStart` (scene, values, the unchanged game's revision): a fixture start, never evidence of a
 playthrough from the game's own start. Lab restart starts the same fixture again.
+The values hold over the scene's own start rules (a stage that resets its clock or every value at its start): after
+the first frame's rules, any value a rule changed is put back, and the first advance says which (`note`; the
+recording keeps it as `fixtureStart.kept`). A game may react to a value at once: a high `level` with a small `xpNeed`
+opens a level-up screen, so set the values that belong together (or take a real arrival from
+`autoplay --values-out`, `docs/agents/autoplay.md`).
+
+**Bigger pictures:** `pictureScale` 2 or 3 (CLI `--picture-scale 2`) draws and captures the same layout at two or three
+times the pixels, for a close look at small pixel art. **Assert paths** read value names with dots:
+`variables.lvl.19` is the value `lvl.19`.
 
 ## MCP
 

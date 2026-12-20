@@ -837,6 +837,7 @@ export interface TextVisual {
    * May contain {variable} names, replaced with their values while the game runs (a text value's text too). Formats:
    * {name:time} shows a number of seconds as a clock, minutes and seconds (65 → "1:05", 180 → "3:00");
    * {name:int} drops what follows the decimal point. A name of the object's own value comes first.
+   * A line break: \n in the JSON string ("TWO\nLINES"); each line keeps to `align`, and the text grows down from its y.
    */
   text: string;
   color: string;
@@ -1254,13 +1255,15 @@ export interface PatrolBehavior {
 export interface ChaseBehavior {
   type: 'chase';
   /**
-   * Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no.
-   * Measured centre to centre, so objects wider than `spread` still overlap: for a crowd of enemies use `space`.
+   * Kept this far from the others of its kind (same groups) that chase too (gap 11), centre to centre, so they do not
+   * stack on one point; 0 or absent: no. Right for a few allies hunting the same foes (clones, pets): it keeps them
+   * apart from each other only, so they still reach their targets. Objects wider than `spread` may still overlap.
    */
   spread?: number;
   /**
-   * Room kept from every other chaser with `space`, edge to edge, in px (milestone 2, B2): size-aware, so big and
-   * small enemies never end up on top of each other, and smooth (no shaking). 0 or absent: no.
+   * Room kept from every other chaser with `space` (of any group: enemies and allies alike), edge to edge, in px
+   * (milestone 2, B2): size-aware and smooth, for a crowd of enemies. Not for allies that chase enemies with `space`:
+   * they would keep their distance from the very foes they hunt. 0 or absent: no.
    */
   space?: number;
   /** Stops this far from its target, edge to edge, in px (and backs off a little if closer): a shooter keeping its distance. 0 or absent: goes all the way. */

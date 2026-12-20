@@ -126,7 +126,8 @@ export function readUnion(text) {
   for (const { docs, code } of pieces(t, (c) => c === '|')) {
     waiting.push(...docs);
     if (!code) continue;
-    out.push({ doc: joinDocs(waiting), type: tidy(code) });
+    // raw keeps the notes inside an inline object (`{ type: 'spawn'; /** … */ apart?: number }`) for its fields.
+    out.push({ doc: joinDocs(waiting), type: tidy(code), raw: code.trim() });
     waiting = [];
   }
   return out;
