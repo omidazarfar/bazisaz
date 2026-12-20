@@ -50,7 +50,7 @@ other did. **It is the single source of truth for "where are we".**
 - **Docs:** catalogue now carries notes of inline action fields (spawn `apart`, `scatter`, `maxNearby`…; the parser dropped them); chase `spread` vs `space` (spread for allies, space for enemy crowds); text line breaks; `autoplay.md` (menus, start values, damage, output, value dump), `playtest.md` (start values, picture scale, dotted paths), `base-games.md` (lists of what counts weapons/fusions/heroes, real arrivals, export check), `cli.md`; base game README: how to make an arrival file.
 - **Tests:** `scripts/agent-gaps-3.smoke.mjs` (new; in npm test and CI).
 - **Checks:** CI run 50611668616 on df89903 (by hand, bots none): 90 jobs passed, first try. Locally the nearest tests passed (catalogue, learning, autoplay, agent-gaps-2/3, base-village, playtest, e-playtest, m3e-lab-ownership, e-controls).
-- **Current state:** merged into main on 2026-12-20 with the owner's yes («بکن»): PR #21, merge 9269dfc (with the Night Ninja).
+- **Current state:** merged into main on 2026-12-20 with the owner's yes («بکن»): PR #21, merge 9269dfc (with the Night Ninja). CI on main: run 50616414085 passed, 90 jobs (its first attempt was cancelled at checkout when my HANDOFF push to main came right after the merge: the build job's concurrency group cancels in progress, even for a push that `scope` then skips; wait for the merge's run before pushing notes to main).
 - **Next steps (proposed):** another fresh-agent trial of a different kind (a second base game in another genre would test the most); autoplay as an MCP tool.
 
 ## Night Ninja trial, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/night-ninja-trial`, not merged
