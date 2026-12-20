@@ -5,7 +5,7 @@ A mobile game is one JSON project: scenes contain objects/prefabs with visuals, 
 **Starting from a finished base game** (`examples/base-games/`; wanted over an empty page): read_guide `base-games`
 (`docs/agents/base-games.md`), then the game's own README. Change its builder, not its JSON.
 
-**A puzzle?** read_guide `genre-puzzle`; `solve` proves each level's fewest moves by the game's own rules.
+**A puzzle?** read_guide `genre-puzzle`; `solve` (MCP `solve_puzzle`) proves each level's fewest moves by the game's own rules.
 
 **Only a command line, no MCP?** `docs/agents/cli.md` gives each tool's command (`node scripts/game.mjs …`).
 
@@ -26,6 +26,6 @@ Fix only reproduced defects. `run_game` is a short sanity check; `take_pictures`
 
 Raw project JSON and change operations differ: omit an optional enum field or use its listed value (for example `sky:"none"`); `sky:null` is invalid raw JSON. In change/batch `changes`, null removes an optional field, except explicitly nullable condition/background/music. Read the validator's suggested values rather than copying a change payload into a declaration.
 
-Ready-made player: read_guide `autoplay`, then `game.mjs autoplay game.json plan.json`: a plan of a few lines (what to run from, pick up, walk to, which button and card to tap) plays the real game and says won/lost when, what took the health, how values grew. Write the plan, not a bot.
+Ready-made player: read_guide `autoplay`, then `game.mjs autoplay game.json plan.json` (MCP `autoplay_game`): a plan of a few lines (what to run from, pick up, walk to, which button and card to tap) plays the real game and says won/lost when, what took the health, how values grew. Write the plan, not a bot.
 
 Algorithmic exploration (M3.D): read_guide `exploration`, then `explore_game` / `inspect_exploration` (CLI `game.mjs explore`). Explicit objectives/action space/seed/budget; only independently replayed witnesses count, exhaustion is not unwinnability, a failed policy is not automatically a bug.

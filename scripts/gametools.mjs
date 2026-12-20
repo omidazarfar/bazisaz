@@ -385,6 +385,18 @@ export class Engine {
    * computer is), and says what happened: `{ refused }` if it does not start, else `{ log, end, errors }`.
    * plan: { seconds, scene?, hold: key codes held all along, tap: [x, y] | null, tapEvery: seconds (0: none) }.
    */
+  // The ready-made player (autoplay.mjs, guide autoplay) and the puzzle solver (solve.mjs, guide solve), on this
+  // engine's browser: the same reports as `game.mjs autoplay` and `game.mjs solve`.
+  async autoplay(project, plan) {
+    const { autoplay } = await import('./autoplay.mjs');
+    return autoplay(project, plan, { browser: await this.#start() });
+  }
+
+  async solve(project, plan) {
+    const { solve } = await import('./solve.mjs');
+    return solve(project, plan, { browser: await this.#start() });
+  }
+
   async run(project, plan) {
     const browser = await this.#start();
     const scene = plan.scene ? sceneOf(project, plan.scene) : null;
