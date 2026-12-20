@@ -90,8 +90,9 @@ export class PlaytestLab {
   async qualityAttribution(args){const s=this.require(args.session);return this.own(s,()=>this.#attributionOwned(args));}
 
   /** Checks start options; unknown ones are refused, not ignored. */
-  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, seed, deterministic = false, reducedMotion, scene, values, ...extra } = {}) {
-    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling, seed, deterministic, reducedMotion, scene, values.`);
+  static options({ layout = 'design', fps = 60, adaptiveGraphics = false, profiling = true, seed, deterministic = false, reducedMotion, scene, values, pictureScale, ...extra } = {}) {
+    if (Object.keys(extra).length) throw new Error(`Unknown playtest option(s) ${Object.keys(extra).join(', ')}. Use layout, fps, adaptiveGraphics, profiling, seed, deterministic, reducedMotion, scene, values, pictureScale.`);
+    if (pictureScale !== undefined && ![1, 2, 3].includes(pictureScale)) throw new Error('pictureScale must be 1, 2 or 3 (pictures at that many pixels per design pixel of the layout).');
     if (scene !== undefined && (typeof scene !== 'string' || !scene)) throw new Error('scene must be a scene id or name.');
     if (values !== undefined && (typeof values !== 'object' || values === null || Array.isArray(values) || Object.values(values).some((v) => typeof v !== 'number' && typeof v !== 'string'))) throw new Error('values must be an object of value names to numbers (or texts for text values), e.g. {"level":20}.');
     if (seed !== undefined && (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)) throw new Error('seed must be an integer from 0 to 4294967295.');
@@ -103,7 +104,7 @@ export class PlaytestLab {
     if (typeof adaptiveGraphics !== 'boolean') throw new Error('adaptiveGraphics must be true or false.');
     if(typeof profiling!=='boolean')throw new Error('profiling must be true or false.');
     // A seed is always chosen, and recorded, so any lab run can be played again (M3.C).
-    return { layout, fps, frameTime, adaptiveGraphics, profiling, seed: seed ?? randomBytes(4).readUInt32LE(0), deterministic, ...(reducedMotion === undefined ? {} : { reducedMotion }), ...(scene === undefined ? {} : { scene }), ...(values === undefined ? {} : { values }) };
+    return { layout, fps, frameTime, adaptiveGraphics, profiling, seed: seed ?? randomBytes(4).readUInt32LE(0), deterministic, ...(reducedMotion === undefined ? {} : { reducedMotion }), ...(scene === undefined ? {} : { scene }), ...(values === undefined ? {} : { values }), ...(pictureScale === undefined ? {} : { pictureScale }) };
   }
 
   /**
@@ -258,7 +259,16 @@ export class PlaytestLab {
       if(s.qualityAdvances.length<256)s.qualityAdvances.push({start:s.frame-count,frames:count,explicitStep});
       else s.qualityTraceTruncated=true;
       const { receipts: _kept, ...endState } = s.end ?? {};
-      return { ...this.summary(s), ...endState, ...(tapReceipts.length ? { taps: tapReceipts } : {}) };
+      // A fixture start's values hold over the first scene's start rules: once, say which ones a rule had changed.
+      let keptNote = null;
+      if (s.manifest.initialization.fixtureStart && !s.manifest.initialization.fixtureStart.kept && s.frame > 0) {
+        const kept = await s.page.evaluate(() => window.__game.startValuesKept);
+        if (kept) {
+          s.manifest.initialization.fixtureStart.kept = kept.map(([name, ruleSet]) => ({ name, ruleSet }));
+          if (kept.length) keptNote = `The scene's start rules changed ${kept.map(([n, v]) => `${n} (to ${JSON.stringify(v)})`).join(', ')}; your start values were put back after them.`;
+        }
+      }
+      return { ...this.summary(s), ...endState, ...(tapReceipts.length ? { taps: tapReceipts } : {}), ...(keptNote ? { note: keptNote } : {}) };
   }
 
   async #observeOwned({ session, mode='screenshot', entityIds, instances, tags, variables, fields:requestedFields, diagnostics, ruleIds, limit = 12 }) {

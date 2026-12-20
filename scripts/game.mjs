@@ -2,7 +2,7 @@
 // Tools for an agent (or a person) making a game for Bazisaz as a project file. See AGENTS-GAMES.md.
 //
 //   node scripts/game.mjs preflight                              verify that the built editor and player really work
-//   node scripts/game.mjs playtest <file.json> --out <folder> [--scene play4] [--set level=20,char=2] [--seed 7]     persistent lab: JSON-line operations on stdin; records and screenshots in folder; --scene/--set start there (a fixture start, recorded as such)
+//   node scripts/game.mjs playtest <file.json> --out <folder> [--scene play4] [--set level=20,char=2] [--seed 7] [--picture-scale 2]     persistent lab: JSON-line operations on stdin; records and screenshots in folder; --scene/--set start there (a fixture start, recorded as such)
 //        [--script <data-only-test.json>] [--layout design|phone-landscape|phone-portrait] [--fps 60|30|20|15] [--adaptive-graphics]
 //   node scripts/game.mjs new <genre|blank> <file.json>        start from a finished genre game, or an empty one
 //   node scripts/game.mjs check <file.json> [--restricted]      what stops it from running; what the editor warns about;
@@ -35,13 +35,13 @@
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
-//   node scripts/game.mjs autoplay <file.json> [plan.json] [--seconds 300] [--seed 7] [--skill 0.8] [--set a=1,b=2] [--scene id] [--pictures dir] [--json]
+//   node scripts/game.mjs autoplay <file.json> [plan.json] [--seconds 300] [--seed 7] [--skill 0.8] [--set a=1,b=2] [--scene id] [--pictures dir] [--values-out end.json] [--json]
 //                                                               a ready-made player plays it from a few-line plan (docs/agents/autoplay.md)
 //                                                               and says how it went: won/lost when, what took the health, values over time
 //   node scripts/game.mjs replay <file.json> <recording.json> [--mode exact|compatible|experimental] [--mark m1 [--window 180]]
 //                                                               M3.C: play a human recording again; with --mark, the state there
 //        [--propose out.regression.json --assert '[{"path":"variables.oil","op":">","value":0}]' --expected .. --failing ..]
-//   node scripts/game.mjs export-web <file.json> --out <game.zip> [--recording]
+//   node scripts/game.mjs export-web <file.json> --out <game.zip> [--recording] [--check]
 //   node scripts/game.mjs present <file.json> [req.json] [--suggest "a boat on a river"] [--dry-run]
 //                                                              M4.A: one call gives the game its look and sound (theme, drawn identities, audio)
 //   node scripts/game.mjs environment <file.json> <req.json> [--dry-run]   (req: {"scene":"Play","kind":"river|meadow|space|city|cave|arena","theme":"candy-cartoon"})
@@ -553,6 +553,11 @@ async function cmdAutoplay() {
   if (flags.scene) plan.scene = flags.scene;
   if (flags.set) plan.set = { ...(plan.set ?? {}), ...Object.fromEntries(String(flags.set).split(',').map((kv) => kv.split('=')).map(([k, v]) => [k, Number(v)])) };
   const r = await autoplay(load(file), plan, { pictures: flags.pictures ? resolve(flags.pictures) : null });
+  // Every value at the end of the run: with an "end" at a stage's start, the hero as a player really arrives there.
+  if (flags['values-out'] && flags['values-out'] !== true && r.values) {
+    writeFileSync(resolve(String(flags['values-out'])), JSON.stringify({ about: `Every value at the end of an autoplay run (${r.result} at ${r.seconds} s, scene ${r.scene}, skill ${plan.skill ?? 'plan'}, seed ${plan.seed ?? 'plan'}).`, values: r.values }, null, 1));
+    if (!flags.json) console.log(`Values at the end written to ${flags['values-out']}.`);
+  }
   console.log(flags.json ? JSON.stringify(r) : r.text);
   if (r.status !== 'ok' || r.result === 'error') process.exitCode = 1;
 }
@@ -627,7 +632,46 @@ async function cmdExportWeb() {
   if (made.error) fail(made.error);
   if (dressedLine) console.error(dressedLine);
   writeFileSync(resolve(process.cwd(), flags.out), Buffer.from(made.base64, 'base64'));
-  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording), ...(dressedLine.startsWith('Export dressed') ? { dressed: true } : {}) }));
+  const checked = flags.check ? await checkExport(resolve(process.cwd(), flags.out)) : null;
+  console.log(JSON.stringify({ written: flags.out, recording: Boolean(flags.recording), ...(dressedLine.startsWith('Export dressed') ? { dressed: true } : {}), ...(checked ? { check: checked } : {}) }));
+  if (checked && !checked.runs) process.exitCode = 1;
+}
+
+/**
+ * export-web --check: opens the exported page itself (from the zip, as a phone would: 390x844, filled, real clock),
+ * waits for the game, lets it run 3 s and takes a picture next to the zip. Says whether it runs, its scene, page
+ * errors and any network request (an export asks for none).
+ */
+async function checkExport(zipFile) {
+  const { launch, openPage } = await import('./lib.mjs');
+  const { pathToFileURL } = await import('node:url');
+  const { tmpdir } = await import('node:os');
+  const { mkdtempSync } = await import('node:fs');
+  // The export is a zip of files stored as they are: read index.html straight out of it.
+  const z = readFileSync(zipFile);
+  let html = null;
+  for (let at = 0; at + 30 <= z.length && z.readUInt32LE(at) === 0x04034b50; ) {
+    const size = z.readUInt32LE(at + 18), nameLength = z.readUInt16LE(at + 26), extra = z.readUInt16LE(at + 28);
+    const name = z.subarray(at + 30, at + 30 + nameLength).toString('utf8');
+    const start = at + 30 + nameLength + extra;
+    if (name === 'index.html') { html = z.subarray(start, start + size); break; }
+    at = start + size;
+  }
+  if (!html) return { runs: false, problem: 'the zip has no index.html' };
+  const dir = mkdtempSync(resolve(tmpdir(), 'bazisaz-export-'));
+  writeFileSync(resolve(dir, 'index.html'), html);
+  const picture = zipFile.replace(/\.zip$/i, '') + '-check.png';
+  const browser = await launch();
+  try {
+    const { page, errors, requests } = await openPage(browser, pathToFileURL(resolve(dir, 'index.html')).href, { viewport: { width: 390, height: 844 }, fill: true, adaptiveGraphics: true, freshStorage: true, networkDiagnostics: true });
+    const started = await page.waitForFunction(() => window.__game, { timeout: 60000 }).then(() => true, () => false);
+    if (started) await new Promise((r) => setTimeout(r, 3000));
+    const scene = started ? await page.evaluate(() => window.__game.scene.name || window.__game.scene.id) : null;
+    await page.screenshot({ path: picture });
+    return { runs: started && errors.length === 0, scene, picture, errors: errors.slice(0, 5), networkRequests: requests.length };
+  } finally {
+    await browser.close();
+  }
 }
 
 async function cmdPlaytest() {
@@ -638,6 +682,7 @@ async function cmdPlaytest() {
   if (flags.layout) options.layout = flags.layout;
   if (flags.fps) options.fps = Number(flags.fps);
   if (flags.seed && flags.seed !== true) options.seed = Number(flags.seed);
+  if (flags['picture-scale'] && flags['picture-scale'] !== true) options.pictureScale = Number(flags['picture-scale']);
   // A close look at a late part of a game: start there, with start values (recorded as a fixture start).
   if (flags.scene && flags.scene !== true) options.scene = String(flags.scene);
   if (flags.set && flags.set !== true) options.values = Object.fromEntries(String(flags.set).split(',').filter(Boolean).map((kv) => kv.split('=')).map(([k, v]) => [k, v !== '' && !Number.isNaN(Number(v)) ? Number(v) : v]));

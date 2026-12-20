@@ -6140,6 +6140,7 @@
      "name": "margin",
      "type": "number",
      "required": false,
+     "about": "With \"inView\" or \"inScene\": how far in from the edges (px).",
      "whenAbsent": 0,
      "label": "فاصله از لبه‌ها",
      "advanced": true,
@@ -6149,6 +6150,7 @@
      "name": "maxAlive",
      "type": "number",
      "required": false,
+     "about": "At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1).",
      "label": "حداکثر چند تا زنده با هم",
      "advanced": true
     },
@@ -6162,6 +6164,7 @@
      "name": "awayFrom",
      "type": "string",
      "required": false,
+     "about": "At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player).",
      "names": "the name of a group (tag)",
      "label": "دور از گروه",
      "advanced": true
@@ -6178,6 +6181,7 @@
      "name": "apart",
      "type": "number",
      "required": false,
+     "about": "At least this far (edge to edge, px) from every object sharing a group with the prefab.",
      "label": "فاصله از هم‌گروه‌هایش",
      "advanced": true
     },
@@ -6185,6 +6189,7 @@
      "name": "maxNearby",
      "type": "number",
      "required": false,
+     "about": "At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle.",
      "label": "حداکثر چند هم‌گروه در اطراف",
      "advanced": true
     },
@@ -6201,6 +6206,7 @@
      "name": "clearOf",
      "type": "string",
      "required": false,
+     "about": "Never overlapping any object of this group (walls, water), even with ifNoRoom \"anyway\".",
      "names": "the name of a group (tag)",
      "label": "روی این گروه ساخته نشود",
      "advanced": true
@@ -6209,6 +6215,7 @@
      "name": "tries",
      "type": "number",
      "required": false,
+     "about": "Places tried before giving up (1–50, default 12).",
      "whenAbsent": 12,
      "label": "چند جا را امتحان کند",
      "advanced": true
@@ -6217,6 +6224,7 @@
      "name": "ifNoRoom",
      "type": "'skip' | 'anyway'",
      "required": false,
+     "about": "When no place passes: \"skip\" (default: nothing is made, and the lab says why) or \"anyway\" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf).",
      "values": [
       "skip",
       "anyway"
@@ -6229,6 +6237,7 @@
      "name": "scatter",
      "type": "number",
      "required": false,
+     "about": "Each try moves the place up to this many px from where it would be.",
      "label": "پخش کردن",
      "advanced": true
     }
@@ -7903,7 +7912,7 @@
      "name": "spread",
      "type": "number",
      "required": false,
-     "about": "Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. Measured centre to centre, so objects wider than `spread` still overlap: for a crowd of enemies use `space`.",
+     "about": "Kept this far from the others of its kind (same groups) that chase too (gap 11), centre to centre, so they do not stack on one point; 0 or absent: no. Right for a few allies hunting the same foes (clones, pets): it keeps them apart from each other only, so they still reach their targets. Objects wider than `spread` may still overlap.",
      "range": {
       "min": 0,
       "max": 200,
@@ -7917,7 +7926,7 @@
      "name": "space",
      "type": "number",
      "required": false,
-     "about": "Room kept from every other chaser with `space`, edge to edge, in px (milestone 2, B2): size-aware, so big and small enemies never end up on top of each other, and smooth (no shaking). 0 or absent: no.",
+     "about": "Room kept from every other chaser with `space` (of any group: enemies and allies alike), edge to edge, in px (milestone 2, B2): size-aware and smooth, for a crowd of enemies. Not for allies that chase enemies with `space`: they would keep their distance from the very foes they hunt. 0 or absent: no.",
      "range": {
       "min": 0,
       "max": 200,
@@ -10912,7 +10921,7 @@
      "name": "text",
      "type": "string",
      "required": true,
-     "about": "May contain {variable} names, replaced with their values while the game runs (a text value's text too). Formats: {name:time} shows a number of seconds as a clock, minutes and seconds (65 → \"1:05\", 180 → \"3:00\"); {name:int} drops what follows the decimal point. A name of the object's own value comes first."
+     "about": "May contain {variable} names, replaced with their values while the game runs (a text value's text too). Formats: {name:time} shows a number of seconds as a clock, minutes and seconds (65 → \"1:05\", 180 → \"3:00\"); {name:int} drops what follows the decimal point. A name of the object's own value comes first. A line break: \\n in the JSON string (\"TWO\\nLINES\"); each line keeps to `align`, and the text grows down from its y."
     },
     {
      "name": "color",

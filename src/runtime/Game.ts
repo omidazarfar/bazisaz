@@ -159,6 +159,13 @@ export interface GameOptions {
   deterministic?: boolean;
   /** M3.C: what prefers-reduced-motion says, fixed (a replay reproduces the recorded setting). */
   reducedMotion?: boolean;
+  /**
+   * Laboratory and autoplay only: start values (a mid-game hero) that hold over the first scene's own start rules.
+   * They are the values' first values too; after the first frame's rules (a stage's "start" that resets its clock, or
+   * resets everything), any of them a rule changed is put back, and `startValuesKept` says which, and what the rule
+   * had set. Later frames are the game's own.
+   */
+  startValues?: Record<string, number | string>;
   /** Called by the "show ad" action. */
   onShowAd?: () => void;
   /** Called by the "show rewarded ad" action. Resolves true if the player watched it through. */
@@ -787,6 +794,8 @@ export class Game {
   readonly camera: Point = { x: 0, y: 0 };
   time = 0;
   started = false;
+  /** Start values the first scene's start rules had changed and that were put back: [name, what the rule set]. */
+  startValuesKept: [string, number | string][] | null = null;
   nextScene: string | null = null;
   private shownValues = '';
   private particles: Particle[] = [];
@@ -2593,6 +2602,8 @@ export class Game {
             fontSize: v.size,
             fontWeight: v.weight ?? 'normal',
             fill: color,
+            // Several lines ("\n" in the text) each keep to the object's align, as one line does.
+            align: v.align === 'left' ? 'left' : v.align === 'right' ? 'right' : 'center',
             // A line thick enough to read white letters over a bright sky or a light.
             stroke: v.outline ? { color: v.outline, width: Math.max(3, Math.round(v.size / 7)), join: 'round' } : undefined,
             dropShadow: v.shadow ? { color: '#000000', alpha: 0.45, blur: Math.max(2, v.size / 14), distance: Math.max(2, v.size / 14), angle: Math.PI / 2 } : undefined,
@@ -3354,6 +3365,7 @@ export class Game {
     this.pressed.clear();
     this.padPressed = [];
     this.inputDone = [];
+    if (!this.started && this.options.startValues && !this.startValuesKept) this.keepStartValues(this.options.startValues);
     this.started = true;
     this.changeScene();
   }
@@ -5275,6 +5287,22 @@ export class Game {
    * at them too: an enemy whose life a shot took to 0 is counted even when another rule removed it in the same frame,
    * so the order of the rules does not decide whether "when its life reaches 0" happens.
    */
+  /** Puts back the start values (GameOptions.startValues) that the first frame's rules changed, once. */
+  private keepStartValues(values: Record<string, number | string>): void {
+    const kept: [string, number | string][] = [];
+    for (const [name, value] of Object.entries(values)) {
+      if (typeof value === 'number') {
+        if (!this.variables.has(name)) continue;
+        const now = this.variables.get(name)!;
+        if (now !== value) { kept.push([name, now]); this.variables.set(name, value); }
+      } else if (this.textVariables.has(name)) {
+        const now = this.textVariables.get(name)!;
+        if (now !== value) { kept.push([name, now]); this.textVariables.set(name, value); }
+      }
+    }
+    this.startValuesKept = kept;
+  }
+
   goneMatching(ref: Ref): Entity[] {
     if (ref.by === 'self' || (ref.by !== 'id' && ref.spot)) return [];
     if (ref.by === 'id') return this.gone.filter((e) => e.def.id === ref.id);

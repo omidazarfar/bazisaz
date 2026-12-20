@@ -12,6 +12,7 @@ Portrait, touch: a joystick wherever the thumb lands.
 | `art/` | only the used files of the Ninja Adventure pack, with its licence |
 | `autoplay-plan.json` | the plan with which `node scripts/game.mjs autoplay` plays the whole game |
 | `build/start_at.py`, `build/arrival-stage4.json` | a test build for a person that starts at a later stage (title and ninja choice kept), with the hero as a player really arrives there: `python3 build/start_at.py 4 build/arrival-stage4.json game.json test.json` |
+| Making a new arrival file | `node scripts/game.mjs autoplay game.json plan.json --set char=2 --skill 0.4 --values-out arrival.json`, with a plan whose `end` is `{"variable":"stage","op":">=","value":4,"result":"arrived"}`: every value the moment stage 4 starts. `start_at.py` takes that file as it is (it skips saved values and sets `stage` itself) |
 | `build/arrival-stage4-night.json` | the same for the Night Ninja (level 26, Cluster Mines): captured 2026-12-20 from an autoplay run whose plan ends when `stage` is 4 and watches every value (`every` 5), so it is the last sample, a few seconds before the arrival |
 
 ## What is in it

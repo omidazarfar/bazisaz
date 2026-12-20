@@ -2586,18 +2586,18 @@ In the editor: «ساختن یک شیء» (group «اشیا»).
 | `ahead` | `boolean` |  | When absent: `false`. Only used with some values of the other fields. | جلوی آن، به طرفی که نگاه می‌کند |
 | `count` | `Amount` |  | When absent: `1`. | چند تا |
 | `limit` | `number` |  | When absent: `0`. | حداکثر چند تا از آن با هم |
-| `margin` | `number` |  | When absent: `0`. Only used with some values of the other fields. | فاصله از لبه‌ها |
-| `maxAlive` | `number` |  |  | حداکثر چند تا زنده با هم |
+| `margin` | `number` |  | With "inView" or "inScene": how far in from the edges (px). When absent: `0`. Only used with some values of the other fields. | فاصله از لبه‌ها |
+| `maxAlive` | `number` |  | At most this many alive (and shown) at once of `countTags` (default: the prefab's groups), counting what other spawners and spawns made earlier in the same frame; more are not made (B1). | حداکثر چند تا زنده با هم |
 | `countTags` | `string[]` |  |  |  |
-| `awayFrom` | `string` |  | Is the name of a group (tag). | دور از گروه |
+| `awayFrom` | `string` |  | At least `minDistance` px (edge to edge) from every object of the group `awayFrom` (the player). Is the name of a group (tag). | دور از گروه |
 | `minDistance` | `number` |  | Only used with some values of the other fields. | دست‌کم چند پیکسل دور از آن گروه |
-| `apart` | `number` |  |  | فاصله از هم‌گروه‌هایش |
-| `maxNearby` | `number` |  |  | حداکثر چند هم‌گروه در اطراف |
+| `apart` | `number` |  | At least this far (edge to edge, px) from every object sharing a group with the prefab. | فاصله از هم‌گروه‌هایش |
+| `maxNearby` | `number` |  | At most `maxNearby` of its own kind with their middles within `nearbyRadius` px (300) of its middle. | حداکثر چند هم‌گروه در اطراف |
 | `nearbyRadius` | `number` |  | When absent: `300`. Only used with some values of the other fields. | اطراف یعنی تا چند پیکسل |
-| `clearOf` | `string` |  | Is the name of a group (tag). | روی این گروه ساخته نشود |
-| `tries` | `number` |  | When absent: `12`. | چند جا را امتحان کند |
-| `ifNoRoom` | `'skip' \| 'anyway'` |  | One of: `skip`, `anyway`. When absent: `"skip"`. | اگر جایی پیدا نشد |
-| `scatter` | `number` |  |  | پخش کردن |
+| `clearOf` | `string` |  | Never overlapping any object of this group (walls, water), even with ifNoRoom "anyway". Is the name of a group (tag). | روی این گروه ساخته نشود |
+| `tries` | `number` |  | Places tried before giving up (1–50, default 12). When absent: `12`. | چند جا را امتحان کند |
+| `ifNoRoom` | `'skip' \| 'anyway'` |  | When no place passes: "skip" (default: nothing is made, and the lab says why) or "anyway" (the try breaking the fewest of minDistance/apart/maxNearby; never past maxAlive, never inside clearOf). One of: `skip`, `anyway`. When absent: `"skip"`. | اگر جایی پیدا نشد |
+| `scatter` | `number` |  | Each try moves the place up to this many px from where it would be. | پخش کردن |
 
 Example:
 
@@ -3254,8 +3254,8 @@ In the editor: «تعقیب» (group «حرکت خودکار»).
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
-| `spread` | `number` |  | Kept this far from the others of its kind that chase too (gap 11), so a crowd spreads out; 0 or absent: no. Measured centre to centre, so objects wider than `spread` still overlap: for a crowd of enemies use `space`. Editor range 0 to 200, step 5. When absent: `0`. | از هم‌گروه‌هایش فاصله بگیرد (روش قدیمی) |
-| `space` | `number` |  | Room kept from every other chaser with `space`, edge to edge, in px (milestone 2, B2): size-aware, so big and small enemies never end up on top of each other, and smooth (no shaking). 0 or absent: no. Editor range 0 to 200, step 2. When absent: `0`. | فاصله از بقیه‌ی دشمن‌ها (لبه تا لبه) |
+| `spread` | `number` |  | Kept this far from the others of its kind (same groups) that chase too (gap 11), centre to centre, so they do not stack on one point; 0 or absent: no. Right for a few allies hunting the same foes (clones, pets): it keeps them apart from each other only, so they still reach their targets. Objects wider than `spread` may still overlap. Editor range 0 to 200, step 5. When absent: `0`. | از هم‌گروه‌هایش فاصله بگیرد (روش قدیمی) |
+| `space` | `number` |  | Room kept from every other chaser with `space` (of any group: enemies and allies alike), edge to edge, in px (milestone 2, B2): size-aware and smooth, for a crowd of enemies. Not for allies that chase enemies with `space`: they would keep their distance from the very foes they hunt. 0 or absent: no. Editor range 0 to 200, step 2. When absent: `0`. | فاصله از بقیه‌ی دشمن‌ها (لبه تا لبه) |
 | `stopAt` | `number` |  | Stops this far from its target, edge to edge, in px (and backs off a little if closer): a shooter keeping its distance. 0 or absent: goes all the way. Editor range 0 to 1000, step 10. When absent: `0`. Only used with some values of the other fields. | در این فاصله از هدف بایستد |
 | `targetTag` | `string` | yes | Is the name of a group (tag). | دنبال این گروه برود |
 | `speed` | `number` | yes | Editor range 10 to 1000, step 10. | سرعت |
@@ -4043,7 +4043,7 @@ Example:
 
 | field | type | required | what it is | in the editor |
 |---|---|---|---|---|
-| `text` | `string` | yes | May contain {variable} names, replaced with their values while the game runs (a text value's text too). Formats: {name:time} shows a number of seconds as a clock, minutes and seconds (65 → "1:05", 180 → "3:00"); {name:int} drops what follows the decimal point. A name of the object's own value comes first. |  |
+| `text` | `string` | yes | May contain {variable} names, replaced with their values while the game runs (a text value's text too). Formats: {name:time} shows a number of seconds as a clock, minutes and seconds (65 → "1:05", 180 → "3:00"); {name:int} drops what follows the decimal point. A name of the object's own value comes first. A line break: \n in the JSON string ("TWO\nLINES"); each line keeps to `align`, and the text grows down from its y. |  |
 | `color` | `string` | yes |  |  |
 | `size` | `number` | yes |  |  |
 | `weight` | `'normal' \| 'bold'` |  | One of: `normal`, `bold`. |  |

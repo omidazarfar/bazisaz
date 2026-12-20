@@ -165,7 +165,7 @@ export async function buildCatalogue(engine) {
   };
   for (const [category, union, more] of [['trigger', 'Trigger', 'MoreTriggers'], ['action', 'Action', 'MoreActions']]) {
     for (const member of source.aliases.get(union).union) {
-      const shape = shapeFromInline(member.type, member.doc);
+      const shape = shapeFromInline(member.raw ?? member.type, member.doc);
       if (shape) shapes[category].set(shape.type, shape);
     }
     for (const [key, entry] of source.more[more]) {

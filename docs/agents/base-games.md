@@ -6,8 +6,10 @@ at the next build.
 
 ## The loop
 
-1. Read the game's `README.md`: what is in it, and its **map of the builder** (where each stage, enemy, boss and goal
-   is made, and every place outside a stage that counts the stages).
+1. Read the game's `README.md`: what is in it, and its **map of the builder**: where each stage, enemy, boss and goal
+   is made, and every place that counts the stages, the weapons, the fusions and the heroes. Adding one of those means
+   changing all of its places, not only its table entry. (A README that lacks such a list for what you add: write it
+   as you find the places, for the next agent.)
 2. Change the builder. Rebuild: `python3 build/build.py` (writes `game.json`; needs Pillow).
 3. `node scripts/game.mjs check game.json`: it must say "It runs". The base game's own warnings are listed in its
    README; a new one is yours.
@@ -16,10 +18,18 @@ at the next build.
      (a mid-game hero in stage 4; `docs/agents/autoplay.md`). Run a weak hero too (`--skill 0.4`, a lower level):
      a stage only the strong can live through is too hard for most people.
    - For a close look (one attack, one goal), the lab: `node scripts/game.mjs playtest game.json --out lab --scene play4
-     --set level=20` (`docs/agents/playtest.md`). It is recorded as a fixture start.
+     --set level=20 --picture-scale 2` (`docs/agents/playtest.md`). It is recorded as a fixture start. Start values
+     hold over the stage's own start rules (a reset of its clock, or of everything); set the ones that belong together
+     (a high `level` with a small `xpNeed` opens the level-up screen at once).
+   - **A real arrival** (the hero as a player reaches a stage): `autoplay` with an `end` at that stage's start and
+     `--values-out arrival.json`; a test build or a lab start from it is fair, a hand-made hero rarely is (the owner
+     lost a stage again and again with a hero far weaker than any real one).
 5. Then the whole game once with `autoplay` (the plan in the folder plays it from the title), with all heroes if there
    are several.
 6. Look at the pictures (`--pictures dir`): is the new part as readable on a phone as the old ones?
+7. Export and see it run: `node scripts/game.mjs export-web game.json --out game.zip --check` opens the exported page
+   as a phone would, says whether it runs (scene, page errors, network requests: none expected) and leaves a picture
+   beside the zip.
 
 ## Traps that cost the last agent time
 
