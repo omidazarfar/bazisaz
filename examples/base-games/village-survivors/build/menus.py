@@ -51,24 +51,33 @@ if UNLOCK_ALL:
   for r in sc['choose']['rules']:
     if r['id']=='r-56': r['sub']=[]
     if r['id']=='r-58': r['condition']=None;r.pop('otherwise',None)
-  sc['choose']['rules']=[r for r in sc['choose']['rules'] if r['id']!='r-56'];sc['title']['rules'].append(rule('all-open',{'type':'start'},[setv('owned2',1),setv('owned3',1)],note='For testing: both ninjas are open'))
+  sc['choose']['rules']=[r for r in sc['choose']['rules'] if r['id']!='r-56'];sc['title']['rules'].append(rule('all-open',{'type':'start'},[setv('owned2',1),setv('owned3',1),setv('owned4',1)],note='For testing: every ninja is open'))
 # ---------- three ninjas, each with its own special attack
-CH=sc['choose'];text('c-title',30,'#ffd45e',y=120)
+CH=sc['choose'];text('c-title',30,'#ffd45e',y=108)
 O['c-green']=actor('c-green',hero['pl-c3'],110,0,140,cell=32);_c3=[obj('c-card3',60,0,600,270,sl('panel'),fixed=True,tags=['pick3']),O['c-green']]
 O['c-green']['tags']=['pick3']
 for t_,txt in(('c-n3','Green Ninja'),('c-d3','Starts with'),('c-w3','Leaf Ring')):
   q=copy.deepcopy(O[t_.replace('3','2')]);q['id']=t_;q['visual']['text']=txt;q['tags']=['pick3'];_c3.append(q)
 _i=CH['objects'].index(O['c-back-box']);CH['objects'][_i:_i]=_c3
 for q in _c3: O[q['id']]=q
-SPC=(('SHADOW STRIKE','Hits one foe hard'),('FIRE CUT','Burns a whole line'),('LEAF STORM','Cuts all around it'))
-for k,y in enumerate((200,486,772),1):
-  O[f'c-card{k}'].update(y=y,height=270);O[('c-knight','c-cat','c-green')[k-1]].update(x=110,y=y+66,width=140,height=140)
-  O[f'c-n{k}']['y']=y+26;O[f'c-d{k}'].update(y=y+80);O[f'c-d{k}']['visual']['size']=16;O[f'c-w{k}'].update(y=y+106)
+# the fourth: the Night Ninja (the pack's NinjaDark), his mines and his smoke clones
+O['c-dark']=actor('c-dark',hero['pl-c4'],110,0,140,cell=32);O['c-dark']['tags']=['pick4'];_c4=[obj('c-card4',60,0,600,214,sl('panel'),fixed=True,tags=['pick4']),O['c-dark']]
+for t_,txt in(('c-n4','Night Ninja'),('c-d4','Starts with'),('c-w4','Caltrops')):
+  q=copy.deepcopy(O[t_.replace('4','2')]);q['id']=t_;q['visual']['text']=txt;q['tags']=['pick4'];_c4.append(q)
+_c4[-1]['visual']['color']='#d2b8ff'
+_i=CH['objects'].index(O['c-back-box']);CH['objects'][_i:_i]=_c4
+for q in _c4: O[q['id']]=q
+SPC=(('SHADOW STRIKE','Hits one foe hard'),('FIRE CUT','Burns a whole line'),('LEAF STORM','Cuts all around it'),('SMOKE CLONES','Clones hunt for you'))
+# four cards of 214 between the title and BACK (they were three of 270)
+for k,y in enumerate((166,388,610,832),1):
+  O[f'c-card{k}'].update(y=y,height=214);O[('c-knight','c-cat','c-green','c-dark')[k-1]].update(x=110,y=y+62,width=130,height=130)
+  O[f'c-n{k}']['y']=y+20;O[f'c-d{k}'].update(y=y+64);O[f'c-d{k}']['visual']['size']=16;O[f'c-w{k}'].update(y=y+88)
   for a in('a','b','c'): O.pop(f'c-s{k}{a}',None)
   CH['objects']=[o for o in CH['objects'] if not (o['id'].startswith(f'c-s{k}') and o['id'][-1] in 'abc' and len(o['id'])==6)]
   i_=CH['objects'].index(O[f'c-w{k}'])+1
-  CH['objects'][i_:i_]=[T(f'c-s{k}a',470,y+152,'Special attack',16,'#cfd8dc',fixed=True,tags=[f'pick{k}']),T(f'c-s{k}b',470,y+180,SPC[k-1][0],22,'#ffd45e',fixed=True,tags=[f'pick{k}']),T(f'c-s{k}c',470,y+216,SPC[k-1][1],16,'#ffffff',fixed=True,tags=[f'pick{k}'])]
-O['c-back-box'].update(y=1080,height=90);O['c-back-word']['y']=1080+45-13
+  CH['objects'][i_:i_]=[T(f'c-s{k}a',470,y+122,'Special attack',16,'#cfd8dc',fixed=True,tags=[f'pick{k}']),T(f'c-s{k}b',470,y+146,SPC[k-1][0],22,'#ffd45e',fixed=True,tags=[f'pick{k}']),T(f'c-s{k}c',470,y+180,SPC[k-1][1],16,'#ffffff',fixed=True,tags=[f'pick{k}'])]
+O['c-back-box'].update(y=1072,height=86);O['c-back-word']['y']=1072+43-13
+CH['rules'].append(rule('pick-4',{'type':'tapObject','target':TAG('pick4')},[setv('char',4),snd('s-click',60),{'type':'goToScene','scene':'play'}],C('owned4','==',1),group='Run',otherwise=[snd('s-no',60),{'type':'floatText','target':ID('c-card4'),'text':'BUY IT IN THE SHOP','color':'#ffd45e','size':26}]))
 CH['rules'].append(rule('pick-3',{'type':'tapObject','target':TAG('pick3')},[setv('char',3),snd('s-click',60),{'type':'goToScene','scene':'play'}],C('owned3','==',1),group='Run',otherwise=[snd('s-no',60),{'type':'floatText','target':ID('c-card3'),'text':'BUY IT IN THE SHOP','color':'#ffd45e','size':26}]))
 for o in CH['objects']:
   if o.get('fixed') and o['height']<1200: o['anchor']='center'
@@ -95,13 +104,24 @@ _g=[obj('s-gr',370,752,290,232,sl('panel'),fixed=True,tags=['buy-gr']),O['s-gr-p
 for t_,src,txt,tg in(('s-gr-n','s-cat-n','Green Ninja',['buy-gr']),('s-gr-p','s-cat-p','300 g',['buy-gr','gr-price']),('s-gr-o','s-cat-o','OWNED',['buy-gr','gr-owned'])):
   q=copy.deepcopy(O[src]);q['id']=t_;q['x']=515;q['visual']['text']=txt;q['tags']=tg;_g.append(q);O[t_]=q
 _i=SH_['objects'].index(O['s-back-box']);SH_['objects'][_i:_i]=_g
+O['s-nt-pic']=actor('s-nt-pic',hero['pl-c4'],0,772,104,cell=32);O['s-nt-pic']['tags']=['buy-nt']
+_n=[obj('s-nt',0,752,290,232,sl('panel'),fixed=True,tags=['buy-nt']),O['s-nt-pic']]
+for t_,src,txt,tg in(('s-nt-n','s-cat-n','Night Ninja',['buy-nt']),('s-nt-p','s-cat-p','450 g',['buy-nt','nt-price']),('s-nt-o','s-cat-o','OWNED',['buy-nt','nt-owned'])):
+  q=copy.deepcopy(O[src]);q['id']=t_;q['visual']['text']=txt;q['tags']=tg;_n.append(q);O[t_]=q
+SH_['objects'][_i:_i]=_n;O['s-gr']=_g[0];O['s-nt']=_n[0]
+for pre,word,x in(('s-cat','Crimson',60),('s-gr','Green',262),('s-nt','Night',464)):
+  O[pre].update(x=x,width=196);O[pre+'-pic'].update(x=x+50,y=768,width=96,height=96);cx=x+98
+  O[pre+'-n'].update(x=cx,y=874);O[pre+'-n']['visual']['text']=word
+  q=copy.deepcopy(O[pre+'-n']);q['id']=pre+'-n2';q['y']=898;q['visual']['text']='Ninja';O[q['id']]=q;SH_['objects'].insert(SH_['objects'].index(O[pre+'-n'])+1,q)
+  for t_ in('-p','-o'): O[pre+t_].update(x=cx,y=938)
 O['s-back-box'].update(y=1040,height=90);O['s-back-word']['y']=1040+45-13
 for r_ in SH_['rules']:
   if r_['id']=='r-61': _b=copy.deepcopy(r_)
   if r_['id']=='r-66': _c=copy.deepcopy(r_)
   if r_['id']=='r-65':
-    r_['then']+=[setv('price.spirit',fm('30 + 30 * shop.spirit'))];r_['sub'].append({'id':'s-gr','condition':C('owned3','==',1),'then':[{'type':'hide','target':TAG('gr-price')},{'type':'show','target':TAG('gr-owned')}]})
+    r_['then']+=[setv('price.spirit',fm('30 + 30 * shop.spirit'))];r_['sub'].append({'id':'s-gr','condition':C('owned3','==',1),'then':[{'type':'hide','target':TAG('gr-price')},{'type':'show','target':TAG('gr-owned')}]});r_['sub'].append({'id':'s-nt','condition':C('owned4','==',1),'then':[{'type':'hide','target':TAG('nt-price')},{'type':'show','target':TAG('nt-owned')}]})
 _s=json.loads(json.dumps(_b).replace('might','spirit'));_s['id']='buy-spirit';SH_['rules'].append(_s)
+_n=json.loads(json.dumps(_c).replace('owned2','owned4').replace('buy-cat','buy-nt').replace('150','450'));_n['id']='buy-night';SH_['rules'].append(_n)
 _c=json.loads(json.dumps(_c).replace('owned2','owned3').replace('buy-cat','buy-gr').replace('150','300'));_c['id']='buy-green';SH_['rules'].append(_c)
 for o in SH_['objects']:
   if o.get('fixed') and o['height']<1200: o['anchor']='center'
