@@ -43,7 +43,7 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
-## Agent gaps 4, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-4`, not merged
+## Agent gaps 4, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-4`, merged (PR #22)
 
 - **Asked:** «بازی بد نیست، اشکالات رو برطرف کن فعلا تا بعدا نظرنو دریاره بازی میگم» (the game is not bad; fix the gaps for now; my opinion on the game later). Branch from `claude/stone-temple-trial` (it has Stone Temple), with main merged in.
 - **solve** (new, `scripts/solve.mjs`, CLI `solve`, `docs/agents/solve.md`, `read_guide solve`): breadth-first search over a puzzle's positions by the game's own rules in one page (snapshot, move as a player, settle, read), equal positions merged, every answer played again from a fresh start; fewest moves, positions, dead ends, clocks left out, and the part that keeps equal positions apart (a counter or history). On Stone Temple it matched the trial's Python search in all ten rooms tried (1–4, 7, 10, 13, 16, 19, 22), each checked; it counts more positions than a hand model (room 10: 92,482 positions, 8 min).
@@ -53,7 +53,9 @@ other did. **It is the single source of truth for "where are we".**
 - **Tests:** `scripts/agent-gaps-4.smoke.mjs` (new; in npm test and CI). Locally passed: catalogue, learning, m3b-design, m4a-presentation, autoplay, agent-gaps-2/3/4, base-village, village-survivors, playtest, e-playtest, e-controls.
 - **Not done:** an MCP tool for `solve` and `autoplay` (command line only); Stone Temple still uses its hand-built undo; `step`/`slideAll` unchanged.
 - **CI:** run 50646036015 on 9ef6b15: 90 of 91 passed; `onboarding-checks` failed because it assumed no shipped game has lessons (Stone Temple has its own); fixed to check that migration adds none. Then run 50648382222 on 0f0e9be: 91 jobs passed.
-- **Current state:** pushed, not merged (needs the owner's yes). The branch also carries Stone Temple (`claude/stone-temple-trial`).
+- **Current state:** merged into main on 2026-12-20 with the owner's yes («بازی بد نیست، جالبه، اوکی مرج کن»): PR #22, merge 49e55ab (with Stone Temple). CI on main: run 50660716444 passed, 91 jobs (this note was pushed only after it finished).
+- **Owner on Stone Temple:** «بازی بد نیست، جالبه» (not bad, interesting); a fuller opinion promised later.
+- **Next steps (proposed):** `solve` and `autoplay` as MCP tools; Stone Temple on the engine's `remember`/`undo`; another fresh-agent trial (a third genre, or a person-facing polish pass on one base game).
 
 ## Stone Temple trial, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/stone-temple-trial`, not merged
 
