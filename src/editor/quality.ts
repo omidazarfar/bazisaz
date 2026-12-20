@@ -84,7 +84,11 @@ export function qualityNotes(project: GameProject): QualityNote[] {
   if (!project.meta.feedback && !hasEffects && playable.length) {
     notes.push({ id: 'no-feedback', sceneId: null, confidence: 'medium', en: 'Nothing in the game answers the player with sound or effects beyond the built-in ones: moments will feel flat.', fix: 'change_settings meta.feedback "responsive", and a feedback action in rules for collecting, hits and doors.' });
   }
-  if (playable.length === 1) {
+  // Levels kept as data in one scene (a value naming the level that rules change) are levels too.
+  const levelNames = project.variables.map((v) => v.name).filter((n) => /^(lv|lvl|level|room|stage|wave|round|puzzle|board)s?$/i.test(n));
+  const setsLevel = (x: unknown): boolean => Array.isArray(x) ? x.some(setsLevel) : Boolean(x) && typeof x === 'object' && (((x as { type?: string }).type === 'setVariable' && levelNames.includes((x as { name?: string }).name ?? '')) || Object.values(x as object).some(setsLevel));
+  const levelsInData = levelNames.length > 0 && project.scenes.some((s) => setsLevel(s.rules));
+  if (playable.length === 1 && !levelsInData) {
     notes.push({ id: 'one-level', sceneId: playable[0].id, confidence: 'low', en: 'There is one playable scene: the game may end before it has built up any challenge.', fix: 'Consider more levels (make_levels) that add one new idea each, if the game is meant to last.' });
   }
   const finishes = actions.some((a) => ['goToScene', 'nextScene', 'achieve', 'recordScore', 'openScreen'].includes(a.type));

@@ -3,7 +3,7 @@
  "formatVersion": 3,
  "counts": {
   "triggers": 36,
-  "actions": 88,
+  "actions": 90,
   "behaviors": 38,
   "visuals": 9,
   "amounts": 9
@@ -384,7 +384,7 @@
      "name": "tutorials",
      "type": "Tutorial[]",
      "required": false,
-     "about": "Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one."
+     "about": "Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one. At most 16 in a scene (a game of many levels in one scene: one tutorial can hold several steps, each a card)."
     }
    ]
   },
@@ -1318,8 +1318,9 @@
     },
     {
      "name": "value",
-     "type": "number",
-     "required": true
+     "type": "Amount",
+     "required": true,
+     "about": "A number, or a game value or formula of game values worked out when the group is looked at ({\"variable\":\"c\"}: \"the lock whose cell is c\"). Not the object's own values: those are what is tested."
     }
    ]
   },
@@ -1498,7 +1499,7 @@
    "type": "tapObject",
    "title": "روی یک شیء زده می‌شود",
    "purpose": "Fires each time the player taps an object of `target`, like a button.",
-   "about": "Fires each time the player taps an object of `target`, like a button. That object is \"first\". With `key` (a KeyboardEvent code such as \"KeyP\" or \"Escape\"), pressing that key does the same, so an on-screen button also works from a keyboard.",
+   "about": "Fires each time the player taps an object of `target`, like a button. That object is \"first\". With `key` (a KeyboardEvent code such as \"KeyP\" or \"Escape\"), pressing that key does the same, so an on-screen button also works from a keyboard: \"ArrowUp\"/\"ArrowDown\"/\"ArrowLeft\"/\"ArrowRight\" (or WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.)",
    "group": "لمس صفحه و دسته‌ی بازی",
    "fields": [
     {
@@ -1523,7 +1524,17 @@
       "KeyM",
       "Digit1",
       "Digit2",
-      "Digit3"
+      "Digit3",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "KeyW",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+      "KeyZ",
+      "KeyU"
      ],
      "whenAbsent": "",
      "label": "دکمه‌ی صفحه‌کلید هم همین کار را بکند",
@@ -1545,11 +1556,11 @@
     }
    },
    "related": [
+    "trigger padButton",
     "trigger tap",
     "trigger pointer",
     "trigger swipe",
-    "trigger holding",
-    "trigger padButton"
+    "trigger holding"
    ]
   },
   {
@@ -1680,8 +1691,8 @@
     "button": "start"
    },
    "related": [
-    "trigger tap",
     "trigger tapObject",
+    "trigger tap",
     "trigger pointer",
     "trigger swipe",
     "trigger holding"
@@ -3062,6 +3073,8 @@
    "related": [
     "action vfx",
     "action feedback",
+    "action remember",
+    "action undo",
     "action sequence",
     "action tutorial"
    ]
@@ -3554,6 +3567,8 @@
    "related": [
     "action musicIntensity",
     "action feedback",
+    "action remember",
+    "action undo",
     "action sequence",
     "action tutorial"
    ]
@@ -3700,6 +3715,8 @@
    "related": [
     "action musicIntensity",
     "action vfx",
+    "action remember",
+    "action undo",
     "action sequence",
     "action tutorial"
    ]
@@ -4665,13 +4682,14 @@
     },
     {
      "name": "seconds",
-     "type": "number",
+     "type": "Amount",
      "required": true,
      "range": {
       "min": 0.1,
       "max": 5,
       "step": 0.1
      },
+     "amount": true,
      "label": "چقدر طول بکشد"
     },
     {
@@ -5270,6 +5288,84 @@
     "action show",
     "action hide",
     "action damage"
+   ]
+  },
+  {
+   "type": "remember",
+   "title": "به خاطر سپردن برای برگشت",
+   "purpose": "Remembers the game as it is now, as one step `undo` can go back to: do it just before a move changes anything.",
+   "about": "Remembers the game as it is now, as one step `undo` can go back to: do it just before a move changes anything. Kept: every value, text value and list that is not saved on the device (a best score stays), and, of the objects in `groups`, each one's place, shown or hidden, own values and frame. A new scene starts with nothing remembered.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "groups",
+     "type": "string[]",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "keep",
+     "type": "number",
+     "required": false,
+     "notInEditor": true
+    },
+    {
+     "name": "count",
+     "type": "string",
+     "required": false,
+     "names": "the name of one of the game's number values (project.variables)",
+     "label": "تعداد قدم‌ها در این مقدار"
+    }
+   ],
+   "example": {
+    "type": "remember",
+    "groups": [
+     "stone",
+     "key"
+    ],
+    "count": "undos"
+   },
+   "related": [
+    "action undo",
+    "action musicIntensity",
+    "action vfx",
+    "action feedback",
+    "action sequence",
+    "action tutorial"
+   ]
+  },
+  {
+   "type": "undo",
+   "title": "برگشت یک قدم",
+   "purpose": "Goes back one step remembered by `remember` (nothing if there is none), or with `clear` forgets them all (a restart).",
+   "about": "Goes back one step remembered by `remember` (nothing if there is none), or with `clear` forgets them all (a restart). The values, lists and objects are put back in that moment; the moves counter is a value too, so it goes back with them.",
+   "group": "بقیه",
+   "fields": [
+    {
+     "name": "clear",
+     "type": "boolean",
+     "required": false,
+     "label": "همه را فراموش کن"
+    },
+    {
+     "name": "count",
+     "type": "string",
+     "required": false,
+     "names": "the name of one of the game's number values (project.variables)",
+     "label": "تعداد قدم‌ها در این مقدار"
+    }
+   ],
+   "example": {
+    "type": "undo",
+    "count": "undos"
+   },
+   "related": [
+    "action remember",
+    "action musicIntensity",
+    "action vfx",
+    "action feedback",
+    "action sequence",
+    "action tutorial"
    ]
   },
   {
@@ -6964,6 +7060,8 @@
     "action musicIntensity",
     "action vfx",
     "action feedback",
+    "action remember",
+    "action undo",
     "action tutorial"
    ]
   },
@@ -7001,6 +7099,8 @@
     "action musicIntensity",
     "action vfx",
     "action feedback",
+    "action remember",
+    "action undo",
     "action sequence"
    ]
   }

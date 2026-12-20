@@ -544,7 +544,7 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       fix(`a tutorial (${JSON.stringify(t)?.slice(0, 80)}) needs an id and a list of steps. Fix: write it as {"id": "basics", "steps": [{"id": "move", "text": "Drag to move", "when": {...}}]}.`);
       return false;
     });
-    if (tutList.length > TUTORIAL_LIMITS.tutorials) fix(`has ${tutList.length} tutorials; a scene can have ${TUTORIAL_LIMITS.tutorials}. Fix: join some.`);
+    if (tutList.length > TUTORIAL_LIMITS.tutorials) fix(`has ${tutList.length} tutorials; a scene can have ${TUTORIAL_LIMITS.tutorials}. Fix: join some (one tutorial can hold several steps, each a card).`);
     for (const t of tutList) {
       const at = `tutorial "${t.id}"`;
       shape('the tutorial', t, BLOCK_SHAPES.structure.tutorial, `${where}: ${at}`);
@@ -626,6 +626,16 @@ export function validateProject(project: GameProject, options: ValidateOptions =
       if (ref.by === 'id' && behavior !== null) say(`${where}: ${rule} names one object ("${ref.id}"); a behavior's rules name "this object" or groups. Fix: use {"by": "self"} or {"by": "tag", "tag": "<group>"}.`);
       else if (ref.by === 'id' && !ids.has(ref.id)) say(`${where}: ${rule} refers to missing object "${ref.id}".${hint('object', ref.id)} Fix: use one of these ids, or a group: {"by": "tag", "tag": "<group>"}.`);
       if (ref.by === 'self' && behavior === null) say(`${where}: ${rule} says "this object", which only a custom behavior's rules can. Fix: use "first", "second", {"by": "id", "id": …} or {"by": "tag", "tag": …}.`);
+      // A group's where test may compare with a game value or a formula of game values (gap 7 of the Stone Temple trial).
+      if (ref.by === 'tag' && ref.where && typeof ref.where.value !== 'number') {
+        const v = ref.where.value as unknown as Record<string, unknown> | null;
+        if (v && typeof v.variable === 'string') needVariable(v.variable, `${where}: ${rule}'s where`);
+        else if (v && typeof v.formula === 'string') {
+          const problem = formulaProblem(v.formula);
+          if (problem) say(`${where}: ${rule}'s where compares with the formula "${v.formula}", which ${problem}.`);
+          else for (const name of formulaNames(v.formula)) if (!variables.has(name)) say(missingVariable(name, `${where}: ${rule}'s where`));
+        } else say(`${where}: ${rule}'s where compares with ${JSON.stringify(ref.where.value)}. Fix: a number, {"variable":"c"} or {"formula":"c + 1"}.`);
+      }
       if (ref.by !== 'id' && ref.by !== 'tag' && ref.by !== 'self') say(`${where}: ${rule} has a reference ${JSON.stringify(ref)} that is not one. Fix: {"by": "id", "id": "<object id>"} or {"by": "tag", "tag": "<group>"}.`);
     };
     const ruleIds = new Set(rules.map((r) => r.id));

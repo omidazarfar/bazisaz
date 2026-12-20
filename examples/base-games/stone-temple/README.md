@@ -136,6 +136,17 @@ scenes), and `inspect-presentation`'s "generic-audio" (every sound is the pack's
 looks only at the engine's moment sounds) and "placeholder-ui" for `t-shade` (a see-through shade behind the title,
 not a button).
 
+## A second proof: the engine's solver (2026-12-20)
+
+`node scripts/game.mjs solve examples/base-games/stone-temple/game.json examples/base-games/stone-temple/build/solve-plan.json --set lv=3`
+searches a room by the game's own rules (not `model.py`) and plays its answer again from a fresh start
+(`docs/agents/solve.md`; `moves` and the undo list `H` are left out of a position). Rooms 1, 2, 3, 4, 7, 10, 13, 16,
+19 and 22 gave the same fewest moves as `model.py`, each checked. It counts more positions (it also sees the way the
+ninja faces and the last move's event values), so large rooms take minutes (room 10: 92,482 positions, 8 minutes here).
+
+The game's undo is hand-built (24 values pushed to `H`); the engine now has `remember`/`undo` actions that do the same
+in one step each. Not changed here.
+
 ## Checked, and not
 
 - Every room: solvable, fewest moves known (search over all positions), the shortest solution wins in the lab in

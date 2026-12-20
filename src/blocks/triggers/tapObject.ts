@@ -17,6 +17,9 @@ export const tapObject = triggerBlock({
         { value: '', label: 'هیچ' }, { value: 'Escape', label: 'Escape' }, { value: 'KeyP', label: 'P' }, { value: 'Enter', label: 'Enter' },
         { value: 'Space', label: 'فاصله' }, { value: 'KeyE', label: 'E' }, { value: 'KeyR', label: 'R' }, { value: 'KeyM', label: 'M' },
         { value: 'Digit1', label: '1' }, { value: 'Digit2', label: '2' }, { value: 'Digit3', label: '3' },
+        // Arrows and WASD (gap 4 of the Stone Temple trial): on-screen arrow buttons of a grid game work from the keyboard.
+        { value: 'ArrowUp', label: '↑' }, { value: 'ArrowDown', label: '↓' }, { value: 'ArrowLeft', label: '←' }, { value: 'ArrowRight', label: '→' },
+        { value: 'KeyW', label: 'W' }, { value: 'KeyA', label: 'A' }, { value: 'KeyS', label: 'S' }, { value: 'KeyD', label: 'D' }, { value: 'KeyZ', label: 'Z' }, { value: 'KeyU', label: 'U' },
       ] },
     ],
   },

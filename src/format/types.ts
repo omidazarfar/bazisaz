@@ -330,7 +330,8 @@ export interface Scene {
   /**
    * Tutorials (milestone 2, C2): steps that teach the player, each with words, an optional highlighted object and
    * gesture hint, and what the player must do to go on. Shown once per player (remembered on the device) unless
-   * replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one.
+   * replayed; a Skip button ends one safely. Absent: none. Never started in a game that does not list one. At most 16
+   * in a scene (a game of many levels in one scene: one tutorial can hold several steps, each a card).
    */
   tutorials?: Tutorial[];
 }
@@ -1647,7 +1648,11 @@ export type Comparison = '>=' | '<=' | '==' | '!=' | '>' | '<';
 export interface ValueCheck {
   name: string;
   op: Comparison;
-  value: number;
+  /**
+   * A number, or a game value or formula of game values worked out when the group is looked at ({"variable":"c"}:
+   * "the lock whose cell is c"). Not the object's own values: those are what is tested.
+   */
+  value: Amount;
 }
 
 /**
@@ -1676,7 +1681,8 @@ export type Trigger =
   | { type: 'tap' }
   /**
    * Fires each time the player taps an object of `target`, like a button. That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that
-   * key does the same, so an on-screen button also works from a keyboard.
+   * key does the same, so an on-screen button also works from a keyboard: "ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight" (or
+   * WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.)
    */
   | { type: 'tapObject'; target: Ref; key?: string; assist?: number }
   /** Fires when the player uses an object with the `interactable` behavior (its key, its prompt, or a tap on it). */
@@ -2060,7 +2066,7 @@ export type Action =
   /** The camera glides to an object and stays on it for a while, then goes back to what it follows: for a moment that matters, or a little film between levels. */
   | { type: 'focus'; target: Target; seconds: number }
   /** Moves an object smoothly to a point; `ease` is how it speeds up and slows down (smooth if absent). Coordinates default to runtime (world for world objects, current HUD/view for fixed). `space:"design"` maps fixed endpoints through responsive anchors/third-shift and preserves that layout after resize. */
-  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: number; ease?: Ease; sweep?: SweepSettings; space?: 'runtime' | 'design' }
+  | { type: 'glide'; target: Target; x: Amount; y: Amount; seconds: Amount; ease?: Ease; sweep?: SweepSettings; space?: 'runtime' | 'design' }
   /** Changes the colour treatment of the whole picture for the rest of the scene. */
   | { type: 'setLook'; look: Look }
   /** Makes the scene darker or lighter over `seconds`, for nightfall or a light switch. */
