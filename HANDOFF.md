@@ -43,6 +43,13 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## Stone Temple trial, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/stone-temple-trial`, not merged
+
+- **Asked:** after PR #21 I proposed a new base game in another genre by a fresh agent; the owner said «اوکی». The pack has no side-view art, so the genre is a grid puzzle. One fresh agent (only the guides and the first base game; a separate copy of main 33f8e88) made **Stone Temple** from nothing; it was stopped once by the account's 5-hour usage limit and resumed after the reset.
+- **Result:** a ninja on a grid, 24 rooms in four worlds (stones, plates and gates, pits, keys, ice, one-way tiles, orb-switched pillars), swipe and an arrow pad, moves, undo, restart, room select, stars (3 for the fewest moves), lessons, sounds. Fewest moves found by a search over a Python copy of the rules (`build/model.py`) and proved in the lab: every room won in exactly that many moves, 1,668 swipes matched the model, shuffled orders failed. Rebuilds byte for byte; `check` runs with no warnings (2 of 7 standard items unmet on purpose: no way to lose; one scene for all rooms); `export-web --check` runs. No person has played it.
+- **Its top gaps** (`docs/trials/2026-12-20-stone-temple/TRIAL-REPORT.md`): (1) no solver or undo in the platform: `explore` gave up on room 1 (12 moves, 13 positions) at its 180 s limit, so the rules exist twice (Python and game) and undo is hand-built; (2) arrow keys cannot drive rules (`padButton` ignores keyboard arrows; `tapObject.key` has none); (3) checks that count scenes misjudge a one-scene level game ("progression", "one playable scene", "a way to lose"); a scene holds at most 8 tutorials, undocumented; (4) AGENTS-GAMES.md says indexed names work in `into`, check refuses `listGet` into `T[i]`; `glide.seconds` and `where.value` take only numbers (about 60 generated sub-rules for drawing); (5) no puzzle level-design guidance (`genres/puzzle.md` is 16 lines; `step`/`slideAll` cannot build undo, ice, pits or keys).
+- **Next steps:** the owner plays Stone Temple; then fix these gaps (a grid-puzzle solver/undo is the big one).
+
 ## Agent gaps 3, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-3`, merged (PR #21)
 
 - **Asked:** «جالب بود نینجا، اره اشکالات رو درست کن» (the ninja was interesting; fix the gaps). Branch from `claude/night-ninja-trial` (it has the Night Ninja), with main merged in.
