@@ -43,7 +43,7 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
-## Agent gaps 5, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-5`, not merged
+## Agent gaps 5, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-5`, merged (PR #23)
 
 - **Asked:** «هر دوتارو انجام بده / بازی سوم رو بسازه» (do both proposed steps: solve and autoplay as MCP tools, and a third base game by a fresh agent), then «لیمیت خورده بودیم، کارتو تموم کن» (we hit the usage limit; finish).
 - **MCP:** tools `autoplay_game` and `solve_puzzle` on the open game (`server/mcp.mjs`, `Engine.autoplay`/`Engine.solve` in `scripts/gametools.mjs`, on the engine's browser); `values: true` lists every value at the end for `start_playtest`. Test `scripts/mcp-play.smoke.mjs`.
@@ -53,7 +53,9 @@ other did. **It is the single source of truth for "where are we".**
 - **Tests:** `scripts/agent-gaps-5.smoke.mjs`, `scripts/base-shrine.smoke.mjs`, `scripts/mcp-play.smoke.mjs` (new; in npm test and CI); `mcp.smoke` and `m3b-design.smoke` updated.
 - **Not done:** Shrine Guard not moved to the new blocks (it would need a rebalance); no "what got through" summary in the lab; `spawn.prefab`/`setVariable.name` still cannot be computed; the export watermark still covers the bottom-left corner for five seconds.
 - **CI:** run 50696628239 on 0dfb34b: 94 jobs passed (2 skipped by design).
-- **Next steps:** the owner's yes to merge (with Shrine Guard); his opinion on Shrine Guard and Stone Temple.
+- **Current state:** merged into main on 2026-12-21 with the owner's yes («این اوکیه میتونی مرج کنی»): PR #23, merge 166b779 (with Shrine Guard). CI on main: run 50775156516 passed, 94 jobs (this note was pushed only after it finished).
+- **Owner, with the yes:** most games now look alike; and will an agent making a game that no base game covers give a poor game again? Answered: the look is alike because all three use one top-down pack (Ninja Adventure); Stone Temple and Shrine Guard had no base game in their genre and still came out decent; quality can still drop where art is missing (side view), the engine lacks something, fun (no tool measures it) or the agent's effort is short.
+- **Next steps (proposed, waiting for his yes):** find one or two more CC0 art packs in other styles (side view first), then a fresh agent makes a game in a genre with no base game (a side-view platformer) with the new art; the owner plays it.
 
 ## Agent gaps 4, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-4`, merged (PR #22)
 
