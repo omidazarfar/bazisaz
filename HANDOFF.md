@@ -43,7 +43,7 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
-## Art library, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/art-library`, not merged
+## Art library, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/art-library`, merged (PR #24)
 
 - **Asked:** the owner sent a list of 20 art packs (from another chat) to check, said not to make the next game with a new agent for now, then «انجام بده» to my proposal: put the safe packs in a library for agents.
 - **The list checked:** CC0 and usable: Kenney (Tiny Dungeon, Roguelike/RPG, 1-Bit, Space Shooter Redux, Scribble Platformer, Tower Defense), Pixel Frog Pixel Adventure (and Kings and Pigs, Treasure Hunters), SunnyLand, Gothicvania (single packs), 0x72 Dungeon Tileset II, LuizMelo Monsters, Superpowers, ArMM1998 Zelda-like, and Tiny Swords' old CC0 version. Not for this public repo: Tiny Swords (new), Cainos, Sprout Lands, Szadi (paid), Elthen (paid, terms unclear). VecMaker is a paid Windows tool. Several links pointed to third-party sites or devlogs.
@@ -52,7 +52,8 @@ other did. **It is the single source of truth for "where are we".**
 - **Not in the library (the shell reaches only GitHub):** Tiny Dungeon, Pixel Frog, SunnyLand, Gothicvania, 0x72, LuizMelo, Zelda-like. The owner can send their zips or allow the sites; then add them to `build/packs.py` and run the importer.
 - **Tests:** `scripts/art-library.smoke.mjs` (new; in npm test and CI); `mcp.smoke` (tool list), `catalogue`, `learning` passed locally.
 - **CI:** run 50787757594 on 81fd324: 95 jobs passed (2 skipped by design).
-- **Next steps:** the owner's yes to merge; then (his choice) a fresh agent makes a game with a pack other than ninja-adventure.
+- **Current state:** merged into main on 2026-12-21 with the owner's yes («اره بکن»): PR #24, merge 65d894c. CI on main: run 50860384547 passed on its second attempt (smoke: Chrome did not start in 30 s; m3c-final: a timing check; both passed when rerun, as on the branch).
+- **Then, on «بعدشم کار بعدی رو شروع کن»:** a fresh agent (guides only, copy of main 65d894c in `/home/claude/trial5`) is making a fourth base game, a side-view platformer (a genre with no base game) with art from the library other than ninja-adventure, its choice of pack. Its report and work go on a `claude/*-trial` branch; then the gaps it met.
 
 ## Agent gaps 5, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-5`, merged (PR #23)
 
