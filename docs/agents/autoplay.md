@@ -8,6 +8,10 @@ replays), driven by a plan of a few lines, and answers in a few lines.
 node scripts/game.mjs autoplay game.json plan.json [--seconds 300] [--seed 7] [--skill 0.8] [--set char=2] [--scene play] [--pictures dir] [--values-out end.json] [--json]
 ```
 
+As an MCP tool: `autoplay_game` on the open game, with `plan` (the same JSON), `seconds`, `seed`, `skill`, `scene`,
+`set`, and `values: true` for every value at the end (to give to `start_playtest` as `values`). Pictures stay with
+the command line; use `take_pictures` or the lab for them.
+
 ```
 Won at 6:32 (scene win), in scene You win.
 Health lost: Stage 1: enemy 46, quake 5; Stage 2: ehit 113, mark 91, enemy 79; Stage 3: enemy 72, bfire 22.
@@ -79,4 +83,7 @@ Output:
   the start values of a test build of that stage (see `docs/agents/base-games.md`).
 - It plays in the browser without a GPU, so a long run takes about a third of its game time.
 - Compared with `explore` (blind input sequences searched for an objective), it reacts to what it sees each sixth
-  of a second. Use `explore` for puzzles and timing; use `autoplay` for action games with enemies and pickups.
+  of a second. Use `explore` for puzzles and timing; use `autoplay` for action games with enemies and pickups. It steers one hero, so a
+  game played by placing and building (tower defense, strategy) is played by a lab script instead: taps on its own
+  pads and buttons, a build order, values read after each wave (read_guide `genre-tower-defense`; Shrine Guard's
+  `build/bot.py`). For a puzzle's fewest moves use `solve`.

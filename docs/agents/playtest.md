@@ -62,7 +62,11 @@ These are additional game artifacts; no new declarative blocks were added to the
 
 - `layout`: `design` (default, the game's own shape), `phone-landscape` (844×390) or `phone-portrait` (390×844). Phone
   layouts fill the screen edge to edge exactly as an exported game does, so the visible area (`view` in each observation)
-  can be wider or taller than the design, and fixed controls sit where a phone player sees them. Taps are in view pixels.
+  can be wider or taller than the design, and fixed controls sit where a phone player sees them. Taps are in view pixels:
+  anywhere in that view (`phone-portrait` on a 720-wide game: 720 × 1558, not 1280), so a bar anchored to the bottom
+  is tapped where it shows. A tap outside the view is refused with its size. Each `advance` lists its first 16 taps in
+  `taps`: where the tap landed (`view`), `result` (`accepted` with the objects it `hit`, `hit nothing` with the
+  `nearest` button and its distance, or `ignored` and why: the scene's first 0.35 s, a pause or reading, an input gate).
 - `fps`: 60 (default), 30, 20 or 15. Each lab frame then advances the runtime by that frame time. Below 30 fps the runtime
   slows the game down rather than skipping ahead (`MAX_FRAME`), as it does on a slow device; `labSeconds` counts
   wall-equivalent time. Use 20 to see what a weak phone player sees.

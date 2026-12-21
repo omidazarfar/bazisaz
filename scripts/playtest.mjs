@@ -53,7 +53,7 @@ export function normalizeInputs(inputs, frame, size) {
       return [{ frame: e.frame, type: e.type, code: e.code }];
     }
     fields(e,['frame','type','x','y'],'tap');
-    if ('code' in e || 'frames' in e || !Number.isFinite(e.x) || !Number.isFinite(e.y) || e.x < 0 || e.y < 0 || e.x > size.width || e.y > size.height) throw new Error('tap takes finite x/y in design-screen pixels, inside the design viewport.');
+    if ('code' in e || 'frames' in e || !Number.isFinite(e.x) || !Number.isFinite(e.y) || e.x < 0 || e.y < 0 || e.x > size.width || e.y > size.height) throw new Error(`tap takes finite x/y in view pixels, inside the view (0–${Math.round(size.width)} x 0–${Math.round(size.height)} in this layout).`);
     return [{ frame: e.frame, type: 'tap', x: e.x, y: e.y }];
     })();
     if(normalized.length+part.length>LAB_LIMITS.inputs)throw new Error('Normalized input batch exceeds4096 events. Shorten gestures or split sessions.');
@@ -166,7 +166,9 @@ export class PlaytestLab {
     s.runs.push({ run: s.run, reason: s.run ? 'explicit lab restart (fresh initialization)' : 'start', firstFrame: 0 });
     await s.page.evaluate(profiling => { if(profiling){window.__game.startProfile();window.__game.startEncounterLog?.();}else window.__game.stopProfile?.(); },s.settings.profiling);
     // The seed the game really uses (a player opened without the lab's options picks its own): recorded, not assumed.
-    const seeded = await s.page.evaluate(() => ({ seed: window.__game.rng?.seed ?? null, deterministic: Boolean(window.__game.options?.deterministic) }));
+    const seeded = await s.page.evaluate(() => ({ seed: window.__game.rng?.seed ?? null, deterministic: Boolean(window.__game.options?.deterministic), view: { width: window.__game.view.width, height: window.__game.view.height } }));
+    // A tall phone's view is taller than the design (720 x 1558, not 1280): taps may go anywhere in it from the start.
+    s.view = seeded.view;
     s.manifest.initialization.seed = seeded.seed;
     s.manifest.initialization.deterministic = seeded.deterministic;
     if(s.status==='cancelled'||s.status==='closed'||s.status==='cleanup-failed')throw new Error('Playtest cancelled during initialization.');
@@ -216,7 +218,9 @@ export class PlaytestLab {
               r.view = [Math.round(p.x), Math.round(p.y)];
               const rules = (g.scene?.rules ?? []).filter((q) => q.when?.type === 'tapObject');
               const tappable = [...new Set(rules.flatMap((q) => g.matching(q.when.target)))].filter((x) => x.alive && x.visible);
-              const hit = tappable.filter((x) => g.touchHit(x, p));
+              let hit = tappable.filter((x) => g.touchHit(x, p));
+              // A button over the game (fixed, or of an open screen) takes the tap from the world under it (tapObject).
+              if (hit.some((x) => x.def.fixed || x.def.screen)) hit = hit.filter((x) => x.def.fixed || x.def.screen);
               const gate = g.frozen ? 'the game is frozen (reading or pause)' : g.blocked?.('tap') ? 'an input gate blocks taps' : null;
               if (g.age <= 0.35) { r.result = 'ignored'; r.why = `the scene opened ${g.age.toFixed(2)} s ago; taps in its first 0.35 s are ignored`; }
               else if (gate) { r.result = 'ignored'; r.why = gate; }

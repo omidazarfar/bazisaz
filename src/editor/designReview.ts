@@ -60,6 +60,8 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
     return { scene: s.id, retry: back ? 'declared-return' : restarts ? 'restarts-ending-only' : elsewhere ? 'unproven' : 'missing' };
   });
   const retry = endings.length > 0 && endingRetry.every((e) => e.retry === 'declared-return');
+  // Endings shown as a screen over the play scene (openScreen "lose"/"win", as in Shrine Guard) rather than a scene.
+  const endingScreens = [...new Set(playable.flatMap((s) => actionsOf(s.rules)).filter((a) => a.type === 'openScreen' && /over|lose|lost|fail|dead|defeat|win|won|victory|clear/i.test(String(a.screen ?? ''))).map((a) => String((a as { screen?: string }).screen)))];
   const levelLinks = playable.filter((s) => goTargets(s.rules).some((id) => id !== s.id && playableIds.has(id)) || actionsOf(s.rules).some((a) => a.type === 'nextScene')).length;
 
   const per = playable.map((s: Scene) => {
@@ -86,7 +88,7 @@ export function reviewDesign(project: GameProject, given?: unknown): DesignRevie
   const blockedTaps = playable.flatMap((s) => s.rules.filter((r) => r.when.type === 'tapObject' && (r.condition || r.also?.length)).map((r) => ({ scene: s.id, rule: r.id, answer: blockedAnswer(r, s) }))).slice(0, 16);
   const feedbackActions = playable.reduce((n, s) => n + actionsOf(s.rules).filter((a) => ['feedback', 'vfx', 'burst', 'floatText', 'playSound', 'shake', 'flash'].includes(a.type)).length, 0);
   const facts = {
-    scenes: scenes.length, playableScenes: playable.map((s) => s.id), endingScenes: endings.map((s) => s.id), retryFromEveryEnding: retry, endingRetry, retryVerified: false,
+    scenes: scenes.length, playableScenes: playable.map((s) => s.id), endingScenes: endings.map((s) => s.id), endingScreens, retryFromEveryEnding: retry, endingRetry, retryVerified: false,
     linkedLevels: levelLinks, perScene: per, variables, variablesInConditions: [...conditionVars].slice(0, 32), feedbackActions, blockedTaps,
   };
 

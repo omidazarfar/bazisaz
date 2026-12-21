@@ -23,11 +23,11 @@ export function standardAudit(project, cast) {
 
   // S2 touch targets: buttons at least 44 CSS px on a 390 px wide phone
   const small = objects.filter((o) => (o.tags ?? []).some((t) => /^btn-/.test(t)) && o.visual?.kind !== 'text' && (o.width * k < 44 || o.height * k < 44));
-  add('touch-target', 'game-ui-ux / platform touch guidance: controls >= 44 px', small.length === 0, 'make buttons at least ' + Math.ceil(44 / k) + ' design units high and wide', small.slice(0, 4).map((o) => o.id).join(', '));
+  add('touch-target', 'game-ui-ux / platform touch guidance: controls >= 44 px', small.length === 0, 'make buttons at least ' + Math.ceil(44 / k) + ' design units high and wide', small.slice(0, 12).map((o) => o.id).join(', ') + (small.length > 12 ? ` and ${small.length - 12} more` : ''));
 
   // S3 readable text: at least 12 CSS px
   const tiny = objects.filter((o) => o.visual?.kind === 'text' && o.visual.size * k < 12);
-  add('text-size', 'game-ui-ux: accessibility minimums for text', tiny.length === 0, 'raise text size to at least ' + Math.ceil(12 / k), tiny.slice(0, 4).map((o) => o.id).join(', '));
+  add('text-size', 'game-ui-ux: accessibility minimums for text', tiny.length === 0, 'raise text size to at least ' + Math.ceil(12 / k), tiny.slice(0, 12).map((o) => o.id).join(', ') + (tiny.length > 12 ? ` and ${tiny.length - 12} more` : ''));
 
   // S4 enemy variety: shooters/survival games need at least three kinds that behave differently
   const enemies = (cast?.entries ?? []).filter((e) => e.role === 'enemy' && e.identity !== 'lookalike');
@@ -51,10 +51,12 @@ export function standardAudit(project, cast) {
 
   // S8 stakes: the player can lose (a lose scene is reachable) or races a clock; S9 progression: challenge changes over time
   const targets = new Set(); walk(scenes.map((x) => x.rules), (o) => { if (o.type === 'goToScene' && o.scene) targets.add(o.scene); });
-  const loseScene = scenes.some((x) => /over|lose|fail|dead/i.test(`${x.id} ${x.name}`) && targets.has(x.id));
+  // A lose screen over the play scene (openScreen "lose", with RETRY: gap 10 of the Shrine Guard trial) counts too.
+  walk(scenes.map((x) => x.rules), (o) => { if (o.type === 'openScreen' && /over|lose|fail|dead|defeat/i.test(String(o.screen ?? ''))) targets.add('screen:' + o.screen); });
+  const loseScene = scenes.some((x) => /over|lose|fail|dead/i.test(`${x.id} ${x.name}`) && targets.has(x.id)) || [...targets].some((t) => t.startsWith('screen:'));
   // A puzzle with undo (gap 8 of the Stone Temple trial): its failure is getting stuck, its retry is undo and restart.
   let undoes = false; walk(scenes.map((x) => x.rules), (o) => { if (o.type === 'undo') undoes = true; });
-  add('stakes', 'game design: a goal, a way to fail and a reason to retry', loseScene || undoes, 'add a way to lose (hp, timer or hazard) that leads to a Game over screen with Retry, or, for a puzzle, undo and restart (actions remember/undo)', undoes && !loseScene ? 'a puzzle: getting stuck, with undo' : '');
+  add('stakes', 'game design: a goal, a way to fail and a reason to retry', loseScene || undoes, 'add a way to lose (hp, timer or hazard) that leads to a Game over scene or screen (openScreen "lose") with Retry, or, for a puzzle, undo and restart (actions remember/undo)', undoes && !loseScene ? 'a puzzle: getting stuck, with undo' : '');
   const playScenes = scenes.filter((x) => (x.objects ?? []).some((o) => (o.behaviors ?? []).some((b) => ['steer', 'walker', 'body'].includes(b.type))));
   // Levels as data in one scene count too: a value naming the level (lv, level, room, stage…) that rules change.
   const levelValue = (project.variables ?? []).map((v) => v.name).filter((n) => /^(lv|lvl|level|room|stage|wave|round|puzzle|board)s?$/i.test(n));

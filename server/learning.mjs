@@ -114,7 +114,7 @@ export function guide(topic) {
 export const topics = () => ['start', 'reference', 'visual-assets', 'measurement', 'batch', 'diagnostics', 'quality', 'quality-standard', 'level-design', 'game-design', 'compose', 'workflow', 'presentation', 'repairs', ...GENRES.map((g) => `genre-${g}`), 'playtest', 'replay', 'exploration', 'autoplay', 'base-games', 'cli', 'solve', 'quality-review', 'vfx', 'input', 'collision', 'recipes', ...recipeBook().recipes.map((r) => r.id)];
 
 // ── M3.B: design guides, genre skills and starting structures ──
-const GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival'];
+const GENRES = ['arena', 'platformer', 'one-touch', 'puzzle', 'survival', 'tower-defense'];
 export const structureBook = () => JSON.parse(read('structures.json'));
 const words = (v) => String(v ?? '').toLowerCase().slice(0, 80);
 /**
@@ -124,7 +124,8 @@ const words = (v) => String(v ?? '').toLowerCase().slice(0, 80);
  */
 export function suggestStructure(brief = {}) {
   const book = structureBook();
-  const want = { genre: words(brief.genre), input: words(brief.input), movement: words(brief.movement), gravity: words(brief.gravity), camera: words(brief.camera), objective: words(brief.objective) };
+  // "tower defense", "tower_defense" and "tower-defense" are one genre.
+  const want = { genre: words(brief.genre).replace(/[\s_]+/g, '-'), input: words(brief.input), movement: words(brief.movement), gravity: words(brief.gravity), camera: words(brief.camera), objective: words(brief.objective) };
   const scored = book.structures.map((s) => {
     let score = 0; const why = [];
     if (want.genre && (s.id === want.genre || want.genre.includes(s.id))) { score += 5; why.push(`genre ${s.id}`); }

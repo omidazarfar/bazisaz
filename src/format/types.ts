@@ -570,6 +570,12 @@ export interface GameObject {
   barOf?: string;
   /** The value of `barOf` at which the bar is full; by default the object's starting value. */
   barMax?: number;
+  /**
+   * Another of its own values that holds the full point, for a life raised by rules (a stronger wave, an elite):
+   * set both `hp` and `mhp` when it is made and the bar starts full. Wins over `barMax`.
+   * @example "mhp"
+   */
+  barMaxOf?: string;
   /** Treats the object as a circle when testing what it touches. Solid walls still stop it as a box. */
   round?: boolean;
   /** Turn, in degrees clockwise. What the object touches is tested against the turned shape; solid walls still stop it as an unturned box. */
@@ -806,7 +812,10 @@ export interface ImageVisual {
   faces?: { down: string[]; up: string[]; left: string[]; right: string[] };
   /** Mirrors the picture when the object moves left, so a character drawn facing right always faces where it is going. */
   flip?: boolean;
-  /** Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. */
+  /**
+   * Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1.
+   * The pictures are `asset` then `frames`: with {"asset":"back","frames":["face"]}, 0 is "back" and 1 is "face" (do not repeat `asset` in `frames`).
+   */
   frameBy?: string;
   /** Plays the animation through once and holds its last picture, like an explosion. */
   once?: boolean;
@@ -1404,6 +1413,12 @@ export interface RouteBehavior {
   speed: number;
   /** At the last marker: start again from the first, go back the way it came, or stay there. */
   end: 'loop' | 'back' | 'stop';
+  /**
+   * Where a walker begins: at the first marker (the default), or `nearest`: on the stretch of road nearest to where
+   * it is, heading for the marker after it (a monster made in the middle of the road, such as a boss's child, walks
+   * on instead of going back to the start). Only when it starts; a route changed later keeps its progress.
+   */
+  start?: 'first' | 'nearest';
 }
 
 /** Spins around its center. Looks only; the collision box does not turn. */
@@ -1677,12 +1692,20 @@ export interface Spot {
 export type Trigger =
   /** Fires once, the moment the scene starts. */
   | { type: 'start' }
-  /** Fires each time the player taps the screen, anywhere but on an on-screen button. */
+  /**
+   * Fires each time the player taps the screen, anywhere but on a button: an object that some `tapObject` rule of the
+   * scene names, on the screen or in the world (a tap on a map pad that has its own tapObject rule does not fire this),
+   * a joystick, or a usable thing in the bag. A panel's own background is not a button unless a tapObject rule names it.
+   */
   | { type: 'tap' }
   /**
    * Fires each time the player taps an object of `target`, like a button. That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that
    * key does the same, so an on-screen button also works from a keyboard: "ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight" (or
    * WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.)
+   * One tap goes to one object per rule (the top one), but to every rule whose target is under the finger; except that
+   * an object over the game that a tapObject rule names (`fixed`, or part of a `screen` that is open) takes the tap from
+   * everything of the world under it (a build card over a map pad does not also tap the pad). A button's text or icon
+   * with the button's tag is safe: still one tap per rule.
    */
   | { type: 'tapObject'; target: Ref; key?: string; assist?: number }
   /** Fires when the player uses an object with the `interactable` behavior (its key, its prompt, or a tap on it). */
@@ -1998,7 +2021,10 @@ export type Action =
   | { type: 'moveBy'; target: Target; dx: Amount; dy: Amount }
   /** Moves an object to a random place on the screen. */
   | { type: 'moveRandom'; target: Target }
-  /** Pauses this rule: the actions after it run `seconds` later. `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing. */
+  /**
+   * Pauses this rule: the actions after it run `seconds` later. `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing.
+   * Only the actions after it in the same list wait: the rule's sub-rules, and the rules after it, run at once.
+   */
   | { type: 'wait'; seconds: Amount }
   /** Gives a push: sets the speed of an object with a body, in pixels per second. */
   | { type: 'push'; target: Target; vx: Amount; vy: Amount }
@@ -2042,18 +2068,30 @@ export type Action =
    * Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right).
    * spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the
    * nearest object of `aimTag`. The prefab's picture should point up; it is turned to fly the way it goes.
+   * Aimed only, for towers: `range` (pixels between centres) fires only at an object that near, and not at all when
+   * none is; `aimAt` "first" picks, of those, the one farthest along its `route` (nearest the end of the road),
+   * "last" the one least far, "nearest" (default) the nearest.
+   * @example
+   * {"type":"shoot","from":{"by":"id","id":"tower"},"prefab":"arrow","pattern":"aimed","count":1,"direction":0,"spread":10,"speed":600,"aimTag":"foe","range":220,"aimAt":"first"}
    */
   /**
    * @example
    * {"type":"shoot","from":{"by":"id","id":"player"},"prefab":"bullet","pattern":"spread","count":3,"direction":-90,"spread":40,"speed":700,"aimTag":""}
    */
-  | { type: 'shoot'; from: Target; prefab: string; pattern: 'single' | 'spread' | 'ring' | 'aimed'; count: Amount; direction: Amount; spread: Amount; speed: Amount; aimTag: string }
+  | { type: 'shoot'; from: Target; prefab: string; pattern: 'single' | 'spread' | 'ring' | 'aimed'; count: Amount; direction: Amount; spread: Amount; speed: Amount; aimTag: string; range?: Amount; aimAt?: 'nearest' | 'first' | 'last' }
   /** The view jumps in a little closer and settles back, for the weight of a big hit. `amount` 1.1 is 10% closer. */
   | { type: 'zoomPunch'; amount: number; seconds: number }
   /** A ring that ripples out over the picture from an object, bending what is behind it, like the air after an explosion. */
   | { type: 'shockwave'; at: Target; size: number }
   /** Time runs slower for a while (real seconds): 0.3 is a third of the speed; 0 freezes the game for a moment, a "hit stop". */
   | { type: 'slowMotion'; amount: number; seconds: number }
+  /**
+   * The whole game runs `speed` times as fast (0.25–4) until this is done again or a scene starts: 2 for a "2x"
+   * button, 1 back to normal. Everything the game counts in time speeds up: walkers and routes, timers (`every`,
+   * `eachEvery`, `wait`), glides, shots, animations, particles, lifetimes. Taps, swipes, words and a scene change's fade
+   * stay at real time; slow motion and hit stops work on top of it. A formula may give the speed: {"formula":"spd"}.
+   */
+  | { type: 'gameSpeed'; speed: Amount }
   /** Words or a number that pop up over an object and float away: "+30", "OUCH", "{score}". */
   | { type: 'floatText'; target: Target; text: string; color: string; size: number }
   /**

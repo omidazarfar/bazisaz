@@ -4,6 +4,9 @@ A base game (`examples/base-games/<name>/`) is a finished game made by a builder
 `game.json`: the JSON is one long line of rules, pictures and sounds that the builder writes, so a hand edit is lost
 at the next build.
 
+The base games: `village-survivors` (action survival, four stages and four ninjas), `stone-temple` (a grid puzzle of
+24 rooms, `genre-puzzle`), `shrine-guard` (tower defense, three maps, four defenders, `genre-tower-defense`).
+
 ## The loop
 
 1. Read the game's `README.md`: what is in it, and its **map of the builder**: where each stage, enemy, boss and goal

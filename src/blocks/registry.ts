@@ -10,6 +10,7 @@ import { setSound } from './actions/setSound';
 import { shake } from './actions/shake';
 import { shockwave } from './actions/shockwave';
 import { slowMotion } from './actions/slowMotion';
+import { gameSpeed } from './actions/gameSpeed';
 import { vibrate } from './actions/vibrate';
 import { feedback } from './actions/feedback';
 import { interact } from './triggers/interact';
@@ -158,7 +159,7 @@ import type { ActionBlock, BehaviorBlock, TriggerBlock } from './types';
  */
 const blocks = [
   // Sound and effects.
-  playSound, playMusic, musicIntensity, effect, burst, floatText, shake, focus, zoomPunch, shockwave, vfx, slowMotion, vibrate, feedback, setSound,
+  playSound, playMusic, musicIntensity, effect, burst, floatText, shake, focus, zoomPunch, shockwave, vfx, slowMotion, gameSpeed, vibrate, feedback, setSound,
   // Looks.
   setColor, setImage, setText, resize, setOpacity, flash, layer, setLook, setDarkness,
   // Ads.

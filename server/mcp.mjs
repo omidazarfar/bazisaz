@@ -1123,6 +1123,56 @@ tool('run_game', 'Plays the open game without a screen, on its own clock, and sa
     return text([...lines, `End: ${JSON.stringify(report.end)}`, ...(report.errors.length ? [`Errors in the page:\n${list(report.errors, 5)}`] : [])].join('\n'));
   }, READ);
 
+tool('autoplay_game', 'A ready-made player plays the open game like a person would, for minutes of game time on its own clock: it steers away from what the plan says to avoid, goes for what it says to seek, taps the plan\'s buttons (upgrades, retry, menus) and taps targets, and says how it went: won, lost or still playing when time ran out, when, in which scene, what hurt it and how much, what it tapped. Use it to learn whether a game can be won and how hard it is: run a few seeds and skills, not one. The plan (read_guide autoplay) is a few lines of JSON, no code. Long runs take minutes. values: true adds every value at the end, to start start_playtest there (values) as a player who really arrived.',
+  {
+    properties: {
+      plan: { type: 'object', description: 'The plan, as in read_guide autoplay: avoid, seek, goal, buttons, screens, health, watch, end, set, scene, seconds, seed, skill… (default {}: a plain player that steers away from nothing).' },
+      seconds: { type: 'number', minimum: 1, maximum: 900, description: 'Game seconds to play (overrides the plan; default the plan\'s, else 300; at most 900).' },
+      seed: { type: 'integer', description: 'The game\'s random seed (overrides the plan).' },
+      skill: { type: 'number', minimum: 0, maximum: 1, description: '0–1: 1 sees farther and reacts sooner (overrides the plan; default 0.8).' },
+      scene: { ...SCENE_ID, description: 'Start in this scene (overrides the plan).' },
+      set: { type: 'object', additionalProperties: { type: 'number' }, description: 'Values to start with, by name, e.g. {"char": 2} (added to the plan\'s set).' },
+      values: { type: 'boolean', description: 'Add every value at the end, as JSON (for start_playtest values).' },
+    },
+  },
+  async ({ plan = {}, seconds, seed, skill, scene, set, values = false }) => {
+    const project = (await need()).project;
+    const p = structuredClone(plan ?? {});
+    if (seconds !== undefined) p.seconds = seconds;
+    if (Number(p.seconds ?? 300) > 900) p.seconds = 900;
+    if (seed !== undefined) p.seed = seed;
+    if (skill !== undefined) p.skill = skill;
+    if (scene) p.scene = sceneIn(project, scene).id;
+    if (set) p.set = { ...(p.set ?? {}), ...set };
+    const r = await engine.autoplay(project, p);
+    if (r.status !== 'ok') return refused(r.text);
+    return text([r.text, ...(values && r.values ? [`Values at the end: ${JSON.stringify(r.values)}`] : [])].join('\n'));
+  }, READ);
+
+tool('solve_puzzle', 'Finds the fewest moves that win a puzzle scene of the open game, by the game\'s own rules on the real player (not a model of it), and checks the answer by playing it again on a fresh page. Also says if the scene cannot be won from its start, the positions with no way to win (dead ends) and what makes the search too big (a clock or a counter in the position). For grid puzzles: sokoban, sliding, switches, tile flips. The plan (read_guide solve) names the scene, the moves (swipes, keys, taps), what is a win and what a loss. Can take minutes: seconds bounds it.',
+  {
+    properties: {
+      plan: { type: 'object', description: 'A bazisaz-solve/1 plan, as in read_guide solve: scene, set, moves, goal, fail, ignore, key, groups, frames, still, maxStates, deadEnds.' },
+      seconds: { type: 'number', minimum: 5, maximum: 600, description: 'Search for at most this many seconds (overrides the plan; default the plan\'s, else 300; at most 600).' },
+      maxStates: { type: 'integer', minimum: 1, maximum: 2000000, description: 'Stop after this many positions (overrides the plan; default 100000).' },
+      scene: { ...SCENE_ID, description: 'The scene to solve (overrides the plan).' },
+      set: { type: 'object', additionalProperties: { type: 'number' }, description: 'Values to start with, by name, e.g. {"room": 7} (added to the plan\'s set).' },
+    },
+    required: ['plan'],
+  },
+  async ({ plan, seconds, maxStates, scene, set }) => {
+    const project = (await need()).project;
+    const p = structuredClone(plan ?? {});
+    if (seconds !== undefined) p.seconds = seconds;
+    if (Number(p.seconds ?? 300) > 600) p.seconds = 600;
+    if (maxStates !== undefined) p.maxStates = maxStates;
+    if (scene) p.scene = sceneIn(project, scene).id;
+    if (set) p.set = { ...(p.set ?? {}), ...set };
+    const r = await engine.solve(project, p);
+    if (r.status !== 'ok') return refused(r.text);
+    return text(r.text);
+  }, READ);
+
 tool('take_pictures', 'Pictures of scenes of the open game as a player sees them, after a moment of play. LOOK at them: they show what the check cannot (things off screen, overlapping, too small, unreadable). A paused game (a screen over it, the pause menu) is pictured as it is. To see one part of a level, or a state (a level-up screen, a last minute), give `values` and `move`: the game file is not changed.',
   {
     properties: {

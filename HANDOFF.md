@@ -43,6 +43,18 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## Agent gaps 5, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-5`, not merged
+
+- **Asked:** «هر دوتارو انجام بده / بازی سوم رو بسازه» (do both proposed steps: solve and autoplay as MCP tools, and a third base game by a fresh agent), then «لیمیت خورده بودیم، کارتو تموم کن» (we hit the usage limit; finish).
+- **MCP:** tools `autoplay_game` and `solve_puzzle` on the open game (`server/mcp.mjs`, `Engine.autoplay`/`Engine.solve` in `scripts/gametools.mjs`, on the engine's browser); `values: true` lists every value at the end for `start_playtest`. Test `scripts/mcp-play.smoke.mjs`.
+- **Trial:** a fresh agent (guides only, copy of main bf8c7af, `/home/claude/trial4`) made **Shrine Guard**, a tower defense: 3 maps (8/10/12 waves, a boss each), 4 defenders × 3 levels, 6 foes and elites, menus, stars, 2x, pause, call early; balance proved by its own scripted lab player (`build/bot.py`, `build/proofs.json`). Branch `claude/shrine-guard-trial`; now `examples/base-games/shrine-guard/`, report `docs/trials/2026-12-20-shrine-guard/`. Owner has the export to play; no opinion yet.
+- **Gaps closed (engine):** action `gameSpeed` (0.25–4, formula; everything timed speeds up, screens and taps keep real time; back to 1 at a scene start); a button over the game (`fixed`, or an object of an open `screen`) that a tapObject rule names takes the tap from the world under it (`pickTap`); `route.start` "nearest"; `shoot` aimed `range` and `aimAt` first/last/nearest (farthest along its route); `barMaxOf`.
+- **Gaps closed (tools, checks, docs):** the lab takes taps anywhere in a tall phone's view (its size read at start; the refusal names it) and its tap receipts (`taps`) follow the button rule and are documented; `check` counts a lose screen (openScreen "lose"…) as stakes and lists up to 12 too-small items; design facts `endingScreens`; genre guide `genres/tower-defense.md` (read_guide `genre-tower-defense`, structure `tower-defense`, "tower defense" with a space matches, plan genre `tower-defense`); `new` says "tower" is a climbing platformer and points a tower defense to Shrine Guard; docs: tap/tapObject rules, wait in sub-rules, frameBy numbering, plan line limit 240, autoplay → lab scripts for strategy games, base-games list. Shrine Guard README notes the newer blocks (the game itself unchanged; `check` now 6 of 6).
+- **Tests:** `scripts/agent-gaps-5.smoke.mjs`, `scripts/base-shrine.smoke.mjs`, `scripts/mcp-play.smoke.mjs` (new; in npm test and CI); `mcp.smoke` and `m3b-design.smoke` updated.
+- **Not done:** Shrine Guard not moved to the new blocks (it would need a rebalance); no "what got through" summary in the lab; `spawn.prefab`/`setVariable.name` still cannot be computed; the export watermark still covers the bottom-left corner for five seconds.
+- **CI:** run 50696628239 on 0dfb34b: 94 jobs passed (2 skipped by design).
+- **Next steps:** the owner's yes to merge (with Shrine Guard); his opinion on Shrine Guard and Stone Temple.
+
 ## Agent gaps 4, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-4`, merged (PR #22)
 
 - **Asked:** «بازی بد نیست، اشکالات رو برطرف کن فعلا تا بعدا نظرنو دریاره بازی میگم» (the game is not bad; fix the gaps for now; my opinion on the game later). Branch from `claude/stone-temple-trial` (it has Stone Temple), with main merged in.

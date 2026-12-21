@@ -4,14 +4,14 @@ _Made from the engine code by `npm run catalogue` (scripts/catalogue.mjs); do no
 
 A Bazisaz game is one JSON file (a **project**): scenes; in each scene, objects with **behaviors** and a **visual**, prefabs (templates copied during play), and **rules**. A rule is "when <trigger> [if <condition>] then <actions> [otherwise <actions>] [sub-rules]". Numbers and texts the game keeps are **values** (project variables, text variables, lists). Objects belong to **groups** (their `tags`), which rules and behaviors name. A **screen** over the game is the set of objects with the same `screen`, shown by the action openScreen. Rules can be put in **rule groups** (`group`, a folder in the editor) with a `note`.
 
-Format version 3: 36 triggers, 90 actions, 38 behaviors, 9 visuals, 9 kinds of amount.
+Format version 3: 36 triggers, 91 actions, 38 behaviors, 9 visuals, 9 kinds of amount.
 
 ## Contents
 
 - [The project](#the-project) · [References: who and where](#references-who-and-where)
 - [Triggers](#triggers): [tap](#trigger-tap) · [tapObject](#trigger-tapobject) · [pointer](#trigger-pointer) · [swipe](#trigger-swipe) · [holding](#trigger-holding) · [padButton](#trigger-padbutton) · [inputDone](#trigger-inputdone) · [touch](#trigger-touch) · [near](#trigger-near) · [interact](#trigger-interact) · [land](#trigger-land) · [offscreen](#trigger-offscreen) · [noneLeft](#trigger-noneleft) · [dead](#trigger-dead) · [hit](#trigger-hit) · [thrown](#trigger-thrown) · [rest](#trigger-rest) · [snap](#trigger-snap) · [start](#trigger-start) · [every](#trigger-every) · [eachEvery](#trigger-eachevery) · [after](#trigger-after) · [message](#trigger-message) · [value](#trigger-value) · [line](#trigger-line) · [sequenceDone](#trigger-sequencedone) · [tutorialDone](#trigger-tutorialdone) · [variable](#trigger-variable) · [textEquals](#trigger-textequals) · [reward](#trigger-reward) · [useItem](#trigger-useitem) · [useItemOn](#trigger-useitemon) · [called](#trigger-called) · [asked](#trigger-asked) · [tweenDone](#trigger-tweendone) · [attackPhase](#trigger-attackphase)
 - [Conditions](#conditions)
-- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [cast](#action-cast) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [remember](#action-remember) · [undo](#action-undo) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
+- [Actions](#actions): [playSound](#action-playsound) · [playMusic](#action-playmusic) · [musicIntensity](#action-musicintensity) · [effect](#action-effect) · [burst](#action-burst) · [floatText](#action-floattext) · [shake](#action-shake) · [focus](#action-focus) · [zoomPunch](#action-zoompunch) · [shockwave](#action-shockwave) · [vfx](#action-vfx) · [slowMotion](#action-slowmotion) · [gameSpeed](#action-gamespeed) · [vibrate](#action-vibrate) · [feedback](#action-feedback) · [setSound](#action-setsound) · [setColor](#action-setcolor) · [setImage](#action-setimage) · [setText](#action-settext) · [resize](#action-resize) · [setOpacity](#action-setopacity) · [flash](#action-flash) · [layer](#action-layer) · [setLook](#action-setlook) · [setDarkness](#action-setdarkness) · [showAd](#action-showad) · [showRewardedAd](#action-showrewardedad) · [setValue](#action-setvalue) · [shuffle](#action-shuffle) · [swap](#action-swap) · [settle](#action-settle) · [slideAll](#action-slideall) · [step](#action-step) · [checkpoint](#action-checkpoint) · [respawn](#action-respawn) · [moveTo](#action-moveto) · [cast](#action-cast) · [glide](#action-glide) · [moveBy](#action-moveby) · [moveRandom](#action-moverandom) · [push](#action-push) · [jump](#action-jump) · [turn](#action-turn) · [tween](#action-tween) · [setEffect](#action-seteffect) · [setBehavior](#action-setbehavior) · [remember](#action-remember) · [undo](#action-undo) · [openScreen](#action-openscreen) · [closeScreen](#action-closescreen) · [kick](#action-kick) · [spin](#action-spin) · [cut](#action-cut) · [setPhysics](#action-setphysics) · [resetVariables](#action-resetvariables) · [recordScore](#action-recordscore) · [achieve](#action-achieve) · [destroy](#action-destroy) · [show](#action-show) · [hide](#action-hide) · [damage](#action-damage) · [shoot](#action-shoot) · [nextScene](#action-nextscene) · [restartScene](#action-restartscene) · [saveGame](#action-savegame) · [send](#action-send) · [pause](#action-pause) · [resume](#action-resume) · [setGravity](#action-setgravity) · [zoom](#action-zoom) · [setVariable](#action-setvariable) · [setTextVariable](#action-settextvariable) · [spawn](#action-spawn) · [goToScene](#action-gotoscene) · [loadGame](#action-loadgame) · [blast](#action-blast) · [give](#action-give) · [take](#action-take) · [say](#action-say) · [wait](#action-wait) · [call](#action-call) · [listAdd](#action-listadd) · [listRemove](#action-listremove) · [listGet](#action-listget) · [listCount](#action-listcount) · [forEach](#action-foreach) · [listSet](#action-listset) · [listShuffle](#action-listshuffle) · [repeat](#action-repeat) · [sequence](#action-sequence) · [tutorial](#action-tutorial)
 - [Behaviors](#behaviors): [jumper](#behavior-jumper) · [walker](#behavior-walker) · [moves](#behavior-moves) · [steer](#behavior-steer) · [followFinger](#behavior-followfinger) · [draggable](#behavior-draggable) · [interactable](#behavior-interactable) · [mover](#behavior-mover) · [homing](#behavior-homing) · [patrol](#behavior-patrol) · [route](#behavior-route) · [chase](#behavior-chase) · [attack](#behavior-attack) · [guard](#behavior-guard) · [launch](#behavior-launch) · [wave](#behavior-wave) · [attach](#behavior-attach) · [signpost](#behavior-signpost) · [body](#behavior-body) · [physics](#behavior-physics) · [joint](#behavior-joint) · [field](#behavior-field) · [camera](#behavior-camera) · [spawner](#behavior-spawner) · [lifetime](#behavior-lifetime) · [animate](#behavior-animate) · [particles](#behavior-particles) · [light](#behavior-light) · [rotate](#behavior-rotate) · [pulse](#behavior-pulse) · [blink](#behavior-blink) · [trail](#behavior-trail) · [streak](#behavior-streak) · [afterimage](#behavior-afterimage) · [scrollImage](#behavior-scrollimage) · [slider](#behavior-slider) · [layout](#behavior-layout) · [custom](#behavior-custom)
 - [Visuals](#visuals): [terrain](#visual-terrain) · [rect](#visual-rect) · [ellipse](#visual-ellipse) · [image](#visual-image) · [text](#visual-text) · [bar](#visual-bar) · [tiles](#visual-tiles) · [bag](#visual-bag) · [input](#visual-input)
 - [Amounts and formulas](#amounts-and-formulas) · [Names the engine knows](#names-the-engine-knows)
@@ -115,6 +115,7 @@ A thing in a scene, or a prefab to copy during play: where it is, its size, how 
 | `healthBar` | `boolean` |  | Shows a small health bar above it. |  |
 | `barOf` | `string` |  | Shows a small bar above it for one of its own values instead, such as a life kept in a value `hp` that rules lower: full at `barMax`, or at the value it started with. One bar per object, so every enemy shows its own. |  |
 | `barMax` | `number` |  | The value of `barOf` at which the bar is full; by default the object's starting value. |  |
+| `barMaxOf` | `string` |  | Another of its own values that holds the full point, for a life raised by rules (a stronger wave, an elite): set both `hp` and `mhp` when it is made and the bar starts full. Wins over `barMax`. |  |
 | `round` | `boolean` |  | Treats the object as a circle when testing what it touches. Solid walls still stop it as a box. |  |
 | `rotation` | `number` |  | Turn, in degrees clockwise. What the object touches is tested against the turned shape; solid walls still stop it as an unturned box. |  |
 | `locked` | `boolean` |  | Editor only: the object cannot be picked or moved by clicking in the scene, like a background that should stay put. |  |
@@ -396,7 +397,7 @@ The `when` of a rule. "first" and "second" in its actions are the objects the tr
 ### tap
 <a id="trigger-tap"></a>
 
-**Fires each time the player taps the screen, anywhere but on an on-screen button.**
+**Fires each time the player taps the screen, anywhere but on a button: an object that some `tapObject` rule of the scene names, on the screen or in the world (a tap on a map pad that has its own tapObject rule does not fire this), a joystick, or a usable thing in the bag.** A panel's own background is not a button unless a tapObject rule names it.
 
 In the editor: «صفحه لمس می‌شود» (group «لمس صفحه و دسته‌ی بازی»).
 
@@ -413,7 +414,7 @@ Related: [tapObject](#trigger-tapobject), [pointer](#trigger-pointer), [swipe](#
 ### tapObject
 <a id="trigger-tapobject"></a>
 
-**Fires each time the player taps an object of `target`, like a button.** That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that key does the same, so an on-screen button also works from a keyboard: "ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight" (or WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.)
+**Fires each time the player taps an object of `target`, like a button.** That object is "first". With `key` (a KeyboardEvent code such as "KeyP" or "Escape"), pressing that key does the same, so an on-screen button also works from a keyboard: "ArrowUp"/"ArrowDown"/"ArrowLeft"/"ArrowRight" (or WASD) on a grid game's arrow buttons move by keyboard too. (`padButton` is a gamepad's; keyboard arrows go through here.) One tap goes to one object per rule (the top one), but to every rule whose target is under the finger; except that an object over the game that a tapObject rule names (`fixed`, or part of a `screen` that is open) takes the tap from everything of the world under it (a build card over a map pad does not also tap the pad). A button's text or icon with the button's tag is safe: still one tap per rule.
 
 In the editor: «روی یک شیء زده می‌شود» (group «لمس صفحه و دسته‌ی بازی»).
 
@@ -429,7 +430,7 @@ Example:
 {"type":"tapObject","target":{"by":"id","id":"player"}}
 ```
 
-Related: [padButton](#trigger-padbutton), [tap](#trigger-tap), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding).
+Related: [tap](#trigger-tap), [padButton](#trigger-padbutton), [pointer](#trigger-pointer), [swipe](#trigger-swipe), [holding](#trigger-holding).
 
 ### pointer
 <a id="trigger-pointer"></a>
@@ -777,7 +778,7 @@ Example:
 {"type":"every","seconds":1}
 ```
 
-Related: [afterimage](#behavior-afterimage), [start](#trigger-start), [eachEvery](#trigger-eachevery), [after](#trigger-after).
+Related: [gameSpeed](#action-gamespeed), [afterimage](#behavior-afterimage), [start](#trigger-start), [eachEvery](#trigger-eachevery), [after](#trigger-after).
 
 ### eachEvery
 <a id="trigger-eachevery"></a>
@@ -797,7 +798,7 @@ Example:
 {"type":"eachEvery","target":{"by":"id","id":"player"},"seconds":2}
 ```
 
-Related: [wait](#action-wait), [start](#trigger-start), [every](#trigger-every), [after](#trigger-after).
+Related: [gameSpeed](#action-gamespeed), [wait](#action-wait), [start](#trigger-start), [every](#trigger-every), [after](#trigger-after).
 
 ### after
 <a id="trigger-after"></a>
@@ -1418,6 +1419,25 @@ Example:
 ```
 
 Related: [playSound](#action-playsound), [playMusic](#action-playmusic), [effect](#action-effect), [burst](#action-burst), [floatText](#action-floattext), [shake](#action-shake).
+
+### gameSpeed
+<a id="action-gamespeed"></a>
+
+**The whole game runs `speed` times as fast (0.25–4) until this is done again or a scene starts: 2 for a "2x" button, 1 back to normal.** Everything the game counts in time speeds up: walkers and routes, timers (`every`, `eachEvery`, `wait`), glides, shots, animations, particles, lifetimes. Taps, swipes, words and a scene change's fade stay at real time; slow motion and hit stops work on top of it. A formula may give the speed: {"formula":"spd"}.
+
+In the editor: «سرعت بازی» (group «صدا و جلوه»).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `speed` | `Amount` | yes | Editor range 0.25 to 4, step 0.25. | چند برابر |
+
+Example:
+
+```json
+{"type":"gameSpeed","speed":2}
+```
+
+Related: [every](#trigger-every), [eachEvery](#trigger-eachevery), [wait](#action-wait), [playSound](#action-playsound), [playMusic](#action-playmusic), [effect](#action-effect), [burst](#action-burst), [floatText](#action-floattext), [shake](#action-shake).
 
 ### vibrate
 <a id="action-vibrate"></a>
@@ -2406,7 +2426,7 @@ Related: [push](#action-push), [destroy](#action-destroy), [spawn](#action-spawn
 ### shoot
 <a id="action-shoot"></a>
 
-**Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right). spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the nearest object of `aimTag`.** The prefab's picture should point up; it is turned to fly the way it goes.
+**Fires copies of a prefab from an object. single: one, toward `direction` (degrees: -90 up, 90 down, 0 right). spread: `count` fanned over `spread` degrees. ring: `count` all the way round. aimed: like spread, but at the nearest object of `aimTag`.** The prefab's picture should point up; it is turned to fly the way it goes. Aimed only, for towers: `range` (pixels between centres) fires only at an object that near, and not at all when none is; `aimAt` "first" picks, of those, the one farthest along its `route` (nearest the end of the road), "last" the one least far, "nearest" (default) the nearest.
 
 In the editor: «شلیک با الگو» (group «اشیا»).
 
@@ -2420,14 +2440,16 @@ In the editor: «شلیک با الگو» (group «اشیا»).
 | `spread` | `Amount` | yes | Editor range 5 to 180, step 5. Only used with some values of the other fields. | باز شدن بادبزن |
 | `speed` | `Amount` | yes | Editor range 100 to 2000, step 20. | سرعت |
 | `aimTag` | `string` |  | Is the name of a group (tag). When absent: `""`. Only used with some values of the other fields. | هدف از این گروه |
+| `range` | `Amount` |  | Only used with some values of the other fields. | برد (اختیاری) |
+| `aimAt` | `'nearest' \| 'first' \| 'last'` |  | One of: `nearest`, `first`, `last`. When absent: `"nearest"`. Only used with some values of the other fields. | کدام هدف |
 
 Example:
 
 ```json
-{"type":"shoot","from":{"by":"id","id":"player"},"prefab":"bullet","pattern":"spread","count":3,"direction":-90,"spread":40,"speed":700,"aimTag":""}
+{"type":"shoot","from":{"by":"id","id":"tower"},"prefab":"arrow","pattern":"aimed","count":1,"direction":0,"spread":10,"speed":600,"aimTag":"foe","range":220,"aimAt":"first"}
 ```
 
-Related: [destroy](#action-destroy), [spawn](#action-spawn), [show](#action-show), [hide](#action-hide), [damage](#action-damage), [setBehavior](#action-setbehavior).
+Related: [route](#behavior-route), [destroy](#action-destroy), [spawn](#action-spawn), [show](#action-show), [hide](#action-hide), [damage](#action-damage), [setBehavior](#action-setbehavior).
 
 ### nextScene
 <a id="action-nextscene"></a>
@@ -2773,7 +2795,7 @@ Example:
 ### wait
 <a id="action-wait"></a>
 
-**Pauses this rule: the actions after it run `seconds` later.** `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing.
+**Pauses this rule: the actions after it run `seconds` later.** `first` and `second` still mean the same objects then (in an `eachEvery` rule, the same one of the group); if one was destroyed meanwhile, the actions on it do nothing. Only the actions after it in the same list wait: the rule's sub-rules, and the rules after it, run at once.
 
 In the editor: «کمی صبر کن» (group «صحنه و جریان بازی»).
 
@@ -2787,7 +2809,7 @@ Example:
 {"type":"wait","seconds":1}
 ```
 
-Related: [eachEvery](#trigger-eachevery), [goToScene](#action-gotoscene), [nextScene](#action-nextscene), [restartScene](#action-restartscene), [saveGame](#action-savegame), [loadGame](#action-loadgame), [send](#action-send).
+Related: [gameSpeed](#action-gamespeed), [eachEvery](#trigger-eachevery), [goToScene](#action-gotoscene), [nextScene](#action-nextscene), [restartScene](#action-restartscene), [saveGame](#action-savegame), [loadGame](#action-loadgame), [send](#action-send).
 
 ### call
 <a id="action-call"></a>
@@ -3276,6 +3298,7 @@ In the editor: «رفتن روی مسیر» (group «حرکت خودکار»).
 | `tag` | `string` | yes | Is the name of a group (tag). | گروه نشانه‌های مسیر |
 | `speed` | `number` | yes | Editor range 10 to 1000, step 10. | سرعت |
 | `end` | `'loop' \| 'back' \| 'stop'` | yes | At the last marker: start again from the first, go back the way it came, or stay there. One of: `loop`, `back`, `stop`. | در آخر مسیر |
+| `start` | `'first' \| 'nearest'` |  | Where a walker begins: at the first marker (the default), or `nearest`: on the stretch of road nearest to where it is, heading for the marker after it (a monster made in the middle of the road, such as a boss's child, walks on instead of going back to the start). Only when it starts; a route changed later keeps its progress. One of: `first`, `nearest`. When absent: `"first"`. | از کجا شروع کند |
 | `onlyIn` | `number[]` |  | Works only while the object's own value `state` is one of these numbers; absent: always. |  |
 
 Example:
@@ -3284,7 +3307,7 @@ Example:
 {"type":"route","tag":"waypoint","speed":200,"end":"loop"}
 ```
 
-Related: [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [chase](#behavior-chase), [guard](#behavior-guard), [launch](#behavior-launch).
+Related: [shoot](#action-shoot), [mover](#behavior-mover), [homing](#behavior-homing), [patrol](#behavior-patrol), [chase](#behavior-chase), [guard](#behavior-guard), [launch](#behavior-launch).
 
 ### chase
 <a id="behavior-chase"></a>
@@ -4062,7 +4085,7 @@ Example:
 | `hurtFrames` | `string[]` |  | Shown briefly after damage, before movement poses. |  |
 | `faces` | `{ down: string[]; up: string[]; left: string[]; right: string[] }` |  | Seen from above (no gravity): one set of pictures for each way it can face. The first of a set is it standing, the whole set is it walking that way; it keeps facing the way it last went. Used instead of `frames`, `moveFrames` and `flip`. Character sheets seen from above come with these four columns. |  |
 | `flip` | `boolean` |  | Mirrors the picture when the object moves left, so a character drawn facing right always faces where it is going. |  |
-| `frameBy` | `string` |  | Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. |  |
+| `frameBy` | `string` |  | Instead of animating, shows the picture whose number is this value of the object: 0 the first, 1 the next. A card shows its back at 0 and its face at 1. The pictures are `asset` then `frames`: with {"asset":"back","frames":["face"]}, 0 is "back" and 1 is "face" (do not repeat `asset` in `frames`). |  |
 | `once` | `boolean` |  | Plays the animation through once and holds its last picture, like an explosion. |  |
 | `crop` | `{ x: number; y: number; w: number; h: number }` |  | Shows only this part of the picture, as fractions of it (0 to 1): a piece of something broken, one picture of a sheet. |  |
 | `repeat` | `'x' \| 'y'` |  | Repeats the picture to fill the object instead of stretching it: sideways (fitted to the height) or downward (fitted to the width). One of: `x`, `y`. |  |

@@ -4,6 +4,9 @@
 node scripts/game.mjs solve game.json plan.json [--set room=3] [--seconds 300] [--max-states 100000] [--no-dead-ends] [--json]
 ```
 
+As an MCP tool: `solve_puzzle` on the open game, with `plan` (the same JSON), `set`, `scene`, `seconds` (at most
+600) and `maxStates`; the answer is the same text.
+
 It searches every position a room can reach, breadth first, **playing the game itself**: before each move it puts the
 position back in a moment (the same snapshot the actions `remember`/`undo` use), makes the move as a player would (a
 swipe, a key, a tap), lets the game settle, and reads the new position. Equal positions reached by different paths
