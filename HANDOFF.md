@@ -51,7 +51,8 @@ other did. **It is the single source of truth for "where are we".**
 - **Tools and docs:** command `game.mjs art-library [pack] | find <words> | sheet <folder>` (`scripts/art-library.mjs`; the sheet is a labelled picture drawn in Chrome), MCP `find_art`, guide `docs/agents/art-library.md` (read_guide `art-library`): choose by view, a look of its own (the base games all use ninja-adventure), one look per game, how to use strips and sheets, only CC0 may be added. Quick start, cli.md, base-games.md, AGENTS-GAMES.md point to it.
 - **Not in the library (the shell reaches only GitHub):** Tiny Dungeon, Pixel Frog, SunnyLand, Gothicvania, 0x72, LuizMelo, Zelda-like. The owner can send their zips or allow the sites; then add them to `build/packs.py` and run the importer.
 - **Tests:** `scripts/art-library.smoke.mjs` (new; in npm test and CI); `mcp.smoke` (tool list), `catalogue`, `learning` passed locally.
-- **Next steps:** CI on the branch, the owner's yes to merge; then (his choice) a fresh agent makes a game with a pack other than ninja-adventure.
+- **CI:** run 50787757594 on 81fd324: 95 jobs passed (2 skipped by design).
+- **Next steps:** the owner's yes to merge; then (his choice) a fresh agent makes a game with a pack other than ninja-adventure.
 
 ## Agent gaps 5, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-5`, merged (PR #23)
 
