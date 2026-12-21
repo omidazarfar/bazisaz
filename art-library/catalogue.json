@@ -1,0 +1,281 @@
+{
+ "version": 1,
+ "note": "Made by art-library/build/import.py from build/packs.py; every pack is CC0.",
+ "packs": [
+  {
+   "id": "ninja-adventure",
+   "name": "Ninja Adventure",
+   "by": "Pixel-boy and AAA",
+   "source": "https://github.com/pixel-boy/NinjaAdventure",
+   "page": "https://pixel-boy.itch.io/ninja-adventure-asset-pack",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "pixel art, bright, black outlines",
+   "scale": "16 px tiles and characters",
+   "contents": "60+ animated characters and monsters (4-direction walk sheets), 4 bosses, animals, tilesets (field, dungeon, house, water, cliffs), items, weapons, effects, UI frames, 37 music tracks, 140 sounds",
+   "genres": "action RPG, survivors, top-down puzzle, tower defense (all three base games use it)",
+   "counts": {
+    "images": 2250,
+    "sounds": 188,
+    "fonts": 1,
+    "mb": 19.0
+   }
+  },
+  {
+   "id": "prehistoric-platformer",
+   "name": "Prehistoric Platformer",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "side",
+   "style": "pixel art, warm and bright",
+   "scale": "16 px tiles; characters and monsters in sprite sheets",
+   "contents": "a caveman (run, jump, attack), dinosaurs, a pterodactyl, turtles, ground and platform tiles, trees, rocks, bones, eggs, food, effects, HUD, 4 music tracks, 12 sounds",
+   "genres": "side-view platformer, runner",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 176,
+    "sounds": 19,
+    "fonts": 0,
+    "mb": 3.3
+   }
+  },
+  {
+   "id": "backgrounds",
+   "name": "Backgrounds",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "side",
+   "style": "pixel art, layered for parallax",
+   "scale": "screens of about 256 x 192 px",
+   "contents": "12 side-view scenes as separate layers: forest, desert, storm, sea, temple, canyon, city, cave, train, castle, lava and more",
+   "genres": "behind any side-view game: platformer, runner, shoot-em-up",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 146,
+    "sounds": 0,
+    "fonts": 0,
+    "mb": 0.8
+   }
+  },
+  {
+   "id": "rpg-battle-system",
+   "name": "RPG Battle System",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "front",
+   "style": "pixel art, large animated heroes and monsters",
+   "scale": "hero frames 200 to 300 px; monsters in sheets",
+   "contents": "heroes and 20+ monsters with idle, attack and hit animations, battle backgrounds, magic effects, items, a menu font and HUD, 8 music tracks, 40 sounds",
+   "genres": "turn-based battles, card battler, auto battler, boss rush",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 283,
+    "sounds": 56,
+    "fonts": 0,
+    "mb": 8.2
+   }
+  },
+  {
+   "id": "space-shooter",
+   "name": "Space Shooter",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "pixel art, purple space, cute ships",
+   "scale": "ships about 32 to 64 px",
+   "contents": "player ships, enemy ships and bosses, shots, asteroids, planets, power-ups, explosions, HUD, 4 music tracks, 21 sounds",
+   "genres": "vertical shoot-em-up, arena shooter",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 82,
+    "sounds": 25,
+    "fonts": 0,
+    "mb": 1.8
+   }
+  },
+  {
+   "id": "top-down-shooter",
+   "name": "Top Down Shooter",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "pixel art, modern and sci-fi",
+   "scale": "16 px heads and tiles, robots about 50 px",
+   "contents": "soldiers, robots, a tank, a car, guns, shots, floor and wall tiles, crates, HUD, 4 music tracks, 17 sounds",
+   "genres": "twin-stick shooter, arena survival",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 104,
+    "sounds": 21,
+    "fonts": 0,
+    "mb": 1.2
+   }
+  },
+  {
+   "id": "medieval-fantasy",
+   "name": "Medieval Fantasy",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "pixel art, overworld map",
+   "scale": "16 px",
+   "contents": "castles, houses, towers, walls, trees, knights, villagers, a dragon, monsters, farm animals, food, shields, effects, HUD, 6 music tracks, 20 sounds",
+   "genres": "overworld RPG, kingdom builder, strategy map",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 145,
+    "sounds": 26,
+    "fonts": 0,
+    "mb": 2.8
+   }
+  },
+  {
+   "id": "western-fps-2d",
+   "name": "Western FPS 2D",
+   "by": "Pixel-boy (Sparklin Labs, Superpowers)",
+   "source": "https://github.com/sparklinlabs/superpowers-asset-packs",
+   "page": "https://sparklinlabs.itch.io/superpowers",
+   "licence": "CC0",
+   "view": "first-person",
+   "style": "pixel art, warm western",
+   "scale": "people in sheets 66 px tall, 32 px tiles, guns large",
+   "contents": "bandits and townsfolk facing the player, revolvers and rifles held in first person, saloon walls, doors and windows, gold, items, explosions, HUD, 7 music tracks, 27 sounds",
+   "genres": "shooting gallery, tap-to-shoot, quick-draw duel",
+   "notes": "By Pixel-boy, the artist of Ninja Adventure: the same hand, so it sits well beside it but looks related.",
+   "counts": {
+    "images": 247,
+    "sounds": 39,
+    "fonts": 0,
+    "mb": 4.1
+   }
+  },
+  {
+   "id": "kenney-1bit",
+   "name": "1-Bit Pack",
+   "by": "Kenney",
+   "source": "https://github.com/ETdoFresh/kenney.nl",
+   "page": "https://kenney.nl/assets/1-bit-pack",
+   "licence": "CC0",
+   "view": "mixed",
+   "style": "1-bit: one colour on black, or a small coloured palette",
+   "scale": "16 x 16 tiles, 1 px apart",
+   "contents": "1,078 tiles in sheets: heroes, monsters, dungeon, town, interior, platformer, vehicles, weapons, icons, letters",
+   "genres": "roguelike, dungeon crawler, puzzle, retro platformer",
+   "notes": "Sheets only: Tilesheet/colored_transparent.png and monochrome_transparent.png are 16 x 16 tiles with 1 px between them (the _packed sheets have none). Cut tiles in your builder.",
+   "counts": {
+    "images": 12,
+    "sounds": 0,
+    "fonts": 0,
+    "mb": 0.6
+   }
+  },
+  {
+   "id": "kenney-scribble-platformer",
+   "name": "Scribble Platformer",
+   "by": "Kenney",
+   "source": "https://github.com/ETdoFresh/kenney.nl",
+   "page": "https://kenney.nl/assets/scribble-platformer",
+   "licence": "CC0",
+   "view": "side",
+   "style": "hand-drawn black-and-white scribbles",
+   "scale": "64 px tiles (the 128 px Retina twins are left out)",
+   "contents": "players (walk, jump), enemies, ground and platform tiles, items, flags, signs, HUD",
+   "genres": "side-view platformer, doodle-style puzzle",
+   "counts": {
+    "images": 105,
+    "sounds": 0,
+    "fonts": 0,
+    "mb": 0.2
+   }
+  },
+  {
+   "id": "kenney-tower-defense",
+   "name": "Tower Defense (Top-Down)",
+   "by": "Kenney",
+   "source": "https://github.com/ETdoFresh/kenney.nl",
+   "page": "https://kenney.nl/assets/tower-defense-top-down",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "flat vector cartoon",
+   "scale": "64 px tiles",
+   "contents": "300 tiles: grass, sand, roads and their turns, towers, turrets, cannons, soldiers, tanks, planes, rockets",
+   "genres": "tower defense, top-down war, strategy",
+   "counts": {
+    "images": 300,
+    "sounds": 0,
+    "fonts": 0,
+    "mb": 1.1
+   }
+  },
+  {
+   "id": "kenney-roguelike-rpg",
+   "name": "Roguelike / RPG Pack",
+   "by": "Kenney",
+   "source": "https://github.com/ETdoFresh/kenney.nl",
+   "page": "https://kenney.nl/assets/roguelike-rpg-pack",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "pixel art, soft colours",
+   "scale": "16 x 16 tiles, 1 px apart",
+   "contents": "1,700 tiles in one sheet: terrain, water, trees, houses, walls, furniture, characters, items",
+   "genres": "top-down RPG, town builder, roguelike",
+   "notes": "Sheet only: Spritesheet/roguelikeSheet_transparent.png, 16 x 16 tiles with 1 px between them (spritesheetInfo.txt).",
+   "counts": {
+    "images": 3,
+    "sounds": 0,
+    "fonts": 0,
+    "mb": 0.6
+   }
+  },
+  {
+   "id": "kenney-space-shooter",
+   "name": "Space Shooter Redux",
+   "by": "Kenney",
+   "source": "https://github.com/ETdoFresh/kenney.nl",
+   "page": "https://kenney.nl/assets/space-shooter-redux",
+   "licence": "CC0",
+   "view": "top-down",
+   "style": "flat vector cartoon, clean",
+   "scale": "ships about 100 px, lasers 13 x 46",
+   "contents": "player ships in 4 colours, enemies, lasers, meteors, power-ups, UI, space backgrounds, 2 fonts, sounds",
+   "genres": "vertical shoot-em-up, asteroid dodger",
+   "counts": {
+    "images": 299,
+    "sounds": 7,
+    "fonts": 2,
+    "mb": 0.8
+   }
+  },
+  {
+   "id": "kenney-platformer-redux",
+   "name": "Platformer Pack Redux",
+   "by": "Kenney",
+   "source": "https://github.com/ETdoFresh/kenney.nl",
+   "page": "https://kenney.nl/assets/platformer-pack-redux",
+   "licence": "CC0",
+   "view": "side",
+   "style": "flat vector cartoon, bright",
+   "scale": "128 px tiles, players 128 x 256",
+   "contents": "5 players (walk, jump, hurt), 20+ enemies, grass, sand, snow, stone, castle and dirt tiles, items, HUD",
+   "genres": "side-view platformer, runner",
+   "counts": {
+    "images": 421,
+    "sounds": 0,
+    "fonts": 0,
+    "mb": 2.2
+   }
+  }
+ ]
+}

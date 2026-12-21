@@ -1,0 +1,19 @@
+{"pack": "kenney-1bit",
+"images": [
+  {"path": "Sample_fantasy.png", "w": 918, "h": 515},
+  {"path": "Sample_interior.png", "w": 918, "h": 515},
+  {"path": "Sample_platformer.png", "w": 918, "h": 515},
+  {"path": "Sample_urban.png", "w": 918, "h": 515},
+  {"path": "Tilesheet/colored.png", "w": 815, "h": 373},
+  {"path": "Tilesheet/colored_packed.png", "w": 768, "h": 352},
+  {"path": "Tilesheet/colored_transparent.png", "w": 815, "h": 373},
+  {"path": "Tilesheet/colored_transparent_packed.png", "w": 768, "h": 352},
+  {"path": "Tilesheet/monochrome.png", "w": 815, "h": 373},
+  {"path": "Tilesheet/monochrome_packed.png", "w": 768, "h": 352},
+  {"path": "Tilesheet/monochrome_transparent.png", "w": 815, "h": 373},
+  {"path": "Tilesheet/monochrome_transparent_packed.png", "w": 768, "h": 352}
+],
+"sounds": [
+
+],
+"fonts": []}

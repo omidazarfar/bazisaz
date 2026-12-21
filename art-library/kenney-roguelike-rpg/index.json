@@ -1,0 +1,10 @@
+{"pack": "kenney-roguelike-rpg",
+"images": [
+  {"path": "Sample1.png", "w": 918, "h": 515},
+  {"path": "Sample2.png", "w": 918, "h": 515},
+  {"path": "Spritesheet/roguelikeSheet_transparent.png", "w": 968, "h": 526}
+],
+"sounds": [
+
+],
+"fonts": []}

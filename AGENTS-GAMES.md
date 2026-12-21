@@ -702,6 +702,8 @@ careful input script). When a check fails, `known_repairs` / CLI `repairs` retur
 Tool choice and context layers: `read_guide` `workflow`.
 
 
+Art library: `art-library/`, 14 CC0 packs of real pictures and sounds (`node scripts/game.mjs art-library`, MCP `find_art`, read_guide `art-library`); copy the files a game uses into its own `art/` folder, and give a new game a pack the base games do not use.
+
 Ready-made player: `node scripts/game.mjs autoplay game.json plan.json` or the MCP tool `autoplay_game` (read_guide `autoplay`, docs/agents/autoplay.md) plays an action game from a few-line plan and reports won/lost, when, and what took the health. Use it instead of writing a bot for each game. Puzzle solver: `game.mjs solve` or the MCP tool `solve_puzzle` (read_guide `solve`): a room's fewest moves by the game's own rules, checked by playing them again.
 
 Algorithmic exploration (M3.D): read_guide `exploration`, then `explore_game` / `inspect_exploration` (CLI `game.mjs explore`). Explicit objectives/action space/seed/budget; only independently replayed witnesses count, exhaustion is not unwinnability, a failed policy is not automatically a bug.
