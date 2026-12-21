@@ -52,7 +52,8 @@ other did. **It is the single source of truth for "where are we".**
 - **Gaps closed (tools, checks, docs):** the lab takes taps anywhere in a tall phone's view (its size read at start; the refusal names it) and its tap receipts (`taps`) follow the button rule and are documented; `check` counts a lose screen (openScreen "lose"…) as stakes and lists up to 12 too-small items; design facts `endingScreens`; genre guide `genres/tower-defense.md` (read_guide `genre-tower-defense`, structure `tower-defense`, "tower defense" with a space matches, plan genre `tower-defense`); `new` says "tower" is a climbing platformer and points a tower defense to Shrine Guard; docs: tap/tapObject rules, wait in sub-rules, frameBy numbering, plan line limit 240, autoplay → lab scripts for strategy games, base-games list. Shrine Guard README notes the newer blocks (the game itself unchanged; `check` now 6 of 6).
 - **Tests:** `scripts/agent-gaps-5.smoke.mjs`, `scripts/base-shrine.smoke.mjs`, `scripts/mcp-play.smoke.mjs` (new; in npm test and CI); `mcp.smoke` and `m3b-design.smoke` updated.
 - **Not done:** Shrine Guard not moved to the new blocks (it would need a rebalance); no "what got through" summary in the lab; `spawn.prefab`/`setVariable.name` still cannot be computed; the export watermark still covers the bottom-left corner for five seconds.
-- **Next steps:** CI on the branch, then the owner's yes to merge (with Shrine Guard); his opinion on Shrine Guard and Stone Temple.
+- **CI:** run 50696628239 on 0dfb34b: 94 jobs passed (2 skipped by design).
+- **Next steps:** the owner's yes to merge (with Shrine Guard); his opinion on Shrine Guard and Stone Temple.
 
 ## Agent gaps 4, 2026-12-20 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-4`, merged (PR #22)
 
