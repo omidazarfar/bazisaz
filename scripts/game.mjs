@@ -33,6 +33,9 @@
 //                                                               adds a ready-made part (score, hearts, pause menu, buttons...)
 //   node scripts/game.mjs assets <file.json> --ids a,b [--fields metadata,palette,provenance]
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
+//   node scripts/game.mjs art-library [pack-id] [--view side] [--words "space shooter"]   the CC0 picture and sound packs to build from (docs/agents/art-library.md)
+//   node scripts/game.mjs art-library find <words> [--pack id] [--view side] [--kind picture|sound] [--limit 40]   files by name
+//   node scripts/game.mjs art-library sheet <art-library/pack/folder> [--out sheet.png] [--from 0] [--max 48]     a labelled picture of them, to look at
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
 //   node scripts/game.mjs solve <file.json> <plan.json> [--set room=3] [--seconds 300] [--max-states 100000] [--no-dead-ends] [--json]   a puzzle's fewest moves, by the game's own rules (docs/agents/solve.md)
@@ -565,6 +568,40 @@ async function cmdAutoplay() {
   if (r.status !== 'ok' || r.result === 'error') process.exitCode = 1;
 }
 
+// The art library: CC0 packs in art-library/ (docs/agents/art-library.md). No browser except for `sheet`.
+async function cmdArtLibrary() {
+  const lib = await import('./art-library.mjs');
+  const view = flags.view === undefined ? undefined : String(flags.view);
+  if (args[0] === 'find') {
+    if (!args[1]) usage();
+    const r = lib.findArt(args.slice(1).join(' '), { pack: flags.pack && String(flags.pack), view, kind: flags.kind && String(flags.kind), limit: Number(flags.limit ?? 40) });
+    if (flags.json) { console.log(JSON.stringify(r)); return; }
+    console.log(r.total ? `${r.total} file(s)${r.total > r.files.length ? `, the first ${r.files.length}` : ''}:\n${r.files.map((f) => '  ' + lib.describeFile(f)).join('\n')}` : `Nothing in the library is named like "${args.slice(1).join(' ')}". Try a shorter word, or "art-library" for the packs.`);
+    return;
+  }
+  if (args[0] === 'sheet') {
+    if (!args[1]) usage();
+    let picked;
+    try { picked = lib.sheetFiles(args[1], { from: Number(flags.from ?? 0), max: Math.min(96, Number(flags.max ?? 48)) }); } catch (e) { fail(e.message); }
+    if (!picked.files.length) fail(`No pictures in ${args[1]}.`);
+    const out = resolve(process.cwd(), String(flags.out ?? 'art-sheet.png'));
+    const { launch } = await import('./lib.mjs');
+    const browser = await launch();
+    try { await lib.drawSheet(browser, picked.files, out, { title: `${args[1]}: ${picked.files.length} of ${picked.total} pictures${picked.total > picked.files.length ? ` (from ${Number(flags.from ?? 0)}; --from for more)` : ''}` }); } finally { await browser.close(); }
+    console.log(`Wrote ${out}: ${picked.files.length} of ${picked.total} pictures. Look at it before choosing.`);
+    return;
+  }
+  if (args[0]) {
+    const p = lib.pack(args[0]);
+    if (!p) fail(`No pack "${args[0]}". The packs: ${lib.catalogue().map((x) => x.id).join(', ')}.`);
+    console.log(flags.json ? JSON.stringify({ ...p, index: undefined, folders: lib.folders(p) }) : lib.packText(p));
+    return;
+  }
+  const packs = lib.listPacks({ view, words: flags.words });
+  if (flags.json) { console.log(JSON.stringify(packs)); return; }
+  console.log(`${packs.length} pack(s), all CC0 (art-library/, docs/agents/art-library.md). "art-library <id>" for one; "art-library find <words>" for files.\n${lib.listText(packs)}`);
+}
+
 async function cmdSolve() {
   const [file, planFile] = args;
   if (!file || !planFile) usage();
@@ -714,7 +751,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { solve: cmdSolve, autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { 'art-library': cmdArtLibrary, solve: cmdSolve, autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

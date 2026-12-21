@@ -43,6 +43,16 @@ other did. **It is the single source of truth for "where are we".**
 
 ---
 
+## Art library, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/art-library`, not merged
+
+- **Asked:** the owner sent a list of 20 art packs (from another chat) to check, said not to make the next game with a new agent for now, then «انجام بده» to my proposal: put the safe packs in a library for agents.
+- **The list checked:** CC0 and usable: Kenney (Tiny Dungeon, Roguelike/RPG, 1-Bit, Space Shooter Redux, Scribble Platformer, Tower Defense), Pixel Frog Pixel Adventure (and Kings and Pigs, Treasure Hunters), SunnyLand, Gothicvania (single packs), 0x72 Dungeon Tileset II, LuizMelo Monsters, Superpowers, ArMM1998 Zelda-like, and Tiny Swords' old CC0 version. Not for this public repo: Tiny Swords (new), Cainos, Sprout Lands, Szadi (paid), Elthen (paid, terms unclear). VecMaker is a paid Windows tool. Several links pointed to third-party sites or devlogs.
+- **Made:** `art-library/` with 14 CC0 packs (44.8 MB): `ninja-adventure` (full pack), seven Superpowers 2D packs by the same artist (prehistoric-platformer, backgrounds, rpg-battle-system, space-shooter, top-down-shooter, medieval-fantasy, western-fps-2d; from GitHub), six Kenney packs (1-bit, scribble platformer, tower defense, roguelike RPG, space shooter redux, platformer pack redux; Kenney's own zips with his CC0 licence, as kept at github.com/ETdoFresh/kenney.nl). Each: `LICENSE.txt`, `preview.png`, `index.json` (sizes, frames, seconds); `catalogue.json` (view, style, contents, genres, source). Built by `art-library/build/import.py` from `build/packs.py`: GIFs without PNG → strips `name-<N>f.png` (rows past 4096 px), WAV → OGG, long music at 56 kbit/s, previews/vector/editor/duplicates left out.
+- **Tools and docs:** command `game.mjs art-library [pack] | find <words> | sheet <folder>` (`scripts/art-library.mjs`; the sheet is a labelled picture drawn in Chrome), MCP `find_art`, guide `docs/agents/art-library.md` (read_guide `art-library`): choose by view, a look of its own (the base games all use ninja-adventure), one look per game, how to use strips and sheets, only CC0 may be added. Quick start, cli.md, base-games.md, AGENTS-GAMES.md point to it.
+- **Not in the library (the shell reaches only GitHub):** Tiny Dungeon, Pixel Frog, SunnyLand, Gothicvania, 0x72, LuizMelo, Zelda-like. The owner can send their zips or allow the sites; then add them to `build/packs.py` and run the importer.
+- **Tests:** `scripts/art-library.smoke.mjs` (new; in npm test and CI); `mcp.smoke` (tool list), `catalogue`, `learning` passed locally.
+- **Next steps:** CI on the branch, the owner's yes to merge; then (his choice) a fresh agent makes a game with a pack other than ninja-adventure.
+
 ## Agent gaps 5, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/agent-gaps-5`, merged (PR #23)
 
 - **Asked:** «هر دوتارو انجام بده / بازی سوم رو بسازه» (do both proposed steps: solve and autoplay as MCP tools, and a third base game by a fresh agent), then «لیمیت خورده بودیم، کارتو تموم کن» (we hit the usage limit; finish).

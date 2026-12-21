@@ -1123,6 +1123,29 @@ tool('run_game', 'Plays the open game without a screen, on its own clock, and sa
     return text([...lines, `End: ${JSON.stringify(report.end)}`, ...(report.errors.length ? [`Errors in the page:\n${list(report.errors, 5)}`] : [])].join('\n'));
   }, READ);
 
+tool('find_art', 'The art library: 14 packs of real pictures and sounds, all CC0, in art-library/ (read_guide art-library). With nothing: the packs, with their view (top-down, side, front, first-person), style and what each is for; a new game should usually take a pack other than ninja-adventure, which the base games use. With `pack`: that pack\'s folders, sizes and notes. With `words`: the files named so ("slime", "tree", "jump", "laser"), with their size, frames and seconds. Copy the files you use into your game\'s art folder.',
+  {
+    properties: {
+      words: { type: 'string', maxLength: 80, description: 'Words in the file names, e.g. "slime" or "player jump"; a word may be the start of a name part.' },
+      pack: { type: 'string', maxLength: 40, description: 'A pack id (from the list): with words, search only it; alone, describe it.' },
+      view: { type: 'string', enum: ['top-down', 'side', 'front', 'first-person'], description: 'Only packs seen this way (mixed packs are always shown).' },
+      kind: { type: 'string', enum: ['picture', 'sound'], description: 'Only pictures or only sounds.' },
+    },
+  },
+  async ({ words, pack, view, kind }) => {
+    const lib = await import('../scripts/art-library.mjs');
+    if (words) {
+      const r = lib.findArt(words, { pack, view, kind, limit: 40 });
+      return r.total ? text(`${r.total} file(s)${r.total > r.files.length ? `, the first ${r.files.length}` : ''}:\n${r.files.map((f) => lib.describeFile(f)).join('\n')}`) : refused(`Nothing in the library is named like "${words}". Try a shorter word, or find_art without words for the packs.`);
+    }
+    if (pack) {
+      const p = lib.pack(pack);
+      return p ? text(lib.packText(p)) : refused(`No pack "${pack}". The packs: ${lib.catalogue().map((x) => x.id).join(', ')}.`);
+    }
+    const packs = lib.listPacks({ view });
+    return text(`${packs.length} pack(s), all CC0. Look at a pack's preview.png and a sheet (game.mjs art-library sheet <folder>) before choosing.\n${lib.listText(packs)}`);
+  }, READ);
+
 tool('autoplay_game', 'A ready-made player plays the open game like a person would, for minutes of game time on its own clock: it steers away from what the plan says to avoid, goes for what it says to seek, taps the plan\'s buttons (upgrades, retry, menus) and taps targets, and says how it went: won, lost or still playing when time ran out, when, in which scene, what hurt it and how much, what it tapped. Use it to learn whether a game can be won and how hard it is: run a few seeds and skills, not one. The plan (read_guide autoplay) is a few lines of JSON, no code. Long runs take minutes. values: true adds every value at the end, to start start_playtest there (values) as a player who really arrived.',
   {
     properties: {
