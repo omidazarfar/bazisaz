@@ -52,7 +52,8 @@ other did. **It is the single source of truth for "where are we".**
 - **Gaps closed (docs):** the catalogue shows a visual's own types (TileKind: autotile order, what is solid); `checkpoint` says to use a zone as tall as the level; the lives recipe's touch is phase "stay" every 0.25 s and says why; `genres/platformer.md` (phone controls, double jump, measure first, tiles, staying hazards, tall checkpoints, the route player); art-library.md (interface pieces and sounds per pack, padding frames of different sizes); base-games, quick start, cli, autoplay point to Star Hopper and the route player.
 - **Tests:** `scripts/agent-gaps-6.smoke.mjs`, `scripts/base-star.smoke.mjs` (new; in npm test and CI); `mcp.smoke` tool list.
 - **Not done:** the other eleven Star Hopper routes are not converted to the route player's format (they use the trial's game-specific fireball and boss steps); the export check's picture is still a tall phone for a landscape game; the text-size standard for landscape (27–36 px lines) left as it is.
-- **Next steps:** CI on the branch; the owner plays the double-jump build; his yes to merge.
+- **CI:** run 51189858072 on eef1280: 97 jobs passed (2 skipped by design).
+- **Next steps:** the owner plays the double-jump build (`Star Hopper 2.html`); his yes to merge.
 
 ## Art library, 2026-12-21 — Claude (the owner's reviewing chat), branch `claude/art-library`, merged (PR #24)
 
