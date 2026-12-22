@@ -34,11 +34,12 @@
 //   node scripts/game.mjs assets <file.json> --ids a,b [--fields metadata,palette,provenance]
 //   node scripts/game.mjs art <file.json> <pack.json> [--out file.json]
 //   node scripts/game.mjs art-library [pack-id] [--view side] [--words "space shooter"]   the CC0 picture and sound packs to build from (docs/agents/art-library.md)
-//   node scripts/game.mjs art-library find <words> [--pack id] [--view side] [--kind picture|sound] [--limit 40]   files by name
+//   node scripts/game.mjs art-library find [words] [--pack id] [--view side] [--kind picture|sound] [--limit 40]   files by name (no words: all of --pack)
 //   node scripts/game.mjs art-library sheet <art-library/pack/folder> [--out sheet.png] [--from 0] [--max 48]     a labelled picture of them, to look at
 //   node scripts/game.mjs batch <file.json> <operations.json> [--dry-run] [--out file.json]
 //                                                               atomic declared edits; JSON result, no write on failure
 //   node scripts/game.mjs solve <file.json> <plan.json> [--set room=3] [--seconds 300] [--max-states 100000] [--no-dead-ends] [--json]   a puzzle's fewest moves, by the game's own rules (docs/agents/solve.md)
+//   node scripts/game.mjs route <file.json> <route.json> [--scene id] [--hero id] [--set a=1] [--seconds 180] [--pictures dir] [--json]   a side-view level played by a route of steps (docs/agents/route.md)
 //   node scripts/game.mjs autoplay <file.json> [plan.json] [--seconds 300] [--seed 7] [--skill 0.8] [--set a=1,b=2] [--scene id] [--pictures dir] [--values-out end.json] [--json]
 //                                                               a ready-made player plays it from a few-line plan (docs/agents/autoplay.md)
 //                                                               and says how it went: won/lost when, what took the health, values over time
@@ -568,12 +569,28 @@ async function cmdAutoplay() {
   if (r.status !== 'ok' || r.result === 'error') process.exitCode = 1;
 }
 
+// The route player (route.mjs, docs/agents/route.md): proves a side-view level can be finished, fast, in the page.
+async function cmdRoute() {
+  const [file, routeFile] = args;
+  if (!file || !routeFile) usage();
+  const { route } = await import('./route.mjs');
+  const plan = JSON.parse(readFileSync(resolve(routeFile), 'utf8'));
+  for (const k of ['seconds', 'seed', 'limit']) if (flags[k] !== undefined) plan[k] = Number(flags[k]);
+  if (flags.scene) plan.scene = String(flags.scene);
+  if (flags.hero) plan.hero = String(flags.hero);
+  if (flags.set) plan.set = { ...(plan.set ?? {}), ...Object.fromEntries(String(flags.set).split(',').map((kv) => kv.split('=')).map(([k, v]) => [k, Number(v)])) };
+  const r = await route(load(file), plan, { pictures: flags.pictures ? resolve(String(flags.pictures)) : null });
+  console.log(flags.json ? JSON.stringify(r) : r.text);
+  if (r.status !== 'ok' || r.result !== 'won') process.exitCode = 1;
+}
+
 // The art library: CC0 packs in art-library/ (docs/agents/art-library.md). No browser except for `sheet`.
 async function cmdArtLibrary() {
   const lib = await import('./art-library.mjs');
   const view = flags.view === undefined ? undefined : String(flags.view);
   if (args[0] === 'find') {
-    if (!args[1]) usage();
+    // No words lists every file of a pack (with --pack; --kind sound for its sounds): gap 8 of the Star Hopper trial.
+    if (!args[1] && !flags.pack) usage();
     const r = lib.findArt(args.slice(1).join(' '), { pack: flags.pack && String(flags.pack), view, kind: flags.kind && String(flags.kind), limit: Number(flags.limit ?? 40) });
     if (flags.json) { console.log(JSON.stringify(r)); return; }
     console.log(r.total ? `${r.total} file(s)${r.total > r.files.length ? `, the first ${r.files.length}` : ''}:\n${r.files.map((f) => '  ' + lib.describeFile(f)).join('\n')}` : `Nothing in the library is named like "${args.slice(1).join(' ')}". Try a shorter word, or "art-library" for the packs.`);
@@ -751,7 +768,7 @@ async function cmdPlaytest() {
     finally{await engine.close();}
   }else await playtestCli(load(args[0]), flags.out, options);
 }
-const commands = { 'art-library': cmdArtLibrary, solve: cmdSolve, autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
+const commands = { route: cmdRoute, 'art-library': cmdArtLibrary, solve: cmdSolve, autoplay: cmdAutoplay, dress: cmdDress, 'inspect-presentation': cmdInspectPresentation, present: cmdPresent, environment: cmdEnvironment, explore: cmdExplore, replay: cmdReplay, 'export-web': cmdExportWeb, repairs:cmdRepairs, design:cmdDesign, structure:cmdStructure, assets:cmdAssets, art:cmdArt, batch:cmdBatch, playtest: cmdPlaytest, preflight: cmdPreflight, new: cmdNew, check: cmdCheck, shots: cmdShots, run: cmdRun, levels: cmdLevels, style: cmdStyle, library: cmdLibrary, picture: cmdPicture, sounds: cmdSounds, sound: cmdSound, 'audio-profile': cmdAudioProfile, encounter: cmdEncounter, effects: cmdEffects, 'vfx-style': cmdVfxStyle, part: cmdPart, controller: cmdController };
 if (command === '--help' || command === '-h' || command === 'help' || flags.help) usage(0);
 if (!Object.hasOwn(commands, command)) usage();
 await commands[command]();

@@ -10,6 +10,7 @@ node scripts/game.mjs art-library                       # the packs: view, style
 node scripts/game.mjs art-library --view side           # top-down, side, front, first-person (mixed packs always shown)
 node scripts/game.mjs art-library prehistoric-platformer   # one pack: its folders, sizes, notes
 node scripts/game.mjs art-library find slime            # files by name ("slim" finds Slime); --pack, --kind sound
+node scripts/game.mjs art-library find --pack space-shooter --kind sound   # no words: every sound (or picture) of a pack
 node scripts/game.mjs art-library sheet art-library/prehistoric-platformer/monsters --out monsters.png
 ```
 
@@ -34,6 +35,11 @@ As an MCP tool: `find_art` (no words: the packs; `pack`: one pack; `words`: file
 - **Look before you choose:** open `preview.png` (the Kenney packs also have `Sample*.png`: the pack in a game), then
   make a sheet of the folders you mean to use and look at it.
   Say in your design plan's `identity` line which pack and why.
+- **Interface and sound come separately.** `art-library <pack>` says what interface pieces (buttons, panels, HUD)
+  and sounds each pack has. Most packs have no buttons or panels and no sounds: plan to take them from another pack
+  of a close style, or draw plain ones (a rounded box in the pack's colours, a nine-slice panel). Many sounds are
+  only numbered (`sound/23.ogg`): list them with `find --pack <id> --kind sound` and choose by length, or by name in
+  `ninja-adventure` and `kenney-space-shooter`, whose sounds are named.
 - **One look per game.** Do not mix pixel art with vector cartoon, or pixel packs of different pixel sizes, in one
   scene. Scale pixel art by whole numbers (×2, ×3, ×4) so the pixels stay square.
 
@@ -44,6 +50,8 @@ As an MCP tool: `find_art` (no words: the packs; `pack`: one pack; `words`: file
   small: every file is carried inside it, so take two or three music tracks, not twenty.
 - **Strips:** `name-6f.png` is an animation of 6 frames side by side (`index.json` gives the frame size `w` x `h`, the
   milliseconds per frame `ms`, and `cols` when the frames wrap into rows). They were animated GIFs.
+- **Frames of one animation may differ in size** (Kenney's "Variable sizes" players): pad them to one canvas,
+  centred across and on the bottom, or the hero jumps as it walks.
 - **Sprite sheets** (most character and monster files) hold many frames in a grid: find the frame size from the
   transparent gaps on a sheet picture, or from the pack's notes. `kenney-1bit` and `kenney-roguelike-rpg` are only
   sheets: 16 × 16 tiles with 1 px between them (`_packed` sheets have none).

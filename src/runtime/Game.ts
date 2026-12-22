@@ -238,6 +238,8 @@ export interface Entity extends Box {
   seen: boolean;
   /** Where it was placed, the line a patrol moves along. */
   homeX: number;
+  /** How far its patrol has gone in all (pixels), so a new speed goes on from where it is. */
+  patrolRun?: number;
   homeY: number;
   /** Where "respawn" puts it back: the place of its last checkpoint, if it reached one. */
   checkpoint?: Point;

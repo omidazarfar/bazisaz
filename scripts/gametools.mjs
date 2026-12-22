@@ -392,6 +392,11 @@ export class Engine {
     return autoplay(project, plan, { browser: await this.#start() });
   }
 
+  async route(project, plan) {
+    const { route } = await import('./route.mjs');
+    return route(project, plan, { browser: await this.#start() });
+  }
+
   async solve(project, plan) {
     const { solve } = await import('./solve.mjs');
     return solve(project, plan, { browser: await this.#start() });

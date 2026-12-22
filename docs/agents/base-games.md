@@ -5,8 +5,9 @@ A base game (`examples/base-games/<name>/`) is a finished game made by a builder
 at the next build.
 
 The base games: `village-survivors` (action survival, four stages and four ninjas), `stone-temple` (a grid puzzle of
-24 rooms, `genre-puzzle`), `shrine-guard` (tower defense, three maps, four defenders, `genre-tower-defense`). All
-three use the `ninja-adventure` pack; a new game from nothing should take another pack (read_guide `art-library`).
+24 rooms, `genre-puzzle`), `shrine-guard` (tower defense, three maps, four defenders, `genre-tower-defense`), `star-hopper` (a side-view platformer held sideways, 12 levels in 3 worlds and a boss,
+`genre-platformer`, proved with read_guide `route`). The first three use the `ninja-adventure` pack and Star Hopper
+a Kenney pack; a new game from nothing should take a pack of its own (read_guide `art-library`).
 
 ## The loop
 

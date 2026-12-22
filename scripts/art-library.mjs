@@ -47,7 +47,7 @@ export function folders(p) {
   }).sort((a, b) => a.folder.localeCompare(b.folder));
 }
 
-/** Files whose path holds every word (a word may be the start of a name part: "slim" finds "Slime"). */
+/** Files whose path holds every word (a word may be the start of a name part: "slim" finds "Slime"); no words: every file (of `pack`, `kind`). */
 export function findArt(want, { pack: only, view, kind, limit = 40 } = {}) {
   const w = words(want);
   const hits = [];
@@ -72,7 +72,7 @@ export function describeFile(f) {
 export function packText(p) {
   const lines = [
     `${p.name} (${p.id}) by ${p.by}. Licence ${p.licence}. View: ${p.view}. Style: ${p.style}. Scale: ${p.scale}.`,
-    `Has: ${p.contents}.`, `For: ${p.genres}.`, ...(p.notes ? [p.notes] : []),
+    `Has: ${p.contents}.`, `For: ${p.genres}.`, `Interface pieces: ${p.ui}. Sounds: ${p.sounds}.`, ...(p.notes ? [p.notes] : []),
     `Files: ${p.folder}/ (${p.counts.images} pictures, ${p.counts.sounds} sounds, ${p.counts.mb} MB). Look first: ${p.preview}. From: ${p.source} (author's page ${p.page}).`,
     'Folders:',
     ...folders(p).map((f) => `  ${f.folder}/  ${f.pictures ? `${f.pictures} pictures (usually ${f.usual})${f.strips ? `, ${f.strips} strips` : ''}` : ''}${f.pictures && f.sounds ? ', ' : ''}${f.sounds ? `${f.sounds} sounds` : ''}`),

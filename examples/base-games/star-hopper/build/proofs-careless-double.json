@@ -1,0 +1,185 @@
+{
+ "about": "Careless players on the double-jump build (2026-12-22), with the route player (docs/agents/route.md): \"tapper\" holds right and taps jump twice every 1.2 s; \"doubleJumper\" holds right and does a full double jump every 2.3 s. Lost or stuck is what a careless player should get.",
+ "levels": [
+  {
+   "level": 1,
+   "tapper": {
+    "result": "lost",
+    "seconds": 14.8,
+    "why": "the fail condition came true",
+    "x": 1979
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 15.3,
+    "why": "the fail condition came true",
+    "x": 4239
+   }
+  },
+  {
+   "level": 2,
+   "tapper": {
+    "result": "lost",
+    "seconds": 6.7,
+    "why": "the fail condition came true",
+    "x": 1330
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 10.2,
+    "why": "the fail condition came true",
+    "x": 2307
+   }
+  },
+  {
+   "level": 3,
+   "tapper": {
+    "result": "time",
+    "seconds": 120,
+    "why": "120 s of game time",
+    "x": 6124
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 16.4,
+    "why": "the fail condition came true",
+    "x": 4396
+   }
+  },
+  {
+   "level": 4,
+   "tapper": {
+    "result": "lost",
+    "seconds": 5.8,
+    "why": "the fail condition came true",
+    "x": 1913
+   },
+   "doubleJumper": {
+    "result": "won",
+    "seconds": 19.5,
+    "why": "the goal was reached",
+    "x": 7038
+   }
+  },
+  {
+   "level": 5,
+   "tapper": {
+    "result": "lost",
+    "seconds": 5.1,
+    "why": "the fail condition came true",
+    "x": 1857
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 8.2,
+    "why": "the fail condition came true",
+    "x": 1468
+   }
+  },
+  {
+   "level": 6,
+   "tapper": {
+    "result": "won",
+    "seconds": 20.2,
+    "why": "the goal was reached",
+    "x": 7156
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 16.9,
+    "why": "the fail condition came true",
+    "x": 4660
+   }
+  },
+  {
+   "level": 7,
+   "tapper": {
+    "result": "lost",
+    "seconds": 9.1,
+    "why": "the fail condition came true",
+    "x": 1144
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 8.6,
+    "why": "the fail condition came true",
+    "x": 1197
+   }
+  },
+  {
+   "level": 8,
+   "tapper": {
+    "result": "lost",
+    "seconds": 4.7,
+    "why": "the fail condition came true",
+    "x": 613
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 6.2,
+    "why": "the fail condition came true",
+    "x": 748
+   }
+  },
+  {
+   "level": 9,
+   "tapper": {
+    "result": "lost",
+    "seconds": 12.4,
+    "why": "the fail condition came true",
+    "x": 4321
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 7.4,
+    "why": "the fail condition came true",
+    "x": 1300
+   }
+  },
+  {
+   "level": 10,
+   "tapper": {
+    "result": "lost",
+    "seconds": 8.6,
+    "why": "the fail condition came true",
+    "x": 2401
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 10.9,
+    "why": "the fail condition came true",
+    "x": 2404
+   }
+  },
+  {
+   "level": 11,
+   "tapper": {
+    "result": "lost",
+    "seconds": 8.6,
+    "why": "the fail condition came true",
+    "x": 2404
+   },
+   "doubleJumper": {
+    "result": "time",
+    "seconds": 120,
+    "why": "120 s of game time",
+    "x": 2404
+   }
+  },
+  {
+   "level": 12,
+   "tapper": {
+    "result": "lost",
+    "seconds": 25.7,
+    "why": "the fail condition came true",
+    "x": 1564
+   },
+   "doubleJumper": {
+    "result": "lost",
+    "seconds": 21.6,
+    "why": "the fail condition came true",
+    "x": 1564
+   }
+  }
+ ]
+}

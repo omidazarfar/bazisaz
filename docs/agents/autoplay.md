@@ -86,4 +86,5 @@ Output:
   of a second. Use `explore` for puzzles and timing; use `autoplay` for action games with enemies and pickups. It steers one hero, so a
   game played by placing and building (tower defense, strategy) is played by a lab script instead: taps on its own
   pads and buttons, a build order, values read after each wave (read_guide `genre-tower-defense`; Shrine Guard's
-  `build/bot.py`). For a puzzle's fewest moves use `solve`.
+  `build/bot.py`). For a puzzle's fewest moves use `solve`; to prove a
+  side-view level (jumps) use the route player (read_guide `route`).

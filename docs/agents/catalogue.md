@@ -547,7 +547,7 @@ Example:
 {"type":"touch","a":{"by":"tag","tag":"player"},"b":{"by":"tag","tag":"coin"}}
 ```
 
-Related: [near](#trigger-near), [land](#trigger-land), [offscreen](#trigger-offscreen), [noneLeft](#trigger-noneleft), [dead](#trigger-dead).
+Related: [checkpoint](#action-checkpoint), [near](#trigger-near), [land](#trigger-land), [offscreen](#trigger-offscreen), [noneLeft](#trigger-noneleft), [dead](#trigger-dead).
 
 ### near
 <a id="trigger-near"></a>
@@ -1846,7 +1846,7 @@ Related: [setValue](#action-setvalue), [shuffle](#action-shuffle), [swap](#actio
 ### checkpoint
 <a id="action-checkpoint"></a>
 
-**Remembers where an object is now as the place it comes back to, like touching a checkpoint flag.**
+**Remembers where an object is now as the place it comes back to, like touching a checkpoint flag.** In a side-view game the hero often jumps or falls past a flag without touching it: give the rule an invisible zone as tall as the level at the flag (a `touch` with the zone, not the flag picture), and put the hero back on the ground there.
 
 In the editor: «ثبت ایست بازرسی» (group «حرکت دادن»).
 
@@ -1860,7 +1860,7 @@ Example:
 {"type":"checkpoint","target":"first"}
 ```
 
-Related: [respawn](#action-respawn), [moveTo](#action-moveto), [cast](#action-cast), [glide](#action-glide), [tween](#action-tween), [moveBy](#action-moveby).
+Related: [touch](#trigger-touch), [respawn](#action-respawn), [moveTo](#action-moveto), [cast](#action-cast), [glide](#action-glide), [tween](#action-tween), [moveBy](#action-moveby).
 
 ### respawn
 <a id="action-respawn"></a>
@@ -2174,7 +2174,7 @@ Related: [remember](#action-remember), [musicIntensity](#action-musicintensity),
 ### openScreen
 <a id="action-openscreen"></a>
 
-**Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play.** With `pause`, the game waits behind it; taps still act.
+**Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play.** With `pause` (true when left out), the game waits behind it; taps still act. "pause": false keeps it running.
 
 In the editor: «باز کردن یک صفحه روی بازی» (group «صحنه و جریان بازی»).
 
@@ -4151,6 +4151,20 @@ Example:
 | `cell` | `number` | yes | Side of one cell, in pixels. |  |
 | `rows` | `string[]` | yes | One string per row, top to bottom. Each character is a key of `kinds`; "." is an empty cell. |  |
 | `kinds` | `Record<string, TileKind>` | yes | What each character paints, keyed by that one character. |  |
+
+**TileKind**: What one character of a tile map paints. A cell stops a body only through its groups: the map object's own `tags` plus the kind's `tags`, matched against the body's `solidTag`. So water or lava drawn in the map, which the hero must fall into, goes in a second map object whose own groups are not the hero's solid group (and its kind's tags name the danger, or an invisible box under the surface does).
+
+| field | type | required | what it is | in the editor |
+|---|---|---|---|---|
+| `autotile` | `string[]` |  | Autotile: sixteen pictures, one for each way its neighbours can be filled, index = top 1 + right 2 + bottom 4 + left 8 (a filled cell of any kind counts): 0 a block alone, 15 the middle, 5 a column, 10 a row… A missing one uses `asset`. Like Kenney's terrain sets (block, top, top_left, center, …). |  |
+| `joins` | `string[]` |  | The kinds (their keys in this map) an autotile set joins up with, as if they were its own; others give it an edge, so stone set into grass shows its own border. Not said: every filled cell joins (flagship Phase E). |  |
+| `name` | `string` | yes | Shown in the editor only. |  |
+| `color` | `string` | yes |  |  |
+| `asset` | `string` |  | A picture drawn in each cell instead of the colour. |  |
+| `tags` | `string[]` | yes | Groups every cell of this kind belongs to, on top of the map's own groups. |  |
+| `separate` | `boolean` |  | Each cell stays an object of its own, for coins or bricks that are taken away one at a time. |  |
+| `slope` | `'rise' \| 'fall'` |  | Each cell is a ramp. Ramps are always separate. One of: `rise`, `fall`. |  |
+| `style` | `TileStyle` |  | What the cells are made of, drawn with texture and light; 'flat' or absent for the plain colour. One of: `flat`, `grass`, `dirt`, `stone`, `brick`, `wood`, `ice`, `metal`, `sand`, `snow`, `water`, `lava`, `shade`. |  |
 
 Example:
 

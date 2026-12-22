@@ -1,0 +1,17 @@
+{
+ "level": 11,
+ "result": "lost",
+ "hearts": 0,
+ "coins": 6,
+ "stars": 1,
+ "frames": 1559,
+ "gameSeconds": 26.0,
+ "x": 2878,
+ "log": [
+  "heart lost at x 2823 (frame 1271)",
+  "heart lost at x 2816 (frame 1415)",
+  "heart lost at x 2878 (frame 1559)"
+ ],
+ "wallSeconds": 152,
+ "player": "follows the route to x 2514, then holds right and jumps every 36 frames"
+}

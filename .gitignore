@@ -21,3 +21,6 @@ games/
 # Python bytecode (base-game builders)
 __pycache__/
 *.pyc
+
+# Star Hopper lab proofs (build/prove.py) write their sessions here
+test-results/star-hopper/

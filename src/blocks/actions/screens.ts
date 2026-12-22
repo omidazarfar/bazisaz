@@ -6,11 +6,11 @@ import { actionBlock } from '../types';
 declare module '../../format/types' {
   interface MoreActions {
     /**
-     * Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play. With `pause`, the game waits behind it; taps still act.
+     * Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play. With `pause` (true when left out), the game waits behind it; taps still act. "pause": false keeps it running.
      * @example
      * {"type":"openScreen","screen":"levelup","pause":true}
      */
-    openScreen: { type: 'openScreen'; screen: string; pause: boolean };
+    openScreen: { type: 'openScreen'; screen: string; pause?: boolean };
     /**
      * Hides a screen over the game again; a game paused for it goes on.
      * @example
@@ -35,11 +35,12 @@ export const openScreen = actionBlock({
       { key: 'pause', label: 'بازی پشتش بایستد', kind: 'bool', fallback: true },
     ],
   },
-  sentence: (a) => `صفحه‌ی «${a.screen || '؟'}» را روی بازی باز کن${a.pause ? ' و بازی را نگه دار' : ''}`,
+  sentence: (a) => `صفحه‌ی «${a.screen || '؟'}» را روی بازی باز کن${a.pause !== false ? ' و بازی را نگه دار' : ''}`,
   check: (a, { say, scene, hint }) => {
     if (!screensOf(scene.objects).includes(a.screen)) say(`opens screen "${a.screen}", which no object of the scene belongs to.${hint('screen', a.screen)} Fix: give the objects of that screen "screen": "${a.screen}", or open one of these.`);
   },
-  run: (game, a) => game.openScreen(a.screen, a.pause),
+  // Left out, "pause" is true, as documented (gap 5 of the Star Hopper trial: absent, the game ran on behind its pause screen).
+  run: (game, a) => game.openScreen(a.screen, a.pause !== false),
 });
 
 export const closeScreen = actionBlock({

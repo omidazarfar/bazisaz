@@ -241,8 +241,10 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
   const own = !browser;
   const b = browser ?? await launch();
   const started = Date.now();
+  let opened = null;
   try {
-    const { page, errors } = await openPage(b, pathToFileURL(resolve(root, 'dist/index.html')).href, { project: game, viewport: plan.viewport, fill: true, freshStorage: true, manual: true, watermark: false, playOptions: { seed: plan.seed, ...(Object.keys(plan.set).length ? { startValues: plan.set } : {}) } });
+    opened = await openPage(b, pathToFileURL(resolve(root, 'dist/index.html')).href, { project: game, viewport: plan.viewport, fill: true, freshStorage: true, manual: true, watermark: false, playOptions: { seed: plan.seed, ...(Object.keys(plan.set).length ? { startValues: plan.set } : {}) } });
+    const { page, errors } = opened;
     await page.waitForFunction(() => window.__game && window.__bazisazReplay, { timeout: 60000 });
     if (pictures) mkdirSync(pictures, { recursive: true });
     const total = Math.round(plan.seconds * 60);
@@ -272,6 +274,8 @@ export async function autoplay(project, input = {}, { pictures = null, browser =
     ].filter(Boolean).join('\n');
     return { status: 'ok', result, seconds, scene, end, damage: state.dmg, events: state.events, taps: state.taps, pressed: state.pressed, kept: state.kept ?? [], values: state.values, errors, wallSeconds: Math.round((Date.now() - started) / 1000), text };
   } finally {
+    // A shared browser (the MCP engine's) keeps running: close the page, or every run leaves one open.
+    await opened?.page.close().catch(() => {});
     if (own) await b.close();
   }
 }

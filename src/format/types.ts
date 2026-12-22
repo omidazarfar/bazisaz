@@ -711,6 +711,12 @@ export interface TilesVisual {
   kinds: Record<string, TileKind>;
 }
 
+/**
+ * What one character of a tile map paints. A cell stops a body only through its groups: the map object's own `tags`
+ * plus the kind's `tags`, matched against the body's `solidTag`. So water or lava drawn in the map, which the hero
+ * must fall into, goes in a second map object whose own groups are not the hero's solid group (and its kind's tags
+ * name the danger, or an invisible box under the surface does).
+ */
 export interface TileKind {
   /**
    * Autotile: sixteen pictures, one for each way its neighbours can be filled, index = top 1 + right 2 +
@@ -2189,7 +2195,11 @@ export type Action =
   | { type: 'give'; item: string; amount: number; from?: Target }
   /** Takes things out of the player's bag; never fewer than none are left. */
   | { type: 'take'; item: string; amount: number }
-  /** Remembers where an object is now as the place it comes back to, like touching a checkpoint flag. */
+  /**
+   * Remembers where an object is now as the place it comes back to, like touching a checkpoint flag. In a side-view
+   * game the hero often jumps or falls past a flag without touching it: give the rule an invisible zone as tall as the
+   * level at the flag (a `touch` with the zone, not the flag picture), and put the hero back on the ground there.
+   */
   | { type: 'checkpoint'; target: Target }
   /** Puts an object back at its last checkpoint (or where the scene placed it), standing still. */
   | { type: 'respawn'; target: Target }

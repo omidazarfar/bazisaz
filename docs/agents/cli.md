@@ -20,6 +20,7 @@ used wrongly prints its own usage). A guide topic is the file `docs/agents/<topi
 | `start_playtest`, `advance_playtest`, `observe_playtest` | `playtest file.json --out dir` (JSON lines on stdin) |
 | `explore_game` | `explore file.json request.json` |
 | `autoplay_game` (ready-made player) | `autoplay file.json plan.json` (`--values-out` writes the values that `values: true` lists) |
+| `play_route` (route player) | `route file.json route.json` (a side-view level played by a route of steps; `docs/agents/route.md`) |
 | `find_art` (the art library) | `art-library [pack]`, `art-library find <words>`, `art-library sheet <folder>` (`docs/agents/art-library.md`) |
 | `solve_puzzle` (puzzle solver) | `solve file.json plan.json` (fewest moves by the game's own rules; `docs/agents/solve.md`) |
 | export | `export-web file.json --out game.zip [--check]` (`--check` opens the export like a phone and pictures it) |

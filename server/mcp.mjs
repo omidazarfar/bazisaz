@@ -1127,14 +1127,14 @@ tool('find_art', 'The art library: 14 packs of real pictures and sounds, all CC0
   {
     properties: {
       words: { type: 'string', maxLength: 80, description: 'Words in the file names, e.g. "slime" or "player jump"; a word may be the start of a name part.' },
-      pack: { type: 'string', maxLength: 40, description: 'A pack id (from the list): with words, search only it; alone, describe it.' },
+      pack: { type: 'string', maxLength: 40, description: 'A pack id (from the list): with words, search only it; with kind and no words, list all its pictures or sounds; alone, describe it.' },
       view: { type: 'string', enum: ['top-down', 'side', 'front', 'first-person'], description: 'Only packs seen this way (mixed packs are always shown).' },
       kind: { type: 'string', enum: ['picture', 'sound'], description: 'Only pictures or only sounds.' },
     },
   },
   async ({ words, pack, view, kind }) => {
     const lib = await import('../scripts/art-library.mjs');
-    if (words) {
+    if (words || (pack && kind)) {
       const r = lib.findArt(words, { pack, view, kind, limit: 40 });
       return r.total ? text(`${r.total} file(s)${r.total > r.files.length ? `, the first ${r.files.length}` : ''}:\n${r.files.map((f) => lib.describeFile(f)).join('\n')}`) : refused(`Nothing in the library is named like "${words}". Try a shorter word, or find_art without words for the packs.`);
     }
@@ -1144,6 +1144,25 @@ tool('find_art', 'The art library: 14 packs of real pictures and sounds, all CC0
     }
     const packs = lib.listPacks({ view });
     return text(`${packs.length} pack(s), all CC0. Look at a pack's preview.png and a sheet (game.mjs art-library sheet <folder>) before choosing.\n${lib.listText(packs)}`);
+  }, READ);
+
+tool('play_route', 'Plays a route through a level of the open game, on the real game with its own keys, frame by frame and fast: run right or left to an x, jump for some frames (a short press hops, a long one jumps high; a second press in the air double-jumps if the game allows), wait, land, wait for a moving thing or a value, jump onto an enemy, jump over a moving hazard, tap. Says whether the goal was reached, or the step where it got stuck and why, and how the watched values (hearts, coins, stars) changed on the way. Use it to prove each level of a side-view game can be finished; a careless player shows it can be lost. Route format: read_guide route.',
+  {
+    properties: {
+      route: { type: 'object', description: 'The route, as in read_guide route: hero (object id), scene, goal, fail, watch, steps ([["right", 700], ["jump", 20], ["land"], ["until", "saw", "x", "<=", 900], ["meet", "slime"]…]), keys, set, limit, seconds.' },
+      scene: { ...SCENE_ID, description: 'Start in this scene (overrides the route).' },
+      set: { type: 'object', additionalProperties: { type: 'number' }, description: 'Values to start with, by name (added to the route\'s set).' },
+    },
+    required: ['route'],
+  },
+  async ({ route, scene, set }) => {
+    const project = (await need()).project;
+    const r = structuredClone(route ?? {});
+    if (scene) r.scene = sceneIn(project, scene).id;
+    if (set) r.set = { ...(r.set ?? {}), ...set };
+    const out = await engine.route(project, r);
+    if (out.status !== 'ok') return refused(out.text);
+    return text(out.text);
   }, READ);
 
 tool('autoplay_game', 'A ready-made player plays the open game like a person would, for minutes of game time on its own clock: it steers away from what the plan says to avoid, goes for what it says to seek, taps the plan\'s buttons (upgrades, retry, menus) and taps targets, and says how it went: won, lost or still playing when time ran out, when, in which scene, what hurt it and how much, what it tapped. Use it to learn whether a game can be won and how hard it is: run a few seeds and skills, not one. The plan (read_guide autoplay) is a few lines of JSON, no code. Long runs take minutes. values: true adds every value at the end, to start start_playtest there (values) as a player who really arrived.',

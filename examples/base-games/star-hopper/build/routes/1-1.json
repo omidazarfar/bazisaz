@@ -1,0 +1,18 @@
+{
+  "about": "Star Hopper level 1-1 as a route for the route player (docs/agents/route.md): every coin, 3 stars, the flag.",
+  "hero": "l1-hero", "scene": "l1",
+  "goal": {"variable": "won", "op": "==", "value": 1},
+  "fail": {"variable": "won", "op": "==", "value": 2},
+  "watch": ["hp", "coins", "sn"],
+  "steps": [
+    ["right", 700], ["jump", 20], ["right", 1240], ["jump", 14], ["right", 1800], ["jump", 16],
+    ["right", 2300], ["jump", 20], ["wait", 20], ["land"], ["right", 2570], ["jump", 30],
+    ["wait", 10], ["right", 2770], ["land"], ["right", 3150], ["stop"], ["until", "l1-enS0", "x", "<=", 3370],
+    ["right", 3220], ["jump", 30], ["wait", 10], ["land"], ["right", 3700], ["jump", 20],
+    ["land"], ["stop"], ["until", "l1-enS1", "x", "<=", 4160], ["right", 4030], ["jump", 30], ["wait", 10],
+    ["land"], ["right", 4385], ["jump", 30], ["wait", 22], ["stop"], ["land"],
+    ["right", 4625], ["jump", 20], ["wait", 10], ["land"], ["right", 5000], ["jump", 30],
+    ["wait", 10], ["land"], ["right", 5440], ["jump", 30], ["wait", 10], ["land"],
+    ["right", 6500]
+  ]
+}

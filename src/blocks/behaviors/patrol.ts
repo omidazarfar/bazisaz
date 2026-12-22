@@ -14,9 +14,11 @@ export const patrol = behaviorBlock({
     ],
   },
   sentence: (b) => b.axis === 'x' ? 'به چپ و راست رفت و برگشت می‌کند' : 'بالا و پایین رفت و برگشت می‌کند',
-  step: (_game, e, b) => {
-    // A triangle wave: out to `distance` and back, at a steady speed.
-    const along = (e.age * b.speed) % (2 * b.distance);
+  step: (_game, e, b, frame) => {
+    // A triangle wave: out to `distance` and back. The distance gone is added up step by step (not age × speed), so a
+    // speed changed by setBehavior goes on from where it is instead of jumping (gap 6 of the Star Hopper trial).
+    e.patrolRun = e.patrolRun === undefined ? e.age * b.speed : e.patrolRun + b.speed * frame.dt;
+    const along = e.patrolRun % (2 * b.distance);
     const offset = b.distance - Math.abs(along - b.distance);
     if (b.axis === 'x') e.x = e.homeX + offset;
     else e.y = e.homeY + offset;

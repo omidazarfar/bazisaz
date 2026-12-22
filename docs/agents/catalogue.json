@@ -1799,6 +1799,7 @@
     }
    },
    "related": [
+    "action checkpoint",
     "trigger near",
     "trigger land",
     "trigger offscreen",
@@ -4522,6 +4523,7 @@
    "type": "checkpoint",
    "title": "ثبت ایست بازرسی",
    "purpose": "Remembers where an object is now as the place it comes back to, like touching a checkpoint flag.",
+   "about": "Remembers where an object is now as the place it comes back to, like touching a checkpoint flag. In a side-view game the hero often jumps or falls past a flag without touching it: give the rule an invisible zone as tall as the level at the flag (a `touch` with the zone, not the flag picture), and put the hero back on the ground there.",
    "group": "حرکت دادن",
    "fields": [
     {
@@ -4537,6 +4539,7 @@
     "target": "first"
    },
    "related": [
+    "trigger touch",
     "action respawn",
     "action moveTo",
     "action cast",
@@ -5417,7 +5420,7 @@
    "type": "openScreen",
    "title": "باز کردن یک صفحه روی بازی",
    "purpose": "Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play.",
-   "about": "Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play. With `pause`, the game waits behind it; taps still act.",
+   "about": "Shows every object of a screen over the game (the objects with that `screen`): a level-up choice, a shop during play. With `pause` (true when left out), the game waits behind it; taps still act. \"pause\": false keeps it running.",
    "group": "صحنه و جریان بازی",
    "fields": [
     {
@@ -11237,6 +11240,86 @@
      "type": "Record<string, TileKind>",
      "required": true,
      "about": "What each character paints, keyed by that one character."
+    }
+   ],
+   "parts": [
+    {
+     "name": "TileKind",
+     "about": "What one character of a tile map paints. A cell stops a body only through its groups: the map object's own `tags` plus the kind's `tags`, matched against the body's `solidTag`. So water or lava drawn in the map, which the hero must fall into, goes in a second map object whose own groups are not the hero's solid group (and its kind's tags name the danger, or an invisible box under the surface does).",
+     "fields": [
+      {
+       "name": "autotile",
+       "type": "string[]",
+       "required": false,
+       "about": "Autotile: sixteen pictures, one for each way its neighbours can be filled, index = top 1 + right 2 + bottom 4 + left 8 (a filled cell of any kind counts): 0 a block alone, 15 the middle, 5 a column, 10 a row… A missing one uses `asset`. Like Kenney's terrain sets (block, top, top_left, center, …)."
+      },
+      {
+       "name": "joins",
+       "type": "string[]",
+       "required": false,
+       "about": "The kinds (their keys in this map) an autotile set joins up with, as if they were its own; others give it an edge, so stone set into grass shows its own border. Not said: every filled cell joins (flagship Phase E)."
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "required": true,
+       "about": "Shown in the editor only."
+      },
+      {
+       "name": "color",
+       "type": "string",
+       "required": true
+      },
+      {
+       "name": "asset",
+       "type": "string",
+       "required": false,
+       "about": "A picture drawn in each cell instead of the colour."
+      },
+      {
+       "name": "tags",
+       "type": "string[]",
+       "required": true,
+       "about": "Groups every cell of this kind belongs to, on top of the map's own groups."
+      },
+      {
+       "name": "separate",
+       "type": "boolean",
+       "required": false,
+       "about": "Each cell stays an object of its own, for coins or bricks that are taken away one at a time."
+      },
+      {
+       "name": "slope",
+       "type": "'rise' | 'fall'",
+       "required": false,
+       "about": "Each cell is a ramp. Ramps are always separate.",
+       "values": [
+        "rise",
+        "fall"
+       ]
+      },
+      {
+       "name": "style",
+       "type": "TileStyle",
+       "required": false,
+       "about": "What the cells are made of, drawn with texture and light; 'flat' or absent for the plain colour.",
+       "values": [
+        "flat",
+        "grass",
+        "dirt",
+        "stone",
+        "brick",
+        "wood",
+        "ice",
+        "metal",
+        "sand",
+        "snow",
+        "water",
+        "lava",
+        "shade"
+       ]
+      }
+     ]
     }
    ],
    "example": {

@@ -345,11 +345,16 @@ export async function buildCatalogue(engine) {
       p.scenes[0].objects.push({ id: 'shown', name: 'Shown', x: 100, y: 100, width: 200, height: 60, visual: example, tags: [], visible: true, behaviors: [] });
       for (const problem of check(p)) problems.push(`visual ${kind}: its example does not pass the checks: ${problem}`);
     }
+    // Types of its own that a field holds (a tile map's TileKind: gap 1 of the Star Hopper trial), shown below it.
+    const fieldsOf = (i) => i.members.filter((m) => m.name !== 'kind').map((m) => ({ name: m.name, type: m.type, required: !m.optional, ...(m.doc.text ? { about: m.doc.text } : {}), ...(literals(m.type, source) ? { values: literals(m.type, source) } : {}) }));
+    const partNames = [...new Set(iface.members.flatMap((m) => m.type.match(/\b[A-Z][A-Za-z]+\b/g) ?? []))].filter((n) => source.interfaces.has(n) && !['Record', 'Ref', 'Target'].includes(n));
+    const parts = partNames.map((n) => ({ name: n, ...(source.interfaces.get(n).doc.text ? { about: source.interfaces.get(n).doc.text } : {}), fields: fieldsOf(source.interfaces.get(n)) }));
     return {
       kind,
       purpose: firstSentence(iface.doc.text),
       ...(iface.doc.text !== firstSentence(iface.doc.text) ? { about: iface.doc.text } : {}),
-      fields: iface.members.filter((m) => m.name !== 'kind').map((m) => ({ name: m.name, type: m.type, required: !m.optional, ...(m.doc.text ? { about: m.doc.text } : {}), ...(literals(m.type, source) ? { values: literals(m.type, source) } : {}) })),
+      fields: fieldsOf(iface),
+      ...(parts.length ? { parts } : {}),
       example,
     };
   });
@@ -538,7 +543,8 @@ export function markdownOf(c) {
     '',
     "An object's `visual`: how it is drawn.",
     '',
-    ...c.visuals.flatMap((v) => [`### ${v.kind}`, `<a id="visual-${v.kind}"></a>`, '', `**${v.purpose}**${v.about ? ` ${v.about.slice(v.purpose.length).trim()}` : ''}`, '', fieldTable(v.fields), 'Example:', '', '```json', json1(v.example), '```', '']),
+    ...c.visuals.flatMap((v) => [`### ${v.kind}`, `<a id="visual-${v.kind}"></a>`, '', `**${v.purpose}**${v.about ? ` ${v.about.slice(v.purpose.length).trim()}` : ''}`, '', fieldTable(v.fields),
+      ...(v.parts ?? []).flatMap((p) => [`**${p.name}**${p.about ? `: ${p.about}` : ''}`, '', fieldTable(p.fields)]), 'Example:', '', '```json', json1(v.example), '```', '']),
     '## Amounts and formulas',
     '',
     'Wherever a field takes an Amount, any of these may go:',

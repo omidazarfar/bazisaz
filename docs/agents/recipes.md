@@ -179,6 +179,7 @@ Tested: `run_game` for 3 s, holding ArrowRight: score is 3; the group سکه has
 
 - Every danger (group خطر) only sends the message آسیب (hurt); ONE rule receives it and takes the life.
 - The value hurt is a safe time: while it is 1, more touches do nothing (else one touch takes every life).
+- The touch is phase "stay" with every 0.25 s: it hurts at the first contact, and again if the player is still in the danger when the safe time ends. A plain touch fires only when contact starts, so after one hurt a player could stand on spikes or inside an enemy unharmed.
 - A separate rule: when lives <= 0, a sound, a short wait, and the game-over scene.
 
 With the tools, on a blank game (`create_game` from "blank"), in this order:
@@ -192,7 +193,7 @@ add_object {"scene":"level-1","object":{"id":"ground","name":"Ground","x":0,"y":
 add_object {"scene":"level-1","object":{"id":"player","name":"Player","x":300,"y":900,"width":80,"height":100,"visual":{"role":"hero"},"tags":["بازیکن"],"behaviors":[{"type":"body","gravity":true,"solidTag":"زمین","bounce":0,"edges":"stop","oneWay":false}]}}
 use_picture {"picture":"slime"}
 add_object {"scene":"level-1","object":{"id":"slime","name":"Slime","x":120,"y":928,"width":100,"height":72,"visual":{"$picture":"slime"},"tags":["دشمن","خطر"],"behaviors":[{"type":"patrol","axis":"x","distance":300,"speed":160}]}}
-add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"خطر"}},"then":[{"type":"send","name":"آسیب"}],"group":"Lives"}}
+add_rule {"scene":"level-1","rule":{"when":{"type":"touch","a":{"by":"tag","tag":"بازیکن"},"b":{"by":"tag","tag":"خطر"},"phase":"stay","every":0.25},"then":[{"type":"send","name":"آسیب"}],"group":"Lives"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"message","name":"آسیب"},"condition":{"name":"hurt","op":"==","value":0},"then":[{"type":"setVariable","name":"hurt","op":"set","amount":1},{"type":"setVariable","name":"lives","op":"subtract","amount":1},{"type":"flash","target":{"by":"tag","tag":"بازیکن"},"color":"#ff3b47","seconds":0.5},{"type":"playSound","sound":"hit"},{"type":"shake","strength":12},{"type":"wait","seconds":1.3},{"type":"setVariable","name":"hurt","op":"set","amount":0}],"group":"Lives","note":"Lose a life, then 1.3 s safe"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"start"},"then":[{"type":"setVariable","name":"hurt","op":"set","amount":0}],"group":"Lives"}}
 add_rule {"scene":"level-1","rule":{"when":{"type":"variable","name":"lives","op":"<=","value":0},"then":[{"type":"playSound","sound":"lose"},{"type":"wait","seconds":0.8},{"type":"goToScene","scene":"game-over"}],"group":"Lives"}}
