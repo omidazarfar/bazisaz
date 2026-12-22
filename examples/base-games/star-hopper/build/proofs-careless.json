@@ -1,0 +1,424 @@
+{
+ "1": {
+  "careless": {
+   "level": 1,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 12,
+   "stars": 0,
+   "frames": 1068,
+   "gameSeconds": 17.8,
+   "x": 2029,
+   "log": [
+    "heart lost at x 2029 (frame 348)",
+    "heart lost at x 2044 (frame 696)",
+    "heart lost at x 2029 (frame 1068)"
+   ],
+   "wallSeconds": 48,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 1,
+   "result": "unfinished",
+   "hearts": 3,
+   "coins": 3,
+   "stars": 0,
+   "frames": 7200,
+   "gameSeconds": 120.0,
+   "x": 784,
+   "log": [],
+   "wallSeconds": 282,
+   "player": "holds right, never jumps"
+  }
+ },
+ "2": {
+  "careless": {
+   "level": 2,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 4,
+   "stars": 0,
+   "frames": 516,
+   "gameSeconds": 8.6,
+   "x": 984,
+   "log": [
+    "heart lost at x 1024 (frame 156)",
+    "heart lost at x 1024 (frame 342)",
+    "heart lost at x 984 (frame 516)"
+   ],
+   "wallSeconds": 23,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 2,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 1,
+   "stars": 0,
+   "frames": 300,
+   "gameSeconds": 5.0,
+   "x": 701,
+   "log": [
+    "heart lost at x 601 (frame 84)",
+    "heart lost at x 1024 (frame 168)",
+    "heart lost at x 701 (frame 300)"
+   ],
+   "wallSeconds": 14,
+   "player": "holds right, never jumps"
+  }
+ },
+ "3": {
+  "careless": {
+   "level": 3,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 1,
+   "stars": 0,
+   "frames": 870,
+   "gameSeconds": 14.5,
+   "x": 1777,
+   "log": [
+    "heart lost at x 1687 (frame 276)",
+    "heart lost at x 1672 (frame 564)",
+    "heart lost at x 1777 (frame 870)"
+   ],
+   "wallSeconds": 38,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 3,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 1,
+   "stars": 0,
+   "frames": 528,
+   "gameSeconds": 8.8,
+   "x": 1348,
+   "log": [
+    "heart lost at x 1398 (frame 216)",
+    "heart lost at x 1765 (frame 288)",
+    "heart lost at x 1348 (frame 528)"
+   ],
+   "wallSeconds": 21,
+   "player": "holds right, never jumps"
+  }
+ },
+ "4": {
+  "careless": {
+   "level": 4,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 10,
+   "stars": 1,
+   "frames": 726,
+   "gameSeconds": 12.1,
+   "x": 4272,
+   "log": [
+    "heart lost at x 1379 (frame 216)",
+    "heart lost at x 1852 (frame 312)",
+    "heart lost at x 4272 (frame 726)"
+   ],
+   "wallSeconds": 34,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 4,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 4,
+   "stars": 0,
+   "frames": 342,
+   "gameSeconds": 5.7,
+   "x": 879,
+   "log": [
+    "heart lost at x 601 (frame 84)",
+    "heart lost at x 1084 (frame 186)",
+    "heart lost at x 879 (frame 342)"
+   ],
+   "wallSeconds": 16,
+   "player": "holds right, never jumps"
+  }
+ },
+ "5": {
+  "careless": {
+   "level": 5,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 10,
+   "stars": 0,
+   "frames": 594,
+   "gameSeconds": 9.9,
+   "x": 3363,
+   "log": [
+    "heart lost at x 2135 (frame 342)",
+    "heart lost at x 2713 (frame 468)",
+    "heart lost at x 3363 (frame 594)"
+   ],
+   "wallSeconds": 28,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 5,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 258,
+   "gameSeconds": 4.3,
+   "x": 1504,
+   "log": [
+    "heart lost at x 553 (frame 78)",
+    "heart lost at x 1032 (frame 168)",
+    "heart lost at x 1504 (frame 258)"
+   ],
+   "wallSeconds": 11,
+   "player": "holds right, never jumps"
+  }
+ },
+ "6": {
+  "careless": {
+   "level": 6,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 5,
+   "stars": 0,
+   "frames": 474,
+   "gameSeconds": 7.9,
+   "x": 2680,
+   "log": [
+    "heart lost at x 1319 (frame 204)",
+    "heart lost at x 2176 (frame 366)",
+    "heart lost at x 2680 (frame 474)"
+   ],
+   "wallSeconds": 22,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 6,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 7,
+   "stars": 0,
+   "frames": 444,
+   "gameSeconds": 7.4,
+   "x": 2503,
+   "log": [
+    "heart lost at x 1315 (frame 204)",
+    "heart lost at x 2181 (frame 360)",
+    "heart lost at x 2503 (frame 444)"
+   ],
+   "wallSeconds": 21,
+   "player": "holds right, never jumps"
+  }
+ },
+ "7": {
+  "careless": {
+   "level": 7,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 2,
+   "stars": 0,
+   "frames": 348,
+   "gameSeconds": 5.8,
+   "x": 1015,
+   "log": [
+    "heart lost at x 544 (frame 78)",
+    "heart lost at x 1026 (frame 168)",
+    "heart lost at x 1015 (frame 348)"
+   ],
+   "wallSeconds": 15,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 7,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 270,
+   "gameSeconds": 4.5,
+   "x": 649,
+   "log": [
+    "heart lost at x 545 (frame 78)",
+    "heart lost at x 936 (frame 150)",
+    "heart lost at x 649 (frame 270)"
+   ],
+   "wallSeconds": 12,
+   "player": "holds right, never jumps"
+  }
+ },
+ "8": {
+  "careless": {
+   "level": 8,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 456,
+   "gameSeconds": 7.6,
+   "x": 609,
+   "log": [
+    "heart lost at x 1043 (frame 156)",
+    "heart lost at x 1025 (frame 342)",
+    "heart lost at x 609 (frame 456)"
+   ],
+   "wallSeconds": 18,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 8,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 282,
+   "gameSeconds": 4.7,
+   "x": 613,
+   "log": [
+    "heart lost at x 613 (frame 84)",
+    "heart lost at x 1044 (frame 168)",
+    "heart lost at x 613 (frame 282)"
+   ],
+   "wallSeconds": 12,
+   "player": "holds right, never jumps"
+  }
+ },
+ "9": {
+  "careless": {
+   "level": 9,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 492,
+   "gameSeconds": 8.2,
+   "x": 2589,
+   "log": [
+    "heart lost at x 831 (frame 126)",
+    "heart lost at x 1772 (frame 294)",
+    "heart lost at x 2589 (frame 492)"
+   ],
+   "wallSeconds": 23,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 9,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 354,
+   "gameSeconds": 5.9,
+   "x": 810,
+   "log": [
+    "heart lost at x 829 (frame 120)",
+    "heart lost at x 1296 (frame 210)",
+    "heart lost at x 810 (frame 354)"
+   ],
+   "wallSeconds": 16,
+   "player": "holds right, never jumps"
+  }
+ },
+ "10": {
+  "careless": {
+   "level": 10,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 6,
+   "stars": 0,
+   "frames": 528,
+   "gameSeconds": 8.8,
+   "x": 2118,
+   "log": [
+    "heart lost at x 839 (frame 126)",
+    "heart lost at x 964 (frame 162)",
+    "heart lost at x 2118 (frame 528)"
+   ],
+   "wallSeconds": 33,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 10,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 1,
+   "stars": 0,
+   "frames": 300,
+   "gameSeconds": 5.0,
+   "x": 802,
+   "log": [
+    "heart lost at x 805 (frame 120)",
+    "heart lost at x 964 (frame 156)",
+    "heart lost at x 802 (frame 300)"
+   ],
+   "wallSeconds": 19,
+   "player": "holds right, never jumps"
+  }
+ },
+ "11": {
+  "careless": {
+   "level": 11,
+   "result": "unfinished",
+   "hearts": 3,
+   "coins": 1,
+   "stars": 0,
+   "frames": 7200,
+   "gameSeconds": 120.0,
+   "x": 2404,
+   "log": [],
+   "wallSeconds": 487,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 11,
+   "result": "unfinished",
+   "hearts": 2,
+   "coins": 1,
+   "stars": 0,
+   "frames": 7200,
+   "gameSeconds": 120.0,
+   "x": 2404,
+   "log": [
+    "heart lost at x 1693 (frame 264)"
+   ],
+   "wallSeconds": 476,
+   "player": "holds right, never jumps"
+  }
+ },
+ "12": {
+  "careless": {
+   "level": 12,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 1302,
+   "gameSeconds": 21.7,
+   "x": 1564,
+   "log": [
+    "heart lost at x 1564 (frame 660)",
+    "heart lost at x 1564 (frame 1050)",
+    "heart lost at x 1564 (frame 1302)"
+   ],
+   "wallSeconds": 93,
+   "player": "holds right, jumps every 36 frames"
+  },
+  "idle": {
+   "level": 12,
+   "result": "lost",
+   "hearts": 0,
+   "coins": 0,
+   "stars": 0,
+   "frames": 3432,
+   "gameSeconds": 57.2,
+   "x": 1564,
+   "log": [
+    "heart lost at x 1564 (frame 660)",
+    "heart lost at x 1564 (frame 2046)",
+    "heart lost at x 1564 (frame 3432)"
+   ],
+   "wallSeconds": 240,
+   "player": "holds right, never jumps"
+  }
+ }
+}

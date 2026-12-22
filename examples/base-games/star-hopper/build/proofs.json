@@ -1,0 +1,179 @@
+{
+ "1": {
+  "level": 1,
+  "result": "won",
+  "hearts": 3,
+  "coins": 16,
+  "stars": 3,
+  "frames": 1333,
+  "gameSeconds": 22.2,
+  "x": 6664,
+  "log": [],
+  "wallSeconds": 69,
+  "pictures": []
+ },
+ "2": {
+  "level": 2,
+  "result": "won",
+  "hearts": 3,
+  "coins": 24,
+  "stars": 3,
+  "frames": 3009,
+  "gameSeconds": 50.1,
+  "x": 7264,
+  "log": [],
+  "wallSeconds": 261,
+  "pictures": []
+ },
+ "3": {
+  "level": 3,
+  "result": "won",
+  "hearts": 2,
+  "coins": 18,
+  "stars": 3,
+  "frames": 2262,
+  "gameSeconds": 37.7,
+  "x": 7024,
+  "log": [
+   "heart lost at x 1378 (frame 305)"
+  ],
+  "wallSeconds": 192,
+  "pictures": []
+ },
+ "4": {
+  "level": 4,
+  "result": "won",
+  "hearts": 1,
+  "coins": 11,
+  "stars": 3,
+  "frames": 2057,
+  "gameSeconds": 34.3,
+  "x": 7504,
+  "log": [
+   "heart lost at x 1903 (frame 772)",
+   "heart lost at x 5405 (frame 1383)"
+  ],
+  "wallSeconds": 172,
+  "pictures": []
+ },
+ "5": {
+  "level": 5,
+  "result": "won",
+  "hearts": 1,
+  "coins": 19,
+  "stars": 3,
+  "frames": 2041,
+  "gameSeconds": 34.0,
+  "x": 7384,
+  "log": [
+   "heart lost at x 1941 (frame 384)",
+   "heart lost at x 6095 (frame 1718)"
+  ],
+  "wallSeconds": 156,
+  "pictures": []
+ },
+ "6": {
+  "level": 6,
+  "result": "won",
+  "hearts": 2,
+  "coins": 13,
+  "stars": 3,
+  "frames": 1652,
+  "gameSeconds": 27.5,
+  "x": 7504,
+  "log": [
+   "l6-enn0 already behind: not squashed",
+   "heart lost at x 5524 (frame 1185)"
+  ],
+  "wallSeconds": 148,
+  "pictures": []
+ },
+ "7": {
+  "level": 7,
+  "result": "won",
+  "hearts": 3,
+  "coins": 20,
+  "stars": 3,
+  "frames": 3076,
+  "gameSeconds": 51.3,
+  "x": 7384,
+  "log": [],
+  "wallSeconds": 282,
+  "pictures": []
+ },
+ "8": {
+  "level": 8,
+  "result": "won",
+  "hearts": 1,
+  "coins": 19,
+  "stars": 3,
+  "frames": 2074,
+  "gameSeconds": 34.6,
+  "x": 7744,
+  "log": [
+   "heart lost at x 1331 (frame 456)",
+   "heart lost at x 6103 (frame 1619)",
+   "l8-enm2 already behind: not squashed"
+  ],
+  "wallSeconds": 161,
+  "pictures": []
+ },
+ "9": {
+  "level": 9,
+  "result": "won",
+  "hearts": 1,
+  "coins": 8,
+  "stars": 3,
+  "frames": 2271,
+  "gameSeconds": 37.9,
+  "x": 7504,
+  "log": [
+   "heart lost at x 5188 (frame 1227)",
+   "heart lost at x 5176 (frame 1736)"
+  ],
+  "wallSeconds": 180,
+  "pictures": []
+ },
+ "10": {
+  "level": 10,
+  "result": "won",
+  "hearts": 3,
+  "coins": 13,
+  "stars": 3,
+  "frames": 2768,
+  "gameSeconds": 46.1,
+  "x": 7504,
+  "log": [],
+  "wallSeconds": 359,
+  "pictures": []
+ },
+ "11": {
+  "level": 11,
+  "result": "won",
+  "hearts": 2,
+  "coins": 7,
+  "stars": 3,
+  "frames": 2267,
+  "gameSeconds": 37.8,
+  "x": 7206,
+  "log": [
+   "heart lost at x 3048 (frame 1243)",
+   "heart lost at x 4001 (frame 1508)"
+  ],
+  "wallSeconds": 259,
+  "pictures": []
+ },
+ "12": {
+  "level": 12,
+  "result": "won",
+  "hearts": 3,
+  "coins": 0,
+  "stars": 3,
+  "frames": 2570,
+  "gameSeconds": 42.8,
+  "x": 60,
+  "log": [],
+  "wallSeconds": 217,
+  "pictures": []
+ }
+}

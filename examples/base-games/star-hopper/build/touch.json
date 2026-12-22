@@ -1,0 +1,26 @@
+{
+ "checks": [
+  {
+   "check": "holding the right arrow runs right",
+   "ok": true,
+   "detail": "x 122 -> 349"
+  },
+  {
+   "check": "holding the left arrow runs left",
+   "ok": true,
+   "detail": "x 358 -> 191"
+  },
+  {
+   "check": "a short press of jump hops low, a long press jumps high",
+   "ok": true,
+   "detail": "low 91 px, high 243 px"
+  },
+  {
+   "check": "one finger on the right arrow, another on jump: a running jump",
+   "ok": true,
+   "detail": "x 182 -> 409, y 462 -> 235"
+  }
+ ],
+ "passed": 4,
+ "of": 4
+}
